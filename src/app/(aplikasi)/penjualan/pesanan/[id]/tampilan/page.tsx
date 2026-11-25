@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { KOLOM_TEKS_SURAT } from "@/lib/dokumenPenjualan";
@@ -14,7 +15,7 @@ export default async function HalamanTampilanPesanan({ params }: { params: Promi
     where: { id },
     include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }], include: { barang: { select: { kode: true, nama: true, satuan: true } } } } },
   });
-  if (!p) notFound();
+  if (!p || !(await bolehAksesPerusahaan(p.perusahaanId))) notFound();
 
   const opsi = await muatOpsiTampilan(p.perusahaanId);
   const teks: NilaiTeksDokumen = { kopSuratId: p.kopSuratId };

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { StatusTugasDesain } from "@/prisma-klien/enums";
 import { db } from "@/lib/db";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
-import { daftarPerusahaan, saringPerusahaan, type Lingkup } from "@/lib/perusahaan";
+import { daftarPerusahaan, saringPerusahaan, type Lingkup, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
 import { detailTugasDesain, type DetailTugasDesain } from "@/lib/desain";
 import { teksTerbit } from "@/lib/konten";
@@ -75,7 +75,9 @@ export default async function LaciTugasDesain({
       </Laci>
     );
   }
-  const t = baru ? null : await detailTugasDesain(db, id, pengguna);
+  const tMentah = baru ? null : await detailTugasDesain(db, id, pengguna);
+  // perusahaan yang tidak boleh diakses diperlakukan sama dengan data yang tidak ada (temuan tinjau T1 no. 1)
+  const t = tMentah && (await bolehAksesPerusahaan(tMentah.perusahaanId)) ? tMentah : null;
   if (!baru && !t) {
     return (
       <Laci judul={judulLaci} tutupHref={tutupHref}>
@@ -96,7 +98,7 @@ export default async function LaciTugasDesain({
   const lihatKonten = boleh("konten.lihat");
   const lihatKampanye = boleh("kampanye.lihat");
   // prapengisian tugas baru dari konten atau kampanye (hanya yang aktif dan boleh dilihat pembaca)
-  const [kontenPrefill, kampanyePrefill] = baru
+  const [kontenMentah, kampanyeMentah] = baru
     ? await Promise.all([
         kontenAwal && lihatKonten
           ? db.konten.findFirst({ where: { id: kontenAwal, diarsipkanPada: null }, select: { id: true, judul: true, perusahaanId: true, proyekId: true, perusahaan: { select: { nama: true } } } })
@@ -106,6 +108,9 @@ export default async function LaciTugasDesain({
           : null,
       ])
     : [null, null];
+  // perusahaan yang tidak boleh diakses diperlakukan sama dengan data yang tidak ada (temuan tinjau T1 no. 1)
+  const kontenPrefill = kontenMentah && (await bolehAksesPerusahaan(kontenMentah.perusahaanId)) ? kontenMentah : null;
+  const kampanyePrefill = kampanyeMentah && (await bolehAksesPerusahaan(kampanyeMentah.perusahaanId)) ? kampanyeMentah : null;
   const induk = kontenPrefill ?? kampanyePrefill;
   // induk prapengisian milik perusahaan di luar lingkup aktif: hanya pemberitahuan, tanpa formulir dan tanpa membaca
   // pilihan perusahaan itu (perbaikan tinjauan P43 R1, D6 §3.0 no. 5)

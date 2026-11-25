@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { bpjsBaris, nilaiPelunasanHonor } from "@/lib/sdm";
 import { lunasiHonorEventFormulir } from "@/lib/aksi/penggajian";
@@ -42,7 +42,7 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
       honorDilunasi: { select: { id: true, penggajian: { select: { id: true, nomor: true } } } },
     },
   });
-  if (!g) notFound();
+  if (!g || !(await bolehAksesPerusahaan(g.perusahaanId))) notFound();
   const { perusahaanId } = await lingkupPerusahaan();
   if (perusahaanId && perusahaanId !== g.perusahaanId) notFound();
   const honor = g.jenis === "HONOR_EVENT";

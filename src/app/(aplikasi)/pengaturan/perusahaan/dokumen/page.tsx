@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, type RingkasPerusahaan } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, type RingkasPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { SEKSI_BAWAAN, TEKS_PEMBUKA_BAWAAN, TEKS_PENUTUP_BAWAAN } from "@/lib/dokumenPenjualan";
 import { JENIS_NOMOR_CETAK, LABEL_JENIS_NOMOR_CETAK, NOMOR_TERAKHIR_MAKS, isiPola, periodeReset, type JenisNomorCetak } from "@/lib/nomorCetak";
 import { hapusFormatNomorFormulir, simpanFormatNomorFormulir, simpanPengaturanDokumenPenjualanFormulir } from "@/lib/aksi/dokumenPenjualan";
@@ -29,7 +29,10 @@ export default async function HalamanPengaturanDokumen({ searchParams }: { searc
   await wajibHak("pengaturan.tulis");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
-  const [lingkup, semua] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(true)]);
+  const [lingkup, semuaMentah] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(true)]);
+  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
+  const terakses = await idPerusahaanTerakses();
+  const semua = semuaMentah.filter((x) => !terakses || terakses.includes(x.id));
   const p: RingkasPerusahaan =
     semua.find((x) => x.id === pilihan) ?? semua.find((x) => x.id === lingkup.perusahaanId) ?? semua.find((x) => x.id === PERUSAHAAN_UTAMA) ?? semua[0];
 

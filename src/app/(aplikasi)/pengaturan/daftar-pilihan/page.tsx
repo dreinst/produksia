@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { daftarPerusahaan, lingkupPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { SUMBER_BAWAAN } from "@/lib/crm";
 import { SEKSI_BAWAAN } from "@/lib/dokumenPenjualan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -26,7 +26,11 @@ export default async function HalamanDaftarPilihan({ searchParams }: { searchPar
   const pengguna = await wajibHak("pengaturan.tulis");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
-  const [lingkup, aktif, semua] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(), daftarPerusahaan(true)]);
+  const [lingkup, aktifSemua, semuaMentah] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(), daftarPerusahaan(true)]);
+  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
+  const terakses = await idPerusahaanTerakses();
+  const aktif = aktifSemua.filter((x) => !terakses || terakses.includes(x.id));
+  const semua = semuaMentah.filter((x) => !terakses || terakses.includes(x.id));
   // ?perusahaan= yang diisi tidak pernah jatuh ke lingkup: perusahaan arsip atau id tak dikenal memberi kotak amber
   // (perbaikan tinjauan P44 R1). Tanpa ?perusahaan= atau dengan nilai kosong, lingkup aktif dipakai; lingkup perusahaan
   // arsip juga diberi tahu.

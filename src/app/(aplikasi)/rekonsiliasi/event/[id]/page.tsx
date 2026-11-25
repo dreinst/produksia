@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { ringkasanProyek } from "@/lib/proyek";
@@ -43,6 +44,9 @@ function Langkah({ nomor, judul, keterangan, children }: { nomor: string; judul:
 export default async function HalamanLpjEvent({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("rekonsiliasi.lihat");
   const { id } = await params;
+  // proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
+  const milik = await db.proyek.findUnique({ where: { id }, select: { perusahaanId: true } });
+  if (!milik || !(await bolehAksesPerusahaan(milik.perusahaanId))) notFound();
   const r = await ringkasanProyek(db, id);
   if (!r) notFound();
   // perusahaan proyek (D1 §8.4) dan sisa hutang mitra proyek: talangan disetujui dikurangi pengembalian modal disetujui (D5 §8 no. 24)

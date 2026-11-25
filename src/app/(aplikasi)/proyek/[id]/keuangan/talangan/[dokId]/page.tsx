@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { muatPetaKategori } from "@/lib/kategoriAnggaran";
@@ -34,7 +35,7 @@ export default async function HalamanDetailTalangan({ params }: { params: Promis
       disetujuiOleh: { select: { nama: true } },
     },
   });
-  if (!d || d.proyekId !== id) notFound();
+  if (!d || d.proyekId !== id || !(await bolehAksesPerusahaan(d.perusahaanId))) notFound();
   const peta = await muatPetaKategori(db);
   const kategori = peta.kategoriUntukAkun(d.akunBeban.id);
   const keuangan = boleh("anggaran-proyek.lihat") ? `/proyek/${d.proyek.id}/keuangan` : null;

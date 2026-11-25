@@ -13,7 +13,7 @@ import { buatLaporanKerusakanFormulir } from "@/lib/aksi/kerusakan";
 import { wajibHak } from "@/lib/otentikasi";
 import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
-import { PERUSAHAAN_UTAMA, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanUbahDataInduk({
   params,
@@ -28,7 +28,7 @@ export default async function HalamanUbahDataInduk({
   const pengguna = await wajibHak(hakDataInduk(entitas).tulis);
 
   const rekaman = await delegasiBaca(config.model).findUnique({ where: { id } });
-  if (!rekaman) notFound();
+  if (!rekaman || !(await bolehAksesPerusahaan(typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null))) notFound();
   const daftarOpsi = await ambilDaftarOpsi(config);
   // pemilik yang sudah diarsipkan tetap muncul di pilihan supaya tidak tergeser saat data ini disimpan ulang
   const pemilik = typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null;

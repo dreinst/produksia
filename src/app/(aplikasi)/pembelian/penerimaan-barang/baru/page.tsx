@@ -1,7 +1,7 @@
 import { wajibHak } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { lingkupPerusahaan, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { lingkupPerusahaan, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPenerimaanBarangFormulir } from "@/lib/aksi/pembelian";
 import PemilihBarisPenerimaan from "@/komponen/pembelian/PemilihBarisPenerimaan";
@@ -14,7 +14,7 @@ export default async function HalamanPenerimaanBarangBaru({
   await wajibHak("penerimaan-barang.buat");
   const { pesananId } = await searchParams;
 
-  const [pesanan, lingkup] = await Promise.all([
+  const [pesananMentah, lingkup] = await Promise.all([
     pesananId
       ? db.pesananPembelian.findUnique({
           where: { id: pesananId },
@@ -23,6 +23,8 @@ export default async function HalamanPenerimaanBarangBaru({
       : null,
     lingkupPerusahaan(),
   ]);
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
 
   if (!pesananId || !pesanan) {
     return (

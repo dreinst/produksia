@@ -124,12 +124,15 @@ const PILIH_BUTIR = {
   perusahaan: { select: { id: true, nama: true } },
 } as const;
 
-/** Jumlah belum dibaca dan `batas` notifikasi terbaru milik pengguna (lintas perusahaan). */
-export async function ringkasNotifikasi(klien: KlienDb, penggunaId: string, batas: number): Promise<{ belumDibaca: number; terbaru: ButirNotifikasi[] }> {
+/**
+ * Jumlah belum dibaca dan `batas` notifikasi terbaru milik pengguna (lintas perusahaan). `saringan` membatasi ke
+ * perusahaan yang boleh diakses pembaca (saringAksesAtauBersama, temuan tinjau T1 no. 1).
+ */
+export async function ringkasNotifikasi(klien: KlienDb, penggunaId: string, batas: number, saringan: Prisma.NotifikasiWhereInput = {}): Promise<{ belumDibaca: number; terbaru: ButirNotifikasi[] }> {
   if (!penggunaId || penggunaId === ID_SKRIP_UJI) return { belumDibaca: 0, terbaru: [] };
   const [belumDibaca, terbaru] = await Promise.all([
-    klien.notifikasi.count({ where: { penggunaId, dibaca: false } }),
-    klien.notifikasi.findMany({ where: { penggunaId }, select: PILIH_BUTIR, orderBy: [{ dibuatPada: "desc" }, { id: "desc" }], take: batas }),
+    klien.notifikasi.count({ where: { penggunaId, dibaca: false, ...saringan } }),
+    klien.notifikasi.findMany({ where: { penggunaId, ...saringan }, select: PILIH_BUTIR, orderBy: [{ dibuatPada: "desc" }, { id: "desc" }], take: batas }),
   ]);
   return { belumDibaca, terbaru };
 }

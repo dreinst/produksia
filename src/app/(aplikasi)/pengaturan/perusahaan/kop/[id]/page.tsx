@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { slotTandaTangan } from "@/lib/berkas";
@@ -88,7 +89,7 @@ export default async function HalamanUbahKopSurat({ params }: { params: Promise<
       aset: { where: { berkas: { dihapusPada: null } }, select: { jenis: true, berkasId: true, lebarPx: true, tinggiPx: true } },
     },
   });
-  if (!kop || kop.dihapusPada) notFound();
+  if (!kop || kop.dihapusPada || !(await bolehAksesPerusahaan(kop.perusahaanId))) notFound();
   const p = kop.perusahaan;
   const labelGaya = kop.gayaEntitas ? LABEL_GAYA[kop.gayaEntitas] : "Generik";
 

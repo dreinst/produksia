@@ -4,7 +4,7 @@ import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { cariLead } from "@/lib/crm";
 import { cariPemasaran } from "@/lib/pemasaran";
 import { cariBerkas } from "@/lib/berkas";
-import { daftarPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
+import { daftarPerusahaan, idPerusahaanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { formatTanggal } from "@/lib/waktu";
 import { loloskanWildcard, normalkanKataCari } from "@/lib/daftar";
 
@@ -110,7 +110,8 @@ export async function cariPekerjaan(pengguna: PenggunaSesi, q: string, perusahaa
     boleh("lead.lihat") ? cariLead(db, term, perusahaanId) : Promise.resolve(null),
     cariPemasaran(db, term, pengguna, perusahaanId),
     boleh("berkas.lihat") ? cariBerkas(db, pengguna, term, perusahaanId) : Promise.resolve(null),
-    daftarPerusahaan(),
+    // kelompok Perusahaan hanya menawarkan perusahaan yang boleh diakses (temuan tinjau T1 no. 1)
+    Promise.all([daftarPerusahaan(), idPerusahaanTerakses(pengguna)]).then(([semua, ids]) => (ids ? semua.filter((p) => ids.includes(p.id)) : semua)),
   ]).then(([proyek, dokumenMitra, lead, pemasaran, berkas, perusahaan]) => ({ proyek, dokumenMitra, lead, pemasaran, berkas, perusahaan }));
 
   const kecil = term.toLowerCase();

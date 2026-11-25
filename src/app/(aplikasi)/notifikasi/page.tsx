@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { saringAksesAtauBersama } from "@/lib/perusahaan";
 import { wajibMasuk } from "@/lib/otentikasi";
 import { bacaParamDaftar } from "@/lib/daftar";
 import { LABEL_JENIS_NOTIFIKASI, syaratDaftarNotifikasi } from "@/lib/notifikasi";
@@ -21,7 +22,9 @@ export default async function HalamanNotifikasi({ searchParams }: { searchParams
   const mentah = (await searchParams).belum;
   const belum = (Array.isArray(mentah) ? mentah[0] : mentah) === "1";
 
-  const where = syaratDaftarNotifikasi(pengguna.id, { belum, q: param.q });
+  // notifikasi perusahaan yang tidak boleh diakses tidak ditampilkan (temuan tinjau T1 no. 1)
+  const saringAkses = await saringAksesAtauBersama(pengguna);
+  const where = { AND: [syaratDaftarNotifikasi(pengguna.id, { belum, q: param.q }), saringAkses] };
   const [total, daftar, adaBelum] = await Promise.all([
     db.notifikasi.count({ where }),
     db.notifikasi.findMany({
@@ -31,7 +34,7 @@ export default async function HalamanNotifikasi({ searchParams }: { searchParams
       skip: param.lewati,
       take: param.ambil,
     }),
-    db.notifikasi.count({ where: { penggunaId: pengguna.id, dibaca: false } }),
+    db.notifikasi.count({ where: { penggunaId: pengguna.id, dibaca: false, ...saringAkses } }),
   ]);
 
   return (

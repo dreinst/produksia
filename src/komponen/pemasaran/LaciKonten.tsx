@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { StatusKonten } from "@/prisma-klien/enums";
 import { db } from "@/lib/db";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
-import { daftarPerusahaan, saringPerusahaan, type Lingkup } from "@/lib/perusahaan";
+import { daftarPerusahaan, saringPerusahaan, type Lingkup, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { tanggalIso, formatTanggal } from "@/lib/waktu";
 import { detailKonten, tenggatBawaanDesain, type DetailKonten } from "@/lib/konten";
 import { ambilPengaturanPemasaran, pilihanPenanggungJawab } from "@/lib/pemasaran";
@@ -82,7 +82,9 @@ export default async function LaciKonten({
       </Laci>
     );
   }
-  const k = baru ? null : await detailKonten(db, id, pengguna);
+  const kMentah = baru ? null : await detailKonten(db, id, pengguna);
+  // perusahaan yang tidak boleh diakses diperlakukan sama dengan data yang tidak ada (temuan tinjau T1 no. 1)
+  const k = kMentah && (await bolehAksesPerusahaan(kMentah.perusahaanId)) ? kMentah : null;
   if (!baru && !k) {
     return (
       <Laci judul="Detail konten" tutupHref={tutupHref}>

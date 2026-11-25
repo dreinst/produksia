@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { daftarBerkasTerlihat } from "@/lib/berkas";
 import { formatTanggal } from "@/lib/waktu";
 import { aturanHasil, kampanyeLengkap } from "@/lib/iklan";
@@ -60,7 +60,7 @@ export default async function HalamanDetailKampanye({ params }: { params: Promis
   const pengguna = await wajibHak("kampanye.lihat");
   const { id } = await params;
   const k = await kampanyeLengkap(db, id, pengguna);
-  if (!k) notFound();
+  if (!k || !(await bolehAksesPerusahaan(k.perusahaanId))) notFound();
   const lingkup = await lingkupPerusahaan();
   const jejak = [{ label: "Pemasaran" }, { label: "Perencana Iklan Meta", href: "/pemasaran/iklan" }, { label: k.nama }];
   if (lingkup.perusahaanId !== null && k.perusahaanId !== lingkup.perusahaanId) {

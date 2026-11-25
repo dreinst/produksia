@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { saringAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { LABEL_PERAN, PERAN_DAPAT_DIATUR, labelPeranPengguna } from "@/lib/hakAkses";
 import { PANJANG_NAMA_FOLDER, ringkasPenyimpanan } from "@/lib/berkas";
@@ -27,13 +28,16 @@ export default async function HalamanAksesBerkas({ searchParams }: { searchParam
   const mentah = (await searchParams).proyek;
   const proyekParam = (Array.isArray(mentah) ? mentah[0] : mentah ?? "").trim();
 
+  // proyek perusahaan yang tidak boleh diakses tidak ditawarkan dan ?proyek= miliknya diabaikan (temuan tinjau T1 no. 1)
+  const saringProyek = await saringAksesPerusahaan();
   const [penyimpanan, folder, hitunganFolder, semuaProyek, terbatas] = await Promise.all([
     ringkasPenyimpanan(db),
     db.folderBerkas.findMany({ orderBy: [{ urutan: "asc" }, { kode: "asc" }], select: { kode: true, nama: true, sistem: true, terbatas: true, peranBoleh: true } }),
     // berkas yang sudah dihapus permanen tidak dihitung: tidak tampil di mana pun dan tidak menahan folder
     db.berkas.groupBy({ by: ["folderKode"], where: { isiDihapusPada: null }, _count: { _all: true } }),
-    db.proyek.findMany({ orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, status: true } }),
+    db.proyek.findMany({ where: saringProyek, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, status: true } }),
     db.aksesBerkasProyek.findMany({
+      where: { proyek: saringProyek },
       select: { proyekId: true, peranBoleh: true, diubahPada: true, proyek: { select: { kode: true, nama: true } }, _count: { select: { pengguna: true } } },
       orderBy: { proyek: { kode: "asc" } },
     }),

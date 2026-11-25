@@ -1,6 +1,7 @@
 import { wajibHak } from "@/lib/otentikasi";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { ambilPengaturanPerusahaan, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
 import { buatFakturFormulir } from "@/lib/aksi/penjualan";
@@ -21,7 +22,7 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
   await wajibHak("faktur.buat");
   const { pesananId } = await searchParams;
 
-  const pesanan = pesananId
+  const pesananMentah = pesananId
     ? await db.pesananPenjualan.findUnique({
         where: { id: pesananId },
         include: {
@@ -35,6 +36,8 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
         },
       })
     : null;
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
 
   if (!pesananId || !pesanan) {
     return (

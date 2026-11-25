@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { tanggalIso } from "@/lib/waktu";
@@ -19,7 +20,7 @@ export default async function HalamanTampilanFaktur({ params }: { params: Promis
     where: { id },
     include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }], include: { barang: { select: { kode: true, nama: true, satuan: true } } } } },
   });
-  if (!f) notFound();
+  if (!f || !(await bolehAksesPerusahaan(f.perusahaanId))) notFound();
 
   const opsi = await muatOpsiTampilan(f.perusahaanId);
   const teks: NilaiTeksDokumen = { judulCetak: f.judulCetak, nomorCetak: f.nomorCetak, kopSuratId: f.kopSuratId };

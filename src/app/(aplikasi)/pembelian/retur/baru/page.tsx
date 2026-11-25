@@ -1,7 +1,7 @@
 import { wajibHak } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { lingkupPerusahaan, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { lingkupPerusahaan, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatReturPembelianFormulir } from "@/lib/aksi/pembelian";
 import PemilihBarisRetur from "@/komponen/penjualan/PemilihBarisRetur";
@@ -14,7 +14,7 @@ export default async function HalamanReturPembelianBaru({
   await wajibHak("retur-pembelian.buat");
   const { fakturId } = await searchParams;
 
-  const [faktur, lingkup] = await Promise.all([
+  const [fakturMentah, lingkup] = await Promise.all([
     fakturId
       ? db.fakturPembelian.findUnique({
           where: { id: fakturId },
@@ -23,6 +23,8 @@ export default async function HalamanReturPembelianBaru({
       : null,
     lingkupPerusahaan(),
   ]);
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const faktur = fakturMentah && (await bolehAksesPerusahaan(fakturMentah.perusahaanId)) ? fakturMentah : null;
 
   if (!fakturId || !faktur) {
     return (

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
@@ -30,7 +31,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ jeni
     const opsi = bacaOpsiCetak(url.searchParams);
     const unduh = url.searchParams.get("unduh") === "1";
     const mentah = await dataCetakPenjualan(jenis, id);
-    if (!mentah) return teks(404, "Dokumen tidak ditemukan");
+    // dokumen perusahaan yang tidak boleh diakses dijawab sama dengan dokumen yang tidak ada (temuan tinjau T1 no. 1)
+    if (!mentah || !(await bolehAksesPerusahaan(mentah.perusahaanId, pengguna))) return teks(404, "Dokumen tidak ditemukan");
     const data = dataCetakUntukPengguna(mentah, pengguna);
     const hasil = await renderPdfDokumenPenjualan(data, pengguna, opsi);
     if (unduh || hasil.tandaTangan) {

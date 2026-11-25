@@ -8,18 +8,20 @@ import PenyusunFaktur from "@/komponen/PenyusunFaktur";
 import { opsiMataUangDokumen } from "@/lib/mataUang";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanFakturPembelianBaru({ searchParams }: { searchParams: Promise<{ pesananId?: string }> }) {
   await wajibHak("faktur-pembelian.buat");
   const { pesananId } = await searchParams;
 
-  const pesanan = pesananId
+  const pesananMentah = pesananId
     ? await db.pesananPembelian.findUnique({
         where: { id: pesananId },
         include: { pemasok: true, baris: { include: { barang: true } }, penerimaanBarang: { orderBy: { tanggal: "asc" } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
       })
     : null;
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
 
   if (!pesananId || !pesanan) {
     return (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { NomorDokumen, LencanaStatus } from "@/komponen/ui/Lencana";
-import { lingkupPerusahaan, daftarPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, daftarPerusahaan, saringAksesAtauBersama, saringAksesPerusahaan } from "@/lib/perusahaan";
 import { cariPekerjaan, syaratNomorDokumen, MIN_KATA_CARI, type KelompokCari } from "@/lib/cariGlobal";
 import { normalkanKataCari } from "@/lib/daftar";
 import { jadikanLingkupAktifFormulir } from "@/lib/aksi/perusahaan";
@@ -21,6 +21,10 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
   // (syaratNomorDokumen) serta kartu Pekerjaan & Berkas mencocokkannya apa adanya.
   const term = normalkanKataCari((await searchParams).q);
   const ci = { contains: term, mode: "insensitive" as const };
+  // Kelompok lama lintas perusahaan, tetapi hanya perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1).
+  // Barang dan akun boleh milik bersama (perusahaanId null), jadi yang bersama tetap tampil.
+  const [akses, aksesBersama] = await Promise.all([saringAksesPerusahaan(pengguna), saringAksesAtauBersama(pengguna)]);
+  const dan = <W,>(where: W) => ({ AND: [akses, where] });
 
   // Tiap kelompok hasil hanya dikueri bila pemanggil punya hak-lihat modul terkait,
   // supaya /cari tidak membocorkan dokumen (mis. jurnal & mutasi kas) ke peran yang dilarang.
@@ -28,22 +32,22 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
   // (D2 §8.3) dan menaut ke halaman detailnya.
   const [sq, so, dov, inv, rcp, ret, po, gr, pinv, pp, pret, ju, daftarPelanggan, daftarPemasok, daftarBarang, daftarAkun] = term
     ? await Promise.all([
-        boleh("penawaran.lihat") ? db.penawaranPenjualan.findMany({ where: syaratNomorDokumen(term), include: { pelanggan: true }, take: 10 }) : [],
-        boleh("pesanan.lihat") ? db.pesananPenjualan.findMany({ where: { nomor: ci }, include: { pelanggan: true }, take: 10 }) : [],
-        boleh("pengiriman.lihat") ? db.pengirimanPesanan.findMany({ where: { nomor: ci }, include: { pesanan: { include: { pelanggan: true } } }, take: 10 }) : [],
-        boleh("faktur.lihat") ? db.fakturPenjualan.findMany({ where: syaratNomorDokumen(term), include: { pelanggan: true }, take: 10 }) : [],
-        boleh("penerimaan.lihat") ? db.penerimaanPenjualan.findMany({ where: syaratNomorDokumen(term), include: { pelanggan: true }, take: 10 }) : [],
-        boleh("retur-penjualan.lihat") ? db.returPenjualan.findMany({ where: { nomor: ci }, include: { faktur: { include: { pelanggan: true } } }, take: 10 }) : [],
-        boleh("pesanan-pembelian.lihat") ? db.pesananPembelian.findMany({ where: { nomor: ci }, include: { pemasok: true }, take: 10 }) : [],
-        boleh("penerimaan-barang.lihat") ? db.penerimaanBarang.findMany({ where: { nomor: ci }, include: { pesanan: { include: { pemasok: true } } }, take: 10 }) : [],
-        boleh("faktur-pembelian.lihat") ? db.fakturPembelian.findMany({ where: { nomor: ci }, include: { pemasok: true }, take: 10 }) : [],
-        boleh("pembayaran.lihat") ? db.pembayaranPembelian.findMany({ where: { nomor: ci }, include: { pemasok: true }, take: 10 }) : [],
-        boleh("retur-pembelian.lihat") ? db.returPembelian.findMany({ where: { nomor: ci }, include: { faktur: { include: { pemasok: true } } }, take: 10 }) : [],
-        boleh("jurnal.lihat") ? db.jurnal.findMany({ where: { OR: [{ nomor: ci }, { keterangan: ci }] }, take: 10 }) : [],
+        boleh("penawaran.lihat") ? db.penawaranPenjualan.findMany({ where: dan(syaratNomorDokumen(term)), include: { pelanggan: true }, take: 10 }) : [],
+        boleh("pesanan.lihat") ? db.pesananPenjualan.findMany({ where: dan({ nomor: ci }), include: { pelanggan: true }, take: 10 }) : [],
+        boleh("pengiriman.lihat") ? db.pengirimanPesanan.findMany({ where: dan({ nomor: ci }), include: { pesanan: { include: { pelanggan: true } } }, take: 10 }) : [],
+        boleh("faktur.lihat") ? db.fakturPenjualan.findMany({ where: dan(syaratNomorDokumen(term)), include: { pelanggan: true }, take: 10 }) : [],
+        boleh("penerimaan.lihat") ? db.penerimaanPenjualan.findMany({ where: dan(syaratNomorDokumen(term)), include: { pelanggan: true }, take: 10 }) : [],
+        boleh("retur-penjualan.lihat") ? db.returPenjualan.findMany({ where: dan({ nomor: ci }), include: { faktur: { include: { pelanggan: true } } }, take: 10 }) : [],
+        boleh("pesanan-pembelian.lihat") ? db.pesananPembelian.findMany({ where: dan({ nomor: ci }), include: { pemasok: true }, take: 10 }) : [],
+        boleh("penerimaan-barang.lihat") ? db.penerimaanBarang.findMany({ where: dan({ nomor: ci }), include: { pesanan: { include: { pemasok: true } } }, take: 10 }) : [],
+        boleh("faktur-pembelian.lihat") ? db.fakturPembelian.findMany({ where: dan({ nomor: ci }), include: { pemasok: true }, take: 10 }) : [],
+        boleh("pembayaran.lihat") ? db.pembayaranPembelian.findMany({ where: dan({ nomor: ci }), include: { pemasok: true }, take: 10 }) : [],
+        boleh("retur-pembelian.lihat") ? db.returPembelian.findMany({ where: dan({ nomor: ci }), include: { faktur: { include: { pemasok: true } } }, take: 10 }) : [],
+        boleh("jurnal.lihat") ? db.jurnal.findMany({ where: dan({ OR: [{ nomor: ci }, { keterangan: ci }] }), take: 10 }) : [],
         boleh("data-induk.lihat") ? db.pelanggan.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
         boleh("data-induk.lihat") ? db.pemasok.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
-        boleh("stok-induk.lihat") ? db.barang.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
-        boleh("data-induk.lihat") ? db.akun.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
+        boleh("stok-induk.lihat") ? db.barang.findMany({ where: { AND: [aksesBersama, { OR: [{ kode: ci }, { nama: ci }] }] }, take: 10 }) : [],
+        boleh("data-induk.lihat") ? db.akun.findMany({ where: { AND: [aksesBersama, { OR: [{ kode: ci }, { nama: ci }] }] }, take: 10 }) : [],
       ])
     : [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
 

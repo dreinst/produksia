@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { daftarPerusahaan, lingkupPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { LABEL_JENIS_TAHAP, JENIS_TAHAP, pastikanBawaanCrm } from "@/lib/crm";
 import { geserTahapLeadFormulir, hapusSumberLeadFormulir, hapusTahapLeadFormulir, tambahSumberLeadFormulir, tambahTahapLeadFormulir, ubahTahapLeadFormulir } from "@/lib/aksi/crm";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -20,7 +20,10 @@ export default async function HalamanPengaturanCrm({ searchParams }: { searchPar
   await wajibHak("pengaturan-crm.ubah");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
-  const [lingkup, aktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
+  const [lingkup, aktifSemua] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
+  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
+  const terakses = await idPerusahaanTerakses();
+  const aktif = aktifSemua.filter((x) => !terakses || terakses.includes(x.id));
   const p = aktif.find((x) => x.id === pilihan) ?? aktif.find((x) => x.id === lingkup.perusahaanId) ?? aktif[0];
 
   await pastikanBawaanCrm(db, p.id);

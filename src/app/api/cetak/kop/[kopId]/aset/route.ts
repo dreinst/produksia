@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
@@ -54,7 +55,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ kop
     const gambar = fd.get("gambar");
     if (!(gambar instanceof File) || (gambar.size === 0 && !gambar.name)) return galat(400, "Pilih satu gambar");
     const kop = await db.kopSurat.findUnique({ where: { id: kopId }, select: { id: true, nama: true, perusahaanId: true, dihapusPada: true } });
-    if (!kop || kop.dihapusPada) return galat(404, "Kop surat tidak ditemukan");
+    // kop perusahaan yang tidak boleh diakses dijawab sama dengan kop yang tidak ada (temuan tinjau T1 no. 1)
+    if (!kop || kop.dihapusPada || !(await bolehAksesPerusahaan(kop.perusahaanId, pengguna))) return galat(404, "Kop surat tidak ditemukan");
 
     const isi = new Uint8Array(await gambar.arrayBuffer());
     let info: InfoGambar;

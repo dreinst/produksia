@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { cariPelangganMirip, halanganPenawaranLead } from "@/lib/crm";
-import { lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
+import { lingkupPerusahaan, perusahaanFormulir, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { tanggalIso } from "@/lib/waktu";
 import { konversiLeadKePelangganFormulir, tautkanLeadKePelangganFormulir } from "@/lib/aksi/crm";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -26,7 +26,7 @@ export default async function HalamanKonversiLead({ params, searchParams }: { pa
     where: { id },
     include: { pic: { select: { nama: true, karyawan: { select: { nama: true, perusahaanId: true }, orderBy: { dibuatPada: "asc" } } } }, perusahaan: { select: { id: true, nama: true, aktif: true } } },
   });
-  if (!lead) notFound();
+  if (!lead || !(await bolehAksesPerusahaan(lead.perusahaanId))) notFound();
   // karyawan per perusahaan: penjual = karyawan PIC di perusahaan lead, kalau tidak ada yang pertama (sama dengan aksi)
   const penjualPic = lead.pic?.karyawan.find((k) => k.perusahaanId === lead.perusahaanId) ?? lead.pic?.karyawan[0] ?? null;
   if (lead.dihapusPada) redirect(`/crm/lead/${id}`);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { LABEL_PERAN, PERAN_DAPAT_DIATUR, hakDataInduk, labelPeranPengguna, punyaHak } from "@/lib/hakAkses";
 import { hitungModulProyek, penghitungTerlihat } from "@/lib/hitunganModulProyek";
@@ -46,6 +47,7 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
     where: { id },
     select: {
       id: true,
+      perusahaanId: true,
       kode: true,
       nama: true,
       status: true,
@@ -57,7 +59,7 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
       perusahaan: { select: { kode: true, nama: true, warna: true, aktif: true } },
     },
   });
-  if (!proyek) notFound();
+  if (!proyek || !(await bolehAksesPerusahaan(proyek.perusahaanId))) notFound();
   const penghitung = penghitungTerlihat((h) => boleh(h));
   const [hitungan, akses, penggunaAktif] = await Promise.all([
     hitungModulProyek(db, [proyek.id], penghitung),

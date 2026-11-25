@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { D } from "@/lib/uang";
@@ -32,7 +33,7 @@ export default async function HalamanDetailPenerimaan({ params }: { params: Prom
       faktur: { select: { id: true, nomor: true, nomorCetak: true } },
     },
   });
-  if (!r) notFound();
+  if (!r || !(await bolehAksesPerusahaan(r.perusahaanId))) notFound();
 
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const tampil = nomorTampil(r);

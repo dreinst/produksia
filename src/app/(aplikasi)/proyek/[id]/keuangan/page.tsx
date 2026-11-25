@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { bacaParamDaftar } from "@/lib/daftar";
@@ -70,6 +71,9 @@ export default async function HalamanDetailKeuanganProyek({
   const tabMentah = ambilTeks(sp.tab) as Tab;
   const tab: Tab = TAB.includes(tabMentah) && (tabMentah !== "bagi-hasil" || lihatBagi) ? tabMentah : "ringkasan";
 
+  // proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
+  const milik = await db.proyek.findUnique({ where: { id }, select: { perusahaanId: true } });
+  if (!milik || !(await bolehAksesPerusahaan(milik.perusahaanId))) notFound();
   const kp = await ringkasanKeuanganProyek(db, id, { denganBagiHasil: lihatBagi && tab === "bagi-hasil" });
   if (!kp) notFound();
   const { proyek, ringkasan: r } = kp;

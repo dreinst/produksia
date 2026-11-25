@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPengirimanFormulir } from "@/lib/aksi/penjualan";
 import PemilihBarisPesanan from "@/komponen/penjualan/PemilihBarisPesanan";
-import { saringMilikAtauBersama } from "@/lib/perusahaan";
+import { saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanPengirimanBaru({
   searchParams,
@@ -14,12 +14,14 @@ export default async function HalamanPengirimanBaru({
   await wajibHak("pengiriman.buat");
   const { pesananId } = await searchParams;
 
-  const pesanan = pesananId
+  const pesananMentah = pesananId
     ? await db.pesananPenjualan.findUnique({
         where: { id: pesananId },
         include: { pelanggan: true, baris: { include: { barang: true }, orderBy: [{ urutan: "asc" }, { id: "asc" }] } },
       })
     : null;
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
   // dokumen anak (D1 §8.4): gudang milik perusahaan pesanan atau bersama
   const daftarGudang = await db.gudang.findMany({ where: saringMilikAtauBersama(pesanan?.perusahaanId), orderBy: { nama: "asc" } });
 

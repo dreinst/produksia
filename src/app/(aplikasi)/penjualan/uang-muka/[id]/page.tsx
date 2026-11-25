@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { D } from "@/lib/uang";
@@ -33,7 +34,7 @@ export default async function HalamanDetailUangMuka({ params }: { params: Promis
       pemakaian: { select: { id: true, jumlah: true, faktur: { select: { id: true, nomor: true, nomorCetak: true, tanggal: true } } } },
     },
   });
-  if (!u) notFound();
+  if (!u || !(await bolehAksesPerusahaan(u.perusahaanId))) notFound();
 
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const tampil = nomorTampil(u);

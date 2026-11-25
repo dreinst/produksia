@@ -9,7 +9,7 @@ import { SelPersetujuan } from "@/komponen/KontrolPersetujuan";
 import { persetujuanWajib, type JenisPersetujuan } from "@/lib/persetujuan";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
+import { idPerusahaanTerakses, lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
 
 /*
  * Kotak masuk persetujuan: semua dokumen yang masih DRAFT / MENUNGGU / DITOLAK dari jenis dokumen
@@ -44,7 +44,9 @@ const PERUSAHAAN = { perusahaan: { select: { kode: true, nama: true, warna: true
  * R1). Hanya angka, jadi tidak membocorkan isi dokumen; hak lihat tetap per jenis seperti daftar di halaman ini.
  */
 async function hitungMenungguLain(lp: string, bolehLihat: (kode: string) => boolean): Promise<number> {
-  const where = { statusPersetujuan: "MENUNGGU" as const, perusahaanId: { not: lp } };
+  // hanya perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1)
+  const terakses = await idPerusahaanTerakses();
+  const where = { statusPersetujuan: "MENUNGGU" as const, perusahaanId: terakses ? { not: lp, in: terakses } : { not: lp } };
   const nol = Promise.resolve(0);
   const hitungan = await Promise.all([
     bolehLihat("faktur") ? db.fakturPenjualan.count({ where }) : nol,

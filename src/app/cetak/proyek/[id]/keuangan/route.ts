@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
@@ -25,6 +26,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!pengguna) redirect(`/masuk?kembali=${encodeURIComponent(url.pathname + url.search)}`);
   if (!punyaHak(pengguna, "anggaran-proyek.lihat")) return teks(403, "Anda tidak punya hak melihat keuangan proyek ini");
   try {
+    // proyek perusahaan yang tidak boleh diakses dijawab sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
+    const milik = await db.proyek.findUnique({ where: { id }, select: { perusahaanId: true } });
+    if (!milik || !(await bolehAksesPerusahaan(milik.perusahaanId, pengguna))) return teks(404, "Proyek tidak ditemukan");
     const data = await dataLaporanKeuanganProyek(db, id, pengguna);
     if (!data) return teks(404, "Proyek tidak ditemukan");
     const isi = await buatPdfLaporanKeuanganProyek(data);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { formatTanggal, formatWaktu } from "@/lib/waktu";
@@ -32,7 +33,7 @@ export default async function HalamanDetailBayarMitra({ params }: { params: Prom
       disetujuiOleh: { select: { nama: true } },
     },
   });
-  if (!d || d.proyekId !== id) notFound();
+  if (!d || d.proyekId !== id || !(await bolehAksesPerusahaan(d.perusahaanId))) notFound();
   const keuangan = boleh("anggaran-proyek.lihat") ? `/proyek/${d.proyek.id}/keuangan` : null;
   const sesudahHapus = keuangan && boleh("bagi-hasil.lihat") ? `${keuangan}?tab=bagi-hasil` : keuangan ?? (boleh("proyek.lihat") ? `/proyek/${d.proyek.id}` : "/persetujuan");
   const baris: [string, React.ReactNode][] = [

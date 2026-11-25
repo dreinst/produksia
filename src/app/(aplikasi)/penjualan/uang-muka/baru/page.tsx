@@ -8,7 +8,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatUangMukaFormulir } from "@/lib/aksi/penjualan";
 import { NomorDokumen } from "@/komponen/ui/Lencana";
 import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
-import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { nilaiBrutoKontrak, progresTermin } from "@/lib/rencanaTermin";
 
 export default async function HalamanUangMukaBaru({ searchParams }: { searchParams: Promise<{ pesananId?: string | string[]; rencanaTerminId?: string | string[] }> }) {
@@ -17,9 +17,11 @@ export default async function HalamanUangMukaBaru({ searchParams }: { searchPara
   // parameter berulang berupa larik dan diabaikan, supaya tidak masuk ke penyaring Prisma
   const pesananId = typeof q.pesananId === "string" ? q.pesananId : undefined;
   const rencanaTerminId = typeof q.rencanaTerminId === "string" ? q.rencanaTerminId : undefined;
-  const pesanan = pesananId
+  const pesananMentah = pesananId
     ? await db.pesananPenjualan.findUnique({ where: { id: pesananId }, include: { pelanggan: true, baris: true, uangMuka: { orderBy: { tanggal: "asc" } }, rencanaTermin: { select: { id: true } } } })
     : null;
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
   // dokumen anak (D1 §8.4): kas milik perusahaan pesanan atau bersama, pajak dan kop dari perusahaan pesanan
   const perusahaanId = pesanan?.perusahaanId ?? PERUSAHAAN_UTAMA;
   const [daftarAkun, pengaturan, daftarKop, formatNomor, progres] = await Promise.all([

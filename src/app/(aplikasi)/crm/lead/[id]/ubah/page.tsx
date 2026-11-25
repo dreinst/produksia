@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { daftarPenggunaCrm, teksFieldTambahan } from "@/lib/crm";
 import { ubahLeadFormulir } from "@/lib/aksi/crm";
@@ -16,7 +17,7 @@ export default async function HalamanUbahLead({ params }: { params: Promise<{ id
   await wajibHak("lead.ubah");
   const { id } = await params;
   const lead = await db.lead.findUnique({ where: { id }, include: { pic: { select: { id: true, nama: true } } } });
-  if (!lead) notFound();
+  if (!lead || !(await bolehAksesPerusahaan(lead.perusahaanId))) notFound();
   if (lead.dihapusPada) redirect(`/crm/lead/${id}`);
   const [sumber, penggunaCrm] = await Promise.all([
     db.sumberLead.findMany({ where: { perusahaanId: lead.perusahaanId }, orderBy: [{ urutan: "asc" }, { nama: "asc" }], select: { nama: true } }),

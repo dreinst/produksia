@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { kepalaDisposisi } from "@/lib/berkas";
@@ -47,7 +48,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ kopI
   try {
     const opsi = bacaOpsiCetak(url.searchParams);
     const kop = await db.kopSurat.findUnique({ where: { id: kopId } });
-    if (!kop || kop.dihapusPada) return teks(404, "Kop surat tidak ditemukan");
+    // kop perusahaan yang tidak boleh diakses dijawab sama dengan kop yang tidak ada (temuan tinjau T1 no. 1)
+    if (!kop || kop.dihapusPada || !(await bolehAksesPerusahaan(kop.perusahaanId, pengguna))) return teks(404, "Kop surat tidak ditemukan");
     const jenisCetak = JENIS_CETAK[jenisDok];
     const pilihan = await pilihKopDanTemplate(
       db,

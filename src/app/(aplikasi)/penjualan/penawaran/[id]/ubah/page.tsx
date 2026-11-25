@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, PERAN_TERTINGGI } from "@/lib/hakAkses";
 import { tanggalIso } from "@/lib/waktu";
@@ -30,7 +31,7 @@ export default async function HalamanUbahPenawaran({ params }: { params: Promise
       rencanaTermin: { orderBy: { no: "asc" } },
     },
   });
-  if (!p) notFound();
+  if (!p || !(await bolehAksesPerusahaan(p.perusahaanId))) notFound();
 
   const tampil = nomorTampil(p);
   const jejak = [{ label: "Penjualan" }, { label: "Penawaran", href: "/penjualan/penawaran" }, { label: tampil, href: `/penjualan/penawaran/${p.id}` }, { label: "Ubah" }];

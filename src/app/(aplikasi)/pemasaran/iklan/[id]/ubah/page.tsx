@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { ubahKampanyeFormulir } from "@/lib/aksi/iklan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirKampanye from "@/komponen/iklan/FormulirKampanye";
@@ -16,7 +16,7 @@ export default async function HalamanUbahKampanye({ params }: { params: Promise<
   await wajibHak("kampanye.ubah");
   const { id } = await params;
   const k = await db.kampanye.findFirst({ where: { id, diarsipkanPada: null }, include: { perusahaan: { select: { nama: true } } } });
-  if (!k) notFound();
+  if (!k || !(await bolehAksesPerusahaan(k.perusahaanId))) notFound();
   const lingkup = await lingkupPerusahaan();
   const jejak = [{ label: "Pemasaran" }, { label: "Perencana Iklan Meta", href: "/pemasaran/iklan" }, { label: k.nama, href: `/pemasaran/iklan/${k.id}` }, { label: "Ubah" }];
   if (lingkup.perusahaanId !== null && k.perusahaanId !== lingkup.perusahaanId) {

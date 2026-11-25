@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
-import { PERUSAHAAN_UTAMA, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { ubahPerusahaanFormulir } from "@/lib/aksi/perusahaan";
 import FormPerusahaan, { nilaiAkunPajak } from "@/komponen/FormPerusahaan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -18,7 +18,7 @@ export default async function HalamanUbahPerusahaan({ params }: { params: Promis
   const pengguna = await wajibHak("pengaturan.tulis");
   const { id } = await params;
   const perusahaan = await db.perusahaan.findUnique({ where: { id }, include: { pengaturan: { select: { id: true } } } });
-  if (!perusahaan) notFound();
+  if (!perusahaan || !(await bolehAksesPerusahaan(perusahaan.id))) notFound();
   const utama = id === PERUSAHAAN_UTAMA;
   const [pengaturan, semuaAkun, tanpaPengaturan] = await Promise.all([
     ambilPengaturanPerusahaan(db, id),

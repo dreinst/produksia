@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
-import { PERUSAHAAN_UTAMA, saldoAntarPerusahaan } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, idPerusahaanTerakses, saldoAntarPerusahaan } from "@/lib/perusahaan";
 import { simpanPengaturanUmumFormulir } from "@/lib/aksi/pengaturan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -19,8 +19,11 @@ const LABEL_JENIS: Record<string, string> = { AGENSI: "Agensi", MEREK: "Merek", 
  */
 export default async function HalamanPengaturanPerusahaan() {
   const pengguna = await wajibHak("pengaturan.tulis");
+  // hanya perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1)
+  const terakses = await idPerusahaanTerakses();
   const [daftar, pengaturanUtama, tersimpan, barisPengaturan, antar] = await Promise.all([
     db.perusahaan.findMany({
+      where: terakses ? { id: { in: terakses } } : {},
       orderBy: [{ urutan: "asc" }, { nama: "asc" }],
       select: { id: true, kode: true, nama: true, namaLegal: true, jenis: true, npwp: true, warna: true, aktif: true },
     }),

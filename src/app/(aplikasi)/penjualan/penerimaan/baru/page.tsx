@@ -6,7 +6,7 @@ import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPenerimaanFormulir } from "@/lib/aksi/penjualan";
 import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
-import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanPenerimaanPenjualanBaru({
   searchParams,
@@ -16,12 +16,14 @@ export default async function HalamanPenerimaanPenjualanBaru({
   await wajibHak("penerimaan.buat");
   const { fakturId } = await searchParams;
 
-  const faktur = fakturId
+  const fakturMentah = fakturId
     ? await db.fakturPenjualan.findUnique({
         where: { id: fakturId },
         include: { pelanggan: true, penerimaan: true, retur: { select: { total: true } } },
       })
     : null;
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const faktur = fakturMentah && (await bolehAksesPerusahaan(fakturMentah.perusahaanId)) ? fakturMentah : null;
   // dokumen anak (D1 §8.4): kas milik perusahaan faktur atau bersama, akun PPh 23 dan kop dari perusahaan faktur
   const perusahaanId = faktur?.perusahaanId ?? PERUSAHAAN_UTAMA;
   const [daftarAkun, pengaturan, daftarKop, formatNomor] = await Promise.all([

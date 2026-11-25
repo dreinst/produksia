@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { persetujuanWajib } from "@/lib/persetujuan";
-import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { muatPetaKategori } from "@/lib/kategoriAnggaran";
 import { NAMA_TANPA_KATEGORI, akunKeuanganProyek } from "@/lib/keuanganProyek";
 import { tanggalIso } from "@/lib/waktu";
@@ -24,7 +24,7 @@ export default async function HalamanTalanganBaru({ params }: { params: Promise<
   const pengguna = await wajibHak("talangan-mitra.buat");
   const { id } = await params;
   const proyek = await db.proyek.findUnique({ where: { id }, select: { id: true, kode: true, nama: true, perusahaanId: true, perusahaan: { select: { kode: true, nama: true, warna: true, aktif: true } } } });
-  if (!proyek) notFound();
+  if (!proyek || !(await bolehAksesPerusahaan(proyek.perusahaanId))) notFound();
   const mitra = await db.mitraProyek.findMany({ where: { proyekId: proyek.id }, orderBy: [{ urutan: "asc" }, { dibuatPada: "asc" }, { id: "asc" }], select: { id: true, nama: true } });
   const keuangan = punyaHak(pengguna, "anggaran-proyek.lihat") ? `/proyek/${proyek.id}/keuangan` : null;
   const jejak = [{ label: "Keuangan Proyek", href: keuangan ? "/proyek/keuangan" : undefined }, { label: proyek.kode, href: keuangan ?? undefined }, { label: "Catat talangan" }];

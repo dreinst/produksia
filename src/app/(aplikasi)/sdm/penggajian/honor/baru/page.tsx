@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { buatHonorEventFormulir, pratinjauHonorEvent } from "@/lib/aksi/penggajian";
 import { formatTanggal, hariIniWib } from "@/lib/waktu";
@@ -17,7 +17,7 @@ export default async function HalamanHonorEventBaru({ searchParams }: { searchPa
   const proyekId = Array.isArray(sp.proyek) ? sp.proyek[0] : sp.proyek;
   if (!proyekId) notFound();
   const proyek = await db.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, nama: true, perusahaanId: true } });
-  if (!proyek) notFound();
+  if (!proyek || !(await bolehAksesPerusahaan(proyek.perusahaanId))) notFound();
   const { perusahaanId } = await lingkupPerusahaan();
   if (perusahaanId && perusahaanId !== proyek.perusahaanId) notFound();
   const [siap, akunKas, acara] = await Promise.all([

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { tanggalIso } from "@/lib/waktu";
@@ -16,7 +17,7 @@ export default async function HalamanTampilanPenawaran({ params }: { params: Pro
     where: { id },
     include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }], include: { barang: { select: { kode: true, nama: true, satuan: true } } } } },
   });
-  if (!p) notFound();
+  if (!p || !(await bolehAksesPerusahaan(p.perusahaanId))) notFound();
 
   const opsi = await muatOpsiTampilan(p.perusahaanId);
   const teks: NilaiTeksDokumen = { judulCetak: p.judulCetak, nomorCetak: p.nomorCetak, kopSuratId: p.kopSuratId };

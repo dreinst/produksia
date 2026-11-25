@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { idPerusahaanTerakses } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { periksaKonsistensiPerusahaan, periksaKonsumsiSj, periksaSinkron, type HasilSinkron, type Perbandingan } from "@/lib/sinkron";
@@ -83,19 +84,23 @@ export default async function HalamanIntegritasPerusahaan() {
   const pengguna = await wajibHak("buku-besar.lihat");
   // tautan ke Perusahaan & Pajak hanya untuk yang boleh membukanya (ADMIN punya buku-besar.lihat tanpa pengaturan.tulis)
   const bolehPengaturan = punyaHak(pengguna, "pengaturan.tulis");
+  // pengguna dengan akses terbatas hanya melihat perusahaannya; pemeriksaan gabungan dan lintas perusahaan (yang bisa
+  // menyebut nomor dokumen perusahaan lain) hanya untuk akses semua perusahaan (temuan tinjau T1 no. 1)
+  const terakses = await idPerusahaanTerakses();
+  const aksesPenuh = !terakses;
   const daftar = await db.perusahaan.findMany({
-    where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] },
+    where: { OR: [{ aktif: true }, { jurnal: { some: {} } }], ...(terakses ? { id: { in: terakses } } : {}) },
     orderBy: [{ urutan: "asc" }, { nama: "asc" }],
     select: { id: true, kode: true, nama: true, warna: true, aktif: true },
   });
   const perPerusahaan: (HasilSinkron | null)[] = [];
   for (const p of daftar) perPerusahaan.push(await cobaPeriksa(`sinkron ${p.kode}`, () => periksaSinkron(db, { perusahaanId: p.id })));
-  const gabungan = await cobaPeriksa("sinkron gabungan", () => periksaSinkron(db));
-  const konsistensi = await cobaPeriksa("konsistensi perusahaan", () => periksaKonsistensiPerusahaan(db));
-  const konsumsiSj = await cobaPeriksa("catatan konsumsi surat jalan", () => periksaKonsumsiSj(db));
+  const gabungan = aksesPenuh ? await cobaPeriksa("sinkron gabungan", () => periksaSinkron(db)) : null;
+  const konsistensi = aksesPenuh ? await cobaPeriksa("konsistensi perusahaan", () => periksaKonsistensiPerusahaan(db)) : null;
+  const konsumsiSj = aksesPenuh ? await cobaPeriksa("catatan konsumsi surat jalan", () => periksaKonsumsiSj(db)) : null;
   const subledger: (BarisSubledger[] | null)[] = [];
   for (const p of daftar) subledger.push(await cobaPeriksa(`subledger gaji ${p.kode}`, () => periksaSubledgerGaji(db, p.id)));
-  const subledgerGabungan = await cobaPeriksa("subledger gaji gabungan", () => periksaSubledgerGaji(db));
+  const subledgerGabungan = aksesPenuh ? await cobaPeriksa("subledger gaji gabungan", () => periksaSubledgerGaji(db)) : null;
   const kolomSubledger = (subledgerGabungan ?? subledger.find((x) => x) ?? []).map((b) => ({ kunci: b.kunci, label: b.label, kode: b.kode }));
 
   return (
@@ -143,7 +148,7 @@ export default async function HalamanIntegritasPerusahaan() {
                   }
                 />
               ))}
-              <BarisSinkron label="Gabungan" hasil={gabungan} tebal />
+              {aksesPenuh && <BarisSinkron label="Gabungan" hasil={gabungan} tebal />}
             </tbody>
           </table>
         </div>
@@ -170,7 +175,7 @@ export default async function HalamanIntegritasPerusahaan() {
               </tr>
             </thead>
             <tbody>
-              {[...daftar.map((p, i) => ({ id: p.id, label: <span className="flex flex-wrap items-center gap-2"><LencanaPerusahaan kode={p.kode} warna={p.warna} nama={p.nama} /><span>{p.nama}</span></span>, hasil: subledger[i], tebal: false })), { id: "gabungan", label: <span>Gabungan</span>, hasil: subledgerGabungan, tebal: true }].map((r) => (
+              {[...daftar.map((p, i) => ({ id: p.id, label: <span className="flex flex-wrap items-center gap-2"><LencanaPerusahaan kode={p.kode} warna={p.warna} nama={p.nama} /><span>{p.nama}</span></span>, hasil: subledger[i], tebal: false })), ...(aksesPenuh ? [{ id: "gabungan", label: <span>Gabungan</span>, hasil: subledgerGabungan, tebal: true }] : [])].map((r) => (
                 <tr key={r.id} className={r.tebal ? "bg-slate-50/70 font-semibold" : undefined}>
                   <td>{r.label}</td>
                   {!r.hasil ? (
@@ -200,63 +205,67 @@ export default async function HalamanIntegritasPerusahaan() {
         </div>
       </div>
 
-      <div className="kartu space-y-3">
-        <div>
-          <h2 className="judul-kartu">Konsistensi perusahaan</h2>
-          <p className="subjudul-kartu">Jumlah data yang perusahaannya tidak cocok dengan jurnal, induk, akun, gudang, proyek, barang, karyawan, atau data yang dilampirinya. Semua harus 0.</p>
+      {aksesPenuh && (
+        <>
+        <div className="kartu space-y-3">
+          <div>
+            <h2 className="judul-kartu">Konsistensi perusahaan</h2>
+            <p className="subjudul-kartu">Jumlah data yang perusahaannya tidak cocok dengan jurnal, induk, akun, gudang, proyek, barang, karyawan, atau data yang dilampirinya. Semua harus 0.</p>
+          </div>
+          {!konsistensi ? (
+            <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
+              <Ikon nama="error" className="!text-[18px]" />
+              Gagal diperiksa, lihat log server
+            </p>
+          ) : konsistensi.konsisten ? (
+            <p className="flex items-center gap-2 text-sm text-emerald-700">
+              <Ikon nama="check_circle" className="!text-[18px]" />
+              Semua dokumen dan jurnal konsisten per perusahaan
+            </p>
+          ) : (
+            <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
+              <Ikon nama="error" className="!text-[18px]" />
+              {konsistensi.total} temuan
+            </p>
+          )}
+          {konsistensi && (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {konsistensi.rincian.map((r) => (
+                <li key={r.kode} className="flex items-center justify-between gap-3 py-2">
+                  <span className={r.jumlah > 0 ? "text-rose-700" : "text-slate-600"}>{r.label}</span>
+                  <span className={`angka ${r.jumlah > 0 ? "font-semibold text-rose-700" : "text-slate-500"}`}>{r.jumlah}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {!konsistensi ? (
-          <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
-            <Ikon nama="error" className="!text-[18px]" />
-            Gagal diperiksa, lihat log server
-          </p>
-        ) : konsistensi.konsisten ? (
-          <p className="flex items-center gap-2 text-sm text-emerald-700">
-            <Ikon nama="check_circle" className="!text-[18px]" />
-            Semua dokumen dan jurnal konsisten per perusahaan
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
-            <Ikon nama="error" className="!text-[18px]" />
-            {konsistensi.total} temuan
-          </p>
-        )}
-        {konsistensi && (
-          <ul className="divide-y divide-slate-100 text-sm">
-            {konsistensi.rincian.map((r) => (
-              <li key={r.kode} className="flex items-center justify-between gap-3 py-2">
-                <span className={r.jumlah > 0 ? "text-rose-700" : "text-slate-600"}>{r.label}</span>
-                <span className={`angka ${r.jumlah > 0 ? "font-semibold text-rose-700" : "text-slate-500"}`}>{r.jumlah}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
 
-      <div className="kartu space-y-3">
-        <div>
-          <h2 className="judul-kartu">Catatan konsumsi surat jalan</h2>
-          <p className="subjudul-kartu">Kecocokan faktur penjualan dengan baris surat jalan yang HPP-nya sudah diakui. Semua harus 0.</p>
+        <div className="kartu space-y-3">
+          <div>
+            <h2 className="judul-kartu">Catatan konsumsi surat jalan</h2>
+            <p className="subjudul-kartu">Kecocokan faktur penjualan dengan baris surat jalan yang HPP-nya sudah diakui. Semua harus 0.</p>
+          </div>
+          {!konsumsiSj ? (
+            <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
+              <Ikon nama="error" className="!text-[18px]" />
+              Pemeriksaan catatan konsumsi gagal, lihat log server
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {konsumsiSj.rincian.map((r) => (
+                <li key={r.kode} className="flex items-center justify-between gap-3 py-2">
+                  <span className={r.jumlah > 0 ? "text-rose-700" : "text-slate-600"}>
+                    {r.label}
+                    {r.contoh.length > 0 && <span className="block text-xs text-slate-500">Contoh dokumen: {r.contoh.join(", ")}</span>}
+                  </span>
+                  <span className={`angka ${r.jumlah > 0 ? "font-semibold text-rose-700" : "text-slate-500"}`}>{r.jumlah}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {!konsumsiSj ? (
-          <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
-            <Ikon nama="error" className="!text-[18px]" />
-            Pemeriksaan catatan konsumsi gagal, lihat log server
-          </p>
-        ) : (
-          <ul className="divide-y divide-slate-100 text-sm">
-            {konsumsiSj.rincian.map((r) => (
-              <li key={r.kode} className="flex items-center justify-between gap-3 py-2">
-                <span className={r.jumlah > 0 ? "text-rose-700" : "text-slate-600"}>
-                  {r.label}
-                  {r.contoh.length > 0 && <span className="block text-xs text-slate-500">Contoh dokumen: {r.contoh.join(", ")}</span>}
-                </span>
-                <span className={`angka ${r.jumlah > 0 ? "font-semibold text-rose-700" : "text-slate-500"}`}>{r.jumlah}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }

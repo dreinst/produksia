@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { ubahTampilanDokumenFormulir } from "@/lib/aksi/dokumenPenjualan";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -12,7 +13,7 @@ export default async function HalamanTampilanPenerimaan({ params }: { params: Pr
   await wajibHak("penerimaan.ubah");
   const { id } = await params;
   const r = await db.penerimaanPenjualan.findUnique({ where: { id }, include: { pelanggan: { select: { nama: true } } } });
-  if (!r) notFound();
+  if (!r || !(await bolehAksesPerusahaan(r.perusahaanId))) notFound();
   const { daftarKop } = await muatOpsiTampilan(r.perusahaanId);
 
   return (

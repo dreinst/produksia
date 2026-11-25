@@ -8,7 +8,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { lingkupPerusahaan, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { lingkupPerusahaan, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 const rp = (n: number) => n.toLocaleString("id-ID");
 
@@ -19,7 +19,7 @@ export default async function HalamanLepasAset({ params }: { params: Promise<{ i
     db.asetTetap.findUnique({ where: { id }, include: { penyusutan: true, pelepasan: true, akunAset: true, akunAkumulasiPenyusutan: true, perusahaan: { select: { kode: true, nama: true, warna: true } } } }),
     lingkupPerusahaan(),
   ]);
-  if (!aset) notFound();
+  if (!aset || !(await bolehAksesPerusahaan(aset.perusahaanId))) notFound();
   // Dokumen anak (D1 §7.4 butir 3): jurnal pelepasan milik perusahaan aset, jadi akun kas dan akun laba/rugi yang
   // ditawarkan milik perusahaan itu atau bersama, apa pun lingkupnya. Server memeriksa ulang (pastikanAkunMilik).
   const [akunKas, akunLabaRugi] = await Promise.all([

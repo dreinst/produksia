@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatReturFormulir } from "@/lib/aksi/penjualan";
 import PemilihBarisRetur from "@/komponen/penjualan/PemilihBarisRetur";
-import { saringMilikAtauBersama } from "@/lib/perusahaan";
+import { saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { sisaReturPerBaris } from "@/lib/dokumenPenjualan";
 import { D } from "@/lib/uang";
 
@@ -16,7 +16,7 @@ export default async function HalamanReturPenjualanBaru({
   await wajibHak("retur-penjualan.buat");
   const { fakturId } = await searchParams;
 
-  const faktur = fakturId
+  const fakturMentah = fakturId
     ? await db.fakturPenjualan.findUnique({
         where: { id: fakturId },
         include: {
@@ -26,6 +26,8 @@ export default async function HalamanReturPenjualanBaru({
         },
       })
     : null;
+  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
+  const faktur = fakturMentah && (await bolehAksesPerusahaan(fakturMentah.perusahaanId)) ? fakturMentah : null;
   // dokumen anak (D1 §8.4): gudang milik perusahaan faktur atau bersama
   const daftarGudang = await db.gudang.findMany({ where: saringMilikAtauBersama(faktur?.perusahaanId), orderBy: { nama: "asc" } });
 

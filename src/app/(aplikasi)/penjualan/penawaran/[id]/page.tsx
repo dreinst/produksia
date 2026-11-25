@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
@@ -40,7 +41,7 @@ export default async function HalamanDetailPenawaran({ params }: { params: Promi
       pesanan: { select: { id: true, nomor: true, status: true, tanggal: true } },
     },
   });
-  if (!p) notFound();
+  if (!p || !(await bolehAksesPerusahaan(p.perusahaanId))) notFound();
 
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const draf = p.status === "DRAF";

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { ubahTampilanDokumenFormulir } from "@/lib/aksi/dokumenPenjualan";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -12,7 +13,7 @@ export default async function HalamanTampilanUangMuka({ params }: { params: Prom
   await wajibHak("uang-muka.ubah");
   const { id } = await params;
   const u = await db.uangMukaPelanggan.findUnique({ where: { id }, include: { pelanggan: { select: { nama: true } } } });
-  if (!u) notFound();
+  if (!u || !(await bolehAksesPerusahaan(u.perusahaanId))) notFound();
   const { daftarKop } = await muatOpsiTampilan(u.perusahaanId);
 
   return (

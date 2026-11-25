@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
+import { lingkupPerusahaan, perusahaanFormulir, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { daftarPenggunaCrm, halanganPenawaranLead, pasanganFieldTambahan } from "@/lib/crm";
 import { formatTanggal, formatWaktu } from "@/lib/waktu";
 import { arsipkanLeadFormulir, pindahTahapLeadFormulir, pulihkanLeadFormulir, tambahCatatanLeadFormulir } from "@/lib/aksi/crm";
@@ -37,7 +37,7 @@ export default async function HalamanDetailLead({ params }: { params: Promise<{ 
       pelanggan: { select: { kode: true, nama: true } },
     },
   });
-  if (!lead) notFound();
+  if (!lead || !(await bolehAksesPerusahaan(lead.perusahaanId))) notFound();
   const terarsip = !!lead.dihapusPada;
   const sekarang = new Date();
   const lihatPenawaran = boleh("penawaran.lihat");
