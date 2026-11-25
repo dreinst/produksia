@@ -11,8 +11,9 @@ import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import type { SumberJurnal } from "@/prisma-klien/enums";
 import { bacaProyekId } from "@/lib/proyek";
-import { persetujuanWajib } from "@/lib/persetujuan";
-import { pastikanAkunMilik, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { BERKAS, dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { pastikanAkunMilik, pastikanKaryawanMilik, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { akunGajiBawaan } from "@/lib/sdm";
 
 type InputBarisJurnal = { akunId: string; debit: Desimal; kredit: Desimal; keterangan?: string };
 
@@ -109,7 +110,21 @@ function bacaFormulirKas(dataFormulir: FormData) {
   if (!akunLawanId) throw new Error("Akun lawan wajib dipilih");
   if (akunKasId === akunLawanId) throw new Error("Akun Kas/Bank dan akun lawan tidak boleh sama");
   const jumlah = bacaUang(dataFormulir.get("jumlah"), "Jumlah");
-  return { akunKasId, akunLawanId, keterangan, jumlah };
+  const karyawanId = String(dataFormulir.get("karyawanId") ?? "").trim() || null;
+  return { akunKasId, akunLawanId, keterangan, jumlah, karyawanId };
+}
+
+/**
+ * Kasbon: akun lawan = akun kasbon (pemetaan "piutangKasbon", bawaan 1-1700 Piutang Lain-lain) wajib menyebut
+ * karyawan, supaya subledger kasbon per karyawan selalu cocok dengan saldo akunnya. Karyawan hanya boleh diisi untuk
+ * akun itu.
+ */
+async function periksaKasbon(akunLawanId: string, karyawanId: string | null, perusahaanId: string) {
+  const akunKasbon = (await akunGajiBawaan(db)).piutangKasbon;
+  const kasbon = akunKasbon?.id === akunLawanId;
+  if (kasbon && !karyawanId) throw new Error(`Akun ${akunKasbon!.kode} ${akunKasbon!.nama} dipakai untuk kasbon; pilih karyawannya`);
+  if (!kasbon && karyawanId) throw new Error(`Karyawan hanya diisi untuk kasbon (akun lawan ${akunKasbon?.kode ?? "1-1700"})`);
+  if (karyawanId) await pastikanKaryawanMilik(db, [karyawanId], perusahaanId);
 }
 
 /**
@@ -122,14 +137,16 @@ function bacaFormulirKas(dataFormulir: FormData) {
  */
 async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(jenis === "MASUK" ? "kas-masuk.buat" : "kas-keluar.buat");
-  const { akunKasId, akunLawanId, keterangan, jumlah } = bacaFormulirKas(dataFormulir);
+  const { akunKasId, akunLawanId, keterangan, jumlah, karyawanId } = bacaFormulirKas(dataFormulir);
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
+  await periksaKasbon(akunLawanId, karyawanId, perusahaanId);
   const zero = D(0);
   const halaman = jenis === "MASUK" ? "/kas-bank/masuk" : "/kas-bank/keluar";
   const label = jenis === "MASUK" ? "Kas Masuk" : "Kas Keluar";
 
-  if (!(await persetujuanWajib(db))) {
+  const langsung = !(await persetujuanWajib(db));
+  if (langsung && !karyawanId) {
     await buatJurnalSeimbang(
       keterangan || label,
       jenis === "MASUK"
@@ -154,8 +171,16 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
   // draf dengan akun milik perusahaan lain ditolak sekarang, sama dengan mode langsung, tidak menunggu disetujui
   await pastikanAkunMilik(db, [akunKasId, akunLawanId], perusahaanId);
   const nomor = await nomorDokumenBerikutnya(db.dokumenKas, jenis === "MASUK" ? "KM" : "KK");
-  await db.dokumenKas.create({
-    data: { nomor, perusahaanId, jenis, akunKasId, akunLawanId, jumlah, keterangan: keterangan || null, proyekId, dibuatOleh: pengguna.nama, statusPersetujuan: "DRAFT" },
+  // Kasbon tanpa alur persetujuan tetap disimpan sebagai DokumenKas (langsung disetujui dan dijurnal), karena
+  // dokumen inilah subledger kasbon per karyawan.
+  await db.$transaction(async (tx) => {
+    const d = await tx.dokumenKas.create({
+      data: {
+        nomor, perusahaanId, jenis, akunKasId, akunLawanId, jumlah, keterangan: keterangan || null, proyekId, karyawanId, dibuatOleh: pengguna.nama,
+        ...(langsung ? dataLangsungDisetujui(pengguna) : { statusPersetujuan: "DRAFT" as const }),
+      },
+    });
+    if (langsung) await BERKAS.dokumenKas.posting(tx, d.id);
   });
 
   revalidatePath(halaman);

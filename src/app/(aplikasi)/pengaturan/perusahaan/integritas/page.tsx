@@ -7,6 +7,7 @@ import { periksaKonsistensiPerusahaan, periksaKonsumsiSj, periksaSinkron, type H
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import Ikon from "@/komponen/ui/Ikon";
+import { periksaSubledgerGaji, type BarisSubledger } from "@/lib/integritasGaji";
 
 const KOLOM: { kunci: Exclude<keyof HasilSinkron, "pemetaanAda" | "seimbang" | "totalDebit" | "totalKredit">; label: string }[] = [
   { kunci: "persediaan", label: "Persediaan" },
@@ -92,6 +93,10 @@ export default async function HalamanIntegritasPerusahaan() {
   const gabungan = await cobaPeriksa("sinkron gabungan", () => periksaSinkron(db));
   const konsistensi = await cobaPeriksa("konsistensi perusahaan", () => periksaKonsistensiPerusahaan(db));
   const konsumsiSj = await cobaPeriksa("catatan konsumsi surat jalan", () => periksaKonsumsiSj(db));
+  const subledger: (BarisSubledger[] | null)[] = [];
+  for (const p of daftar) subledger.push(await cobaPeriksa(`subledger gaji ${p.kode}`, () => periksaSubledgerGaji(db, p.id)));
+  const subledgerGabungan = await cobaPeriksa("subledger gaji gabungan", () => periksaSubledgerGaji(db));
+  const kolomSubledger = (subledgerGabungan ?? subledger.find((x) => x) ?? []).map((b) => ({ kunci: b.kunci, label: b.label, kode: b.kode }));
 
   return (
     <div className="space-y-6">
@@ -139,6 +144,57 @@ export default async function HalamanIntegritasPerusahaan() {
                 />
               ))}
               <BarisSinkron label="Gabungan" hasil={gabungan} tebal />
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="kartu kartu-tabel">
+        <div className="kepala-kartu">
+          <div>
+            <h2 className="judul-kartu">Subledger penggajian</h2>
+            <p className="subjudul-kartu">Saldo akun dibandingkan dengan dokumen sumbernya: penggajian dan honor event yang disetujui, pelunasan honor, serta kas masuk dan kas keluar (setoran pajak dan BPJS, kasbon). Jurnal umum ke akun ini muncul sebagai selisih.</p>
+          </div>
+        </div>
+        <div className="bungkus-tabel">
+          <table className="tabel min-w-[44rem]">
+            <thead>
+              <tr>
+                <th>Perusahaan</th>
+                {kolomSubledger.map((k) => (
+                  <th key={k.kunci} className="text-center">
+                    {k.label}
+                    {k.kode && <span className="block text-xs font-normal text-slate-500 mono">{k.kode}</span>}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[...daftar.map((p, i) => ({ id: p.id, label: <span className="flex flex-wrap items-center gap-2"><LencanaPerusahaan kode={p.kode} warna={p.warna} nama={p.nama} /><span>{p.nama}</span></span>, hasil: subledger[i], tebal: false })), { id: "gabungan", label: <span>Gabungan</span>, hasil: subledgerGabungan, tebal: true }].map((r) => (
+                <tr key={r.id} className={r.tebal ? "bg-slate-50/70 font-semibold" : undefined}>
+                  <td>{r.label}</td>
+                  {!r.hasil ? (
+                    <td colSpan={Math.max(1, kolomSubledger.length)} className="text-rose-700">Gagal diperiksa, lihat log server</td>
+                  ) : (
+                    r.hasil.map((b) => (
+                      <td key={b.kunci} className="text-center">
+                        {!b.kode ? (
+                          <span className="text-amber-700 text-sm">Akun belum ada</span>
+                        ) : b.sinkron ? (
+                          <span className="inline-flex flex-col items-center gap-0.5">
+                            <Cocok />
+                            <span className="angka text-xs text-slate-500">Rp {Number(b.bukuBesar).toLocaleString("id-ID")}</span>
+                          </span>
+                        ) : (
+                          <span className="angka font-semibold text-rose-700" title={`Buku besar ${Number(b.bukuBesar).toLocaleString("id-ID")}, dokumen ${Number(b.dokumen).toLocaleString("id-ID")}`}>
+                            Rp {Number(b.selisih).toLocaleString("id-ID")}
+                          </span>
+                        )}
+                      </td>
+                    ))
+                  )}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

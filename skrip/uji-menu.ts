@@ -112,6 +112,7 @@ const BEKU_OPERASIONAL: GrupBeku[] = [
       { href: "/data-induk/karyawan", label: "Karyawan", hak: "sdm.lihat" },
       { href: "/data-induk/departemen", label: "Departemen", hak: "sdm.lihat" },
       { href: "/sdm/penggajian", label: "Penggajian", kode: "GJ", hak: "penggajian.lihat" },
+      { href: "/sdm/komponen-gaji", label: "Komponen Gaji", hak: "penggajian.lihat" },
     ],
   },
 ];

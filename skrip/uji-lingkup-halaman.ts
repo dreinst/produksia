@@ -9,6 +9,7 @@ import { PERUSAHAAN_UTAMA, lingkupArsip, lingkupPerusahaan, perusahaanFormulir, 
 import { lupakanKonsistensiTersimpan, periksaKonsistensiTersimpan } from "../src/lib/sinkron";
 import FormulirAksi from "../src/komponen/FormulirAksi";
 import EditorBarisPenggajian from "../src/komponen/sdm/EditorBarisPenggajian";
+import EditorGajiBulanan from "../src/komponen/sdm/EditorGajiBulanan";
 import DaftarDokumenKasDraf from "../src/komponen/kas-bank/DaftarDokumenKasDraf";
 import HalamanPersetujuan from "../src/app/(aplikasi)/persetujuan/page";
 import HalamanPenggajianBaru from "../src/app/(aplikasi)/sdm/penggajian/baru/page";
@@ -78,6 +79,10 @@ async function render(node: ReactNode): Promise<HasilRender> {
       hasil.karyawan = el.props.daftarKaryawan as { id: string }[];
       return;
     }
+    if (el.type === EditorGajiBulanan) {
+      hasil.karyawan = (el.props.barisAwal as { karyawanId: string }[]).map((b) => ({ id: b.karyawanId }));
+      return;
+    }
     if (el.type === "th") {
       const isi: string[] = [];
       await jalan(el.props.children as ReactNode, isi);
@@ -119,6 +124,7 @@ const menungguLain = (teks: string) => Number(/Ada (\d+) dokumen menunggu di per
 async function bersihkanData() {
   await db.dokumenKas.deleteMany({ where: { nomor: { startsWith: `${AWALAN}-` } } });
   await db.asetTetap.deleteMany({ where: { kode: { startsWith: `${AWALAN}-` } } });
+  await db.komponenGaji.deleteMany({ where: { karyawan: { kode: { startsWith: `${AWALAN}-` } } } });
   await db.karyawan.deleteMany({ where: { kode: { startsWith: `${AWALAN}-` } } });
   const jurnal = await db.jurnal.findMany({ where: { nomor: { startsWith: `${AWALAN}-` } }, select: { id: true } });
   await db.barisJurnal.deleteMany({ where: { jurnalId: { in: jurnal.map((j) => j.id) } } });
@@ -237,6 +243,10 @@ async function main() {
     // ---------- 4. Proses Gaji ----------
     const karyawanT = await db.karyawan.create({ data: { kode: `${AWALAN}-K1`, nama: "Karyawan Uji TAPUSSA", perusahaanId: "tapussa", gajiPokok: 1000 } });
     const karyawanU = await db.karyawan.create({ data: { kode: `${AWALAN}-K2`, nama: "Karyawan Uji Utama", perusahaanId: PERUSAHAAN_UTAMA, gajiPokok: 1000 } });
+    // Proses Gaji berincian hanya memuat karyawan dengan komponen gaji yang disetujui Owner
+    for (const k of [karyawanT, karyawanU]) {
+      await db.komponenGaji.create({ data: { karyawanId: k.id, berlakuMulai: "2000-01", gajiPokok: 1000, alasan: "uji lingkup", status: "DISETUJUI", diajukanOlehNama: "uji" } });
+    }
     const gaji = (perusahaan: string, param: Record<string, string> = {}, peran?: string) => dengan({ perusahaan, peran }, async () => render(await HalamanPenggajianBaru(sp(param))));
     const isianPerusahaan = (h: HasilRender) => h.isian.filter((i) => i.name === "perusahaanId");
     const adaPemilih = (h: HasilRender) => h.isian.some((i) => i.name === "perusahaan" && i.type === "select");

@@ -45,3 +45,13 @@ export function bacaWaktuLokal(teks: string): Date | null {
   if (nilaiWaktuLokal(hasil) !== `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`) return null;
   return hasil;
 }
+
+/** Tanggal hari ini menurut WIB, "YYYY-MM-DD" (server berjalan dalam UTC). */
+export function hariIniWib(): string {
+  return new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** Bulan ini menurut WIB, "YYYY-MM". */
+export function bulanIniWib(): string {
+  return hariIniWib().slice(0, 7);
+}

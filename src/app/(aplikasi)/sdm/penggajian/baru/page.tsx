@@ -1,12 +1,15 @@
 import { wajibHak } from "@/lib/otentikasi";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
-import { daftarKaryawanAktif, akunGajiBawaan } from "@/lib/sdm";
+import { akunGajiBawaan } from "@/lib/sdm";
+import { siapkanGajiBulanan } from "@/lib/penggajianSiapkan";
 import { daftarProyekAktif } from "@/lib/proyek";
-import { buatPenggajianFormulir } from "@/lib/aksi/sdm";
+import { buatGajiBulananFormulir, pratinjauGajiBulanan } from "@/lib/aksi/penggajian";
 import { PERINGATAN_TANPA_EVENT } from "@/lib/verifikasi";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
-import EditorBarisPenggajian from "@/komponen/sdm/EditorBarisPenggajian";
+import EditorGajiBulanan from "@/komponen/sdm/EditorGajiBulanan";
+import Link from "next/link";
+import { bulanIniWib, hariIniWib } from "@/lib/waktu";
 import KolomPerusahaan from "@/komponen/KolomPerusahaan";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { db } from "@/lib/db";
@@ -23,18 +26,29 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
   const mentah = Array.isArray(sp.perusahaan) ? sp.perusahaan[0] : sp.perusahaan;
   const dipilih = p ? null : (semuaPerusahaan.find((x) => x.id === mentah) ?? null);
   const pf = p ?? dipilih?.id ?? null;
-  const [daftarAkunKas, daftarKaryawan, daftarProyek, gaji] = pf
-    ? await Promise.all([daftarAkunKasBank(db, pf), daftarKaryawanAktif(db, pf), daftarProyekAktif(db, pf), akunGajiBawaan()])
-    : [[], [], [], await akunGajiBawaan()];
-  const bulanIni = new Date().toISOString().slice(0, 7);
-  const hariIni = new Date().toISOString().slice(0, 10);
+  const bulanIni = bulanIniWib();
+  const hariIni = hariIniWib();
+  const periodeMentah = Array.isArray(sp.periode) ? sp.periode[0] : sp.periode;
+  const periode = periodeMentah && /^\d{4}-(0[1-9]|1[0-2])$/.test(periodeMentah) && periodeMentah <= bulanIni ? periodeMentah : bulanIni;
+  const [daftarAkunKas, daftarProyek, gaji] = pf ? await Promise.all([daftarAkunKasBank(db, pf), daftarProyekAktif(db, pf), akunGajiBawaan()]) : [[], [], await akunGajiBawaan()];
+  // baris awal dihitung dengan rumus yang sama dengan saat disimpan (src/lib/penggajianSiapkan.ts)
+  let siap: Awaited<ReturnType<typeof pratinjauGajiBulanan>> | null = null;
+  if (pf) {
+    // tanpa isian: semua karyawan yang memenuhi syarat dengan isian bawaan
+    try {
+      const awal = await siapkanGajiBulanan(db, pf, periode);
+      siap = await pratinjauGajiBulanan(pf, periode, awal.baris.map((b) => ({ karyawanId: b.karyawan.id, alpa: b.hasil.alpa, bulanTerakhir: b.hasil.metodePph === "PASAL17_TAHUNAN" })));
+    } catch (e) {
+      siap = { ok: false, galat: e instanceof Error ? e.message : String(e) };
+    }
+  }
 
   return (
     <div className="space-y-6 max-w-5xl">
       <KepalaHalaman
         jejak={[{ label: "SDM" }, { label: "Penggajian", href: "/sdm/penggajian" }]}
         judul="Proses Gaji Baru"
-        subjudul="Satu proses per bulan untuk semua karyawan aktif yang diikutkan. Jurnal: Dr Beban Gaji Pokok + Tunjangan / Cr Hutang Potongan (bila ada) / Cr Kas-Bank."
+        subjudul="Satu proses per bulan untuk karyawan inhouse dengan komponen gaji yang disetujui Owner. PPh 21 TER (bulan terakhir: Pasal 17 setahun), BPJS, kasbon, dan honor event inhouse dihitung otomatis."
       />
 
       {!gaji.bebanGaji && (
@@ -64,8 +78,27 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
       )}
 
       {pf && (
+        <form method="get" className="kartu flex flex-wrap items-end gap-3 max-w-2xl">
+          {dipilih && <input type="hidden" name="perusahaan" value={dipilih.id} />}
+          <div className="bidang">
+            <label className="label" htmlFor="pilih-periode">Periode *</label>
+            <input id="pilih-periode" name="periode" type="month" required defaultValue={periode} max={bulanIni} className="isian" />
+          </div>
+          <button type="submit" className="tombol tombol-garis">Hitung periode ini</button>
+          <Link href="/sdm/komponen-gaji" className="tombol tombol-garis">Komponen Gaji</Link>
+        </form>
+      )}
+
+      {siap && !siap.ok && <div className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{siap.galat}</div>}
+      {siap?.ok && siap.peringatan.length > 0 && (
+        <ul className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 list-disc pl-6">
+          {siap.peringatan.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+
+      {pf && siap?.ok && (
       <FormulirAksi
-        aksi={buatPenggajianFormulir}
+        aksi={buatGajiBulananFormulir}
         className="kartu grid grid-cols-1 md:grid-cols-2 gap-4"
         verifikasi={{ judul: "Periksa proses gaji", peringatan: [PERINGATAN_TANPA_EVENT] }}
       >
@@ -91,9 +124,10 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
           </>
         )}
         <div className="bidang">
-          <label className="label" htmlFor="periode">Periode *</label>
-          <input id="periode" name="periode" type="month" required defaultValue={bulanIni} max={bulanIni} className="isian" />
-          <span className="petunjuk">Satu proses per bulan; koreksi = hapus lalu proses ulang.</span>
+          <span className="label">Periode</span>
+          <input type="hidden" name="periode" value={periode} />
+          <div className="isian bg-slate-50 text-slate-700 mono" aria-readonly="true">{periode}</div>
+          <span className="petunjuk">Satu proses per bulan; koreksi = batalkan lalu proses ulang.</span>
         </div>
         <div className="bidang">
           <label className="label" htmlFor="tanggal">Tanggal pembayaran *</label>
@@ -123,9 +157,7 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
           <input id="keterangan" name="keterangan" className="isian" placeholder="mis. Gaji bulan berjalan" />
         </div>
 
-        <EditorBarisPenggajian
-          daftarKaryawan={daftarKaryawan.map((k) => ({ id: k.id, kode: k.kode, nama: k.nama, jabatan: k.jabatan, gajiPokok: Number(k.gajiPokok), tunjangan: Number(k.tunjangan) }))}
-        />
+        <EditorGajiBulanan key={`${pf}-${periode}`} perusahaanId={pf} bulan={periode} barisAwal={siap.baris} />
 
         <div className="md:col-span-2">
           <button type="submit" className="tombol tombol-utama">

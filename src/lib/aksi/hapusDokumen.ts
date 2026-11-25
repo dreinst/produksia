@@ -697,34 +697,56 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         return;
       }
       case "penggajian": {
-        const d = await tx.penggajian.findUniqueOrThrow({ where: { id }, include: { jurnal: { include: { baris: true } } } });
+        const d = await tx.penggajian.findUniqueOrThrow({ where: { id }, include: { jurnal: { include: { baris: true } }, jurnalPelunasan: { include: { baris: true } } } });
         if (d.dibatalkanPada) throw new Error(`${d.nomor} sudah dibatalkan`);
+        const label = d.jenis === "HONOR_EVENT" ? `Honor Event ${d.nomor}` : `Penggajian periode ${d.bulan}`;
+        if (d.jenis === "HONOR_EVENT") {
+          // honor karyawan inhouse yang sudah masuk gaji bulanan harus dilepas dulu lewat pembatalan gaji itu
+          const dipakai = await tx.barisPenggajian.findFirst({ where: { penggajianId: id, lunasLewatGaji: { dibatalkanPada: null } }, select: { lunasLewatGaji: { select: { nomor: true } } } });
+          if (dipakai?.lunasLewatGaji) throw new Error(`${d.nomor} sudah dibayar lewat gaji ${dipakai.lunasLewatGaji.nomor}; batalkan gaji itu dulu`);
+        }
         if (d.statusPersetujuan === "DISETUJUI" && d.jurnal) {
           // Gaji yang sudah masuk buku besar tidak dihapus fisik: jurnal asal tetap, lalu dibalik oleh jurnal GJB
           // bertanggal hari pembatalan (debit dan kredit ditukar). Dokumen tetap ada sebagai jejak, bertanda
-          // dibatalkan, dan kuncinya dilepas supaya bulan itu bisa diproses ulang.
+          // dibatalkan, dan kuncinya dilepas supaya bulan (atau rekap absen proyek) itu bisa diproses ulang.
           const sekarang = new Date();
-          const pembalik = await catatJurnal(
-            tx,
-            "GJB",
-            `Pembatalan ${d.nomor} (${d.jurnal.nomor}) penggajian ${d.bulan}`,
-            "PENGGAJIAN",
-            d.jurnal.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? d.jurnal!.nomor}` })),
-            { tanggal: sekarang, proyekId: d.jurnal.proyekId, perusahaanId: d.perusahaanId },
-          );
-          const batalKe = (await tx.penggajian.count({ where: { perusahaanId: d.perusahaanId, bulan: d.bulan, batalKe: { gt: 0 } } })) + 1;
+          const balik = (j: NonNullable<typeof d.jurnal>, judul: string) =>
+            catatJurnal(
+              tx,
+              "GJB",
+              `Pembatalan ${d.nomor} (${j.nomor}) ${judul}`,
+              "PENGGAJIAN",
+              j.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? j.nomor}` })),
+              { tanggal: sekarang, proyekId: j.proyekId, perusahaanId: d.perusahaanId },
+            );
+          const pembalik = await balik(d.jurnal, d.jenis === "HONOR_EVENT" ? "honor event" : `penggajian ${d.bulan}`);
+          const pembalikLunas = d.jurnalPelunasan ? await balik(d.jurnalPelunasan, "pelunasan honor") : null;
+          const batalKe =
+            (await tx.penggajian.count({
+              where: d.jenis === "HONOR_EVENT" ? { jenis: "HONOR_EVENT", proyekId: d.proyekId, honorKe: d.honorKe, batalKe: { gt: 0 } } : { jenis: "GAJI_BULANAN", perusahaanId: d.perusahaanId, bulan: d.bulan, batalKe: { gt: 0 } },
+            })) + 1;
           await tx.penggajian.update({
             where: { id },
             data: { dibatalkanPada: sekarang, dibatalkanOlehNama: pengguna.nama, jurnalPembalikId: pembalik?.id ?? null, batalKe, periode: `${d.periode}#batal${batalKe}` },
           });
-          await catatLog(tx, pengguna, jenis, d.nomor, `Penggajian periode ${d.bulan} dibatalkan (${d.totalDibayar} dibayar); jurnal ${d.jurnal.nomor} dibalik oleh ${pembalik?.nomor ?? "-"}`);
+          // lepas honor inhouse yang dilunasi gaji ini dan rekap absen yang dipakai honor ini
+          await tx.barisPenggajian.updateMany({ where: { lunasLewatGajiId: id }, data: { lunasLewatGajiId: null } });
+          await tx.rekapKehadiranMasuk.updateMany({ where: { penggajianId: id }, data: { penggajianId: null } });
+          await catatLog(
+            tx,
+            pengguna,
+            jenis,
+            d.nomor,
+            `${label} dibatalkan (${d.totalDibayar} dibayar); jurnal ${d.jurnal.nomor} dibalik oleh ${pembalik?.nomor ?? "-"}${d.jurnalPelunasan ? `, pelunasan ${d.jurnalPelunasan.nomor} dibalik oleh ${pembalikLunas?.nomor ?? "-"}` : ""}`,
+          );
           return;
         }
+        // draf atau ditolak: baris honor inhouse dan rekap absen terlepas lewat onDelete SetNull
         await tx.barisPenggajian.deleteMany({ where: { penggajianId: id } });
         await tx.penggajian.delete({ where: { id } });
         await hapusJurnal(tx, d.jurnalId);
         // bulan, bukan periode: periode perusahaan selain utama berisi kunci internal YYYY-MM@id (utama identik)
-        await catatLog(tx, pengguna, jenis, d.nomor, `Penggajian periode ${d.bulan} dibatalkan (${d.totalDibayar} dibayar); beban dan kas dibalik`);
+        await catatLog(tx, pengguna, jenis, d.nomor, `${label} dibatalkan (${d.totalDibayar} dibayar); beban dan kas dibalik`);
         return;
       }
       case "aset": {

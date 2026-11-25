@@ -27,13 +27,14 @@ export default async function HalamanKasMasuk({ searchParams }: { searchParams: 
   const pf = perusahaanFormulir(lingkup);
   const cari = { sumber: "KAS_MASUK" as const, ...(param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }] } : {}) };
   const where = p ? { AND: [cari, { perusahaanId: p }] } : cari;
-  const [daftarAkunKas, daftarAkun, total, daftarJurnal, daftarProyek, semuaPerusahaan] = await Promise.all([
+  const [daftarAkunKas, daftarAkun, total, daftarJurnal, daftarProyek, semuaPerusahaan, daftarKaryawanKasbon] = await Promise.all([
     daftarAkunKasBank(db, pf),
     db.akun.findMany({ where: { kelompok: false, ...saringMilikAtauBersama(pf) }, orderBy: { kode: "asc" } }),
     db.jurnal.count({ where }),
     db.jurnal.findMany({ where, include: { baris: { include: { akun: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } }, orderBy: { tanggal: "desc" }, skip: param.lewati, take: param.ambil }),
     db.proyek.findMany({ where: { status: { notIn: ["BATAL", "DIARSIP"] }, ...(pf ? { perusahaanId: pf } : {}) }, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, perusahaanId: true } }),
     daftarPerusahaan(true),
+    db.karyawan.findMany({ where: { status: "AKTIF", ...(pf ? { perusahaanId: pf } : {}) }, orderBy: { nama: "asc" }, select: { id: true, kode: true, nama: true } }),
   ]);
   const kodePerusahaan = new Map(semuaPerusahaan.map((x) => [x.id, x.kode]));
   const akhiran = (milik: string | null) => (!pf && milik ? ` · ${kodePerusahaan.get(milik) ?? milik}` : "");
@@ -78,6 +79,19 @@ export default async function HalamanKasMasuk({ searchParams }: { searchParams: 
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="bidang">
+          <label className="label" htmlFor="karyawanId">Karyawan (khusus kasbon)</label>
+          <select id="karyawanId" name="karyawanId" className="isian" defaultValue="">
+            <option value="">Bukan kasbon</option>
+            {daftarKaryawanKasbon.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.kode} - {k.nama}
+              </option>
+            ))}
+          </select>
+          <span className="petunjuk">Wajib bila akun lawan 1-1700 Piutang Lain-lain (pengembalian kasbon tunai); kosongkan untuk akun lain.</span>
         </div>
 
         <div className="bidang">
