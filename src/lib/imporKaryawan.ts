@@ -45,7 +45,7 @@ export function lembarTemplat(): Lembar {
 }
 
 export const PETUNJUK_IMPOR = [
-  "Kode dan Nama wajib. Kode yang sudah ada diperbarui, kode baru dibuat.",
+  "Kode dan Nama wajib. Kode yang sudah ada diperbarui hanya pada kolom yang ada di berkas dan selnya terisi; sel kosong tidak menghapus data lama. Kode baru dibuat.",
   `Jenis: ${DAFTAR_JENIS_KARYAWAN.join(" atau ")} (kosong = INHOUSE). Status: AKTIF atau NONAKTIF (kosong = AKTIF).`,
   "Perusahaan diisi kode perusahaan (mis. DPRO); kosong = D'Production.",
   "Tanggal bergabung YYYY-MM-DD atau sel tanggal Excel. Departemen harus sudah ada di data induk.",
@@ -73,7 +73,8 @@ export type DataBarisImpor = {
 };
 
 export type HasilPeriksaImpor = { galatBerkas: string | null; peringatan?: string | null; baris: HasilBarisImpor[] };
-export type HasilBarisImpor = { nomor: number; kode: string; nama: string; aksi: "BARU" | "UBAH"; galat: string[]; data: DataBarisImpor | null };
+/** Kode baru: semua kolom (kosong = bawaan). Kode lama: hanya kolom yang ada di berkas dan selnya terisi. */
+export type HasilBarisImpor = { nomor: number; kode: string; nama: string; aksi: "BARU" | "UBAH"; galat: string[]; data: (Pick<DataBarisImpor, "kode" | "nama"> & Partial<DataBarisImpor>) | null };
 
 const normalKepala = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const PETA_KEPALA = new Map<string, KunciKolom>(KOLOM_IMPOR.flatMap((k) => [[normalKepala(k.kunci), k.kunci] as const, [normalKepala(k.label), k.kunci] as const]));
@@ -192,7 +193,18 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
       gajiPokok,
       tunjangan,
     };
-    return { nomor, kode, nama, aksi: lama ? "UBAH" : "BARU", galat, data: galat.length ? null : data };
+    // Kode lama: kolom yang tidak ada di berkas atau selnya kosong tidak menimpa data lama (temuan tinjau T1 no. 2)
+    const KOLOM_KE_DATA: Record<string, (keyof DataBarisImpor)[]> = { perusahaan: ["perusahaanId"], departemen: ["departemenId"] };
+    const isi = lama
+      ? (Object.fromEntries(
+          Object.entries(data).filter(([k]) => {
+            if (k === "kode" || k === "nama") return true;
+            const kolom = Object.entries(KOLOM_KE_DATA).find(([, d]) => d.includes(k as keyof DataBarisImpor))?.[0] ?? k;
+            return indeks.has(kolom as KunciKolom) && ambil(sel, kolom as KunciKolom) !== "";
+          }),
+        ) as HasilBarisImpor["data"])
+      : data;
+    return { nomor, kode, nama, aksi: lama ? "UBAH" : "BARU", galat, data: galat.length ? null : isi };
   });
   return { galatBerkas: null, peringatan: tidakDikenal.length ? `Kolom tidak dikenal diabaikan: ${tidakDikenal.join(", ")}` : null, baris: hasil };
 }
@@ -203,13 +215,13 @@ export async function simpanImporKaryawan(tx: Prisma.TransactionClient, baris: H
   for (const b of baris) {
     if (!b.data) throw new Error(`Baris ${b.nomor} masih bergalat`);
     const { kode, ...isi } = b.data;
-    const lama = await tx.karyawan.findUnique({ where: { kode }, select: { id: true, absenUserId: true } });
+    const lama = await tx.karyawan.findUnique({ where: { kode }, select: { id: true, absenUserId: true, perusahaanId: true } });
     if (lama?.absenUserId != null) throw new Error(`${kode} adalah crew dproabsent; ubah datanya di aplikasi absen`);
     if (lama) {
       await tx.karyawan.update({ where: { id: lama.id }, data: isi });
       ubah++;
     } else {
-      await tx.karyawan.create({ data: { kode, ...isi } });
+      await tx.karyawan.create({ data: { kode, ...(isi as Omit<DataBarisImpor, "kode">) } });
       baru++;
     }
   }

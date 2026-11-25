@@ -73,7 +73,11 @@ async function main() {
     const s3 = await jalan(berkas("ubah.csv", buatCsv([["kode", "nama", "jabatan"], [`${AW}-1`, "Budi Impor Baru", "Kepala Keuangan"]])), "simpan");
     const budi2 = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-1` } });
     pastikan(s3.tersimpan?.ubah === 1 && budi2.nama === "Budi Impor Baru" && budi2.jabatan === "Kepala Keuangan", "kode yang ada diperbarui (kepala kolom berupa kunci juga dikenali)");
-    pastikan((await db.logAktivitas.count({ where: { jenis: "Karyawan", aksi: "IMPOR" } })) === 2, "dua impor tercatat di log aktivitas");
+    pastikan(budi2.telepon === "6281234567890" && Number(budi2.gajiPokok) === 5_000_000 && budi2.statusPtkp === "K/1" && budi2.departemenId === budi.departemenId && budi2.perusahaanId === "utama", "kolom yang tidak ada di berkas tidak terhapus (HP, gaji, PTKP, departemen tetap)");
+    const s3b = await jalan(berkas("ubah-kosong.csv", buatCsv([["kode", "nama", "telepon", "statusPtkp"], [`${AW}-1`, "Budi Impor Baru", "", "TK/1"]])), "simpan");
+    const budi3 = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-1` } });
+    pastikan(s3b.tersimpan?.ubah === 1 && budi3.telepon === "6281234567890" && budi3.statusPtkp === "TK/1", "sel kosong tidak menghapus data lama; sel terisi memperbarui");
+    pastikan((await db.logAktivitas.count({ where: { jenis: "Karyawan", aksi: "IMPOR" } })) === 3, "tiga impor tercatat di log aktivitas");
 
     console.log("=== 4. Hak ===");
     process.env.UJI_PERAN = "ADMIN";
