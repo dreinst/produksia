@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { db } from "../src/lib/db";
+import { db as dbAsli } from "../src/lib/db";
+import type { Prisma } from "../src/prisma-klien/client";
 import { PERUSAHAAN_UTAMA } from "../src/lib/perusahaan";
 import { rapikanTelepon } from "../src/lib/karyawan";
 import { tanggalIso } from "../src/lib/waktu";
@@ -20,8 +21,11 @@ import { D } from "../src/lib/uang";
  * Pakai:  npx tsx skrip/impor-integrasi-absen.ts --sumber <folder> [--terapkan] [--laporan <berkas.json>]
  * Tanpa --terapkan hanya menghitung dan mencetak ringkasan (tidak menulis). Menjalankan ulang aman: karyawan dicocokkan
  * lewat absenUserId, tautan lewat absenEventId, Proyek baru lewat kode ABS-<id>, arsip lewat id Assignment.
- * Kolom milik Produksia (jenis, akun beban, gaji, jabatan) tidak ditimpa saat karyawan sudah ada; nama, HP, rekening,
- * dan status aktif mengikuti dproabsent (satu penulis per kolom).
+ * Menjalankan ulang tidak menimpa perubahan sesudah impor pertama (temuan tinjau T1 no. 6): karyawan yang sudah ada
+ * hanya diisi kolom yang masih kosong (status tidak disentuh; sinkron berikutnya lewat API integrasi), tautan acara
+ * yang sudah ada tidak diubah, dan Proyek ABS-* yang pernah dibuat lalu dihapus tidak dibuat lagi (dicatat di
+ * StatusIntegrasi "impor_absen_proyek_dibuat"). Kode CRW-* yang sudah dipakai karyawan lain dilaporkan sebagai
+ * bentrok dan dilewati. Dengan --terapkan semua penulisan berjalan dalam satu transaksi.
  */
 
 type CrewAbsen = { id: number; name: string; phone: string; bankAccount: string | null; active: boolean; legacyId: number | null; createdAt: string; absenPertama: string | null };
@@ -124,7 +128,10 @@ function jarakHari(a1: Date, a2: Date, b1: Date, b2: Date): number {
   return 0;
 }
 
-async function main() {
+type Klien = Prisma.TransactionClient | typeof dbAsli;
+const KUNCI_PROYEK_DIBUAT = "impor_absen_proyek_dibuat";
+
+async function main(db: Klien) {
   const crew = baca<CrewAbsen[]>("absen-crew.json");
   const acara = baca<AcaraAbsen[]>("absen-event.json");
   const crewDprod = baca<CrewDprod[]>("dprod-crew.json");
@@ -136,7 +143,8 @@ async function main() {
   const akunCrew = await db.akun.findUnique({ where: { kode: "5-1200" }, select: { id: true } });
   if (!akunCrew) console.warn("Akun 5-1200 tidak ada; akun beban crew dikosongkan");
   const sudah = new Map((await db.karyawan.findMany({ where: { absenUserId: { not: null } }, select: { id: true, absenUserId: true } })).map((k) => [k.absenUserId!, k.id]));
-  const hitungCrew = { baru: 0, diperbarui: 0, tanpaAbsen: 0, rekeningDipakai: 0, rekeningDiabaikan: 0, hpTidakSah: 0 };
+  const hitungCrew = { baru: 0, diperbarui: 0, tetap: 0, bentrok: 0, tanpaAbsen: 0, rekeningDipakai: 0, rekeningDiabaikan: 0, hpTidakSah: 0 };
+  const bentrokKode: string[] = [];
   for (const c of crew) {
     const rekening = rekeningDari(c.bankAccount);
     if (rekening) hitungCrew.rekeningDipakai++;
@@ -147,8 +155,16 @@ async function main() {
     if (!pertama) hitungCrew.tanpaAbsen++;
     const milikAbsen = { nama: c.name.trim(), telepon, status: c.active ? "AKTIF" : "NONAKTIF", bankRekening: rekening, bankAtasNama: rekening ? c.name.trim() : null };
     if (sudah.has(c.id)) {
-      hitungCrew.diperbarui++;
-      if (terapkan) await db.karyawan.update({ where: { id: sudah.get(c.id)! }, data: milikAbsen });
+      // hanya kolom yang masih kosong; nama dan status yang sudah ada tidak ditimpa
+      const kini = await db.karyawan.findUniqueOrThrow({ where: { id: sudah.get(c.id)! }, select: { telepon: true, bankRekening: true, bankAtasNama: true } });
+      const isi = Object.fromEntries((["telepon", "bankRekening", "bankAtasNama"] as const).filter((k) => kini[k] == null && milikAbsen[k] != null).map((k) => [k, milikAbsen[k]]));
+      if (Object.keys(isi).length) {
+        hitungCrew.diperbarui++;
+        if (terapkan) await db.karyawan.update({ where: { id: sudah.get(c.id)! }, data: isi });
+      } else hitungCrew.tetap++;
+    } else if (await db.karyawan.findUnique({ where: { kode: `CRW-${c.id}` }, select: { id: true } })) {
+      hitungCrew.bentrok++;
+      bentrokKode.push(`CRW-${c.id}`);
     } else {
       hitungCrew.baru++;
       if (terapkan) {
@@ -171,7 +187,7 @@ async function main() {
       }
     }
   }
-  laporan.crew = { sumber: crew.length, ...hitungCrew };
+  laporan.crew = { sumber: crew.length, ...hitungCrew, bentrokKode };
 
   // ---------- 2. Tautan acara ----------
   const keputusan = new Map(KEPUTUSAN.map(([id, kode, cara, alasan]) => [id, { kode, cara, alasan }]));
@@ -183,17 +199,33 @@ async function main() {
   if (hilang.length) throw new Error(`Proyek tujuan tidak ada: ${hilang.join(", ")}`);
   const daftarTautan: unknown[] = [];
   const sekarang = new Date();
+  const tautanAda = new Set((await db.tautanAcaraAbsen.findMany({ select: { absenEventId: true } })).map((t) => t.absenEventId));
+  const penanda = await db.statusIntegrasi.findUnique({ where: { kunci: KUNCI_PROYEK_DIBUAT } });
+  // Impor pertama sebelum penanda ini ada sudah membuat semua Proyek ABS-*; tandai semuanya supaya yang sudah dihapus
+  // manual tidak dibuat lagi.
+  const imporLama = !penanda && (await db.tautanAcaraAbsen.count({ where: { caraCocok: { in: ["KUAT", "DIPERIKSA", "BARU"] } } })) > 0;
+  const pernahDibuat = new Set<number>(penanda ? JSON.parse(penanda.nilai || "[]") : imporLama ? KEPUTUSAN.filter((k) => k[1] === "BARU").map((k) => k[0]) : []);
+  const hitungTautan = { sudahAda: 0, proyekDihapusDilewati: [] as number[] };
   for (const a of acara) {
     const kp = keputusan.get(a.id)!;
     const mulai = waktu(a.startAt)!;
     const selesai = waktu(a.endAt) ?? mulai;
+    if (tautanAda.has(a.id)) {
+      // tautan yang sudah ada (termasuk yang dipindah atau dilepas sesudahnya) tidak diubah
+      hitungTautan.sudahAda++;
+      continue;
+    }
     let proyekId: string | null = null;
     let tujuan = kp.kode;
     if (kp.kode === "BARU") {
       tujuan = `ABS-${a.id}`;
       const ada = await db.proyek.findUnique({ where: { kode: tujuan }, select: { id: true } });
       if (ada) proyekId = ada.id;
-      else if (terapkan) {
+      else if (pernahDibuat.has(a.id)) {
+        hitungTautan.proyekDihapusDilewati.push(a.id);
+        continue;
+      } else if (terapkan) {
+        pernahDibuat.add(a.id);
         proyekId = (
           await db.proyek.create({
             data: {
@@ -220,10 +252,14 @@ async function main() {
     daftarTautan.push({ acara: a.id, nama: a.name, tanggal: tanggalIso(mulai), proyek: tujuan, cara: kp.cara, alasan: kp.alasan ?? null });
     if (terapkan && proyekId) {
       const data = { proyekId, nama: a.name.trim(), mulai, selesai: waktu(a.endAt), caraCocok: kp.cara, catatan: kp.alasan ?? null };
-      await db.tautanAcaraAbsen.upsert({ where: { absenEventId: a.id }, create: { absenEventId: a.id, ...data }, update: data });
+      await db.tautanAcaraAbsen.create({ data: { absenEventId: a.id, ...data } });
     }
   }
-  laporan.tautan = { total: acara.length, kuat: KEPUTUSAN.filter((k) => k[2] === "KUAT").length, diperiksa: KEPUTUSAN.filter((k) => k[2] === "DIPERIKSA").length, baru: KEPUTUSAN.filter((k) => k[2] === "BARU").length, rincian: daftarTautan };
+  if (terapkan) {
+    const nilai = JSON.stringify([...pernahDibuat].sort((x, y) => x - y));
+    await db.statusIntegrasi.upsert({ where: { kunci: KUNCI_PROYEK_DIBUAT }, create: { kunci: KUNCI_PROYEK_DIBUAT, nilai }, update: { nilai } });
+  }
+  laporan.tautan = { total: acara.length, ...hitungTautan, kuat: KEPUTUSAN.filter((k) => k[2] === "KUAT").length, diperiksa: KEPUTUSAN.filter((k) => k[2] === "DIPERIKSA").length, baru: KEPUTUSAN.filter((k) => k[2] === "BARU").length, rincian: daftarTautan };
 
   // ---------- 3. Arsip honor ----------
   const karyawanAbsen = new Map((await db.karyawan.findMany({ where: { absenUserId: { not: null } }, select: { id: true, absenUserId: true, telepon: true, nama: true } })).map((k) => [k.absenUserId!, k]));
@@ -315,7 +351,7 @@ async function main() {
   if (!terapkan) console.log("Uji kering: belum ada yang ditulis. Tambahkan --terapkan untuk menulis.");
 }
 
-main()
+(terapkan ? dbAsli.$transaction((tx) => main(tx), { timeout: 15 * 60_000, maxWait: 30_000 }) : main(dbAsli))
   .then(() => process.exit(0))
   .catch((e) => {
     console.error("IMPOR GAGAL:", e instanceof Error ? e.message : e);
