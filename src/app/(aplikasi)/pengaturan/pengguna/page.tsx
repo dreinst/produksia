@@ -4,21 +4,26 @@ import { db } from "@/lib/db";
 import { wajibHak, PANJANG_KATA_SANDI_MINIMUM } from "@/lib/otentikasi";
 import { DAFTAR_PERAN, KETERANGAN_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, labelPeranPengguna, peranTertinggi } from "@/lib/hakAkses";
 import { buatPenggunaFormulir, buatTautanAturUlangFormulir, tolakPermintaanAturUlangFormulir } from "@/lib/aksi/pengguna";
+import { penggunaTercakup } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
 export default async function HalamanPengguna() {
   const saya = await wajibHak("pengguna.kelola");
-  const daftarPengguna = await db.pengguna.findMany({
+  const semuaPengguna = await db.pengguna.findMany({
     select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, _count: { select: { sesi: true } } },
     orderBy: [{ peran: "asc" }, { nama: "asc" }],
   });
   const peranBolehDibuat = DAFTAR_PERAN.filter((p) => !peranTertinggi(p) || peranTertinggi(saya.peran));
-  const permintaan = await db.permintaanAturUlang.findMany({
+  const semuaPermintaan = await db.permintaanAturUlang.findMany({
     where: { status: { in: ["MENUNGGU", "TAUTAN"] } },
     include: { pengguna: { select: { nama: true, namaPengguna: true, peran: true } } },
     orderBy: { dibuatPada: "asc" },
   });
+  // pengguna yang aksesnya lebih luas dari pengelola ini (dan permintaan atur ulangnya) tidak ditampilkan (temuan tinjau T1 no. 1)
+  const tercakup = new Set((await Promise.all(semuaPengguna.map(async (p) => ((await penggunaTercakup(saya, p.id)) ? p.id : null)))).filter(Boolean));
+  const daftarPengguna = semuaPengguna.filter((p) => tercakup.has(p.id));
+  const permintaan = semuaPermintaan.filter((p) => tercakup.has(p.penggunaId));
   const kepala = await headers();
   const asal = `${kepala.get("x-forwarded-proto") ?? "http"}://${kepala.get("host") ?? "localhost:3000"}`;
   const bolehTangani = (peran: (typeof DAFTAR_PERAN)[number]) => !peranTertinggi(peran) || peranTertinggi(saya.peran);

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { wajibHak, PANJANG_KATA_SANDI_MINIMUM } from "@/lib/otentikasi";
 import { DAFTAR_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, peranTertinggi } from "@/lib/hakAkses";
 import { aturAksesPerusahaanFormulir, aturUlangKataSandiFormulir, hapusPenggunaFormulir, ubahPenggunaFormulir } from "@/lib/aksi/pengguna";
-import { daftarPerusahaan } from "@/lib/perusahaan";
+import { daftarPerusahaan, idPerusahaanTerakses, penggunaTercakup } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
@@ -15,8 +15,15 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
     where: { id },
     select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, karyawan: { select: { kode: true, nama: true, perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } } },
   });
-  if (!pengguna) notFound();
-  const [semuaPerusahaan, barisAkses] = await Promise.all([daftarPerusahaan(true), db.aksesPerusahaan.findMany({ where: { penggunaId: pengguna.id }, select: { perusahaanId: true } })]);
+  // pengguna yang aksesnya lebih luas dari pengelola ini diperlakukan seperti tidak ada (temuan tinjau T1 no. 1)
+  if (!pengguna || !(await penggunaTercakup(saya, pengguna.id))) notFound();
+  const [daftarSemua, barisAkses, aksesSaya] = await Promise.all([
+    daftarPerusahaan(true),
+    db.aksesPerusahaan.findMany({ where: { penggunaId: pengguna.id }, select: { perusahaanId: true } }),
+    idPerusahaanTerakses(saya),
+  ]);
+  // pengelola hanya bisa memberi perusahaan yang ia akses sendiri
+  const semuaPerusahaan = aksesSaya ? daftarSemua.filter((p) => aksesSaya.includes(p.id)) : daftarSemua;
   const aksesTersimpan = barisAkses.length ? new Set(barisAkses.map((a) => a.perusahaanId)) : null;
 
   const diriSendiri = pengguna.id === saya.id;
@@ -106,7 +113,7 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
             <div>
               <h2 className="judul-kartu">Akses perusahaan</h2>
               <p className="subjudul-kartu">
-                Perusahaan yang boleh dipilih di pemilih lingkup dan dipakai untuk dokumen baru. Lingkup Semua perusahaan hanya muncul bila semua dicentang.
+                Perusahaan yang datanya boleh dibuka dan diubah pengguna ini: dokumen, pencarian, cetak, berkas, dan dokumen baru. Data perusahaan lain tampil sebagai tidak ditemukan. Lingkup Semua perusahaan hanya muncul bila semua dicentang.
                 {!aksesTersimpan && " Belum diatur: pengguna ini boleh semua perusahaan."}
               </p>
             </div>
