@@ -54,6 +54,30 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
   }
 }
 
+/** "YYYY-MM" bulan sesudah p. */
+function bulanBerikut(p: string): string {
+  const [th, bl] = p.split("-").map(Number);
+  return bl === 12 ? `${th + 1}-01` : `${th}-${String(bl + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Menyusulkan penyusutan aset perusahaan utama yang tertinggal sampai sebelum `sampai`, supaya penyusutan gabungan di
+ * periode `sampai` tidak ditolak aturan urutan periode. Mengembalikan id jurnal susulan urut dibuat.
+ */
+async function susulPenyusutanUtama(sampai: string): Promise<string[]> {
+  const daftar = await db.asetTetap.findMany({ where: { perusahaanId: PERUSAHAAN_UTAMA, status: "AKTIF", statusPersetujuan: "DISETUJUI" }, include: { penyusutan: true } });
+  const harapan = daftar
+    .filter((a) => a.penyusutan.length > 0 && Number(a.hargaPerolehan) - Number(a.nilaiSisa) > a.penyusutan.reduce((t, d) => t + Number(d.jumlah), 0))
+    .map((a) => bulanBerikut(a.penyusutan.map((d) => d.periode.toISOString().slice(0, 7)).sort().at(-1)!));
+  const hasil: string[] = [];
+  for (let p = harapan.sort()[0]; p && p < sampai; p = bulanBerikut(p)) {
+    const sebelum = new Set((await db.jurnal.findMany({ where: { sumber: "PENYUSUTAN" }, select: { id: true } })).map((j) => j.id));
+    await dengan({ perusahaan: PERUSAHAAN_UTAMA }, () => jalankan(`penyusutan susulan ${p}`, () => jalankanPenyusutanBulanan(formulir({ periode: p! }))));
+    hasil.push(...(await db.jurnal.findMany({ where: { sumber: "PENYUSUTAN" }, select: { id: true } })).map((j) => j.id).filter((id) => !sebelum.has(id)));
+  }
+  return hasil;
+}
+
 class Batal extends Error {}
 /** Menjalankan fn di dalam transaksi lalu membatalkannya; mengembalikan hasil fn (data uji tidak tersimpan). */
 async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
@@ -133,7 +157,6 @@ async function main() {
   const sinkronAwal = await periksaSinkron(db);
   pastikan(sinkronAwal.seimbang, "buku besar seimbang sebelum uji");
   const jumlahJurnalAwal = await db.jurnal.count();
-  const tahunIni = new Date().getFullYear();
   const hariIni = new Date();
   // aset diperoleh 10 hari lalu dan dilepas hari ini, jadi tidak pernah bertanggal di masa depan
   const tanggalPerolehanUji = isoLokal(new Date(hariIni.getTime() - 10 * 24 * 60 * 60 * 1000));
@@ -300,13 +323,15 @@ async function main() {
   pastikan(asetDraf.statusPersetujuan === "DRAFT" && asetDraf.perusahaanId === U && posAset?.perusahaanId === U, "posting aset draf: jurnal perolehan milik perusahaan aset");
   await jalankan("hapus aset draf", () => hapusDokumen("aset", asetDraf.id));
 
-  // penyusutan: periode jauh di depan supaya tidak bentrok dengan penyusutan seed dan suite lain
-  const periodePny = `${tahunIni + 6}-01`;
+  // penyusutan: periode = bulan perolehan aset uji. Penyusutan wajib berurutan per aset dan tidak melewati periode
+  // berjalan, jadi aset seed perusahaan utama disusulkan dulu sampai bulan sebelumnya (jurnal susulan dihapus lagi).
+  const periodePny = tanggalPerolehanUji.slice(0, 7);
   await dengan({ perusahaan: U }, () => jalankan(`penyusutan ${periodePny} lingkup perusahaan uji`, () => jalankanPenyusutanBulanan(formulir({ periode: periodePny }))));
   const pnyU = await db.penyusutanAset.findMany({ where: { periode: new Date(`${periodePny}-01T00:00:00.000Z`) }, include: { aset: true, jurnal: true } });
   pastikan(pnyU.length === 1 && pnyU[0].asetId === asetU.id && pnyU[0].jurnal?.perusahaanId === U && sama(pnyU[0].jumlah, 100_000), "lingkup perusahaan uji hanya menyusutkan aset perusahaan uji, jurnal JU-PNY milik perusahaan uji");
   pastikan(pnyU[0].jurnal?.keterangan === `Penyusutan aset periode ${periodePny} ${KODE}`, `keterangan penyusutan perusahaan lain diberi kode: "${pnyU[0].jurnal?.keterangan}"`);
   await jalankan("hapus penyusutan perusahaan uji", () => hapusDokumen("penyusutan", pnyU[0].jurnalId!));
+  const jurnalSusulan = await susulPenyusutanUtama(periodePny);
   const jumlahPnySeb = await db.jurnal.count({ where: { sumber: "PENYUSUTAN" } });
   await dengan({ perusahaan: "semua" }, () => jalankan(`penyusutan ${periodePny} lingkup gabungan`, () => jalankanPenyusutanBulanan(formulir({ periode: periodePny }))));
   const pnyG = await db.penyusutanAset.findMany({ where: { periode: new Date(`${periodePny}-01T00:00:00.000Z`) }, include: { aset: true, jurnal: true } });
@@ -321,6 +346,7 @@ async function main() {
   }
   for (const j of jurnalPny) await jalankan(`hapus penyusutan ${j.nomor}`, () => hapusDokumen("penyusutan", j.id));
   pastikan((await db.penyusutanAset.count({ where: { periode: new Date(`${periodePny}-01T00:00:00.000Z`) } })) === 0, "penyusutan uji terhapus semua");
+  for (const id of jurnalSusulan.reverse()) await jalankan("hapus penyusutan susulan", () => hapusDokumen("penyusutan", id));
 
   // pelepasan mewarisi perusahaan aset
   await harusDitolak("pelepasan aset perusahaan uji dengan akun laba rugi milik utama", () => lepasAset(formulir({ asetId: asetU.id, jenis: "DIJUAL", tanggal: isoLokal(hariIni), hargaJual: 1_000_000, akunPenerimaanId: kasU.id, akunLabaRugiId: labaRugiUt.id })), `Akun ${KODE}-LR-UT`);

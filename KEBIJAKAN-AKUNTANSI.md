@@ -167,6 +167,16 @@ Pengembalian modal tidak boleh melebihi sisa modal mitra (talangan disetujui dik
 
 Halaman Integritas memeriksa saldo akun Hutang Mitra Proyek terhadap talangan disetujui dikurangi pengembalian modal disetujui. Akun 2-1700 sebaiknya khusus untuk modul ini, karena jurnal umum atau kas langsung ke akun itu akan tampil sebagai selisih.
 
+## 8j. Penyusutan aset tetap
+
+Penyusutan bulanan memakai garis lurus: (harga perolehan dikurangi nilai sisa) dibagi umur ekonomis dalam bulan, dan bulan terakhir mengambil sisanya supaya totalnya pas. Aturan prosesnya:
+
+- Jurnal JU-PNY bertanggal hari terakhir periode yang diproses, bukan tanggal tombol ditekan. Karena itu kunci tahun buku diperiksa memakai tanggal periode: penyusutan Desember tahun yang sudah ditutup ditolak walaupun diproses di Januari.
+- Periode pertama sebuah aset adalah bulan perolehannya. Periode sebelum bulan perolehan tidak menyusutkan aset itu.
+- Periode harus berurutan per aset. Bila satu aset belum disusutkan untuk bulan sebelumnya, proses ditolak dengan nama aset dan bulan yang tertinggal. Aset yang sudah mencapai nilai sisa tidak menahan urutan.
+- Periode sesudah bulan berjalan ditolak, karena bebannya belum terjadi.
+- Pembatalan penyusutan tetap dari periode terbaru ke belakang.
+
 ## 9. Yang sengaja belum dibuat
 
 - Diskon di Penawaran/Pesanan (baru di Faktur).
@@ -186,6 +196,7 @@ Halaman Integritas memeriksa saldo akun Hutang Mitra Proyek terhadap talangan di
 
 ## Riwayat
 
+- 25 Nov 2026: penyusutan bertanggal akhir periode, berurutan per aset, tidak sebelum perolehan, dan memeriksa tahun buku dari tanggal periode (bagian 8j).
 - 12 Nov 2026: peleburan HKA Console ke Produksia (berlaku saat cabang `fitur/lebur-hka` dirilis). Perusahaan sebagai dimensi pembukuan: jurnal wajib punya perusahaan dan memakai perusahaan dokumen, rujukan milik perusahaan lain ditolak, pajak dan PPh Final per perusahaan, penyusutan dan penilaian kurs satu jurnal per perusahaan, pemilik data induk hanya bisa diganti bila aman (bagian 5 dan 8d). Tutup buku serentak dengan jurnal penutup per perusahaan (8e). Transaksi antar perusahaan dengan dua jurnal JU-AP dan laporan gabungan tanpa eliminasi (8f). Management fee masuk DPP dan dikredit ke akun fee, frekuensi hanya mengalikan nilai uang, bobot basis kas memuat fee, nomor cetak faktur saat posting (8g). Catatan konsumsi surat jalan dan batas progres faktur (8h). Keuangan proyek: anggaran per kategori, Talangan Mitra, Pembayaran ke Mitra, dan perhitungan bagi hasil (8i). Enam akun standar baru: 1-1750, 2-1550, 2-1700, 5-1500, 5-1600, 5-1700.
 
 - 18 Sep 2026: peminjaman barang (loading out / loading in) sebagai custody tanpa jurnal; kehilangan diselesaikan lewat Penyesuaian Stok yang ditautkan (bagian 8c).

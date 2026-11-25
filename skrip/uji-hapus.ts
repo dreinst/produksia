@@ -10,6 +10,7 @@ import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { buatKasMasuk } from "../src/lib/aksi/jurnal";
 import { buatAsetTetap, jalankanPenyusutanBulanan } from "../src/lib/aksi/asetTetap";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
+import { tanggalIso } from "../src/lib/waktu";
 
 async function pastikanSinkron(label: string) {
   const s = await periksaSinkron(db);
@@ -100,8 +101,14 @@ async function main() {
   await jalankan("KM 1.000", () => buatKasMasuk(formulir({ akunKasId: kas.id, akunLawanId: modal.id, jumlah: 1000, keterangan: "uji hapus" })));
   const km = await db.jurnal.findFirstOrThrow({ where: { sumber: "KAS_MASUK", keterangan: "uji hapus" } });
   await jalankan("hapus KM", () => hapusDokumen("jurnal", km.id));
-  await jalankan("AT dibayar kas", () => buatAsetTetap(formulir({ kode: "AT-HPS", nama: "Aset Uji Hapus", hargaPerolehan: 120000, nilaiSisa: 0, umurBulan: 12, akunAsetId: asetAkun.id, akunBebanPenyusutanId: susut.id, akunAkumulasiPenyusutanId: akum.id, akunPembayaranId: kas.id })));
-  await jalankan("penyusutan 2030-01", () => jalankanPenyusutanBulanan(formulir({ periode: "2030-01" })));
+  // Penyusutan wajib berurutan per aset dan tidak melewati periode berjalan: aset uji ditaruh di perusahaan sendiri
+  // supaya aset seed perusahaan utama tidak menahan urutan, dan periodenya bulan berjalan.
+  const ptAset = await db.perusahaan.create({ data: { kode: "HPSUJI", nama: "PT Uji Hapus Aset", urutan: 94 } });
+  const periodeBerjalan = tanggalIso(new Date()).slice(0, 7);
+  await jalankan("AT dibayar kas", () => buatAsetTetap(formulir({ kode: "AT-HPS", nama: "Aset Uji Hapus", hargaPerolehan: 120000, nilaiSisa: 0, umurBulan: 12, akunAsetId: asetAkun.id, akunBebanPenyusutanId: susut.id, akunAkumulasiPenyusutanId: akum.id, akunPembayaranId: kas.id, perusahaanId: ptAset.id })));
+  process.env.UJI_PERUSAHAAN = ptAset.id;
+  await jalankan(`penyusutan ${periodeBerjalan}`, () => jalankanPenyusutanBulanan(formulir({ periode: periodeBerjalan })));
+  delete process.env.UJI_PERUSAHAAN;
   const aset = await db.asetTetap.findUniqueOrThrow({ where: { kode: "AT-HPS" }, include: { penyusutan: true } });
   await harusDitolak("hapus aset yang sudah disusutkan", () => hapusDokumen("aset", aset.id), "hapus penyusutannya dulu");
   const jurnalSusut = aset.penyusutan[0].jurnalId!;
@@ -110,6 +117,7 @@ async function main() {
   await jalankan("hapus penyusutan periode", () => hapusDokumen("penyusutan", jurnalSusut));
   await jalankan("hapus aset", () => hapusDokumen("aset", aset.id));
   pastikan((await db.asetTetap.count({ where: { kode: "AT-HPS" } })) === 0 && (await db.jurnal.count({ where: { tanggal: { gte: mulaiUji }, sumber: { in: ["ASET_TETAP", "PENYUSUTAN"] } } })) === 0, "aset dan jurnal perolehan/penyusutannya hilang");
+  await db.perusahaan.delete({ where: { id: ptAset.id } });
   const ps = await db.penyesuaianPersediaan.findFirstOrThrow({ where: { gudangId: gudang.id } });
   await jalankan("hapus PS saldo awal", () => hapusDokumen("penyesuaian", ps.id));
   pastikan((await stok(barang.id, gudang.id)) === 0, "stok kembali 0");

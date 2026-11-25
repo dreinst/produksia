@@ -6,6 +6,7 @@ import { periksaSinkron } from "../src/lib/sinkron";
 import { buatAsetTetap, jalankanPenyusutanBulanan, lepasAset } from "../src/lib/aksi/asetTetap";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
+import { tanggalIso } from "../src/lib/waktu";
 
 /*
  * Pelepasan aset: dijual (laba/rugi vs nilai buku) atau dihapusbukukan; jurnal JU-LPS mengeluarkan aset &
@@ -17,10 +18,24 @@ async function saldoDebit(akunId: string) {
   return n(agg._sum.debit ?? 0) - n(agg._sum.kredit ?? 0);
 }
 
+/** Geser "YYYY-MM" sebanyak n bulan. */
+function geser(p: string, n: number): string {
+  const [th, bl] = p.split("-").map(Number);
+  const t = th * 12 + (bl - 1) + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+}
+
 async function main() {
   const mulaiUji = new Date();
   const jumlahJurnalAwal = await db.jurnal.count();
+  // Penyusutan wajib berurutan dan tidak boleh melewati periode berjalan, jadi uji ini memakai perusahaan sendiri
+  // (aset seed perusahaan utama tidak ikut menahan urutan) dan periode yang dihitung dari hari ini.
+  const m1 = tanggalIso(new Date()).slice(0, 7);
+  const m0 = geser(m1, -1);
+  const sebelumPerolehan = tanggalIso(new Date(new Date(`${m0}-01T12:00:00`).getTime() - 24 * 60 * 60 * 1000));
   console.log("=== Data uji ===");
+  const pt = await db.perusahaan.create({ data: { kode: "LPSUJI", nama: "PT Uji Pelepasan Aset", urutan: 95 } });
+  process.env.UJI_PERUSAHAAN = pt.id;
   const [kas, akunAset, akum, susut, labaLain, bebanRugi] = await Promise.all([
     db.akun.create({ data: { kode: "LPS-KAS", nama: "Kas Uji Lepas", jenis: "ASET", kasBank: true } }),
     db.akun.create({ data: { kode: "LPS-ASET", nama: "Aset Uji Lepas", jenis: "ASET" } }),
@@ -29,20 +44,19 @@ async function main() {
     db.akun.create({ data: { kode: "LPS-LABA", nama: "Laba Lain Uji Lepas", jenis: "PENDAPATAN" } }),
     db.akun.create({ data: { kode: "LPS-RUGI", nama: "Rugi Uji Lepas", jenis: "BEBAN" } }),
   ]);
-  await jalankan("AT 120.000 dibayar kas, umur 12 bulan", () => buatAsetTetap(formulir({ kode: "AT-LPS", nama: "Aset Uji Lepas", tanggalPerolehan: "2020-01-01", hargaPerolehan: 120000, nilaiSisa: 0, umurBulan: 12, akunAsetId: akunAset.id, akunBebanPenyusutanId: susut.id, akunAkumulasiPenyusutanId: akum.id, akunPembayaranId: kas.id })));
-  await jalankan("penyusutan periode 2032-01 (10.000)", () => jalankanPenyusutanBulanan(formulir({ periode: "2032-01" })));
+  await jalankan("AT 120.000 dibayar kas, umur 12 bulan", () => buatAsetTetap(formulir({ kode: "AT-LPS", nama: "Aset Uji Lepas", tanggalPerolehan: `${m0}-01`, hargaPerolehan: 120000, nilaiSisa: 0, umurBulan: 12, akunAsetId: akunAset.id, akunBebanPenyusutanId: susut.id, akunAkumulasiPenyusutanId: akum.id, akunPembayaranId: kas.id, perusahaanId: pt.id })));
+  await jalankan(`penyusutan periode ${m0} (10.000)`, () => jalankanPenyusutanBulanan(formulir({ periode: m0 })));
   const aset = await db.asetTetap.findUniqueOrThrow({ where: { kode: "AT-LPS" }, include: { penyusutan: true } });
   const akumulasi = aset.penyusutan.reduce((s, p) => s + n(p.jumlah), 0);
   pastikan(akumulasi === 10000, "akumulasi penyusutan 10.000 → nilai buku 110.000");
-  // penyusutan periode itu juga mengenai aset seed; jurnalnya dihapus di bersih-bersih
-  const jurnalSusut = await db.penyusutanAset.findMany({ where: { periode: new Date("2032-01-01T00:00:00.000Z") }, distinct: ["jurnalId"], select: { jurnalId: true } });
+  const jurnalSusut = await db.penyusutanAset.findMany({ where: { periode: new Date(`${m0}-01T00:00:00.000Z`), aset: { perusahaanId: pt.id } }, distinct: ["jurnalId"], select: { jurnalId: true } });
 
   console.log("=== 1. Penolakan ===");
   await harusDitolak("tanpa aset", () => lepasAset(formulir({ jenis: "DIJUAL", akunLabaRugiId: labaLain.id })), "Aset wajib");
   await harusDitolak("jenis tak dikenal", () => lepasAset(formulir({ asetId: aset.id, jenis: "HILANG", akunLabaRugiId: labaLain.id })), "DIJUAL atau DIHAPUS");
   await harusDitolak("dijual tanpa akun penerima", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIJUAL", hargaJual: 1000, akunLabaRugiId: labaLain.id })), "penerima");
   await harusDitolak("tanggal masa depan", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIJUAL", hargaJual: 0, tanggal: "2099-01-01", akunLabaRugiId: labaLain.id })), "masa depan");
-  await harusDitolak("tanggal sebelum perolehan", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIJUAL", hargaJual: 0, tanggal: "2019-12-31", akunLabaRugiId: labaLain.id })), "sebelum tanggal perolehan");
+  await harusDitolak("tanggal sebelum perolehan", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIJUAL", hargaJual: 0, tanggal: sebelumPerolehan, akunLabaRugiId: labaLain.id })), "sebelum tanggal perolehan");
 
   console.log("=== 2. Dijual 125.000 → laba 15.000 ===");
   await jalankan("lepas: dijual 125.000 ke kas", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIJUAL", hargaJual: 125000, akunPenerimaanId: kas.id, akunLabaRugiId: labaLain.id, keterangan: "uji" })));
@@ -54,9 +68,10 @@ async function main() {
   pastikan((await saldoDebit(akunAset.id)) === 0 && (await saldoDebit(akum.id)) === 0, "akun aset & akumulasi bersih (nol)");
   await harusDitolak("lepas dua kali", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIHAPUS", akunLabaRugiId: labaLain.id })), "sudah dilepas");
   await harusDitolak("hapus aset yang sudah dilepas", () => hapusDokumen("aset", aset.id), "hapus pelepasannya dulu");
-  await jalankan("penyusutan 2032-02 melewati aset yang dilepas", () => jalankanPenyusutanBulanan(formulir({ periode: "2032-02" })));
+  // satu-satunya aset perusahaan uji sudah dilepas, jadi tidak ada yang disusutkan di periode berikutnya
+  await harusDitolak(`penyusutan ${m1} melewati aset yang dilepas`, () => jalankanPenyusutanBulanan(formulir({ periode: m1 })), "sudah punya jurnal");
   pastikan((await db.penyusutanAset.count({ where: { asetId: aset.id } })) === 1, "aset yang dilepas tidak disusutkan lagi");
-  const jurnalSusut2 = await db.penyusutanAset.findMany({ where: { periode: new Date("2032-02-01T00:00:00.000Z") }, distinct: ["jurnalId"], select: { jurnalId: true } });
+  const jurnalSusut2: { jurnalId: string | null }[] = [];
   const s1 = await periksaSinkron(db);
   pastikan(s1.seimbang, "Σ debit = Σ kredit setelah pelepasan");
 
@@ -76,6 +91,8 @@ async function main() {
   pastikan((await db.jurnal.count()) === jumlahJurnalAwal, "tidak ada jurnal uji yang tersisa");
   await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji } } });
   await db.akun.deleteMany({ where: { kode: { startsWith: "LPS-" } } });
+  delete process.env.UJI_PERUSAHAAN;
+  await db.perusahaan.delete({ where: { id: pt.id } });
   const s2 = await periksaSinkron(db);
   pastikan(s2.seimbang && s2.persediaan.sinkron, "sinkron setelah bersih-bersih");
   console.log("=== DONE, all pelepasan aset checks passed ===");

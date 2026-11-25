@@ -6,6 +6,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import { jalankanPenyusutanBulananFormulir } from "@/lib/aksi/asetTetap";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { PERUSAHAAN_UTAMA, lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
+import { tanggalIso } from "@/lib/waktu";
 
 export default async function HalamanPenyusutan() {
   const pengguna = await wajibHak("penyusutan.lihat");
@@ -27,7 +28,7 @@ export default async function HalamanPenyusutan() {
         ? `Menghitung penyusutan garis lurus untuk semua aset AKTIF milik ${lingkup.perusahaan?.nama ?? p} yang belum disusutkan pada periode ini, lalu membuat satu jurnal otomatis.`
         : "Menghitung penyusutan garis lurus untuk semua aset AKTIF semua perusahaan yang belum disusutkan pada periode ini, lalu membuat satu jurnal otomatis per perusahaan.";
 
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const currentMonth = tanggalIso(new Date()).slice(0, 7);
 
   return (
     <div className="space-y-8">
@@ -38,7 +39,8 @@ export default async function HalamanPenyusutan() {
       <FormulirAksi aksi={jalankanPenyusutanBulananFormulir} className="kartu flex items-end gap-3 max-w-md">
         <div className="bidang flex-1">
           <label className="label" htmlFor="periode">Periode (bulan)</label>
-          <input id="periode" type="month" name="periode" defaultValue={currentMonth} required className="isian" />
+          <input id="periode" type="month" name="periode" defaultValue={currentMonth} max={currentMonth} required className="isian" />
+          <p className="petunjuk">Jurnal bertanggal hari terakhir bulan ini. Periode diproses berurutan mulai bulan perolehan.</p>
         </div>
         <button type="submit" className="tombol tombol-utama">
           Jalankan Penyusutan
