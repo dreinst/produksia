@@ -92,7 +92,7 @@ async function main() {
     fd.set("perusahaanId", pt.id);
     return fd;
   };
-  const kodeAset = ["AT-TEST-01", "AT-TEST-LAMA"];
+  const kodeAset = ["AT-TEST-01", "AT-TEST-LAMA", "AT-TEST-LAMBAT"];
   let tutupId: string | null = null;
 
   try {
@@ -135,6 +135,20 @@ async function main() {
     const totalKredit = daftarBaris.reduce((s, l) => s + Number(l.kredit), 0);
     pastikan(totalDebit === totalKredit, `jurnal penyusutan seimbang (${totalDebit} = ${totalKredit})`);
     pastikan(Number(aset.hargaPerolehan) - totalDepreciated === 10_000_000, "nilai buku 10.000.000");
+
+    console.log(`=== 5. Aset tertinggal dilewati dengan peringatan (temuan tinjau T1 no. 8) ===`);
+    await jalankanAbaikanRedirect("aset lambat", () => buatAsetTetap(formAset("AT-TEST-LAMBAT", `${m0}-20`)));
+    let alamat = "";
+    try {
+      await jalankanPenyusutanBulanan(periode(berjalan));
+    } catch (e) {
+      alamat = `${String((e as { digest?: string }).digest ?? "")} ${String((e as Error).message ?? "")}`;
+    }
+    const lambat = await db.asetTetap.findUniqueOrThrow({ where: { kode: "AT-TEST-LAMBAT" }, include: { penyusutan: true } });
+    const bulan3 = await db.penyusutanAset.count({ where: { asetId: aset.id } });
+    pastikan(bulan3 === 3 && lambat.penyusutan.length === 0, "aset tepat waktu disusutkan, aset yang tertinggal dilewati");
+    // di luar permintaan HTTP revalidatePath melempar lebih dulu, jadi yang diperiksa: proses tidak ditolak karena aset lambat
+    pastikan(!alamat.includes("belum disusutkan"), "satu aset tertinggal tidak menahan proses penyusutan");
 
     console.log("=== DONE, all fixed aset checks passed ===");
   } finally {

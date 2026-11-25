@@ -123,18 +123,22 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
     throw new Error("Semua aset aktif sudah punya jurnal penyusutan untuk periode ini");
   }
   // Periode harus berurutan per aset: periode pertama = bulan perolehan, berikutnya = bulan sesudah periode terakhir.
-  // Aset yang sudah habis disusutkan tidak menahan periode berikutnya.
-  for (const a of akanDiproses) {
+  // Aset yang sudah habis disusutkan tidak menahan periode berikutnya. Aset yang tertinggal dilewati dengan peringatan,
+  // supaya satu aset tidak menahan penyusutan aset lain dan perusahaan lain (temuan tinjau T1 no. 8). Bila semua
+  // aset yang akan diproses tertinggal, prosesnya ditolak seperti sebelumnya.
+  const tertinggal: string[] = [];
+  const tidakTertinggal = akanDiproses.filter((a) => {
     const sudah = jumlahkan(a.penyusutan.map((d) => d.jumlah));
-    if (D(a.hargaPerolehan).minus(a.nilaiSisa).minus(sudah).lte(0)) continue;
+    if (D(a.hargaPerolehan).minus(a.nilaiSisa).minus(sudah).lte(0)) return true;
     const terakhir = a.penyusutan.map((d) => d.periode.toISOString().slice(0, 7)).sort().at(-1);
     const harapan = terakhir ? bulanBerikut(terakhir) : bulanPerolehan(a.tanggalPerolehan);
-    if (teksPeriode > harapan) {
-      throw new Error(`${a.kode} - ${a.nama} belum disusutkan untuk periode ${harapan}. Proses periode berurutan mulai dari yang paling lama`);
-    }
-  }
+    if (teksPeriode <= harapan) return true;
+    tertinggal.push(`${a.kode} - ${a.nama} belum disusutkan untuk periode ${harapan}`);
+    return false;
+  });
+  if (tertinggal.length && !tidakTertinggal.length) throw new Error(`${tertinggal.join("; ")}. Proses periode berurutan mulai dari yang paling lama`);
   // Aset dengan periode lebih baru yang sudah diproses tidak diisi mundur
-  const urutBenar = akanDiproses.filter((a) => !a.penyusutan.some((d) => d.periode.getTime() > periode.getTime()));
+  const urutBenar = tidakTertinggal.filter((a) => !a.penyusutan.some((d) => d.periode.getTime() > periode.getTime()));
 
   const zero = D(0);
   // satu jurnal JU-PNY per perusahaan aset (D1 §4.4); urutan kelompok mengikuti urutan perusahaan
@@ -196,7 +200,7 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
 
   revalidatePath("/aset-tetap");
   revalidatePath("/aset-tetap/penyusutan");
-  redirect("/aset-tetap/penyusutan");
+  redirect(`/aset-tetap/penyusutan${tertinggal.length ? `?peringatan=${encodeURIComponent(`Dilewati: ${tertinggal.join("; ")}. Proses periode yang tertinggal dulu.`)}` : ""}`);
 }
 
 /** "YYYY-MM" bulan perolehan menurut jam dinding server (tanggal isian disimpan sebagai tengah malam UTC). */

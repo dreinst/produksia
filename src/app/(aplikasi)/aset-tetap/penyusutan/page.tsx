@@ -8,8 +8,10 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { PERUSAHAAN_UTAMA, lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
 import { tanggalIso } from "@/lib/waktu";
 
-export default async function HalamanPenyusutan() {
+export default async function HalamanPenyusutan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("penyusutan.lihat");
+  const sp = await searchParams;
+  const peringatan = typeof sp.peringatan === "string" ? sp.peringatan.slice(0, 1000) : null;
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("penyusutan.hapus");
   // Lingkup perusahaan (D1 §4.4, §8.4): daftar dan aksi penyusutan hanya untuk aset perusahaan lingkup; gabungan =
@@ -33,6 +35,7 @@ export default async function HalamanPenyusutan() {
   return (
     <div className="space-y-8">
       <h1 className="judul-halaman">Penyusutan Aset Tetap</h1>
+      {peringatan && <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">{peringatan}</div>}
 
       {boleh("penyusutan.buat") && (
         <>
