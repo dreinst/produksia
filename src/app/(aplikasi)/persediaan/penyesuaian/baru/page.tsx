@@ -35,7 +35,7 @@ export default async function HalamanPenyesuaianBaru({ searchParams }: { searchP
       <KepalaHalaman
         jejak={[{ label: "Persediaan" }, { label: "Penyesuaian Stok", href: "/persediaan/penyesuaian" }]}
         judul="Penyesuaian Stok Baru"
-        subjudul="Isi jumlah sesudah penyesuaian; selisihnya dinilai dengan harga pokok dan dijurnal ke akun lawan."
+        subjudul="Isi jumlah sesudah penyesuaian; selisihnya dinilai dengan harga pokok dan dijurnal ke akun lawan. Jumlah stok mencakup barang yang sedang dipinjam ke lokasi event, jadi saat opname hitung fisik di gudang ditambah yang masih di luar. Barang pinjaman yang hilang dikurangi di sini lalu ditautkan ke dokumen peminjamannya."
       />
 
       {arsip ? (

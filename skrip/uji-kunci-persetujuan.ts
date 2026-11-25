@@ -3,6 +3,7 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import type { Prisma } from "../src/prisma-klien/client";
 import { db } from "../src/lib/db";
+import { kunciDiLuar, petaDiLuar } from "../src/lib/stok";
 import { D } from "../src/lib/uang";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { BERKAS, type JenisPersetujuan } from "../src/lib/persetujuan";
@@ -314,6 +315,8 @@ async function main() {
     ).sort((x, y) => (x.id < y.id ? -1 : 1));
     for (const b of [bA, bB]) await db.stokBarang.create({ data: { barangId: b.id, gudangId: gudang.id, jumlah: 10 } });
     const stokDari = async (barangId: string) => D((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId: gudang.id } } }))?.jumlah ?? -1).toFixed(2);
+    // peminjaman tidak mengurangi StokBarang; yang berkurang angka tersedia (stok dikurangi yang di luar)
+    const tersediaDari = async (barangId: string) => D(await stokDari(barangId)).minus((await petaDiLuar(db, { gudangId: gudang.id, barangIds: [barangId] })).get(kunciDiLuar(barangId, gudang.id)) ?? 0).toFixed(2);
     const buatPsBaris = (nomor: string, baris: { barangId: string; jumlahSebelum: number; jumlahSesudah: number }[]) =>
       db.penyesuaianPersediaan.create({
         data: { nomor, gudangId: gudang.id, akunLawanId: akunBeban.id, statusPersetujuan: "MENUNGGU", diajukanOlehId: kasir.id, baris: { create: baris.map((b) => ({ ...b, hargaSatuan: 100 })) } },
@@ -421,7 +424,7 @@ async function main() {
       const pj = await buatPj(`${AWALAN}-PJK${i + 1}`);
       await sebagai("owner", () => jalankan(`setujui ${pj.nomor}`, () => setujuiDokumen("peminjaman", pj.id)));
       await db.barisPeminjamanBarang.updateMany({ where: { peminjamanId: pj.id }, data: { jumlahDiajukanKembali: 3 } });
-      pastikan((await stokDari(bP.id)) === "6.00", `${pj.nomor}: stok 6 sesudah disetujui, 3 diklaim kembali`);
+      pastikan((await stokDari(bP.id)) === "10.00" && (await tersediaDari(bP.id)) === "6.00", `${pj.nomor}: StokBarang tetap 10, tersedia 6 sesudah disetujui, 3 diklaim kembali`);
       const konfirmasi = () => {
         const fd = new FormData();
         fd.set("baris", JSON.stringify([{ barangId: bP.id, jumlahKembali: 3 }]));

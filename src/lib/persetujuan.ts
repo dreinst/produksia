@@ -3,7 +3,7 @@ import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import { peranTertinggi, type Hak, type KodeDokumen, type PenggunaSesi } from "@/lib/hakAkses";
 import { D, format, type Desimal } from "@/lib/uang";
 import { pastikanPeminjamanSendiri } from "@/lib/peminjaman";
-import { bandingId, kunciStokUrut, kurangiStok, labelBarang, perbaruiHargaRata } from "@/lib/stok";
+import { bandingId, kunciStokUrut, kurangiStok, labelBarang, pastikanStokTersedia, perbaruiHargaRata } from "@/lib/stok";
 import { catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { alokasiNomorCetak, simpanNomorCetak } from "@/lib/nomorCetak";
@@ -425,20 +425,20 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     },
     simpan: async (tx, id, data) => void (await tx.peminjamanBarang.update({ where: { id }, data })),
     /**
-     * Seperti Penyesuaian Stok: mutasi fisiknya juga ditahan sampai disetujui. Stok baru dikurangi di
-     * sini, di dalam transaksi yang sama dengan perubahan status; kalau stok sudah tidak cukup (mis.
-     * direbut pengajuan lain yang lebih dulu disetujui), kurangiStok melempar galat dan seluruh
-     * transaksi (termasuk perubahan status) dibatalkan -- dokumen tetap MENUNGGU, harus ditolak atau
-     * dicoba lagi setelah stok tersedia. Tidak ada jurnal; peminjaman bukan transaksi keuangan.
+     * Peminjaman tidak mengurangi StokBarang (KEBIJAKAN-AKUNTANSI 8c): barangnya tetap milik perusahaan dan tetap
+     * dinilai di akun Persediaan, yang berubah hanya tempatnya. Saat disetujui hanya diperiksa bahwa barang yang
+     * tersedia di gudang (stok dikurangi yang sedang dipinjam dokumen lain) cukup. Baris stok dikunci lebih dulu,
+     * jadi dua persetujuan untuk barang yang sama berjalan bergiliran dan yang kedua melihat yang pertama. Kalau tidak
+     * cukup, seluruh transaksi (termasuk perubahan status) dibatalkan dan dokumen tetap MENUNGGU. Tidak ada jurnal.
      */
     posting: async (tx, id) => {
       const p = await tx.peminjamanBarang.findUniqueOrThrow({ where: { id }, include: { baris: true, perusahaan: { select: { nama: true, aktif: true } } } });
-      // sama dengan penyesuaian (tinjauan P17 butir 2): stok perusahaan arsip tidak boleh berubah
+      // sama dengan penyesuaian (tinjauan P17 butir 2): perusahaan arsip tidak boleh mengeluarkan barang
       if (!p.perusahaan.aktif) throw new Error(`Perusahaan ${p.perusahaan.nama} sudah diarsipkan; aktifkan dulu`);
       const label = await labelBarang(tx, p.baris.map((b) => b.barangId));
       await kunciStokUrut(tx, p.baris.map((b) => ({ barangId: b.barangId, gudangId: p.gudangId })));
       for (const b of p.baris) {
-        await kurangiStok(tx, b.barangId, p.gudangId, D(b.jumlah), label.get(b.barangId) ?? b.barangId);
+        await pastikanStokTersedia(tx, b.barangId, p.gudangId, D(b.jumlah), label.get(b.barangId) ?? b.barangId, p.id);
       }
     },
     ringkas: async (tx, id) => {

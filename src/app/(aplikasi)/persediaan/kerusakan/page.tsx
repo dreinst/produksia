@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { kunciDiLuar, petaDiLuar } from "@/lib/stok";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupArsip, lingkupPerusahaan, saringMilikAtauBersama, saringPerusahaan } from "@/lib/perusahaan";
 import PesanLingkupArsip from "@/komponen/PesanLingkupArsip";
@@ -131,7 +132,9 @@ export default async function HalamanKerusakanBarang({ searchParams }: { searchP
   ]);
 
   const gudangId = daftarGudang.find((g) => g.id === gudangDipilih)?.id ?? daftarGudang[0]?.id ?? "";
-  const stokGudang = new Map(daftarStok.filter((s) => s.gudangId === gudangId).map((s) => [s.barangId, Number(s.jumlah)]));
+  // barang yang sedang dipinjam keluar tidak ada di rak, jadi tidak bisa dilaporkan rusak dari gudang ini
+  const diLuarGudang = await petaDiLuar(db, { gudangId });
+  const stokGudang = new Map(daftarStok.filter((s) => s.gudangId === gudangId).map((s) => [s.barangId, Number(s.jumlah) - Number(diLuarGudang.get(kunciDiLuar(s.barangId, gudangId)) ?? 0)]));
   const barangEditor = daftarBarang.map(({ perusahaan, ...b }) => ({ ...b, nama: `${b.nama}${akhiran(perusahaan)}`, tersedia: stokGudang.get(b.id) ?? 0 }));
   const gudangPilihan = daftarGudang.map(({ perusahaan, ...g }) => ({ ...g, nama: `${g.nama}${akhiran(perusahaan)}` }));
 

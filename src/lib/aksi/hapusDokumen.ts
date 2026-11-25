@@ -659,21 +659,13 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         return;
       }
       case "peminjamanBarang": {
-        // Tidak menjurnal, tapi SUDAH menyentuh stok sejak disetujui (lihat src/lib/persetujuan.ts,
-        // berkas "peminjaman"): bagian yang masih di luar (jumlah - jumlahKembali) harus dikembalikan
-        // ke StokBarang; bagian yang sudah dikonfirmasi kembali sudah ditambah balik saat itu, tidak diulang.
+        // Tidak menjurnal dan tidak menyentuh StokBarang (KEBIJAKAN-AKUNTANSI 8c): menghapus dokumen membuat barang
+        // yang masih tercatat di luar kembali dihitung tersedia di gudang.
         const d = await tx.peminjamanBarang.findUniqueOrThrow({ where: { id }, include: { baris: { include: { barang: { select: { kode: true } } } }, penyesuaian: { select: { nomor: true } } } });
         if (d.penyesuaian) throw new Error(`${d.nomor} sudah ditautkan ke ${d.penyesuaian.nomor}; hapus penyesuaian itu dulu bila memang salah`);
-        if (d.statusPersetujuan === "DISETUJUI") {
-          await kunciStokBaris(tx, d.baris.filter((b) => D(b.jumlah).gt(D(b.jumlahKembali))), d.gudangId, true);
-          for (const b of d.baris) {
-            const sisa = D(b.jumlah).minus(D(b.jumlahKembali));
-            if (sisa.gt(0)) await tambahStok(tx, b.barangId, d.gudangId, sisa);
-          }
-        }
         await tx.peminjamanBarang.delete({ where: { id } });
         const ringkasBaris = d.baris.map((b) => `${b.barang.kode} ${b.jumlah} (kembali ${b.jumlahKembali})`).join(", ");
-        await catatLog(tx, pengguna, jenis, d.nomor, `Pengambil ${d.namaPengambil}; ${ringkasBaris}${d.statusPersetujuan === "DISETUJUI" ? "; stok yang masih di luar dikembalikan" : ""}`);
+        await catatLog(tx, pengguna, jenis, d.nomor, `Pengambil ${d.namaPengambil}; ${ringkasBaris}${d.statusPersetujuan === "DISETUJUI" ? "; barang yang masih di luar kembali dihitung tersedia" : ""}`);
         return;
       }
       case "laporanKerusakan": {

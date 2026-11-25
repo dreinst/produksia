@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { kunciDiLuar, petaDiLuar } from "@/lib/stok";
 import { lingkupArsip, lingkupPerusahaan, saringMilikAtauBersama } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { buatPindahBarangFormulir } from "@/lib/aksi/persediaan";
@@ -22,7 +23,9 @@ export default async function HalamanPindahBarangBaru() {
   const daftarStok = await db.stokBarang.findMany({ where: { gudangId: { in: daftarGudang.map((g) => g.id) }, barangId: { in: daftarBarang.map((b) => b.id) } } });
   const akhiran = (milik: { kode: string } | null) => (!p && milik ? ` · ${milik.kode}` : "");
   const petaStok: Record<string, Record<string, number>> = {};
-  for (const s of daftarStok) (petaStok[s.gudangId] ??= {})[s.barangId] = Number(s.jumlah);
+  // tersedia untuk dipindah = stok dikurangi yang sedang dipinjam dari gudang itu
+  const diLuar = await petaDiLuar(db, { barangIds: daftarBarang.map((b) => b.id) });
+  for (const s of daftarStok) (petaStok[s.gudangId] ??= {})[s.barangId] = Number(s.jumlah) - Number(diLuar.get(kunciDiLuar(s.barangId, s.gudangId)) ?? 0);
 
   return (
     <div className="space-y-6 max-w-4xl">

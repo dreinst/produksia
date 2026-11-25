@@ -3,6 +3,7 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 
 import { db } from "../src/lib/db";
+import { kunciDiLuar, petaDiLuar } from "../src/lib/stok";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { terapkanBaganAkunStandar } from "../src/lib/baganAkun";
 import { hashKataSandi } from "../src/lib/kataSandi";
@@ -366,7 +367,8 @@ async function main() {
   pastikan(Number(stokSebelumPinjam.jumlah) === 20, "stok belum berubah setelah percobaan Gudang B ditolak (masih 20)");
   await sebagai(PEMERIKSA, () => jalankan("Pemilik menyetujui peminjaman Gudang A", () => setujuiDokumen("peminjaman", peminjaman.id)));
   const stokSetelahPinjam = await db.stokBarang.findUniqueOrThrow({ where: { barangId_gudangId: { barangId: barang.id, gudangId: gudang.id } } });
-  pastikan(Number(stokSetelahPinjam.jumlah) === 15, `stok berkurang jadi 15 setelah Pemilik menyetujui (${stokSetelahPinjam.jumlah})`);
+  const diLuarSetelah = Number((await petaDiLuar(db, { gudangId: gudang.id, barangIds: [barang.id] })).get(kunciDiLuar(barang.id, gudang.id)) ?? 0);
+  pastikan(Number(stokSetelahPinjam.jumlah) === 20 && diLuarSetelah === 5, `setelah Pemilik menyetujui: StokBarang tetap 20, 5 dihitung di luar, tersedia 15 (${stokSetelahPinjam.jumlah}, di luar ${diLuarSetelah})`);
   const peminjamanSetelah = await db.peminjamanBarang.findUniqueOrThrow({ where: { id: peminjaman.id } });
   pastikan(peminjamanSetelah.statusPersetujuan === "DISETUJUI", "peminjaman disetujui Pemilik");
 

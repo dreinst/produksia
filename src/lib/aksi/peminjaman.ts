@@ -8,7 +8,7 @@ import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, type Desimal } from "@/lib/uang";
 import { bacaFotoDariFormulir } from "@/lib/foto";
-import { kunciStokUrut, kurangiStok, labelBarang, tambahStok } from "@/lib/stok";
+import { kunciStokUrut, labelBarang, pastikanStokTersedia } from "@/lib/stok";
 import { hanyaPeminjamanSendiri, menungguKonfirmasiBaris, pastikanPeminjamanSendiri, sisaBaris } from "@/lib/peminjaman";
 import { bacaProyekId } from "@/lib/proyek";
 import { bacaNomorTelepon } from "@/lib/identitasPengguna";
@@ -20,9 +20,10 @@ import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 /*
  * Peminjaman Barang (loading out / loading in) untuk kru event. Alur maker-checker (lihat
  * src/lib/persetujuan.ts, berkas "peminjaman"): Kru/Gudang mengajukan (DRAFT -> MENUNGGU), Gudang
- * menyetujui -> StokBarang baru dikurangi SAAT ITU (src/lib/stok.ts), atau menolak. Barang kembali
- * juga dua langkah: Kru "ajukan kembali" (jumlahDiajukanKembali, stok belum berubah), lalu Gudang
- * "konfirmasi kembali" yang menambah StokBarang balik. Tidak ada jurnal; ini bukan transaksi keuangan.
+ * menyetujui (ketersediaan diperiksa saat itu) atau menolak. Barang kembali juga dua langkah: Kru "ajukan
+ * kembali" (jumlahDiajukanKembali), lalu Gudang "konfirmasi kembali" (jumlahKembali). StokBarang tidak pernah
+ * berubah oleh peminjaman (KEBIJAKAN-AKUNTANSI 8c): barang di luar dihitung dari dokumen (petaDiLuar di
+ * src/lib/stok.ts) dan mengurangi angka tersedia. Tidak ada jurnal; ini bukan transaksi keuangan.
  */
 
 type KlienDb = PrismaClient | Prisma.TransactionClient;
@@ -152,7 +153,7 @@ export async function buatPeminjamanBarang(dataFormulir: FormData) {
     if (!perluPersetujuan) {
       const label = await labelBarang(tx, idBarang);
       await kunciStokUrut(tx, daftarBaris.map((b) => ({ barangId: b.barangId, gudangId })));
-      for (const b of daftarBaris) await kurangiStok(tx, b.barangId, gudangId, b.jumlah, label.get(b.barangId) ?? b.barangId);
+      for (const b of daftarBaris) await pastikanStokTersedia(tx, b.barangId, gudangId, b.jumlah, label.get(b.barangId) ?? b.barangId, dokumen.id);
     }
   });
 
@@ -230,7 +231,6 @@ export async function konfirmasiKembaliPeminjamanBarang(peminjamanId: string, da
     if (dokumen.ditutupPada) throw new Error(`${dokumen.nomor} sudah ditutup`);
     const petaBaris = new Map(dokumen.baris.map((b) => [b.barangId, b]));
     const sisaSetelah = new Map(dokumen.baris.map((b) => [b.barangId, D(sisaBaris(b))]));
-    await kunciStokUrut(tx, daftarKonfirmasi.filter((k) => k.jumlahKembali.gt(0) && petaBaris.has(k.barangId)).map((k) => ({ barangId: k.barangId, gudangId: dokumen.gudangId, buatKosong: true })));
     for (const k of daftarKonfirmasi) {
       const baris = petaBaris.get(k.barangId);
       if (!baris) throw new Error("Barang tidak ada di dokumen ini");
@@ -239,8 +239,8 @@ export async function konfirmasiKembaliPeminjamanBarang(peminjamanId: string, da
       if (k.jumlahKembali.gt(menunggu)) {
         throw new Error(`${baris.barang.kode} dikonfirmasi ${format(k.jumlahKembali)} melebihi yang diklaim Kru (${format(menunggu)})`);
       }
+      // barang kembali ke rak: jumlahKembali naik, StokBarang tidak berubah (peminjaman tidak pernah menguranginya)
       await tx.barisPeminjamanBarang.update({ where: { id: baris.id }, data: { jumlahKembali: { increment: k.jumlahKembali } } });
-      await tambahStok(tx, baris.barangId, dokumen.gudangId, k.jumlahKembali);
       sisaSetelah.set(k.barangId, sisaSetelah.get(k.barangId)!.minus(k.jumlahKembali));
     }
     const masihAdaSisa = [...sisaSetelah.values()].some((s) => s.gt(0));
@@ -311,14 +311,26 @@ export async function tautkanPenyesuaianPeminjaman(peminjamanId: string, dataFor
     if (!dokumen.ditutupPada) throw new Error(`${dokumen.nomor} masih terbuka; tutup dulu dengan selisih`);
     if (dokumen.penyesuaianId) throw new Error(`${dokumen.nomor} sudah ditautkan ke Penyesuaian Stok`);
     if (!dokumen.baris.some((b) => sisaBaris(b) > 0)) throw new Error(`${dokumen.nomor} tidak punya selisih; semua barang sudah kembali`);
-    const penyesuaian = await tx.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { nomor: true, statusPersetujuan: true, gudangId: true, perusahaanId: true } });
+    const penyesuaian = await tx.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { nomor: true, statusPersetujuan: true, gudangId: true, perusahaanId: true, baris: { select: { barangId: true, jumlahSebelum: true, jumlahSesudah: true } } } });
     if (!penyesuaian) throw new Error("Penyesuaian Stok tidak ditemukan");
     if (penyesuaian.statusPersetujuan !== "DISETUJUI") throw new Error(`${penyesuaian.nomor} belum disetujui`);
     if (penyesuaian.gudangId !== dokumen.gudangId) throw new Error(`${penyesuaian.nomor} untuk gudang lain, bukan gudang dokumen ${dokumen.nomor}`);
     // D1 §3.3: penyesuaian yang ditautkan harus satu perusahaan dengan dokumen ini (diperiksa sesudah aturan lama)
     if (penyesuaian.perusahaanId !== dokumen.perusahaanId) throw new Error(`Penyesuaian ${penyesuaian.nomor} milik perusahaan lain`);
+    // Peminjaman tidak mengurangi StokBarang, jadi sesudah ditautkan barang yang hilang berhenti dihitung di luar dan
+    // hanya Penyesuaian Stok itu yang mengeluarkannya dari stok. Karena itu penyesuaiannya wajib mengurangi setiap
+    // barang yang hilang paling sedikit sebanyak sisanya (KEBIJAKAN-AKUNTANSI 8c).
+    const kurang = new Map<string, Desimal>();
+    for (const b of penyesuaian.baris) kurang.set(b.barangId, (kurang.get(b.barangId) ?? D(0)).plus(D(b.jumlahSebelum).minus(D(b.jumlahSesudah))));
+    const label = await labelBarang(tx, dokumen.baris.map((b) => b.barangId));
+    for (const b of dokumen.baris) {
+      const sisa = D(sisaBaris(b));
+      if (sisa.lte(0)) continue;
+      const dikurangi = kurang.get(b.barangId) ?? D(0);
+      if (dikurangi.lt(sisa)) throw new Error(`${penyesuaian.nomor} hanya mengurangi ${format(dikurangi.gt(0) ? dikurangi : D(0))} ${label.get(b.barangId) ?? b.barangId}, padahal ${format(sisa)} tidak kembali`);
+    }
     await tx.peminjamanBarang.update({ where: { id: peminjamanId }, data: { penyesuaianId } });
-    await catatLog(tx, pengguna, "TAUTKAN", dokumen.nomor, `Selisih ditautkan ke ${penyesuaian.nomor} untuk jejak akuntansi tambahan (stok yang hilang sudah otomatis terkurangi sejak disetujui)`);
+    await catatLog(tx, pengguna, "TAUTKAN", dokumen.nomor, `Selisih ditautkan ke ${penyesuaian.nomor}; barang yang tidak kembali dikeluarkan dari stok oleh penyesuaian itu`);
   });
   revalidasi();
 }

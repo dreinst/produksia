@@ -9,6 +9,7 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { kunciDiLuar, petaDiLuar } from "@/lib/stok";
 
 export default async function HalamanPersediaan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("persediaan.lihat");
@@ -20,11 +21,12 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
     ? { barang: { OR: [{ kode: cocokTeks(param.q) }, { nama: cocokTeks(param.q) }] } }
     : undefined;
   const where = milik ? { AND: [cari ?? {}, milik] } : cari;
-  const [total, daftarStok, semuaStok, sinkron] = await Promise.all([
+  const [total, daftarStok, semuaStok, sinkron, diLuar] = await Promise.all([
     db.stokBarang.count({ where }),
     db.stokBarang.findMany({ where, include: { barang: { include: { perusahaan: { select: { kode: true, nama: true, warna: true } } } }, gudang: true }, orderBy: [{ barang: { kode: "asc" } }, { gudang: { kode: "asc" } }], skip: param.lewati, take: param.ambil }),
     db.stokBarang.findMany({ where: milik, include: { barang: { select: { hargaBeli: true, jenis: true } } } }),
     perusahaanId ? periksaSinkron(db, { perusahaanId }) : periksaSinkron(db),
+    petaDiLuar(db),
   ]);
   const nilaiSeluruh = semuaStok.filter((s) => s.barang.jenis === "BARANG").reduce((t, s) => t + Number(s.jumlah) * Number(s.barang.hargaBeli), 0);
 
@@ -33,7 +35,7 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
       <KepalaHalaman
         jejak={[{ label: "Persediaan" }]}
         judul="Stok per Gudang"
-        subjudul="Jumlah fisik, harga pokok, harga jual, dan margin per barang. Nilai stok harus sama dengan saldo akun Persediaan."
+        subjudul="Jumlah milik perusahaan per gudang (termasuk yang sedang dipinjam ke lokasi event), harga pokok, harga jual, dan margin. Nilai stok harus sama dengan saldo akun Persediaan."
         aksi={
           punyaHak(pengguna, "pindah-barang.buat") || punyaHak(pengguna, "penyesuaian.buat") ? (
             <span className="flex items-center gap-2">
@@ -74,7 +76,7 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari kode / nama barang…" />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[40rem]">
+          <table className="tabel min-w-[48rem]">
             <thead>
               <tr>
                 <th>Kode</th>
@@ -82,6 +84,8 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
                 <th>Barang</th>
                 <th>Gudang</th>
                 <th className="text-right">Jumlah</th>
+                <th className="text-right">Di lokasi</th>
+                <th className="text-right">Tersedia</th>
                 <th>Satuan</th>
                 <th className="text-right">Harga pokok</th>
                 <th className="text-right">Harga jual</th>
@@ -93,6 +97,8 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
             <tbody>
               {daftarStok.map((s) => {
                 const jumlah = Number(s.jumlah);
+                const dipinjam = Number(diLuar.get(kunciDiLuar(s.barangId, s.gudangId)) ?? 0);
+                const tersedia = jumlah - dipinjam;
                 const minimum = Number(s.barang.stokMinimum);
                 const nilai = jumlah * Number(s.barang.hargaBeli);
                 const hargaPokok = Number(s.barang.hargaBeli);
@@ -109,6 +115,8 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
                     <td className="font-medium text-slate-900">{s.barang.nama}</td>
                     <td className="text-slate-500">{s.gudang.nama}</td>
                     <td className="text-right angka font-semibold">{jumlah.toLocaleString("id-ID")}</td>
+                    <td className="text-right angka text-slate-500">{dipinjam > 0 ? dipinjam.toLocaleString("id-ID") : "-"}</td>
+                    <td className="text-right angka">{tersedia.toLocaleString("id-ID")}</td>
                     <td className="text-slate-500">{s.barang.satuan}</td>
                     <td className="text-right angka">{hargaPokok.toLocaleString("id-ID")}</td>
                     <td className="text-right angka">
@@ -123,6 +131,8 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
                     <td>
                       {minimum > 0 && jumlah < minimum ? (
                         <span className="lencana lencana-rose">Di bawah minimum {minimum.toLocaleString("id-ID")}</span>
+                      ) : tersedia <= 0 && jumlah > 0 ? (
+                        <span className="lencana lencana-amber">Semua di lokasi</span>
                       ) : jumlah === 0 ? (
                         <span className="lencana lencana-slate">Kosong</span>
                       ) : (
@@ -134,7 +144,7 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
               })}
               {daftarStok.length === 0 && (
                 <tr>
-                  <td colSpan={perusahaanId ? 10 : 11} className="kosong">
+                  <td colSpan={perusahaanId ? 12 : 13} className="kosong">
                     {param.q ? "Tidak ada yang cocok dengan pencarian." : "Belum ada stok. Isi saldo awal lewat Penyesuaian Stok."}
                   </td>
                 </tr>

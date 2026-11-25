@@ -2,6 +2,7 @@ import "dotenv/config";
 // Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
+import { kunciDiLuar, petaDiLuar } from "../src/lib/stok";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
@@ -41,7 +42,10 @@ async function pastikanSinkron(label: string) {
   const s = await periksaSinkron(db);
   pastikan(s.seimbang && s.persediaan.sinkron, `sinkron setelah ${label} (persediaan ${Number(s.persediaan.bukuBesar)}/${Number(s.persediaan.dokumen)})`);
 }
-const stok = async (barangId: string, gudangId: string) => Number((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } }))?.jumlah ?? 0);
+/** Jumlah milik di StokBarang; peminjaman tidak mengubahnya (KEBIJAKAN-AKUNTANSI 8c). */
+const stokMilik = async (barangId: string, gudangId: string) => Number((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } }))?.jumlah ?? 0);
+/** Tersedia di gudang = StokBarang dikurangi yang sedang dipinjam keluar. */
+const stok = async (barangId: string, gudangId: string) => (await stokMilik(barangId, gudangId)) - Number((await petaDiLuar(db, { gudangId, barangIds: [barangId] })).get(kunciDiLuar(barangId, gudangId)) ?? 0);
 const dokumen = (id: string) => db.peminjamanBarang.findUniqueOrThrow({ where: { id }, include: { baris: true, foto: { select: { tahap: true, tipe: true, ukuran: true, urutan: true } } } });
 
 async function main() {
@@ -85,9 +89,18 @@ async function main() {
   pastikan(dok1.proyekId === proyek.id && dok1.namaPengambil === "Andi" && dok1.dicatatOlehNama === "Skrip Uji" && dok1.dicatatOlehId === null, "proyek, pengambil, dan pencatat tersimpan");
   pastikan(dok1.foto.length === 2 && dok1.foto.every((f) => f.tahap === "KELUAR" && f.tipe === "image/jpeg" && f.ukuran === JPEG_PALSU.length) && Buffer.from(dok1.foto[0].isi).equals(JPEG_PALSU), "2 foto KELUAR tersimpan, tipe image/jpeg dari magic bytes");
   pastikan(dok1.statusPersetujuan === "DISETUJUI" && statusPeminjaman(dok1) === "TERBUKA" && !terlambat(dok1), "langsung DISETUJUI (persetujuan mati di skrip uji), status TERBUKA, belum terlambat");
-  pastikan((await stok(barang.id, gudang.id)) === 10, "StokBarang langsung berkurang jadi 10 (30 - 20)");
+  pastikan((await stok(barang.id, gudang.id)) === 10 && (await stokMilik(barang.id, gudang.id)) === 30, "tersedia langsung 10 (30 - 20), StokBarang tetap 30 (barang masih milik perusahaan)");
   pastikan((await db.jurnal.count()) === jurnalSetelahPs, "peminjaman tidak membuat jurnal");
   await pastikanSinkron("PJ keluar");
+  // Regresi harga pokok rata-rata: barang masuk selagi 20 dipinjam harus dirata-rata dengan jumlah milik (30), bukan
+  // dengan yang ada di rak (10). Dulu StokBarang dikurangi saat peminjaman, sehingga hasilnya 6.500 dan nilai stok
+  // tidak lagi sama dengan saldo Persediaan.
+  await jalankan("PS tambah 10 @ 8.000 selagi 20 dipinjam", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudang.id, akunLawanId: modal.id, keterangan: "tambah selagi dipinjam", baris: [{ barangId: barang.id, jumlahSesudah: 40, hargaSatuan: 8000 }] })));
+  pastikan(Number((await db.barang.findUniqueOrThrow({ where: { id: barang.id } })).hargaBeli) === 5750, "harga pokok rata-rata (30 x 5.000 + 10 x 8.000) / 40 = 5.750");
+  await pastikanSinkron("barang masuk selagi dipinjam");
+  await jalankan("hapus PS tambah", async () => hapusDokumen("penyesuaian", (await db.penyesuaianPersediaan.findFirstOrThrow({ where: { keterangan: "tambah selagi dipinjam" } })).id));
+  pastikan(Number((await db.barang.findUniqueOrThrow({ where: { id: barang.id } })).hargaBeli) === 5000 && (await stokMilik(barang.id, gudang.id)) === 30, "hapus PS tambah: harga pokok kembali 5.000, StokBarang 30");
+  await pastikanSinkron("hapus PS tambah");
   await harusDitolak("pinjam 11 saat stok 10", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, baris: [{ barangId: barang.id, jumlah: 11 }] })), "tidak cukup di gudang ini");
   await jalankan("PJ 10 (stok habis)", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, namaPengambil: "Budi", baris: [{ barangId: barang.id, jumlah: 10 }] })));
   const dok2 = await db.peminjamanBarang.findFirstOrThrow({ where: { gudangId: gudang.id, namaPengambil: "Budi" } });
@@ -123,7 +136,7 @@ async function main() {
   await harusDitolak("konfirmasi 13 > yang diklaim 12", () => konfirmasiKembaliPeminjamanBarang(dok1.id, denganFoto({ baris: [{ barangId: barang.id, jumlahKembali: 13 }] })), "melebihi yang diklaim Kru (12)");
   await jalankan("Gudang konfirmasi kembali 12", () => konfirmasiKembaliPeminjamanBarang(dok1.id, formulir({ baris: [{ barangId: barang.id, jumlahKembali: 12 }] })));
   d = await dokumen(dok1.id);
-  pastikan(!d.ditutupPada && Number(d.baris[0].jumlahKembali) === 12 && (await stok(barang.id, gudang.id)) === 12, "masih terbuka, kembali 12, stok bertambah balik jadi 12");
+  pastikan(!d.ditutupPada && Number(d.baris[0].jumlahKembali) === 12 && (await stok(barang.id, gudang.id)) === 12, "masih terbuka, kembali 12, tersedia bertambah jadi 12");
   // Dua panggilan terpisah (bukan digabung dalam satu jalankan()): masing-masing aksi memanggil
   // revalidatePath sendiri di akhir, yang melempar galat "di luar request" di skrip uji (ditoleransi
   // jalankan()) -- kalau digabung dalam satu lambda, galat dari ajukan akan menghentikan lambda
@@ -141,7 +154,7 @@ async function main() {
   await jalankan("tutup dengan selisih 10 (tanpa klaim kembali)", () => konfirmasiKembaliPeminjamanBarang(dok2.id, formulir({ baris: [], tutupDenganSelisih: "1", catatan: "10 hilang di venue" })));
   d = await dokumen(dok2.id);
   pastikan(!!d.ditutupPada && statusPeminjaman(d) === "SELISIH" && d.catatanKembali === "10 hilang di venue" && !terlambat(d), "status SELISIH dengan catatan, tidak lagi terlambat");
-  pastikan((await stok(barang.id, gudang.id)) === 20, "10 yang hilang TETAP terkurangi dari stok (sudah dikurangi sejak disetujui, tidak dikembalikan)");
+  pastikan((await stok(barang.id, gudang.id)) === 20 && (await stokMilik(barang.id, gudang.id)) === 30, "10 yang hilang tetap dihitung di luar (tersedia 20) sampai Penyesuaian Stok ditautkan; StokBarang tetap 30");
   await harusDitolak("ubah dokumen yang sudah ditutup", () => ubahPeminjamanBarang(dok2.id, formulir({ namaPengambil: "Budi" })), "sudah ditutup");
   await jalankan("PJ 20 (stok penuh lagi)", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, baris: [{ barangId: barang.id, jumlah: 20 }] })));
   await harusDitolak("pinjam 1 saat stok 0", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, baris: [{ barangId: barang.id, jumlah: 1 }] })), "tidak cukup di gudang ini");
@@ -154,12 +167,15 @@ async function main() {
   await harusDitolak("tautkan tanpa PS", () => tautkanPenyesuaianPeminjaman(dok2.id, formulir({})), "wajib dipilih");
   await harusDitolak("tautkan PS tidak ada", () => tautkanPenyesuaianPeminjaman(dok2.id, formulir({ penyesuaianId: "tidak-ada" })), "tidak ditemukan");
   await harusDitolak("tautkan ke dokumen SELESAI", () => tautkanPenyesuaianPeminjaman(dok1.id, formulir({ penyesuaianId: "tidak-ada" })), "tidak punya selisih");
-  // Stok `barang` sudah benar (20) sejak dok2 disetujui/ditutup; PS di sini bukan koreksi barang yang
-  // sama, melainkan opname rutin gudang yang kebetulan mau ditautkan sebagai jejak tambahan (kode
-  // tautkanPenyesuaianPeminjaman hanya mensyaratkan gudang yang sama, bukan barang yang sama).
-  await jalankan("PS opname kabel (disetujui, tidak menyentuh stok barang)", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudang.id, akunLawanId: modal.id, keterangan: "catatan tambahan 10 hilang", baris: [{ barangId: kabel.id, jumlahSesudah: 5 }] })));
+  // Peminjaman tidak mengurangi StokBarang, jadi 10 yang hilang baru keluar dari stok lewat Penyesuaian Stok yang
+  // mengurangi barang itu. Penyesuaian yang tidak mengurangi barang yang hilang tidak boleh ditautkan.
+  await jalankan("PS opname kabel (tidak menyentuh barang)", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudang.id, akunLawanId: modal.id, keterangan: "opname kabel", baris: [{ barangId: kabel.id, jumlahSesudah: 0.9 }] })));
+  const psKabel = await db.penyesuaianPersediaan.findFirstOrThrow({ where: { gudangId: gudang.id, keterangan: "opname kabel" } });
+  await harusDitolak("tautkan PS yang tidak mengurangi barang hilang", () => tautkanPenyesuaianPeminjaman(dok2.id, formulir({ penyesuaianId: psKabel.id })), "padahal 10");
+  await jalankan("hapus PS opname kabel", () => hapusDokumen("penyesuaian", psKabel.id));
+  await jalankan("PS kehilangan 10 barang (30 jadi 20)", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudang.id, akunLawanId: modal.id, keterangan: "catatan tambahan 10 hilang", baris: [{ barangId: barang.id, jumlahSesudah: 20 }] })));
   const psOpname = await db.penyesuaianPersediaan.findFirstOrThrow({ where: { gudangId: gudang.id, keterangan: "catatan tambahan 10 hilang" } });
-  pastikan(psOpname.statusPersetujuan === "DISETUJUI" && (await stok(barang.id, gudang.id)) === 20, "PS opname disetujui, stok barang tetap 20 (PS ini murni jejak tambahan, tidak menyentuh barang)");
+  pastikan(psOpname.statusPersetujuan === "DISETUJUI" && (await stokMilik(barang.id, gudang.id)) === 20 && (await stok(barang.id, gudang.id)) === 10, "PS disetujui: StokBarang 20, tersedia 10 karena 10 masih dihitung di luar sampai ditautkan");
   await pastikanSinkron("PS opname");
   const gudangLain = await db.gudang.create({ data: { kode: "WH-PJ2", nama: "Gudang Lain Uji Pinjam" } });
   await jalankan("PS saldo awal di gudang lain (disetujui)", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudangLain.id, akunLawanId: modal.id, baris: [{ barangId: barang.id, jumlahSesudah: 3, hargaSatuan: 5000 }] })));
@@ -168,7 +184,8 @@ async function main() {
   await jalankan("hapus PS gudang lain", () => hapusDokumen("penyesuaian", psGudangLain.id));
   await jalankan("tautkan PS ke dokumen selisih", () => tautkanPenyesuaianPeminjaman(dok2.id, formulir({ penyesuaianId: psOpname.id })));
   d = await dokumen(dok2.id);
-  pastikan(d.penyesuaianId === psOpname.id && statusPeminjaman(d) === "DISESUAIKAN", "status DISESUAIKAN (tautan hanya jejak, stok sudah benar sejak awal)");
+  pastikan(d.penyesuaianId === psOpname.id && statusPeminjaman(d) === "DISESUAIKAN", "status DISESUAIKAN");
+  pastikan((await stok(barang.id, gudang.id)) === 20 && (await stokMilik(barang.id, gudang.id)) === 20, "sesudah ditautkan yang hilang berhenti dihitung di luar: tersedia 20 = StokBarang 20");
   pastikan((await db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, jenis: "Peminjaman Barang", aksi: "TAUTKAN" } })) === 1, "penautan tercatat di log aktivitas");
   await harusDitolak("tautkan dua kali", () => tautkanPenyesuaianPeminjaman(dok2.id, formulir({ penyesuaianId: psOpname.id })), "sudah ditautkan");
   await pastikanSinkron("tautkan PS");
@@ -198,7 +215,7 @@ async function main() {
   pastikan((await stok(barang.id, gudang.id)) === stokSebelumHapusDok4 + 5, "hapus PJ yang masih 5 di luar mengembalikan 5 itu ke stok");
   pastikan((await db.peminjamanBarang.count({ where: { id: { in: [dok1.id, dok4.id] } } })) === 0 && (await db.barisPeminjamanBarang.count({ where: { peminjamanId: { in: [dok1.id, dok4.id] } } })) === 0 && (await db.foto.count({ where: { peminjamanId: { in: [dok1.id, dok4.id] } } })) === 0, "dokumen, baris, dan foto ikut terhapus");
   pastikan((await db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, jenis: "Peminjaman Barang", aksi: "HAPUS" } })) === 2, "2 penghapusan tercatat di log aktivitas");
-  await jalankan("hapus PS opname", () => hapusDokumen("penyesuaian", psOpname.id));
+  await jalankan("hapus PS kehilangan", () => hapusDokumen("penyesuaian", psOpname.id));
   d = await dokumen(dok2.id);
   pastikan(d.penyesuaianId === null && statusPeminjaman(d) === "SELISIH", "PS dihapus: tautan lepas, dokumen kembali SELISIH");
   // dok2 (barang) masih punya baris; harus dihapus/dikosongkan dulu sebelum barang boleh dihapus.

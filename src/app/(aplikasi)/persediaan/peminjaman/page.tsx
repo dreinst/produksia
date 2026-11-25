@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { kunciDiLuar, petaDiLuar } from "@/lib/stok";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupArsip, lingkupPerusahaan, saringMilikAtauBersama, saringPerusahaan } from "@/lib/perusahaan";
 import PesanLingkupArsip from "@/komponen/PesanLingkupArsip";
@@ -157,8 +158,9 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
   ]);
 
   const gudangId = daftarGudang.find((g) => g.id === gudangDipilih)?.id ?? daftarGudang[0]?.id ?? "";
-  const stokGudang = new Map(daftarStok.filter((s) => s.gudangId === gudangId).map((s) => [s.barangId, Number(s.jumlah)]));
-  // Tersedia = StokBarang.jumlah langsung; peminjaman yang sudah disetujui sudah mengurangi angka ini sendiri.
+  // Tersedia = StokBarang.jumlah dikurangi yang sedang dipinjam dari gudang ini (peminjaman tidak mengurangi StokBarang)
+  const diLuarGudang = await petaDiLuar(db, { gudangId });
+  const stokGudang = new Map(daftarStok.filter((s) => s.gudangId === gudangId).map((s) => [s.barangId, Number(s.jumlah) - Number(diLuarGudang.get(kunciDiLuar(s.barangId, gudangId)) ?? 0)]));
   const barangEditor = daftarBarang.map(({ perusahaan, ...b }) => ({ ...b, nama: `${b.nama}${akhiran(perusahaan)}`, tersedia: stokGudang.get(b.id) ?? 0 }));
   const gudangPilihan = daftarGudang.map(({ perusahaan, ...g }) => ({ ...g, nama: `${g.nama}${akhiran(perusahaan)}` }));
   const namaUnik = [...new Set(saranNama.map((s) => s.namaPengambil))];
@@ -353,7 +355,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
                     )}
 
                     {bolehSetujui && menungguKonfirmasi.length > 0 && (
-                      <FormulirAksi aksi={konfirmasiKembaliPeminjamanBarangFormulir.bind(null, p.id)} pesanSukses="Pengembalian dikonfirmasi, stok ditambah balik." className="space-y-3">
+                      <FormulirAksi aksi={konfirmasiKembaliPeminjamanBarangFormulir.bind(null, p.id)} pesanSukses="Pengembalian dikonfirmasi, barang kembali tersedia di gudang." className="space-y-3">
                         <div className="text-xs font-semibold text-slate-600">Konfirmasi kembali (Gudang)</div>
                         <EditorKembali key={`konfirmasi-${menungguKonfirmasi.map((b) => `${b.barangId}:${b.sisa}`).join(",")}`} baris={menungguKonfirmasi} />
                         <div className="bidang">
@@ -527,7 +529,7 @@ function AksiRiwayat({
           </div>
         </details>
       )}
-      <TombolHapusDokumen jenis="peminjamanBarang" id={p.id} nomor={p.nomor} boleh={bolehHapus} className="min-h-11 md:min-h-0" pesanKonfirmasi={`Hapus ${p.nomor}? Dokumen, baris, dan foto buktinya ikut terhapus. Bagian yang masih di luar dikembalikan ke stok. Tindakan ini dicatat di log aktivitas.`} />
+      <TombolHapusDokumen jenis="peminjamanBarang" id={p.id} nomor={p.nomor} boleh={bolehHapus} className="min-h-11 md:min-h-0" pesanKonfirmasi={`Hapus ${p.nomor}? Dokumen, baris, dan foto buktinya ikut terhapus. Bagian yang masih di luar kembali dihitung tersedia di gudang. Tindakan ini dicatat di log aktivitas.`} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import "dotenv/config";
 // Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
+import { kunciDiLuar, petaDiLuar } from "../src/lib/stok";
 import { hashKataSandi } from "../src/lib/kataSandi";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
@@ -35,7 +36,9 @@ function denganFoto(isian: Parameters<typeof formulir>[0]): FormData {
   return fd;
 }
 
-const stok = async (barangId: string, gudangId: string) => Number((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } }))?.jumlah ?? 0);
+/** Tersedia di gudang: StokBarang dikurangi yang sedang dipinjam (peminjaman tidak mengurangi StokBarang). */
+const stok = async (barangId: string, gudangId: string) =>
+  Number((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } }))?.jumlah ?? 0) - Number((await petaDiLuar(db, { gudangId, barangIds: [barangId] })).get(kunciDiLuar(barangId, gudangId)) ?? 0);
 const keadaan = async (id: string) => {
   const d = await db.peminjamanBarang.findUniqueOrThrow({ where: { id }, include: { baris: true, foto: { select: { tahap: true } } } });
   return { diajukan: Number(d.baris[0].jumlahDiajukanKembali), kembali: Number(d.baris[0].jumlahKembali), fotoKembali: d.foto.filter((f) => f.tahap === "KEMBALI").length };
@@ -84,7 +87,7 @@ async function main() {
   const dokGudang = await ambil("Pengambil Dicatat Gudang");
   pastikan(dokA.statusPersetujuan === "DISETUJUI" && dokA.dicatatOlehId === kruA.id && dokA.diajukanOlehId === kruA.id, "dokumen Kru A DISETUJUI, dicatat dan diajukan Kru A");
   pastikan(dokGudang.dicatatOlehId === gudangPengguna.id && dokGudang.diajukanOlehId === gudangPengguna.id, "dokumen Gudang dicatat dan diajukan Gudang");
-  pastikan((await stok(barang.id, gudang.id)) === 70, "stok 70 setelah tiga peminjaman 10");
+  pastikan((await stok(barang.id, gudang.id)) === 70, "tersedia 70 setelah tiga peminjaman 10");
 
   console.log("=== 1. Kru B dan Guest tidak bisa mengajukan kembali dokumen Kru A ===");
   const stokAwal = await stok(barang.id, gudang.id);

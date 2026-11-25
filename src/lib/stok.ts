@@ -10,17 +10,63 @@ type Tx = Prisma.TransactionClient;
  * seluruh transaksinya dibatalkan (bukan stok jadi minus).
  */
 export async function kurangiStok(tx: Tx, barangId: string, gudangId: string, jumlah: Desimal, labelBarang: string) {
-  const stok = await tx.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } });
-  const tersedia = D(stok?.jumlah ?? 0);
-  if (tersedia.lt(jumlah)) {
-    throw new Error(
-      `Stok ${labelBarang} tidak cukup di gudang ini (tersedia ${format(tersedia)}, diminta ${format(jumlah)})`,
-    );
-  }
+  await pastikanStokTersedia(tx, barangId, gudangId, jumlah, labelBarang);
   await tx.stokBarang.update({
     where: { barangId_gudangId: { barangId, gudangId } },
     data: { jumlah: { decrement: jumlah } },
   });
+}
+
+/**
+ * Menolak bila stok tersedia di gudang kurang dari `jumlah`. Tersedia = StokBarang dikurangi barang yang sedang
+ * dipinjam keluar dari gudang itu (KEBIJAKAN-AKUNTANSI 8c): peminjaman tidak mengurangi StokBarang, karena barangnya
+ * tetap milik perusahaan dan tetap dinilai di akun Persediaan, tetapi barang itu tidak ada di rak. `kecualiPeminjamanId`
+ * dipakai saat menyetujui atau mencatat peminjaman itu sendiri supaya barisnya tidak terhitung dua kali.
+ * Pemanggil yang memutasi stok mengunci baris StokBarang lebih dulu (kunciStokUrut), sehingga pemeriksaan ini dan
+ * peminjaman lain pada barang dan gudang yang sama berjalan bergiliran.
+ */
+export async function pastikanStokTersedia(tx: Tx, barangId: string, gudangId: string, jumlah: Desimal, labelBarang: string, kecualiPeminjamanId?: string) {
+  const stok = await tx.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } });
+  const diLuar = (await petaDiLuar(tx, { gudangId, barangIds: [barangId], kecualiPeminjamanId })).get(kunciDiLuar(barangId, gudangId)) ?? D(0);
+  const tersedia = D(stok?.jumlah ?? 0).minus(diLuar);
+  if (tersedia.lt(jumlah)) {
+    throw new Error(
+      `Stok ${labelBarang} tidak cukup di gudang ini (tersedia ${format(tersedia)}${diLuar.gt(0) ? `, ${format(diLuar)} sedang dipinjam` : ""}, diminta ${format(jumlah)})`,
+    );
+  }
+}
+
+export const kunciDiLuar = (barangId: string, gudangId: string) => `${barangId}|${gudangId}`;
+
+/**
+ * Peta "barangId|gudangId" -> jumlah yang sedang di luar lewat Peminjaman Barang: dokumen DISETUJUI, baris
+ * jumlah - jumlahKembali, belum diselesaikan lewat Penyesuaian Stok yang ditautkan. Dokumen yang ditutup dengan
+ * selisih tetap dihitung di luar sampai Penyesuaian Stoknya ditautkan.
+ */
+export async function petaDiLuar(
+  klien: Pick<Tx, "barisPeminjamanBarang">,
+  saring: { gudangId?: string; barangIds?: string[]; kecualiPeminjamanId?: string } = {},
+): Promise<Map<string, Desimal>> {
+  const baris = await klien.barisPeminjamanBarang.findMany({
+    where: {
+      ...(saring.barangIds ? { barangId: { in: saring.barangIds } } : {}),
+      peminjaman: {
+        statusPersetujuan: "DISETUJUI",
+        penyesuaianId: null,
+        ...(saring.gudangId ? { gudangId: saring.gudangId } : {}),
+        ...(saring.kecualiPeminjamanId ? { id: { not: saring.kecualiPeminjamanId } } : {}),
+      },
+    },
+    select: { barangId: true, jumlah: true, jumlahKembali: true, peminjaman: { select: { gudangId: true } } },
+  });
+  const peta = new Map<string, Desimal>();
+  for (const b of baris) {
+    const sisa = D(b.jumlah).minus(D(b.jumlahKembali));
+    if (sisa.lte(0)) continue;
+    const k = kunciDiLuar(b.barangId, b.peminjaman.gudangId);
+    peta.set(k, (peta.get(k) ?? D(0)).plus(sisa));
+  }
+  return peta;
 }
 
 /** Pembanding id untuk urutan kunci stok: urutan unit kode JavaScript, sama di semua jalur (bukan collation basis data). */
