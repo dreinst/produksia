@@ -3,7 +3,7 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { bacaCsv, bacaLembarKerja, buatCsv, buatXlsx, tanggalDariSerialExcel } from "../src/lib/lembarKerja";
-import { KOLOM_IMPOR, lembarTemplat } from "../src/lib/imporKaryawan";
+import { KOLOM_IMPOR, lembarTemplat, periksaImporKaryawan } from "../src/lib/imporKaryawan";
 import { imporKaryawanFormulir } from "../src/lib/aksi/imporKaryawan";
 import { pastikan } from "./bantuan";
 
@@ -78,6 +78,21 @@ async function main() {
     const budi3 = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-1` } });
     pastikan(s3b.tersimpan?.ubah === 1 && budi3.telepon === "6281234567890" && budi3.statusPtkp === "TK/1", "sel kosong tidak menghapus data lama; sel terisi memperbarui");
     pastikan((await db.logAktivitas.count({ where: { jenis: "Karyawan", aksi: "IMPOR" } })) === 3, "tiga impor tercatat di log aktivitas");
+
+    console.log("=== 3b. Ganti pemilik dan akses perusahaan lama (temuan tinjau T1 no. 3) ===");
+    const kas = await db.akun.findFirstOrThrow({ where: { kasBank: true, kelompok: false, perusahaanId: null } });
+    const gajiUji = await db.penggajian.create({ data: { nomor: `GJ-${AW}`, periode: `${AW}-P`, bulan: "2019-01", akunKasId: kas.id, penggunaNama: "uji", perusahaanId: "utama", baris: { create: [{ karyawanId: budi.id, gajiPokok: 1, tunjangan: 0, diterima: 1 }] } } });
+    try {
+      const pindah = await periksaImporKaryawan(db, [["kode", "nama", "perusahaan"], [`${AW}-1`, "Budi Impor Baru", "TAPUSSA"]], null);
+      pastikan(pindah.baris[0].galat.some((x) => x.includes("sudah masuk penggajian")), "impor tidak bisa memindah karyawan yang sudah masuk penggajian perusahaan lain");
+      const tanpaAkses = await periksaImporKaryawan(db, [["kode", "nama", "jabatan"], [`${AW}-1`, "Budi Impor Baru", "Staf"]], new Set(["tapussa"]));
+      pastikan(tanpaAkses.baris[0].galat.some((x) => x.includes("tidak bisa Anda akses")), "impor ditolak bila karyawan lama milik perusahaan yang tidak bisa diakses");
+      const tetap = await periksaImporKaryawan(db, [["kode", "nama", "jabatan"], [`${AW}-1`, "Budi Impor Baru", "Staf"]], new Set(["utama"]));
+      pastikan(tetap.baris[0].galat.length === 0 && tetap.baris[0].data?.perusahaanId === undefined, "tanpa kolom perusahaan, pemilik lama tetap dan akses dicek ke pemilik lama");
+    } finally {
+      await db.barisPenggajian.deleteMany({ where: { penggajianId: gajiUji.id } });
+      await db.penggajian.delete({ where: { id: gajiUji.id } });
+    }
 
     console.log("=== 4. Hak ===");
     process.env.UJI_PERAN = "ADMIN";

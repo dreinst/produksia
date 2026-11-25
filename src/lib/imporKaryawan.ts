@@ -104,8 +104,13 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
   const [perusahaan, departemen, adaKaryawan] = await Promise.all([
     klien.perusahaan.findMany({ select: { id: true, kode: true, aktif: true, nama: true } }),
     klien.departemen.findMany({ select: { id: true, nama: true } }),
-    klien.karyawan.findMany({ where: { kode: { in: kodeFile } }, select: { kode: true, absenUserId: true } }),
+    klien.karyawan.findMany({ where: { kode: { in: kodeFile } }, select: { id: true, kode: true, absenUserId: true, perusahaanId: true } }),
   ]);
+  // Perusahaan penggajian per karyawan lama: penjaga ganti pemilik sama dengan formulir data induk (temuan tinjau T1 no. 3)
+  const perusahaanGaji = new Map<string, Set<string>>();
+  for (const g of await klien.barisPenggajian.findMany({ where: { karyawanId: { in: adaKaryawan.map((k) => k.id) } }, distinct: ["karyawanId", "penggajianId"], select: { karyawanId: true, penggajian: { select: { perusahaanId: true } } } })) {
+    perusahaanGaji.set(g.karyawanId, (perusahaanGaji.get(g.karyawanId) ?? new Set()).add(g.penggajian.perusahaanId));
+  }
   const perusahaanPerKode = new Map(perusahaan.map((p) => [p.kode.toUpperCase(), p]));
   const utama = perusahaan.find((p) => p.id === PERUSAHAAN_UTAMA);
   const departemenPerNama = new Map<string, string[]>();
@@ -140,10 +145,17 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
     if (statusTeks !== "AKTIF" && statusTeks !== "NONAKTIF") galat.push(`Status "${statusTeks}" harus AKTIF atau NONAKTIF`);
 
     const kodePt = ambil(sel, "perusahaan").toUpperCase();
-    const pt = kodePt ? perusahaanPerKode.get(kodePt) : utama;
+    // kode lama tanpa isian perusahaan: pemilik tetap
+    const ptLama = lama ? perusahaan.find((p) => p.id === lama.perusahaanId) : undefined;
+    const pt = kodePt ? perusahaanPerKode.get(kodePt) : (ptLama ?? utama);
+    if (lama && bolehPerusahaan && !bolehPerusahaan.has(lama.perusahaanId)) galat.push(`${kode} milik perusahaan yang tidak bisa Anda akses`);
     if (!pt) galat.push(`Perusahaan "${kodePt}" tidak ditemukan`);
-    else if (!pt.aktif) galat.push(`Perusahaan ${pt.nama} sudah diarsipkan`);
+    else if (!pt.aktif && pt.id !== lama?.perusahaanId) galat.push(`Perusahaan ${pt.nama} sudah diarsipkan`);
     else if (bolehPerusahaan && !bolehPerusahaan.has(pt.id)) galat.push(`Anda tidak punya akses ke perusahaan ${pt.nama}`);
+    if (lama && pt && pt.id !== lama.perusahaanId) {
+      const lain = [...(perusahaanGaji.get(lama.id) ?? [])].filter((x) => x !== pt.id);
+      if (lain.length) galat.push(`${kode} sudah masuk penggajian ${lain.map((x) => perusahaan.find((p) => p.id === x)?.kode ?? x).join(", ")}; tidak bisa dipindah ke ${pt.nama}`);
+    }
 
     const namaDept = ambil(sel, "departemen");
     let departemenId: string | null = null;
