@@ -4,6 +4,7 @@ process.env.UJI_TANPA_SESI = "1";
 import Link from "next/link";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { db } from "../src/lib/db";
+import { mitraIndukDariNama } from "../src/lib/mitra";
 import { HAK_BAWAAN, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { BATAS_CARI, cariPekerjaan, syaratNomorDokumen, tautanProyekCari, type KelompokCari } from "../src/lib/cariGlobal";
 import { jadikanLingkupAktifFormulir } from "../src/lib/aksi/perusahaan";
@@ -104,7 +105,7 @@ async function main() {
     const bUmum = await berkas(`${AWALAN}-umum.pdf`, { folderKode: "DOKUMEN" });
     const bFaktur = await berkas(`${AWALAN}-faktur.pdf`, { folderKode: "FAKTUR" });
     const bPenawaran = await berkas(`${AWALAN}-penawaran.pdf`, { folderKode: "PENAWARAN", jenisEntitas: "penawaran", entitasId: "ujicg-tidak-ada" });
-    const mitra = await db.mitraProyek.create({ data: { proyekId: prjU.id, nama: `${AWALAN} Mitra`, mode: "PERSEN", nilai: 5 } });
+    const mitra = await db.mitraProyek.create({ data: { proyekId: prjU.id, mitraIndukId: (await mitraIndukDariNama(db, `${AWALAN} Mitra`)).id, nama: `${AWALAN} Mitra`, mode: "PERSEN", nilai: 5 } });
     const akunBeban = await db.akun.findFirstOrThrow({ where: { jenis: "BEBAN" } });
     const talangan = await db.talanganMitra.create({
       data: { nomor: `${AWALAN}-TLG-1`, tanggal: new Date(), perusahaanId: utama.id, proyekId: prjU.id, mitraId: mitra.id, akunBebanId: akunBeban.id, jumlah: 1000, deskripsi: "Uji", dicatatOlehNama: "Skrip Uji" },

@@ -102,6 +102,24 @@ export type Departemen = Prisma.DepartemenModel
  */
 export type Karyawan = Prisma.KaryawanModel
 /**
+ * Model PenugasanProyek
+ * Penugasan karyawan (crew atau staf) ke proyek: M:N Karyawan dan Proyek. Karyawan perusahaan utama boleh ditugaskan
+ * ke proyek perusahaan lain; biayanya ditagih antar perusahaan. Honor di sini rencana, bukan jurnal.
+ */
+export type PenugasanProyek = Prisma.PenugasanProyekModel
+/**
+ * Model Mitra
+ * Data induk mitra bagi hasil. MitraProyek menaut ke sini supaya satu mitra di banyak proyek tetap satu identitas.
+ * namaKunci = nama huruf kecil dengan spasi dirapikan, dipakai mencegah dobel ("PT ABC" dan "pt  abc" satu mitra).
+ */
+export type Mitra = Prisma.MitraModel
+/**
+ * Model AksesPerusahaan
+ * Akses pengguna ke perusahaan (M:N). Pengguna tanpa baris sama sekali dianggap boleh semua perusahaan (perilaku
+ * sebelum tabel ini ada). Lingkup "Semua perusahaan" hanya bagi yang punya akses ke semua perusahaan.
+ */
+export type AksesPerusahaan = Prisma.AksesPerusahaanModel
+/**
  * Model Pelanggan
  * 
  */

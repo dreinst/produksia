@@ -40,6 +40,7 @@ export type MitraProyekSumAggregateOutputType = {
 export type MitraProyekMinAggregateOutputType = {
   id: string | null
   proyekId: string | null
+  mitraIndukId: string | null
   nama: string | null
   mode: $Enums.ModeBagiHasil | null
   nilai: runtime.Decimal | null
@@ -52,6 +53,7 @@ export type MitraProyekMinAggregateOutputType = {
 export type MitraProyekMaxAggregateOutputType = {
   id: string | null
   proyekId: string | null
+  mitraIndukId: string | null
   nama: string | null
   mode: $Enums.ModeBagiHasil | null
   nilai: runtime.Decimal | null
@@ -64,6 +66,7 @@ export type MitraProyekMaxAggregateOutputType = {
 export type MitraProyekCountAggregateOutputType = {
   id: number
   proyekId: number
+  mitraIndukId: number
   nama: number
   mode: number
   nilai: number
@@ -88,6 +91,7 @@ export type MitraProyekSumAggregateInputType = {
 export type MitraProyekMinAggregateInputType = {
   id?: true
   proyekId?: true
+  mitraIndukId?: true
   nama?: true
   mode?: true
   nilai?: true
@@ -100,6 +104,7 @@ export type MitraProyekMinAggregateInputType = {
 export type MitraProyekMaxAggregateInputType = {
   id?: true
   proyekId?: true
+  mitraIndukId?: true
   nama?: true
   mode?: true
   nilai?: true
@@ -112,6 +117,7 @@ export type MitraProyekMaxAggregateInputType = {
 export type MitraProyekCountAggregateInputType = {
   id?: true
   proyekId?: true
+  mitraIndukId?: true
   nama?: true
   mode?: true
   nilai?: true
@@ -211,6 +217,7 @@ export type MitraProyekGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type MitraProyekGroupByOutputType = {
   id: string
   proyekId: string
+  mitraIndukId: string
   nama: string
   mode: $Enums.ModeBagiHasil
   nilai: runtime.Decimal
@@ -246,6 +253,7 @@ export type MitraProyekWhereInput = {
   NOT?: Prisma.MitraProyekWhereInput | Prisma.MitraProyekWhereInput[]
   id?: Prisma.StringFilter<"MitraProyek"> | string
   proyekId?: Prisma.StringFilter<"MitraProyek"> | string
+  mitraIndukId?: Prisma.StringFilter<"MitraProyek"> | string
   nama?: Prisma.StringFilter<"MitraProyek"> | string
   mode?: Prisma.EnumModeBagiHasilFilter<"MitraProyek"> | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFilter<"MitraProyek"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -254,6 +262,7 @@ export type MitraProyekWhereInput = {
   dibuatPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
   proyek?: Prisma.XOR<Prisma.ProyekScalarRelationFilter, Prisma.ProyekWhereInput>
+  mitraInduk?: Prisma.XOR<Prisma.MitraScalarRelationFilter, Prisma.MitraWhereInput>
   talangan?: Prisma.TalanganMitraListRelationFilter
   pembayaran?: Prisma.PembayaranMitraListRelationFilter
 }
@@ -261,6 +270,7 @@ export type MitraProyekWhereInput = {
 export type MitraProyekOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  mitraIndukId?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
@@ -269,6 +279,7 @@ export type MitraProyekOrderByWithRelationInput = {
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
   proyek?: Prisma.ProyekOrderByWithRelationInput
+  mitraInduk?: Prisma.MitraOrderByWithRelationInput
   talangan?: Prisma.TalanganMitraOrderByRelationAggregateInput
   pembayaran?: Prisma.PembayaranMitraOrderByRelationAggregateInput
 }
@@ -279,6 +290,7 @@ export type MitraProyekWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.MitraProyekWhereInput[]
   NOT?: Prisma.MitraProyekWhereInput | Prisma.MitraProyekWhereInput[]
   proyekId?: Prisma.StringFilter<"MitraProyek"> | string
+  mitraIndukId?: Prisma.StringFilter<"MitraProyek"> | string
   nama?: Prisma.StringFilter<"MitraProyek"> | string
   mode?: Prisma.EnumModeBagiHasilFilter<"MitraProyek"> | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFilter<"MitraProyek"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -287,6 +299,7 @@ export type MitraProyekWhereUniqueInput = Prisma.AtLeast<{
   dibuatPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
   proyek?: Prisma.XOR<Prisma.ProyekScalarRelationFilter, Prisma.ProyekWhereInput>
+  mitraInduk?: Prisma.XOR<Prisma.MitraScalarRelationFilter, Prisma.MitraWhereInput>
   talangan?: Prisma.TalanganMitraListRelationFilter
   pembayaran?: Prisma.PembayaranMitraListRelationFilter
 }, "id">
@@ -294,6 +307,7 @@ export type MitraProyekWhereUniqueInput = Prisma.AtLeast<{
 export type MitraProyekOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  mitraIndukId?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
@@ -314,6 +328,7 @@ export type MitraProyekScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MitraProyekScalarWhereWithAggregatesInput | Prisma.MitraProyekScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"MitraProyek"> | string
   proyekId?: Prisma.StringWithAggregatesFilter<"MitraProyek"> | string
+  mitraIndukId?: Prisma.StringWithAggregatesFilter<"MitraProyek"> | string
   nama?: Prisma.StringWithAggregatesFilter<"MitraProyek"> | string
   mode?: Prisma.EnumModeBagiHasilWithAggregatesFilter<"MitraProyek"> | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalWithAggregatesFilter<"MitraProyek"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -333,6 +348,7 @@ export type MitraProyekCreateInput = {
   dibuatPada?: Date | string
   diubahPada?: Date | string
   proyek: Prisma.ProyekCreateNestedOneWithoutMitraInput
+  mitraInduk: Prisma.MitraCreateNestedOneWithoutProyekInput
   talangan?: Prisma.TalanganMitraCreateNestedManyWithoutMitraInput
   pembayaran?: Prisma.PembayaranMitraCreateNestedManyWithoutMitraInput
 }
@@ -340,6 +356,7 @@ export type MitraProyekCreateInput = {
 export type MitraProyekUncheckedCreateInput = {
   id?: string
   proyekId: string
+  mitraIndukId: string
   nama: string
   mode?: $Enums.ModeBagiHasil
   nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -361,6 +378,7 @@ export type MitraProyekUpdateInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proyek?: Prisma.ProyekUpdateOneRequiredWithoutMitraNestedInput
+  mitraInduk?: Prisma.MitraUpdateOneRequiredWithoutProyekNestedInput
   talangan?: Prisma.TalanganMitraUpdateManyWithoutMitraNestedInput
   pembayaran?: Prisma.PembayaranMitraUpdateManyWithoutMitraNestedInput
 }
@@ -368,6 +386,7 @@ export type MitraProyekUpdateInput = {
 export type MitraProyekUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  mitraIndukId?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -382,6 +401,7 @@ export type MitraProyekUncheckedUpdateInput = {
 export type MitraProyekCreateManyInput = {
   id?: string
   proyekId: string
+  mitraIndukId: string
   nama: string
   mode?: $Enums.ModeBagiHasil
   nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -405,6 +425,7 @@ export type MitraProyekUpdateManyMutationInput = {
 export type MitraProyekUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  mitraIndukId?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -427,6 +448,7 @@ export type MitraProyekOrderByRelationAggregateInput = {
 export type MitraProyekCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  mitraIndukId?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
@@ -444,6 +466,7 @@ export type MitraProyekAvgOrderByAggregateInput = {
 export type MitraProyekMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  mitraIndukId?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
@@ -456,6 +479,7 @@ export type MitraProyekMaxOrderByAggregateInput = {
 export type MitraProyekMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  mitraIndukId?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
@@ -473,6 +497,48 @@ export type MitraProyekSumOrderByAggregateInput = {
 export type MitraProyekScalarRelationFilter = {
   is?: Prisma.MitraProyekWhereInput
   isNot?: Prisma.MitraProyekWhereInput
+}
+
+export type MitraProyekCreateNestedManyWithoutMitraIndukInput = {
+  create?: Prisma.XOR<Prisma.MitraProyekCreateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput> | Prisma.MitraProyekCreateWithoutMitraIndukInput[] | Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput[]
+  connectOrCreate?: Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput | Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput[]
+  createMany?: Prisma.MitraProyekCreateManyMitraIndukInputEnvelope
+  connect?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+}
+
+export type MitraProyekUncheckedCreateNestedManyWithoutMitraIndukInput = {
+  create?: Prisma.XOR<Prisma.MitraProyekCreateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput> | Prisma.MitraProyekCreateWithoutMitraIndukInput[] | Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput[]
+  connectOrCreate?: Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput | Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput[]
+  createMany?: Prisma.MitraProyekCreateManyMitraIndukInputEnvelope
+  connect?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+}
+
+export type MitraProyekUpdateManyWithoutMitraIndukNestedInput = {
+  create?: Prisma.XOR<Prisma.MitraProyekCreateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput> | Prisma.MitraProyekCreateWithoutMitraIndukInput[] | Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput[]
+  connectOrCreate?: Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput | Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput[]
+  upsert?: Prisma.MitraProyekUpsertWithWhereUniqueWithoutMitraIndukInput | Prisma.MitraProyekUpsertWithWhereUniqueWithoutMitraIndukInput[]
+  createMany?: Prisma.MitraProyekCreateManyMitraIndukInputEnvelope
+  set?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  disconnect?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  delete?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  connect?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  update?: Prisma.MitraProyekUpdateWithWhereUniqueWithoutMitraIndukInput | Prisma.MitraProyekUpdateWithWhereUniqueWithoutMitraIndukInput[]
+  updateMany?: Prisma.MitraProyekUpdateManyWithWhereWithoutMitraIndukInput | Prisma.MitraProyekUpdateManyWithWhereWithoutMitraIndukInput[]
+  deleteMany?: Prisma.MitraProyekScalarWhereInput | Prisma.MitraProyekScalarWhereInput[]
+}
+
+export type MitraProyekUncheckedUpdateManyWithoutMitraIndukNestedInput = {
+  create?: Prisma.XOR<Prisma.MitraProyekCreateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput> | Prisma.MitraProyekCreateWithoutMitraIndukInput[] | Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput[]
+  connectOrCreate?: Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput | Prisma.MitraProyekCreateOrConnectWithoutMitraIndukInput[]
+  upsert?: Prisma.MitraProyekUpsertWithWhereUniqueWithoutMitraIndukInput | Prisma.MitraProyekUpsertWithWhereUniqueWithoutMitraIndukInput[]
+  createMany?: Prisma.MitraProyekCreateManyMitraIndukInputEnvelope
+  set?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  disconnect?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  delete?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  connect?: Prisma.MitraProyekWhereUniqueInput | Prisma.MitraProyekWhereUniqueInput[]
+  update?: Prisma.MitraProyekUpdateWithWhereUniqueWithoutMitraIndukInput | Prisma.MitraProyekUpdateWithWhereUniqueWithoutMitraIndukInput[]
+  updateMany?: Prisma.MitraProyekUpdateManyWithWhereWithoutMitraIndukInput | Prisma.MitraProyekUpdateManyWithWhereWithoutMitraIndukInput[]
+  deleteMany?: Prisma.MitraProyekScalarWhereInput | Prisma.MitraProyekScalarWhereInput[]
 }
 
 export type MitraProyekCreateNestedManyWithoutProyekInput = {
@@ -549,6 +615,76 @@ export type MitraProyekUpdateOneRequiredWithoutPembayaranNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MitraProyekUpdateToOneWithWhereWithoutPembayaranInput, Prisma.MitraProyekUpdateWithoutPembayaranInput>, Prisma.MitraProyekUncheckedUpdateWithoutPembayaranInput>
 }
 
+export type MitraProyekCreateWithoutMitraIndukInput = {
+  id?: string
+  nama: string
+  mode?: $Enums.ModeBagiHasil
+  nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: string | null
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  proyek: Prisma.ProyekCreateNestedOneWithoutMitraInput
+  talangan?: Prisma.TalanganMitraCreateNestedManyWithoutMitraInput
+  pembayaran?: Prisma.PembayaranMitraCreateNestedManyWithoutMitraInput
+}
+
+export type MitraProyekUncheckedCreateWithoutMitraIndukInput = {
+  id?: string
+  proyekId: string
+  nama: string
+  mode?: $Enums.ModeBagiHasil
+  nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: string | null
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  talangan?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutMitraInput
+  pembayaran?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutMitraInput
+}
+
+export type MitraProyekCreateOrConnectWithoutMitraIndukInput = {
+  where: Prisma.MitraProyekWhereUniqueInput
+  create: Prisma.XOR<Prisma.MitraProyekCreateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput>
+}
+
+export type MitraProyekCreateManyMitraIndukInputEnvelope = {
+  data: Prisma.MitraProyekCreateManyMitraIndukInput | Prisma.MitraProyekCreateManyMitraIndukInput[]
+  skipDuplicates?: boolean
+}
+
+export type MitraProyekUpsertWithWhereUniqueWithoutMitraIndukInput = {
+  where: Prisma.MitraProyekWhereUniqueInput
+  update: Prisma.XOR<Prisma.MitraProyekUpdateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedUpdateWithoutMitraIndukInput>
+  create: Prisma.XOR<Prisma.MitraProyekCreateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedCreateWithoutMitraIndukInput>
+}
+
+export type MitraProyekUpdateWithWhereUniqueWithoutMitraIndukInput = {
+  where: Prisma.MitraProyekWhereUniqueInput
+  data: Prisma.XOR<Prisma.MitraProyekUpdateWithoutMitraIndukInput, Prisma.MitraProyekUncheckedUpdateWithoutMitraIndukInput>
+}
+
+export type MitraProyekUpdateManyWithWhereWithoutMitraIndukInput = {
+  where: Prisma.MitraProyekScalarWhereInput
+  data: Prisma.XOR<Prisma.MitraProyekUpdateManyMutationInput, Prisma.MitraProyekUncheckedUpdateManyWithoutMitraIndukInput>
+}
+
+export type MitraProyekScalarWhereInput = {
+  AND?: Prisma.MitraProyekScalarWhereInput | Prisma.MitraProyekScalarWhereInput[]
+  OR?: Prisma.MitraProyekScalarWhereInput[]
+  NOT?: Prisma.MitraProyekScalarWhereInput | Prisma.MitraProyekScalarWhereInput[]
+  id?: Prisma.StringFilter<"MitraProyek"> | string
+  proyekId?: Prisma.StringFilter<"MitraProyek"> | string
+  mitraIndukId?: Prisma.StringFilter<"MitraProyek"> | string
+  nama?: Prisma.StringFilter<"MitraProyek"> | string
+  mode?: Prisma.EnumModeBagiHasilFilter<"MitraProyek"> | $Enums.ModeBagiHasil
+  nilai?: Prisma.DecimalFilter<"MitraProyek"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: Prisma.StringNullableFilter<"MitraProyek"> | string | null
+  urutan?: Prisma.IntFilter<"MitraProyek"> | number
+  dibuatPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
+  diubahPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
+}
+
 export type MitraProyekCreateWithoutProyekInput = {
   id?: string
   nama: string
@@ -558,12 +694,14 @@ export type MitraProyekCreateWithoutProyekInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  mitraInduk: Prisma.MitraCreateNestedOneWithoutProyekInput
   talangan?: Prisma.TalanganMitraCreateNestedManyWithoutMitraInput
   pembayaran?: Prisma.PembayaranMitraCreateNestedManyWithoutMitraInput
 }
 
 export type MitraProyekUncheckedCreateWithoutProyekInput = {
   id?: string
+  mitraIndukId: string
   nama: string
   mode?: $Enums.ModeBagiHasil
   nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -601,21 +739,6 @@ export type MitraProyekUpdateManyWithWhereWithoutProyekInput = {
   data: Prisma.XOR<Prisma.MitraProyekUpdateManyMutationInput, Prisma.MitraProyekUncheckedUpdateManyWithoutProyekInput>
 }
 
-export type MitraProyekScalarWhereInput = {
-  AND?: Prisma.MitraProyekScalarWhereInput | Prisma.MitraProyekScalarWhereInput[]
-  OR?: Prisma.MitraProyekScalarWhereInput[]
-  NOT?: Prisma.MitraProyekScalarWhereInput | Prisma.MitraProyekScalarWhereInput[]
-  id?: Prisma.StringFilter<"MitraProyek"> | string
-  proyekId?: Prisma.StringFilter<"MitraProyek"> | string
-  nama?: Prisma.StringFilter<"MitraProyek"> | string
-  mode?: Prisma.EnumModeBagiHasilFilter<"MitraProyek"> | $Enums.ModeBagiHasil
-  nilai?: Prisma.DecimalFilter<"MitraProyek"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  catatan?: Prisma.StringNullableFilter<"MitraProyek"> | string | null
-  urutan?: Prisma.IntFilter<"MitraProyek"> | number
-  dibuatPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
-  diubahPada?: Prisma.DateTimeFilter<"MitraProyek"> | Date | string
-}
-
 export type MitraProyekCreateWithoutTalanganInput = {
   id?: string
   nama: string
@@ -626,12 +749,14 @@ export type MitraProyekCreateWithoutTalanganInput = {
   dibuatPada?: Date | string
   diubahPada?: Date | string
   proyek: Prisma.ProyekCreateNestedOneWithoutMitraInput
+  mitraInduk: Prisma.MitraCreateNestedOneWithoutProyekInput
   pembayaran?: Prisma.PembayaranMitraCreateNestedManyWithoutMitraInput
 }
 
 export type MitraProyekUncheckedCreateWithoutTalanganInput = {
   id?: string
   proyekId: string
+  mitraIndukId: string
   nama: string
   mode?: $Enums.ModeBagiHasil
   nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -668,12 +793,14 @@ export type MitraProyekUpdateWithoutTalanganInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proyek?: Prisma.ProyekUpdateOneRequiredWithoutMitraNestedInput
+  mitraInduk?: Prisma.MitraUpdateOneRequiredWithoutProyekNestedInput
   pembayaran?: Prisma.PembayaranMitraUpdateManyWithoutMitraNestedInput
 }
 
 export type MitraProyekUncheckedUpdateWithoutTalanganInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  mitraIndukId?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -694,12 +821,14 @@ export type MitraProyekCreateWithoutPembayaranInput = {
   dibuatPada?: Date | string
   diubahPada?: Date | string
   proyek: Prisma.ProyekCreateNestedOneWithoutMitraInput
+  mitraInduk: Prisma.MitraCreateNestedOneWithoutProyekInput
   talangan?: Prisma.TalanganMitraCreateNestedManyWithoutMitraInput
 }
 
 export type MitraProyekUncheckedCreateWithoutPembayaranInput = {
   id?: string
   proyekId: string
+  mitraIndukId: string
   nama: string
   mode?: $Enums.ModeBagiHasil
   nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -736,12 +865,14 @@ export type MitraProyekUpdateWithoutPembayaranInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proyek?: Prisma.ProyekUpdateOneRequiredWithoutMitraNestedInput
+  mitraInduk?: Prisma.MitraUpdateOneRequiredWithoutProyekNestedInput
   talangan?: Prisma.TalanganMitraUpdateManyWithoutMitraNestedInput
 }
 
 export type MitraProyekUncheckedUpdateWithoutPembayaranInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  mitraIndukId?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -752,8 +883,61 @@ export type MitraProyekUncheckedUpdateWithoutPembayaranInput = {
   talangan?: Prisma.TalanganMitraUncheckedUpdateManyWithoutMitraNestedInput
 }
 
+export type MitraProyekCreateManyMitraIndukInput = {
+  id?: string
+  proyekId: string
+  nama: string
+  mode?: $Enums.ModeBagiHasil
+  nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: string | null
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+}
+
+export type MitraProyekUpdateWithoutMitraIndukInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
+  nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  proyek?: Prisma.ProyekUpdateOneRequiredWithoutMitraNestedInput
+  talangan?: Prisma.TalanganMitraUpdateManyWithoutMitraNestedInput
+  pembayaran?: Prisma.PembayaranMitraUpdateManyWithoutMitraNestedInput
+}
+
+export type MitraProyekUncheckedUpdateWithoutMitraIndukInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
+  nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  talangan?: Prisma.TalanganMitraUncheckedUpdateManyWithoutMitraNestedInput
+  pembayaran?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutMitraNestedInput
+}
+
+export type MitraProyekUncheckedUpdateManyWithoutMitraIndukInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
+  nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type MitraProyekCreateManyProyekInput = {
   id?: string
+  mitraIndukId: string
   nama: string
   mode?: $Enums.ModeBagiHasil
   nilai: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -772,12 +956,14 @@ export type MitraProyekUpdateWithoutProyekInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  mitraInduk?: Prisma.MitraUpdateOneRequiredWithoutProyekNestedInput
   talangan?: Prisma.TalanganMitraUpdateManyWithoutMitraNestedInput
   pembayaran?: Prisma.PembayaranMitraUpdateManyWithoutMitraNestedInput
 }
 
 export type MitraProyekUncheckedUpdateWithoutProyekInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mitraIndukId?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -791,6 +977,7 @@ export type MitraProyekUncheckedUpdateWithoutProyekInput = {
 
 export type MitraProyekUncheckedUpdateManyWithoutProyekInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mitraIndukId?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumModeBagiHasilFieldUpdateOperationsInput | $Enums.ModeBagiHasil
   nilai?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -843,6 +1030,7 @@ export type MitraProyekCountOutputTypeCountPembayaranArgs<ExtArgs extends runtim
 export type MitraProyekSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   proyekId?: boolean
+  mitraIndukId?: boolean
   nama?: boolean
   mode?: boolean
   nilai?: boolean
@@ -851,6 +1039,7 @@ export type MitraProyekSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   dibuatPada?: boolean
   diubahPada?: boolean
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  mitraInduk?: boolean | Prisma.MitraDefaultArgs<ExtArgs>
   talangan?: boolean | Prisma.MitraProyek$talanganArgs<ExtArgs>
   pembayaran?: boolean | Prisma.MitraProyek$pembayaranArgs<ExtArgs>
   _count?: boolean | Prisma.MitraProyekCountOutputTypeDefaultArgs<ExtArgs>
@@ -859,6 +1048,7 @@ export type MitraProyekSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 export type MitraProyekSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   proyekId?: boolean
+  mitraIndukId?: boolean
   nama?: boolean
   mode?: boolean
   nilai?: boolean
@@ -867,11 +1057,13 @@ export type MitraProyekSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   dibuatPada?: boolean
   diubahPada?: boolean
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  mitraInduk?: boolean | Prisma.MitraDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mitraProyek"]>
 
 export type MitraProyekSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   proyekId?: boolean
+  mitraIndukId?: boolean
   nama?: boolean
   mode?: boolean
   nilai?: boolean
@@ -880,11 +1072,13 @@ export type MitraProyekSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   dibuatPada?: boolean
   diubahPada?: boolean
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  mitraInduk?: boolean | Prisma.MitraDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mitraProyek"]>
 
 export type MitraProyekSelectScalar = {
   id?: boolean
   proyekId?: boolean
+  mitraIndukId?: boolean
   nama?: boolean
   mode?: boolean
   nilai?: boolean
@@ -894,30 +1088,38 @@ export type MitraProyekSelectScalar = {
   diubahPada?: boolean
 }
 
-export type MitraProyekOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "proyekId" | "nama" | "mode" | "nilai" | "catatan" | "urutan" | "dibuatPada" | "diubahPada", ExtArgs["result"]["mitraProyek"]>
+export type MitraProyekOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "proyekId" | "mitraIndukId" | "nama" | "mode" | "nilai" | "catatan" | "urutan" | "dibuatPada" | "diubahPada", ExtArgs["result"]["mitraProyek"]>
 export type MitraProyekInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  mitraInduk?: boolean | Prisma.MitraDefaultArgs<ExtArgs>
   talangan?: boolean | Prisma.MitraProyek$talanganArgs<ExtArgs>
   pembayaran?: boolean | Prisma.MitraProyek$pembayaranArgs<ExtArgs>
   _count?: boolean | Prisma.MitraProyekCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MitraProyekIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  mitraInduk?: boolean | Prisma.MitraDefaultArgs<ExtArgs>
 }
 export type MitraProyekIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  mitraInduk?: boolean | Prisma.MitraDefaultArgs<ExtArgs>
 }
 
 export type $MitraProyekPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MitraProyek"
   objects: {
     proyek: Prisma.$ProyekPayload<ExtArgs>
+    mitraInduk: Prisma.$MitraPayload<ExtArgs>
     talangan: Prisma.$TalanganMitraPayload<ExtArgs>[]
     pembayaran: Prisma.$PembayaranMitraPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     proyekId: string
+    /**
+     * Data induk mitra. `nama` di bawah salinan nama mitra saat ditautkan (dibaca laporan lama).
+     */
+    mitraIndukId: string
     /**
      * 1-120 karakter, tidak harus unik (HKA)
      */
@@ -1332,6 +1534,7 @@ readonly fields: MitraProyekFieldRefs;
 export interface Prisma__MitraProyekClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   proyek<T extends Prisma.ProyekDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProyekDefaultArgs<ExtArgs>>): Prisma.Prisma__ProyekClient<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  mitraInduk<T extends Prisma.MitraDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MitraDefaultArgs<ExtArgs>>): Prisma.Prisma__MitraClient<runtime.Types.Result.GetResult<Prisma.$MitraPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   talangan<T extends Prisma.MitraProyek$talanganArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MitraProyek$talanganArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalanganMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pembayaran<T extends Prisma.MitraProyek$pembayaranArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MitraProyek$pembayaranArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PembayaranMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1365,6 +1568,7 @@ export interface Prisma__MitraProyekClient<T, Null = never, ExtArgs extends runt
 export interface MitraProyekFieldRefs {
   readonly id: Prisma.FieldRef<"MitraProyek", 'String'>
   readonly proyekId: Prisma.FieldRef<"MitraProyek", 'String'>
+  readonly mitraIndukId: Prisma.FieldRef<"MitraProyek", 'String'>
   readonly nama: Prisma.FieldRef<"MitraProyek", 'String'>
   readonly mode: Prisma.FieldRef<"MitraProyek", 'ModeBagiHasil'>
   readonly nilai: Prisma.FieldRef<"MitraProyek", 'Decimal'>

@@ -2,6 +2,7 @@ import "dotenv/config";
 // Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
+import { mitraIndukDariNama } from "../src/lib/mitra";
 import type { Prisma, PrismaClient } from "../src/prisma-klien/client";
 import { D } from "../src/lib/uang";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -125,8 +126,8 @@ async function main() {
 
     const proyek = await db.proyek.create({ data: { kode: `${K}-PRY`, nama: "Proyek Uji Jurnal Mitra", perusahaanId: P } });
     const proyekLain = await db.proyek.create({ data: { kode: `${K}-PRY2`, nama: "Proyek Uji Jurnal Mitra Lain", perusahaanId: P } });
-    const mitra = await db.mitraProyek.create({ data: { proyekId: proyek.id, nama: "Mitra Uji A", nilai: 40 } });
-    const mitraLain = await db.mitraProyek.create({ data: { proyekId: proyekLain.id, nama: "Mitra Uji Lain", nilai: 10 } });
+    const mitra = await db.mitraProyek.create({ data: { proyekId: proyek.id, mitraIndukId: (await mitraIndukDariNama(db, "Mitra Uji A")).id, nama: "Mitra Uji A", nilai: 40 } });
+    const mitraLain = await db.mitraProyek.create({ data: { proyekId: proyekLain.id, mitraIndukId: (await mitraIndukDariNama(db, "Mitra Uji Lain")).id, nama: "Mitra Uji Lain", nilai: 10 } });
     const talangan = (jumlah: number, tambahan: Partial<{ perusahaanId: string; mitraId: string; akunBebanId: string; statusPersetujuan: "DRAFT" | "MENUNGGU"; vendor: string }> = {}) =>
       db.talanganMitra.create({
         data: { nomor: nomor("TLM"), tanggal: hariIni(), perusahaanId: P, proyekId: proyek.id, mitraId: mitra.id, akunBebanId: beban.id, jumlah, deskripsi: "Sewa sound", dicatatOlehId: admin.id, dicatatOlehNama: admin.nama, ...tambahan },
@@ -286,7 +287,7 @@ async function main() {
     pastikan(sisaTx.isZero(), `sisaModalMitra(tx, ..., { kunci: true }) berjalan di dalam transaksi (${sisaTx})`);
 
     console.log("=== 8. Serentak: setujui pengembalian modal, hapus talangan, dua pengembalian (tinjauan P33 R3) ===");
-    const mitraBaru = (n: number) => db.mitraProyek.create({ data: { proyekId: proyek.id, nama: `Mitra Serentak ${n}`, nilai: 5 } });
+    const mitraBaru = async (n: number) => db.mitraProyek.create({ data: { proyekId: proyek.id, mitraIndukId: (await mitraIndukDariNama(db, `Mitra Serentak ${n}`)).id, nama: `Mitra Serentak ${n}`, nilai: 5 } });
     const talanganDisetujui = async (mitraId: string, jumlah: number) => {
       const t = await talangan(jumlah, { mitraId, statusPersetujuan: "MENUNGGU" });
       await db.$transaction(async (tx) => {

@@ -218,7 +218,8 @@ export type PenggunaWhereInput = {
   aktif?: Prisma.BoolFilter<"Pengguna"> | boolean
   peranTambahan?: Prisma.EnumPeranPenggunaNullableListFilter<"Pengguna">
   dibuatPada?: Prisma.DateTimeFilter<"Pengguna"> | Date | string
-  karyawan?: Prisma.XOR<Prisma.KaryawanNullableScalarRelationFilter, Prisma.KaryawanWhereInput> | null
+  karyawan?: Prisma.KaryawanListRelationFilter
+  aksesPerusahaan?: Prisma.AksesPerusahaanListRelationFilter
   fotoProfil?: Prisma.XOR<Prisma.FotoNullableScalarRelationFilter, Prisma.FotoWhereInput> | null
   sesi?: Prisma.SesiListRelationFilter
   permintaanAturUlang?: Prisma.PermintaanAturUlangListRelationFilter
@@ -335,7 +336,8 @@ export type PenggunaOrderByWithRelationInput = {
   aktif?: Prisma.SortOrder
   peranTambahan?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
-  karyawan?: Prisma.KaryawanOrderByWithRelationInput
+  karyawan?: Prisma.KaryawanOrderByRelationAggregateInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanOrderByRelationAggregateInput
   fotoProfil?: Prisma.FotoOrderByWithRelationInput
   sesi?: Prisma.SesiOrderByRelationAggregateInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangOrderByRelationAggregateInput
@@ -455,7 +457,8 @@ export type PenggunaWhereUniqueInput = Prisma.AtLeast<{
   aktif?: Prisma.BoolFilter<"Pengguna"> | boolean
   peranTambahan?: Prisma.EnumPeranPenggunaNullableListFilter<"Pengguna">
   dibuatPada?: Prisma.DateTimeFilter<"Pengguna"> | Date | string
-  karyawan?: Prisma.XOR<Prisma.KaryawanNullableScalarRelationFilter, Prisma.KaryawanWhereInput> | null
+  karyawan?: Prisma.KaryawanListRelationFilter
+  aksesPerusahaan?: Prisma.AksesPerusahaanListRelationFilter
   fotoProfil?: Prisma.XOR<Prisma.FotoNullableScalarRelationFilter, Prisma.FotoWhereInput> | null
   sesi?: Prisma.SesiListRelationFilter
   permintaanAturUlang?: Prisma.PermintaanAturUlangListRelationFilter
@@ -604,7 +607,8 @@ export type PenggunaCreateInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -721,7 +725,8 @@ export type PenggunaUncheckedCreateInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -838,7 +843,8 @@ export type PenggunaUpdateInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -955,7 +961,8 @@ export type PenggunaUncheckedUpdateInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -1228,6 +1235,20 @@ export type PenggunaUpdateOneWithoutKaryawanNestedInput = {
   delete?: Prisma.PenggunaWhereInput | boolean
   connect?: Prisma.PenggunaWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutKaryawanInput, Prisma.PenggunaUpdateWithoutKaryawanInput>, Prisma.PenggunaUncheckedUpdateWithoutKaryawanInput>
+}
+
+export type PenggunaCreateNestedOneWithoutAksesPerusahaanInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutAksesPerusahaanInput, Prisma.PenggunaUncheckedCreateWithoutAksesPerusahaanInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutAksesPerusahaanInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaUpdateOneRequiredWithoutAksesPerusahaanNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutAksesPerusahaanInput, Prisma.PenggunaUncheckedCreateWithoutAksesPerusahaanInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutAksesPerusahaanInput
+  upsert?: Prisma.PenggunaUpsertWithoutAksesPerusahaanInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutAksesPerusahaanInput, Prisma.PenggunaUpdateWithoutAksesPerusahaanInput>, Prisma.PenggunaUncheckedUpdateWithoutAksesPerusahaanInput>
 }
 
 export type PenggunaCreateNestedOneWithoutAjukanPenawaranPenjualanInput = {
@@ -2851,7 +2872,8 @@ export type PenggunaCreateWithoutSesiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
@@ -2967,7 +2989,8 @@ export type PenggunaUncheckedCreateWithoutSesiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -3099,7 +3122,8 @@ export type PenggunaUpdateWithoutSesiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
@@ -3215,7 +3239,8 @@ export type PenggunaUncheckedUpdateWithoutSesiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -3331,7 +3356,8 @@ export type PenggunaCreateWithoutCatatAntarPerusahaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -3447,7 +3473,8 @@ export type PenggunaUncheckedCreateWithoutCatatAntarPerusahaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -3579,7 +3606,8 @@ export type PenggunaUpdateWithoutCatatAntarPerusahaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -3695,7 +3723,8 @@ export type PenggunaUncheckedUpdateWithoutCatatAntarPerusahaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -3811,6 +3840,7 @@ export type PenggunaCreateWithoutKaryawanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -3927,6 +3957,7 @@ export type PenggunaUncheckedCreateWithoutKaryawanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -4059,6 +4090,7 @@ export type PenggunaUpdateWithoutKaryawanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -4175,6 +4207,491 @@ export type PenggunaUncheckedUpdateWithoutKaryawanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaCreateWithoutAksesPerusahaanInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutAksesPerusahaanInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutAksesPerusahaanInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutAksesPerusahaanInput, Prisma.PenggunaUncheckedCreateWithoutAksesPerusahaanInput>
+}
+
+export type PenggunaUpsertWithoutAksesPerusahaanInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutAksesPerusahaanInput, Prisma.PenggunaUncheckedUpdateWithoutAksesPerusahaanInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutAksesPerusahaanInput, Prisma.PenggunaUncheckedCreateWithoutAksesPerusahaanInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutAksesPerusahaanInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutAksesPerusahaanInput, Prisma.PenggunaUncheckedUpdateWithoutAksesPerusahaanInput>
+}
+
+export type PenggunaUpdateWithoutAksesPerusahaanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutAksesPerusahaanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -4291,7 +4808,8 @@ export type PenggunaCreateWithoutAjukanPenawaranPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -4407,7 +4925,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPenawaranPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -4528,7 +5047,8 @@ export type PenggunaCreateWithoutSetujuiPenawaranPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -4644,7 +5164,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenawaranPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -4765,7 +5286,8 @@ export type PenggunaCreateWithoutTolakPenawaranPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -4881,7 +5403,8 @@ export type PenggunaUncheckedCreateWithoutTolakPenawaranPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -5013,7 +5536,8 @@ export type PenggunaUpdateWithoutAjukanPenawaranPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -5129,7 +5653,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenawaranPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -5256,7 +5781,8 @@ export type PenggunaUpdateWithoutSetujuiPenawaranPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -5372,7 +5898,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenawaranPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -5499,7 +6026,8 @@ export type PenggunaUpdateWithoutTolakPenawaranPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -5615,7 +6143,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPenawaranPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -5731,7 +6260,8 @@ export type PenggunaCreateWithoutAjukanPesananPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -5847,7 +6377,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPesananPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -5968,7 +6499,8 @@ export type PenggunaCreateWithoutSetujuiPesananPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -6084,7 +6616,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPesananPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -6205,7 +6738,8 @@ export type PenggunaCreateWithoutTolakPesananPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -6321,7 +6855,8 @@ export type PenggunaUncheckedCreateWithoutTolakPesananPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -6453,7 +6988,8 @@ export type PenggunaUpdateWithoutAjukanPesananPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -6569,7 +7105,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPesananPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -6696,7 +7233,8 @@ export type PenggunaUpdateWithoutSetujuiPesananPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -6812,7 +7350,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPesananPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -6939,7 +7478,8 @@ export type PenggunaUpdateWithoutTolakPesananPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -7055,7 +7595,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPesananPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -7171,7 +7712,8 @@ export type PenggunaCreateWithoutAjukanPengirimanPesananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -7287,7 +7829,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPengirimanPesananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -7408,7 +7951,8 @@ export type PenggunaCreateWithoutSetujuiPengirimanPesananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -7524,7 +8068,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPengirimanPesananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -7645,7 +8190,8 @@ export type PenggunaCreateWithoutTolakPengirimanPesananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -7761,7 +8307,8 @@ export type PenggunaUncheckedCreateWithoutTolakPengirimanPesananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -7893,7 +8440,8 @@ export type PenggunaUpdateWithoutAjukanPengirimanPesananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -8009,7 +8557,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPengirimanPesananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -8136,7 +8685,8 @@ export type PenggunaUpdateWithoutSetujuiPengirimanPesananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -8252,7 +8802,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPengirimanPesananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -8379,7 +8930,8 @@ export type PenggunaUpdateWithoutTolakPengirimanPesananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -8495,7 +9047,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPengirimanPesananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -8611,7 +9164,8 @@ export type PenggunaCreateWithoutAjukanFakturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -8727,7 +9281,8 @@ export type PenggunaUncheckedCreateWithoutAjukanFakturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -8848,7 +9403,8 @@ export type PenggunaCreateWithoutSetujuiFakturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -8964,7 +9520,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiFakturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -9085,7 +9642,8 @@ export type PenggunaCreateWithoutTolakFakturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -9201,7 +9759,8 @@ export type PenggunaUncheckedCreateWithoutTolakFakturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -9333,7 +9892,8 @@ export type PenggunaUpdateWithoutAjukanFakturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -9449,7 +10009,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanFakturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -9576,7 +10137,8 @@ export type PenggunaUpdateWithoutSetujuiFakturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -9692,7 +10254,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiFakturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -9819,7 +10382,8 @@ export type PenggunaUpdateWithoutTolakFakturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -9935,7 +10499,8 @@ export type PenggunaUncheckedUpdateWithoutTolakFakturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -10051,7 +10616,8 @@ export type PenggunaCreateWithoutAjukanUangMukaPelangganInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -10167,7 +10733,8 @@ export type PenggunaUncheckedCreateWithoutAjukanUangMukaPelangganInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -10288,7 +10855,8 @@ export type PenggunaCreateWithoutSetujuiUangMukaPelangganInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -10404,7 +10972,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiUangMukaPelangganInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -10525,7 +11094,8 @@ export type PenggunaCreateWithoutTolakUangMukaPelangganInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -10641,7 +11211,8 @@ export type PenggunaUncheckedCreateWithoutTolakUangMukaPelangganInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -10773,7 +11344,8 @@ export type PenggunaUpdateWithoutAjukanUangMukaPelangganInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -10889,7 +11461,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanUangMukaPelangganInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -11016,7 +11589,8 @@ export type PenggunaUpdateWithoutSetujuiUangMukaPelangganInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -11132,7 +11706,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiUangMukaPelangganInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -11259,7 +11834,8 @@ export type PenggunaUpdateWithoutTolakUangMukaPelangganInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -11375,7 +11951,8 @@ export type PenggunaUncheckedUpdateWithoutTolakUangMukaPelangganInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -11491,7 +12068,8 @@ export type PenggunaCreateWithoutAjukanPenerimaanPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -11607,7 +12185,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPenerimaanPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -11728,7 +12307,8 @@ export type PenggunaCreateWithoutSetujuiPenerimaanPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -11844,7 +12424,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenerimaanPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -11965,7 +12546,8 @@ export type PenggunaCreateWithoutTolakPenerimaanPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -12081,7 +12663,8 @@ export type PenggunaUncheckedCreateWithoutTolakPenerimaanPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -12213,7 +12796,8 @@ export type PenggunaUpdateWithoutAjukanPenerimaanPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -12329,7 +12913,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenerimaanPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -12456,7 +13041,8 @@ export type PenggunaUpdateWithoutSetujuiPenerimaanPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -12572,7 +13158,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenerimaanPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -12699,7 +13286,8 @@ export type PenggunaUpdateWithoutTolakPenerimaanPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -12815,7 +13403,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPenerimaanPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -12931,7 +13520,8 @@ export type PenggunaCreateWithoutAjukanReturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -13047,7 +13637,8 @@ export type PenggunaUncheckedCreateWithoutAjukanReturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -13168,7 +13759,8 @@ export type PenggunaCreateWithoutSetujuiReturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -13284,7 +13876,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiReturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -13405,7 +13998,8 @@ export type PenggunaCreateWithoutTolakReturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -13521,7 +14115,8 @@ export type PenggunaUncheckedCreateWithoutTolakReturPenjualanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -13653,7 +14248,8 @@ export type PenggunaUpdateWithoutAjukanReturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -13769,7 +14365,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanReturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -13896,7 +14493,8 @@ export type PenggunaUpdateWithoutSetujuiReturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -14012,7 +14610,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiReturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -14139,7 +14738,8 @@ export type PenggunaUpdateWithoutTolakReturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -14255,7 +14855,8 @@ export type PenggunaUncheckedUpdateWithoutTolakReturPenjualanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -14371,7 +14972,8 @@ export type PenggunaCreateWithoutAjukanPesananPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -14487,7 +15089,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPesananPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -14608,7 +15211,8 @@ export type PenggunaCreateWithoutSetujuiPesananPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -14724,7 +15328,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPesananPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -14845,7 +15450,8 @@ export type PenggunaCreateWithoutTolakPesananPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -14961,7 +15567,8 @@ export type PenggunaUncheckedCreateWithoutTolakPesananPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -15093,7 +15700,8 @@ export type PenggunaUpdateWithoutAjukanPesananPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -15209,7 +15817,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPesananPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -15336,7 +15945,8 @@ export type PenggunaUpdateWithoutSetujuiPesananPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -15452,7 +16062,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPesananPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -15579,7 +16190,8 @@ export type PenggunaUpdateWithoutTolakPesananPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -15695,7 +16307,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPesananPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -15811,7 +16424,8 @@ export type PenggunaCreateWithoutAjukanPenerimaanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -15927,7 +16541,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPenerimaanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -16048,7 +16663,8 @@ export type PenggunaCreateWithoutSetujuiPenerimaanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -16164,7 +16780,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenerimaanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -16285,7 +16902,8 @@ export type PenggunaCreateWithoutTolakPenerimaanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -16401,7 +17019,8 @@ export type PenggunaUncheckedCreateWithoutTolakPenerimaanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -16533,7 +17152,8 @@ export type PenggunaUpdateWithoutAjukanPenerimaanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -16649,7 +17269,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenerimaanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -16776,7 +17397,8 @@ export type PenggunaUpdateWithoutSetujuiPenerimaanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -16892,7 +17514,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenerimaanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -17019,7 +17642,8 @@ export type PenggunaUpdateWithoutTolakPenerimaanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -17135,7 +17759,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPenerimaanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -17251,7 +17876,8 @@ export type PenggunaCreateWithoutAjukanFakturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -17367,7 +17993,8 @@ export type PenggunaUncheckedCreateWithoutAjukanFakturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -17488,7 +18115,8 @@ export type PenggunaCreateWithoutSetujuiFakturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -17604,7 +18232,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiFakturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -17725,7 +18354,8 @@ export type PenggunaCreateWithoutTolakFakturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -17841,7 +18471,8 @@ export type PenggunaUncheckedCreateWithoutTolakFakturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -17973,7 +18604,8 @@ export type PenggunaUpdateWithoutAjukanFakturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -18089,7 +18721,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanFakturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -18216,7 +18849,8 @@ export type PenggunaUpdateWithoutSetujuiFakturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -18332,7 +18966,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiFakturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -18459,7 +19094,8 @@ export type PenggunaUpdateWithoutTolakFakturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -18575,7 +19211,8 @@ export type PenggunaUncheckedUpdateWithoutTolakFakturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -18691,7 +19328,8 @@ export type PenggunaCreateWithoutAjukanPembayaranPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -18807,7 +19445,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPembayaranPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -18928,7 +19567,8 @@ export type PenggunaCreateWithoutSetujuiPembayaranPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -19044,7 +19684,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPembayaranPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -19165,7 +19806,8 @@ export type PenggunaCreateWithoutTolakPembayaranPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -19281,7 +19923,8 @@ export type PenggunaUncheckedCreateWithoutTolakPembayaranPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -19413,7 +20056,8 @@ export type PenggunaUpdateWithoutAjukanPembayaranPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -19529,7 +20173,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPembayaranPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -19656,7 +20301,8 @@ export type PenggunaUpdateWithoutSetujuiPembayaranPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -19772,7 +20418,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPembayaranPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -19899,7 +20546,8 @@ export type PenggunaUpdateWithoutTolakPembayaranPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -20015,7 +20663,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPembayaranPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -20131,7 +20780,8 @@ export type PenggunaCreateWithoutAjukanReturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -20247,7 +20897,8 @@ export type PenggunaUncheckedCreateWithoutAjukanReturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -20368,7 +21019,8 @@ export type PenggunaCreateWithoutSetujuiReturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -20484,7 +21136,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiReturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -20605,7 +21258,8 @@ export type PenggunaCreateWithoutTolakReturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -20721,7 +21375,8 @@ export type PenggunaUncheckedCreateWithoutTolakReturPembelianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -20853,7 +21508,8 @@ export type PenggunaUpdateWithoutAjukanReturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -20969,7 +21625,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanReturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -21096,7 +21753,8 @@ export type PenggunaUpdateWithoutSetujuiReturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -21212,7 +21870,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiReturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -21339,7 +21998,8 @@ export type PenggunaUpdateWithoutTolakReturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -21455,7 +22115,8 @@ export type PenggunaUncheckedUpdateWithoutTolakReturPembelianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -21571,7 +22232,8 @@ export type PenggunaCreateWithoutAjukanJurnalInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -21687,7 +22349,8 @@ export type PenggunaUncheckedCreateWithoutAjukanJurnalInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -21808,7 +22471,8 @@ export type PenggunaCreateWithoutSetujuiJurnalInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -21924,7 +22588,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiJurnalInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -22045,7 +22710,8 @@ export type PenggunaCreateWithoutTolakJurnalInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -22161,7 +22827,8 @@ export type PenggunaUncheckedCreateWithoutTolakJurnalInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -22293,7 +22960,8 @@ export type PenggunaUpdateWithoutAjukanJurnalInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -22409,7 +23077,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanJurnalInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -22536,7 +23205,8 @@ export type PenggunaUpdateWithoutSetujuiJurnalInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -22652,7 +23322,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiJurnalInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -22779,7 +23450,8 @@ export type PenggunaUpdateWithoutTolakJurnalInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -22895,7 +23567,8 @@ export type PenggunaUncheckedUpdateWithoutTolakJurnalInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -23011,7 +23684,8 @@ export type PenggunaCreateWithoutAjukanDokumenKasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -23127,7 +23801,8 @@ export type PenggunaUncheckedCreateWithoutAjukanDokumenKasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -23248,7 +23923,8 @@ export type PenggunaCreateWithoutSetujuiDokumenKasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -23364,7 +24040,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiDokumenKasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -23485,7 +24162,8 @@ export type PenggunaCreateWithoutTolakDokumenKasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -23601,7 +24279,8 @@ export type PenggunaUncheckedCreateWithoutTolakDokumenKasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -23733,7 +24412,8 @@ export type PenggunaUpdateWithoutAjukanDokumenKasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -23849,7 +24529,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanDokumenKasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -23976,7 +24657,8 @@ export type PenggunaUpdateWithoutSetujuiDokumenKasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -24092,7 +24774,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiDokumenKasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -24219,7 +24902,8 @@ export type PenggunaUpdateWithoutTolakDokumenKasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -24335,7 +25019,8 @@ export type PenggunaUncheckedUpdateWithoutTolakDokumenKasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -24451,7 +25136,8 @@ export type PenggunaCreateWithoutAjukanAsetTetapInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -24567,7 +25253,8 @@ export type PenggunaUncheckedCreateWithoutAjukanAsetTetapInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -24688,7 +25375,8 @@ export type PenggunaCreateWithoutSetujuiAsetTetapInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -24804,7 +25492,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiAsetTetapInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -24925,7 +25614,8 @@ export type PenggunaCreateWithoutTolakAsetTetapInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -25041,7 +25731,8 @@ export type PenggunaUncheckedCreateWithoutTolakAsetTetapInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -25173,7 +25864,8 @@ export type PenggunaUpdateWithoutAjukanAsetTetapInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -25289,7 +25981,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanAsetTetapInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -25416,7 +26109,8 @@ export type PenggunaUpdateWithoutSetujuiAsetTetapInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -25532,7 +26226,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiAsetTetapInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -25659,7 +26354,8 @@ export type PenggunaUpdateWithoutTolakAsetTetapInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -25775,7 +26471,8 @@ export type PenggunaUncheckedUpdateWithoutTolakAsetTetapInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -25891,7 +26588,8 @@ export type PenggunaCreateWithoutAjukanPelepasanAsetInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -26007,7 +26705,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPelepasanAsetInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -26128,7 +26827,8 @@ export type PenggunaCreateWithoutSetujuiPelepasanAsetInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -26244,7 +26944,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPelepasanAsetInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -26365,7 +27066,8 @@ export type PenggunaCreateWithoutTolakPelepasanAsetInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -26481,7 +27183,8 @@ export type PenggunaUncheckedCreateWithoutTolakPelepasanAsetInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -26613,7 +27316,8 @@ export type PenggunaUpdateWithoutAjukanPelepasanAsetInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -26729,7 +27433,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPelepasanAsetInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -26856,7 +27561,8 @@ export type PenggunaUpdateWithoutSetujuiPelepasanAsetInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -26972,7 +27678,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPelepasanAsetInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -27099,7 +27806,8 @@ export type PenggunaUpdateWithoutTolakPelepasanAsetInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -27215,7 +27923,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPelepasanAsetInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -27331,7 +28040,8 @@ export type PenggunaCreateWithoutAjukanPindahBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -27447,7 +28157,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPindahBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -27568,7 +28279,8 @@ export type PenggunaCreateWithoutSetujuiPindahBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -27684,7 +28396,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPindahBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -27805,7 +28518,8 @@ export type PenggunaCreateWithoutTolakPindahBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -27921,7 +28635,8 @@ export type PenggunaUncheckedCreateWithoutTolakPindahBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -28053,7 +28768,8 @@ export type PenggunaUpdateWithoutAjukanPindahBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -28169,7 +28885,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPindahBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -28296,7 +29013,8 @@ export type PenggunaUpdateWithoutSetujuiPindahBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -28412,7 +29130,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPindahBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -28539,7 +29258,8 @@ export type PenggunaUpdateWithoutTolakPindahBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -28655,7 +29375,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPindahBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -28771,7 +29492,8 @@ export type PenggunaCreateWithoutAjukanPenyesuaianPersediaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -28887,7 +29609,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPenyesuaianPersediaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -29008,7 +29731,8 @@ export type PenggunaCreateWithoutSetujuiPenyesuaianPersediaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -29124,7 +29848,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenyesuaianPersediaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -29245,7 +29970,8 @@ export type PenggunaCreateWithoutTolakPenyesuaianPersediaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -29361,7 +30087,8 @@ export type PenggunaUncheckedCreateWithoutTolakPenyesuaianPersediaanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -29493,7 +30220,8 @@ export type PenggunaUpdateWithoutAjukanPenyesuaianPersediaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -29609,7 +30337,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenyesuaianPersediaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -29736,7 +30465,8 @@ export type PenggunaUpdateWithoutSetujuiPenyesuaianPersediaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -29852,7 +30582,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenyesuaianPersediaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -29979,7 +30710,8 @@ export type PenggunaUpdateWithoutTolakPenyesuaianPersediaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -30095,7 +30827,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPenyesuaianPersediaanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -30211,7 +30944,8 @@ export type PenggunaCreateWithoutFotoProfilInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
@@ -30327,7 +31061,8 @@ export type PenggunaUncheckedCreateWithoutFotoProfilInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -30459,7 +31194,8 @@ export type PenggunaUpdateWithoutFotoProfilInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
@@ -30575,7 +31311,8 @@ export type PenggunaUncheckedUpdateWithoutFotoProfilInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -30691,7 +31428,8 @@ export type PenggunaCreateWithoutCatatPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -30807,7 +31545,8 @@ export type PenggunaUncheckedCreateWithoutCatatPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -30928,7 +31667,8 @@ export type PenggunaCreateWithoutAjukanPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -31044,7 +31784,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -31165,7 +31906,8 @@ export type PenggunaCreateWithoutSetujuiPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -31281,7 +32023,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -31402,7 +32145,8 @@ export type PenggunaCreateWithoutTolakPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -31518,7 +32262,8 @@ export type PenggunaUncheckedCreateWithoutTolakPeminjamanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -31650,7 +32395,8 @@ export type PenggunaUpdateWithoutCatatPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -31766,7 +32512,8 @@ export type PenggunaUncheckedUpdateWithoutCatatPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -31893,7 +32640,8 @@ export type PenggunaUpdateWithoutAjukanPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -32009,7 +32757,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -32136,7 +32885,8 @@ export type PenggunaUpdateWithoutSetujuiPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -32252,7 +33002,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -32379,7 +33130,8 @@ export type PenggunaUpdateWithoutTolakPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -32495,7 +33247,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPeminjamanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -32611,7 +33364,8 @@ export type PenggunaCreateWithoutCatatKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -32727,7 +33481,8 @@ export type PenggunaUncheckedCreateWithoutCatatKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -32848,7 +33603,8 @@ export type PenggunaCreateWithoutAjukanKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -32964,7 +33720,8 @@ export type PenggunaUncheckedCreateWithoutAjukanKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -33085,7 +33842,8 @@ export type PenggunaCreateWithoutSetujuiKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -33201,7 +33959,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -33322,7 +34081,8 @@ export type PenggunaCreateWithoutTolakKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -33438,7 +34198,8 @@ export type PenggunaUncheckedCreateWithoutTolakKerusakanBarangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -33570,7 +34331,8 @@ export type PenggunaUpdateWithoutCatatKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -33686,7 +34448,8 @@ export type PenggunaUncheckedUpdateWithoutCatatKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -33813,7 +34576,8 @@ export type PenggunaUpdateWithoutAjukanKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -33929,7 +34693,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -34056,7 +34821,8 @@ export type PenggunaUpdateWithoutSetujuiKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -34172,7 +34938,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -34299,7 +35066,8 @@ export type PenggunaUpdateWithoutTolakKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -34415,7 +35183,8 @@ export type PenggunaUncheckedUpdateWithoutTolakKerusakanBarangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -34531,7 +35300,8 @@ export type PenggunaCreateWithoutAjukanTutupBukuInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -34647,7 +35417,8 @@ export type PenggunaUncheckedCreateWithoutAjukanTutupBukuInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -34768,7 +35539,8 @@ export type PenggunaCreateWithoutSetujuiTutupBukuInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -34884,7 +35656,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiTutupBukuInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -35005,7 +35778,8 @@ export type PenggunaCreateWithoutTolakTutupBukuInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -35121,7 +35895,8 @@ export type PenggunaUncheckedCreateWithoutTolakTutupBukuInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -35253,7 +36028,8 @@ export type PenggunaUpdateWithoutAjukanTutupBukuInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -35369,7 +36145,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanTutupBukuInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -35496,7 +36273,8 @@ export type PenggunaUpdateWithoutSetujuiTutupBukuInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -35612,7 +36390,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiTutupBukuInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -35739,7 +36518,8 @@ export type PenggunaUpdateWithoutTolakTutupBukuInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -35855,7 +36635,8 @@ export type PenggunaUncheckedUpdateWithoutTolakTutupBukuInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -35971,7 +36752,8 @@ export type PenggunaCreateWithoutAjukanPphFinalBulananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -36087,7 +36869,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPphFinalBulananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -36208,7 +36991,8 @@ export type PenggunaCreateWithoutSetujuiPphFinalBulananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -36324,7 +37108,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPphFinalBulananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -36445,7 +37230,8 @@ export type PenggunaCreateWithoutTolakPphFinalBulananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -36561,7 +37347,8 @@ export type PenggunaUncheckedCreateWithoutTolakPphFinalBulananInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -36693,7 +37480,8 @@ export type PenggunaUpdateWithoutAjukanPphFinalBulananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -36809,7 +37597,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPphFinalBulananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -36936,7 +37725,8 @@ export type PenggunaUpdateWithoutSetujuiPphFinalBulananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -37052,7 +37842,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPphFinalBulananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -37179,7 +37970,8 @@ export type PenggunaUpdateWithoutTolakPphFinalBulananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -37295,7 +38087,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPphFinalBulananInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -37411,7 +38204,8 @@ export type PenggunaCreateWithoutPermintaanAturUlangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
@@ -37527,7 +38321,8 @@ export type PenggunaUncheckedCreateWithoutPermintaanAturUlangInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -37659,7 +38454,8 @@ export type PenggunaUpdateWithoutPermintaanAturUlangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
@@ -37775,7 +38571,8 @@ export type PenggunaUncheckedUpdateWithoutPermintaanAturUlangInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -37891,7 +38688,8 @@ export type PenggunaCreateWithoutAjukanPriveInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -38007,7 +38805,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPriveInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -38128,7 +38927,8 @@ export type PenggunaCreateWithoutSetujuiPriveInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -38244,7 +39044,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPriveInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -38365,7 +39166,8 @@ export type PenggunaCreateWithoutTolakPriveInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -38481,7 +39283,8 @@ export type PenggunaUncheckedCreateWithoutTolakPriveInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -38613,7 +39416,8 @@ export type PenggunaUpdateWithoutAjukanPriveInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -38729,7 +39533,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPriveInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -38856,7 +39661,8 @@ export type PenggunaUpdateWithoutSetujuiPriveInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -38972,7 +39778,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPriveInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -39099,7 +39906,8 @@ export type PenggunaUpdateWithoutTolakPriveInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -39215,7 +40023,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPriveInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -39331,7 +40140,8 @@ export type PenggunaCreateWithoutAjukanPenggajianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -39447,7 +40257,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPenggajianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -39568,7 +40379,8 @@ export type PenggunaCreateWithoutSetujuiPenggajianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -39684,7 +40496,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenggajianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -39805,7 +40618,8 @@ export type PenggunaCreateWithoutTolakPenggajianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -39921,7 +40735,8 @@ export type PenggunaUncheckedCreateWithoutTolakPenggajianInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -40053,7 +40868,8 @@ export type PenggunaUpdateWithoutAjukanPenggajianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -40169,7 +40985,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenggajianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -40296,7 +41113,8 @@ export type PenggunaUpdateWithoutSetujuiPenggajianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -40412,7 +41230,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenggajianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -40539,7 +41358,8 @@ export type PenggunaUpdateWithoutTolakPenggajianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -40655,7 +41475,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPenggajianInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -40771,7 +41592,8 @@ export type PenggunaCreateWithoutUnggahBerkasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -40887,7 +41709,8 @@ export type PenggunaUncheckedCreateWithoutUnggahBerkasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -41008,7 +41831,8 @@ export type PenggunaCreateWithoutBuangBerkasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -41124,7 +41948,8 @@ export type PenggunaUncheckedCreateWithoutBuangBerkasInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -41256,7 +42081,8 @@ export type PenggunaUpdateWithoutUnggahBerkasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -41372,7 +42198,8 @@ export type PenggunaUncheckedUpdateWithoutUnggahBerkasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -41499,7 +42326,8 @@ export type PenggunaUpdateWithoutBuangBerkasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -41615,7 +42443,8 @@ export type PenggunaUncheckedUpdateWithoutBuangBerkasInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -41731,7 +42560,8 @@ export type PenggunaCreateWithoutBuatTautanBagiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -41847,7 +42677,8 @@ export type PenggunaUncheckedCreateWithoutBuatTautanBagiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -41968,7 +42799,8 @@ export type PenggunaCreateWithoutCabutTautanBagiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -42084,7 +42916,8 @@ export type PenggunaUncheckedCreateWithoutCabutTautanBagiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -42216,7 +43049,8 @@ export type PenggunaUpdateWithoutBuatTautanBagiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -42332,7 +43166,8 @@ export type PenggunaUncheckedUpdateWithoutBuatTautanBagiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -42459,7 +43294,8 @@ export type PenggunaUpdateWithoutCabutTautanBagiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -42575,7 +43411,8 @@ export type PenggunaUncheckedUpdateWithoutCabutTautanBagiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -42691,7 +43528,8 @@ export type PenggunaCreateWithoutUbahAksesBerkasProyekInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -42807,7 +43645,8 @@ export type PenggunaUncheckedCreateWithoutUbahAksesBerkasProyekInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -42939,7 +43778,8 @@ export type PenggunaUpdateWithoutUbahAksesBerkasProyekInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -43055,7 +43895,8 @@ export type PenggunaUncheckedUpdateWithoutUbahAksesBerkasProyekInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -43171,7 +44012,8 @@ export type PenggunaCreateWithoutAksesBerkasProyekInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -43287,7 +44129,8 @@ export type PenggunaUncheckedCreateWithoutAksesBerkasProyekInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -43419,7 +44262,8 @@ export type PenggunaUpdateWithoutAksesBerkasProyekInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -43535,7 +44379,8 @@ export type PenggunaUncheckedUpdateWithoutAksesBerkasProyekInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -43651,7 +44496,8 @@ export type PenggunaCreateWithoutNotifikasiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -43767,7 +44613,8 @@ export type PenggunaUncheckedCreateWithoutNotifikasiInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -43899,7 +44746,8 @@ export type PenggunaUpdateWithoutNotifikasiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -44015,7 +44863,8 @@ export type PenggunaUncheckedUpdateWithoutNotifikasiInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -44131,7 +44980,8 @@ export type PenggunaCreateWithoutPicLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -44247,7 +45097,8 @@ export type PenggunaUncheckedCreateWithoutPicLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -44368,7 +45219,8 @@ export type PenggunaCreateWithoutBuatLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -44484,7 +45336,8 @@ export type PenggunaUncheckedCreateWithoutBuatLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -44605,7 +45458,8 @@ export type PenggunaCreateWithoutArsipkanLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -44721,7 +45575,8 @@ export type PenggunaUncheckedCreateWithoutArsipkanLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -44853,7 +45708,8 @@ export type PenggunaUpdateWithoutPicLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -44969,7 +45825,8 @@ export type PenggunaUncheckedUpdateWithoutPicLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -45096,7 +45953,8 @@ export type PenggunaUpdateWithoutBuatLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -45212,7 +46070,8 @@ export type PenggunaUncheckedUpdateWithoutBuatLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -45339,7 +46198,8 @@ export type PenggunaUpdateWithoutArsipkanLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -45455,7 +46315,8 @@ export type PenggunaUncheckedUpdateWithoutArsipkanLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -45571,7 +46432,8 @@ export type PenggunaCreateWithoutAktivitasLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -45687,7 +46549,8 @@ export type PenggunaUncheckedCreateWithoutAktivitasLeadInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -45819,7 +46682,8 @@ export type PenggunaUpdateWithoutAktivitasLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -45935,7 +46799,8 @@ export type PenggunaUncheckedUpdateWithoutAktivitasLeadInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -46051,7 +46916,8 @@ export type PenggunaCreateWithoutTindakLanjutDitugaskanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -46167,7 +47033,8 @@ export type PenggunaUncheckedCreateWithoutTindakLanjutDitugaskanInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -46288,7 +47155,8 @@ export type PenggunaCreateWithoutBuatTindakLanjutInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -46404,7 +47272,8 @@ export type PenggunaUncheckedCreateWithoutBuatTindakLanjutInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -46536,7 +47405,8 @@ export type PenggunaUpdateWithoutTindakLanjutDitugaskanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -46652,7 +47522,8 @@ export type PenggunaUncheckedUpdateWithoutTindakLanjutDitugaskanInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -46779,7 +47650,8 @@ export type PenggunaUpdateWithoutBuatTindakLanjutInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -46895,7 +47767,8 @@ export type PenggunaUncheckedUpdateWithoutBuatTindakLanjutInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -47011,7 +47884,8 @@ export type PenggunaCreateWithoutCatatTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -47127,7 +48001,8 @@ export type PenggunaUncheckedCreateWithoutCatatTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -47248,7 +48123,8 @@ export type PenggunaCreateWithoutAjukanTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -47364,7 +48240,8 @@ export type PenggunaUncheckedCreateWithoutAjukanTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -47485,7 +48362,8 @@ export type PenggunaCreateWithoutSetujuiTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -47601,7 +48479,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -47722,7 +48601,8 @@ export type PenggunaCreateWithoutTolakTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -47838,7 +48718,8 @@ export type PenggunaUncheckedCreateWithoutTolakTalanganMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -47970,7 +48851,8 @@ export type PenggunaUpdateWithoutCatatTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -48086,7 +48968,8 @@ export type PenggunaUncheckedUpdateWithoutCatatTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -48213,7 +49096,8 @@ export type PenggunaUpdateWithoutAjukanTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -48329,7 +49213,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -48456,7 +49341,8 @@ export type PenggunaUpdateWithoutSetujuiTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -48572,7 +49458,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -48699,7 +49586,8 @@ export type PenggunaUpdateWithoutTolakTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -48815,7 +49703,8 @@ export type PenggunaUncheckedUpdateWithoutTolakTalanganMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -48931,7 +49820,8 @@ export type PenggunaCreateWithoutCatatPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -49047,7 +49937,8 @@ export type PenggunaUncheckedCreateWithoutCatatPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -49168,7 +50059,8 @@ export type PenggunaCreateWithoutAjukanPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -49284,7 +50176,8 @@ export type PenggunaUncheckedCreateWithoutAjukanPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -49405,7 +50298,8 @@ export type PenggunaCreateWithoutSetujuiPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -49521,7 +50415,8 @@ export type PenggunaUncheckedCreateWithoutSetujuiPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -49642,7 +50537,8 @@ export type PenggunaCreateWithoutTolakPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -49758,7 +50654,8 @@ export type PenggunaUncheckedCreateWithoutTolakPembayaranMitraInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -49890,7 +50787,8 @@ export type PenggunaUpdateWithoutCatatPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -50006,7 +50904,8 @@ export type PenggunaUncheckedUpdateWithoutCatatPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -50133,7 +51032,8 @@ export type PenggunaUpdateWithoutAjukanPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -50249,7 +51149,8 @@ export type PenggunaUncheckedUpdateWithoutAjukanPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -50376,7 +51277,8 @@ export type PenggunaUpdateWithoutSetujuiPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -50492,7 +51394,8 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -50619,7 +51522,8 @@ export type PenggunaUpdateWithoutTolakPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -50735,7 +51639,8 @@ export type PenggunaUncheckedUpdateWithoutTolakPembayaranMitraInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -50851,7 +51756,8 @@ export type PenggunaCreateWithoutKontenSmmInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -50967,7 +51873,8 @@ export type PenggunaUncheckedCreateWithoutKontenSmmInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -51088,7 +51995,8 @@ export type PenggunaCreateWithoutKontenDesainerInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -51204,7 +52112,8 @@ export type PenggunaUncheckedCreateWithoutKontenDesainerInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -51325,7 +52234,8 @@ export type PenggunaCreateWithoutKontenDibuatInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -51441,7 +52351,8 @@ export type PenggunaUncheckedCreateWithoutKontenDibuatInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -51573,7 +52484,8 @@ export type PenggunaUpdateWithoutKontenSmmInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -51689,7 +52601,8 @@ export type PenggunaUncheckedUpdateWithoutKontenSmmInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -51816,7 +52729,8 @@ export type PenggunaUpdateWithoutKontenDesainerInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -51932,7 +52846,8 @@ export type PenggunaUncheckedUpdateWithoutKontenDesainerInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -52059,7 +52974,8 @@ export type PenggunaUpdateWithoutKontenDibuatInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -52175,7 +53091,8 @@ export type PenggunaUncheckedUpdateWithoutKontenDibuatInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -52291,7 +53208,8 @@ export type PenggunaCreateWithoutTugasDesainSayaInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
@@ -52407,7 +53325,8 @@ export type PenggunaUncheckedCreateWithoutTugasDesainSayaInput = {
   aktif?: boolean
   peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Date | string
-  karyawan?: Prisma.KaryawanUncheckedCreateNestedOneWithoutPenggunaInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
   fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
   sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
@@ -52539,7 +53458,8 @@ export type PenggunaUpdateWithoutTugasDesainSayaInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
@@ -52655,7 +53575,8 @@ export type PenggunaUncheckedUpdateWithoutTugasDesainSayaInput = {
   aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  karyawan?: Prisma.KaryawanUncheckedUpdateOneWithoutPenggunaNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
   fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
   sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
   permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
@@ -52766,6 +53687,8 @@ export type PenggunaUncheckedUpdateWithoutTugasDesainSayaInput = {
  */
 
 export type PenggunaCountOutputType = {
+  karyawan: number
+  aksesPerusahaan: number
   sesi: number
   permintaanAturUlang: number
   ajukanPenawaranPenjualan: number
@@ -52871,6 +53794,8 @@ export type PenggunaCountOutputType = {
 }
 
 export type PenggunaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  karyawan?: boolean | PenggunaCountOutputTypeCountKaryawanArgs
+  aksesPerusahaan?: boolean | PenggunaCountOutputTypeCountAksesPerusahaanArgs
   sesi?: boolean | PenggunaCountOutputTypeCountSesiArgs
   permintaanAturUlang?: boolean | PenggunaCountOutputTypeCountPermintaanAturUlangArgs
   ajukanPenawaranPenjualan?: boolean | PenggunaCountOutputTypeCountAjukanPenawaranPenjualanArgs
@@ -52983,6 +53908,20 @@ export type PenggunaCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
    * Select specific fields to fetch from the PenggunaCountOutputType
    */
   select?: Prisma.PenggunaCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
+export type PenggunaCountOutputTypeCountKaryawanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KaryawanWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
+export type PenggunaCountOutputTypeCountAksesPerusahaanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AksesPerusahaanWhereInput
 }
 
 /**
@@ -53712,6 +54651,7 @@ export type PenggunaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   peranTambahan?: boolean
   dibuatPada?: boolean
   karyawan?: boolean | Prisma.Pengguna$karyawanArgs<ExtArgs>
+  aksesPerusahaan?: boolean | Prisma.Pengguna$aksesPerusahaanArgs<ExtArgs>
   fotoProfil?: boolean | Prisma.Pengguna$fotoProfilArgs<ExtArgs>
   sesi?: boolean | Prisma.Pengguna$sesiArgs<ExtArgs>
   permintaanAturUlang?: boolean | Prisma.Pengguna$permintaanAturUlangArgs<ExtArgs>
@@ -53860,6 +54800,7 @@ export type PenggunaSelectScalar = {
 export type PenggunaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "namaPengguna" | "email" | "nomorTelepon" | "nama" | "kataSandiHash" | "peran" | "aktif" | "peranTambahan" | "dibuatPada", ExtArgs["result"]["pengguna"]>
 export type PenggunaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   karyawan?: boolean | Prisma.Pengguna$karyawanArgs<ExtArgs>
+  aksesPerusahaan?: boolean | Prisma.Pengguna$aksesPerusahaanArgs<ExtArgs>
   fotoProfil?: boolean | Prisma.Pengguna$fotoProfilArgs<ExtArgs>
   sesi?: boolean | Prisma.Pengguna$sesiArgs<ExtArgs>
   permintaanAturUlang?: boolean | Prisma.Pengguna$permintaanAturUlangArgs<ExtArgs>
@@ -53971,7 +54912,8 @@ export type PenggunaIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type $PenggunaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Pengguna"
   objects: {
-    karyawan: Prisma.$KaryawanPayload<ExtArgs> | null
+    karyawan: Prisma.$KaryawanPayload<ExtArgs>[]
+    aksesPerusahaan: Prisma.$AksesPerusahaanPayload<ExtArgs>[]
     /**
      * Foto profil (opsional); satu-satunya bidang profil yang boleh diubah sendiri oleh peran non-Superadmin/Pemilik
      */
@@ -54498,7 +55440,8 @@ readonly fields: PenggunaFieldRefs;
  */
 export interface Prisma__PenggunaClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  karyawan<T extends Prisma.Pengguna$karyawanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$karyawanArgs<ExtArgs>>): Prisma.Prisma__KaryawanClient<runtime.Types.Result.GetResult<Prisma.$KaryawanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  karyawan<T extends Prisma.Pengguna$karyawanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$karyawanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KaryawanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aksesPerusahaan<T extends Prisma.Pengguna$aksesPerusahaanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$aksesPerusahaanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AksesPerusahaanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fotoProfil<T extends Prisma.Pengguna$fotoProfilArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$fotoProfilArgs<ExtArgs>>): Prisma.Prisma__FotoClient<runtime.Types.Result.GetResult<Prisma.$FotoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sesi<T extends Prisma.Pengguna$sesiArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$sesiArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SesiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permintaanAturUlang<T extends Prisma.Pengguna$permintaanAturUlangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$permintaanAturUlangArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermintaanAturUlangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -55050,6 +55993,35 @@ export type Pengguna$karyawanArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.KaryawanInclude<ExtArgs> | null
   where?: Prisma.KaryawanWhereInput
+  orderBy?: Prisma.KaryawanOrderByWithRelationInput | Prisma.KaryawanOrderByWithRelationInput[]
+  cursor?: Prisma.KaryawanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KaryawanScalarFieldEnum | Prisma.KaryawanScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.aksesPerusahaan
+ */
+export type Pengguna$aksesPerusahaanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AksesPerusahaan
+   */
+  select?: Prisma.AksesPerusahaanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AksesPerusahaan
+   */
+  omit?: Prisma.AksesPerusahaanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AksesPerusahaanInclude<ExtArgs> | null
+  where?: Prisma.AksesPerusahaanWhereInput
+  orderBy?: Prisma.AksesPerusahaanOrderByWithRelationInput | Prisma.AksesPerusahaanOrderByWithRelationInput[]
+  cursor?: Prisma.AksesPerusahaanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AksesPerusahaanScalarFieldEnum | Prisma.AksesPerusahaanScalarFieldEnum[]
 }
 
 /**

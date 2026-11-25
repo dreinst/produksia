@@ -3,6 +3,7 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import type { Prisma } from "../src/prisma-klien/client";
 import { db } from "../src/lib/db";
+import { mitraIndukDariNama } from "../src/lib/mitra";
 import { kunciDiLuar, petaDiLuar } from "../src/lib/stok";
 import { D } from "../src/lib/uang";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -187,7 +188,7 @@ async function main() {
     const pemasok = await db.pemasok.create({ data: { kode: `${AWALAN}-PMS`, nama: "Pemasok Uji Kunci" } });
     // dokumen mitra (P33) butuh proyek dan mitra; keduanya dibuang bersihkan lewat kode proyek (mitra ikut kaskade)
     const proyek = await db.proyek.create({ data: { kode: `${AWALAN}-PRY`, nama: "Proyek Uji Kunci" } });
-    const mitra = await db.mitraProyek.create({ data: { proyekId: proyek.id, nama: "Mitra Uji Kunci", nilai: 10 } });
+    const mitra = await db.mitraProyek.create({ data: { proyekId: proyek.id, mitraIndukId: (await mitraIndukDariNama(db, "Mitra Uji Kunci")).id, nama: "Mitra Uji Kunci", nilai: 10 } });
     const id: Record<JenisPersetujuan, string> = {
       faktur: (await db.fakturPenjualan.create({ data: { nomor: `${AWALAN}-FJ1`, pelangganId: pelanggan.id } })).id,
       fakturPembelian: (await db.fakturPembelian.create({ data: { nomor: `${AWALAN}-FB1`, pemasokId: pemasok.id } })).id,

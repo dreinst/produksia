@@ -223,7 +223,13 @@ export async function buatPerusahaan(dataFormulir: FormData) {
 
   const idBaru = await terjemahkanKodeGanda(identitas.kode, null, () =>
     db.$transaction(async (tx) => {
+      const jumlahLama = await tx.perusahaan.count();
       const p = await tx.perusahaan.create({ data: identitas, select: { id: true } });
+      // AksesPerusahaan: pengguna yang sebelumnya boleh semua perusahaan ikut mendapat perusahaan baru, supaya lingkup
+      // gabungannya tetap. Pengguna tanpa baris akses sudah boleh semua. Pengguna terbatas tidak ditambah.
+      const penuh = await tx.aksesPerusahaan.groupBy({ by: ["penggunaId"], _count: { perusahaanId: true } });
+      const dapat = penuh.filter((g) => g._count.perusahaanId >= jumlahLama).map((g) => ({ penggunaId: g.penggunaId, perusahaanId: p.id }));
+      if (dapat.length) await tx.aksesPerusahaan.createMany({ data: dapat, skipDuplicates: true });
       await tx.pengaturanPerusahaan.create({
         data: { id: idPengaturan(p.id), perusahaanId: p.id, nama: identitas.nama, pkp: pajak.pkp, tarifPpnPersen: pajak.tarifPpnPersen, terminHari: pajak.terminHari, pphFinalPersen: pajak.pphFinalPersen, ...pajak.akun },
       });

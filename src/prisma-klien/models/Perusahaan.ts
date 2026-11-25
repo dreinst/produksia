@@ -387,6 +387,7 @@ export type PerusahaanWhereInput = {
   urutan?: Prisma.IntFilter<"Perusahaan"> | number
   dibuatPada?: Prisma.DateTimeFilter<"Perusahaan"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"Perusahaan"> | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanListRelationFilter
   pengaturan?: Prisma.XOR<Prisma.PengaturanPerusahaanNullableScalarRelationFilter, Prisma.PengaturanPerusahaanWhereInput> | null
   sesiAktif?: Prisma.SesiListRelationFilter
   akun?: Prisma.AkunListRelationFilter
@@ -465,6 +466,7 @@ export type PerusahaanOrderByWithRelationInput = {
   urutan?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
+  aksesPengguna?: Prisma.AksesPerusahaanOrderByRelationAggregateInput
   pengaturan?: Prisma.PengaturanPerusahaanOrderByWithRelationInput
   sesiAktif?: Prisma.SesiOrderByRelationAggregateInput
   akun?: Prisma.AkunOrderByRelationAggregateInput
@@ -546,6 +548,7 @@ export type PerusahaanWhereUniqueInput = Prisma.AtLeast<{
   urutan?: Prisma.IntFilter<"Perusahaan"> | number
   dibuatPada?: Prisma.DateTimeFilter<"Perusahaan"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"Perusahaan"> | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanListRelationFilter
   pengaturan?: Prisma.XOR<Prisma.PengaturanPerusahaanNullableScalarRelationFilter, Prisma.PengaturanPerusahaanWhereInput> | null
   sesiAktif?: Prisma.SesiListRelationFilter
   akun?: Prisma.AkunListRelationFilter
@@ -690,6 +693,7 @@ export type PerusahaanCreateInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -768,6 +772,7 @@ export type PerusahaanUncheckedCreateInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -846,6 +851,7 @@ export type PerusahaanUpdateInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -924,6 +930,7 @@ export type PerusahaanUncheckedUpdateInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -1249,6 +1256,20 @@ export type PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput = {
   upsert?: Prisma.PerusahaanUpsertWithoutKaryawanInput
   connect?: Prisma.PerusahaanWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PerusahaanUpdateToOneWithWhereWithoutKaryawanInput, Prisma.PerusahaanUpdateWithoutKaryawanInput>, Prisma.PerusahaanUncheckedUpdateWithoutKaryawanInput>
+}
+
+export type PerusahaanCreateNestedOneWithoutAksesPenggunaInput = {
+  create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutAksesPenggunaInput, Prisma.PerusahaanUncheckedCreateWithoutAksesPenggunaInput>
+  connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutAksesPenggunaInput
+  connect?: Prisma.PerusahaanWhereUniqueInput
+}
+
+export type PerusahaanUpdateOneRequiredWithoutAksesPenggunaNestedInput = {
+  create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutAksesPenggunaInput, Prisma.PerusahaanUncheckedCreateWithoutAksesPenggunaInput>
+  connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutAksesPenggunaInput
+  upsert?: Prisma.PerusahaanUpsertWithoutAksesPenggunaInput
+  connect?: Prisma.PerusahaanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerusahaanUpdateToOneWithWhereWithoutAksesPenggunaInput, Prisma.PerusahaanUpdateWithoutAksesPenggunaInput>, Prisma.PerusahaanUncheckedUpdateWithoutAksesPenggunaInput>
 }
 
 export type PerusahaanCreateNestedOneWithoutProyekInput = {
@@ -1902,6 +1923,7 @@ export type PerusahaanCreateWithoutSesiAktifInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
@@ -1979,6 +2001,7 @@ export type PerusahaanUncheckedCreateWithoutSesiAktifInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2072,6 +2095,7 @@ export type PerusahaanUpdateWithoutSesiAktifInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
@@ -2149,6 +2173,7 @@ export type PerusahaanUncheckedUpdateWithoutSesiAktifInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -2226,6 +2251,7 @@ export type PerusahaanCreateWithoutTutupBukuInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -2303,6 +2329,7 @@ export type PerusahaanUncheckedCreateWithoutTutupBukuInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2396,6 +2423,7 @@ export type PerusahaanUpdateWithoutTutupBukuInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -2473,6 +2501,7 @@ export type PerusahaanUncheckedUpdateWithoutTutupBukuInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -2550,6 +2579,7 @@ export type PerusahaanCreateWithoutAntarSebagaiPemberiInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -2627,6 +2657,7 @@ export type PerusahaanUncheckedCreateWithoutAntarSebagaiPemberiInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2709,6 +2740,7 @@ export type PerusahaanCreateWithoutAntarSebagaiPenerimaInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -2786,6 +2818,7 @@ export type PerusahaanUncheckedCreateWithoutAntarSebagaiPenerimaInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2879,6 +2912,7 @@ export type PerusahaanUpdateWithoutAntarSebagaiPemberiInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -2956,6 +2990,7 @@ export type PerusahaanUncheckedUpdateWithoutAntarSebagaiPemberiInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3044,6 +3079,7 @@ export type PerusahaanUpdateWithoutAntarSebagaiPenerimaInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -3121,6 +3157,7 @@ export type PerusahaanUncheckedUpdateWithoutAntarSebagaiPenerimaInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3198,6 +3235,7 @@ export type PerusahaanCreateWithoutKaryawanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -3275,6 +3313,7 @@ export type PerusahaanUncheckedCreateWithoutKaryawanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3368,6 +3407,7 @@ export type PerusahaanUpdateWithoutKaryawanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -3445,12 +3485,341 @@ export type PerusahaanUncheckedUpdateWithoutKaryawanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
+  jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  returPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  dokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutPerusahaanNestedInput
+  asetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  prive?: Prisma.PriveUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
+  berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rencanaTermin?: Prisma.RencanaTerminUncheckedUpdateManyWithoutPerusahaanNestedInput
+  formatNomor?: Prisma.FormatNomorUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penghitungNomor?: Prisma.PenghitungNomorUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUncheckedUpdateOneWithoutPerusahaanNestedInput
+  kopSurat?: Prisma.KopSuratUncheckedUpdateManyWithoutPerusahaanNestedInput
+  lead?: Prisma.LeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tahapLead?: Prisma.TahapLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  sumberLead?: Prisma.SumberLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutPerusahaanNestedInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
+  konten?: Prisma.KontenUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutPerusahaanNestedInput
+  kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedUpdateOneWithoutPerusahaanNestedInput
+}
+
+export type PerusahaanCreateWithoutAksesPenggunaInput = {
+  id?: string
+  kode: string
+  nama: string
+  namaLegal?: string | null
+  jenis?: $Enums.JenisPerusahaan
+  industri?: string | null
+  alamat?: string | null
+  kota?: string | null
+  telepon?: string | null
+  email?: string | null
+  website?: string | null
+  instagram?: string | null
+  npwp?: string | null
+  infoPajak?: string | null
+  namaBank?: string | null
+  cabangBank?: string | null
+  nomorRekening?: string | null
+  atasNamaRekening?: string | null
+  penandaTangan?: string | null
+  jabatanPenandaTangan?: string | null
+  warna?: string | null
+  catatan?: string | null
+  aktif?: boolean
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
+  sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
+  akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
+  gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
+  barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
+  jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutPerusahaanInput
+  pesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutPerusahaanInput
+  pengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutPerusahaanInput
+  fakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutPerusahaanInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutPerusahaanInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutPerusahaanInput
+  returPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutPerusahaanInput
+  pesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutPerusahaanInput
+  penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutPerusahaanInput
+  fakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutPerusahaanInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutPerusahaanInput
+  returPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutPerusahaanInput
+  dokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutPerusahaanInput
+  asetTetap?: Prisma.AsetTetapCreateNestedManyWithoutPerusahaanInput
+  pindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutPerusahaanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutPerusahaanInput
+  peminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutPerusahaanInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutPerusahaanInput
+  prive?: Prisma.PriveCreateNestedManyWithoutPerusahaanInput
+  penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
+  pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
+  berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPerusahaanInput
+  rencanaTermin?: Prisma.RencanaTerminCreateNestedManyWithoutPerusahaanInput
+  formatNomor?: Prisma.FormatNomorCreateNestedManyWithoutPerusahaanInput
+  penghitungNomor?: Prisma.PenghitungNomorCreateNestedManyWithoutPerusahaanInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanCreateNestedOneWithoutPerusahaanInput
+  kopSurat?: Prisma.KopSuratCreateNestedManyWithoutPerusahaanInput
+  lead?: Prisma.LeadCreateNestedManyWithoutPerusahaanInput
+  tahapLead?: Prisma.TahapLeadCreateNestedManyWithoutPerusahaanInput
+  sumberLead?: Prisma.SumberLeadCreateNestedManyWithoutPerusahaanInput
+  tindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutPerusahaanInput
+  talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutPerusahaanInput
+  pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutPerusahaanInput
+  konten?: Prisma.KontenCreateNestedManyWithoutPerusahaanInput
+  tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutPerusahaanInput
+  kampanye?: Prisma.KampanyeCreateNestedManyWithoutPerusahaanInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranCreateNestedOneWithoutPerusahaanInput
+}
+
+export type PerusahaanUncheckedCreateWithoutAksesPenggunaInput = {
+  id?: string
+  kode: string
+  nama: string
+  namaLegal?: string | null
+  jenis?: $Enums.JenisPerusahaan
+  industri?: string | null
+  alamat?: string | null
+  kota?: string | null
+  telepon?: string | null
+  email?: string | null
+  website?: string | null
+  instagram?: string | null
+  npwp?: string | null
+  infoPajak?: string | null
+  namaBank?: string | null
+  cabangBank?: string | null
+  nomorRekening?: string | null
+  atasNamaRekening?: string | null
+  penandaTangan?: string | null
+  jabatanPenandaTangan?: string | null
+  warna?: string | null
+  catatan?: string | null
+  aktif?: boolean
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
+  sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
+  akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
+  gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
+  barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
+  jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutPerusahaanInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutPerusahaanInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  returPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  dokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutPerusahaanInput
+  asetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutPerusahaanInput
+  pindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  prive?: Prisma.PriveUncheckedCreateNestedManyWithoutPerusahaanInput
+  penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
+  berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPerusahaanInput
+  rencanaTermin?: Prisma.RencanaTerminUncheckedCreateNestedManyWithoutPerusahaanInput
+  formatNomor?: Prisma.FormatNomorUncheckedCreateNestedManyWithoutPerusahaanInput
+  penghitungNomor?: Prisma.PenghitungNomorUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUncheckedCreateNestedOneWithoutPerusahaanInput
+  kopSurat?: Prisma.KopSuratUncheckedCreateNestedManyWithoutPerusahaanInput
+  lead?: Prisma.LeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  tahapLead?: Prisma.TahapLeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  sumberLead?: Prisma.SumberLeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  tindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutPerusahaanInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutPerusahaanInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutPerusahaanInput
+  konten?: Prisma.KontenUncheckedCreateNestedManyWithoutPerusahaanInput
+  tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutPerusahaanInput
+  kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedCreateNestedOneWithoutPerusahaanInput
+}
+
+export type PerusahaanCreateOrConnectWithoutAksesPenggunaInput = {
+  where: Prisma.PerusahaanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerusahaanCreateWithoutAksesPenggunaInput, Prisma.PerusahaanUncheckedCreateWithoutAksesPenggunaInput>
+}
+
+export type PerusahaanUpsertWithoutAksesPenggunaInput = {
+  update: Prisma.XOR<Prisma.PerusahaanUpdateWithoutAksesPenggunaInput, Prisma.PerusahaanUncheckedUpdateWithoutAksesPenggunaInput>
+  create: Prisma.XOR<Prisma.PerusahaanCreateWithoutAksesPenggunaInput, Prisma.PerusahaanUncheckedCreateWithoutAksesPenggunaInput>
+  where?: Prisma.PerusahaanWhereInput
+}
+
+export type PerusahaanUpdateToOneWithWhereWithoutAksesPenggunaInput = {
+  where?: Prisma.PerusahaanWhereInput
+  data: Prisma.XOR<Prisma.PerusahaanUpdateWithoutAksesPenggunaInput, Prisma.PerusahaanUncheckedUpdateWithoutAksesPenggunaInput>
+}
+
+export type PerusahaanUpdateWithoutAksesPenggunaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jenis?: Prisma.EnumJenisPerusahaanFieldUpdateOperationsInput | $Enums.JenisPerusahaan
+  industri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kota?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  infoPajak?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  atasNamaRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatanPenandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
+  sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
+  akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
+  gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
+  barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
+  jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutPerusahaanNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutPerusahaanNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutPerusahaanNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutPerusahaanNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutPerusahaanNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutPerusahaanNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutPerusahaanNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutPerusahaanNestedInput
+  returPembelian?: Prisma.ReturPembelianUpdateManyWithoutPerusahaanNestedInput
+  dokumenKas?: Prisma.DokumenKasUpdateManyWithoutPerusahaanNestedInput
+  asetTetap?: Prisma.AsetTetapUpdateManyWithoutPerusahaanNestedInput
+  pindahBarang?: Prisma.PindahBarangUpdateManyWithoutPerusahaanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutPerusahaanNestedInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutPerusahaanNestedInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutPerusahaanNestedInput
+  prive?: Prisma.PriveUpdateManyWithoutPerusahaanNestedInput
+  penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
+  berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPerusahaanNestedInput
+  rencanaTermin?: Prisma.RencanaTerminUpdateManyWithoutPerusahaanNestedInput
+  formatNomor?: Prisma.FormatNomorUpdateManyWithoutPerusahaanNestedInput
+  penghitungNomor?: Prisma.PenghitungNomorUpdateManyWithoutPerusahaanNestedInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUpdateOneWithoutPerusahaanNestedInput
+  kopSurat?: Prisma.KopSuratUpdateManyWithoutPerusahaanNestedInput
+  lead?: Prisma.LeadUpdateManyWithoutPerusahaanNestedInput
+  tahapLead?: Prisma.TahapLeadUpdateManyWithoutPerusahaanNestedInput
+  sumberLead?: Prisma.SumberLeadUpdateManyWithoutPerusahaanNestedInput
+  tindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutPerusahaanNestedInput
+  talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutPerusahaanNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutPerusahaanNestedInput
+  konten?: Prisma.KontenUpdateManyWithoutPerusahaanNestedInput
+  tugasDesain?: Prisma.TugasDesainUpdateManyWithoutPerusahaanNestedInput
+  kampanye?: Prisma.KampanyeUpdateManyWithoutPerusahaanNestedInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUpdateOneWithoutPerusahaanNestedInput
+}
+
+export type PerusahaanUncheckedUpdateWithoutAksesPenggunaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jenis?: Prisma.EnumJenisPerusahaanFieldUpdateOperationsInput | $Enums.JenisPerusahaan
+  industri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kota?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  infoPajak?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  atasNamaRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatanPenandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
+  sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
+  akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
+  gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3522,6 +3891,7 @@ export type PerusahaanCreateWithoutProyekInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -3599,6 +3969,7 @@ export type PerusahaanUncheckedCreateWithoutProyekInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3692,6 +4063,7 @@ export type PerusahaanUpdateWithoutProyekInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -3769,6 +4141,7 @@ export type PerusahaanUncheckedUpdateWithoutProyekInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3846,6 +4219,7 @@ export type PerusahaanCreateWithoutGudangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -3923,6 +4297,7 @@ export type PerusahaanUncheckedCreateWithoutGudangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4016,6 +4391,7 @@ export type PerusahaanUpdateWithoutGudangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -4093,6 +4469,7 @@ export type PerusahaanUncheckedUpdateWithoutGudangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4170,6 +4547,7 @@ export type PerusahaanCreateWithoutBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -4247,6 +4625,7 @@ export type PerusahaanUncheckedCreateWithoutBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4340,6 +4719,7 @@ export type PerusahaanUpdateWithoutBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -4417,6 +4797,7 @@ export type PerusahaanUncheckedUpdateWithoutBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4494,6 +4875,7 @@ export type PerusahaanCreateWithoutPenawaranPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -4571,6 +4953,7 @@ export type PerusahaanUncheckedCreateWithoutPenawaranPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4664,6 +5047,7 @@ export type PerusahaanUpdateWithoutPenawaranPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -4741,6 +5125,7 @@ export type PerusahaanUncheckedUpdateWithoutPenawaranPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4818,6 +5203,7 @@ export type PerusahaanCreateWithoutPesananPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -4895,6 +5281,7 @@ export type PerusahaanUncheckedCreateWithoutPesananPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4988,6 +5375,7 @@ export type PerusahaanUpdateWithoutPesananPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -5065,6 +5453,7 @@ export type PerusahaanUncheckedUpdateWithoutPesananPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5142,6 +5531,7 @@ export type PerusahaanCreateWithoutPengirimanPesananInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -5219,6 +5609,7 @@ export type PerusahaanUncheckedCreateWithoutPengirimanPesananInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5312,6 +5703,7 @@ export type PerusahaanUpdateWithoutPengirimanPesananInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -5389,6 +5781,7 @@ export type PerusahaanUncheckedUpdateWithoutPengirimanPesananInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5466,6 +5859,7 @@ export type PerusahaanCreateWithoutFakturPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -5543,6 +5937,7 @@ export type PerusahaanUncheckedCreateWithoutFakturPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5636,6 +6031,7 @@ export type PerusahaanUpdateWithoutFakturPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -5713,6 +6109,7 @@ export type PerusahaanUncheckedUpdateWithoutFakturPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5790,6 +6187,7 @@ export type PerusahaanCreateWithoutUangMukaPelangganInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -5867,6 +6265,7 @@ export type PerusahaanUncheckedCreateWithoutUangMukaPelangganInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5960,6 +6359,7 @@ export type PerusahaanUpdateWithoutUangMukaPelangganInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -6037,6 +6437,7 @@ export type PerusahaanUncheckedUpdateWithoutUangMukaPelangganInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6114,6 +6515,7 @@ export type PerusahaanCreateWithoutPenerimaanPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -6191,6 +6593,7 @@ export type PerusahaanUncheckedCreateWithoutPenerimaanPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6284,6 +6687,7 @@ export type PerusahaanUpdateWithoutPenerimaanPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -6361,6 +6765,7 @@ export type PerusahaanUncheckedUpdateWithoutPenerimaanPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6438,6 +6843,7 @@ export type PerusahaanCreateWithoutReturPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -6515,6 +6921,7 @@ export type PerusahaanUncheckedCreateWithoutReturPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6608,6 +7015,7 @@ export type PerusahaanUpdateWithoutReturPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -6685,6 +7093,7 @@ export type PerusahaanUncheckedUpdateWithoutReturPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6762,6 +7171,7 @@ export type PerusahaanCreateWithoutPesananPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -6839,6 +7249,7 @@ export type PerusahaanUncheckedCreateWithoutPesananPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6932,6 +7343,7 @@ export type PerusahaanUpdateWithoutPesananPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -7009,6 +7421,7 @@ export type PerusahaanUncheckedUpdateWithoutPesananPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7086,6 +7499,7 @@ export type PerusahaanCreateWithoutPenerimaanBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -7163,6 +7577,7 @@ export type PerusahaanUncheckedCreateWithoutPenerimaanBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7256,6 +7671,7 @@ export type PerusahaanUpdateWithoutPenerimaanBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -7333,6 +7749,7 @@ export type PerusahaanUncheckedUpdateWithoutPenerimaanBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7410,6 +7827,7 @@ export type PerusahaanCreateWithoutFakturPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -7487,6 +7905,7 @@ export type PerusahaanUncheckedCreateWithoutFakturPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7580,6 +7999,7 @@ export type PerusahaanUpdateWithoutFakturPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -7657,6 +8077,7 @@ export type PerusahaanUncheckedUpdateWithoutFakturPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7734,6 +8155,7 @@ export type PerusahaanCreateWithoutPembayaranPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -7811,6 +8233,7 @@ export type PerusahaanUncheckedCreateWithoutPembayaranPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7904,6 +8327,7 @@ export type PerusahaanUpdateWithoutPembayaranPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -7981,6 +8405,7 @@ export type PerusahaanUncheckedUpdateWithoutPembayaranPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8058,6 +8483,7 @@ export type PerusahaanCreateWithoutReturPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -8135,6 +8561,7 @@ export type PerusahaanUncheckedCreateWithoutReturPembelianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8228,6 +8655,7 @@ export type PerusahaanUpdateWithoutReturPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -8305,6 +8733,7 @@ export type PerusahaanUncheckedUpdateWithoutReturPembelianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8382,6 +8811,7 @@ export type PerusahaanCreateWithoutAkunInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
@@ -8459,6 +8889,7 @@ export type PerusahaanUncheckedCreateWithoutAkunInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8552,6 +8983,7 @@ export type PerusahaanUpdateWithoutAkunInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
@@ -8629,6 +9061,7 @@ export type PerusahaanUncheckedUpdateWithoutAkunInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8706,6 +9139,7 @@ export type PerusahaanCreateWithoutJurnalInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -8783,6 +9217,7 @@ export type PerusahaanUncheckedCreateWithoutJurnalInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8876,6 +9311,7 @@ export type PerusahaanUpdateWithoutJurnalInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -8953,6 +9389,7 @@ export type PerusahaanUncheckedUpdateWithoutJurnalInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9030,6 +9467,7 @@ export type PerusahaanCreateWithoutDokumenKasInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -9107,6 +9545,7 @@ export type PerusahaanUncheckedCreateWithoutDokumenKasInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9200,6 +9639,7 @@ export type PerusahaanUpdateWithoutDokumenKasInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -9277,6 +9717,7 @@ export type PerusahaanUncheckedUpdateWithoutDokumenKasInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9354,6 +9795,7 @@ export type PerusahaanCreateWithoutAsetTetapInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -9431,6 +9873,7 @@ export type PerusahaanUncheckedCreateWithoutAsetTetapInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9524,6 +9967,7 @@ export type PerusahaanUpdateWithoutAsetTetapInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -9601,6 +10045,7 @@ export type PerusahaanUncheckedUpdateWithoutAsetTetapInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9678,6 +10123,7 @@ export type PerusahaanCreateWithoutPindahBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -9755,6 +10201,7 @@ export type PerusahaanUncheckedCreateWithoutPindahBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9848,6 +10295,7 @@ export type PerusahaanUpdateWithoutPindahBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -9925,6 +10373,7 @@ export type PerusahaanUncheckedUpdateWithoutPindahBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10002,6 +10451,7 @@ export type PerusahaanCreateWithoutPenyesuaianPersediaanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -10079,6 +10529,7 @@ export type PerusahaanUncheckedCreateWithoutPenyesuaianPersediaanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10172,6 +10623,7 @@ export type PerusahaanUpdateWithoutPenyesuaianPersediaanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -10249,6 +10701,7 @@ export type PerusahaanUncheckedUpdateWithoutPenyesuaianPersediaanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10326,6 +10779,7 @@ export type PerusahaanCreateWithoutPeminjamanBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -10403,6 +10857,7 @@ export type PerusahaanUncheckedCreateWithoutPeminjamanBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10496,6 +10951,7 @@ export type PerusahaanUpdateWithoutPeminjamanBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -10573,6 +11029,7 @@ export type PerusahaanUncheckedUpdateWithoutPeminjamanBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10650,6 +11107,7 @@ export type PerusahaanCreateWithoutLaporanKerusakanBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -10727,6 +11185,7 @@ export type PerusahaanUncheckedCreateWithoutLaporanKerusakanBarangInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10820,6 +11279,7 @@ export type PerusahaanUpdateWithoutLaporanKerusakanBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -10897,6 +11357,7 @@ export type PerusahaanUncheckedUpdateWithoutLaporanKerusakanBarangInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10974,6 +11435,7 @@ export type PerusahaanCreateWithoutPengaturanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
@@ -11051,6 +11513,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11144,6 +11607,7 @@ export type PerusahaanUpdateWithoutPengaturanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
@@ -11221,6 +11685,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11298,6 +11763,7 @@ export type PerusahaanCreateWithoutPphFinalBulananInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -11375,6 +11841,7 @@ export type PerusahaanUncheckedCreateWithoutPphFinalBulananInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11468,6 +11935,7 @@ export type PerusahaanUpdateWithoutPphFinalBulananInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -11545,6 +12013,7 @@ export type PerusahaanUncheckedUpdateWithoutPphFinalBulananInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11622,6 +12091,7 @@ export type PerusahaanCreateWithoutPriveInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -11699,6 +12169,7 @@ export type PerusahaanUncheckedCreateWithoutPriveInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11792,6 +12263,7 @@ export type PerusahaanUpdateWithoutPriveInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -11869,6 +12341,7 @@ export type PerusahaanUncheckedUpdateWithoutPriveInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11946,6 +12419,7 @@ export type PerusahaanCreateWithoutPenggajianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -12023,6 +12497,7 @@ export type PerusahaanUncheckedCreateWithoutPenggajianInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12116,6 +12591,7 @@ export type PerusahaanUpdateWithoutPenggajianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -12193,6 +12669,7 @@ export type PerusahaanUncheckedUpdateWithoutPenggajianInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12270,6 +12747,7 @@ export type PerusahaanCreateWithoutBerkasInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -12347,6 +12825,7 @@ export type PerusahaanUncheckedCreateWithoutBerkasInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12440,6 +12919,7 @@ export type PerusahaanUpdateWithoutBerkasInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -12517,6 +12997,7 @@ export type PerusahaanUncheckedUpdateWithoutBerkasInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12594,6 +13075,7 @@ export type PerusahaanCreateWithoutNotifikasiInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -12671,6 +13153,7 @@ export type PerusahaanUncheckedCreateWithoutNotifikasiInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12764,6 +13247,7 @@ export type PerusahaanUpdateWithoutNotifikasiInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -12841,6 +13325,7 @@ export type PerusahaanUncheckedUpdateWithoutNotifikasiInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12918,6 +13403,7 @@ export type PerusahaanCreateWithoutRencanaTerminInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -12995,6 +13481,7 @@ export type PerusahaanUncheckedCreateWithoutRencanaTerminInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13088,6 +13575,7 @@ export type PerusahaanUpdateWithoutRencanaTerminInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -13165,6 +13653,7 @@ export type PerusahaanUncheckedUpdateWithoutRencanaTerminInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13242,6 +13731,7 @@ export type PerusahaanCreateWithoutFormatNomorInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -13319,6 +13809,7 @@ export type PerusahaanUncheckedCreateWithoutFormatNomorInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13412,6 +13903,7 @@ export type PerusahaanUpdateWithoutFormatNomorInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -13489,6 +13981,7 @@ export type PerusahaanUncheckedUpdateWithoutFormatNomorInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13566,6 +14059,7 @@ export type PerusahaanCreateWithoutPenghitungNomorInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -13643,6 +14137,7 @@ export type PerusahaanUncheckedCreateWithoutPenghitungNomorInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13736,6 +14231,7 @@ export type PerusahaanUpdateWithoutPenghitungNomorInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -13813,6 +14309,7 @@ export type PerusahaanUncheckedUpdateWithoutPenghitungNomorInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13890,6 +14387,7 @@ export type PerusahaanCreateWithoutPengaturanDokumenPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -13967,6 +14465,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanDokumenPenjualanInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14060,6 +14559,7 @@ export type PerusahaanUpdateWithoutPengaturanDokumenPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -14137,6 +14637,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanDokumenPenjualanInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14214,6 +14715,7 @@ export type PerusahaanCreateWithoutKopSuratInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -14291,6 +14793,7 @@ export type PerusahaanUncheckedCreateWithoutKopSuratInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14384,6 +14887,7 @@ export type PerusahaanUpdateWithoutKopSuratInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -14461,6 +14965,7 @@ export type PerusahaanUncheckedUpdateWithoutKopSuratInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14538,6 +15043,7 @@ export type PerusahaanCreateWithoutTahapLeadInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -14615,6 +15121,7 @@ export type PerusahaanUncheckedCreateWithoutTahapLeadInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14708,6 +15215,7 @@ export type PerusahaanUpdateWithoutTahapLeadInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -14785,6 +15293,7 @@ export type PerusahaanUncheckedUpdateWithoutTahapLeadInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14862,6 +15371,7 @@ export type PerusahaanCreateWithoutSumberLeadInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -14939,6 +15449,7 @@ export type PerusahaanUncheckedCreateWithoutSumberLeadInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15032,6 +15543,7 @@ export type PerusahaanUpdateWithoutSumberLeadInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -15109,6 +15621,7 @@ export type PerusahaanUncheckedUpdateWithoutSumberLeadInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15186,6 +15699,7 @@ export type PerusahaanCreateWithoutLeadInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -15263,6 +15777,7 @@ export type PerusahaanUncheckedCreateWithoutLeadInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15356,6 +15871,7 @@ export type PerusahaanUpdateWithoutLeadInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -15433,6 +15949,7 @@ export type PerusahaanUncheckedUpdateWithoutLeadInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15510,6 +16027,7 @@ export type PerusahaanCreateWithoutTindakLanjutInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -15587,6 +16105,7 @@ export type PerusahaanUncheckedCreateWithoutTindakLanjutInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15680,6 +16199,7 @@ export type PerusahaanUpdateWithoutTindakLanjutInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -15757,6 +16277,7 @@ export type PerusahaanUncheckedUpdateWithoutTindakLanjutInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15834,6 +16355,7 @@ export type PerusahaanCreateWithoutTalanganMitraInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -15911,6 +16433,7 @@ export type PerusahaanUncheckedCreateWithoutTalanganMitraInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16004,6 +16527,7 @@ export type PerusahaanUpdateWithoutTalanganMitraInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -16081,6 +16605,7 @@ export type PerusahaanUncheckedUpdateWithoutTalanganMitraInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16158,6 +16683,7 @@ export type PerusahaanCreateWithoutPembayaranMitraInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -16235,6 +16761,7 @@ export type PerusahaanUncheckedCreateWithoutPembayaranMitraInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16328,6 +16855,7 @@ export type PerusahaanUpdateWithoutPembayaranMitraInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -16405,6 +16933,7 @@ export type PerusahaanUncheckedUpdateWithoutPembayaranMitraInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16482,6 +17011,7 @@ export type PerusahaanCreateWithoutKontenInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -16559,6 +17089,7 @@ export type PerusahaanUncheckedCreateWithoutKontenInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16652,6 +17183,7 @@ export type PerusahaanUpdateWithoutKontenInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -16729,6 +17261,7 @@ export type PerusahaanUncheckedUpdateWithoutKontenInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16806,6 +17339,7 @@ export type PerusahaanCreateWithoutTugasDesainInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -16883,6 +17417,7 @@ export type PerusahaanUncheckedCreateWithoutTugasDesainInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16976,6 +17511,7 @@ export type PerusahaanUpdateWithoutTugasDesainInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -17053,6 +17589,7 @@ export type PerusahaanUncheckedUpdateWithoutTugasDesainInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17130,6 +17667,7 @@ export type PerusahaanCreateWithoutKampanyeInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -17207,6 +17745,7 @@ export type PerusahaanUncheckedCreateWithoutKampanyeInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17300,6 +17839,7 @@ export type PerusahaanUpdateWithoutKampanyeInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -17377,6 +17917,7 @@ export type PerusahaanUncheckedUpdateWithoutKampanyeInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17454,6 +17995,7 @@ export type PerusahaanCreateWithoutPengaturanPemasaranInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
@@ -17531,6 +18073,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanPemasaranInput = {
   urutan?: number
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17624,6 +18167,7 @@ export type PerusahaanUpdateWithoutPengaturanPemasaranInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
@@ -17701,6 +18245,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanPemasaranInput = {
   urutan?: Prisma.IntFieldUpdateOperationsInput | number
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
   pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17757,6 +18302,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanPemasaranInput = {
  */
 
 export type PerusahaanCountOutputType = {
+  aksesPengguna: number
   sesiAktif: number
   akun: number
   gudang: number
@@ -17806,6 +18352,7 @@ export type PerusahaanCountOutputType = {
 }
 
 export type PerusahaanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  aksesPengguna?: boolean | PerusahaanCountOutputTypeCountAksesPenggunaArgs
   sesiAktif?: boolean | PerusahaanCountOutputTypeCountSesiAktifArgs
   akun?: boolean | PerusahaanCountOutputTypeCountAkunArgs
   gudang?: boolean | PerusahaanCountOutputTypeCountGudangArgs
@@ -17862,6 +18409,13 @@ export type PerusahaanCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
    * Select specific fields to fetch from the PerusahaanCountOutputType
    */
   select?: Prisma.PerusahaanCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PerusahaanCountOutputType without action
+ */
+export type PerusahaanCountOutputTypeCountAksesPenggunaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AksesPerusahaanWhereInput
 }
 
 /**
@@ -18214,6 +18768,7 @@ export type PerusahaanSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   urutan?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
+  aksesPengguna?: boolean | Prisma.Perusahaan$aksesPenggunaArgs<ExtArgs>
   pengaturan?: boolean | Prisma.Perusahaan$pengaturanArgs<ExtArgs>
   sesiAktif?: boolean | Prisma.Perusahaan$sesiAktifArgs<ExtArgs>
   akun?: boolean | Prisma.Perusahaan$akunArgs<ExtArgs>
@@ -18355,6 +18910,7 @@ export type PerusahaanSelectScalar = {
 
 export type PerusahaanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "namaLegal" | "jenis" | "industri" | "alamat" | "kota" | "telepon" | "email" | "website" | "instagram" | "npwp" | "infoPajak" | "namaBank" | "cabangBank" | "nomorRekening" | "atasNamaRekening" | "penandaTangan" | "jabatanPenandaTangan" | "warna" | "catatan" | "aktif" | "urutan" | "dibuatPada" | "diubahPada", ExtArgs["result"]["perusahaan"]>
 export type PerusahaanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  aksesPengguna?: boolean | Prisma.Perusahaan$aksesPenggunaArgs<ExtArgs>
   pengaturan?: boolean | Prisma.Perusahaan$pengaturanArgs<ExtArgs>
   sesiAktif?: boolean | Prisma.Perusahaan$sesiAktifArgs<ExtArgs>
   akun?: boolean | Prisma.Perusahaan$akunArgs<ExtArgs>
@@ -18412,6 +18968,7 @@ export type PerusahaanIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type $PerusahaanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Perusahaan"
   objects: {
+    aksesPengguna: Prisma.$AksesPerusahaanPayload<ExtArgs>[]
     pengaturan: Prisma.$PengaturanPerusahaanPayload<ExtArgs> | null
     sesiAktif: Prisma.$SesiPayload<ExtArgs>[]
     akun: Prisma.$AkunPayload<ExtArgs>[]
@@ -18913,6 +19470,7 @@ readonly fields: PerusahaanFieldRefs;
  */
 export interface Prisma__PerusahaanClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  aksesPengguna<T extends Prisma.Perusahaan$aksesPenggunaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$aksesPenggunaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AksesPerusahaanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pengaturan<T extends Prisma.Perusahaan$pengaturanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$pengaturanArgs<ExtArgs>>): Prisma.Prisma__PengaturanPerusahaanClient<runtime.Types.Result.GetResult<Prisma.$PengaturanPerusahaanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sesiAktif<T extends Prisma.Perusahaan$sesiAktifArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$sesiAktifArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SesiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   akun<T extends Prisma.Perusahaan$akunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$akunArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AkunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -19407,6 +19965,30 @@ export type PerusahaanDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Perusahaans to delete.
    */
   limit?: number
+}
+
+/**
+ * Perusahaan.aksesPengguna
+ */
+export type Perusahaan$aksesPenggunaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AksesPerusahaan
+   */
+  select?: Prisma.AksesPerusahaanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AksesPerusahaan
+   */
+  omit?: Prisma.AksesPerusahaanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AksesPerusahaanInclude<ExtArgs> | null
+  where?: Prisma.AksesPerusahaanWhereInput
+  orderBy?: Prisma.AksesPerusahaanOrderByWithRelationInput | Prisma.AksesPerusahaanOrderByWithRelationInput[]
+  cursor?: Prisma.AksesPerusahaanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AksesPerusahaanScalarFieldEnum | Prisma.AksesPerusahaanScalarFieldEnum[]
 }
 
 /**

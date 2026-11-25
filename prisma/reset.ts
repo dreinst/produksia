@@ -30,6 +30,8 @@ async function main() {
   await db.pembayaranMitra.deleteMany();
   await db.talanganMitra.deleteMany();
   await db.mitraProyek.deleteMany();
+  await db.mitra.deleteMany();
+  await db.penugasanProyek.deleteMany();
   await db.barisAnggaranProyek.deleteMany();
   await db.akunKategoriAnggaran.deleteMany();
   await db.kategoriAnggaran.deleteMany();
@@ -101,6 +103,7 @@ async function main() {
   await db.akun.deleteMany();
   await db.sesi.deleteMany();
   await db.permintaanAturUlang.deleteMany();
+  await db.aksesPerusahaan.deleteMany();
   await db.pengguna.deleteMany();
   // TutupBukuPerusahaan ikut terhapus kaskade dari tutupBuku; FolderBerkas sengaja dipertahankan (folder sistem dari migrasi).
   await db.perusahaan.deleteMany({ where: { id: { notIn: ID_PERUSAHAAN_STANDAR } } });

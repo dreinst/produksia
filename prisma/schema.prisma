@@ -152,7 +152,8 @@ model Pengguna {
   /// Peran tambahan (HKA: banyak peran per pengguna). Hanya SOSMED, IKLAN, DESAINER (dijaga src/lib/aksi/pengguna.ts).
   /// Hak efektif = gabungan peran utama dan tambahan. Logika lama yang membaca `peran` tetap memakai peran utama.
   peranTambahan                PeranPengguna[]          @default([])
-  karyawan                     Karyawan?
+  karyawan                     Karyawan[]
+  aksesPerusahaan              AksesPerusahaan[]
   /// Foto profil (opsional); satu-satunya bidang profil yang boleh diubah sendiri oleh peran non-Superadmin/Pemilik
   fotoProfil                   Foto?
   sesi                         Sesi[]
@@ -308,14 +309,15 @@ model PercobaanMasuk {
 /// id perusahaan standar D'Pro berupa slug tetap (utama, tapussa, smara, bonanova, sahara, nawasena); perusahaan
 /// yang dibuat lewat UI memakai cuid. Tidak ada hapus fisik: arsip = aktif false (relasi Restrict menolak hapus).
 model Perusahaan {
-  id                   String          @id @default(cuid())
+  id                   String            @id @default(cuid())
+  aksesPengguna        AksesPerusahaan[]
   /// Kode tampilan (lencana, kolom laporan, pemilih): ^[A-Z0-9]{2,12}$, unik. BUKAN bagian nomor cetak.
-  kode                 String          @unique
+  kode                 String            @unique
   /// Nama tampilan, 1-120 karakter
   nama                 String
   /// Nama badan hukum (mis. "CV Tapussa Bhallika"); kosong = sama dengan nama
   namaLegal            String?
-  jenis                JenisPerusahaan @default(AGENSI)
+  jenis                JenisPerusahaan   @default(AGENSI)
   industri             String?
   alamat               String?
   kota                 String?
@@ -339,11 +341,11 @@ model Perusahaan {
   warna                String?
   catatan              String?
   /// false = diarsipkan: tidak bisa dipakai dokumen baru, pembukuannya tetap tampil di laporan
-  aktif                Boolean         @default(true)
+  aktif                Boolean           @default(true)
   /// Urutan tampil di pemilih dan tabel
-  urutan               Int             @default(0)
-  dibuatPada           DateTime        @default(now())
-  diubahPada           DateTime        @updatedAt
+  urutan               Int               @default(0)
+  dibuatPada           DateTime          @default(now())
+  diubahPada           DateTime          @updatedAt
 
   // ---- multi perusahaan (D1) ----
   pengaturan             PengaturanPerusahaan?
@@ -531,9 +533,12 @@ model Karyawan {
   nama             String
   departemenId     String?
   departemen       Departemen?       @relation(fields: [departemenId], references: [id])
-  penggunaId       String?           @unique
+  /// Akun login karyawan ini. Satu pengguna boleh menjadi karyawan di beberapa perusahaan, paling banyak satu
+  /// baris per perusahaan (@@unique penggunaId + perusahaanId).
+  penggunaId       String?
   pengguna         Pengguna?         @relation(fields: [penggunaId], references: [id])
   pelanggan        Pelanggan[]
+  penugasan        PenugasanProyek[]
   /// Siklus SDM: data kepegawaian dan komponen gaji bulanan bawaan (bisa disesuaikan per baris saat Proses Gaji)
   jabatan          String?
   tanggalBergabung DateTime?
@@ -550,8 +555,58 @@ model Karyawan {
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
+  @@unique([penggunaId, perusahaanId])
   @@index([departemenId])
   @@index([akunBebanId])
+  @@index([perusahaanId])
+}
+
+/// Penugasan karyawan (crew atau staf) ke proyek: M:N Karyawan dan Proyek. Karyawan perusahaan utama boleh ditugaskan
+/// ke proyek perusahaan lain; biayanya ditagih antar perusahaan. Honor di sini rencana, bukan jurnal.
+model PenugasanProyek {
+  id         String    @id @default(cuid())
+  karyawanId String
+  karyawan   Karyawan  @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
+  proyekId   String
+  proyek     Proyek    @relation(fields: [proyekId], references: [id], onDelete: Cascade)
+  /// Peran di proyek ini, mis. Crew, Kapten, Operator Sound (1-60 karakter)
+  peran      String
+  mulai      DateTime?
+  selesai    DateTime?
+  /// Honor yang disepakati untuk penugasan ini (rupiah); kosong = mengikuti tarif
+  honor      Decimal?  @db.Decimal(18, 2)
+  catatan    String?
+  dibuatPada DateTime  @default(now())
+  diubahPada DateTime  @updatedAt
+
+  @@unique([karyawanId, proyekId, peran])
+  @@index([proyekId])
+}
+
+/// Data induk mitra bagi hasil. MitraProyek menaut ke sini supaya satu mitra di banyak proyek tetap satu identitas.
+/// namaKunci = nama huruf kecil dengan spasi dirapikan, dipakai mencegah dobel ("PT ABC" dan "pt  abc" satu mitra).
+model Mitra {
+  id         String        @id @default(cuid())
+  nama       String
+  namaKunci  String        @unique
+  telepon    String?
+  catatan    String?
+  aktif      Boolean       @default(true)
+  dibuatPada DateTime      @default(now())
+  diubahPada DateTime      @updatedAt
+  proyek     MitraProyek[]
+}
+
+/// Akses pengguna ke perusahaan (M:N). Pengguna tanpa baris sama sekali dianggap boleh semua perusahaan (perilaku
+/// sebelum tabel ini ada). Lingkup "Semua perusahaan" hanya bagi yang punya akses ke semua perusahaan.
+model AksesPerusahaan {
+  penggunaId   String
+  pengguna     Pengguna   @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+  perusahaanId String
+  perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id], onDelete: Cascade)
+  dibuatPada   DateTime   @default(now())
+
+  @@id([penggunaId, perusahaanId])
   @@index([perusahaanId])
 }
 
@@ -646,6 +701,7 @@ model Proyek {
   barisAnggaran   BarisAnggaranProyek[]
   mitra           MitraProyek[]
   talanganMitra   TalanganMitra[]
+  penugasan       PenugasanProyek[]
   pembayaranMitra PembayaranMitra[]
 
   // ---- modul Pemasaran (D6) ----
@@ -3415,25 +3471,29 @@ model BarisAnggaranProyek {
 /// Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
 /// antara mitra NOMINAL. Anak proyek: perusahaan dibaca dari proyek.
 model MitraProyek {
-  id         String        @id @default(cuid())
-  proyekId   String
-  proyek     Proyek        @relation(fields: [proyekId], references: [id], onDelete: Cascade)
+  id           String        @id @default(cuid())
+  proyekId     String
+  proyek       Proyek        @relation(fields: [proyekId], references: [id], onDelete: Cascade)
+  /// Data induk mitra. `nama` di bawah salinan nama mitra saat ditautkan (dibaca laporan lama).
+  mitraIndukId String
+  mitraInduk   Mitra         @relation(fields: [mitraIndukId], references: [id], onDelete: Restrict)
   /// 1-120 karakter, tidak harus unik (HKA)
-  nama       String
-  mode       ModeBagiHasil @default(PERSEN)
+  nama         String
+  mode         ModeBagiHasil @default(PERSEN)
   /// PERSEN: 0 < nilai ≤ 100 (persen dari sisa setelah nominal tetap). NOMINAL: 0 < nilai ≤ 10 triliun rupiah
-  nilai      Decimal       @db.Decimal(18, 2)
+  nilai        Decimal       @db.Decimal(18, 2)
   /// Catatan ≤1000
-  catatan    String?
+  catatan      String?
   /// Bawaan = urutan terbesar di proyek + 1 saat dibuat (setara urutan created_at HKA)
-  urutan     Int           @default(0)
-  dibuatPada DateTime      @default(now())
-  diubahPada DateTime      @updatedAt
+  urutan       Int           @default(0)
+  dibuatPada   DateTime      @default(now())
+  diubahPada   DateTime      @updatedAt
 
   talangan   TalanganMitra[]
   pembayaran PembayaranMitra[]
 
   @@index([proyekId, urutan])
+  @@index([mitraIndukId])
 }
 
 /// Talangan Mitra (TLM): biaya proyek yang dibayar mitra dengan uangnya sendiri (HKA cost funded_by = mitra).

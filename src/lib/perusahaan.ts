@@ -35,6 +35,31 @@ export const daftarPerusahaan = cache(async (termasukNonaktif = false, klien: Kl
   });
 });
 
+/**
+ * Perusahaan yang boleh diakses pengguna (AksesPerusahaan, brief integrasi 7.3). null = semua perusahaan: pengguna
+ * tanpa baris akses sama sekali (perilaku sebelum tabel ini ada) dan pengguna skrip. React cache per permintaan.
+ */
+export const aksesPerusahaan = cache(async (penggunaId: string): Promise<ReadonlySet<string> | null> => {
+  if (penggunaId === "skrip-uji") return null;
+  const baris = await db.aksesPerusahaan.findMany({ where: { penggunaId }, select: { perusahaanId: true } });
+  return baris.length ? new Set(baris.map((b) => b.perusahaanId)) : null;
+});
+
+/** Akses mencakup semua perusahaan yang ada (termasuk arsip): syarat lingkup "Semua perusahaan". */
+export function aksesSemuaPerusahaan(akses: ReadonlySet<string> | null, semua: readonly { id: string }[]): boolean {
+  return !akses || semua.every((p) => akses.has(p.id));
+}
+
+/** Menolak bila pengguna tidak punya akses ke perusahaan itu. Pengguna kosong (skrip, seed) tidak diperiksa. */
+export async function pastikanAksesPerusahaan(pengguna: { id: string } | null, perusahaanId: string, klien: Klien = db): Promise<void> {
+  if (!pengguna) return;
+  const akses = await aksesPerusahaan(pengguna.id);
+  if (akses && !akses.has(perusahaanId)) {
+    const p = await klien.perusahaan.findUnique({ where: { id: perusahaanId }, select: { nama: true } });
+    throw new Error(`Anda tidak punya akses ke perusahaan ${p?.nama ?? perusahaanId}`);
+  }
+}
+
 /** Fungsi murni penentu lingkup; diuji langsung oleh skrip/uji-lingkup-perusahaan.ts. null = gabungan. */
 export function tentukanLingkup(masukan: { pilihan: string | null; bolehGabungan: boolean; adaIds: ReadonlySet<string> }): string | null {
   const { pilihan, bolehGabungan, adaIds } = masukan;
@@ -70,10 +95,13 @@ function pilihanDiLuarPermintaan(): string | null {
 /** Lingkup aktif permintaan ini (null = gabungan). Lihat D1 §3.2. React cache per permintaan. */
 export const lingkupPerusahaan = cache(async (): Promise<Lingkup> => {
   const [pengguna, luar, daftar] = await Promise.all([penggunaSaatIni(), diLuarPermintaan(), daftarPerusahaan(true)]);
-  const bolehGabungan = !!pengguna && punyaHak(pengguna, "perusahaan-gabungan.lihat");
+  const akses = pengguna ? await aksesPerusahaan(pengguna.id) : null;
+  // gabungan butuh hak dan akses ke semua perusahaan (brief integrasi 7.3)
+  const bolehGabungan = !!pengguna && punyaHak(pengguna, "perusahaan-gabungan.lihat") && aksesSemuaPerusahaan(akses, daftar);
   const pilihan = luar ? pilihanDiLuarPermintaan() : ((await sesiSaatIni())?.perusahaanAktifId ?? null);
-  // perusahaan nonaktif tetap boleh menjadi lingkup (melihat pembukuan arsip), D1 §3.2 butir 6
-  const perusahaanId = tentukanLingkup({ pilihan, bolehGabungan, adaIds: new Set(daftar.map((p) => p.id)) });
+  // perusahaan nonaktif tetap boleh menjadi lingkup (melihat pembukuan arsip), D1 §3.2 butir 6; hanya yang boleh diakses
+  const boleh = akses ? daftar.filter((p) => akses.has(p.id)) : daftar;
+  const perusahaanId = tentukanLingkup({ pilihan, bolehGabungan, adaIds: new Set(boleh.map((p) => p.id)) });
   const perusahaan = perusahaanId ? (daftar.find((p) => p.id === perusahaanId) ?? null) : null;
   return { perusahaanId, perusahaan, bolehGabungan };
 });
@@ -89,11 +117,15 @@ export async function simpanLingkupSesi(klien: Klien, sesiId: string, pilihan: s
   let perusahaanAktifId: string | null;
   if (nilai === NILAI_GABUNGAN) {
     pastikanHak(pengguna, "perusahaan-gabungan.lihat");
+    if (!aksesSemuaPerusahaan(await aksesPerusahaan(pengguna.id), await klien.perusahaan.findMany({ select: { id: true } }))) {
+      throw new Error("Lingkup Semua perusahaan hanya untuk pengguna yang punya akses ke semua perusahaan");
+    }
     perusahaanAktifId = null;
   } else {
     const p = await klien.perusahaan.findUnique({ where: { id: nilai }, select: { id: true, nama: true, aktif: true } });
     if (!p) throw new Error("Perusahaan tidak ditemukan");
     if (!p.aktif) throw new Error(`Perusahaan ${p.nama} sudah diarsipkan; pilih perusahaan yang aktif`);
+    await pastikanAksesPerusahaan(pengguna, p.id, klien);
     perusahaanAktifId = p.id;
   }
   await klien.sesi.update({ where: { id: sesiId }, data: { perusahaanAktifId } });
@@ -131,6 +163,7 @@ export async function perusahaanDokumenBaru(dataFormulir: FormData, klien: Klien
   const p = await klien.perusahaan.findUnique({ where: { id }, select: { nama: true, aktif: true } });
   if (!p) throw new Error("Perusahaan tidak ditemukan");
   if (!p.aktif) throw new Error(`Perusahaan ${p.nama} sudah diarsipkan; dokumen baru tidak bisa dibuat untuknya`);
+  await pastikanAksesPerusahaan(await penggunaSaatIni(), id, klien);
   return id;
 }
 

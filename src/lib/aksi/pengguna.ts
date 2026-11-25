@@ -193,3 +193,31 @@ export async function buatTautanAturUlangFormulir(id: string) {
 export async function tolakPermintaanAturUlangFormulir(id: string) {
   return jalankanFormulir(() => tolakPermintaanAturUlang(id));
 }
+
+/**
+ * Akses perusahaan pengguna (AksesPerusahaan, brief integrasi 7.3). Minimal satu perusahaan; pengguna yang dicentang
+ * semua perusahaan boleh memakai lingkup "Semua perusahaan" (bila perannya juga punya hak itu). Akses akun sendiri tidak
+ * bisa diubah, sama dengan peran, supaya admin tidak mengunci dirinya sendiri.
+ */
+export async function aturAksesPerusahaan(id: string, dataFormulir: FormData) {
+  const pelaku = await wajibHakAksi("pengguna.kelola");
+  const sasaran = await ambilSasaran(pelaku, id);
+  if (sasaran.id === pelaku.id) throw new Error("Akses perusahaan akun sendiri tidak bisa diubah; minta Superadmin/Pemilik lain melakukannya");
+  const dipilih = [...new Set(dataFormulir.getAll("perusahaanId").map(String).filter(Boolean))].sort();
+  if (dipilih.length === 0) throw new Error("Pilih minimal satu perusahaan");
+  const ada = await db.perusahaan.findMany({ where: { id: { in: dipilih } }, select: { id: true, kode: true }, orderBy: { kode: "asc" } });
+  if (ada.length !== dipilih.length) throw new Error("Perusahaan tidak ditemukan");
+  await db.$transaction([
+    db.aksesPerusahaan.deleteMany({ where: { penggunaId: id } }),
+    db.aksesPerusahaan.createMany({ data: dipilih.map((perusahaanId) => ({ penggunaId: id, perusahaanId })) }),
+    db.logAktivitas.create({
+      data: { penggunaId: pelaku.id === "skrip-uji" ? null : pelaku.id, penggunaNama: pelaku.nama, aksi: "UBAH", jenis: "Akses Perusahaan", nomor: sasaran.namaPengguna, keterangan: `Akses perusahaan: ${ada.map((p) => p.kode).join(", ")}` },
+    }),
+  ]);
+  revalidatePath(HALAMAN);
+  revalidatePath(`${HALAMAN}/${id}`);
+}
+
+export async function aturAksesPerusahaanFormulir(id: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
+  return jalankanFormulir(() => aturAksesPerusahaan(id, dataFormulir));
+}

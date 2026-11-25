@@ -24,9 +24,11 @@ export default async function HalamanKonversiLead({ params, searchParams }: { pa
   const q = await searchParams;
   const lead = await db.lead.findUnique({
     where: { id },
-    include: { pic: { select: { nama: true, karyawan: { select: { nama: true } } } }, perusahaan: { select: { id: true, nama: true, aktif: true } } },
+    include: { pic: { select: { nama: true, karyawan: { select: { nama: true, perusahaanId: true }, orderBy: { dibuatPada: "asc" } } } }, perusahaan: { select: { id: true, nama: true, aktif: true } } },
   });
   if (!lead) notFound();
+  // karyawan per perusahaan: penjual = karyawan PIC di perusahaan lead, kalau tidak ada yang pertama (sama dengan aksi)
+  const penjualPic = lead.pic?.karyawan.find((k) => k.perusahaanId === lead.perusahaanId) ?? lead.pic?.karyawan[0] ?? null;
   if (lead.dihapusPada) redirect(`/crm/lead/${id}`);
   const halangan = q.lanjut === "penawaran" ? halanganPenawaranLead(lead.perusahaan, perusahaanFormulir(await lingkupPerusahaan())) : null;
   const lanjut = q.lanjut === "penawaran" && !halangan ? "penawaran" : "";
@@ -43,7 +45,7 @@ export default async function HalamanKonversiLead({ params, searchParams }: { pa
     ["Email", "Email", lead.email ?? "-"],
     ["Telepon", "Telepon", lead.telepon],
     ["Alamat", "Lokasi", lead.lokasi ?? "-"],
-    ["Penjual", "PIC", lead.pic?.karyawan?.nama ?? (lead.pic ? `- (${lead.pic.nama} belum terdaftar sebagai karyawan)` : "-")],
+    ["Penjual", "PIC", penjualPic?.nama ?? (lead.pic ? `- (${lead.pic.nama} belum terdaftar sebagai karyawan)` : "-")],
   ];
 
   return (

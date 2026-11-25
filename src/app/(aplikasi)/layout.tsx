@@ -4,7 +4,7 @@ import KerangkaAplikasi from "@/komponen/KerangkaAplikasi";
 import { db } from "@/lib/db";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, aksesPerusahaan, daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
 
 /**
  * Semua halaman aplikasi berada di bawah grup rute ini: butuh sesi yang sah.
@@ -14,13 +14,16 @@ import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan } from "@/lib/per
 export default async function TataLetakAplikasi({ children }: { children: ReactNode }) {
   const pengguna = await penggunaSaatIni();
   if (!pengguna) redirect("/masuk");
-  const [perusahaan, rentang, lingkup, semuaPerusahaan] = await Promise.all([
+  const [perusahaan, rentang, lingkup, semuaPerusahaan, akses] = await Promise.all([
     ambilPengaturanPerusahaan(),
     // MIN/MAX memakai indeks Jurnal(tanggal): konstan, tidak memindai seluruh jurnal tiap permintaan
     db.jurnal.aggregate({ _min: { tanggal: true }, _max: { tanggal: true } }),
     lingkupPerusahaan(),
     daftarPerusahaan(true),
+    aksesPerusahaan(pengguna.id),
   ]);
+  // pemilih lingkup hanya menawarkan perusahaan yang boleh diakses (AksesPerusahaan)
+  const perusahaanBoleh = akses ? semuaPerusahaan.filter((p) => akses.has(p.id)) : semuaPerusahaan;
   const tahunIni = new Date().getFullYear();
   const tahunAwal = rentang._min.tanggal?.getFullYear() ?? tahunIni;
   const tahunAkhir = rentang._max.tanggal?.getFullYear() ?? tahunIni;
@@ -37,7 +40,7 @@ export default async function TataLetakAplikasi({ children }: { children: ReactN
       tahunBuku={perusahaan.tahunBuku}
       daftarTahun={daftarTahun}
       perusahaanAktif={lingkup.perusahaan}
-      daftarPerusahaan={semuaPerusahaan}
+      daftarPerusahaan={perusahaanBoleh}
       bolehGabungan={lingkup.bolehGabungan}
     >
       {children}

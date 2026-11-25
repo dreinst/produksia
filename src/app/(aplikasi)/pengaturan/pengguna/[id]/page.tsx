@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak, PANJANG_KATA_SANDI_MINIMUM } from "@/lib/otentikasi";
 import { DAFTAR_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, peranTertinggi } from "@/lib/hakAkses";
-import { aturUlangKataSandiFormulir, hapusPenggunaFormulir, ubahPenggunaFormulir } from "@/lib/aksi/pengguna";
+import { aturAksesPerusahaanFormulir, aturUlangKataSandiFormulir, hapusPenggunaFormulir, ubahPenggunaFormulir } from "@/lib/aksi/pengguna";
+import { daftarPerusahaan } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
@@ -12,9 +13,11 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
   const { id } = await params;
   const pengguna = await db.pengguna.findUnique({
     where: { id },
-    select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, karyawan: { select: { kode: true, nama: true } } },
+    select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, karyawan: { select: { kode: true, nama: true, perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } } },
   });
   if (!pengguna) notFound();
+  const [semuaPerusahaan, barisAkses] = await Promise.all([daftarPerusahaan(true), db.aksesPerusahaan.findMany({ where: { penggunaId: pengguna.id }, select: { perusahaanId: true } })]);
+  const aksesTersimpan = barisAkses.length ? new Set(barisAkses.map((a) => a.perusahaanId)) : null;
 
   const diriSendiri = pengguna.id === saya.id;
   const bolehSentuh = !peranTertinggi(pengguna.peran) || peranTertinggi(saya.peran);
@@ -88,9 +91,9 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
             <input type="checkbox" name="aktif" defaultChecked={pengguna.aktif} disabled={!bolehSentuh || diriSendiri} className="h-4 w-4 rounded border-slate-300" />
             Akun aktif (boleh masuk)
           </label>
-          {pengguna.karyawan && (
+          {pengguna.karyawan.length > 0 && (
             <p className="text-xs text-slate-500">
-              Terhubung ke karyawan {pengguna.karyawan.kode} · {pengguna.karyawan.nama}
+              Terhubung ke karyawan {pengguna.karyawan.map((k) => `${k.kode} · ${k.nama} (${k.perusahaan.kode})`).join(", ")}
             </p>
           )}
           <button type="submit" className="tombol tombol-utama" disabled={!bolehSentuh}>
@@ -99,6 +102,31 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
         </FormulirAksi>
 
         <div className="space-y-6">
+          <FormulirAksi aksi={aturAksesPerusahaanFormulir.bind(null, pengguna.id)} className="kartu space-y-4" pesanSukses="Akses perusahaan disimpan.">
+            <div>
+              <h2 className="judul-kartu">Akses perusahaan</h2>
+              <p className="subjudul-kartu">
+                Perusahaan yang boleh dipilih di pemilih lingkup dan dipakai untuk dokumen baru. Lingkup Semua perusahaan hanya muncul bila semua dicentang.
+                {!aksesTersimpan && " Belum diatur: pengguna ini boleh semua perusahaan."}
+              </p>
+            </div>
+            <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-2" disabled={!bolehSentuh || diriSendiri}>
+              <legend className="sr-only">Perusahaan</legend>
+              {semuaPerusahaan.map((p) => (
+                <label key={p.id} className="flex items-center gap-2 text-sm text-slate-800 min-h-11 sm:min-h-0">
+                  <input type="checkbox" name="perusahaanId" value={p.id} defaultChecked={!aksesTersimpan || aksesTersimpan.has(p.id)} className="h-4 w-4 rounded border-slate-300" />
+                  <span>
+                    {p.nama} <span className="text-slate-500">({p.kode}{p.aktif ? "" : ", arsip"})</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {diriSendiri && <p className="text-xs text-slate-500">Akses akun sendiri diatur oleh Superadmin atau Pemilik lain.</p>}
+            <button type="submit" className="tombol tombol-garis" disabled={!bolehSentuh || diriSendiri}>
+              Simpan akses
+            </button>
+          </FormulirAksi>
+
           <FormulirAksi aksi={aturUlangKataSandiFormulir.bind(null, pengguna.id)} className="kartu space-y-4" pesanSukses="Kata sandi diatur ulang; sesi lama pengguna ini dikeluarkan.">
             <div>
               <h2 className="judul-kartu">Atur ulang kata sandi</h2>

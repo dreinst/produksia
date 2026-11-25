@@ -16,6 +16,7 @@ import { akunKeuanganProyek, BATAS_UANG_D5, kunciBarisProyek } from "@/lib/keuan
 import { akunPeranMitra, kunciBarisMitra, pesanModalMelebihi, postingPembayaranMitra, postingTalanganMitra, sisaModalMitra } from "@/lib/jurnalMitra";
 import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
 import type { Prisma } from "@/prisma-klien/client";
+import { mitraIndukDariNama } from "@/lib/mitra";
 
 /*
  * Aksi mitra proyek, Talangan Mitra, dan Pembayaran ke Mitra (D5 §3.9 sampai §3.11, §6.2). Jurnalnya dicatat
@@ -113,8 +114,10 @@ export async function tambahMitraProyek(proyekId: string, dataFormulir: FormData
     await kunciBarisProyek(tx, proyek.id);
     await pastikanTotalPersen(tx, proyek.id, isian);
     const terakhir = await tx.mitraProyek.aggregate({ where: { proyekId: proyek.id }, _max: { urutan: true } });
+    // data induk Mitra: nama yang sama (huruf besar kecil dan spasi diabaikan) memakai mitra yang sudah ada
+    const induk = await mitraIndukDariNama(tx, isian.nama);
     const mitra = await tx.mitraProyek.create({
-      data: { proyekId: proyek.id, nama: isian.nama, mode: isian.mode, nilai: isian.nilai, catatan: isian.catatan, urutan: (terakhir._max.urutan ?? 0) + 1 },
+      data: { proyekId: proyek.id, mitraIndukId: induk.id, nama: induk.nama, mode: isian.mode, nilai: isian.nilai, catatan: isian.catatan, urutan: (terakhir._max.urutan ?? 0) + 1 },
     });
     await catatAktivitas(tx, pengguna, {
       aksi: "BUAT",
@@ -151,7 +154,8 @@ export async function ubahMitraProyek(proyekId: string, mitraId: string, dataFor
     await kunciBarisMitra(tx, String(mitraId ?? ""));
     const lama = await mitraDiProyek(tx, proyek.id, mitraId);
     await pastikanTotalPersen(tx, proyek.id, isian, lama.id);
-    await tx.mitraProyek.update({ where: { id: lama.id }, data: { nama: isian.nama, mode: isian.mode, nilai: isian.nilai, catatan: isian.catatan } });
+    const induk = await mitraIndukDariNama(tx, isian.nama);
+    await tx.mitraProyek.update({ where: { id: lama.id }, data: { mitraIndukId: induk.id, nama: induk.nama, mode: isian.mode, nilai: isian.nilai, catatan: isian.catatan } });
     await catatAktivitas(tx, pengguna, {
       aksi: "UBAH",
       jenis: "Mitra Proyek",

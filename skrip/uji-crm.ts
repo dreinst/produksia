@@ -103,7 +103,7 @@ async function main() {
   const B = (await db.perusahaan.create({ data: { kode: KODE_B, nama: "PT Uji CRM B", urutan: 97 } })).id;
   const C = (await db.perusahaan.create({ data: { kode: KODE_C, nama: "PT Uji CRM C", urutan: 98 } })).id;
   const nonaktif = await db.pengguna.create({ data: { namaPengguna: NONAKTIF, nama: "Uji CRM Nonaktif", peran: "ADMIN", aktif: false, kataSandiHash: "-" } });
-  const karyawanAdmin = (await db.karyawan.findUnique({ where: { penggunaId: admin.id }, select: { id: true } })) ?? (await db.karyawan.create({ data: { kode: KODE_KARYAWAN, nama: "Uji CRM Sales", penggunaId: admin.id } }));
+  const karyawanAdmin = (await db.karyawan.findFirst({ where: { penggunaId: admin.id }, select: { id: true } })) ?? (await db.karyawan.create({ data: { kode: KODE_KARYAWAN, nama: "Uji CRM Sales", penggunaId: admin.id } }));
   const tahapUtamaAwal = await db.tahapLead.findMany({ where: { perusahaanId: "utama" }, orderBy: { urutan: "asc" }, select: { nama: true, urutan: true } });
 
   const jumlahAktivitas = (leadId: string, jenis?: JenisAktivitasLead) => db.aktivitasLead.count({ where: { leadId, ...(jenis ? { jenis } : {}) } });

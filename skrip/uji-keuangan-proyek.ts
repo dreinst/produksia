@@ -2,6 +2,7 @@ import "dotenv/config";
 // Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
+import { mitraIndukDariNama } from "../src/lib/mitra";
 import type { PeranPengguna, Prisma } from "../src/prisma-klien/client";
 import { D, type Desimal } from "../src/lib/uang";
 import { HAK_BAWAAN, punyaHak, type Hak } from "../src/lib/hakAkses";
@@ -374,7 +375,7 @@ async function main() {
     pastikan(mitra.map((x) => `${x.nama}:${x.urutan}`).join() === "Mitra B:1,Mitra A:2,Mitra C:3", "tukar urutan tersimpan: B 1, A 2, C 3");
 
     console.log("=== B11. Talangan (PRJ-KPU2) ===");
-    const mitraLain = await db.mitraProyek.create({ data: { proyekId: prj.id, nama: "Mitra Proyek Lain", nilai: 5, urutan: 1 } });
+    const mitraLain = await db.mitraProyek.create({ data: { proyekId: prj.id, mitraIndukId: (await mitraIndukDariNama(db, "Mitra Proyek Lain")).id, nama: "Mitra Proyek Lain", nilai: 5, urutan: 1 } });
     const isiTalangan = (isian: Record<string, string | number>) => formulir({ mitraId: mB.id, akunBebanId: a1600.id, jumlah: 2_000_000, deskripsi: "Sewa venue ditalangi", vendor: "Gedung Uji", ...isian });
     await harusDitolak("mitra kosong", () => buatTalanganMitra(prj2.id, isiTalangan({ mitraId: "" })), "Mitra wajib dipilih");
     await harusDitolak("mitra proyek lain", () => buatTalanganMitra(prj2.id, isiTalangan({ mitraId: mitraLain.id })), "Mitra tidak ditemukan di proyek ini");
@@ -725,7 +726,7 @@ async function main() {
       // tidak menunggu kunci itu, langsung ditolak, dan transaksi lawannya tetap selesai
       {
         const prjK = await db.proyek.create({ data: { kode: `PRJ-${K}-HK`, nama: "Event Uji Hapus Terkunci", perusahaanId: P2 } });
-        const mK = await db.mitraProyek.create({ data: { proyekId: prjK.id, nama: "Mitra HK", mode: "PERSEN", nilai: 5 } });
+        const mK = await db.mitraProyek.create({ data: { proyekId: prjK.id, mitraIndukId: (await mitraIndukDariNama(db, "Mitra HK")).id, nama: "Mitra HK", mode: "PERSEN", nilai: 5 } });
         let lepas!: () => void;
         const tahan = new Promise<void>((r) => (lepas = r));
         let siap!: () => void;

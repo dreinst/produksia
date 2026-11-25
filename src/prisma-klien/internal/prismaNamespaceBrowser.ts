@@ -61,6 +61,9 @@ export const ModelName = {
   KursMataUang: 'KursMataUang',
   Departemen: 'Departemen',
   Karyawan: 'Karyawan',
+  PenugasanProyek: 'PenugasanProyek',
+  Mitra: 'Mitra',
+  AksesPerusahaan: 'AksesPerusahaan',
   Pelanggan: 'Pelanggan',
   Pemasok: 'Pemasok',
   Proyek: 'Proyek',
@@ -327,6 +330,45 @@ export const KaryawanScalarFieldEnum = {
 } as const
 
 export type KaryawanScalarFieldEnum = (typeof KaryawanScalarFieldEnum)[keyof typeof KaryawanScalarFieldEnum]
+
+
+export const PenugasanProyekScalarFieldEnum = {
+  id: 'id',
+  karyawanId: 'karyawanId',
+  proyekId: 'proyekId',
+  peran: 'peran',
+  mulai: 'mulai',
+  selesai: 'selesai',
+  honor: 'honor',
+  catatan: 'catatan',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada'
+} as const
+
+export type PenugasanProyekScalarFieldEnum = (typeof PenugasanProyekScalarFieldEnum)[keyof typeof PenugasanProyekScalarFieldEnum]
+
+
+export const MitraScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  namaKunci: 'namaKunci',
+  telepon: 'telepon',
+  catatan: 'catatan',
+  aktif: 'aktif',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada'
+} as const
+
+export type MitraScalarFieldEnum = (typeof MitraScalarFieldEnum)[keyof typeof MitraScalarFieldEnum]
+
+
+export const AksesPerusahaanScalarFieldEnum = {
+  penggunaId: 'penggunaId',
+  perusahaanId: 'perusahaanId',
+  dibuatPada: 'dibuatPada'
+} as const
+
+export type AksesPerusahaanScalarFieldEnum = (typeof AksesPerusahaanScalarFieldEnum)[keyof typeof AksesPerusahaanScalarFieldEnum]
 
 
 export const PelangganScalarFieldEnum = {
@@ -1917,6 +1959,7 @@ export type BarisAnggaranProyekScalarFieldEnum = (typeof BarisAnggaranProyekScal
 export const MitraProyekScalarFieldEnum = {
   id: 'id',
   proyekId: 'proyekId',
+  mitraIndukId: 'mitraIndukId',
   nama: 'nama',
   mode: 'mode',
   nilai: 'nilai',

@@ -5,7 +5,8 @@ import { wajibHak } from "@/lib/otentikasi";
 import { LABEL_PERAN, PERAN_DAPAT_DIATUR, hakDataInduk, labelPeranPengguna, punyaHak } from "@/lib/hakAkses";
 import { hitungModulProyek, penghitungTerlihat } from "@/lib/hitunganModulProyek";
 import { PANJANG_NAMA_KLIEN_PROYEK, labelKlienProyek } from "@/lib/proyek";
-import { formatTanggal } from "@/lib/waktu";
+import { formatTanggal, tanggalIso } from "@/lib/waktu";
+import { hapusPenugasanFormulir, tambahPenugasanFormulir } from "@/lib/aksi/penugasan";
 import { ubahTampilanProyekFormulir } from "@/lib/aksi/proyek";
 import { bukaPembatasanProyekFormulir, simpanAksesBerkasProyekFormulir } from "@/lib/aksi/berkas";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -64,6 +65,19 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
     aksesPenuh ? db.pengguna.findMany({ where: { aktif: true }, orderBy: [{ nama: "asc" }, { id: "asc" }], select: { id: true, nama: true, peran: true, peranTambahan: true } }) : [],
   ]);
   const hitung = hitungan.get(proyek.id) ?? {};
+  // Penugasan crew (PenugasanProyek). Honor hanya untuk yang berhak SDM.
+  const lihatHonor = boleh("sdm.lihat");
+  const isiHonor = boleh("sdm.tulis");
+  const [penugasan, pilihanKaryawan] = await Promise.all([
+    db.penugasanProyek.findMany({
+      where: { proyekId: proyek.id },
+      orderBy: [{ mulai: "asc" }, { karyawan: { nama: "asc" } }],
+      select: { id: true, peran: true, mulai: true, selesai: true, honor: lihatHonor, catatan: true, karyawan: { select: { kode: true, nama: true, perusahaan: { select: { kode: true } } } } },
+    }),
+    boleh(hakDataInduk("proyek").tulis)
+      ? db.karyawan.findMany({ where: { status: "AKTIF" }, orderBy: [{ nama: "asc" }, { kode: "asc" }], select: { id: true, kode: true, nama: true, perusahaan: { select: { kode: true } } } })
+      : Promise.resolve([]),
+  ]);
   const klien = labelKlienProyek(proyek);
   const ubahTampilan = boleh(hakDataInduk("proyek").tulis);
   const penggunaTerpilih = new Set(akses?.pengguna.map((p) => p.penggunaId) ?? []);
@@ -145,6 +159,106 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
           </div>
         </section>
       )}
+
+      <section className="kartu kartu-tabel" aria-labelledby="judul-penugasan">
+        <div className="kepala-kartu">
+          <h2 id="judul-penugasan" className="judul-kartu flex items-center gap-2">
+            <Ikon nama="person" className="!text-[20px]" />
+            Crew dan penugasan
+          </h2>
+          <p className="subjudul-kartu">Karyawan perusahaan mana pun boleh ditugaskan; crew dicatat di D&apos;Production dan biayanya ditagih antar perusahaan.</p>
+        </div>
+        <div className="bungkus-tabel">
+          <table className="tabel min-w-[36rem]">
+            <thead>
+              <tr>
+                <th>Karyawan</th>
+                <th>Peran</th>
+                <th>Jadwal</th>
+                {lihatHonor && <th className="text-right">Honor</th>}
+                <th>Catatan</th>
+                {ubahTampilan && <th />}
+              </tr>
+            </thead>
+            <tbody>
+              {penugasan.map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    <span className="font-medium text-slate-900">{t.karyawan.nama}</span>
+                    <span className="block text-xs text-slate-500">
+                      {t.karyawan.kode} · {t.karyawan.perusahaan.kode}
+                    </span>
+                  </td>
+                  <td>{t.peran}</td>
+                  <td className="text-slate-500 whitespace-nowrap">{t.mulai || t.selesai ? jadwal(t.mulai, t.selesai) : "-"}</td>
+                  {lihatHonor && <td className="text-right angka">{t.honor ? Number(t.honor).toLocaleString("id-ID") : "-"}</td>}
+                  <td className="text-slate-500">{t.catatan ?? "-"}</td>
+                  {ubahTampilan && (
+                    <td className="text-right">
+                      <FormulirAksi aksi={hapusPenugasanFormulir.bind(null, proyek.id, t.id)} pesanKonfirmasi={`Lepas ${t.karyawan.nama} (${t.peran}) dari proyek ini?`} className="inline">
+                        <button type="submit" className="tombol-tautan-bahaya min-h-11 md:min-h-0">
+                          Lepas
+                        </button>
+                      </FormulirAksi>
+                    </td>
+                  )}
+                </tr>
+              ))}
+              {penugasan.length === 0 && (
+                <tr>
+                  <td colSpan={4 + (lihatHonor ? 1 : 0) + (ubahTampilan ? 1 : 0)} className="kosong">
+                    Belum ada crew yang ditugaskan.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        {ubahTampilan && (
+          <FormulirAksi aksi={tambahPenugasanFormulir.bind(null, proyek.id)} pesanSukses="Penugasan ditambahkan" className="grid grid-cols-1 md:grid-cols-6 gap-3 px-4 pb-4 items-end">
+            <div className="bidang md:col-span-2">
+              <label className="label" htmlFor="penugasan-karyawan">Karyawan *</label>
+              <select id="penugasan-karyawan" name="karyawanId" required className="isian" defaultValue="">
+                <option value="" disabled>
+                  Pilih karyawan
+                </option>
+                {pilihanKaryawan.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.nama} ({k.kode} · {k.perusahaan.kode})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="bidang">
+              <label className="label" htmlFor="penugasan-peran">Peran *</label>
+              <input id="penugasan-peran" name="peran" required maxLength={60} defaultValue="Crew" className="isian" />
+            </div>
+            <div className="bidang">
+              <label className="label" htmlFor="penugasan-mulai">Mulai</label>
+              <input id="penugasan-mulai" name="mulai" type="date" defaultValue={proyek.tanggalMulai ? tanggalIso(proyek.tanggalMulai) : ""} className="isian" />
+            </div>
+            <div className="bidang">
+              <label className="label" htmlFor="penugasan-selesai">Selesai</label>
+              <input id="penugasan-selesai" name="selesai" type="date" defaultValue={proyek.tanggalSelesai ? tanggalIso(proyek.tanggalSelesai) : ""} className="isian" />
+            </div>
+            {isiHonor ? (
+              <div className="bidang">
+                <label className="label" htmlFor="penugasan-honor">Honor (Rp)</label>
+                <input id="penugasan-honor" name="honor" inputMode="decimal" className="isian" placeholder="ikut tarif" />
+              </div>
+            ) : (
+              <div />
+            )}
+            <div className="bidang md:col-span-5">
+              <label className="label" htmlFor="penugasan-catatan">Catatan</label>
+              <input id="penugasan-catatan" name="catatan" maxLength={500} className="isian" />
+            </div>
+            <button type="submit" className="tombol tombol-utama min-h-11 md:min-h-0">
+              Tugaskan
+            </button>
+          </FormulirAksi>
+        )}
+      </section>
 
       {(boleh("talangan-mitra.buat") || boleh("pembayaran-mitra.buat")) && (
         <section className="kartu space-y-3" aria-labelledby="judul-dokumen-mitra">

@@ -340,7 +340,11 @@ export async function konversiLeadKePelanggan(leadId: string, dataFormulir: Form
       try {
         await db.$transaction(async (tx) => {
           const kode = kodeIsian || (await kodePelangganBerikutnya(tx));
-          const penjual = lead.picId ? await tx.karyawan.findUnique({ where: { penggunaId: lead.picId }, select: { id: true } }) : null;
+          // karyawan per perusahaan: utamakan karyawan PIC di perusahaan lead, kalau tidak ada yang paling dulu dibuat
+          const penjual = lead.picId
+            ? ((await tx.karyawan.findFirst({ where: { penggunaId: lead.picId, perusahaanId: lead.perusahaanId }, select: { id: true } })) ??
+              (await tx.karyawan.findFirst({ where: { penggunaId: lead.picId }, select: { id: true }, orderBy: { dibuatPada: "asc" } })))
+            : null;
           const pelanggan = await tx.pelanggan.create({
             data: { kode, nama: lead.namaUsaha, namaKontak: lead.nama, email: lead.email, telepon: lead.telepon, alamat: lead.lokasi, penjualId: penjual?.id ?? null },
           });

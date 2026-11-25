@@ -831,6 +831,8 @@ async function TabBagiHasil({ proyek, r, bh, pengguna, sp }: { proyek: ProyekKeu
   const lihatTalangan = boleh("talangan-mitra.lihat");
   const lihatBayar = boleh("pembayaran-mitra.lihat");
   const catatan = new Map((await db.mitraProyek.findMany({ where: { proyekId: proyek.id }, select: { id: true, catatan: true } })).map((m) => [m.id, m.catatan]));
+  // pilihan data induk Mitra untuk isian nama (nama yang sudah ada dipakai ulang, nama baru membuat mitra baru)
+  const daftarMitraInduk = buatMitra || ubahMitra ? await db.mitra.findMany({ where: { aktif: true }, select: { id: true, nama: true }, orderBy: { nama: "asc" }, take: 500 }) : [];
   const dokumen = lihatTalangan || lihatBayar ? await daftarDokumenMitra(db, proyek.id) : { talangan: [], pembayaran: [] };
   const ubahId = ambilTeks(sp.ubahMitra);
   const mitraBaru = ambilTeks(sp.mitraBaru) === "1";
@@ -870,6 +872,7 @@ async function TabBagiHasil({ proyek, r, bh, pengguna, sp }: { proyek: ProyekKeu
       <div className="kartu kartu-tabel">
         <div className="kepala-kartu flex flex-wrap items-center justify-between gap-3">
           <h2 className="judul-kartu">Mitra dan pembagian</h2>
+          {daftarMitraInduk.length > 0 && <DaftarMitraInduk daftar={daftarMitraInduk} />}
           {buatMitra && !mitraBaru && (
             <Link href={`/proyek/${proyek.id}/keuangan?tab=bagi-hasil&mitraBaru=1`} className="tombol tombol-garis">
               <Ikon nama="add" className="!text-[18px]" />
@@ -1235,6 +1238,19 @@ async function TabBagiHasil({ proyek, r, bh, pengguna, sp }: { proyek: ProyekKeu
   );
 }
 
+const ID_DAFTAR_MITRA = "daftar-mitra-induk";
+
+/** Pilihan data induk Mitra untuk isian nama mitra (satu datalist per halaman, dipakai formulir tambah dan ubah). */
+function DaftarMitraInduk({ daftar }: { daftar: { id: string; nama: string }[] }) {
+  return (
+    <datalist id={ID_DAFTAR_MITRA}>
+      {daftar.map((m) => (
+        <option key={m.id} value={m.nama} />
+      ))}
+    </datalist>
+  );
+}
+
 function IsianMitra({ idAwalan, awal }: { idAwalan: string; awal?: { nama: string; mode: string; nilai: string; catatan: string } }) {
   return (
     <>
@@ -1242,7 +1258,8 @@ function IsianMitra({ idAwalan, awal }: { idAwalan: string; awal?: { nama: strin
         <label htmlFor={`${idAwalan}-nama`} className="label">
           Nama mitra *
         </label>
-        <input id={`${idAwalan}-nama`} name="nama" required maxLength={120} defaultValue={awal?.nama ?? ""} className="isian" />
+        <input id={`${idAwalan}-nama`} name="nama" required maxLength={120} defaultValue={awal?.nama ?? ""} list={ID_DAFTAR_MITRA} autoComplete="off" className="isian" />
+        <span className="petunjuk">Pilih mitra yang sudah ada, atau ketik nama baru untuk menambah data induk Mitra.</span>
       </div>
       <div className="space-y-1">
         <label htmlFor={`${idAwalan}-mode`} className="label">
