@@ -10,6 +10,7 @@ import { pastikanTalanganBolehDihapus } from "@/lib/jurnalMitra";
 import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, ubahNilaiStok, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
 import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
 import { Prisma } from "@/prisma-klien/client";
+import { akunGajiBawaan } from "@/lib/sdm";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { catatJurnal } from "@/lib/akuntansi";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
@@ -707,9 +708,11 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         }
         if (d.statusPersetujuan === "DISETUJUI" && d.jurnal) {
           // Gaji yang sudah masuk buku besar tidak dihapus fisik: jurnal asal tetap, lalu dibalik oleh jurnal GJB
-          // bertanggal hari pembatalan (debit dan kredit ditukar). Dokumen tetap ada sebagai jejak, bertanda
-          // dibatalkan, dan kuncinya dilepas supaya bulan (atau rekap absen proyek) itu bisa diproses ulang.
+          // bertanggal SAMA dengan jurnal asal (debit dan kredit ditukar), supaya beban bulan asal tidak dobel saat
+          // bulan itu diproses ulang. catatJurnal menolak bila tahun asal sudah ditutup. Dokumen tetap ada sebagai
+          // jejak, bertanda dibatalkan, dan kuncinya dilepas supaya bulan (atau rekap absen proyek) bisa diproses ulang.
           const sekarang = new Date();
+          await pastikanBelumDisetor(tx, d.perusahaanId, d.jurnal);
           const balik = (j: NonNullable<typeof d.jurnal>, judul: string) =>
             catatJurnal(
               tx,
@@ -717,7 +720,7 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
               `Pembatalan ${d.nomor} (${j.nomor}) ${judul}`,
               "PENGGAJIAN",
               j.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? j.nomor}` })),
-              { tanggal: sekarang, proyekId: j.proyekId, perusahaanId: d.perusahaanId },
+              { tanggal: j.tanggal, proyekId: j.proyekId, perusahaanId: d.perusahaanId },
             );
           const pembalik = await balik(d.jurnal, d.jenis === "HONOR_EVENT" ? "honor event" : `penggajian ${d.bulan}`);
           const pembalikLunas = d.jurnalPelunasan ? await balik(d.jurnalPelunasan, "pelunasan honor") : null;
@@ -807,4 +810,20 @@ export async function hapusDokumenLaluKembaliFormulir(jenis: JenisDokumen, id: s
   const tujuan = DAFTAR_SESUDAH_HAPUS[jenis];
   if (hasil.ok && !hasil.galat && tujuan) redirect(tujuan);
   return hasil;
+}
+
+/**
+ * Pembatalan penggajian ditolak bila PPh 21 atau iuran BPJS yang dicatatnya kemungkinan sudah disetor: ada jurnal
+ * selain penggajian (kas keluar atau jurnal umum) yang mendebit Hutang PPh 21 atau Hutang BPJS di perusahaan yang sama
+ * pada atau sesudah tanggal jurnal gaji. Koreksinya lewat proses gaji bulan berikutnya, bukan pembatalan.
+ */
+async function pastikanBelumDisetor(tx: Prisma.TransactionClient, perusahaanId: string, jurnal: { tanggal: Date; baris: { akunId: string; kredit: unknown }[] }) {
+  const gaji = await akunGajiBawaan(tx);
+  const dipakai = [gaji.hutangPph21, gaji.hutangBpjs].filter((a): a is NonNullable<typeof a> => !!a && jurnal.baris.some((b) => b.akunId === a.id && D(b.kredit as string).gt(0)));
+  if (!dipakai.length) return;
+  const setor = await tx.barisJurnal.findFirst({
+    where: { akunId: { in: dipakai.map((a) => a.id) }, debit: { gt: 0 }, jurnal: { perusahaanId, sumber: { not: "PENGGAJIAN" }, tanggal: { gte: jurnal.tanggal } } },
+    select: { akun: { select: { kode: true, nama: true } }, jurnal: { select: { nomor: true } } },
+  });
+  if (setor) throw new Error(`${setor.akun.kode} ${setor.akun.nama} sudah disetor (jurnal ${setor.jurnal.nomor}); penggajian ini tidak bisa dibatalkan, koreksi lewat proses gaji berikutnya`);
 }

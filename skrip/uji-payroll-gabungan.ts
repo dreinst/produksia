@@ -209,6 +209,13 @@ async function main() {
     pastikan(sub2.every((s) => s.sinkron) && n(sub2.find((s) => s.kunci === "upah")!.bukuBesar) === 0 && n(sub2.find((s) => s.kunci === "kasbon")!.bukuBesar) === 200_000, "setelah pembatalan subledger tetap cocok; kasbon B kembali 200.000");
     pastikan((await terapkanAcaraAbsen(String(eventId), { proyekId: null, nama: "Gala hari H", mulai: null, selesai: null })).status === 200, "setelah honor dibatalkan, tautan acara boleh dilepas (proyekId null)");
 
+    const pembalikHonor = await db.jurnal.findUniqueOrThrow({ where: { id: heBatal.jurnalPembalikId! } });
+    pastikan(pembalikHonor.tanggal.toISOString().slice(0, 10) === jHonor.tanggal.toISOString().slice(0, 10), "jurnal pembalik honor bertanggal sama dengan jurnal asal (bulan event)");
+    // setoran PPh 21 lewat Kas Keluar (Dr 2-1310) membuat gaji sebelumnya tidak bisa dibatalkan lagi
+    const hutangPph = await db.akun.findUniqueOrThrow({ where: { kode: "2-1310" } });
+    await jalankan("setor PPh 21 lewat Kas Keluar", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: hutangPph.id, jumlah: 402_350, perusahaanId: pt.id, keterangan: "setor PPh 21 uji" })));
+    await harusDitolak("batal gaji yang PPh 21-nya sudah disetor ditolak", () => hapusDokumen("penggajian", des.id), "sudah disetor");
+
     const sinkron = await periksaSinkron(db);
     pastikan(sinkron.seimbang, "buku besar tetap seimbang");
     console.log("=== DONE, uji payroll gabungan lulus ===");

@@ -129,7 +129,7 @@ async function main() {
     pastikan(pembalik.nomor.startsWith("GJB-") && pembalik.sumber === "PENGGAJIAN" && pembalik.perusahaanId === p.perusahaanId, `jurnal pembalik ${pembalik.nomor} milik perusahaan penggajian`);
     const asal = new Map(p.jurnal!.baris.map((b) => [`${b.akunId}|${n(b.debit)}|${n(b.kredit)}`, true]));
     pastikan(pembalik.baris.length === p.jurnal!.baris.length && pembalik.baris.every((b) => asal.has(`${b.akunId}|${n(b.kredit)}|${n(b.debit)}`)), "baris pembalik = baris asal dengan debit dan kredit ditukar");
-    pastikan(tanggalIso(pembalik.tanggal) === tanggalIso(new Date()), "jurnal pembalik bertanggal hari pembatalan");
+    pastikan(tanggalIso(pembalik.tanggal) === tanggalIso(p.jurnal!.tanggal), "jurnal pembalik bertanggal sama dengan jurnal asal (beban bulan asal tidak dobel)");
     pastikan(dekat(await saldo(kas.id), saldoKasAwal), "saldo kas kembali seperti semula");
     pastikan(dekat(await saldo(gaji.bebanGaji!.id), saldoGajiPokokAwal), "saldo Beban Gaji Pokok kembali seperti semula");
     await harusDitolak("batalkan dua kali", () => hapusDokumen("penggajian", p.id), "sudah dibatalkan");
