@@ -127,7 +127,7 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
       <div className="kartu kartu-tabel">
         <div className="bungkus-tabel">
           {honor ? (
-            <table className="tabel min-w-[56rem]">
+            <table className="tabel min-w-[56rem] whitespace-nowrap">
               <thead>
                 <tr>
                   <th>Karyawan</th>
@@ -171,7 +171,7 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
               </tbody>
             </table>
           ) : (
-            <table className="tabel min-w-[72rem]">
+            <table className="tabel min-w-[72rem] whitespace-nowrap">
               <thead>
                 <tr>
                   <th>Karyawan</th>

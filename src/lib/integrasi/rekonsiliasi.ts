@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { ambilCrewAbsen, ambilRekapUpahAbsen, integrasiAbsenAktif } from "@/lib/integrasi/klien";
+import { GalatAbsen, ambilCrewAbsen, ambilRekapUpahAbsen, integrasiAbsenAktif } from "@/lib/integrasi/klien";
 import { terapkanAcaraAbsen, terapkanKaryawanAbsen } from "@/lib/integrasi/layanan";
 
 /*
@@ -20,7 +20,8 @@ const jamWib = (d = new Date()) => new Date(d.getTime() + 7 * 3600_000).getUTCHo
 export type HasilRekonsiliasi = {
   tanggal: string;
   crew: { diterima: number; baru: number; diperbarui: number; gagal: number; tidakAdaDiAbsen: number };
-  acara: { diperiksa: number; tautanDisamakan: number; gagal: number; rekapBelumDiterima: { absenEventId: number; versiSah: number; versiProduksia: number | null }[] };
+  /** tidakAdaDiAbsen: acara yang dikenal Produksia tetapi dijawab 404 oleh absen (dicatat, tidak dianggap galat) */
+  acara: { diperiksa: number; tautanDisamakan: number; tidakAdaDiAbsen: number; gagal: number; rekapBelumDiterima: { absenEventId: number; versiSah: number; versiProduksia: number | null }[] };
   galat: string[];
 };
 
@@ -28,7 +29,7 @@ export async function rekonsiliasiAbsen(tanggal = tanggalWib()): Promise<HasilRe
   const hasil: HasilRekonsiliasi = {
     tanggal,
     crew: { diterima: 0, baru: 0, diperbarui: 0, gagal: 0, tidakAdaDiAbsen: 0 },
-    acara: { diperiksa: 0, tautanDisamakan: 0, gagal: 0, rekapBelumDiterima: [] },
+    acara: { diperiksa: 0, tautanDisamakan: 0, tidakAdaDiAbsen: 0, gagal: 0, rekapBelumDiterima: [] },
     galat: [],
   };
   try {
@@ -60,6 +61,10 @@ export async function rekonsiliasiAbsen(tanggal = tanggalWib()): Promise<HasilRe
         if (!terakhir || terakhir.versi < r.versiSah) hasil.acara.rekapBelumDiterima.push({ absenEventId: a.absenEventId, versiSah: r.versiSah, versiProduksia: terakhir?.versi ?? null });
       }
     } catch (e) {
+      if (e instanceof GalatAbsen && e.status === 404) {
+        hasil.acara.tidakAdaDiAbsen++;
+        continue;
+      }
       hasil.acara.gagal++;
       if (hasil.galat.length < 20) hasil.galat.push(`acara #${a.absenEventId}: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -68,7 +73,7 @@ export async function rekonsiliasiAbsen(tanggal = tanggalWib()): Promise<HasilRe
   await db.statusIntegrasi.upsert({ where: { kunci: KUNCI_HASIL }, create: { kunci: KUNCI_HASIL, nilai }, update: { nilai } });
   console.log(
     `[integrasi] rekonsiliasi absen ${tanggal}: crew ${hasil.crew.diterima} (baru ${hasil.crew.baru}, gagal ${hasil.crew.gagal}), acara ${hasil.acara.diperiksa}/${acara.length}, ` +
-      `tautan disamakan ${hasil.acara.tautanDisamakan}, rekap belum diterima ${hasil.acara.rekapBelumDiterima.length}${hasil.galat.length ? `, galat ${hasil.galat.length}` : ""}`,
+      `tidak ada di absen ${hasil.acara.tidakAdaDiAbsen}, tautan disamakan ${hasil.acara.tautanDisamakan}, rekap belum diterima ${hasil.acara.rekapBelumDiterima.length}${hasil.galat.length ? `, galat ${hasil.galat.length}` : ""}`,
   );
   return hasil;
 }

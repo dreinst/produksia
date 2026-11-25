@@ -21,7 +21,7 @@ const KOLOM: { kunci: Exclude<keyof HasilSinkron, "pemetaanAda" | "seimbang" | "
 
 function Cocok() {
   return (
-    <span className="inline-flex text-emerald-600" title="Cocok">
+    <span className="relative inline-flex text-emerald-600" title="Cocok">
       <Ikon nama="check_circle" className="!text-[18px]" />
       <span className="sr-only">Cocok</span>
     </span>

@@ -68,13 +68,16 @@ export default async function HalamanKomponenGaji() {
                   <tr key={v.id}>
                     <td><span className="mono text-slate-500">{v.karyawan.kode}</span> {v.karyawan.nama}</td>
                     <td className="mono">{v.berlakuMulai}</td>
-                    <td className="text-right angka">{rp(v.gajiPokok)}</td>
-                    <td className="text-right angka">{rp({ toString: () => String(total(v)) })}</td>
+                    <td className="text-right angka whitespace-nowrap">{rp(v.gajiPokok)}</td>
+                    <td className="text-right angka whitespace-nowrap">{rp({ toString: () => String(total(v)) })}</td>
                     <td className="text-sm">{[v.ikutBpjsKesehatan && "Kesehatan", v.ikutBpjsTk && "Ketenagakerjaan"].filter(Boolean).join(", ") || "Tidak ikut"}</td>
                     <td className="text-sm">{v.alasan}</td>
                     <td className="text-sm text-slate-500">{v.diajukanOlehNama}, {formatTanggal(v.diajukanPada)}</td>
                     {owner && (
                       <td>
+                        {v.diajukanOlehId === pengguna.id ? (
+                          <span className="text-xs text-slate-500">Pengajuan Anda, menunggu Owner lain</span>
+                        ) : (
                         <div className="flex flex-wrap gap-2 justify-end">
                           <FormulirAksi aksi={putuskanKomponenGajiFormulir} pesanKonfirmasi={`Setujui komponen gaji ${v.karyawan.nama} berlaku ${v.berlakuMulai}?`}>
                             <input type="hidden" name="id" value={v.id} />
@@ -88,6 +91,7 @@ export default async function HalamanKomponenGaji() {
                             <button type="submit" className="tombol tombol-garis tombol-kecil">Tolak</button>
                           </FormulirAksi>
                         </div>
+                        )}
                       </td>
                     )}
                   </tr>
@@ -127,8 +131,8 @@ export default async function HalamanKomponenGaji() {
                     {v ? (
                       <>
                         <td className="mono">{v.berlakuMulai}</td>
-                        <td className="text-right angka">{rp(v.gajiPokok)}</td>
-                        <td className="text-right angka">{rp({ toString: () => String(total(v)) })}</td>
+                        <td className="text-right angka whitespace-nowrap">{rp(v.gajiPokok)}</td>
+                        <td className="text-right angka whitespace-nowrap">{rp({ toString: () => String(total(v)) })}</td>
                         <td className="text-right angka">{v.hariKerja}</td>
                         <td className="text-sm">{[v.ikutBpjsKesehatan && "Kesehatan", v.ikutBpjsTk && "Ketenagakerjaan"].filter(Boolean).join(", ") || "Tidak ikut"}</td>
                       </>
@@ -219,7 +223,7 @@ export default async function HalamanKomponenGaji() {
                   <tr key={v.id}>
                     <td><span className="mono text-slate-500">{v.karyawan.kode}</span> {v.karyawan.nama}</td>
                     <td className="mono">{v.berlakuMulai}</td>
-                    <td className="text-right angka">{rp(v.gajiPokok)}</td>
+                    <td className="text-right angka whitespace-nowrap">{rp(v.gajiPokok)}</td>
                     <td>{v.status === "DISETUJUI" ? <span className="lencana lencana-emerald">Disetujui</span> : <span className="lencana lencana-rose" title={v.catatanPenolakan ?? undefined}>Ditolak</span>}</td>
                     <td className="text-sm text-slate-500">{v.diputuskanOlehNama ?? "-"}{v.diputuskanPada ? `, ${formatTanggal(v.diputuskanPada)}` : ""}</td>
                   </tr>

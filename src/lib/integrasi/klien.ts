@@ -29,6 +29,13 @@ export type RekapUpahAbsen = {
   baris: unknown[];
 };
 
+/** Galat jawaban dproabsent, membawa status HTTP (404 = data tidak ada di absen). */
+export class GalatAbsen extends Error {
+  constructor(public status: number, pesan: string) {
+    super(pesan);
+  }
+}
+
 async function mintaAbsen<T>(path: string, query?: Record<string, string | null | undefined>): Promise<T> {
   const k = konfigAbsen();
   if (!integrasiAbsenAktif()) throw new Error("Integrasi absen belum dikonfigurasi (ABSEN_URL_INTERNAL, INTEGRASI_ABSEN_KUNCI, INTEGRASI_ABSEN_RAHASIA)");
@@ -47,7 +54,7 @@ async function mintaAbsen<T>(path: string, query?: Record<string, string | null 
   } catch {
     data = null;
   }
-  if (!res.ok) throw new Error(`GET ${path}: HTTP ${res.status} ${String((data as { galat?: string } | null)?.galat ?? "").slice(0, 200)}`);
+  if (!res.ok) throw new GalatAbsen(res.status, `GET ${path}: HTTP ${res.status} ${String((data as { galat?: string } | null)?.galat ?? "").slice(0, 200)}`);
   return data as T;
 }
 
