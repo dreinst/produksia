@@ -62,7 +62,14 @@ export function buatCsv(lembar: Lembar): string {
 
 // ---------- ZIP (cukup untuk XLSX) ----------
 
-function bacaZip(buf: Buffer): Map<string, Buffer> {
+/** Batas total isi zip yang boleh diurai untuk satu berkas XLSX (perlindungan zip bomb, temuan tinjau T1 no. 5). */
+export const BATAS_TERURAI = 20 * 1024 * 1024;
+
+/**
+ * Indeks isi zip tanpa mengurai apa pun. `ambil(nama)` mengurai satu bagian saat dibutuhkan, dengan jatah ukuran
+ * terurai bersama untuk seluruh berkas, jadi bagian yang tidak dibaca (gambar, lembar lain) tidak pernah diurai.
+ */
+function bacaZip(buf: Buffer, batasTerurai = BATAS_TERURAI): { ambil: (nama: string) => Buffer | undefined } {
   // End of Central Directory dicari dari belakang (komentar zip boleh ada)
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) {
@@ -74,9 +81,9 @@ function bacaZip(buf: Buffer): Map<string, Buffer> {
   if (eocd < 0) throw new Error("Berkas bukan XLSX yang sah (struktur zip tidak dikenali)");
   const jumlah = buf.readUInt16LE(eocd + 10);
   let pos = buf.readUInt32LE(eocd + 16);
-  const isi = new Map<string, Buffer>();
+  const indeks = new Map<string, { metode: number; ukuranTekan: number; offsetLokal: number }>();
   for (let n = 0; n < jumlah; n++) {
-    if (buf.readUInt32LE(pos) !== 0x02014b50) throw new Error("Berkas XLSX rusak (direktori zip)");
+    if (pos + 46 > buf.length || buf.readUInt32LE(pos) !== 0x02014b50) throw new Error("Berkas XLSX rusak (direktori zip)");
     const metode = buf.readUInt16LE(pos + 10);
     const ukuranTekan = buf.readUInt32LE(pos + 20);
     const panjangNama = buf.readUInt16LE(pos + 28);
@@ -85,17 +92,33 @@ function bacaZip(buf: Buffer): Map<string, Buffer> {
     const offsetLokal = buf.readUInt32LE(pos + 42);
     const nama = buf.subarray(pos + 46, pos + 46 + panjangNama).toString("utf8");
     pos += 46 + panjangNama + panjangEkstra + panjangKomentar;
-    if (buf.readUInt32LE(offsetLokal) !== 0x04034b50) throw new Error("Berkas XLSX rusak (header lokal)");
-    const mulai = offsetLokal + 30 + buf.readUInt16LE(offsetLokal + 26) + buf.readUInt16LE(offsetLokal + 28);
-    const data = buf.subarray(mulai, mulai + ukuranTekan);
-    if (metode === 0) isi.set(nama, Buffer.from(data));
-    else if (metode === 8) isi.set(nama, inflateRawSync(data, { maxOutputLength: 64 * 1024 * 1024 }));
-    // metode lain (jarang di XLSX) dilewati; bagian yang dibutuhkan tetap diperiksa di bawah
+    indeks.set(nama, { metode, ukuranTekan, offsetLokal });
   }
-  return isi;
+  let sisa = batasTerurai;
+  return {
+    ambil(nama) {
+      const e = indeks.get(nama);
+      if (!e) return undefined;
+      if (e.offsetLokal + 30 > buf.length || buf.readUInt32LE(e.offsetLokal) !== 0x04034b50) throw new Error("Berkas XLSX rusak (header lokal)");
+      const mulai = e.offsetLokal + 30 + buf.readUInt16LE(e.offsetLokal + 26) + buf.readUInt16LE(e.offsetLokal + 28);
+      const data = buf.subarray(mulai, mulai + e.ukuranTekan);
+      let hasil: Buffer;
+      if (e.metode === 0) hasil = Buffer.from(data);
+      else if (e.metode === 8) {
+        try {
+          hasil = inflateRawSync(data, { maxOutputLength: Math.max(1, sisa) });
+        } catch {
+          throw new Error(`Isi berkas XLSX terlalu besar setelah diurai (maksimal ${BATAS_TERURAI / 1024 / 1024} MB) atau rusak`);
+        }
+      } else return undefined; // metode lain (jarang di XLSX) tidak didukung
+      sisa -= hasil.length;
+      if (sisa < 0) throw new Error(`Isi berkas XLSX terlalu besar setelah diurai (maksimal ${BATAS_TERURAI / 1024 / 1024} MB)`);
+      return hasil;
+    },
+  };
 }
 
-function buatZip(berkas: { nama: string; isi: Buffer }[]): Buffer {
+export function buatZip(berkas: { nama: string; isi: Buffer }[]): Buffer {
   const lokal: Buffer[] = [];
   const pusat: Buffer[] = [];
   let offset = 0;
@@ -169,8 +192,9 @@ function indeksKolom(ref: string): number {
 /** Lembar pertama berkas XLSX sebagai teks per sel. */
 export function bacaXlsx(buf: Buffer): Lembar {
   if (buf.length > BATAS_UKURAN) throw new Error("Berkas terlalu besar (maksimal 5 MB)");
+  // hanya workbook, relasinya, lembar pertama, dan sharedStrings yang diurai
   const zip = bacaZip(buf);
-  const teks = (n: string) => zip.get(n)?.toString("utf8");
+  const teks = (n: string) => zip.ambil(n)?.toString("utf8");
   // lembar pertama menurut workbook.xml lalu relasinya; cadangan sheet1.xml
   let jalurLembar = "xl/worksheets/sheet1.xml";
   const wb = teks("xl/workbook.xml");

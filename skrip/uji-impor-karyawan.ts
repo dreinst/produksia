@@ -2,7 +2,7 @@ import "dotenv/config";
 // Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
-import { bacaCsv, bacaLembarKerja, buatCsv, buatXlsx, tanggalDariSerialExcel } from "../src/lib/lembarKerja";
+import { bacaCsv, bacaLembarKerja, buatCsv, buatXlsx, buatZip, tanggalDariSerialExcel } from "../src/lib/lembarKerja";
 import { KOLOM_IMPOR, lembarTemplat, periksaImporKaryawan } from "../src/lib/imporKaryawan";
 import { imporKaryawanFormulir } from "../src/lib/aksi/imporKaryawan";
 import { pastikan } from "./bantuan";
@@ -34,6 +34,18 @@ async function main() {
     const xlsx = buatXlsx(contoh);
     pastikan(JSON.stringify(bacaLembarKerja(xlsx)) === JSON.stringify(contoh), "XLSX buatan sendiri terbaca sama persis (kutip, koma, huruf non ASCII)");
     pastikan(JSON.stringify(bacaLembarKerja(Buffer.from(buatCsv(contoh), "utf8"))) === JSON.stringify(contoh), "CSV dengan BOM dan kutip terbaca sama persis");
+    // zip bomb (temuan tinjau T1 no. 5): bagian lain tidak diurai, bagian yang dibaca dibatasi total ukuran terurai
+    const lembarXml = Buffer.from('<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Kode</t></is></c></row></sheetData></worksheet>');
+    const bomLain = buatZip([{ nama: "xl/worksheets/sheet1.xml", isi: lembarXml }, { nama: "xl/media/bom.bin", isi: Buffer.alloc(200 * 1024 * 1024) }]);
+    pastikan(bomLain.length < 5 * 1024 * 1024 && bacaLembarKerja(bomLain)[0][0] === "Kode", "bagian zip yang tidak diperlukan (200 MB terurai) tidak dibuka");
+    const bomString = buatZip([{ nama: "xl/worksheets/sheet1.xml", isi: lembarXml }, { nama: "xl/sharedStrings.xml", isi: Buffer.alloc(30 * 1024 * 1024, 32) }]);
+    let galatBom = "";
+    try {
+      bacaLembarKerja(bomString);
+    } catch (e) {
+      galatBom = e instanceof Error ? e.message : String(e);
+    }
+    pastikan(galatBom.includes("terlalu besar setelah diurai"), `sharedStrings 30 MB terurai ditolak (${galatBom})`);
     pastikan(JSON.stringify(bacaCsv("Kode;Nama\r\nB-1;\"Ani; Wati\"\r\n")) === JSON.stringify([["Kode", "Nama"], ["B-1", "Ani; Wati"]]), "CSV titik koma (ekspor Excel Indonesia) dikenali");
     pastikan(tanggalDariSerialExcel("45306") === "2024-01-15" && tanggalDariSerialExcel("abc") === null, "angka seri tanggal Excel 45306 = 2024-01-15");
     pastikan(lembarTemplat()[0].length === KOLOM_IMPOR.length && bacaLembarKerja(buatXlsx(lembarTemplat()))[1][0] === "KRY-001", "templat memuat semua kolom dan baris contoh");
