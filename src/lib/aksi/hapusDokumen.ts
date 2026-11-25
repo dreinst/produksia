@@ -11,6 +11,7 @@ import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, ubahNilaiStok, ses
 import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
 import { Prisma } from "@/prisma-klien/client";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
+import { catatJurnal } from "@/lib/akuntansi";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/dokumenPenjualan";
@@ -704,7 +705,29 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         return;
       }
       case "penggajian": {
-        const d = await tx.penggajian.findUniqueOrThrow({ where: { id } });
+        const d = await tx.penggajian.findUniqueOrThrow({ where: { id }, include: { jurnal: { include: { baris: true } } } });
+        if (d.dibatalkanPada) throw new Error(`${d.nomor} sudah dibatalkan`);
+        if (d.statusPersetujuan === "DISETUJUI" && d.jurnal) {
+          // Gaji yang sudah masuk buku besar tidak dihapus fisik: jurnal asal tetap, lalu dibalik oleh jurnal GJB
+          // bertanggal hari pembatalan (debit dan kredit ditukar). Dokumen tetap ada sebagai jejak, bertanda
+          // dibatalkan, dan kuncinya dilepas supaya bulan itu bisa diproses ulang.
+          const sekarang = new Date();
+          const pembalik = await catatJurnal(
+            tx,
+            "GJB",
+            `Pembatalan ${d.nomor} (${d.jurnal.nomor}) penggajian ${d.bulan}`,
+            "PENGGAJIAN",
+            d.jurnal.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? d.jurnal!.nomor}` })),
+            { tanggal: sekarang, proyekId: d.jurnal.proyekId, perusahaanId: d.perusahaanId },
+          );
+          const batalKe = (await tx.penggajian.count({ where: { perusahaanId: d.perusahaanId, bulan: d.bulan, batalKe: { gt: 0 } } })) + 1;
+          await tx.penggajian.update({
+            where: { id },
+            data: { dibatalkanPada: sekarang, dibatalkanOlehNama: pengguna.nama, jurnalPembalikId: pembalik?.id ?? null, batalKe, periode: `${d.periode}#batal${batalKe}` },
+          });
+          await catatLog(tx, pengguna, jenis, d.nomor, `Penggajian periode ${d.bulan} dibatalkan (${d.totalDibayar} dibayar); jurnal ${d.jurnal.nomor} dibalik oleh ${pembalik?.nomor ?? "-"}`);
+          return;
+        }
         await tx.barisPenggajian.deleteMany({ where: { penggajianId: id } });
         await tx.penggajian.delete({ where: { id } });
         await hapusJurnal(tx, d.jurnalId);

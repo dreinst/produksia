@@ -78,3 +78,20 @@ export async function harusDitolak(label: string, fn: () => Promise<unknown>, po
   console.error(`[FAIL] ${label} TIDAK ditolak`);
   process.exit(1);
 }
+
+/**
+ * Membuang dokumen Penggajian uji secara fisik, termasuk jurnal asal dan jurnal pembaliknya. Hanya untuk bersih-bersih
+ * skrip uji: aplikasi membatalkan penggajian yang sudah disetujui lewat jurnal pembalik (hapusDokumen "penggajian").
+ */
+export async function buangPenggajianUji(id: string) {
+  const { db } = await import("../src/lib/db");
+  const g = await db.penggajian.findUnique({ where: { id }, select: { jurnalId: true, jurnalPembalikId: true } });
+  if (!g) return;
+  const jurnal = [g.jurnalId, g.jurnalPembalikId].filter((x): x is string => !!x);
+  await db.$transaction([
+    db.barisPenggajian.deleteMany({ where: { penggajianId: id } }),
+    db.penggajian.delete({ where: { id } }),
+    db.barisJurnal.deleteMany({ where: { jurnalId: { in: jurnal } } }),
+    db.jurnal.deleteMany({ where: { id: { in: jurnal } } }),
+  ]);
+}

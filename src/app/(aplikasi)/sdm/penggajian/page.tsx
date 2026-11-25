@@ -10,6 +10,7 @@ import { SelPersetujuan } from "@/komponen/KontrolPersetujuan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupPerusahaan } from "@/lib/perusahaan";
+import { formatTanggal } from "@/lib/waktu";
 
 const rp = (v: { toString(): string }) => `Rp ${Number(v).toLocaleString("id-ID")}`;
 
@@ -26,7 +27,7 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
     db.penggajian.count({ where }),
     db.penggajian.findMany({
       where,
-      include: { akunKas: true, proyek: { select: { kode: true } }, jurnal: { select: { nomor: true } }, baris: { select: { id: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
+      include: { akunKas: true, proyek: { select: { kode: true } }, jurnal: { select: { nomor: true } }, jurnalPembalik: { select: { nomor: true } }, baris: { select: { id: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
       // bulan, bukan kunci periode (perusahaan selain utama berakhiran @id); periode hanya pemecah seri
       orderBy: [{ bulan: "desc" }, { periode: "desc" }],
       skip: param.lewati,
@@ -71,7 +72,7 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
             </thead>
             <tbody>
               {daftar.map((p) => (
-                <tr key={p.id}>
+                <tr key={p.id} className={p.dibatalkanPada ? "opacity-60" : undefined}>
                   <td><NomorDokumen nomor={p.nomor} /></td>
                   {!perusahaanId && <td><LencanaPerusahaan kode={p.perusahaan.kode} warna={p.perusahaan.warna} nama={p.perusahaan.nama} /></td>}
                   <td className="mono">{p.bulan}</td>
@@ -96,7 +97,24 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
                       catatanPenolakan={p.catatanPenolakan}
                     />
                   </td>
-                  <td className="text-right"><TombolHapusDokumen jenis="penggajian" id={p.id} nomor={p.nomor} boleh={bolehHapus} /></td>
+                  <td className="text-right">
+                    {p.dibatalkanPada ? (
+                      <span className="text-xs text-slate-500" title={`Dibatalkan ${formatTanggal(p.dibatalkanPada)} oleh ${p.dibatalkanOlehNama ?? "-"}`}>
+                        Dibatalkan{p.jurnalPembalik ? ` (${p.jurnalPembalik.nomor})` : ""}
+                      </span>
+                    ) : p.statusPersetujuan === "DISETUJUI" && p.jurnal ? (
+                      <TombolHapusDokumen
+                        jenis="penggajian"
+                        id={p.id}
+                        nomor={p.nomor}
+                        boleh={bolehHapus}
+                        label="Batalkan"
+                        pesanKonfirmasi={`Batalkan ${p.nomor}? Jurnal ${p.jurnal.nomor} tidak dihapus, tetapi dibalik oleh jurnal pembalik bertanggal hari ini. Dokumen tetap tersimpan bertanda dibatalkan, dan bulan ${p.bulan} bisa diproses ulang.`}
+                      />
+                    ) : (
+                      <TombolHapusDokumen jenis="penggajian" id={p.id} nomor={p.nomor} boleh={bolehHapus} />
+                    )}
+                  </td>
                 </tr>
               ))}
               {daftar.length === 0 && <tr><td colSpan={perusahaanId ? 13 : 14} className="kosong">{param.q ? "Tidak ada yang cocok." : "Belum ada penggajian."}</td></tr>}

@@ -1845,6 +1845,7 @@ model Jurnal {
 
   baris                 BarisJurnal[]
   penyusutanAset        PenyusutanAset[]
+  penggajianDibalik     Penggajian?            @relation("JurnalPembalikPenggajian")
   perolehanAset         AsetTetap?             @relation("JurnalPerolehanAset")
   penyesuaianPersediaan PenyesuaianPersediaan?
   penerimaanBarang      PenerimaanBarang?
@@ -2571,7 +2572,7 @@ model Penggajian {
   /// Dibentuk HANYA oleh kunciPeriodeGaji() di src/lib/sdm.ts. Kode baru membaca `bulan`, bukan kolom ini.
   periode        String   @unique
   /// Bulan gaji "YYYY-MM" untuk semua perusahaan: tampilan, pencarian, keterangan jurnal.
-  /// Satu proses per bulan per perusahaan; koreksi = hapus lalu buat ulang
+  /// Satu proses berlaku per bulan per perusahaan; koreksi = batalkan (jurnal pembalik) lalu buat ulang
   bulan          String
   tanggal        DateTime @default(now())
   akunKasId      String
@@ -2606,7 +2607,17 @@ model Penggajian {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  @@unique([perusahaanId, bulan])
+  /// Pembatalan dokumen yang sudah DISETUJUI: jurnal asal tidak dihapus, tetapi dibalik oleh jurnal pembalik
+  /// bertanggal hari pembatalan. Dokumen tetap tersimpan sebagai jejak audit (lihat hapusDokumen "penggajian").
+  dibatalkanPada     DateTime?
+  dibatalkanOlehNama String?
+  jurnalPembalikId   String?   @unique
+  jurnalPembalik     Jurnal?   @relation("JurnalPembalikPenggajian", fields: [jurnalPembalikId], references: [id])
+  /// 0 = dokumen berlaku. 1, 2, dan seterusnya = urutan pembatalan untuk bulan yang sama, supaya bulan itu bisa
+  /// diproses ulang tanpa melanggar kunci unik (perusahaan, bulan).
+  batalKe            Int       @default(0)
+
+  @@unique([perusahaanId, bulan, batalKe])
   @@index([akunKasId])
   @@index([proyekId])
   @@index([tanggal])

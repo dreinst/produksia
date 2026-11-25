@@ -65,7 +65,7 @@ async function perusahaanPenggajian(dataFormulir: FormData, karyawanIds: string[
  * Proses Gaji: satu dokumen per periode (bulan) per perusahaan, mencakup semua karyawan yang diikutkan.
  * Jurnal GJ: Dr Beban Gaji Pokok (per akun, karyawan bisa punya akun sendiri, mis. Upah Harian/Honor Volunteer)
  * + Dr Beban Tunjangan (per akun) / Cr Hutang Potongan Gaji (bila ada potongan) / Cr Kas-Bank (gaji bersih).
- * Koreksi = hapus lalu proses ulang periode itu (sama seperti PPh Final Bulanan).
+ * Koreksi = batalkan (dokumen disetujui dibalik dengan jurnal GJB, draf dihapus) lalu proses ulang periode itu.
  */
 export async function buatPenggajian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
@@ -87,7 +87,7 @@ export async function buatPenggajian(dataFormulir: FormData) {
   if (proyekId) await bacaProyekId(dataFormulir, db, perusahaanId);
 
   // D1 §2.4.3: satu penggajian per (perusahaan, bulan); pesan lama tetap
-  if (await db.penggajian.findUnique({ where: { perusahaanId_bulan: { perusahaanId, bulan: periode } } })) throw new Error(`Penggajian periode ${periode} sudah diproses. Hapus dulu bila ingin mengoreksi`);
+  if (await db.penggajian.findUnique({ where: { perusahaanId_bulan_batalKe: { perusahaanId, bulan: periode, batalKe: 0 } } })) throw new Error(`Penggajian periode ${periode} sudah diproses. Batalkan dulu bila ingin mengoreksi`);
   const akunKas = await db.akun.findUnique({ where: { id: akunKasId } });
   if (!akunKas?.kasBank) throw new Error("Akun kas/bank tidak valid");
   await pastikanAkunMilik(db, [akunKasId], perusahaanId);

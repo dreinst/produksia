@@ -13,6 +13,7 @@ export default function TombolHapusDokumen({
   pesanKonfirmasi,
   className,
   kembaliKeDaftar = false,
+  label = "Hapus",
 }: {
   jenis: JenisDokumen;
   id: string;
@@ -21,6 +22,8 @@ export default function TombolHapusDokumen({
   pesanKonfirmasi?: string;
   className?: string;
   kembaliKeDaftar?: boolean;
+  /** Teks tombol; "Batalkan" untuk dokumen yang dibalik dengan jurnal pembalik, bukan dihapus. */
+  label?: string;
 }) {
   if (!boleh) return null;
   return (
@@ -30,7 +33,7 @@ export default function TombolHapusDokumen({
       className="inline"
     >
       <button type="submit" className={`tombol-tautan-bahaya ${className ?? ""}`}>
-        Hapus
+        {label}
       </button>
     </FormulirAksi>
   );

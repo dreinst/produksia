@@ -33,7 +33,7 @@ import { buatPenggajian } from "../src/lib/aksi/sdm";
 import { catatPphFinal } from "../src/lib/aksi/pajak";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
-import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
+import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
 /*
  * Uji pustaka perusahaan lanjutan (P10): D1 §9.1 kasus 1, 2, 3, 10, 11, kepemilikan akun (pastikanAkunMilik),
@@ -74,7 +74,7 @@ async function bersihkanData() {
   const akunUji = (await db.akun.findMany({ where: { kode: { startsWith: `${KODE}-` } }, select: { id: true } })).map((a) => a.id);
   // dokumen lewat hapusDokumen supaya jurnalnya ikut dibalik
   const gaji = await db.penggajian.findMany({ where: { OR: [{ bulan: { in: [PERIODE_GAJI, PERIODE_GAJI_GABUNGAN] }, baris: { some: { karyawan: { kode: { startsWith: `${KODE}-` } } } } }, ...(pt ? [{ perusahaanId: pt.id }] : [])] }, select: { id: true } });
-  for (const g of gaji) await jalankan(`hapus penggajian uji ${g.id}`, () => hapusDokumen("penggajian", g.id));
+  for (const g of gaji) await buangPenggajianUji(g.id);
   if (pt) for (const p of await db.pphFinalBulanan.findMany({ where: { perusahaanId: pt.id }, select: { id: true } })) await jalankan(`hapus PPh Final uji ${p.id}`, () => hapusDokumen("pphFinal", p.id));
   const jurnalUji = await db.jurnal.findMany({ where: { OR: [{ nomor: { startsWith: `${KODE}-` } }, ...(pt ? [{ perusahaanId: pt.id }] : []), { baris: { some: { akunId: { in: akunUji } } } }] }, select: { id: true } });
   await hapusJurnalLangsung(jurnalUji.map((j) => j.id));
@@ -226,7 +226,7 @@ async function main() {
   await dengan({}, () => jalankan("penggajian utama", () => buatPenggajian(formulir({ periode: PERIODE_GAJI, akunKasId: kasUt.id, baris: barisGaji(karyawanUt, 1_500_000) }))));
   await dengan({ perusahaan: U }, () => jalankan("penggajian perusahaan uji bulan yang sama", () => buatPenggajian(formulir({ periode: PERIODE_GAJI, akunKasId: kasU.id, proyekId: proyekU.id, baris: barisGaji(karyawanU, 2_000_000) }))));
   const gajiUt = await db.penggajian.findUniqueOrThrow({ where: { periode: PERIODE_GAJI }, include: { jurnal: true } });
-  const gajiU = await db.penggajian.findUniqueOrThrow({ where: { perusahaanId_bulan: { perusahaanId: U, bulan: PERIODE_GAJI } }, include: { jurnal: { include: { baris: true } } } });
+  const gajiU = await db.penggajian.findUniqueOrThrow({ where: { perusahaanId_bulan_batalKe: { perusahaanId: U, bulan: PERIODE_GAJI, batalKe: 0 } }, include: { jurnal: { include: { baris: true } } } });
   nomorLog.push(gajiUt.nomor, gajiU.nomor);
   pastikan(gajiUt.perusahaanId === "utama" && gajiUt.bulan === PERIODE_GAJI && gajiUt.jurnal?.perusahaanId === "utama", "findUnique({ periode }) tetap menemukan penggajian utama (kompatibilitas uji lama)");
   pastikan(gajiU.periode === `${PERIODE_GAJI}@${U}` && gajiU.bulan === PERIODE_GAJI && gajiU.perusahaanId === U && gajiU.proyekId === proyekU.id, "penggajian perusahaan uji: periode berkunci, bulan, perusahaan, proyek");
@@ -239,11 +239,11 @@ async function main() {
   await dengan({ perusahaan: U }, () => harusDitolak("proyek utama di penggajian perusahaan uji", () => buatPenggajian(formulir({ periode: periodeLain, akunKasId: kasU.id, proyekId: proyekUt.id, baris: barisGaji(karyawanU, 100) })), `Proyek ${KODE}-PRJ-UT milik ${namaUtama}`));
   await dengan({ perusahaan: "semua" }, () => harusDitolak("gabungan dengan karyawan dua perusahaan", () => buatPenggajian(formulir({ periode: periodeLain, akunKasId: kasBersama.id, baris: [...barisGaji(karyawanU, 100), ...barisGaji(karyawanUt, 100)] })), "Satu penggajian hanya untuk karyawan satu perusahaan"));
   await dengan({ perusahaan: "semua" }, () => jalankan("gabungan tanpa isian: perusahaan dari karyawan", () => buatPenggajian(formulir({ periode: periodeLain, akunKasId: kasBersama.id, baris: barisGaji(karyawanU, 100_000) }))));
-  const gajiGabungan = await db.penggajian.findUniqueOrThrow({ where: { perusahaanId_bulan: { perusahaanId: U, bulan: periodeLain } }, include: { jurnal: true } });
+  const gajiGabungan = await db.penggajian.findUniqueOrThrow({ where: { perusahaanId_bulan_batalKe: { perusahaanId: U, bulan: periodeLain, batalKe: 0 } }, include: { jurnal: true } });
   nomorLog.push(gajiGabungan.nomor);
   pastikan(gajiGabungan.perusahaanId === U && gajiGabungan.jurnal?.perusahaanId === U && (await db.penggajian.count({ where: { bulan: periodeLain } })) === 1, "penggajian gabungan masuk perusahaan karyawan, jurnalnya juga");
   await dengan({ perusahaan: "semua" }, () => harusDitolak("gabungan dengan isian perusahaan: aturan biasa", () => buatPenggajian(formulir({ periode: periodeLain, perusahaanId: U, akunKasId: kasU.id, baris: barisGaji(karyawanU, 100) })), "sudah diproses"));
-  await jalankan("hapus penggajian gabungan", () => hapusDokumen("penggajian", gajiGabungan.id));
+  await buangPenggajianUji(gajiGabungan.id);
   // perbaikan tinjauan P10 butir 9: gabungan dengan karyawan yang tidak ada memberi pesan yang sama dengan lingkup lain
   await dengan({ perusahaan: "semua" }, () => harusDitolak("gabungan dengan karyawan tidak dikenal", () => buatPenggajian(formulir({ periode: periodeLain, akunKasId: kasBersama.id, baris: barisGaji({ id: "tidak-ada" }, 100) })), "Karyawan tidak ditemukan"));
   // butir 2 dan 10: saat persetujuan menyala, akun beban karyawan milik perusahaan lain ditolak sebelum draf dibuat,
@@ -257,14 +257,17 @@ async function main() {
   } finally {
     aturPersetujuan(false);
   }
-  const drafGaji = await db.penggajian.findUniqueOrThrow({ where: { perusahaanId_bulan: { perusahaanId: U, bulan: periodeLain } } });
+  const drafGaji = await db.penggajian.findUniqueOrThrow({ where: { perusahaanId_bulan_batalKe: { perusahaanId: U, bulan: periodeLain, batalKe: 0 } } });
   nomorLog.push(drafGaji.nomor);
   pastikan(drafGaji.statusPersetujuan === "DRAFT" && drafGaji.jurnalId === null, "draf gaji belum berjurnal");
   await jalankan("ajukan draf gaji perusahaan uji", () => ajukanDokumen("penggajian", drafGaji.id));
   await jalankan("setujui draf gaji perusahaan uji", () => setujuiDokumen("penggajian", drafGaji.id));
   const gajiDisetujui = await db.penggajian.findUniqueOrThrow({ where: { id: drafGaji.id }, include: { jurnal: true } });
   pastikan(gajiDisetujui.statusPersetujuan === "DISETUJUI" && gajiDisetujui.jurnal?.perusahaanId === U && gajiDisetujui.jurnal.nomor.startsWith("GJ"), "draf gaji disetujui: jurnal GJ milik perusahaan penggajian");
-  await jalankan("hapus penggajian yang disetujui", () => hapusDokumen("penggajian", drafGaji.id));
+  await jalankan("batalkan penggajian yang disetujui", () => hapusDokumen("penggajian", drafGaji.id));
+  const gajiBatal = await db.penggajian.findUniqueOrThrow({ where: { id: drafGaji.id }, include: { jurnalPembalik: true } });
+  pastikan(!!gajiBatal.dibatalkanPada && gajiBatal.jurnalPembalik?.perusahaanId === U && gajiBatal.jurnalPembalik.nomor.startsWith("GJB"), "pembatalan gaji perusahaan uji: jurnal pembalik GJB milik perusahaan penggajian");
+  await buangPenggajianUji(drafGaji.id);
   await db.notifikasi.deleteMany({ where: { jenis: { in: ["PERSETUJUAN", "HASIL_PERSETUJUAN"] }, judul: { contains: drafGaji.nomor }, dibuatPada: { gte: awalUji } } });
 
   console.log("=== 9. PPh Final per perusahaan (D1 §9.1 kasus 11) ===");

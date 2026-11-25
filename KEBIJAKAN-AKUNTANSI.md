@@ -177,6 +177,10 @@ Penyusutan bulanan memakai garis lurus: (harga perolehan dikurangi nilai sisa) d
 - Periode sesudah bulan berjalan ditolak, karena bebannya belum terjadi.
 - Pembatalan penyusutan tetap dari periode terbaru ke belakang.
 
+## 8k. Pembatalan penggajian
+
+Penggajian yang sudah disetujui sudah masuk buku besar, jadi tidak dihapus. Tombol Batalkan membuat jurnal pembalik GJB bertanggal hari pembatalan: setiap baris jurnal asal dicatat ulang dengan debit dan kredit ditukar, di perusahaan dan proyek yang sama. Jurnal asal tetap ada, dokumen tetap tersimpan bertanda dibatalkan, dan bulan itu boleh diproses ulang. Pembalik bertanggal hari pembatalan, bukan tanggal gaji, supaya laporan bulan yang sudah dilaporkan tidak berubah diam-diam; akibatnya tahun buku hari pembatalan yang harus terbuka. Penggajian yang masih draf, menunggu, atau ditolak belum berjurnal, jadi tetap dihapus seperti biasa.
+
 ## 9. Yang sengaja belum dibuat
 
 - Diskon di Penawaran/Pesanan (baru di Faktur).
@@ -196,6 +200,7 @@ Penyusutan bulanan memakai garis lurus: (harga perolehan dikurangi nilai sisa) d
 
 ## Riwayat
 
+- 25 Nov 2026: pembatalan penggajian yang disetujui memakai jurnal pembalik, bukan hapus fisik (bagian 8k).
 - 25 Nov 2026: penyusutan bertanggal akhir periode, berurutan per aset, tidak sebelum perolehan, dan memeriksa tahun buku dari tanggal periode (bagian 8j).
 - 12 Nov 2026: peleburan HKA Console ke Produksia (berlaku saat cabang `fitur/lebur-hka` dirilis). Perusahaan sebagai dimensi pembukuan: jurnal wajib punya perusahaan dan memakai perusahaan dokumen, rujukan milik perusahaan lain ditolak, pajak dan PPh Final per perusahaan, penyusutan dan penilaian kurs satu jurnal per perusahaan, pemilik data induk hanya bisa diganti bila aman (bagian 5 dan 8d). Tutup buku serentak dengan jurnal penutup per perusahaan (8e). Transaksi antar perusahaan dengan dua jurnal JU-AP dan laporan gabungan tanpa eliminasi (8f). Management fee masuk DPP dan dikredit ke akun fee, frekuensi hanya mengalikan nilai uang, bobot basis kas memuat fee, nomor cetak faktur saat posting (8g). Catatan konsumsi surat jalan dan batas progres faktur (8h). Keuangan proyek: anggaran per kategori, Talangan Mitra, Pembayaran ke Mitra, dan perhitungan bagi hasil (8i). Enam akun standar baru: 1-1750, 2-1550, 2-1700, 5-1500, 5-1600, 5-1700.
 

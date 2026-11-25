@@ -944,7 +944,7 @@ async function main() {
     const jumlahLog = (jenis: string, aksi: string) => db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, jenis, aksi, modul: "bagi-hasil" } });
     for (const [a, n] of Object.entries(log.mitra)) pastikan((await jumlahLog("Mitra Proyek", a)) === n, `log Mitra Proyek ${a} = ${n}`);
     pastikan((await jumlahLog("Talangan Mitra", "BUAT")) === log.talangan && (await jumlahLog("Pembayaran ke Mitra", "BUAT")) === log.pembayaran, `log BUAT talangan ${log.talangan} dan pembayaran ${log.pembayaran}`);
-    const logT = await db.logAktivitas.findFirstOrThrow({ where: { waktu: { gte: mulaiUji }, jenis: "Talangan Mitra", aksi: "BUAT", nomor: tlm.nomor } });
+    const logT = await db.logAktivitas.findFirstOrThrow({ where: { waktu: { gte: mulaiUji }, jenis: "Talangan Mitra", aksi: "BUAT", nomor: tlm.nomor, entitasId: tlm.id } });
     pastikan(logT.keterangan === `Mitra B menalangi 2.000.000 untuk Sewa venue ditalangi (${prj2.kode})` && logT.entitasId === tlm.id && logT.perusahaanId === P2, `keterangan log talangan (${logT.keterangan})`);
     const logB = await db.logAktivitas.findFirstOrThrow({ where: { waktu: { gte: mulaiUji }, jenis: "Pembayaran ke Mitra", aksi: "BUAT", nomor: bymLaba.nomor } });
     pastikan(logB.keterangan === `Bagi laba 1.050.000 ke Mitra B (${prj2.kode}) dari ${kas.kode} ${kas.nama}`, `keterangan log bagi laba (${logB.keterangan})`);

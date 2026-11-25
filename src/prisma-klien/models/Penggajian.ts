@@ -32,6 +32,7 @@ export type PenggajianAvgAggregateOutputType = {
   totalTunjangan: runtime.Decimal | null
   totalPotongan: runtime.Decimal | null
   totalDibayar: runtime.Decimal | null
+  batalKe: number | null
 }
 
 export type PenggajianSumAggregateOutputType = {
@@ -39,6 +40,7 @@ export type PenggajianSumAggregateOutputType = {
   totalTunjangan: runtime.Decimal | null
   totalPotongan: runtime.Decimal | null
   totalDibayar: runtime.Decimal | null
+  batalKe: number | null
 }
 
 export type PenggajianMinAggregateOutputType = {
@@ -66,6 +68,10 @@ export type PenggajianMinAggregateOutputType = {
   ditolakOlehId: string | null
   ditolakPada: Date | null
   catatanPenolakan: string | null
+  dibatalkanPada: Date | null
+  dibatalkanOlehNama: string | null
+  jurnalPembalikId: string | null
+  batalKe: number | null
 }
 
 export type PenggajianMaxAggregateOutputType = {
@@ -93,6 +99,10 @@ export type PenggajianMaxAggregateOutputType = {
   ditolakOlehId: string | null
   ditolakPada: Date | null
   catatanPenolakan: string | null
+  dibatalkanPada: Date | null
+  dibatalkanOlehNama: string | null
+  jurnalPembalikId: string | null
+  batalKe: number | null
 }
 
 export type PenggajianCountAggregateOutputType = {
@@ -120,6 +130,10 @@ export type PenggajianCountAggregateOutputType = {
   ditolakOlehId: number
   ditolakPada: number
   catatanPenolakan: number
+  dibatalkanPada: number
+  dibatalkanOlehNama: number
+  jurnalPembalikId: number
+  batalKe: number
   _all: number
 }
 
@@ -129,6 +143,7 @@ export type PenggajianAvgAggregateInputType = {
   totalTunjangan?: true
   totalPotongan?: true
   totalDibayar?: true
+  batalKe?: true
 }
 
 export type PenggajianSumAggregateInputType = {
@@ -136,6 +151,7 @@ export type PenggajianSumAggregateInputType = {
   totalTunjangan?: true
   totalPotongan?: true
   totalDibayar?: true
+  batalKe?: true
 }
 
 export type PenggajianMinAggregateInputType = {
@@ -163,6 +179,10 @@ export type PenggajianMinAggregateInputType = {
   ditolakOlehId?: true
   ditolakPada?: true
   catatanPenolakan?: true
+  dibatalkanPada?: true
+  dibatalkanOlehNama?: true
+  jurnalPembalikId?: true
+  batalKe?: true
 }
 
 export type PenggajianMaxAggregateInputType = {
@@ -190,6 +210,10 @@ export type PenggajianMaxAggregateInputType = {
   ditolakOlehId?: true
   ditolakPada?: true
   catatanPenolakan?: true
+  dibatalkanPada?: true
+  dibatalkanOlehNama?: true
+  jurnalPembalikId?: true
+  batalKe?: true
 }
 
 export type PenggajianCountAggregateInputType = {
@@ -217,6 +241,10 @@ export type PenggajianCountAggregateInputType = {
   ditolakOlehId?: true
   ditolakPada?: true
   catatanPenolakan?: true
+  dibatalkanPada?: true
+  dibatalkanOlehNama?: true
+  jurnalPembalikId?: true
+  batalKe?: true
   _all?: true
 }
 
@@ -331,6 +359,10 @@ export type PenggajianGroupByOutputType = {
   ditolakOlehId: string | null
   ditolakPada: Date | null
   catatanPenolakan: string | null
+  dibatalkanPada: Date | null
+  dibatalkanOlehNama: string | null
+  jurnalPembalikId: string | null
+  batalKe: number
   _count: PenggajianCountAggregateOutputType | null
   _avg: PenggajianAvgAggregateOutputType | null
   _sum: PenggajianSumAggregateOutputType | null
@@ -381,6 +413,10 @@ export type PenggajianWhereInput = {
   ditolakOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   ditolakPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  dibatalkanPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
+  dibatalkanOlehNama?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  jurnalPembalikId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  batalKe?: Prisma.IntFilter<"Penggajian"> | number
   akunKas?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
   jurnal?: Prisma.XOR<Prisma.JurnalNullableScalarRelationFilter, Prisma.JurnalWhereInput> | null
@@ -389,6 +425,7 @@ export type PenggajianWhereInput = {
   diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
   disetujuiOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
   ditolakOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  jurnalPembalik?: Prisma.XOR<Prisma.JurnalNullableScalarRelationFilter, Prisma.JurnalWhereInput> | null
 }
 
 export type PenggajianOrderByWithRelationInput = {
@@ -416,6 +453,10 @@ export type PenggajianOrderByWithRelationInput = {
   ditolakOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
+  dibatalkanPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  dibatalkanOlehNama?: Prisma.SortOrderInput | Prisma.SortOrder
+  jurnalPembalikId?: Prisma.SortOrderInput | Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
   akunKas?: Prisma.AkunOrderByWithRelationInput
   proyek?: Prisma.ProyekOrderByWithRelationInput
   jurnal?: Prisma.JurnalOrderByWithRelationInput
@@ -424,6 +465,7 @@ export type PenggajianOrderByWithRelationInput = {
   diajukanOleh?: Prisma.PenggunaOrderByWithRelationInput
   disetujuiOleh?: Prisma.PenggunaOrderByWithRelationInput
   ditolakOleh?: Prisma.PenggunaOrderByWithRelationInput
+  jurnalPembalik?: Prisma.JurnalOrderByWithRelationInput
 }
 
 export type PenggajianWhereUniqueInput = Prisma.AtLeast<{
@@ -431,7 +473,8 @@ export type PenggajianWhereUniqueInput = Prisma.AtLeast<{
   nomor?: string
   periode?: string
   jurnalId?: string
-  perusahaanId_bulan?: Prisma.PenggajianPerusahaanIdBulanCompoundUniqueInput
+  jurnalPembalikId?: string
+  perusahaanId_bulan_batalKe?: Prisma.PenggajianPerusahaanIdBulanBatalKeCompoundUniqueInput
   AND?: Prisma.PenggajianWhereInput | Prisma.PenggajianWhereInput[]
   OR?: Prisma.PenggajianWhereInput[]
   NOT?: Prisma.PenggajianWhereInput | Prisma.PenggajianWhereInput[]
@@ -455,6 +498,9 @@ export type PenggajianWhereUniqueInput = Prisma.AtLeast<{
   ditolakOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   ditolakPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  dibatalkanPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
+  dibatalkanOlehNama?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  batalKe?: Prisma.IntFilter<"Penggajian"> | number
   akunKas?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
   jurnal?: Prisma.XOR<Prisma.JurnalNullableScalarRelationFilter, Prisma.JurnalWhereInput> | null
@@ -463,7 +509,8 @@ export type PenggajianWhereUniqueInput = Prisma.AtLeast<{
   diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
   disetujuiOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
   ditolakOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
-}, "id" | "nomor" | "periode" | "jurnalId" | "perusahaanId_bulan">
+  jurnalPembalik?: Prisma.XOR<Prisma.JurnalNullableScalarRelationFilter, Prisma.JurnalWhereInput> | null
+}, "id" | "nomor" | "periode" | "jurnalId" | "jurnalPembalikId" | "perusahaanId_bulan_batalKe">
 
 export type PenggajianOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -490,6 +537,10 @@ export type PenggajianOrderByWithAggregationInput = {
   ditolakOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
+  dibatalkanPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  dibatalkanOlehNama?: Prisma.SortOrderInput | Prisma.SortOrder
+  jurnalPembalikId?: Prisma.SortOrderInput | Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
   _count?: Prisma.PenggajianCountOrderByAggregateInput
   _avg?: Prisma.PenggajianAvgOrderByAggregateInput
   _max?: Prisma.PenggajianMaxOrderByAggregateInput
@@ -525,6 +576,10 @@ export type PenggajianScalarWhereWithAggregatesInput = {
   ditolakOlehId?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
   ditolakPada?: Prisma.DateTimeNullableWithAggregatesFilter<"Penggajian"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
+  dibatalkanPada?: Prisma.DateTimeNullableWithAggregatesFilter<"Penggajian"> | Date | string | null
+  dibatalkanOlehNama?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
+  jurnalPembalikId?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
+  batalKe?: Prisma.IntWithAggregatesFilter<"Penggajian"> | number
 }
 
 export type PenggajianCreateInput = {
@@ -545,6 +600,9 @@ export type PenggajianCreateInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
@@ -553,6 +611,7 @@ export type PenggajianCreateInput = {
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateInput = {
@@ -580,6 +639,10 @@ export type PenggajianUncheckedCreateInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -601,6 +664,9 @@ export type PenggajianUpdateInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
@@ -609,6 +675,7 @@ export type PenggajianUpdateInput = {
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateInput = {
@@ -636,6 +703,10 @@ export type PenggajianUncheckedUpdateInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -664,6 +735,10 @@ export type PenggajianCreateManyInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianUpdateManyMutationInput = {
@@ -684,6 +759,9 @@ export type PenggajianUpdateManyMutationInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianUncheckedUpdateManyInput = {
@@ -711,6 +789,10 @@ export type PenggajianUncheckedUpdateManyInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianListRelationFilter = {
@@ -728,9 +810,10 @@ export type PenggajianNullableScalarRelationFilter = {
   isNot?: Prisma.PenggajianWhereInput | null
 }
 
-export type PenggajianPerusahaanIdBulanCompoundUniqueInput = {
+export type PenggajianPerusahaanIdBulanBatalKeCompoundUniqueInput = {
   perusahaanId: string
   bulan: string
+  batalKe: number
 }
 
 export type PenggajianCountOrderByAggregateInput = {
@@ -758,6 +841,10 @@ export type PenggajianCountOrderByAggregateInput = {
   ditolakOlehId?: Prisma.SortOrder
   ditolakPada?: Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrder
+  dibatalkanPada?: Prisma.SortOrder
+  dibatalkanOlehNama?: Prisma.SortOrder
+  jurnalPembalikId?: Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
 }
 
 export type PenggajianAvgOrderByAggregateInput = {
@@ -765,6 +852,7 @@ export type PenggajianAvgOrderByAggregateInput = {
   totalTunjangan?: Prisma.SortOrder
   totalPotongan?: Prisma.SortOrder
   totalDibayar?: Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
 }
 
 export type PenggajianMaxOrderByAggregateInput = {
@@ -792,6 +880,10 @@ export type PenggajianMaxOrderByAggregateInput = {
   ditolakOlehId?: Prisma.SortOrder
   ditolakPada?: Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrder
+  dibatalkanPada?: Prisma.SortOrder
+  dibatalkanOlehNama?: Prisma.SortOrder
+  jurnalPembalikId?: Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
 }
 
 export type PenggajianMinOrderByAggregateInput = {
@@ -819,6 +911,10 @@ export type PenggajianMinOrderByAggregateInput = {
   ditolakOlehId?: Prisma.SortOrder
   ditolakPada?: Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrder
+  dibatalkanPada?: Prisma.SortOrder
+  dibatalkanOlehNama?: Prisma.SortOrder
+  jurnalPembalikId?: Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
 }
 
 export type PenggajianSumOrderByAggregateInput = {
@@ -826,6 +922,7 @@ export type PenggajianSumOrderByAggregateInput = {
   totalTunjangan?: Prisma.SortOrder
   totalPotongan?: Prisma.SortOrder
   totalDibayar?: Prisma.SortOrder
+  batalKe?: Prisma.SortOrder
 }
 
 export type PenggajianScalarRelationFilter = {
@@ -1085,9 +1182,21 @@ export type PenggajianUncheckedUpdateManyWithoutAkunKasNestedInput = {
   deleteMany?: Prisma.PenggajianScalarWhereInput | Prisma.PenggajianScalarWhereInput[]
 }
 
+export type PenggajianCreateNestedOneWithoutJurnalPembalikInput = {
+  create?: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedCreateWithoutJurnalPembalikInput>
+  connectOrCreate?: Prisma.PenggajianCreateOrConnectWithoutJurnalPembalikInput
+  connect?: Prisma.PenggajianWhereUniqueInput
+}
+
 export type PenggajianCreateNestedOneWithoutJurnalInput = {
   create?: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalInput, Prisma.PenggajianUncheckedCreateWithoutJurnalInput>
   connectOrCreate?: Prisma.PenggajianCreateOrConnectWithoutJurnalInput
+  connect?: Prisma.PenggajianWhereUniqueInput
+}
+
+export type PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput = {
+  create?: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedCreateWithoutJurnalPembalikInput>
+  connectOrCreate?: Prisma.PenggajianCreateOrConnectWithoutJurnalPembalikInput
   connect?: Prisma.PenggajianWhereUniqueInput
 }
 
@@ -1095,6 +1204,16 @@ export type PenggajianUncheckedCreateNestedOneWithoutJurnalInput = {
   create?: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalInput, Prisma.PenggajianUncheckedCreateWithoutJurnalInput>
   connectOrCreate?: Prisma.PenggajianCreateOrConnectWithoutJurnalInput
   connect?: Prisma.PenggajianWhereUniqueInput
+}
+
+export type PenggajianUpdateOneWithoutJurnalPembalikNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedCreateWithoutJurnalPembalikInput>
+  connectOrCreate?: Prisma.PenggajianCreateOrConnectWithoutJurnalPembalikInput
+  upsert?: Prisma.PenggajianUpsertWithoutJurnalPembalikInput
+  disconnect?: Prisma.PenggajianWhereInput | boolean
+  delete?: Prisma.PenggajianWhereInput | boolean
+  connect?: Prisma.PenggajianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggajianUpdateToOneWithWhereWithoutJurnalPembalikInput, Prisma.PenggajianUpdateWithoutJurnalPembalikInput>, Prisma.PenggajianUncheckedUpdateWithoutJurnalPembalikInput>
 }
 
 export type PenggajianUpdateOneWithoutJurnalNestedInput = {
@@ -1105,6 +1224,16 @@ export type PenggajianUpdateOneWithoutJurnalNestedInput = {
   delete?: Prisma.PenggajianWhereInput | boolean
   connect?: Prisma.PenggajianWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PenggajianUpdateToOneWithWhereWithoutJurnalInput, Prisma.PenggajianUpdateWithoutJurnalInput>, Prisma.PenggajianUncheckedUpdateWithoutJurnalInput>
+}
+
+export type PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedCreateWithoutJurnalPembalikInput>
+  connectOrCreate?: Prisma.PenggajianCreateOrConnectWithoutJurnalPembalikInput
+  upsert?: Prisma.PenggajianUpsertWithoutJurnalPembalikInput
+  disconnect?: Prisma.PenggajianWhereInput | boolean
+  delete?: Prisma.PenggajianWhereInput | boolean
+  connect?: Prisma.PenggajianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggajianUpdateToOneWithWhereWithoutJurnalPembalikInput, Prisma.PenggajianUpdateWithoutJurnalPembalikInput>, Prisma.PenggajianUncheckedUpdateWithoutJurnalPembalikInput>
 }
 
 export type PenggajianUncheckedUpdateOneWithoutJurnalNestedInput = {
@@ -1149,6 +1278,9 @@ export type PenggajianCreateWithoutDiajukanOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
@@ -1156,6 +1288,7 @@ export type PenggajianCreateWithoutDiajukanOlehInput = {
   baris?: Prisma.BarisPenggajianCreateNestedManyWithoutPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutDiajukanOlehInput = {
@@ -1182,6 +1315,10 @@ export type PenggajianUncheckedCreateWithoutDiajukanOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -1213,6 +1350,9 @@ export type PenggajianCreateWithoutDisetujuiOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
@@ -1220,6 +1360,7 @@ export type PenggajianCreateWithoutDisetujuiOlehInput = {
   baris?: Prisma.BarisPenggajianCreateNestedManyWithoutPenggajianInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutDisetujuiOlehInput = {
@@ -1246,6 +1387,10 @@ export type PenggajianUncheckedCreateWithoutDisetujuiOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -1277,6 +1422,9 @@ export type PenggajianCreateWithoutDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
@@ -1284,6 +1432,7 @@ export type PenggajianCreateWithoutDitolakOlehInput = {
   baris?: Prisma.BarisPenggajianCreateNestedManyWithoutPenggajianInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutDitolakOlehInput = {
@@ -1310,6 +1459,10 @@ export type PenggajianUncheckedCreateWithoutDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -1367,6 +1520,10 @@ export type PenggajianScalarWhereInput = {
   ditolakOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   ditolakPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  dibatalkanPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
+  dibatalkanOlehNama?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  jurnalPembalikId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
+  batalKe?: Prisma.IntFilter<"Penggajian"> | number
 }
 
 export type PenggajianUpsertWithWhereUniqueWithoutDisetujuiOlehInput = {
@@ -1419,6 +1576,9 @@ export type PenggajianCreateWithoutPerusahaanInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
@@ -1426,6 +1586,7 @@ export type PenggajianCreateWithoutPerusahaanInput = {
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutPerusahaanInput = {
@@ -1452,6 +1613,10 @@ export type PenggajianUncheckedCreateWithoutPerusahaanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -1499,6 +1664,9 @@ export type PenggajianCreateWithoutProyekInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPenggajianInput
@@ -1506,6 +1674,7 @@ export type PenggajianCreateWithoutProyekInput = {
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutProyekInput = {
@@ -1532,6 +1701,10 @@ export type PenggajianUncheckedCreateWithoutProyekInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -1579,6 +1752,9 @@ export type PenggajianCreateWithoutAkunKasInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPenggajianInput
@@ -1586,6 +1762,7 @@ export type PenggajianCreateWithoutAkunKasInput = {
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutAkunKasInput = {
@@ -1612,6 +1789,10 @@ export type PenggajianUncheckedCreateWithoutAkunKasInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
@@ -1641,6 +1822,73 @@ export type PenggajianUpdateManyWithWhereWithoutAkunKasInput = {
   data: Prisma.XOR<Prisma.PenggajianUpdateManyMutationInput, Prisma.PenggajianUncheckedUpdateManyWithoutAkunKasInput>
 }
 
+export type PenggajianCreateWithoutJurnalPembalikInput = {
+  id?: string
+  nomor: string
+  periode: string
+  bulan: string
+  tanggal?: Date | string
+  totalGajiPokok?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalTunjangan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalPotongan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDibayar?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  penggunaNama: string
+  dibuatPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
+  akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
+  jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPenggajianInput
+  baris?: Prisma.BarisPenggajianCreateNestedManyWithoutPenggajianInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+}
+
+export type PenggajianUncheckedCreateWithoutJurnalPembalikInput = {
+  id?: string
+  nomor: string
+  periode: string
+  bulan: string
+  tanggal?: Date | string
+  akunKasId: string
+  proyekId?: string | null
+  totalGajiPokok?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalTunjangan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalPotongan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDibayar?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  jurnalId?: string | null
+  penggunaNama: string
+  dibuatPada?: Date | string
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
+  baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
+}
+
+export type PenggajianCreateOrConnectWithoutJurnalPembalikInput = {
+  where: Prisma.PenggajianWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedCreateWithoutJurnalPembalikInput>
+}
+
 export type PenggajianCreateWithoutJurnalInput = {
   id?: string
   nomor: string
@@ -1659,6 +1907,9 @@ export type PenggajianCreateWithoutJurnalInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPenggajianInput
@@ -1666,6 +1917,7 @@ export type PenggajianCreateWithoutJurnalInput = {
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutJurnalInput = {
@@ -1692,12 +1944,89 @@ export type PenggajianUncheckedCreateWithoutJurnalInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
   baris?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutPenggajianInput
 }
 
 export type PenggajianCreateOrConnectWithoutJurnalInput = {
   where: Prisma.PenggajianWhereUniqueInput
   create: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalInput, Prisma.PenggajianUncheckedCreateWithoutJurnalInput>
+}
+
+export type PenggajianUpsertWithoutJurnalPembalikInput = {
+  update: Prisma.XOR<Prisma.PenggajianUpdateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedUpdateWithoutJurnalPembalikInput>
+  create: Prisma.XOR<Prisma.PenggajianCreateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedCreateWithoutJurnalPembalikInput>
+  where?: Prisma.PenggajianWhereInput
+}
+
+export type PenggajianUpdateToOneWithWhereWithoutJurnalPembalikInput = {
+  where?: Prisma.PenggajianWhereInput
+  data: Prisma.XOR<Prisma.PenggajianUpdateWithoutJurnalPembalikInput, Prisma.PenggajianUncheckedUpdateWithoutJurnalPembalikInput>
+}
+
+export type PenggajianUpdateWithoutJurnalPembalikInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  periode?: Prisma.StringFieldUpdateOperationsInput | string
+  bulan?: Prisma.StringFieldUpdateOperationsInput | string
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalGajiPokok?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalTunjangan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalPotongan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDibayar?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
+  akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
+  jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPenggajianNestedInput
+  baris?: Prisma.BarisPenggajianUpdateManyWithoutPenggajianNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+}
+
+export type PenggajianUncheckedUpdateWithoutJurnalPembalikInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  periode?: Prisma.StringFieldUpdateOperationsInput | string
+  bulan?: Prisma.StringFieldUpdateOperationsInput | string
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akunKasId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalGajiPokok?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalTunjangan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalPotongan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalDibayar?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
+  baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
 export type PenggajianUpsertWithoutJurnalInput = {
@@ -1729,6 +2058,9 @@ export type PenggajianUpdateWithoutJurnalInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPenggajianNestedInput
@@ -1736,6 +2068,7 @@ export type PenggajianUpdateWithoutJurnalInput = {
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutJurnalInput = {
@@ -1762,6 +2095,10 @@ export type PenggajianUncheckedUpdateWithoutJurnalInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -1783,6 +2120,9 @@ export type PenggajianCreateWithoutBarisInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  batalKe?: number
   akunKas: Prisma.AkunCreateNestedOneWithoutPenggajianKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutPenggajianInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutPenggajianInput
@@ -1790,6 +2130,7 @@ export type PenggajianCreateWithoutBarisInput = {
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPenggajianInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPenggajianInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPenggajianInput
+  jurnalPembalik?: Prisma.JurnalCreateNestedOneWithoutPenggajianDibalikInput
 }
 
 export type PenggajianUncheckedCreateWithoutBarisInput = {
@@ -1817,6 +2158,10 @@ export type PenggajianUncheckedCreateWithoutBarisInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianCreateOrConnectWithoutBarisInput = {
@@ -1853,6 +2198,9 @@ export type PenggajianUpdateWithoutBarisInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
@@ -1860,6 +2208,7 @@ export type PenggajianUpdateWithoutBarisInput = {
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutBarisInput = {
@@ -1887,6 +2236,10 @@ export type PenggajianUncheckedUpdateWithoutBarisInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianCreateManyDiajukanOlehInput = {
@@ -1913,6 +2266,10 @@ export type PenggajianCreateManyDiajukanOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianCreateManyDisetujuiOlehInput = {
@@ -1939,6 +2296,10 @@ export type PenggajianCreateManyDisetujuiOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianCreateManyDitolakOlehInput = {
@@ -1965,6 +2326,10 @@ export type PenggajianCreateManyDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianUpdateWithoutDiajukanOlehInput = {
@@ -1985,6 +2350,9 @@ export type PenggajianUpdateWithoutDiajukanOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
@@ -1992,6 +2360,7 @@ export type PenggajianUpdateWithoutDiajukanOlehInput = {
   baris?: Prisma.BarisPenggajianUpdateManyWithoutPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutDiajukanOlehInput = {
@@ -2018,6 +2387,10 @@ export type PenggajianUncheckedUpdateWithoutDiajukanOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -2045,6 +2418,10 @@ export type PenggajianUncheckedUpdateManyWithoutDiajukanOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianUpdateWithoutDisetujuiOlehInput = {
@@ -2065,6 +2442,9 @@ export type PenggajianUpdateWithoutDisetujuiOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
@@ -2072,6 +2452,7 @@ export type PenggajianUpdateWithoutDisetujuiOlehInput = {
   baris?: Prisma.BarisPenggajianUpdateManyWithoutPenggajianNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutDisetujuiOlehInput = {
@@ -2098,6 +2479,10 @@ export type PenggajianUncheckedUpdateWithoutDisetujuiOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -2125,6 +2510,10 @@ export type PenggajianUncheckedUpdateManyWithoutDisetujuiOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianUpdateWithoutDitolakOlehInput = {
@@ -2145,6 +2534,9 @@ export type PenggajianUpdateWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
@@ -2152,6 +2544,7 @@ export type PenggajianUpdateWithoutDitolakOlehInput = {
   baris?: Prisma.BarisPenggajianUpdateManyWithoutPenggajianNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutDitolakOlehInput = {
@@ -2178,6 +2571,10 @@ export type PenggajianUncheckedUpdateWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -2205,6 +2602,10 @@ export type PenggajianUncheckedUpdateManyWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianCreateManyPerusahaanInput = {
@@ -2231,6 +2632,10 @@ export type PenggajianCreateManyPerusahaanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianUpdateWithoutPerusahaanInput = {
@@ -2251,6 +2656,9 @@ export type PenggajianUpdateWithoutPerusahaanInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
@@ -2258,6 +2666,7 @@ export type PenggajianUpdateWithoutPerusahaanInput = {
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutPerusahaanInput = {
@@ -2284,6 +2693,10 @@ export type PenggajianUncheckedUpdateWithoutPerusahaanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -2311,6 +2724,10 @@ export type PenggajianUncheckedUpdateManyWithoutPerusahaanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianCreateManyProyekInput = {
@@ -2337,6 +2754,10 @@ export type PenggajianCreateManyProyekInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianUpdateWithoutProyekInput = {
@@ -2357,6 +2778,9 @@ export type PenggajianUpdateWithoutProyekInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutPenggajianKasNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPenggajianNestedInput
@@ -2364,6 +2788,7 @@ export type PenggajianUpdateWithoutProyekInput = {
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutProyekInput = {
@@ -2390,6 +2815,10 @@ export type PenggajianUncheckedUpdateWithoutProyekInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -2417,6 +2846,10 @@ export type PenggajianUncheckedUpdateManyWithoutProyekInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PenggajianCreateManyAkunKasInput = {
@@ -2443,6 +2876,10 @@ export type PenggajianCreateManyAkunKasInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  dibatalkanPada?: Date | string | null
+  dibatalkanOlehNama?: string | null
+  jurnalPembalikId?: string | null
+  batalKe?: number
 }
 
 export type PenggajianUpdateWithoutAkunKasInput = {
@@ -2463,6 +2900,9 @@ export type PenggajianUpdateWithoutAkunKasInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   proyek?: Prisma.ProyekUpdateOneWithoutPenggajianNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutPenggajianNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPenggajianNestedInput
@@ -2470,6 +2910,7 @@ export type PenggajianUpdateWithoutAkunKasInput = {
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPenggajianNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPenggajianNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPenggajianNestedInput
+  jurnalPembalik?: Prisma.JurnalUpdateOneWithoutPenggajianDibalikNestedInput
 }
 
 export type PenggajianUncheckedUpdateWithoutAkunKasInput = {
@@ -2496,6 +2937,10 @@ export type PenggajianUncheckedUpdateWithoutAkunKasInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
   baris?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutPenggajianNestedInput
 }
 
@@ -2523,6 +2968,10 @@ export type PenggajianUncheckedUpdateManyWithoutAkunKasInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibatalkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dibatalkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalPembalikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batalKe?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -2581,6 +3030,10 @@ export type PenggajianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  dibatalkanPada?: boolean
+  dibatalkanOlehNama?: boolean
+  jurnalPembalikId?: boolean
+  batalKe?: boolean
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.Penggajian$proyekArgs<ExtArgs>
   jurnal?: boolean | Prisma.Penggajian$jurnalArgs<ExtArgs>
@@ -2589,6 +3042,7 @@ export type PenggajianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   diajukanOleh?: boolean | Prisma.Penggajian$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.Penggajian$ditolakOlehArgs<ExtArgs>
+  jurnalPembalik?: boolean | Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>
   _count?: boolean | Prisma.PenggajianCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["penggajian"]>
 
@@ -2617,6 +3071,10 @@ export type PenggajianSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  dibatalkanPada?: boolean
+  dibatalkanOlehNama?: boolean
+  jurnalPembalikId?: boolean
+  batalKe?: boolean
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.Penggajian$proyekArgs<ExtArgs>
   jurnal?: boolean | Prisma.Penggajian$jurnalArgs<ExtArgs>
@@ -2624,6 +3082,7 @@ export type PenggajianSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   diajukanOleh?: boolean | Prisma.Penggajian$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.Penggajian$ditolakOlehArgs<ExtArgs>
+  jurnalPembalik?: boolean | Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>
 }, ExtArgs["result"]["penggajian"]>
 
 export type PenggajianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2651,6 +3110,10 @@ export type PenggajianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  dibatalkanPada?: boolean
+  dibatalkanOlehNama?: boolean
+  jurnalPembalikId?: boolean
+  batalKe?: boolean
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.Penggajian$proyekArgs<ExtArgs>
   jurnal?: boolean | Prisma.Penggajian$jurnalArgs<ExtArgs>
@@ -2658,6 +3121,7 @@ export type PenggajianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   diajukanOleh?: boolean | Prisma.Penggajian$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.Penggajian$ditolakOlehArgs<ExtArgs>
+  jurnalPembalik?: boolean | Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>
 }, ExtArgs["result"]["penggajian"]>
 
 export type PenggajianSelectScalar = {
@@ -2685,9 +3149,13 @@ export type PenggajianSelectScalar = {
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  dibatalkanPada?: boolean
+  dibatalkanOlehNama?: boolean
+  jurnalPembalikId?: boolean
+  batalKe?: boolean
 }
 
-export type PenggajianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "periode" | "bulan" | "tanggal" | "akunKasId" | "proyekId" | "totalGajiPokok" | "totalTunjangan" | "totalPotongan" | "totalDibayar" | "keterangan" | "jurnalId" | "penggunaNama" | "dibuatPada" | "perusahaanId" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["penggajian"]>
+export type PenggajianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "periode" | "bulan" | "tanggal" | "akunKasId" | "proyekId" | "totalGajiPokok" | "totalTunjangan" | "totalPotongan" | "totalDibayar" | "keterangan" | "jurnalId" | "penggunaNama" | "dibuatPada" | "perusahaanId" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan" | "dibatalkanPada" | "dibatalkanOlehNama" | "jurnalPembalikId" | "batalKe", ExtArgs["result"]["penggajian"]>
 export type PenggajianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.Penggajian$proyekArgs<ExtArgs>
@@ -2697,6 +3165,7 @@ export type PenggajianInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   diajukanOleh?: boolean | Prisma.Penggajian$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.Penggajian$ditolakOlehArgs<ExtArgs>
+  jurnalPembalik?: boolean | Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>
   _count?: boolean | Prisma.PenggajianCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PenggajianIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2707,6 +3176,7 @@ export type PenggajianIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.E
   diajukanOleh?: boolean | Prisma.Penggajian$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.Penggajian$ditolakOlehArgs<ExtArgs>
+  jurnalPembalik?: boolean | Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>
 }
 export type PenggajianIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
@@ -2716,6 +3186,7 @@ export type PenggajianIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   diajukanOleh?: boolean | Prisma.Penggajian$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.Penggajian$ditolakOlehArgs<ExtArgs>
+  jurnalPembalik?: boolean | Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>
 }
 
 export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2729,6 +3200,7 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     disetujuiOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     ditolakOleh: Prisma.$PenggunaPayload<ExtArgs> | null
+    jurnalPembalik: Prisma.$JurnalPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2741,7 +3213,7 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     periode: string
     /**
      * Bulan gaji "YYYY-MM" untuk semua perusahaan: tampilan, pencarian, keterangan jurnal.
-     * Satu proses per bulan per perusahaan; koreksi = hapus lalu buat ulang
+     * Satu proses berlaku per bulan per perusahaan; koreksi = batalkan (jurnal pembalik) lalu buat ulang
      */
     bulan: string
     tanggal: Date
@@ -2770,6 +3242,18 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
+    /**
+     * Pembatalan dokumen yang sudah DISETUJUI: jurnal asal tidak dihapus, tetapi dibalik oleh jurnal pembalik
+     * bertanggal hari pembatalan. Dokumen tetap tersimpan sebagai jejak audit (lihat hapusDokumen "penggajian").
+     */
+    dibatalkanPada: Date | null
+    dibatalkanOlehNama: string | null
+    jurnalPembalikId: string | null
+    /**
+     * 0 = dokumen berlaku. 1, 2, dan seterusnya = urutan pembatalan untuk bulan yang sama, supaya bulan itu bisa
+     * diproses ulang tanpa melanggar kunci unik (perusahaan, bulan).
+     */
+    batalKe: number
   }, ExtArgs["result"]["penggajian"]>
   composites: {}
 }
@@ -3172,6 +3656,7 @@ export interface Prisma__PenggajianClient<T, Null = never, ExtArgs extends runti
   diajukanOleh<T extends Prisma.Penggajian$diajukanOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Penggajian$diajukanOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   disetujuiOleh<T extends Prisma.Penggajian$disetujuiOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Penggajian$disetujuiOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ditolakOleh<T extends Prisma.Penggajian$ditolakOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Penggajian$ditolakOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  jurnalPembalik<T extends Prisma.Penggajian$jurnalPembalikArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Penggajian$jurnalPembalikArgs<ExtArgs>>): Prisma.Prisma__JurnalClient<runtime.Types.Result.GetResult<Prisma.$JurnalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3225,6 +3710,10 @@ export interface PenggajianFieldRefs {
   readonly ditolakOlehId: Prisma.FieldRef<"Penggajian", 'String'>
   readonly ditolakPada: Prisma.FieldRef<"Penggajian", 'DateTime'>
   readonly catatanPenolakan: Prisma.FieldRef<"Penggajian", 'String'>
+  readonly dibatalkanPada: Prisma.FieldRef<"Penggajian", 'DateTime'>
+  readonly dibatalkanOlehNama: Prisma.FieldRef<"Penggajian", 'String'>
+  readonly jurnalPembalikId: Prisma.FieldRef<"Penggajian", 'String'>
+  readonly batalKe: Prisma.FieldRef<"Penggajian", 'Int'>
 }
     
 
@@ -3742,6 +4231,25 @@ export type Penggajian$ditolakOlehArgs<ExtArgs extends runtime.Types.Extensions.
    */
   include?: Prisma.PenggunaInclude<ExtArgs> | null
   where?: Prisma.PenggunaWhereInput
+}
+
+/**
+ * Penggajian.jurnalPembalik
+ */
+export type Penggajian$jurnalPembalikArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Jurnal
+   */
+  select?: Prisma.JurnalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Jurnal
+   */
+  omit?: Prisma.JurnalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.JurnalInclude<ExtArgs> | null
+  where?: Prisma.JurnalWhereInput
 }
 
 /**

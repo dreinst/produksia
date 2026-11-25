@@ -24,7 +24,7 @@ import { jalankanPenilaianKurs } from "../src/lib/aksi/mataUang";
 import { buatPenggajian } from "../src/lib/aksi/sdm";
 import { ubahStokBarang } from "../src/lib/aksi/dataInduk";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
-import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
+import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
 /*
  * Uji jurnal wajib perusahaan (P11, D1 §4.1-§4.5, §4.11, D5 §2.5): catatJurnal menolak jurnal tanpa perusahaan dan
@@ -123,7 +123,7 @@ async function bersihkanData() {
     await jalankan(`hapus aset uji ${a.kode}`, () => hapusDokumen("aset", a.id));
   }
   const gaji = await db.penggajian.findMany({ where: { OR: [{ bulan: { in: [PERIODE_GAJI, PERIODE_GAJI_DRAF] }, baris: { some: { karyawan: { kode: { startsWith: `${KODE}-` } } } } }, ...(pt ? [{ perusahaanId: pt.id }] : [])] }, select: { id: true } });
-  for (const g of gaji) await jalankan(`hapus penggajian uji ${g.id}`, () => hapusDokumen("penggajian", g.id));
+  for (const g of gaji) await buangPenggajianUji(g.id);
   const barangUji = (await db.barang.findMany({ where: { kode: { startsWith: `${KODE}-` } }, select: { id: true } })).map((b) => b.id);
   const ps = await db.penyesuaianPersediaan.findMany({ where: { baris: { some: { barangId: { in: barangUji } } } }, select: { id: true } });
   for (const p of ps) await jalankan(`hapus penyesuaian uji ${p.id}`, () => hapusDokumen("penyesuaian", p.id));
@@ -420,7 +420,8 @@ async function main() {
   });
   pastikan(posGaji?.perusahaanId === U, "posting gaji lewat persetujuan: jurnal milik perusahaan penggajian");
   await jalankan("hapus penggajian draf", () => hapusDokumen("penggajian", gajiDraf.id));
-  await jalankan("hapus penggajian perusahaan uji", () => hapusDokumen("penggajian", gajiU.id));
+  await jalankan("batalkan penggajian perusahaan uji", () => hapusDokumen("penggajian", gajiU.id));
+  await buangPenggajianUji(gajiU.id);
   const logGaji = await db.logAktivitas.findFirst({ where: { aksi: "HAPUS", nomor: gajiU.nomor }, orderBy: { waktu: "desc" } });
   pastikan(logGaji?.keterangan?.startsWith(`Penggajian periode ${PERIODE_GAJI} dibatalkan`) === true && !logGaji.keterangan.includes("@"), `log hapus gaji memakai bulan: "${logGaji?.keterangan}"`);
 

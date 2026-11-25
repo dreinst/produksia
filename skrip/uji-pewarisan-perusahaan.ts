@@ -18,7 +18,7 @@ import { buatPrive } from "../src/lib/aksi/prive";
 import { buatDataInduk, ubahDataInduk, ubahStokBarang } from "../src/lib/aksi/dataInduk";
 import { buatPenggajian } from "../src/lib/aksi/sdm";
 import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
-import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
+import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
 /*
  * Uji pewarisan perusahaan di aksi lama non-penjualan dan data induk (P13, D1 §3.3-§3.5, §9.1 kasus 4, 6, 7, 8, 9, 18,
@@ -100,7 +100,11 @@ async function bersihkanData() {
   await hapusSemua("penyesuaian", await db.penyesuaianPersediaan.findMany({ where: berBarang, ...urut }));
   await hapusSemua("dokumenKas", await db.dokumenKas.findMany({ where: { OR: [{ akunKasId: { in: akunUji } }, { akunLawanId: { in: akunUji } }] }, ...urut }));
   await hapusSemua("prive", await db.prive.findMany({ where: { akunKasId: { in: akunUji } }, ...urut }));
-  await hapusSemua("penggajian", await db.penggajian.findMany({ where: { baris: { some: { karyawan: { kode: { startsWith: `${KODE}-` } } } } }, ...urut }));
+  // penggajian yang disetujui dibatalkan lewat jurnal pembalik oleh aplikasi; data uji dibuang fisik
+  for (const g of await db.penggajian.findMany({ where: { baris: { some: { karyawan: { kode: { startsWith: `${KODE}-` } } } } }, ...urut })) {
+    nomorLog.push(g.nomor);
+    await buangPenggajianUji(g.id);
+  }
   // jurnal manual dan kas langsung yang memakai akun uji
   await hapusSemua("jurnal", await db.jurnal.findMany({ where: { sumber: { in: ["MANUAL", "KAS_MASUK", "KAS_KELUAR"] }, baris: { some: { akunId: { in: akunUji } } } }, ...urut }));
   await db.pemetaanAkunTambahan.deleteMany({ where: { akunId: { in: akunUji } } });

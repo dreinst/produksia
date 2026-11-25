@@ -9,7 +9,8 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { hitungLabaRugi, bacaPeriode } from "../src/lib/laporan";
 import { hitungArusKas } from "../src/lib/arusKas";
 import { labaRugiKas } from "../src/lib/basisKas";
-import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
+import { jalankan, formulir, pastikan, harusDitolak, buangPenggajianUji } from "./bantuan";
+import { tanggalIso } from "../src/lib/waktu";
 
 /*
  * Siklus SDM/Penggajian: proses gaji satu periode untuk beberapa karyawan (gaji pokok, tunjangan,
@@ -44,6 +45,7 @@ async function main() {
 
   const periodeUji = `2019-0${(tag % 8) + 1}`.slice(0, 7); // periode lampau unik & tidak dipakai suite lain
   let penggajianId: string | null = null;
+  let penggajianUlangId: string | null = null;
   try {
     console.log("=== 1. Validasi tolak ===");
     await harusDitolak("periode salah format", () => buatPenggajian(formulir({ periode: "2026", akunKasId: kas.id, baris: [{ karyawanId: andi.id, gajiPokok: 1000, tunjangan: 0, potongan: 0 }] })), "Periode");
@@ -118,19 +120,30 @@ async function main() {
     pastikan(dekat(penerimaanHutangPotongan, 150000), `potongan belum disetor (Cr Hutang) tampil di penerimaan lain = 150.000 (${penerimaanHutangPotongan})`);
     pastikan(dekat(pengeluaranGaji - penerimaanHutangPotongan, 4650000), "bersih pengeluaran − potongan belum disetor = kas yang benar-benar keluar 4.650.000");
 
-    console.log("=== 7. Hapus membalik semuanya ===");
-    await jalankan("hapus penggajian", () => hapusDokumen("penggajian", p.id));
-    penggajianId = null;
-    pastikan((await db.penggajian.count({ where: { id: p.id } })) === 0, "dokumen penggajian terhapus");
-    pastikan((await db.barisPenggajian.count({ where: { penggajianId: p.id } })) === 0, "baris penggajian terhapus");
-    pastikan((await db.jurnal.count({ where: { id: p.jurnalId! } })) === 0, "jurnal terhapus");
+    console.log("=== 7. Batalkan: jurnal asal tetap, dibalik oleh jurnal pembalik ===");
+    await jalankan("batalkan penggajian", () => hapusDokumen("penggajian", p.id));
+    const batal = await db.penggajian.findUniqueOrThrow({ where: { id: p.id }, include: { baris: true, jurnalPembalik: { include: { baris: true } } } });
+    pastikan(!!batal.dibatalkanPada && batal.batalKe === 1 && batal.baris.length === 2, "dokumen tetap tersimpan, bertanda dibatalkan (batalKe 1), barisnya utuh");
+    pastikan((await db.jurnal.count({ where: { id: p.jurnalId! } })) === 1, "jurnal asal tidak dihapus");
+    const pembalik = batal.jurnalPembalik!;
+    pastikan(pembalik.nomor.startsWith("GJB-") && pembalik.sumber === "PENGGAJIAN" && pembalik.perusahaanId === p.perusahaanId, `jurnal pembalik ${pembalik.nomor} milik perusahaan penggajian`);
+    const asal = new Map(p.jurnal!.baris.map((b) => [`${b.akunId}|${n(b.debit)}|${n(b.kredit)}`, true]));
+    pastikan(pembalik.baris.length === p.jurnal!.baris.length && pembalik.baris.every((b) => asal.has(`${b.akunId}|${n(b.kredit)}|${n(b.debit)}`)), "baris pembalik = baris asal dengan debit dan kredit ditukar");
+    pastikan(tanggalIso(pembalik.tanggal) === tanggalIso(new Date()), "jurnal pembalik bertanggal hari pembatalan");
     pastikan(dekat(await saldo(kas.id), saldoKasAwal), "saldo kas kembali seperti semula");
     pastikan(dekat(await saldo(gaji.bebanGaji!.id), saldoGajiPokokAwal), "saldo Beban Gaji Pokok kembali seperti semula");
+    await harusDitolak("batalkan dua kali", () => hapusDokumen("penggajian", p.id), "sudah dibatalkan");
     const sinkronAkhir = await periksaSinkron(db);
-    pastikan(sinkronAkhir.seimbang, "buku besar tetap seimbang setelah hapus");
+    pastikan(sinkronAkhir.seimbang, "buku besar tetap seimbang setelah pembatalan");
+
+    console.log("=== 8. Bulan yang dibatalkan bisa diproses ulang ===");
+    await jalankan("proses ulang periode", () => buatPenggajian(formulir({ periode: periodeUji, tanggal: `${periodeUji}-26`, akunKasId: kas.id, baris: [{ karyawanId: andi.id, gajiPokok: 4000000, tunjangan: 0, potongan: 0 }] })));
+    const ulang = await db.penggajian.findUniqueOrThrow({ where: { periode: periodeUji } });
+    penggajianUlangId = ulang.id;
+    pastikan(ulang.id !== p.id && ulang.batalKe === 0, "dokumen baru berlaku untuk bulan yang sama");
     console.log("=== DONE, all penggajian checks passed ===");
   } finally {
-    if (penggajianId) await hapusDokumen("penggajian", penggajianId).catch(() => {});
+    for (const id of [penggajianId, penggajianUlangId]) if (id) await buangPenggajianUji(id);
     await db.karyawan.deleteMany({ where: { id: { in: [andi.id, budi.id, nonaktif.id] } } });
     await db.departemen.delete({ where: { id: dept.id } }).catch(() => {});
   }

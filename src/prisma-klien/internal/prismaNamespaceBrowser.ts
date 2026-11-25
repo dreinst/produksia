@@ -1490,7 +1490,11 @@ export const PenggajianScalarFieldEnum = {
   disetujuiPada: 'disetujuiPada',
   ditolakOlehId: 'ditolakOlehId',
   ditolakPada: 'ditolakPada',
-  catatanPenolakan: 'catatanPenolakan'
+  catatanPenolakan: 'catatanPenolakan',
+  dibatalkanPada: 'dibatalkanPada',
+  dibatalkanOlehNama: 'dibatalkanOlehNama',
+  jurnalPembalikId: 'jurnalPembalikId',
+  batalKe: 'batalKe'
 } as const
 
 export type PenggajianScalarFieldEnum = (typeof PenggajianScalarFieldEnum)[keyof typeof PenggajianScalarFieldEnum]
