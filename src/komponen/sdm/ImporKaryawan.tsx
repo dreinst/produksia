@@ -67,7 +67,22 @@ export default function ImporKaryawan() {
             {status.namaBerkas}: {baris.length} baris, {baris.filter((b) => b.aksi === "BARU").length} baru, {baris.filter((b) => b.aksi === "UBAH").length} diperbarui,{" "}
             <span className={bergalat ? "font-semibold text-rose-700" : "text-emerald-700"}>{bergalat} bergalat</span>.
           </p>
-          <div className="bungkus-tabel">
+          {/* HP: satu kartu per baris supaya galat terbaca tanpa geser ke samping */}
+          <ul className="md:hidden space-y-2">
+            {baris.map((b) => (
+              <li key={b.nomor} className={`rounded border px-3 py-2 text-sm ${b.galat.length ? "border-rose-200 bg-rose-50" : "border-slate-200"}`}>
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium text-slate-900">
+                    Baris {b.nomor} · <span className="mono">{b.kode || "-"}</span>
+                  </span>
+                  <span className="text-slate-500">{b.aksi === "BARU" ? "Baru" : "Diperbarui"}</span>
+                </div>
+                <div className="text-slate-700">{b.nama || "-"}</div>
+                <div className={b.galat.length ? "text-rose-700" : "text-emerald-700"}>{b.galat.length ? b.galat.join("; ") : "Siap"}</div>
+              </li>
+            ))}
+          </ul>
+          <div className="bungkus-tabel hidden md:block">
             <table className="tabel min-w-[36rem]">
               <thead>
                 <tr>
@@ -82,7 +97,7 @@ export default function ImporKaryawan() {
                 {baris.map((b) => (
                   <tr key={b.nomor} className={b.galat.length ? "bg-rose-50" : undefined}>
                     <td className="text-right angka">{b.nomor}</td>
-                    <td className="mono">{b.kode || "-"}</td>
+                    <td className="mono whitespace-nowrap">{b.kode || "-"}</td>
                     <td>{b.nama || "-"}</td>
                     <td>{b.aksi === "BARU" ? "Baru" : "Diperbarui"}</td>
                     <td className={b.galat.length ? "text-rose-700" : "text-emerald-700"}>{b.galat.length ? b.galat.join("; ") : "Siap"}</td>

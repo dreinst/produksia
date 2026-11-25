@@ -73,7 +73,10 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
             <tbody>
               {daftar.map((p) => (
                 <tr key={p.id} className={p.dibatalkanPada ? "opacity-60" : undefined}>
-                  <td><NomorDokumen nomor={p.nomor} /></td>
+                  <td>
+                    <NomorDokumen nomor={p.nomor} />
+                    {p.dibatalkanPada && <span className="block text-xs text-rose-700">Dibatalkan</span>}
+                  </td>
                   {!perusahaanId && <td><LencanaPerusahaan kode={p.perusahaan.kode} warna={p.perusahaan.warna} nama={p.perusahaan.nama} /></td>}
                   <td className="mono">{p.bulan}</td>
                   <td className="text-slate-500 whitespace-nowrap">{p.tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
@@ -86,6 +89,11 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
                   <td className="text-slate-500">{p.proyek?.kode ?? "-"}</td>
                   <td className="mono text-slate-500">{p.jurnal?.nomor ?? "-"}</td>
                   <td>
+                    {p.dibatalkanPada ? (
+                      <span className="lencana lencana-rose whitespace-nowrap" title={`Dibatalkan ${formatTanggal(p.dibatalkanPada)} oleh ${p.dibatalkanOlehNama ?? "-"}${p.jurnalPembalik ? `, jurnal pembalik ${p.jurnalPembalik.nomor}` : ""}`}>
+                        Dibatalkan
+                      </span>
+                    ) : (
                     <SelPersetujuan
                       jenis="penggajian"
                       kode="penggajian"
@@ -96,13 +104,10 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
                       pengguna={pengguna}
                       catatanPenolakan={p.catatanPenolakan}
                     />
+                    )}
                   </td>
                   <td className="text-right">
-                    {p.dibatalkanPada ? (
-                      <span className="text-xs text-slate-500" title={`Dibatalkan ${formatTanggal(p.dibatalkanPada)} oleh ${p.dibatalkanOlehNama ?? "-"}`}>
-                        Dibatalkan{p.jurnalPembalik ? ` (${p.jurnalPembalik.nomor})` : ""}
-                      </span>
-                    ) : p.statusPersetujuan === "DISETUJUI" && p.jurnal ? (
+                    {p.dibatalkanPada ? null : p.statusPersetujuan === "DISETUJUI" && p.jurnal ? (
                       <TombolHapusDokumen
                         jenis="penggajian"
                         id={p.id}

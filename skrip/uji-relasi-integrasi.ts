@@ -7,7 +7,7 @@ import { hapusPenugasan, tambahPenugasan } from "../src/lib/aksi/penugasan";
 import { aturAksesPerusahaan } from "../src/lib/aksi/pengguna";
 import { aksesPerusahaan, lingkupPerusahaan, perusahaanDokumenBaru, simpanLingkupSesi, PERUSAHAAN_UTAMA } from "../src/lib/perusahaan";
 import { kunciNamaMitra } from "../src/lib/mitra";
-import { buatDataInduk } from "../src/lib/aksi/dataInduk";
+import { buatDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
 import { samarkanRekening } from "../src/lib/karyawan";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
@@ -114,6 +114,12 @@ async function main() {
     const kf = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-K9` } });
     pastikan(kf.jenis === "FREELANCE" && kf.telepon === "6281234567890" && kf.npwp === "123456789012345" && kf.statusPtkp === "K/1" && kf.bankRekening === "1234567890", "isian dirapikan: HP 62..., NPWP tanpa tanda baca, rekening angka saja");
     pastikan(samarkanRekening(kf.bankRekening) === "••••7890", "rekening disamarkan 4 angka terakhir");
+    console.log("=== 6. Kolom milik dproabsent tidak diubah dari formulir ===");
+    const crewAbsen = await db.karyawan.create({ data: { kode: `${AW}-CRW9`, nama: "Crew Absen Uji", telepon: "6281111111111", absenUserId: 990002, perusahaanId: PERUSAHAAN_UTAMA } });
+    const isianCrew = (lain: Record<string, string>) => formulir({ kode: crewAbsen.kode, nama: "Crew Absen Uji", telepon: "6281111111111", perusahaanId: PERUSAHAAN_UTAMA, status: "AKTIF", jenis: "FREELANCE", gajiPokok: "0", tunjangan: "0", ...lain });
+    await harusDitolak("ubah nama crew absen", () => ubahDataInduk("karyawan", crewAbsen.id, isianCrew({ nama: "Nama Lain" })), "dikelola aplikasi absen");
+    await jalankan("ubah jabatan crew absen boleh", () => ubahDataInduk("karyawan", crewAbsen.id, isianCrew({ jabatan: "Kapten" })));
+    pastikan((await db.karyawan.findUniqueOrThrow({ where: { id: crewAbsen.id } })).jabatan === "Kapten", "jabatan crew absen berubah, nama tetap");
     console.log("=== DONE, all relasi integrasi checks passed ===");
   } finally {
     await bersihkan();

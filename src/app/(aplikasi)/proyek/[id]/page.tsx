@@ -215,47 +215,49 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
           </table>
         </div>
         {ubahTampilan && (
-          <FormulirAksi aksi={tambahPenugasanFormulir.bind(null, proyek.id)} pesanSukses="Penugasan ditambahkan" className="grid grid-cols-1 md:grid-cols-6 gap-3 px-4 pb-4 items-end">
-            <div className="bidang md:col-span-2">
-              <label className="label" htmlFor="penugasan-karyawan">Karyawan *</label>
-              <select id="penugasan-karyawan" name="karyawanId" required className="isian" defaultValue="">
-                <option value="" disabled>
-                  Pilih karyawan
-                </option>
-                {pilihanKaryawan.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.nama} ({k.kode} · {k.perusahaan.kode})
+          <FormulirAksi aksi={tambahPenugasanFormulir.bind(null, proyek.id)} pesanSukses="Penugasan ditambahkan" className="px-4 pb-4 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+              <div className="bidang md:col-span-2">
+                <label className="label" htmlFor="penugasan-karyawan">Karyawan *</label>
+                <select id="penugasan-karyawan" name="karyawanId" required className="isian" defaultValue="">
+                  <option value="" disabled>
+                    Pilih karyawan
                   </option>
-                ))}
-              </select>
-            </div>
-            <div className="bidang">
-              <label className="label" htmlFor="penugasan-peran">Peran *</label>
-              <input id="penugasan-peran" name="peran" required maxLength={60} defaultValue="Crew" className="isian" />
-            </div>
-            <div className="bidang">
-              <label className="label" htmlFor="penugasan-mulai">Mulai</label>
-              <input id="penugasan-mulai" name="mulai" type="date" defaultValue={proyek.tanggalMulai ? tanggalIso(proyek.tanggalMulai) : ""} className="isian" />
-            </div>
-            <div className="bidang">
-              <label className="label" htmlFor="penugasan-selesai">Selesai</label>
-              <input id="penugasan-selesai" name="selesai" type="date" defaultValue={proyek.tanggalSelesai ? tanggalIso(proyek.tanggalSelesai) : ""} className="isian" />
-            </div>
-            {isiHonor ? (
-              <div className="bidang">
-                <label className="label" htmlFor="penugasan-honor">Honor (Rp)</label>
-                <input id="penugasan-honor" name="honor" inputMode="decimal" className="isian" placeholder="ikut tarif" />
+                  {pilihanKaryawan.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.nama} ({k.kode} · {k.perusahaan.kode})
+                    </option>
+                  ))}
+                </select>
               </div>
-            ) : (
-              <div />
-            )}
-            <div className="bidang md:col-span-5">
-              <label className="label" htmlFor="penugasan-catatan">Catatan</label>
-              <input id="penugasan-catatan" name="catatan" maxLength={500} className="isian" />
+              <div className="bidang">
+                <label className="label" htmlFor="penugasan-peran">Peran *</label>
+                <input id="penugasan-peran" name="peran" required maxLength={60} defaultValue="Crew" className="isian" />
+              </div>
+              <div className="bidang">
+                <label className="label" htmlFor="penugasan-mulai">Mulai</label>
+                <input id="penugasan-mulai" name="mulai" type="date" defaultValue={proyek.tanggalMulai ? tanggalIso(proyek.tanggalMulai) : ""} className="isian" />
+              </div>
+              <div className="bidang">
+                <label className="label" htmlFor="penugasan-selesai">Selesai</label>
+                <input id="penugasan-selesai" name="selesai" type="date" defaultValue={proyek.tanggalSelesai ? tanggalIso(proyek.tanggalSelesai) : ""} className="isian" />
+              </div>
+              {isiHonor ? (
+                <div className="bidang">
+                  <label className="label" htmlFor="penugasan-honor">Honor (Rp)</label>
+                  <input id="penugasan-honor" name="honor" inputMode="decimal" className="isian" placeholder="ikut tarif" />
+                </div>
+              ) : (
+                <div />
+              )}
+              <div className="bidang md:col-span-5">
+                <label className="label" htmlFor="penugasan-catatan">Catatan</label>
+                <input id="penugasan-catatan" name="catatan" maxLength={500} className="isian" />
+              </div>
+              <button type="submit" className="tombol tombol-utama min-h-11 md:min-h-0">
+                Tugaskan
+              </button>
             </div>
-            <button type="submit" className="tombol tombol-utama min-h-11 md:min-h-0">
-              Tugaskan
-            </button>
           </FormulirAksi>
         )}
       </section>

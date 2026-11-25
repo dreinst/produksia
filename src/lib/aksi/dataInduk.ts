@@ -330,6 +330,16 @@ function validasiKhusus(slug: string, data: Record<string, unknown>): void {
   }
 }
 
+/**
+ * Crew yang tertaut dproabsent (absenUserId): nama, nomor HP, dan rekening milik dproabsent (satu penulis per kolom),
+ * jadi tidak boleh diubah dari formulir Produksia. Kolom lain (jenis, jabatan, gaji, PTKP, NIK) tetap boleh.
+ */
+function pastikanKolomAbsenTetap(lama: Record<string, unknown>, data: Record<string, unknown>): void {
+  if (lama.absenUserId == null) return;
+  const berubah = ["nama", "telepon", "bankRekening", "bankAtasNama"].filter((k) => k in data && (data[k] ?? null) !== (lama[k] ?? null));
+  if (berubah.length) throw new Error(`Nama, nomor HP, dan rekening crew ini dikelola aplikasi absen; ubah di sana (${berubah.join(", ")})`);
+}
+
 /** Isian identitas karyawan dirapikan dan diperiksa (src/lib/karyawan.ts); kolom yang tidak dikirim tidak disentuh. */
 function rapikanDataKaryawan(data: Record<string, unknown>): void {
   const atur = (k: string, f: (v: string | null) => string | null) => {
@@ -428,6 +438,7 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
   validasiKhusus(slug, data);
   const lama = ENTITAS_BERPEMILIK.has(slug) ? ((await delegasiBacaSatu(config.model).findUnique({ where: { id } })) as DataLama | null) : null;
   await periksaPemilik(slug, id, data, lama);
+  if (slug === "karyawan" && lama) pastikanKolomAbsenTetap(lama as Record<string, unknown>, data);
   if (slug === "proyek" && lama && typeof data.status === "string" && data.status !== lama.status) {
     // log perubahan status proyek (D5 §3.1) di transaksi yang sama dengan perubahannya
     const dari = lama.status ?? "", ke = data.status;

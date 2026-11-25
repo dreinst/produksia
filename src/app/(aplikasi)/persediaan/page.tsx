@@ -132,7 +132,7 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
                       {minimum > 0 && jumlah < minimum ? (
                         <span className="lencana lencana-rose">Di bawah minimum {minimum.toLocaleString("id-ID")}</span>
                       ) : tersedia <= 0 && jumlah > 0 ? (
-                        <span className="lencana lencana-amber">Semua di lokasi</span>
+                        <span className="lencana lencana-amber whitespace-nowrap" title="Semua unit sedang dipinjam ke lokasi event">Di lokasi</span>
                       ) : jumlah === 0 ? (
                         <span className="lencana lencana-slate">Kosong</span>
                       ) : (
