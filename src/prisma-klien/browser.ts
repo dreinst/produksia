@@ -84,6 +84,19 @@ export type Karyawan = Prisma.KaryawanModel
  */
 export type PenugasanProyek = Prisma.PenugasanProyekModel
 /**
+ * Model TautanAcaraAbsen
+ * Tautan acara di dproabsent ke Proyek. Satu Proyek boleh punya beberapa acara absen (loading, hari H). nama, mulai,
+ * selesai salinan dari absen saat ditautkan (penulisnya integrasi absen). caraCocok mencatat asal tautan:
+ * KUAT (cocok otomatis), DIPERIKSA (diputuskan manual), BARU (Proyek dibuat dari absen), INTEGRASI (dikirim absen).
+ */
+export type TautanAcaraAbsen = Prisma.TautanAcaraAbsenModel
+/**
+ * Model ArsipHonorLama
+ * Arsip honor crew lama dari aplikasi dproduction (tabel Assignment), hanya catatan baca. Status selalu NONAKTIF dan
+ * tanpa jurnal karena sudah lewat pembukuan. Tidak ada aksi aplikasi yang menulis tabel ini; isinya dari skrip impor.
+ */
+export type ArsipHonorLama = Prisma.ArsipHonorLamaModel
+/**
  * Model Mitra
  * Data induk mitra bagi hasil. MitraProyek menaut ke sini supaya satu mitra di banyak proyek tetap satu identitas.
  * namaKunci = nama huruf kecil dengan spasi dirapikan, dipakai mencegah dobel ("PT ABC" dan "pt  abc" satu mitra).

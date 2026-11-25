@@ -7,6 +7,8 @@ import { hapusPenugasan, tambahPenugasan } from "../src/lib/aksi/penugasan";
 import { aturAksesPerusahaan } from "../src/lib/aksi/pengguna";
 import { aksesPerusahaan, lingkupPerusahaan, perusahaanDokumenBaru, simpanLingkupSesi, PERUSAHAAN_UTAMA } from "../src/lib/perusahaan";
 import { kunciNamaMitra } from "../src/lib/mitra";
+import { buatDataInduk } from "../src/lib/aksi/dataInduk";
+import { samarkanRekening } from "../src/lib/karyawan";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
@@ -103,6 +105,15 @@ async function main() {
         await db.sesi.delete({ where: { id: sesi.id } });
       }
     });
+    console.log("=== 5. Kolom karyawan baru lewat data induk ===");
+    const isianKaryawan = (lain: Record<string, string>) => formulir({ kode: `${AW}-K9`, nama: "Crew Formulir", perusahaanId: PERUSAHAAN_UTAMA, status: "AKTIF", ...lain });
+    await harusDitolak("NIK bukan 16 digit", () => buatDataInduk("karyawan", isianKaryawan({ nik: "12345" })), "NIK harus 16 digit");
+    await harusDitolak("PTKP tak dikenal", () => buatDataInduk("karyawan", isianKaryawan({ statusPtkp: "X/9" })), "tidak dikenal (pilih");
+    await harusDitolak("jenis tak dikenal", () => buatDataInduk("karyawan", isianKaryawan({ jenis: "TETAP" })), "INHOUSE atau FREELANCE");
+    await jalankan("karyawan freelance dengan identitas dan rekening", () => buatDataInduk("karyawan", isianKaryawan({ jenis: "FREELANCE", telepon: "0812-3456-7890", nik: "3573010101900001", npwp: "12.345.678.9-012.345", statusPtkp: "K/1", bankNama: "BCA", bankRekening: "123 456 7890", bankAtasNama: "Crew Formulir" })));
+    const kf = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-K9` } });
+    pastikan(kf.jenis === "FREELANCE" && kf.telepon === "6281234567890" && kf.npwp === "123456789012345" && kf.statusPtkp === "K/1" && kf.bankRekening === "1234567890", "isian dirapikan: HP 62..., NPWP tanpa tanda baca, rekening angka saja");
+    pastikan(samarkanRekening(kf.bankRekening) === "••••7890", "rekening disamarkan 4 angka terakhir");
     console.log("=== DONE, all relasi integrasi checks passed ===");
   } finally {
     await bersihkan();

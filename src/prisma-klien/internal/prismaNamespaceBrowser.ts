@@ -62,6 +62,8 @@ export const ModelName = {
   Departemen: 'Departemen',
   Karyawan: 'Karyawan',
   PenugasanProyek: 'PenugasanProyek',
+  TautanAcaraAbsen: 'TautanAcaraAbsen',
+  ArsipHonorLama: 'ArsipHonorLama',
   Mitra: 'Mitra',
   AksesPerusahaan: 'AksesPerusahaan',
   Pelanggan: 'Pelanggan',
@@ -326,6 +328,16 @@ export const KaryawanScalarFieldEnum = {
   tunjangan: 'tunjangan',
   akunBebanId: 'akunBebanId',
   dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada',
+  jenis: 'jenis',
+  statusPtkp: 'statusPtkp',
+  nik: 'nik',
+  npwp: 'npwp',
+  telepon: 'telepon',
+  bankNama: 'bankNama',
+  bankRekening: 'bankRekening',
+  bankAtasNama: 'bankAtasNama',
+  absenUserId: 'absenUserId',
   perusahaanId: 'perusahaanId'
 } as const
 
@@ -346,6 +358,44 @@ export const PenugasanProyekScalarFieldEnum = {
 } as const
 
 export type PenugasanProyekScalarFieldEnum = (typeof PenugasanProyekScalarFieldEnum)[keyof typeof PenugasanProyekScalarFieldEnum]
+
+
+export const TautanAcaraAbsenScalarFieldEnum = {
+  absenEventId: 'absenEventId',
+  proyekId: 'proyekId',
+  nama: 'nama',
+  mulai: 'mulai',
+  selesai: 'selesai',
+  caraCocok: 'caraCocok',
+  catatan: 'catatan',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada'
+} as const
+
+export type TautanAcaraAbsenScalarFieldEnum = (typeof TautanAcaraAbsenScalarFieldEnum)[keyof typeof TautanAcaraAbsenScalarFieldEnum]
+
+
+export const ArsipHonorLamaScalarFieldEnum = {
+  id: 'id',
+  sumberEventId: 'sumberEventId',
+  sumberCrewId: 'sumberCrewId',
+  status: 'status',
+  karyawanId: 'karyawanId',
+  proyekId: 'proyekId',
+  namaCrew: 'namaCrew',
+  namaEvent: 'namaEvent',
+  klienEvent: 'klienEvent',
+  lokasiEvent: 'lokasiEvent',
+  tanggalEvent: 'tanggalEvent',
+  jobdesc: 'jobdesc',
+  honor: 'honor',
+  dibayar: 'dibayar',
+  dibayarPada: 'dibayarPada',
+  caraTaut: 'caraTaut',
+  diimporPada: 'diimporPada'
+} as const
+
+export type ArsipHonorLamaScalarFieldEnum = (typeof ArsipHonorLamaScalarFieldEnum)[keyof typeof ArsipHonorLamaScalarFieldEnum]
 
 
 export const MitraScalarFieldEnum = {

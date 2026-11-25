@@ -32,6 +32,8 @@ async function main() {
   await db.mitraProyek.deleteMany();
   await db.mitra.deleteMany();
   await db.penugasanProyek.deleteMany();
+  await db.tautanAcaraAbsen.deleteMany();
+  await db.arsipHonorLama.deleteMany();
   await db.barisAnggaranProyek.deleteMany();
   await db.akunKategoriAnggaran.deleteMany();
   await db.kategoriAnggaran.deleteMany();

@@ -73,6 +73,11 @@ enum SumberJurnal {
   MITRA_PROYEK
 }
 
+enum JenisKaryawan {
+  INHOUSE
+  FREELANCE
+}
+
 enum StatusAset {
   AKTIF
   DIJUAL
@@ -550,10 +555,29 @@ model Karyawan {
   akunBeban        Akun?             @relation("AkunBebanKaryawan", fields: [akunBebanId], references: [id])
   barisPenggajian  BarisPenggajian[]
   dibuatPada       DateTime          @default(now())
+  diubahPada       DateTime          @default(now()) @updatedAt
+
+  /// Jenis hubungan kerja: INHOUSE (staf, gaji bulanan) atau FREELANCE (crew lepas, honor per event)
+  jenis        JenisKaryawan @default(INHOUSE)
+  /// Status PTKP untuk PPh 21 (TK/0 sampai TK/3, K/0 sampai K/3, K/I/0 sampai K/I/3); daftar di src/lib/karyawan.ts
+  statusPtkp   String?
+  /// NIK KTP 16 digit
+  nik          String?
+  /// NPWP 15 atau 16 digit (tanpa tanda baca)
+  npwp         String?
+  /// Nomor HP format 62xxxxxxxxxx
+  telepon      String?
+  /// Rekening pembayaran gaji atau honor. Hanya tampil bagi pemegang hak SDM (sdm.lihat).
+  bankNama     String?
+  bankRekening String?
+  bankAtasNama String?
+  /// Id User di dproabsent (absen.dpro.events); kunci sinkron crew. Diisi impor atau integrasi, bukan formulir.
+  absenUserId  Int?          @unique
 
   /// Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
-  perusahaanId String     @default("utama")
-  perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
+  perusahaanId    String           @default("utama")
+  perusahaan      Perusahaan       @relation(fields: [perusahaanId], references: [id])
+  arsipHonorLamas ArsipHonorLama[]
 
   @@unique([penggunaId, perusahaanId])
   @@index([departemenId])
@@ -581,6 +605,54 @@ model PenugasanProyek {
 
   @@unique([karyawanId, proyekId, peran])
   @@index([proyekId])
+}
+
+/// Tautan acara di dproabsent ke Proyek. Satu Proyek boleh punya beberapa acara absen (loading, hari H). nama, mulai,
+/// selesai salinan dari absen saat ditautkan (penulisnya integrasi absen). caraCocok mencatat asal tautan:
+/// KUAT (cocok otomatis), DIPERIKSA (diputuskan manual), BARU (Proyek dibuat dari absen), INTEGRASI (dikirim absen).
+model TautanAcaraAbsen {
+  absenEventId Int       @id
+  proyekId     String
+  proyek       Proyek    @relation(fields: [proyekId], references: [id], onDelete: Restrict)
+  nama         String
+  mulai        DateTime?
+  selesai      DateTime?
+  caraCocok    String    @default("INTEGRASI")
+  catatan      String?
+  dibuatPada   DateTime  @default(now())
+  diubahPada   DateTime  @default(now()) @updatedAt
+
+  @@index([proyekId])
+}
+
+/// Arsip honor crew lama dari aplikasi dproduction (tabel Assignment), hanya catatan baca. Status selalu NONAKTIF dan
+/// tanpa jurnal karena sudah lewat pembukuan. Tidak ada aksi aplikasi yang menulis tabel ini; isinya dari skrip impor.
+model ArsipHonorLama {
+  id            Int       @id
+  /// Id WorkspaceEvent dan Crew di dproduction
+  sumberEventId Int
+  sumberCrewId  Int
+  status        String    @default("NONAKTIF")
+  karyawanId    String?
+  karyawan      Karyawan? @relation(fields: [karyawanId], references: [id], onDelete: SetNull)
+  proyekId      String?
+  proyek        Proyek?   @relation(fields: [proyekId], references: [id], onDelete: SetNull)
+  namaCrew      String
+  namaEvent     String
+  klienEvent    String?
+  lokasiEvent   String?
+  tanggalEvent  DateTime?
+  jobdesc       String?
+  honor         Decimal   @db.Decimal(18, 2)
+  dibayar       Boolean
+  dibayarPada   DateTime?
+  /// Cara karyawan dan proyek ditautkan saat impor (mis. "karyawan:legacyId proyek:tanggal+nama")
+  caraTaut      String?
+  diimporPada   DateTime  @default(now())
+
+  @@index([karyawanId])
+  @@index([proyekId])
+  @@index([sumberEventId])
 }
 
 /// Data induk mitra bagi hasil. MitraProyek menaut ke sini supaya satu mitra di banyak proyek tetap satu identitas.
@@ -702,6 +774,8 @@ model Proyek {
   mitra           MitraProyek[]
   talanganMitra   TalanganMitra[]
   penugasan       PenugasanProyek[]
+  acaraAbsen      TautanAcaraAbsen[]
+  arsipHonor      ArsipHonorLama[]
   pembayaranMitra PembayaranMitra[]
 
   // ---- modul Pemasaran (D6) ----

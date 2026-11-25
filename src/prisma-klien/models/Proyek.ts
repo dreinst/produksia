@@ -302,6 +302,8 @@ export type ProyekWhereInput = {
   mitra?: Prisma.MitraProyekListRelationFilter
   talanganMitra?: Prisma.TalanganMitraListRelationFilter
   penugasan?: Prisma.PenugasanProyekListRelationFilter
+  acaraAbsen?: Prisma.TautanAcaraAbsenListRelationFilter
+  arsipHonor?: Prisma.ArsipHonorLamaListRelationFilter
   pembayaranMitra?: Prisma.PembayaranMitraListRelationFilter
   konten?: Prisma.KontenListRelationFilter
   tugasDesain?: Prisma.TugasDesainListRelationFilter
@@ -340,6 +342,8 @@ export type ProyekOrderByWithRelationInput = {
   mitra?: Prisma.MitraProyekOrderByRelationAggregateInput
   talanganMitra?: Prisma.TalanganMitraOrderByRelationAggregateInput
   penugasan?: Prisma.PenugasanProyekOrderByRelationAggregateInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenOrderByRelationAggregateInput
+  arsipHonor?: Prisma.ArsipHonorLamaOrderByRelationAggregateInput
   pembayaranMitra?: Prisma.PembayaranMitraOrderByRelationAggregateInput
   konten?: Prisma.KontenOrderByRelationAggregateInput
   tugasDesain?: Prisma.TugasDesainOrderByRelationAggregateInput
@@ -381,6 +385,8 @@ export type ProyekWhereUniqueInput = Prisma.AtLeast<{
   mitra?: Prisma.MitraProyekListRelationFilter
   talanganMitra?: Prisma.TalanganMitraListRelationFilter
   penugasan?: Prisma.PenugasanProyekListRelationFilter
+  acaraAbsen?: Prisma.TautanAcaraAbsenListRelationFilter
+  arsipHonor?: Prisma.ArsipHonorLamaListRelationFilter
   pembayaranMitra?: Prisma.PembayaranMitraListRelationFilter
   konten?: Prisma.KontenListRelationFilter
   tugasDesain?: Prisma.TugasDesainListRelationFilter
@@ -457,6 +463,8 @@ export type ProyekCreateInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -493,6 +501,8 @@ export type ProyekUncheckedCreateInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -529,6 +539,8 @@ export type ProyekUpdateInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -565,6 +577,8 @@ export type ProyekUncheckedUpdateInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -781,6 +795,36 @@ export type ProyekUpdateOneRequiredWithoutPenugasanNestedInput = {
   upsert?: Prisma.ProyekUpsertWithoutPenugasanInput
   connect?: Prisma.ProyekWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProyekUpdateToOneWithWhereWithoutPenugasanInput, Prisma.ProyekUpdateWithoutPenugasanInput>, Prisma.ProyekUncheckedUpdateWithoutPenugasanInput>
+}
+
+export type ProyekCreateNestedOneWithoutAcaraAbsenInput = {
+  create?: Prisma.XOR<Prisma.ProyekCreateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedCreateWithoutAcaraAbsenInput>
+  connectOrCreate?: Prisma.ProyekCreateOrConnectWithoutAcaraAbsenInput
+  connect?: Prisma.ProyekWhereUniqueInput
+}
+
+export type ProyekUpdateOneRequiredWithoutAcaraAbsenNestedInput = {
+  create?: Prisma.XOR<Prisma.ProyekCreateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedCreateWithoutAcaraAbsenInput>
+  connectOrCreate?: Prisma.ProyekCreateOrConnectWithoutAcaraAbsenInput
+  upsert?: Prisma.ProyekUpsertWithoutAcaraAbsenInput
+  connect?: Prisma.ProyekWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProyekUpdateToOneWithWhereWithoutAcaraAbsenInput, Prisma.ProyekUpdateWithoutAcaraAbsenInput>, Prisma.ProyekUncheckedUpdateWithoutAcaraAbsenInput>
+}
+
+export type ProyekCreateNestedOneWithoutArsipHonorInput = {
+  create?: Prisma.XOR<Prisma.ProyekCreateWithoutArsipHonorInput, Prisma.ProyekUncheckedCreateWithoutArsipHonorInput>
+  connectOrCreate?: Prisma.ProyekCreateOrConnectWithoutArsipHonorInput
+  connect?: Prisma.ProyekWhereUniqueInput
+}
+
+export type ProyekUpdateOneWithoutArsipHonorNestedInput = {
+  create?: Prisma.XOR<Prisma.ProyekCreateWithoutArsipHonorInput, Prisma.ProyekUncheckedCreateWithoutArsipHonorInput>
+  connectOrCreate?: Prisma.ProyekCreateOrConnectWithoutArsipHonorInput
+  upsert?: Prisma.ProyekUpsertWithoutArsipHonorInput
+  disconnect?: Prisma.ProyekWhereInput | boolean
+  delete?: Prisma.ProyekWhereInput | boolean
+  connect?: Prisma.ProyekWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProyekUpdateToOneWithWhereWithoutArsipHonorInput, Prisma.ProyekUpdateWithoutArsipHonorInput>, Prisma.ProyekUncheckedUpdateWithoutArsipHonorInput>
 }
 
 export type ProyekCreateNestedManyWithoutPelangganInput = {
@@ -1116,6 +1160,8 @@ export type ProyekCreateWithoutPerusahaanInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1151,6 +1197,8 @@ export type ProyekUncheckedCreateWithoutPerusahaanInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -1231,6 +1279,8 @@ export type ProyekCreateWithoutAntarSebagaiProyekPemberiInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1266,6 +1316,8 @@ export type ProyekUncheckedCreateWithoutAntarSebagaiProyekPemberiInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -1306,6 +1358,8 @@ export type ProyekCreateWithoutAntarSebagaiProyekPenerimaInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1341,6 +1395,8 @@ export type ProyekUncheckedCreateWithoutAntarSebagaiProyekPenerimaInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -1392,6 +1448,8 @@ export type ProyekUpdateWithoutAntarSebagaiProyekPemberiInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -1427,6 +1485,8 @@ export type ProyekUncheckedUpdateWithoutAntarSebagaiProyekPemberiInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -1473,6 +1533,8 @@ export type ProyekUpdateWithoutAntarSebagaiProyekPenerimaInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -1508,6 +1570,8 @@ export type ProyekUncheckedUpdateWithoutAntarSebagaiProyekPenerimaInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -1543,6 +1607,8 @@ export type ProyekCreateWithoutPenugasanInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutProyekInput
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1578,6 +1644,8 @@ export type ProyekUncheckedCreateWithoutPenugasanInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutProyekInput
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -1629,6 +1697,8 @@ export type ProyekUpdateWithoutPenugasanInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutProyekNestedInput
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -1664,6 +1734,336 @@ export type ProyekUncheckedUpdateWithoutPenugasanInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutProyekNestedInput
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
+  konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
+  tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
+  kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutProyekNestedInput
+}
+
+export type ProyekCreateWithoutAcaraAbsenInput = {
+  id?: string
+  kode: string
+  nama: string
+  status?: string
+  nilaiKontrak?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Date | string | null
+  tanggalSelesai?: Date | string | null
+  keterangan?: string | null
+  warna?: string | null
+  namaKlien?: string | null
+  pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
+  penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
+  pesanan?: Prisma.PesananPenjualanCreateNestedManyWithoutProyekInput
+  pesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutProyekInput
+  jurnal?: Prisma.JurnalCreateNestedManyWithoutProyekInput
+  penggajian?: Prisma.PenggajianCreateNestedManyWithoutProyekInput
+  dokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutProyekInput
+  peminjaman?: Prisma.PeminjamanBarangCreateNestedManyWithoutProyekInput
+  kerusakan?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutProyekInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutProyekPemberiInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutProyekPenerimaInput
+  berkas?: Prisma.BerkasCreateNestedManyWithoutProyekInput
+  aksesBerkas?: Prisma.AksesBerkasProyekCreateNestedOneWithoutProyekInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutProyekInput
+  mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
+  talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
+  penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
+  pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
+  konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
+  tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
+  kampanye?: Prisma.KampanyeCreateNestedManyWithoutProyekInput
+}
+
+export type ProyekUncheckedCreateWithoutAcaraAbsenInput = {
+  id?: string
+  kode: string
+  nama: string
+  pelangganId?: string | null
+  status?: string
+  nilaiKontrak?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Date | string | null
+  tanggalSelesai?: Date | string | null
+  keterangan?: string | null
+  warna?: string | null
+  namaKlien?: string | null
+  perusahaanId?: string
+  penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
+  pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutProyekInput
+  jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutProyekInput
+  penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutProyekInput
+  dokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutProyekInput
+  peminjaman?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutProyekInput
+  kerusakan?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutProyekInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutProyekPemberiInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutProyekPenerimaInput
+  berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutProyekInput
+  aksesBerkas?: Prisma.AksesBerkasProyekUncheckedCreateNestedOneWithoutProyekInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutProyekInput
+  mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
+  penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
+  konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
+  tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
+  kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutProyekInput
+}
+
+export type ProyekCreateOrConnectWithoutAcaraAbsenInput = {
+  where: Prisma.ProyekWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProyekCreateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedCreateWithoutAcaraAbsenInput>
+}
+
+export type ProyekUpsertWithoutAcaraAbsenInput = {
+  update: Prisma.XOR<Prisma.ProyekUpdateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedUpdateWithoutAcaraAbsenInput>
+  create: Prisma.XOR<Prisma.ProyekCreateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedCreateWithoutAcaraAbsenInput>
+  where?: Prisma.ProyekWhereInput
+}
+
+export type ProyekUpdateToOneWithWhereWithoutAcaraAbsenInput = {
+  where?: Prisma.ProyekWhereInput
+  data: Prisma.XOR<Prisma.ProyekUpdateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedUpdateWithoutAcaraAbsenInput>
+}
+
+export type ProyekUpdateWithoutAcaraAbsenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKontrak?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalSelesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
+  penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
+  pesanan?: Prisma.PesananPenjualanUpdateManyWithoutProyekNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutProyekNestedInput
+  jurnal?: Prisma.JurnalUpdateManyWithoutProyekNestedInput
+  penggajian?: Prisma.PenggajianUpdateManyWithoutProyekNestedInput
+  dokumenKas?: Prisma.DokumenKasUpdateManyWithoutProyekNestedInput
+  peminjaman?: Prisma.PeminjamanBarangUpdateManyWithoutProyekNestedInput
+  kerusakan?: Prisma.LaporanKerusakanBarangUpdateManyWithoutProyekNestedInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutProyekPemberiNestedInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutProyekPenerimaNestedInput
+  berkas?: Prisma.BerkasUpdateManyWithoutProyekNestedInput
+  aksesBerkas?: Prisma.AksesBerkasProyekUpdateOneWithoutProyekNestedInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutProyekNestedInput
+  mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
+  talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
+  penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
+  konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
+  tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
+  kampanye?: Prisma.KampanyeUpdateManyWithoutProyekNestedInput
+}
+
+export type ProyekUncheckedUpdateWithoutAcaraAbsenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  pelangganId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKontrak?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalSelesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
+  pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutProyekNestedInput
+  jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutProyekNestedInput
+  penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutProyekNestedInput
+  dokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutProyekNestedInput
+  peminjaman?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutProyekNestedInput
+  kerusakan?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutProyekNestedInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutProyekPemberiNestedInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutProyekPenerimaNestedInput
+  berkas?: Prisma.BerkasUncheckedUpdateManyWithoutProyekNestedInput
+  aksesBerkas?: Prisma.AksesBerkasProyekUncheckedUpdateOneWithoutProyekNestedInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutProyekNestedInput
+  mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
+  penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
+  konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
+  tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
+  kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutProyekNestedInput
+}
+
+export type ProyekCreateWithoutArsipHonorInput = {
+  id?: string
+  kode: string
+  nama: string
+  status?: string
+  nilaiKontrak?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Date | string | null
+  tanggalSelesai?: Date | string | null
+  keterangan?: string | null
+  warna?: string | null
+  namaKlien?: string | null
+  pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
+  penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
+  pesanan?: Prisma.PesananPenjualanCreateNestedManyWithoutProyekInput
+  pesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutProyekInput
+  jurnal?: Prisma.JurnalCreateNestedManyWithoutProyekInput
+  penggajian?: Prisma.PenggajianCreateNestedManyWithoutProyekInput
+  dokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutProyekInput
+  peminjaman?: Prisma.PeminjamanBarangCreateNestedManyWithoutProyekInput
+  kerusakan?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutProyekInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutProyekPemberiInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutProyekPenerimaInput
+  berkas?: Prisma.BerkasCreateNestedManyWithoutProyekInput
+  aksesBerkas?: Prisma.AksesBerkasProyekCreateNestedOneWithoutProyekInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutProyekInput
+  mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
+  talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
+  penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
+  konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
+  tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
+  kampanye?: Prisma.KampanyeCreateNestedManyWithoutProyekInput
+}
+
+export type ProyekUncheckedCreateWithoutArsipHonorInput = {
+  id?: string
+  kode: string
+  nama: string
+  pelangganId?: string | null
+  status?: string
+  nilaiKontrak?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Date | string | null
+  tanggalSelesai?: Date | string | null
+  keterangan?: string | null
+  warna?: string | null
+  namaKlien?: string | null
+  perusahaanId?: string
+  penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
+  pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutProyekInput
+  jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutProyekInput
+  penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutProyekInput
+  dokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutProyekInput
+  peminjaman?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutProyekInput
+  kerusakan?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutProyekInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutProyekPemberiInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutProyekPenerimaInput
+  berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutProyekInput
+  aksesBerkas?: Prisma.AksesBerkasProyekUncheckedCreateNestedOneWithoutProyekInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutProyekInput
+  mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
+  penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
+  konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
+  tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
+  kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutProyekInput
+}
+
+export type ProyekCreateOrConnectWithoutArsipHonorInput = {
+  where: Prisma.ProyekWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProyekCreateWithoutArsipHonorInput, Prisma.ProyekUncheckedCreateWithoutArsipHonorInput>
+}
+
+export type ProyekUpsertWithoutArsipHonorInput = {
+  update: Prisma.XOR<Prisma.ProyekUpdateWithoutArsipHonorInput, Prisma.ProyekUncheckedUpdateWithoutArsipHonorInput>
+  create: Prisma.XOR<Prisma.ProyekCreateWithoutArsipHonorInput, Prisma.ProyekUncheckedCreateWithoutArsipHonorInput>
+  where?: Prisma.ProyekWhereInput
+}
+
+export type ProyekUpdateToOneWithWhereWithoutArsipHonorInput = {
+  where?: Prisma.ProyekWhereInput
+  data: Prisma.XOR<Prisma.ProyekUpdateWithoutArsipHonorInput, Prisma.ProyekUncheckedUpdateWithoutArsipHonorInput>
+}
+
+export type ProyekUpdateWithoutArsipHonorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKontrak?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalSelesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
+  penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
+  pesanan?: Prisma.PesananPenjualanUpdateManyWithoutProyekNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutProyekNestedInput
+  jurnal?: Prisma.JurnalUpdateManyWithoutProyekNestedInput
+  penggajian?: Prisma.PenggajianUpdateManyWithoutProyekNestedInput
+  dokumenKas?: Prisma.DokumenKasUpdateManyWithoutProyekNestedInput
+  peminjaman?: Prisma.PeminjamanBarangUpdateManyWithoutProyekNestedInput
+  kerusakan?: Prisma.LaporanKerusakanBarangUpdateManyWithoutProyekNestedInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutProyekPemberiNestedInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutProyekPenerimaNestedInput
+  berkas?: Prisma.BerkasUpdateManyWithoutProyekNestedInput
+  aksesBerkas?: Prisma.AksesBerkasProyekUpdateOneWithoutProyekNestedInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutProyekNestedInput
+  mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
+  talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
+  penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
+  konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
+  tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
+  kampanye?: Prisma.KampanyeUpdateManyWithoutProyekNestedInput
+}
+
+export type ProyekUncheckedUpdateWithoutArsipHonorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  pelangganId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKontrak?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  anggaranBiaya?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalSelesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
+  pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutProyekNestedInput
+  jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutProyekNestedInput
+  penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutProyekNestedInput
+  dokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutProyekNestedInput
+  peminjaman?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutProyekNestedInput
+  kerusakan?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutProyekNestedInput
+  antarSebagaiProyekPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutProyekPemberiNestedInput
+  antarSebagaiProyekPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutProyekPenerimaNestedInput
+  berkas?: Prisma.BerkasUncheckedUpdateManyWithoutProyekNestedInput
+  aksesBerkas?: Prisma.AksesBerkasProyekUncheckedUpdateOneWithoutProyekNestedInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutProyekNestedInput
+  mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
+  penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -1699,6 +2099,8 @@ export type ProyekCreateWithoutPelangganInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1734,6 +2136,8 @@ export type ProyekUncheckedCreateWithoutPelangganInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -1795,6 +2199,8 @@ export type ProyekCreateWithoutPenawaranInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1830,6 +2236,8 @@ export type ProyekUncheckedCreateWithoutPenawaranInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -1881,6 +2289,8 @@ export type ProyekUpdateWithoutPenawaranInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -1916,6 +2326,8 @@ export type ProyekUncheckedUpdateWithoutPenawaranInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -1951,6 +2363,8 @@ export type ProyekCreateWithoutPesananInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -1986,6 +2400,8 @@ export type ProyekUncheckedCreateWithoutPesananInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2037,6 +2453,8 @@ export type ProyekUpdateWithoutPesananInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -2072,6 +2490,8 @@ export type ProyekUncheckedUpdateWithoutPesananInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -2107,6 +2527,8 @@ export type ProyekCreateWithoutPesananPembelianInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -2142,6 +2564,8 @@ export type ProyekUncheckedCreateWithoutPesananPembelianInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2193,6 +2617,8 @@ export type ProyekUpdateWithoutPesananPembelianInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -2228,6 +2654,8 @@ export type ProyekUncheckedUpdateWithoutPesananPembelianInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -2263,6 +2691,8 @@ export type ProyekCreateWithoutJurnalInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -2298,6 +2728,8 @@ export type ProyekUncheckedCreateWithoutJurnalInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2349,6 +2781,8 @@ export type ProyekUpdateWithoutJurnalInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -2384,6 +2818,8 @@ export type ProyekUncheckedUpdateWithoutJurnalInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -2419,6 +2855,8 @@ export type ProyekCreateWithoutDokumenKasInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -2454,6 +2892,8 @@ export type ProyekUncheckedCreateWithoutDokumenKasInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2505,6 +2945,8 @@ export type ProyekUpdateWithoutDokumenKasInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -2540,6 +2982,8 @@ export type ProyekUncheckedUpdateWithoutDokumenKasInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -2575,6 +3019,8 @@ export type ProyekCreateWithoutPeminjamanInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -2610,6 +3056,8 @@ export type ProyekUncheckedCreateWithoutPeminjamanInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2661,6 +3109,8 @@ export type ProyekUpdateWithoutPeminjamanInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -2696,6 +3146,8 @@ export type ProyekUncheckedUpdateWithoutPeminjamanInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -2731,6 +3183,8 @@ export type ProyekCreateWithoutKerusakanInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -2766,6 +3220,8 @@ export type ProyekUncheckedCreateWithoutKerusakanInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2817,6 +3273,8 @@ export type ProyekUpdateWithoutKerusakanInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -2852,6 +3310,8 @@ export type ProyekUncheckedUpdateWithoutKerusakanInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -2887,6 +3347,8 @@ export type ProyekCreateWithoutPenggajianInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -2922,6 +3384,8 @@ export type ProyekUncheckedCreateWithoutPenggajianInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -2973,6 +3437,8 @@ export type ProyekUpdateWithoutPenggajianInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -3008,6 +3474,8 @@ export type ProyekUncheckedUpdateWithoutPenggajianInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -3043,6 +3511,8 @@ export type ProyekCreateWithoutBerkasInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -3078,6 +3548,8 @@ export type ProyekUncheckedCreateWithoutBerkasInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -3129,6 +3601,8 @@ export type ProyekUpdateWithoutBerkasInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -3164,6 +3638,8 @@ export type ProyekUncheckedUpdateWithoutBerkasInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -3199,6 +3675,8 @@ export type ProyekCreateWithoutAksesBerkasInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -3234,6 +3712,8 @@ export type ProyekUncheckedCreateWithoutAksesBerkasInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -3285,6 +3765,8 @@ export type ProyekUpdateWithoutAksesBerkasInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -3320,6 +3802,8 @@ export type ProyekUncheckedUpdateWithoutAksesBerkasInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -3355,6 +3839,8 @@ export type ProyekCreateWithoutBarisAnggaranInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -3390,6 +3876,8 @@ export type ProyekUncheckedCreateWithoutBarisAnggaranInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -3441,6 +3929,8 @@ export type ProyekUpdateWithoutBarisAnggaranInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -3476,6 +3966,8 @@ export type ProyekUncheckedUpdateWithoutBarisAnggaranInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -3511,6 +4003,8 @@ export type ProyekCreateWithoutMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -3546,6 +4040,8 @@ export type ProyekUncheckedCreateWithoutMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -3597,6 +4093,8 @@ export type ProyekUpdateWithoutMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -3632,6 +4130,8 @@ export type ProyekUncheckedUpdateWithoutMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -3667,6 +4167,8 @@ export type ProyekCreateWithoutTalanganMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutProyekInput
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -3702,6 +4204,8 @@ export type ProyekUncheckedCreateWithoutTalanganMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutProyekInput
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -3753,6 +4257,8 @@ export type ProyekUpdateWithoutTalanganMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutProyekNestedInput
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -3788,6 +4294,8 @@ export type ProyekUncheckedUpdateWithoutTalanganMitraInput = {
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutProyekNestedInput
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -3824,6 +4332,8 @@ export type ProyekCreateWithoutPembayaranMitraInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
   kampanye?: Prisma.KampanyeCreateNestedManyWithoutProyekInput
@@ -3859,6 +4369,8 @@ export type ProyekUncheckedCreateWithoutPembayaranMitraInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
   kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutProyekInput
@@ -3910,6 +4422,8 @@ export type ProyekUpdateWithoutPembayaranMitraInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
   kampanye?: Prisma.KampanyeUpdateManyWithoutProyekNestedInput
@@ -3945,6 +4459,8 @@ export type ProyekUncheckedUpdateWithoutPembayaranMitraInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
   kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutProyekNestedInput
@@ -3980,6 +4496,8 @@ export type ProyekCreateWithoutKontenInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
   kampanye?: Prisma.KampanyeCreateNestedManyWithoutProyekInput
@@ -4015,6 +4533,8 @@ export type ProyekUncheckedCreateWithoutKontenInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
   kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutProyekInput
@@ -4066,6 +4586,8 @@ export type ProyekUpdateWithoutKontenInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
   kampanye?: Prisma.KampanyeUpdateManyWithoutProyekNestedInput
@@ -4101,6 +4623,8 @@ export type ProyekUncheckedUpdateWithoutKontenInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
   kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutProyekNestedInput
@@ -4136,6 +4660,8 @@ export type ProyekCreateWithoutTugasDesainInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   kampanye?: Prisma.KampanyeCreateNestedManyWithoutProyekInput
@@ -4171,6 +4697,8 @@ export type ProyekUncheckedCreateWithoutTugasDesainInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutProyekInput
@@ -4222,6 +4750,8 @@ export type ProyekUpdateWithoutTugasDesainInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   kampanye?: Prisma.KampanyeUpdateManyWithoutProyekNestedInput
@@ -4257,6 +4787,8 @@ export type ProyekUncheckedUpdateWithoutTugasDesainInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutProyekNestedInput
@@ -4292,6 +4824,8 @@ export type ProyekCreateWithoutKampanyeInput = {
   mitra?: Prisma.MitraProyekCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutProyekInput
@@ -4327,6 +4861,8 @@ export type ProyekUncheckedCreateWithoutKampanyeInput = {
   mitra?: Prisma.MitraProyekUncheckedCreateNestedManyWithoutProyekInput
   talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutProyekInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutProyekInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedCreateNestedManyWithoutProyekInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutProyekInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutProyekInput
   konten?: Prisma.KontenUncheckedCreateNestedManyWithoutProyekInput
   tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutProyekInput
@@ -4378,6 +4914,8 @@ export type ProyekUpdateWithoutKampanyeInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -4413,6 +4951,8 @@ export type ProyekUncheckedUpdateWithoutKampanyeInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -4462,6 +5002,8 @@ export type ProyekUpdateWithoutPerusahaanInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -4497,6 +5039,8 @@ export type ProyekUncheckedUpdateWithoutPerusahaanInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -4562,6 +5106,8 @@ export type ProyekUpdateWithoutPelangganInput = {
   mitra?: Prisma.MitraProyekUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUpdateManyWithoutProyekNestedInput
@@ -4597,6 +5143,8 @@ export type ProyekUncheckedUpdateWithoutPelangganInput = {
   mitra?: Prisma.MitraProyekUncheckedUpdateManyWithoutProyekNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutProyekNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutProyekNestedInput
+  acaraAbsen?: Prisma.TautanAcaraAbsenUncheckedUpdateManyWithoutProyekNestedInput
+  arsipHonor?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutProyekNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutProyekNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutProyekNestedInput
   tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutProyekNestedInput
@@ -4639,6 +5187,8 @@ export type ProyekCountOutputType = {
   mitra: number
   talanganMitra: number
   penugasan: number
+  acaraAbsen: number
+  arsipHonor: number
   pembayaranMitra: number
   konten: number
   tugasDesain: number
@@ -4661,6 +5211,8 @@ export type ProyekCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   mitra?: boolean | ProyekCountOutputTypeCountMitraArgs
   talanganMitra?: boolean | ProyekCountOutputTypeCountTalanganMitraArgs
   penugasan?: boolean | ProyekCountOutputTypeCountPenugasanArgs
+  acaraAbsen?: boolean | ProyekCountOutputTypeCountAcaraAbsenArgs
+  arsipHonor?: boolean | ProyekCountOutputTypeCountArsipHonorArgs
   pembayaranMitra?: boolean | ProyekCountOutputTypeCountPembayaranMitraArgs
   konten?: boolean | ProyekCountOutputTypeCountKontenArgs
   tugasDesain?: boolean | ProyekCountOutputTypeCountTugasDesainArgs
@@ -4785,6 +5337,20 @@ export type ProyekCountOutputTypeCountPenugasanArgs<ExtArgs extends runtime.Type
 /**
  * ProyekCountOutputType without action
  */
+export type ProyekCountOutputTypeCountAcaraAbsenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TautanAcaraAbsenWhereInput
+}
+
+/**
+ * ProyekCountOutputType without action
+ */
+export type ProyekCountOutputTypeCountArsipHonorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ArsipHonorLamaWhereInput
+}
+
+/**
+ * ProyekCountOutputType without action
+ */
 export type ProyekCountOutputTypeCountPembayaranMitraArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PembayaranMitraWhereInput
 }
@@ -4843,6 +5409,8 @@ export type ProyekSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   mitra?: boolean | Prisma.Proyek$mitraArgs<ExtArgs>
   talanganMitra?: boolean | Prisma.Proyek$talanganMitraArgs<ExtArgs>
   penugasan?: boolean | Prisma.Proyek$penugasanArgs<ExtArgs>
+  acaraAbsen?: boolean | Prisma.Proyek$acaraAbsenArgs<ExtArgs>
+  arsipHonor?: boolean | Prisma.Proyek$arsipHonorArgs<ExtArgs>
   pembayaranMitra?: boolean | Prisma.Proyek$pembayaranMitraArgs<ExtArgs>
   konten?: boolean | Prisma.Proyek$kontenArgs<ExtArgs>
   tugasDesain?: boolean | Prisma.Proyek$tugasDesainArgs<ExtArgs>
@@ -4922,6 +5490,8 @@ export type ProyekInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   mitra?: boolean | Prisma.Proyek$mitraArgs<ExtArgs>
   talanganMitra?: boolean | Prisma.Proyek$talanganMitraArgs<ExtArgs>
   penugasan?: boolean | Prisma.Proyek$penugasanArgs<ExtArgs>
+  acaraAbsen?: boolean | Prisma.Proyek$acaraAbsenArgs<ExtArgs>
+  arsipHonor?: boolean | Prisma.Proyek$arsipHonorArgs<ExtArgs>
   pembayaranMitra?: boolean | Prisma.Proyek$pembayaranMitraArgs<ExtArgs>
   konten?: boolean | Prisma.Proyek$kontenArgs<ExtArgs>
   tugasDesain?: boolean | Prisma.Proyek$tugasDesainArgs<ExtArgs>
@@ -4958,6 +5528,8 @@ export type $ProyekPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     mitra: Prisma.$MitraProyekPayload<ExtArgs>[]
     talanganMitra: Prisma.$TalanganMitraPayload<ExtArgs>[]
     penugasan: Prisma.$PenugasanProyekPayload<ExtArgs>[]
+    acaraAbsen: Prisma.$TautanAcaraAbsenPayload<ExtArgs>[]
+    arsipHonor: Prisma.$ArsipHonorLamaPayload<ExtArgs>[]
     pembayaranMitra: Prisma.$PembayaranMitraPayload<ExtArgs>[]
     konten: Prisma.$KontenPayload<ExtArgs>[]
     tugasDesain: Prisma.$TugasDesainPayload<ExtArgs>[]
@@ -5401,6 +5973,8 @@ export interface Prisma__ProyekClient<T, Null = never, ExtArgs extends runtime.T
   mitra<T extends Prisma.Proyek$mitraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$mitraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MitraProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   talanganMitra<T extends Prisma.Proyek$talanganMitraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$talanganMitraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalanganMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   penugasan<T extends Prisma.Proyek$penugasanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$penugasanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PenugasanProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  acaraAbsen<T extends Prisma.Proyek$acaraAbsenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$acaraAbsenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TautanAcaraAbsenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  arsipHonor<T extends Prisma.Proyek$arsipHonorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$arsipHonorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArsipHonorLamaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pembayaranMitra<T extends Prisma.Proyek$pembayaranMitraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$pembayaranMitraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PembayaranMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   konten<T extends Prisma.Proyek$kontenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$kontenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KontenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tugasDesain<T extends Prisma.Proyek$tugasDesainArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proyek$tugasDesainArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TugasDesainPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6243,6 +6817,54 @@ export type Proyek$penugasanArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PenugasanProyekScalarFieldEnum | Prisma.PenugasanProyekScalarFieldEnum[]
+}
+
+/**
+ * Proyek.acaraAbsen
+ */
+export type Proyek$acaraAbsenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TautanAcaraAbsen
+   */
+  select?: Prisma.TautanAcaraAbsenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TautanAcaraAbsen
+   */
+  omit?: Prisma.TautanAcaraAbsenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TautanAcaraAbsenInclude<ExtArgs> | null
+  where?: Prisma.TautanAcaraAbsenWhereInput
+  orderBy?: Prisma.TautanAcaraAbsenOrderByWithRelationInput | Prisma.TautanAcaraAbsenOrderByWithRelationInput[]
+  cursor?: Prisma.TautanAcaraAbsenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TautanAcaraAbsenScalarFieldEnum | Prisma.TautanAcaraAbsenScalarFieldEnum[]
+}
+
+/**
+ * Proyek.arsipHonor
+ */
+export type Proyek$arsipHonorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ArsipHonorLama
+   */
+  select?: Prisma.ArsipHonorLamaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ArsipHonorLama
+   */
+  omit?: Prisma.ArsipHonorLamaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ArsipHonorLamaInclude<ExtArgs> | null
+  where?: Prisma.ArsipHonorLamaWhereInput
+  orderBy?: Prisma.ArsipHonorLamaOrderByWithRelationInput | Prisma.ArsipHonorLamaOrderByWithRelationInput[]
+  cursor?: Prisma.ArsipHonorLamaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ArsipHonorLamaScalarFieldEnum | Prisma.ArsipHonorLamaScalarFieldEnum[]
 }
 
 /**

@@ -77,6 +77,14 @@ export const SumberJurnal = {
 export type SumberJurnal = (typeof SumberJurnal)[keyof typeof SumberJurnal]
 
 
+export const JenisKaryawan = {
+  INHOUSE: 'INHOUSE',
+  FREELANCE: 'FREELANCE'
+} as const
+
+export type JenisKaryawan = (typeof JenisKaryawan)[keyof typeof JenisKaryawan]
+
+
 export const StatusAset = {
   AKTIF: 'AKTIF',
   DIJUAL: 'DIJUAL',

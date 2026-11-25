@@ -1,3 +1,5 @@
+import { DAFTAR_PTKP } from "@/lib/karyawan";
+
 export type KonfigurasiBidang = {
   nama: string;
   label: string;
@@ -59,6 +61,7 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { nama: "kode", label: "Kode", jenis: "text", wajib: true },
       { nama: "nama", label: "Nama", jenis: "text", wajib: true },
       { nama: BIDANG_PERUSAHAAN, label: "Perusahaan pemberi kerja", jenis: "select", wajib: true, opsi: opsiPerusahaan, bawaanLingkup: true },
+      { nama: "jenis", label: "Jenis", jenis: "select", opsiStatis: ["INHOUSE", "FREELANCE"], nilaiBawaan: "INHOUSE", petunjuk: "INHOUSE = staf bergaji bulanan, FREELANCE = crew lepas berhonor per event" },
       { nama: "jabatan", label: "Jabatan", jenis: "text" },
       {
         nama: "departemenId",
@@ -68,6 +71,13 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       },
       { nama: "tanggalBergabung", label: "Tanggal bergabung", jenis: "date" },
       { nama: "status", label: "Status", jenis: "select", opsiStatis: ["AKTIF", "NONAKTIF"], nilaiBawaan: "AKTIF" },
+      { nama: "telepon", label: "Nomor HP", jenis: "text", petunjuk: "Disimpan sebagai 62xxxxxxxxxx" },
+      { nama: "nik", label: "NIK", jenis: "text" },
+      { nama: "npwp", label: "NPWP", jenis: "text" },
+      { nama: "statusPtkp", label: "Status PTKP", jenis: "select", opsiStatis: [...DAFTAR_PTKP] },
+      { nama: "bankNama", label: "Bank", jenis: "text" },
+      { nama: "bankRekening", label: "Nomor rekening", jenis: "text" },
+      { nama: "bankAtasNama", label: "Rekening atas nama", jenis: "text" },
       { nama: "gajiPokok", label: "Gaji pokok/bulan", jenis: "number" },
       { nama: "tunjangan", label: "Tunjangan/bulan", jenis: "number" },
       {
@@ -81,6 +91,7 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { key: "kode", label: "Kode" },
       { key: "nama", label: "Nama" },
       kolomPerusahaan,
+      { key: "jenis", label: "Jenis" },
       { key: "jabatan", label: "Jabatan" },
       { key: "departemen.nama", label: "Departemen" },
       { key: "status", label: "Status" },

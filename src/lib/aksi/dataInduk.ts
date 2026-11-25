@@ -18,6 +18,7 @@ import { bacaFotoDariFormulir } from "@/lib/foto";
 import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pastikanGudangMilik, pastikanPerusahaanAktif } from "@/lib/perusahaan";
 import { LABEL_STATUS_PROYEK, statusProyekSah, validasiProyek } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
+import { DAFTAR_JENIS_KARYAWAN, rapikanNik, rapikanNpwp, rapikanPtkp, rapikanRekening, rapikanTelepon } from "@/lib/karyawan";
 
 // Batas atas kolom uang/kuantitas Decimal(18,2) di skema (16 digit sebelum koma).
 // Semua bidang "number" data induk adalah harga/kuantitas yang tidak boleh negatif.
@@ -323,9 +324,24 @@ const PANJANG_DESKRIPSI_BARANG = 3000;
 /** Validasi khusus per entitas yang tidak bisa dinyatakan lewat konfigurasi bidang. */
 function validasiKhusus(slug: string, data: Record<string, unknown>): void {
   if (slug === "proyek") validasiProyek(data);
+  if (slug === "karyawan") rapikanDataKaryawan(data);
   if (slug === "barang" && typeof data.deskripsi === "string" && data.deskripsi.length > PANJANG_DESKRIPSI_BARANG) {
     throw new Error(`Deskripsi katalog maksimal ${PANJANG_DESKRIPSI_BARANG} karakter`);
   }
+}
+
+/** Isian identitas karyawan dirapikan dan diperiksa (src/lib/karyawan.ts); kolom yang tidak dikirim tidak disentuh. */
+function rapikanDataKaryawan(data: Record<string, unknown>): void {
+  const atur = (k: string, f: (v: string | null) => string | null) => {
+    if (k in data) data[k] = f(typeof data[k] === "string" ? (data[k] as string) : null);
+  };
+  atur("telepon", rapikanTelepon);
+  atur("nik", rapikanNik);
+  atur("npwp", rapikanNpwp);
+  atur("statusPtkp", rapikanPtkp);
+  atur("bankRekening", rapikanRekening);
+  if ("jenis" in data && data.jenis !== null && !(DAFTAR_JENIS_KARYAWAN as readonly unknown[]).includes(data.jenis)) throw new Error("Jenis karyawan harus INHOUSE atau FREELANCE");
+  if ("jenis" in data && data.jenis === null) data.jenis = "INHOUSE";
 }
 
 /**

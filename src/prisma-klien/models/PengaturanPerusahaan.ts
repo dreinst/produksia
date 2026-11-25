@@ -902,14 +902,6 @@ export type PengaturanPerusahaanUncheckedUpdateManyWithoutAkunHutangPphFinalNest
   deleteMany?: Prisma.PengaturanPerusahaanScalarWhereInput | Prisma.PengaturanPerusahaanScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type PengaturanPerusahaanCreateWithoutPerusahaanInput = {
   id?: string
   nama?: string
