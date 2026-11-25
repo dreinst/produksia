@@ -1,0 +1,55 @@
+import { headerTanda } from "@/lib/integrasi/tanda";
+import { konfigAbsen } from "@/lib/integrasi/masuk";
+
+/*
+ * Klien API internal dproabsent (v1), dipakai rekonsiliasi malam. Alamat ABSEN_URL_INTERNAL memakai alias jaringan
+ * Docker `coolify` (http://dproabsent-app:3000), bukan domain publik. Kunci dan rahasia sama dengan arah masuk
+ * (INTEGRASI_ABSEN_KUNCI dan INTEGRASI_ABSEN_RAHASIA = PRODUKSIA_KUNCI dan PRODUKSIA_RAHASIA di dproabsent).
+ */
+
+const PREFIKS = "/api/integrasi/v1";
+const BATAS_MS = 10_000;
+
+export const integrasiAbsenAktif = () => {
+  const k = konfigAbsen();
+  return Boolean(k.url && k.kunci && k.rahasia);
+};
+
+export type CrewAbsen = { absenUserId: number; nama: string; telepon: string | null; aktif: boolean; bank: { nama: string | null; rekening: string | null; atasNama: string | null }; diubahAt: string };
+export type RekapUpahAbsen = {
+  absenEventId: number;
+  proyekId: string | null;
+  nama: string;
+  mulai: string | null;
+  selesai: string | null;
+  menunggu: number;
+  totalUpah: number;
+  versiSah: number | null;
+  disahkanAt: string | null;
+  baris: unknown[];
+};
+
+async function mintaAbsen<T>(path: string, query?: Record<string, string | null | undefined>): Promise<T> {
+  const k = konfigAbsen();
+  if (!integrasiAbsenAktif()) throw new Error("Integrasi absen belum dikonfigurasi (ABSEN_URL_INTERNAL, INTEGRASI_ABSEN_KUNCI, INTEGRASI_ABSEN_RAHASIA)");
+  const qs = query ? new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => e[1] != null && e[1] !== "")).toString() : "";
+  const pathQuery = `${PREFIKS}${path}${qs ? `?${qs}` : ""}`;
+  const res = await fetch(k.url + pathQuery, {
+    method: "GET",
+    headers: { Accept: "application/json", ...headerTanda({ kunci: k.kunci, rahasia: k.rahasia, metode: "GET", pathQuery, badan: "" }) },
+    signal: AbortSignal.timeout(BATAS_MS),
+    cache: "no-store",
+  });
+  const teks = await res.text();
+  let data: unknown = null;
+  try {
+    data = teks ? JSON.parse(teks) : null;
+  } catch {
+    data = null;
+  }
+  if (!res.ok) throw new Error(`GET ${path}: HTTP ${res.status} ${String((data as { galat?: string } | null)?.galat ?? "").slice(0, 200)}`);
+  return data as T;
+}
+
+export const ambilCrewAbsen = (diubahSejak?: string | null) => mintaAbsen<CrewAbsen[]>("/crew", { diubahSejak });
+export const ambilRekapUpahAbsen = (absenEventId: number) => mintaAbsen<RekapUpahAbsen>(`/acara/${absenEventId}/rekap-upah`);

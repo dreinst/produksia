@@ -16,9 +16,11 @@ export const NAMA_COOKIE_SESI = "sesi_ac";
 
 /**
  * Jalur yang terbuka tanpa cookie sesi (dipakai proxy.ts). "/b" = tautan bagi berkas publik; pencocokan hanya
- * jalur itu sendiri atau berawalan "/b/", jadi /buku-besar dan /berkas tetap tertutup.
+ * jalur itu sendiri atau berawalan "/b/", jadi /buku-besar dan /berkas tetap tertutup. "/api/integrasi/v1" = API
+ * internal dproabsent; rutenya memeriksa sendiri tanda tangan HMAC dan menolak permintaan lewat Traefik
+ * (src/lib/integrasi/masuk.ts).
  */
-export const JALUR_PUBLIK: readonly string[] = ["/masuk", "/lupa-kata-sandi", "/atur-ulang", "/api/sehat", "/b"];
+export const JALUR_PUBLIK: readonly string[] = ["/masuk", "/lupa-kata-sandi", "/atur-ulang", "/api/sehat", "/b", "/api/integrasi/v1"];
 
 export function jalurPublik(pathname: string): boolean {
   return JALUR_PUBLIK.some((j) => pathname === j || pathname.startsWith(`${j}/`));
