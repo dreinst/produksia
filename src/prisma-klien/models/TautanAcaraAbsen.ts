@@ -207,7 +207,7 @@ export type TautanAcaraAbsenGroupByArgs<ExtArgs extends runtime.Types.Extensions
 
 export type TautanAcaraAbsenGroupByOutputType = {
   absenEventId: number
-  proyekId: string
+  proyekId: string | null
   nama: string
   mulai: Date | null
   selesai: Date | null
@@ -242,7 +242,7 @@ export type TautanAcaraAbsenWhereInput = {
   OR?: Prisma.TautanAcaraAbsenWhereInput[]
   NOT?: Prisma.TautanAcaraAbsenWhereInput | Prisma.TautanAcaraAbsenWhereInput[]
   absenEventId?: Prisma.IntFilter<"TautanAcaraAbsen"> | number
-  proyekId?: Prisma.StringFilter<"TautanAcaraAbsen"> | string
+  proyekId?: Prisma.StringNullableFilter<"TautanAcaraAbsen"> | string | null
   nama?: Prisma.StringFilter<"TautanAcaraAbsen"> | string
   mulai?: Prisma.DateTimeNullableFilter<"TautanAcaraAbsen"> | Date | string | null
   selesai?: Prisma.DateTimeNullableFilter<"TautanAcaraAbsen"> | Date | string | null
@@ -250,12 +250,12 @@ export type TautanAcaraAbsenWhereInput = {
   catatan?: Prisma.StringNullableFilter<"TautanAcaraAbsen"> | string | null
   dibuatPada?: Prisma.DateTimeFilter<"TautanAcaraAbsen"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"TautanAcaraAbsen"> | Date | string
-  proyek?: Prisma.XOR<Prisma.ProyekScalarRelationFilter, Prisma.ProyekWhereInput>
+  proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
 }
 
 export type TautanAcaraAbsenOrderByWithRelationInput = {
   absenEventId?: Prisma.SortOrder
-  proyekId?: Prisma.SortOrder
+  proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
   nama?: Prisma.SortOrder
   mulai?: Prisma.SortOrderInput | Prisma.SortOrder
   selesai?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -271,7 +271,7 @@ export type TautanAcaraAbsenWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.TautanAcaraAbsenWhereInput | Prisma.TautanAcaraAbsenWhereInput[]
   OR?: Prisma.TautanAcaraAbsenWhereInput[]
   NOT?: Prisma.TautanAcaraAbsenWhereInput | Prisma.TautanAcaraAbsenWhereInput[]
-  proyekId?: Prisma.StringFilter<"TautanAcaraAbsen"> | string
+  proyekId?: Prisma.StringNullableFilter<"TautanAcaraAbsen"> | string | null
   nama?: Prisma.StringFilter<"TautanAcaraAbsen"> | string
   mulai?: Prisma.DateTimeNullableFilter<"TautanAcaraAbsen"> | Date | string | null
   selesai?: Prisma.DateTimeNullableFilter<"TautanAcaraAbsen"> | Date | string | null
@@ -279,12 +279,12 @@ export type TautanAcaraAbsenWhereUniqueInput = Prisma.AtLeast<{
   catatan?: Prisma.StringNullableFilter<"TautanAcaraAbsen"> | string | null
   dibuatPada?: Prisma.DateTimeFilter<"TautanAcaraAbsen"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"TautanAcaraAbsen"> | Date | string
-  proyek?: Prisma.XOR<Prisma.ProyekScalarRelationFilter, Prisma.ProyekWhereInput>
+  proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
 }, "absenEventId">
 
 export type TautanAcaraAbsenOrderByWithAggregationInput = {
   absenEventId?: Prisma.SortOrder
-  proyekId?: Prisma.SortOrder
+  proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
   nama?: Prisma.SortOrder
   mulai?: Prisma.SortOrderInput | Prisma.SortOrder
   selesai?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -304,7 +304,7 @@ export type TautanAcaraAbsenScalarWhereWithAggregatesInput = {
   OR?: Prisma.TautanAcaraAbsenScalarWhereWithAggregatesInput[]
   NOT?: Prisma.TautanAcaraAbsenScalarWhereWithAggregatesInput | Prisma.TautanAcaraAbsenScalarWhereWithAggregatesInput[]
   absenEventId?: Prisma.IntWithAggregatesFilter<"TautanAcaraAbsen"> | number
-  proyekId?: Prisma.StringWithAggregatesFilter<"TautanAcaraAbsen"> | string
+  proyekId?: Prisma.StringNullableWithAggregatesFilter<"TautanAcaraAbsen"> | string | null
   nama?: Prisma.StringWithAggregatesFilter<"TautanAcaraAbsen"> | string
   mulai?: Prisma.DateTimeNullableWithAggregatesFilter<"TautanAcaraAbsen"> | Date | string | null
   selesai?: Prisma.DateTimeNullableWithAggregatesFilter<"TautanAcaraAbsen"> | Date | string | null
@@ -323,12 +323,12 @@ export type TautanAcaraAbsenCreateInput = {
   catatan?: string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
-  proyek: Prisma.ProyekCreateNestedOneWithoutAcaraAbsenInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutAcaraAbsenInput
 }
 
 export type TautanAcaraAbsenUncheckedCreateInput = {
   absenEventId: number
-  proyekId: string
+  proyekId?: string | null
   nama: string
   mulai?: Date | string | null
   selesai?: Date | string | null
@@ -347,12 +347,12 @@ export type TautanAcaraAbsenUpdateInput = {
   catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  proyek?: Prisma.ProyekUpdateOneRequiredWithoutAcaraAbsenNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutAcaraAbsenNestedInput
 }
 
 export type TautanAcaraAbsenUncheckedUpdateInput = {
   absenEventId?: Prisma.IntFieldUpdateOperationsInput | number
-  proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -364,7 +364,7 @@ export type TautanAcaraAbsenUncheckedUpdateInput = {
 
 export type TautanAcaraAbsenCreateManyInput = {
   absenEventId: number
-  proyekId: string
+  proyekId?: string | null
   nama: string
   mulai?: Date | string | null
   selesai?: Date | string | null
@@ -387,7 +387,7 @@ export type TautanAcaraAbsenUpdateManyMutationInput = {
 
 export type TautanAcaraAbsenUncheckedUpdateManyInput = {
   absenEventId?: Prisma.IntFieldUpdateOperationsInput | number
-  proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -546,7 +546,7 @@ export type TautanAcaraAbsenScalarWhereInput = {
   OR?: Prisma.TautanAcaraAbsenScalarWhereInput[]
   NOT?: Prisma.TautanAcaraAbsenScalarWhereInput | Prisma.TautanAcaraAbsenScalarWhereInput[]
   absenEventId?: Prisma.IntFilter<"TautanAcaraAbsen"> | number
-  proyekId?: Prisma.StringFilter<"TautanAcaraAbsen"> | string
+  proyekId?: Prisma.StringNullableFilter<"TautanAcaraAbsen"> | string | null
   nama?: Prisma.StringFilter<"TautanAcaraAbsen"> | string
   mulai?: Prisma.DateTimeNullableFilter<"TautanAcaraAbsen"> | Date | string | null
   selesai?: Prisma.DateTimeNullableFilter<"TautanAcaraAbsen"> | Date | string | null
@@ -612,7 +612,7 @@ export type TautanAcaraAbsenSelect<ExtArgs extends runtime.Types.Extensions.Inte
   catatan?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
-  proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  proyek?: boolean | Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>
 }, ExtArgs["result"]["tautanAcaraAbsen"]>
 
 export type TautanAcaraAbsenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -625,7 +625,7 @@ export type TautanAcaraAbsenSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   catatan?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
-  proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  proyek?: boolean | Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>
 }, ExtArgs["result"]["tautanAcaraAbsen"]>
 
 export type TautanAcaraAbsenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -638,7 +638,7 @@ export type TautanAcaraAbsenSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   catatan?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
-  proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  proyek?: boolean | Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>
 }, ExtArgs["result"]["tautanAcaraAbsen"]>
 
 export type TautanAcaraAbsenSelectScalar = {
@@ -655,23 +655,26 @@ export type TautanAcaraAbsenSelectScalar = {
 
 export type TautanAcaraAbsenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"absenEventId" | "proyekId" | "nama" | "mulai" | "selesai" | "caraCocok" | "catatan" | "dibuatPada" | "diubahPada", ExtArgs["result"]["tautanAcaraAbsen"]>
 export type TautanAcaraAbsenInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  proyek?: boolean | Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>
 }
 export type TautanAcaraAbsenIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  proyek?: boolean | Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>
 }
 export type TautanAcaraAbsenIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
+  proyek?: boolean | Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>
 }
 
 export type $TautanAcaraAbsenPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TautanAcaraAbsen"
   objects: {
-    proyek: Prisma.$ProyekPayload<ExtArgs>
+    proyek: Prisma.$ProyekPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     absenEventId: number
-    proyekId: string
+    /**
+     * Kosong = tautan dilepas dari absen (PUT acara-absen dengan proyekId null); baris tetap disimpan sebagai jejak.
+     */
+    proyekId: string | null
     nama: string
     mulai: Date | null
     selesai: Date | null
@@ -1073,7 +1076,7 @@ readonly fields: TautanAcaraAbsenFieldRefs;
  */
 export interface Prisma__TautanAcaraAbsenClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  proyek<T extends Prisma.ProyekDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProyekDefaultArgs<ExtArgs>>): Prisma.Prisma__ProyekClient<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  proyek<T extends Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TautanAcaraAbsen$proyekArgs<ExtArgs>>): Prisma.Prisma__ProyekClient<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1510,6 +1513,25 @@ export type TautanAcaraAbsenDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many TautanAcaraAbsens to delete.
    */
   limit?: number
+}
+
+/**
+ * TautanAcaraAbsen.proyek
+ */
+export type TautanAcaraAbsen$proyekArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Proyek
+   */
+  select?: Prisma.ProyekSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Proyek
+   */
+  omit?: Prisma.ProyekOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProyekInclude<ExtArgs> | null
+  where?: Prisma.ProyekWhereInput
 }
 
 /**

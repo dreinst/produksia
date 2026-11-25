@@ -78,6 +78,15 @@ enum JenisKaryawan {
   FREELANCE
 }
 
+/// Jenis dokumen Penggajian. GAJI_BULANAN = satu per perusahaan per bulan (kunci unik parsial perusahaanId, bulan,
+/// batalKe). HONOR_EVENT = honor crew satu proyek dari rekap absen (kunci unik parsial proyekId, honorKe, batalKe).
+/// Kedua kunci parsial dibuat lewat SQL migrasi 20261126090000_payroll_gabungan karena Prisma tidak mengenal indeks
+/// unik bersyarat.
+enum JenisPenggajian {
+  GAJI_BULANAN
+  HONOR_EVENT
+}
+
 enum StatusAset {
   AKTIF
   DIJUAL
@@ -578,6 +587,10 @@ model Karyawan {
   perusahaanId    String           @default("utama")
   perusahaan      Perusahaan       @relation(fields: [perusahaanId], references: [id])
   arsipHonorLamas ArsipHonorLama[]
+  /// Riwayat komponen gaji berversi (lihat KomponenGaji)
+  komponenGaji    KomponenGaji[]
+  /// Kas keluar/masuk kasbon (DokumenKas dengan akun lawan 1-1700 Piutang Lain-lain)
+  kasbon          DokumenKas[]
 
   @@unique([penggunaId, perusahaanId])
   @@index([departemenId])
@@ -612,8 +625,9 @@ model PenugasanProyek {
 /// KUAT (cocok otomatis), DIPERIKSA (diputuskan manual), BARU (Proyek dibuat dari absen), INTEGRASI (dikirim absen).
 model TautanAcaraAbsen {
   absenEventId Int       @id
-  proyekId     String
-  proyek       Proyek    @relation(fields: [proyekId], references: [id], onDelete: Restrict)
+  /// Kosong = tautan dilepas dari absen (PUT acara-absen dengan proyekId null); baris tetap disimpan sebagai jejak.
+  proyekId     String?
+  proyek       Proyek?   @relation(fields: [proyekId], references: [id], onDelete: Restrict)
   nama         String
   mulai        DateTime?
   selesai      DateTime?
@@ -747,6 +761,8 @@ model Proyek {
   warna          String?
   /// Nama klien teks bebas (HKA client_name, ≤160). Dipakai bila pelangganId kosong
   namaKlien      String?
+  /// Waktu perubahan terakhir, untuk GET /api/integrasi/v1/proyek?diubahSejak=
+  diubahPada     DateTime   @default(now()) @updatedAt
 
   /// Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
   perusahaanId String     @default("utama")
@@ -1976,6 +1992,7 @@ model Jurnal {
   baris                 BarisJurnal[]
   penyusutanAset        PenyusutanAset[]
   penggajianDibalik     Penggajian?            @relation("JurnalPembalikPenggajian")
+  penggajianDilunasi    Penggajian?            @relation("JurnalPelunasanPenggajian")
   perolehanAset         AsetTetap?             @relation("JurnalPerolehanAset")
   penyesuaianPersediaan PenyesuaianPersediaan?
   penerimaanBarang      PenerimaanBarang?
@@ -2067,6 +2084,11 @@ model DokumenKas {
   keterangan  String?
   proyekId    String?
   proyek      Proyek?         @relation(fields: [proyekId], references: [id])
+  /// Kasbon: karyawan pemilik piutang bila akun lawan 1-1700 Piutang Lain-lain (wajib untuk akun itu). Kas keluar
+  /// menambah kasbon, kas masuk mengurangi (pengembalian tunai). Subledger kasbon = dokumen ini dikurangi potongan
+  /// kasbon di Penggajian yang disetujui.
+  karyawanId  String?
+  karyawan    Karyawan?       @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
   /// Terisi setelah disetujui: jurnal KM/KK yang dihasilkan
   jurnalId    String?         @unique
   jurnal      Jurnal?         @relation("JurnalDokumenKas", fields: [jurnalId], references: [id])
@@ -2097,6 +2119,7 @@ model DokumenKas {
   @@index([akunLawanId])
   @@index([proyekId])
   @@index([perusahaanId])
+  @@index([karyawanId])
 }
 
 // ---------- Aset Tetap ----------
@@ -2747,15 +2770,39 @@ model Penggajian {
   /// diproses ulang tanpa melanggar kunci unik (perusahaan, bulan).
   batalKe            Int       @default(0)
 
-  @@unique([perusahaanId, bulan, batalKe])
+  /// GAJI_BULANAN atau HONOR_EVENT (lihat enum JenisPenggajian)
+  jenis               JenisPenggajian       @default(GAJI_BULANAN)
+  /// Honor Event: urutan dokumen honor proyek ini (1, 2, ...). Kosong untuk gaji bulanan.
+  honorKe             Int?
+  totalUpahEvent      Decimal               @default(0) @db.Decimal(18, 2)
+  totalBonus          Decimal               @default(0) @db.Decimal(18, 2)
+  totalPph21          Decimal               @default(0) @db.Decimal(18, 2)
+  totalBpjsKaryawan   Decimal               @default(0) @db.Decimal(18, 2)
+  totalBpjsPerusahaan Decimal               @default(0) @db.Decimal(18, 2)
+  totalKasbon         Decimal               @default(0) @db.Decimal(18, 2)
+  /// Honor Event: pelunasan hutang upah crew lepas lewat kas (Dr Hutang Gaji dan Upah / Cr Kas). Honor karyawan
+  /// INHOUSE tidak dilunasi di sini, tetapi lewat gaji bulanan (BarisPenggajian.lunasLewatGajiId).
+  jurnalPelunasanId   String?               @unique
+  jurnalPelunasan     Jurnal?               @relation("JurnalPelunasanPenggajian", fields: [jurnalPelunasanId], references: [id])
+  dilunasiPada        DateTime?
+  dilunasiOlehNama    String?
+  /// Rekap absen yang dipakai dokumen Honor Event ini
+  rekapKehadiran      RekapKehadiranMasuk[]
+  /// Baris honor karyawan INHOUSE yang dilunasi oleh gaji bulanan ini
+  honorDilunasi       BarisPenggajian[]     @relation("HonorLunasLewatGaji")
+
   @@index([akunKasId])
   @@index([proyekId])
   @@index([tanggal])
   @@index([statusPersetujuan])
   @@index([perusahaanId])
+  @@index([jenis])
 }
 
-/// Rincian gaji per karyawan dalam satu proses Penggajian; diterima = gajiPokok + tunjangan − potongan.
+/// Rincian gaji per karyawan dalam satu proses Penggajian. Baris lama (tanpa rincian): diterima = gajiPokok +
+/// tunjangan - potongan, potongan dikredit ke Hutang Potongan Gaji. Baris berincian (src/lib/penggajianHitung.ts):
+/// diterima = gajiPokok - potonganAbsen + tunjangan + upahEvent + bonus - pph21 - BPJS karyawan - kasbon - potonganLain.
+/// potongan = pph21 + BPJS karyawan + kasbon + potonganLain. Iuran BPJS perusahaan tidak dibayar tunai ke karyawan.
 model BarisPenggajian {
   id                 String     @id @default(cuid())
   penggajianId       String
@@ -2768,8 +2815,182 @@ model BarisPenggajian {
   keteranganPotongan String?
   diterima           Decimal    @db.Decimal(18, 2)
 
+  // ---- rincian payroll gabungan (semua bawaan 0, baris lama tetap sah) ----
+  tunjJabatan       Decimal        @default(0) @db.Decimal(18, 2)
+  tunjKeluarga      Decimal        @default(0) @db.Decimal(18, 2)
+  tunjLain          Decimal        @default(0) @db.Decimal(18, 2)
+  /// Hari kerja sebulan (gaji bulanan) atau hari kerja di event (honor); dasar potongan absen dan TER harian
+  hariKerja         Int?
+  alpa              Int            @default(0)
+  /// gajiPokok / hariKerja x alpa, dibulatkan ke rupiah
+  potonganAbsen     Decimal        @default(0) @db.Decimal(18, 2)
+  upahEvent         Decimal        @default(0) @db.Decimal(18, 2)
+  bonus             Decimal        @default(0) @db.Decimal(18, 2)
+  /// Penghasilan bruto untuk PPh 21 (termasuk iuran JKK, JKM, dan BPJS Kesehatan yang dibayar perusahaan)
+  brutoPajak        Decimal        @default(0) @db.Decimal(18, 2)
+  /// Boleh negatif hanya di bulan terakhir (lebih potong Januari sampai November dikembalikan)
+  pph21             Decimal        @default(0) @db.Decimal(18, 2)
+  /// TER_A, TER_B, TER_C, PASAL17_TAHUNAN, TER_HARIAN, PASAL17_50, atau LEWAT_GAJI (honor inhouse)
+  metodePph         String?
+  bulanTerakhir     Boolean        @default(false)
+  bpjsKesKaryawan   Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsJhtKaryawan   Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsJpKaryawan    Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsKesPerusahaan Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsJhtPerusahaan Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsJpPerusahaan  Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsJkkPerusahaan Decimal        @default(0) @db.Decimal(18, 2)
+  bpjsJkmPerusahaan Decimal        @default(0) @db.Decimal(18, 2)
+  /// Potongan kasbon, mengurangi 1-1700 Piutang Lain-lain
+  kasbon            Decimal        @default(0) @db.Decimal(18, 2)
+  /// Potongan lain (mis. denda), dikredit ke Pendapatan Lain-lain; keterangannya di keteranganPotongan
+  potonganLain      Decimal        @default(0) @db.Decimal(18, 2)
+  komponenGajiId    String?
+  komponenGaji      KomponenGaji?  @relation(fields: [komponenGajiId], references: [id], onDelete: Restrict)
+  /// Snapshot jenis karyawan saat dihitung
+  jenisKaryawan     JenisKaryawan?
+  // ---- honor event ----
+  peran             String?
+  menitDibayar      Int?
+  menitLembur       Int?
+  hariKapten        Int?
+  /// Honor karyawan INHOUSE: id gaji bulanan yang melunasi hutang upahnya (kosong = belum)
+  lunasLewatGajiId  String?
+  lunasLewatGaji    Penggajian?    @relation("HonorLunasLewatGaji", fields: [lunasLewatGajiId], references: [id], onDelete: SetNull)
+
   @@index([penggajianId])
   @@index([karyawanId])
+  @@index([lunasLewatGajiId])
+}
+
+/// Satu versi komponen gaji karyawan INHOUSE (riwayat, tidak pernah ditimpa). Diajukan pemegang hak SDM, berlaku
+/// setelah disetujui Owner (peran PEMILIK atau SUPERADMIN, bukan pengaju). Versi berlaku di bulan P = versi DISETUJUI
+/// dengan berlakuMulai <= P yang paling akhir. Karyawan.gajiPokok dan tunjangan menjadi salinan versi berlaku.
+model KomponenGaji {
+  id                 String            @id @default(cuid())
+  karyawanId         String
+  karyawan           Karyawan          @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
+  /// Bulan mulai berlaku "YYYY-MM"
+  berlakuMulai       String
+  gajiPokok          Decimal           @db.Decimal(18, 2)
+  tunjJabatan        Decimal           @default(0) @db.Decimal(18, 2)
+  tunjKeluarga       Decimal           @default(0) @db.Decimal(18, 2)
+  tunjLain           Decimal           @default(0) @db.Decimal(18, 2)
+  hariKerja          Int               @default(22)
+  ikutBpjsKesehatan  Boolean           @default(true)
+  ikutBpjsTk         Boolean           @default(true)
+  alasan             String
+  /// MENUNGGU, DISETUJUI, atau DITOLAK (DRAFT tidak dipakai)
+  status             StatusPersetujuan @default(MENUNGGU)
+  diajukanOlehId     String?
+  diajukanOlehNama   String
+  diajukanPada       DateTime          @default(now())
+  diputuskanOlehId   String?
+  diputuskanOlehNama String?
+  diputuskanPada     DateTime?
+  catatanPenolakan   String?
+  barisPenggajian    BarisPenggajian[]
+
+  @@index([karyawanId, status, berlakuMulai])
+  @@index([status])
+}
+
+/// Tarif iuran BPJS sebagai data berlaku-mulai (bukan konstanta). program: KESEHATAN, JHT, JP, JKK, JKM. Tarif di
+/// tanggal T = baris program itu dengan berlakuMulai <= T yang paling akhir. batasUpah kosong = tanpa batas.
+model TarifBpjs {
+  id               String   @id @default(cuid())
+  program          String
+  berlakuMulai     DateTime @db.Date
+  persenKaryawan   Decimal  @db.Decimal(7, 4)
+  persenPerusahaan Decimal  @db.Decimal(7, 4)
+  batasUpah        Decimal? @db.Decimal(18, 2)
+  keterangan       String?
+
+  @@unique([program, berlakuMulai])
+}
+
+/// Lapisan tarif PPh 21 sebagai data. tabel: TER_A, TER_B, TER_C (bulanan PP 58/2023), TER_HARIAN, PASAL17 (UU HPP).
+/// batasAtas inklusif ("sampai dengan"); kosong = lapisan terakhir. Untuk PASAL17 batasAtas kumulatif atas PKP.
+model LapisanTarifPph {
+  id           String   @id @default(cuid())
+  tabel        String
+  berlakuMulai DateTime @db.Date
+  urutan       Int
+  batasAtas    Decimal? @db.Decimal(18, 2)
+  persen       Decimal  @db.Decimal(7, 4)
+
+  @@unique([tabel, berlakuMulai, urutan])
+}
+
+/// Parameter PPh 21 sebagai data berlaku-mulai: PTKP_DIRI, PTKP_KAWIN, PTKP_TANGGUNGAN, PTKP_ISTRI_DIGABUNG,
+/// BIAYA_JABATAN_PERSEN, BIAYA_JABATAN_MAKS_BULAN, AMBANG_HARIAN_LEPAS, DPP_LEPAS_PERSEN, PENGALI_TANPA_NPWP_PERSEN.
+model ParameterPph21 {
+  kunci        String
+  berlakuMulai DateTime @db.Date
+  nilai        Decimal  @db.Decimal(18, 4)
+  keterangan   String?
+
+  @@id([kunci, berlakuMulai])
+}
+
+/// Penampung rekap kehadiran dari dproabsent (POST /api/integrasi/v1/rekap-kehadiran), satu baris per (acara, versi).
+/// Petugas SDM membuat Penggajian Honor Event dari sini. Versi baru menggantikan versi lama (diganti = true) selama
+/// rekap lama belum dipakai dokumen yang MENUNGGU atau DISETUJUI (selain itu 409).
+model RekapKehadiranMasuk {
+  id           String                @id @default(cuid())
+  absenEventId Int
+  versi        Int
+  diganti      Boolean               @default(false)
+  totalUpah    Decimal               @db.Decimal(18, 2)
+  /// sha256 isi baris (JSON berurut), untuk mengenali kiriman ulang versi yang sama
+  hashIsi      String
+  penggajianId String?
+  penggajian   Penggajian?           @relation(fields: [penggajianId], references: [id], onDelete: SetNull)
+  diterimaPada DateTime              @default(now())
+  baris        BarisRekapKehadiran[]
+
+  @@unique([absenEventId, versi])
+  @@index([penggajianId])
+  @@index([absenEventId, diganti])
+}
+
+model BarisRekapKehadiran {
+  id           String              @id @default(cuid())
+  rekapId      String
+  rekap        RekapKehadiranMasuk @relation(fields: [rekapId], references: [id], onDelete: Cascade)
+  absenUserId  Int
+  /// CREW atau KAPTEN (teks dari absen)
+  peran        String
+  menitDibayar Int
+  menitLembur  Int
+  hariKapten   Int
+  upah         Decimal             @db.Decimal(18, 2)
+  alpa         Int
+
+  @@index([rekapId])
+  @@index([absenUserId])
+}
+
+/// Jawaban API integrasi yang disimpan per Idempotency-Key selama 7 hari. status 0 = sedang diproses.
+model KunciIdempotensi {
+  kunci          String   @id
+  klien          String
+  metode         String
+  jalur          String
+  /// sha256 dari metode, jalur, dan badan; kunci yang sama untuk permintaan lain ditolak 422
+  hashPermintaan String
+  status         Int
+  jawaban        Json?
+  dibuatPada     DateTime @default(now())
+
+  @@index([dibuatPada])
+}
+
+/// Catatan kecil status integrasi, mis. klaim rekonsiliasi malam per tanggal (kunci "rekon_absen_terakhir").
+model StatusIntegrasi {
+  kunci      String   @id
+  nilai      String
+  diubahPada DateTime @default(now()) @updatedAt
 }
 
 /// Pemetaan akun tambahan buatan pengguna (mis. "prive" → 3-4000) untuk peran yang belum ada di PemetaanAkun

@@ -122,6 +122,14 @@ export const ModelName = {
   Prive: 'Prive',
   Penggajian: 'Penggajian',
   BarisPenggajian: 'BarisPenggajian',
+  KomponenGaji: 'KomponenGaji',
+  TarifBpjs: 'TarifBpjs',
+  LapisanTarifPph: 'LapisanTarifPph',
+  ParameterPph21: 'ParameterPph21',
+  RekapKehadiranMasuk: 'RekapKehadiranMasuk',
+  BarisRekapKehadiran: 'BarisRekapKehadiran',
+  KunciIdempotensi: 'KunciIdempotensi',
+  StatusIntegrasi: 'StatusIntegrasi',
   PemetaanAkunTambahan: 'PemetaanAkunTambahan',
   LogAktivitas: 'LogAktivitas',
   FolderBerkas: 'FolderBerkas',
@@ -464,6 +472,7 @@ export const ProyekScalarFieldEnum = {
   keterangan: 'keterangan',
   warna: 'warna',
   namaKlien: 'namaKlien',
+  diubahPada: 'diubahPada',
   perusahaanId: 'perusahaanId'
 } as const
 
@@ -1180,6 +1189,7 @@ export const DokumenKasScalarFieldEnum = {
   jumlah: 'jumlah',
   keterangan: 'keterangan',
   proyekId: 'proyekId',
+  karyawanId: 'karyawanId',
   jurnalId: 'jurnalId',
   dibuatOleh: 'dibuatOleh',
   dibuatPada: 'dibuatPada',
@@ -1586,7 +1596,18 @@ export const PenggajianScalarFieldEnum = {
   dibatalkanPada: 'dibatalkanPada',
   dibatalkanOlehNama: 'dibatalkanOlehNama',
   jurnalPembalikId: 'jurnalPembalikId',
-  batalKe: 'batalKe'
+  batalKe: 'batalKe',
+  jenis: 'jenis',
+  honorKe: 'honorKe',
+  totalUpahEvent: 'totalUpahEvent',
+  totalBonus: 'totalBonus',
+  totalPph21: 'totalPph21',
+  totalBpjsKaryawan: 'totalBpjsKaryawan',
+  totalBpjsPerusahaan: 'totalBpjsPerusahaan',
+  totalKasbon: 'totalKasbon',
+  jurnalPelunasanId: 'jurnalPelunasanId',
+  dilunasiPada: 'dilunasiPada',
+  dilunasiOlehNama: 'dilunasiOlehNama'
 } as const
 
 export type PenggajianScalarFieldEnum = (typeof PenggajianScalarFieldEnum)[keyof typeof PenggajianScalarFieldEnum]
@@ -1600,10 +1621,151 @@ export const BarisPenggajianScalarFieldEnum = {
   tunjangan: 'tunjangan',
   potongan: 'potongan',
   keteranganPotongan: 'keteranganPotongan',
-  diterima: 'diterima'
+  diterima: 'diterima',
+  tunjJabatan: 'tunjJabatan',
+  tunjKeluarga: 'tunjKeluarga',
+  tunjLain: 'tunjLain',
+  hariKerja: 'hariKerja',
+  alpa: 'alpa',
+  potonganAbsen: 'potonganAbsen',
+  upahEvent: 'upahEvent',
+  bonus: 'bonus',
+  brutoPajak: 'brutoPajak',
+  pph21: 'pph21',
+  metodePph: 'metodePph',
+  bulanTerakhir: 'bulanTerakhir',
+  bpjsKesKaryawan: 'bpjsKesKaryawan',
+  bpjsJhtKaryawan: 'bpjsJhtKaryawan',
+  bpjsJpKaryawan: 'bpjsJpKaryawan',
+  bpjsKesPerusahaan: 'bpjsKesPerusahaan',
+  bpjsJhtPerusahaan: 'bpjsJhtPerusahaan',
+  bpjsJpPerusahaan: 'bpjsJpPerusahaan',
+  bpjsJkkPerusahaan: 'bpjsJkkPerusahaan',
+  bpjsJkmPerusahaan: 'bpjsJkmPerusahaan',
+  kasbon: 'kasbon',
+  potonganLain: 'potonganLain',
+  komponenGajiId: 'komponenGajiId',
+  jenisKaryawan: 'jenisKaryawan',
+  peran: 'peran',
+  menitDibayar: 'menitDibayar',
+  menitLembur: 'menitLembur',
+  hariKapten: 'hariKapten',
+  lunasLewatGajiId: 'lunasLewatGajiId'
 } as const
 
 export type BarisPenggajianScalarFieldEnum = (typeof BarisPenggajianScalarFieldEnum)[keyof typeof BarisPenggajianScalarFieldEnum]
+
+
+export const KomponenGajiScalarFieldEnum = {
+  id: 'id',
+  karyawanId: 'karyawanId',
+  berlakuMulai: 'berlakuMulai',
+  gajiPokok: 'gajiPokok',
+  tunjJabatan: 'tunjJabatan',
+  tunjKeluarga: 'tunjKeluarga',
+  tunjLain: 'tunjLain',
+  hariKerja: 'hariKerja',
+  ikutBpjsKesehatan: 'ikutBpjsKesehatan',
+  ikutBpjsTk: 'ikutBpjsTk',
+  alasan: 'alasan',
+  status: 'status',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanOlehNama: 'diajukanOlehNama',
+  diajukanPada: 'diajukanPada',
+  diputuskanOlehId: 'diputuskanOlehId',
+  diputuskanOlehNama: 'diputuskanOlehNama',
+  diputuskanPada: 'diputuskanPada',
+  catatanPenolakan: 'catatanPenolakan'
+} as const
+
+export type KomponenGajiScalarFieldEnum = (typeof KomponenGajiScalarFieldEnum)[keyof typeof KomponenGajiScalarFieldEnum]
+
+
+export const TarifBpjsScalarFieldEnum = {
+  id: 'id',
+  program: 'program',
+  berlakuMulai: 'berlakuMulai',
+  persenKaryawan: 'persenKaryawan',
+  persenPerusahaan: 'persenPerusahaan',
+  batasUpah: 'batasUpah',
+  keterangan: 'keterangan'
+} as const
+
+export type TarifBpjsScalarFieldEnum = (typeof TarifBpjsScalarFieldEnum)[keyof typeof TarifBpjsScalarFieldEnum]
+
+
+export const LapisanTarifPphScalarFieldEnum = {
+  id: 'id',
+  tabel: 'tabel',
+  berlakuMulai: 'berlakuMulai',
+  urutan: 'urutan',
+  batasAtas: 'batasAtas',
+  persen: 'persen'
+} as const
+
+export type LapisanTarifPphScalarFieldEnum = (typeof LapisanTarifPphScalarFieldEnum)[keyof typeof LapisanTarifPphScalarFieldEnum]
+
+
+export const ParameterPph21ScalarFieldEnum = {
+  kunci: 'kunci',
+  berlakuMulai: 'berlakuMulai',
+  nilai: 'nilai',
+  keterangan: 'keterangan'
+} as const
+
+export type ParameterPph21ScalarFieldEnum = (typeof ParameterPph21ScalarFieldEnum)[keyof typeof ParameterPph21ScalarFieldEnum]
+
+
+export const RekapKehadiranMasukScalarFieldEnum = {
+  id: 'id',
+  absenEventId: 'absenEventId',
+  versi: 'versi',
+  diganti: 'diganti',
+  totalUpah: 'totalUpah',
+  hashIsi: 'hashIsi',
+  penggajianId: 'penggajianId',
+  diterimaPada: 'diterimaPada'
+} as const
+
+export type RekapKehadiranMasukScalarFieldEnum = (typeof RekapKehadiranMasukScalarFieldEnum)[keyof typeof RekapKehadiranMasukScalarFieldEnum]
+
+
+export const BarisRekapKehadiranScalarFieldEnum = {
+  id: 'id',
+  rekapId: 'rekapId',
+  absenUserId: 'absenUserId',
+  peran: 'peran',
+  menitDibayar: 'menitDibayar',
+  menitLembur: 'menitLembur',
+  hariKapten: 'hariKapten',
+  upah: 'upah',
+  alpa: 'alpa'
+} as const
+
+export type BarisRekapKehadiranScalarFieldEnum = (typeof BarisRekapKehadiranScalarFieldEnum)[keyof typeof BarisRekapKehadiranScalarFieldEnum]
+
+
+export const KunciIdempotensiScalarFieldEnum = {
+  kunci: 'kunci',
+  klien: 'klien',
+  metode: 'metode',
+  jalur: 'jalur',
+  hashPermintaan: 'hashPermintaan',
+  status: 'status',
+  jawaban: 'jawaban',
+  dibuatPada: 'dibuatPada'
+} as const
+
+export type KunciIdempotensiScalarFieldEnum = (typeof KunciIdempotensiScalarFieldEnum)[keyof typeof KunciIdempotensiScalarFieldEnum]
+
+
+export const StatusIntegrasiScalarFieldEnum = {
+  kunci: 'kunci',
+  nilai: 'nilai',
+  diubahPada: 'diubahPada'
+} as const
+
+export type StatusIntegrasiScalarFieldEnum = (typeof StatusIntegrasiScalarFieldEnum)[keyof typeof StatusIntegrasiScalarFieldEnum]
 
 
 export const PemetaanAkunTambahanScalarFieldEnum = {

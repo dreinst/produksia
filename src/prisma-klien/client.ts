@@ -430,9 +430,59 @@ export type Prive = Prisma.PriveModel
 export type Penggajian = Prisma.PenggajianModel
 /**
  * Model BarisPenggajian
- * Rincian gaji per karyawan dalam satu proses Penggajian; diterima = gajiPokok + tunjangan − potongan.
+ * Rincian gaji per karyawan dalam satu proses Penggajian. Baris lama (tanpa rincian): diterima = gajiPokok +
+ * tunjangan - potongan, potongan dikredit ke Hutang Potongan Gaji. Baris berincian (src/lib/penggajianHitung.ts):
+ * diterima = gajiPokok - potonganAbsen + tunjangan + upahEvent + bonus - pph21 - BPJS karyawan - kasbon - potonganLain.
+ * potongan = pph21 + BPJS karyawan + kasbon + potonganLain. Iuran BPJS perusahaan tidak dibayar tunai ke karyawan.
  */
 export type BarisPenggajian = Prisma.BarisPenggajianModel
+/**
+ * Model KomponenGaji
+ * Satu versi komponen gaji karyawan INHOUSE (riwayat, tidak pernah ditimpa). Diajukan pemegang hak SDM, berlaku
+ * setelah disetujui Owner (peran PEMILIK atau SUPERADMIN, bukan pengaju). Versi berlaku di bulan P = versi DISETUJUI
+ * dengan berlakuMulai <= P yang paling akhir. Karyawan.gajiPokok dan tunjangan menjadi salinan versi berlaku.
+ */
+export type KomponenGaji = Prisma.KomponenGajiModel
+/**
+ * Model TarifBpjs
+ * Tarif iuran BPJS sebagai data berlaku-mulai (bukan konstanta). program: KESEHATAN, JHT, JP, JKK, JKM. Tarif di
+ * tanggal T = baris program itu dengan berlakuMulai <= T yang paling akhir. batasUpah kosong = tanpa batas.
+ */
+export type TarifBpjs = Prisma.TarifBpjsModel
+/**
+ * Model LapisanTarifPph
+ * Lapisan tarif PPh 21 sebagai data. tabel: TER_A, TER_B, TER_C (bulanan PP 58/2023), TER_HARIAN, PASAL17 (UU HPP).
+ * batasAtas inklusif ("sampai dengan"); kosong = lapisan terakhir. Untuk PASAL17 batasAtas kumulatif atas PKP.
+ */
+export type LapisanTarifPph = Prisma.LapisanTarifPphModel
+/**
+ * Model ParameterPph21
+ * Parameter PPh 21 sebagai data berlaku-mulai: PTKP_DIRI, PTKP_KAWIN, PTKP_TANGGUNGAN, PTKP_ISTRI_DIGABUNG,
+ * BIAYA_JABATAN_PERSEN, BIAYA_JABATAN_MAKS_BULAN, AMBANG_HARIAN_LEPAS, DPP_LEPAS_PERSEN, PENGALI_TANPA_NPWP_PERSEN.
+ */
+export type ParameterPph21 = Prisma.ParameterPph21Model
+/**
+ * Model RekapKehadiranMasuk
+ * Penampung rekap kehadiran dari dproabsent (POST /api/integrasi/v1/rekap-kehadiran), satu baris per (acara, versi).
+ * Petugas SDM membuat Penggajian Honor Event dari sini. Versi baru menggantikan versi lama (diganti = true) selama
+ * rekap lama belum dipakai dokumen yang MENUNGGU atau DISETUJUI (selain itu 409).
+ */
+export type RekapKehadiranMasuk = Prisma.RekapKehadiranMasukModel
+/**
+ * Model BarisRekapKehadiran
+ * 
+ */
+export type BarisRekapKehadiran = Prisma.BarisRekapKehadiranModel
+/**
+ * Model KunciIdempotensi
+ * Jawaban API integrasi yang disimpan per Idempotency-Key selama 7 hari. status 0 = sedang diproses.
+ */
+export type KunciIdempotensi = Prisma.KunciIdempotensiModel
+/**
+ * Model StatusIntegrasi
+ * Catatan kecil status integrasi, mis. klaim rekonsiliasi malam per tanggal (kunci "rekon_absen_terakhir").
+ */
+export type StatusIntegrasi = Prisma.StatusIntegrasiModel
 /**
  * Model PemetaanAkunTambahan
  * Pemetaan akun tambahan buatan pengguna (mis. "prive" → 3-4000) untuk peran yang belum ada di PemetaanAkun

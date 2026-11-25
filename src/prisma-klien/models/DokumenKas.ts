@@ -50,6 +50,7 @@ export type DokumenKasMinAggregateOutputType = {
   jumlah: runtime.Decimal | null
   keterangan: string | null
   proyekId: string | null
+  karyawanId: string | null
   jurnalId: string | null
   dibuatOleh: string | null
   dibuatPada: Date | null
@@ -74,6 +75,7 @@ export type DokumenKasMaxAggregateOutputType = {
   jumlah: runtime.Decimal | null
   keterangan: string | null
   proyekId: string | null
+  karyawanId: string | null
   jurnalId: string | null
   dibuatOleh: string | null
   dibuatPada: Date | null
@@ -98,6 +100,7 @@ export type DokumenKasCountAggregateOutputType = {
   jumlah: number
   keterangan: number
   proyekId: number
+  karyawanId: number
   jurnalId: number
   dibuatOleh: number
   dibuatPada: number
@@ -132,6 +135,7 @@ export type DokumenKasMinAggregateInputType = {
   jumlah?: true
   keterangan?: true
   proyekId?: true
+  karyawanId?: true
   jurnalId?: true
   dibuatOleh?: true
   dibuatPada?: true
@@ -156,6 +160,7 @@ export type DokumenKasMaxAggregateInputType = {
   jumlah?: true
   keterangan?: true
   proyekId?: true
+  karyawanId?: true
   jurnalId?: true
   dibuatOleh?: true
   dibuatPada?: true
@@ -180,6 +185,7 @@ export type DokumenKasCountAggregateInputType = {
   jumlah?: true
   keterangan?: true
   proyekId?: true
+  karyawanId?: true
   jurnalId?: true
   dibuatOleh?: true
   dibuatPada?: true
@@ -291,6 +297,7 @@ export type DokumenKasGroupByOutputType = {
   jumlah: runtime.Decimal
   keterangan: string | null
   proyekId: string | null
+  karyawanId: string | null
   jurnalId: string | null
   dibuatOleh: string
   dibuatPada: Date
@@ -338,6 +345,7 @@ export type DokumenKasWhereInput = {
   jumlah?: Prisma.DecimalFilter<"DokumenKas"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   proyekId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
+  karyawanId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   jurnalId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   dibuatOleh?: Prisma.StringFilter<"DokumenKas"> | string
   dibuatPada?: Prisma.DateTimeFilter<"DokumenKas"> | Date | string
@@ -353,6 +361,7 @@ export type DokumenKasWhereInput = {
   akunKas?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   akunLawan?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
+  karyawan?: Prisma.XOR<Prisma.KaryawanNullableScalarRelationFilter, Prisma.KaryawanWhereInput> | null
   jurnal?: Prisma.XOR<Prisma.JurnalNullableScalarRelationFilter, Prisma.JurnalWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
@@ -370,6 +379,7 @@ export type DokumenKasOrderByWithRelationInput = {
   jumlah?: Prisma.SortOrder
   keterangan?: Prisma.SortOrderInput | Prisma.SortOrder
   proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
+  karyawanId?: Prisma.SortOrderInput | Prisma.SortOrder
   jurnalId?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatOleh?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
@@ -385,6 +395,7 @@ export type DokumenKasOrderByWithRelationInput = {
   akunKas?: Prisma.AkunOrderByWithRelationInput
   akunLawan?: Prisma.AkunOrderByWithRelationInput
   proyek?: Prisma.ProyekOrderByWithRelationInput
+  karyawan?: Prisma.KaryawanOrderByWithRelationInput
   jurnal?: Prisma.JurnalOrderByWithRelationInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
   diajukanOleh?: Prisma.PenggunaOrderByWithRelationInput
@@ -406,6 +417,7 @@ export type DokumenKasWhereUniqueInput = Prisma.AtLeast<{
   jumlah?: Prisma.DecimalFilter<"DokumenKas"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   proyekId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
+  karyawanId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   dibuatOleh?: Prisma.StringFilter<"DokumenKas"> | string
   dibuatPada?: Prisma.DateTimeFilter<"DokumenKas"> | Date | string
   perusahaanId?: Prisma.StringFilter<"DokumenKas"> | string
@@ -420,6 +432,7 @@ export type DokumenKasWhereUniqueInput = Prisma.AtLeast<{
   akunKas?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   akunLawan?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
+  karyawan?: Prisma.XOR<Prisma.KaryawanNullableScalarRelationFilter, Prisma.KaryawanWhereInput> | null
   jurnal?: Prisma.XOR<Prisma.JurnalNullableScalarRelationFilter, Prisma.JurnalWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
@@ -437,6 +450,7 @@ export type DokumenKasOrderByWithAggregationInput = {
   jumlah?: Prisma.SortOrder
   keterangan?: Prisma.SortOrderInput | Prisma.SortOrder
   proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
+  karyawanId?: Prisma.SortOrderInput | Prisma.SortOrder
   jurnalId?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatOleh?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
@@ -469,6 +483,7 @@ export type DokumenKasScalarWhereWithAggregatesInput = {
   jumlah?: Prisma.DecimalWithAggregatesFilter<"DokumenKas"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.StringNullableWithAggregatesFilter<"DokumenKas"> | string | null
   proyekId?: Prisma.StringNullableWithAggregatesFilter<"DokumenKas"> | string | null
+  karyawanId?: Prisma.StringNullableWithAggregatesFilter<"DokumenKas"> | string | null
   jurnalId?: Prisma.StringNullableWithAggregatesFilter<"DokumenKas"> | string | null
   dibuatOleh?: Prisma.StringWithAggregatesFilter<"DokumenKas"> | string
   dibuatPada?: Prisma.DateTimeWithAggregatesFilter<"DokumenKas"> | Date | string
@@ -500,6 +515,7 @@ export type DokumenKasCreateInput = {
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
@@ -517,6 +533,7 @@ export type DokumenKasUncheckedCreateInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -548,6 +565,7 @@ export type DokumenKasUpdateInput = {
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
@@ -565,6 +583,7 @@ export type DokumenKasUncheckedUpdateInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -589,6 +608,7 @@ export type DokumenKasCreateManyInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -629,6 +649,7 @@ export type DokumenKasUncheckedUpdateManyInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -668,6 +689,7 @@ export type DokumenKasCountOrderByAggregateInput = {
   jumlah?: Prisma.SortOrder
   keterangan?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  karyawanId?: Prisma.SortOrder
   jurnalId?: Prisma.SortOrder
   dibuatOleh?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
@@ -696,6 +718,7 @@ export type DokumenKasMaxOrderByAggregateInput = {
   jumlah?: Prisma.SortOrder
   keterangan?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  karyawanId?: Prisma.SortOrder
   jurnalId?: Prisma.SortOrder
   dibuatOleh?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
@@ -720,6 +743,7 @@ export type DokumenKasMinOrderByAggregateInput = {
   jumlah?: Prisma.SortOrder
   keterangan?: Prisma.SortOrder
   proyekId?: Prisma.SortOrder
+  karyawanId?: Prisma.SortOrder
   jurnalId?: Prisma.SortOrder
   dibuatOleh?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
@@ -906,6 +930,48 @@ export type DokumenKasUncheckedUpdateManyWithoutPerusahaanNestedInput = {
   deleteMany?: Prisma.DokumenKasScalarWhereInput | Prisma.DokumenKasScalarWhereInput[]
 }
 
+export type DokumenKasCreateNestedManyWithoutKaryawanInput = {
+  create?: Prisma.XOR<Prisma.DokumenKasCreateWithoutKaryawanInput, Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput> | Prisma.DokumenKasCreateWithoutKaryawanInput[] | Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput[]
+  connectOrCreate?: Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput | Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput[]
+  createMany?: Prisma.DokumenKasCreateManyKaryawanInputEnvelope
+  connect?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+}
+
+export type DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput = {
+  create?: Prisma.XOR<Prisma.DokumenKasCreateWithoutKaryawanInput, Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput> | Prisma.DokumenKasCreateWithoutKaryawanInput[] | Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput[]
+  connectOrCreate?: Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput | Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput[]
+  createMany?: Prisma.DokumenKasCreateManyKaryawanInputEnvelope
+  connect?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+}
+
+export type DokumenKasUpdateManyWithoutKaryawanNestedInput = {
+  create?: Prisma.XOR<Prisma.DokumenKasCreateWithoutKaryawanInput, Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput> | Prisma.DokumenKasCreateWithoutKaryawanInput[] | Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput[]
+  connectOrCreate?: Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput | Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput[]
+  upsert?: Prisma.DokumenKasUpsertWithWhereUniqueWithoutKaryawanInput | Prisma.DokumenKasUpsertWithWhereUniqueWithoutKaryawanInput[]
+  createMany?: Prisma.DokumenKasCreateManyKaryawanInputEnvelope
+  set?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  disconnect?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  delete?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  connect?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  update?: Prisma.DokumenKasUpdateWithWhereUniqueWithoutKaryawanInput | Prisma.DokumenKasUpdateWithWhereUniqueWithoutKaryawanInput[]
+  updateMany?: Prisma.DokumenKasUpdateManyWithWhereWithoutKaryawanInput | Prisma.DokumenKasUpdateManyWithWhereWithoutKaryawanInput[]
+  deleteMany?: Prisma.DokumenKasScalarWhereInput | Prisma.DokumenKasScalarWhereInput[]
+}
+
+export type DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput = {
+  create?: Prisma.XOR<Prisma.DokumenKasCreateWithoutKaryawanInput, Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput> | Prisma.DokumenKasCreateWithoutKaryawanInput[] | Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput[]
+  connectOrCreate?: Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput | Prisma.DokumenKasCreateOrConnectWithoutKaryawanInput[]
+  upsert?: Prisma.DokumenKasUpsertWithWhereUniqueWithoutKaryawanInput | Prisma.DokumenKasUpsertWithWhereUniqueWithoutKaryawanInput[]
+  createMany?: Prisma.DokumenKasCreateManyKaryawanInputEnvelope
+  set?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  disconnect?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  delete?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  connect?: Prisma.DokumenKasWhereUniqueInput | Prisma.DokumenKasWhereUniqueInput[]
+  update?: Prisma.DokumenKasUpdateWithWhereUniqueWithoutKaryawanInput | Prisma.DokumenKasUpdateWithWhereUniqueWithoutKaryawanInput[]
+  updateMany?: Prisma.DokumenKasUpdateManyWithWhereWithoutKaryawanInput | Prisma.DokumenKasUpdateManyWithWhereWithoutKaryawanInput[]
+  deleteMany?: Prisma.DokumenKasScalarWhereInput | Prisma.DokumenKasScalarWhereInput[]
+}
+
 export type DokumenKasCreateNestedManyWithoutProyekInput = {
   create?: Prisma.XOR<Prisma.DokumenKasCreateWithoutProyekInput, Prisma.DokumenKasUncheckedCreateWithoutProyekInput> | Prisma.DokumenKasCreateWithoutProyekInput[] | Prisma.DokumenKasUncheckedCreateWithoutProyekInput[]
   connectOrCreate?: Prisma.DokumenKasCreateOrConnectWithoutProyekInput | Prisma.DokumenKasCreateOrConnectWithoutProyekInput[]
@@ -1085,6 +1151,7 @@ export type DokumenKasCreateWithoutDiajukanOlehInput = {
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiDokumenKasInput
@@ -1101,6 +1168,7 @@ export type DokumenKasUncheckedCreateWithoutDiajukanOlehInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1141,6 +1209,7 @@ export type DokumenKasCreateWithoutDisetujuiOlehInput = {
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
@@ -1157,6 +1226,7 @@ export type DokumenKasUncheckedCreateWithoutDisetujuiOlehInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1197,6 +1267,7 @@ export type DokumenKasCreateWithoutDitolakOlehInput = {
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
@@ -1213,6 +1284,7 @@ export type DokumenKasUncheckedCreateWithoutDitolakOlehInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1265,6 +1337,7 @@ export type DokumenKasScalarWhereInput = {
   jumlah?: Prisma.DecimalFilter<"DokumenKas"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   proyekId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
+  karyawanId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   jurnalId?: Prisma.StringNullableFilter<"DokumenKas"> | string | null
   dibuatOleh?: Prisma.StringFilter<"DokumenKas"> | string
   dibuatPada?: Prisma.DateTimeFilter<"DokumenKas"> | Date | string
@@ -1328,6 +1401,7 @@ export type DokumenKasCreateWithoutPerusahaanInput = {
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiDokumenKasInput
@@ -1344,6 +1418,7 @@ export type DokumenKasUncheckedCreateWithoutPerusahaanInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1383,6 +1458,80 @@ export type DokumenKasUpdateManyWithWhereWithoutPerusahaanInput = {
   data: Prisma.XOR<Prisma.DokumenKasUpdateManyMutationInput, Prisma.DokumenKasUncheckedUpdateManyWithoutPerusahaanInput>
 }
 
+export type DokumenKasCreateWithoutKaryawanInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisDokumenKas
+  tanggal?: Date | string
+  jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  dibuatOleh: string
+  dibuatPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
+  akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiDokumenKasInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakDokumenKasInput
+}
+
+export type DokumenKasUncheckedCreateWithoutKaryawanInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisDokumenKas
+  tanggal?: Date | string
+  akunKasId: string
+  akunLawanId: string
+  jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  proyekId?: string | null
+  jurnalId?: string | null
+  dibuatOleh: string
+  dibuatPada?: Date | string
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type DokumenKasCreateOrConnectWithoutKaryawanInput = {
+  where: Prisma.DokumenKasWhereUniqueInput
+  create: Prisma.XOR<Prisma.DokumenKasCreateWithoutKaryawanInput, Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput>
+}
+
+export type DokumenKasCreateManyKaryawanInputEnvelope = {
+  data: Prisma.DokumenKasCreateManyKaryawanInput | Prisma.DokumenKasCreateManyKaryawanInput[]
+  skipDuplicates?: boolean
+}
+
+export type DokumenKasUpsertWithWhereUniqueWithoutKaryawanInput = {
+  where: Prisma.DokumenKasWhereUniqueInput
+  update: Prisma.XOR<Prisma.DokumenKasUpdateWithoutKaryawanInput, Prisma.DokumenKasUncheckedUpdateWithoutKaryawanInput>
+  create: Prisma.XOR<Prisma.DokumenKasCreateWithoutKaryawanInput, Prisma.DokumenKasUncheckedCreateWithoutKaryawanInput>
+}
+
+export type DokumenKasUpdateWithWhereUniqueWithoutKaryawanInput = {
+  where: Prisma.DokumenKasWhereUniqueInput
+  data: Prisma.XOR<Prisma.DokumenKasUpdateWithoutKaryawanInput, Prisma.DokumenKasUncheckedUpdateWithoutKaryawanInput>
+}
+
+export type DokumenKasUpdateManyWithWhereWithoutKaryawanInput = {
+  where: Prisma.DokumenKasScalarWhereInput
+  data: Prisma.XOR<Prisma.DokumenKasUpdateManyMutationInput, Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanInput>
+}
+
 export type DokumenKasCreateWithoutProyekInput = {
   id?: string
   nomor: string
@@ -1399,6 +1548,7 @@ export type DokumenKasCreateWithoutProyekInput = {
   catatanPenolakan?: string | null
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
@@ -1415,6 +1565,7 @@ export type DokumenKasUncheckedCreateWithoutProyekInput = {
   akunLawanId: string
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1471,6 +1622,7 @@ export type DokumenKasCreateWithoutAkunKasInput = {
   catatanPenolakan?: string | null
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
@@ -1487,6 +1639,7 @@ export type DokumenKasUncheckedCreateWithoutAkunKasInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1527,6 +1680,7 @@ export type DokumenKasCreateWithoutAkunLawanInput = {
   catatanPenolakan?: string | null
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   jurnal?: Prisma.JurnalCreateNestedOneWithoutDokumenKasInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
@@ -1543,6 +1697,7 @@ export type DokumenKasUncheckedCreateWithoutAkunLawanInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1616,6 +1771,7 @@ export type DokumenKasCreateWithoutJurnalInput = {
   akunKas: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiKasInput
   akunLawan: Prisma.AkunCreateNestedOneWithoutDokumenKasSebagaiLawanInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutDokumenKasInput
+  karyawan?: Prisma.KaryawanCreateNestedOneWithoutKasbonInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutDokumenKasInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanDokumenKasInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiDokumenKasInput
@@ -1632,6 +1788,7 @@ export type DokumenKasUncheckedCreateWithoutJurnalInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
   perusahaanId?: string
@@ -1678,6 +1835,7 @@ export type DokumenKasUpdateWithoutJurnalInput = {
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiDokumenKasNestedInput
@@ -1694,6 +1852,7 @@ export type DokumenKasUncheckedUpdateWithoutJurnalInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1717,6 +1876,7 @@ export type DokumenKasCreateManyDiajukanOlehInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1740,6 +1900,7 @@ export type DokumenKasCreateManyDisetujuiOlehInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1763,6 +1924,7 @@ export type DokumenKasCreateManyDitolakOlehInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -1793,6 +1955,7 @@ export type DokumenKasUpdateWithoutDiajukanOlehInput = {
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiDokumenKasNestedInput
@@ -1809,6 +1972,7 @@ export type DokumenKasUncheckedUpdateWithoutDiajukanOlehInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1832,6 +1996,7 @@ export type DokumenKasUncheckedUpdateManyWithoutDiajukanOlehInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1862,6 +2027,7 @@ export type DokumenKasUpdateWithoutDisetujuiOlehInput = {
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
@@ -1878,6 +2044,7 @@ export type DokumenKasUncheckedUpdateWithoutDisetujuiOlehInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1901,6 +2068,7 @@ export type DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1931,6 +2099,7 @@ export type DokumenKasUpdateWithoutDitolakOlehInput = {
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
@@ -1947,6 +2116,7 @@ export type DokumenKasUncheckedUpdateWithoutDitolakOlehInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1970,6 +2140,7 @@ export type DokumenKasUncheckedUpdateManyWithoutDitolakOlehInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1993,6 +2164,7 @@ export type DokumenKasCreateManyPerusahaanInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -2023,6 +2195,7 @@ export type DokumenKasUpdateWithoutPerusahaanInput = {
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiDokumenKasNestedInput
@@ -2039,6 +2212,7 @@ export type DokumenKasUncheckedUpdateWithoutPerusahaanInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2062,9 +2236,106 @@ export type DokumenKasUncheckedUpdateManyWithoutPerusahaanInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type DokumenKasCreateManyKaryawanInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisDokumenKas
+  tanggal?: Date | string
+  akunKasId: string
+  akunLawanId: string
+  jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  proyekId?: string | null
+  jurnalId?: string | null
+  dibuatOleh: string
+  dibuatPada?: Date | string
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type DokumenKasUpdateWithoutKaryawanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisDokumenKasFieldUpdateOperationsInput | $Enums.JenisDokumenKas
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
+  akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiDokumenKasNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakDokumenKasNestedInput
+}
+
+export type DokumenKasUncheckedUpdateWithoutKaryawanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisDokumenKasFieldUpdateOperationsInput | $Enums.JenisDokumenKas
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akunKasId?: Prisma.StringFieldUpdateOperationsInput | string
+  akunLawanId?: Prisma.StringFieldUpdateOperationsInput | string
+  jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type DokumenKasUncheckedUpdateManyWithoutKaryawanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisDokumenKasFieldUpdateOperationsInput | $Enums.JenisDokumenKas
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akunKasId?: Prisma.StringFieldUpdateOperationsInput | string
+  akunLawanId?: Prisma.StringFieldUpdateOperationsInput | string
+  jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2084,6 +2355,7 @@ export type DokumenKasCreateManyProyekInput = {
   akunLawanId: string
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -2114,6 +2386,7 @@ export type DokumenKasUpdateWithoutProyekInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
@@ -2130,6 +2403,7 @@ export type DokumenKasUncheckedUpdateWithoutProyekInput = {
   akunLawanId?: Prisma.StringFieldUpdateOperationsInput | string
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2153,6 +2427,7 @@ export type DokumenKasUncheckedUpdateManyWithoutProyekInput = {
   akunLawanId?: Prisma.StringFieldUpdateOperationsInput | string
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2176,6 +2451,7 @@ export type DokumenKasCreateManyAkunKasInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -2199,6 +2475,7 @@ export type DokumenKasCreateManyAkunLawanInput = {
   jumlah: runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: string | null
   proyekId?: string | null
+  karyawanId?: string | null
   jurnalId?: string | null
   dibuatOleh: string
   dibuatPada?: Date | string
@@ -2229,6 +2506,7 @@ export type DokumenKasUpdateWithoutAkunKasInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunLawan?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiLawanNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
@@ -2245,6 +2523,7 @@ export type DokumenKasUncheckedUpdateWithoutAkunKasInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2268,6 +2547,7 @@ export type DokumenKasUncheckedUpdateManyWithoutAkunKasInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2298,6 +2578,7 @@ export type DokumenKasUpdateWithoutAkunLawanInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunKas?: Prisma.AkunUpdateOneRequiredWithoutDokumenKasSebagaiKasNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutDokumenKasNestedInput
+  karyawan?: Prisma.KaryawanUpdateOneWithoutKasbonNestedInput
   jurnal?: Prisma.JurnalUpdateOneWithoutDokumenKasNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutDokumenKasNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanDokumenKasNestedInput
@@ -2314,6 +2595,7 @@ export type DokumenKasUncheckedUpdateWithoutAkunLawanInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2337,6 +2619,7 @@ export type DokumenKasUncheckedUpdateManyWithoutAkunLawanInput = {
   jumlah?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karyawanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOleh?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2363,6 +2646,7 @@ export type DokumenKasSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   jumlah?: boolean
   keterangan?: boolean
   proyekId?: boolean
+  karyawanId?: boolean
   jurnalId?: boolean
   dibuatOleh?: boolean
   dibuatPada?: boolean
@@ -2378,6 +2662,7 @@ export type DokumenKasSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   akunLawan?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.DokumenKas$proyekArgs<ExtArgs>
+  karyawan?: boolean | Prisma.DokumenKas$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.DokumenKas$jurnalArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>
@@ -2395,6 +2680,7 @@ export type DokumenKasSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   jumlah?: boolean
   keterangan?: boolean
   proyekId?: boolean
+  karyawanId?: boolean
   jurnalId?: boolean
   dibuatOleh?: boolean
   dibuatPada?: boolean
@@ -2410,6 +2696,7 @@ export type DokumenKasSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   akunLawan?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.DokumenKas$proyekArgs<ExtArgs>
+  karyawan?: boolean | Prisma.DokumenKas$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.DokumenKas$jurnalArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>
@@ -2427,6 +2714,7 @@ export type DokumenKasSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   jumlah?: boolean
   keterangan?: boolean
   proyekId?: boolean
+  karyawanId?: boolean
   jurnalId?: boolean
   dibuatOleh?: boolean
   dibuatPada?: boolean
@@ -2442,6 +2730,7 @@ export type DokumenKasSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   akunLawan?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.DokumenKas$proyekArgs<ExtArgs>
+  karyawan?: boolean | Prisma.DokumenKas$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.DokumenKas$jurnalArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>
@@ -2459,6 +2748,7 @@ export type DokumenKasSelectScalar = {
   jumlah?: boolean
   keterangan?: boolean
   proyekId?: boolean
+  karyawanId?: boolean
   jurnalId?: boolean
   dibuatOleh?: boolean
   dibuatPada?: boolean
@@ -2473,11 +2763,12 @@ export type DokumenKasSelectScalar = {
   catatanPenolakan?: boolean
 }
 
-export type DokumenKasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "jenis" | "tanggal" | "akunKasId" | "akunLawanId" | "jumlah" | "keterangan" | "proyekId" | "jurnalId" | "dibuatOleh" | "dibuatPada" | "perusahaanId" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["dokumenKas"]>
+export type DokumenKasOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "jenis" | "tanggal" | "akunKasId" | "akunLawanId" | "jumlah" | "keterangan" | "proyekId" | "karyawanId" | "jurnalId" | "dibuatOleh" | "dibuatPada" | "perusahaanId" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["dokumenKas"]>
 export type DokumenKasInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   akunLawan?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.DokumenKas$proyekArgs<ExtArgs>
+  karyawan?: boolean | Prisma.DokumenKas$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.DokumenKas$jurnalArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>
@@ -2488,6 +2779,7 @@ export type DokumenKasIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.E
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   akunLawan?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.DokumenKas$proyekArgs<ExtArgs>
+  karyawan?: boolean | Prisma.DokumenKas$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.DokumenKas$jurnalArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>
@@ -2498,6 +2790,7 @@ export type DokumenKasIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   akunLawan?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.DokumenKas$proyekArgs<ExtArgs>
+  karyawan?: boolean | Prisma.DokumenKas$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.DokumenKas$jurnalArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>
@@ -2511,6 +2804,7 @@ export type $DokumenKasPayload<ExtArgs extends runtime.Types.Extensions.Internal
     akunKas: Prisma.$AkunPayload<ExtArgs>
     akunLawan: Prisma.$AkunPayload<ExtArgs>
     proyek: Prisma.$ProyekPayload<ExtArgs> | null
+    karyawan: Prisma.$KaryawanPayload<ExtArgs> | null
     jurnal: Prisma.$JurnalPayload<ExtArgs> | null
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
@@ -2527,6 +2821,12 @@ export type $DokumenKasPayload<ExtArgs extends runtime.Types.Extensions.Internal
     jumlah: runtime.Decimal
     keterangan: string | null
     proyekId: string | null
+    /**
+     * Kasbon: karyawan pemilik piutang bila akun lawan 1-1700 Piutang Lain-lain (wajib untuk akun itu). Kas keluar
+     * menambah kasbon, kas masuk mengurangi (pengembalian tunai). Subledger kasbon = dokumen ini dikurangi potongan
+     * kasbon di Penggajian yang disetujui.
+     */
+    karyawanId: string | null
     /**
      * Terisi setelah disetujui: jurnal KM/KK yang dihasilkan
      */
@@ -2945,6 +3245,7 @@ export interface Prisma__DokumenKasClient<T, Null = never, ExtArgs extends runti
   akunKas<T extends Prisma.AkunDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AkunDefaultArgs<ExtArgs>>): Prisma.Prisma__AkunClient<runtime.Types.Result.GetResult<Prisma.$AkunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   akunLawan<T extends Prisma.AkunDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AkunDefaultArgs<ExtArgs>>): Prisma.Prisma__AkunClient<runtime.Types.Result.GetResult<Prisma.$AkunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   proyek<T extends Prisma.DokumenKas$proyekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DokumenKas$proyekArgs<ExtArgs>>): Prisma.Prisma__ProyekClient<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  karyawan<T extends Prisma.DokumenKas$karyawanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DokumenKas$karyawanArgs<ExtArgs>>): Prisma.Prisma__KaryawanClient<runtime.Types.Result.GetResult<Prisma.$KaryawanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   jurnal<T extends Prisma.DokumenKas$jurnalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DokumenKas$jurnalArgs<ExtArgs>>): Prisma.Prisma__JurnalClient<runtime.Types.Result.GetResult<Prisma.$JurnalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   perusahaan<T extends Prisma.PerusahaanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerusahaanDefaultArgs<ExtArgs>>): Prisma.Prisma__PerusahaanClient<runtime.Types.Result.GetResult<Prisma.$PerusahaanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   diajukanOleh<T extends Prisma.DokumenKas$diajukanOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DokumenKas$diajukanOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2988,6 +3289,7 @@ export interface DokumenKasFieldRefs {
   readonly jumlah: Prisma.FieldRef<"DokumenKas", 'Decimal'>
   readonly keterangan: Prisma.FieldRef<"DokumenKas", 'String'>
   readonly proyekId: Prisma.FieldRef<"DokumenKas", 'String'>
+  readonly karyawanId: Prisma.FieldRef<"DokumenKas", 'String'>
   readonly jurnalId: Prisma.FieldRef<"DokumenKas", 'String'>
   readonly dibuatOleh: Prisma.FieldRef<"DokumenKas", 'String'>
   readonly dibuatPada: Prisma.FieldRef<"DokumenKas", 'DateTime'>
@@ -3417,6 +3719,25 @@ export type DokumenKas$proyekArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.ProyekInclude<ExtArgs> | null
   where?: Prisma.ProyekWhereInput
+}
+
+/**
+ * DokumenKas.karyawan
+ */
+export type DokumenKas$karyawanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Karyawan
+   */
+  select?: Prisma.KaryawanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Karyawan
+   */
+  omit?: Prisma.KaryawanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KaryawanInclude<ExtArgs> | null
+  where?: Prisma.KaryawanWhereInput
 }
 
 /**

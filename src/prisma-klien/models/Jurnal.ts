@@ -267,6 +267,7 @@ export type JurnalWhereInput = {
   baris?: Prisma.BarisJurnalListRelationFilter
   penyusutanAset?: Prisma.PenyusutanAsetListRelationFilter
   penggajianDibalik?: Prisma.XOR<Prisma.PenggajianNullableScalarRelationFilter, Prisma.PenggajianWhereInput> | null
+  penggajianDilunasi?: Prisma.XOR<Prisma.PenggajianNullableScalarRelationFilter, Prisma.PenggajianWhereInput> | null
   perolehanAset?: Prisma.XOR<Prisma.AsetTetapNullableScalarRelationFilter, Prisma.AsetTetapWhereInput> | null
   penyesuaianPersediaan?: Prisma.XOR<Prisma.PenyesuaianPersediaanNullableScalarRelationFilter, Prisma.PenyesuaianPersediaanWhereInput> | null
   penerimaanBarang?: Prisma.XOR<Prisma.PenerimaanBarangNullableScalarRelationFilter, Prisma.PenerimaanBarangWhereInput> | null
@@ -315,6 +316,7 @@ export type JurnalOrderByWithRelationInput = {
   baris?: Prisma.BarisJurnalOrderByRelationAggregateInput
   penyusutanAset?: Prisma.PenyusutanAsetOrderByRelationAggregateInput
   penggajianDibalik?: Prisma.PenggajianOrderByWithRelationInput
+  penggajianDilunasi?: Prisma.PenggajianOrderByWithRelationInput
   perolehanAset?: Prisma.AsetTetapOrderByWithRelationInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanOrderByWithRelationInput
   penerimaanBarang?: Prisma.PenerimaanBarangOrderByWithRelationInput
@@ -366,6 +368,7 @@ export type JurnalWhereUniqueInput = Prisma.AtLeast<{
   baris?: Prisma.BarisJurnalListRelationFilter
   penyusutanAset?: Prisma.PenyusutanAsetListRelationFilter
   penggajianDibalik?: Prisma.XOR<Prisma.PenggajianNullableScalarRelationFilter, Prisma.PenggajianWhereInput> | null
+  penggajianDilunasi?: Prisma.XOR<Prisma.PenggajianNullableScalarRelationFilter, Prisma.PenggajianWhereInput> | null
   perolehanAset?: Prisma.XOR<Prisma.AsetTetapNullableScalarRelationFilter, Prisma.AsetTetapWhereInput> | null
   penyesuaianPersediaan?: Prisma.XOR<Prisma.PenyesuaianPersediaanNullableScalarRelationFilter, Prisma.PenyesuaianPersediaanWhereInput> | null
   penerimaanBarang?: Prisma.XOR<Prisma.PenerimaanBarangNullableScalarRelationFilter, Prisma.PenerimaanBarangWhereInput> | null
@@ -451,6 +454,7 @@ export type JurnalCreateInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -497,6 +501,7 @@ export type JurnalUncheckedCreateInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -537,6 +542,7 @@ export type JurnalUpdateInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -583,6 +589,7 @@ export type JurnalUncheckedUpdateInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -1290,6 +1297,12 @@ export type JurnalCreateNestedOneWithoutPenggajianDibalikInput = {
   connect?: Prisma.JurnalWhereUniqueInput
 }
 
+export type JurnalCreateNestedOneWithoutPenggajianDilunasiInput = {
+  create?: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianDilunasiInput, Prisma.JurnalUncheckedCreateWithoutPenggajianDilunasiInput>
+  connectOrCreate?: Prisma.JurnalCreateOrConnectWithoutPenggajianDilunasiInput
+  connect?: Prisma.JurnalWhereUniqueInput
+}
+
 export type JurnalUpdateOneWithoutPenggajianNestedInput = {
   create?: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianInput, Prisma.JurnalUncheckedCreateWithoutPenggajianInput>
   connectOrCreate?: Prisma.JurnalCreateOrConnectWithoutPenggajianInput
@@ -1308,6 +1321,16 @@ export type JurnalUpdateOneWithoutPenggajianDibalikNestedInput = {
   delete?: Prisma.JurnalWhereInput | boolean
   connect?: Prisma.JurnalWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.JurnalUpdateToOneWithWhereWithoutPenggajianDibalikInput, Prisma.JurnalUpdateWithoutPenggajianDibalikInput>, Prisma.JurnalUncheckedUpdateWithoutPenggajianDibalikInput>
+}
+
+export type JurnalUpdateOneWithoutPenggajianDilunasiNestedInput = {
+  create?: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianDilunasiInput, Prisma.JurnalUncheckedCreateWithoutPenggajianDilunasiInput>
+  connectOrCreate?: Prisma.JurnalCreateOrConnectWithoutPenggajianDilunasiInput
+  upsert?: Prisma.JurnalUpsertWithoutPenggajianDilunasiInput
+  disconnect?: Prisma.JurnalWhereInput | boolean
+  delete?: Prisma.JurnalWhereInput | boolean
+  connect?: Prisma.JurnalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.JurnalUpdateToOneWithWhereWithoutPenggajianDilunasiInput, Prisma.JurnalUpdateWithoutPenggajianDilunasiInput>, Prisma.JurnalUncheckedUpdateWithoutPenggajianDilunasiInput>
 }
 
 export type JurnalCreateNestedOneWithoutTalanganMitraInput = {
@@ -1358,6 +1381,7 @@ export type JurnalCreateWithoutDiajukanOlehInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -1402,6 +1426,7 @@ export type JurnalUncheckedCreateWithoutDiajukanOlehInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -1452,6 +1477,7 @@ export type JurnalCreateWithoutDisetujuiOlehInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -1496,6 +1522,7 @@ export type JurnalUncheckedCreateWithoutDisetujuiOlehInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -1546,6 +1573,7 @@ export type JurnalCreateWithoutDitolakOlehInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -1590,6 +1618,7 @@ export type JurnalUncheckedCreateWithoutDitolakOlehInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -1708,6 +1737,7 @@ export type JurnalCreateWithoutPerusahaanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -1753,6 +1783,7 @@ export type JurnalUncheckedCreateWithoutPerusahaanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -1819,6 +1850,7 @@ export type JurnalCreateWithoutTutupBukuPerusahaanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -1864,6 +1896,7 @@ export type JurnalUncheckedCreateWithoutTutupBukuPerusahaanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -1919,6 +1952,7 @@ export type JurnalUpdateWithoutTutupBukuPerusahaanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -1964,6 +1998,7 @@ export type JurnalUncheckedUpdateWithoutTutupBukuPerusahaanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -2003,6 +2038,7 @@ export type JurnalCreateWithoutAntarSebagaiPemberiInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -2048,6 +2084,7 @@ export type JurnalUncheckedCreateWithoutAntarSebagaiPemberiInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -2092,6 +2129,7 @@ export type JurnalCreateWithoutAntarSebagaiPenerimaInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -2137,6 +2175,7 @@ export type JurnalUncheckedCreateWithoutAntarSebagaiPenerimaInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -2192,6 +2231,7 @@ export type JurnalUpdateWithoutAntarSebagaiPemberiInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -2237,6 +2277,7 @@ export type JurnalUncheckedUpdateWithoutAntarSebagaiPemberiInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -2287,6 +2328,7 @@ export type JurnalUpdateWithoutAntarSebagaiPenerimaInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -2332,6 +2374,7 @@ export type JurnalUncheckedUpdateWithoutAntarSebagaiPenerimaInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -2370,6 +2413,7 @@ export type JurnalCreateWithoutProyekInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -2415,6 +2459,7 @@ export type JurnalUncheckedCreateWithoutProyekInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -2481,6 +2526,7 @@ export type JurnalCreateWithoutPengirimanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -2526,6 +2572,7 @@ export type JurnalUncheckedCreateWithoutPengirimanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -2581,6 +2628,7 @@ export type JurnalUpdateWithoutPengirimanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -2626,6 +2674,7 @@ export type JurnalUncheckedUpdateWithoutPengirimanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -2665,6 +2714,7 @@ export type JurnalCreateWithoutFakturPenjualanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -2710,6 +2760,7 @@ export type JurnalUncheckedCreateWithoutFakturPenjualanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -2765,6 +2816,7 @@ export type JurnalUpdateWithoutFakturPenjualanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -2810,6 +2862,7 @@ export type JurnalUncheckedUpdateWithoutFakturPenjualanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -2849,6 +2902,7 @@ export type JurnalCreateWithoutUangMukaPelangganInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -2894,6 +2948,7 @@ export type JurnalUncheckedCreateWithoutUangMukaPelangganInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -2949,6 +3004,7 @@ export type JurnalUpdateWithoutUangMukaPelangganInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -2994,6 +3050,7 @@ export type JurnalUncheckedUpdateWithoutUangMukaPelangganInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -3033,6 +3090,7 @@ export type JurnalCreateWithoutPenerimaanPenjualanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -3078,6 +3136,7 @@ export type JurnalUncheckedCreateWithoutPenerimaanPenjualanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -3133,6 +3192,7 @@ export type JurnalUpdateWithoutPenerimaanPenjualanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -3178,6 +3238,7 @@ export type JurnalUncheckedUpdateWithoutPenerimaanPenjualanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -3217,6 +3278,7 @@ export type JurnalCreateWithoutReturPenjualanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -3262,6 +3324,7 @@ export type JurnalUncheckedCreateWithoutReturPenjualanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -3317,6 +3380,7 @@ export type JurnalUpdateWithoutReturPenjualanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -3362,6 +3426,7 @@ export type JurnalUncheckedUpdateWithoutReturPenjualanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -3401,6 +3466,7 @@ export type JurnalCreateWithoutPenerimaanBarangInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   pengiriman?: Prisma.PengirimanPesananCreateNestedOneWithoutJurnalInput
@@ -3446,6 +3512,7 @@ export type JurnalUncheckedCreateWithoutPenerimaanBarangInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   pengiriman?: Prisma.PengirimanPesananUncheckedCreateNestedOneWithoutJurnalInput
@@ -3501,6 +3568,7 @@ export type JurnalUpdateWithoutPenerimaanBarangInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   pengiriman?: Prisma.PengirimanPesananUpdateOneWithoutJurnalNestedInput
@@ -3546,6 +3614,7 @@ export type JurnalUncheckedUpdateWithoutPenerimaanBarangInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   pengiriman?: Prisma.PengirimanPesananUncheckedUpdateOneWithoutJurnalNestedInput
@@ -3585,6 +3654,7 @@ export type JurnalCreateWithoutFakturPembelianInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -3630,6 +3700,7 @@ export type JurnalUncheckedCreateWithoutFakturPembelianInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -3685,6 +3756,7 @@ export type JurnalUpdateWithoutFakturPembelianInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -3730,6 +3802,7 @@ export type JurnalUncheckedUpdateWithoutFakturPembelianInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -3769,6 +3842,7 @@ export type JurnalCreateWithoutPembayaranPembelianInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -3814,6 +3888,7 @@ export type JurnalUncheckedCreateWithoutPembayaranPembelianInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -3869,6 +3944,7 @@ export type JurnalUpdateWithoutPembayaranPembelianInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -3914,6 +3990,7 @@ export type JurnalUncheckedUpdateWithoutPembayaranPembelianInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -3953,6 +4030,7 @@ export type JurnalCreateWithoutReturPembelianInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -3998,6 +4076,7 @@ export type JurnalUncheckedCreateWithoutReturPembelianInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -4053,6 +4132,7 @@ export type JurnalUpdateWithoutReturPembelianInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -4098,6 +4178,7 @@ export type JurnalUncheckedUpdateWithoutReturPembelianInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -4136,6 +4217,7 @@ export type JurnalCreateWithoutBarisInput = {
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -4181,6 +4263,7 @@ export type JurnalUncheckedCreateWithoutBarisInput = {
   catatanPenolakan?: string | null
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -4236,6 +4319,7 @@ export type JurnalUpdateWithoutBarisInput = {
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -4281,6 +4365,7 @@ export type JurnalUncheckedUpdateWithoutBarisInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -4321,6 +4406,7 @@ export type JurnalCreateWithoutDokumenKasInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -4366,6 +4452,7 @@ export type JurnalUncheckedCreateWithoutDokumenKasInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -4421,6 +4508,7 @@ export type JurnalUpdateWithoutDokumenKasInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -4466,6 +4554,7 @@ export type JurnalUncheckedUpdateWithoutDokumenKasInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -4505,6 +4594,7 @@ export type JurnalCreateWithoutPerolehanAsetInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
   pengiriman?: Prisma.PengirimanPesananCreateNestedOneWithoutJurnalInput
@@ -4550,6 +4640,7 @@ export type JurnalUncheckedCreateWithoutPerolehanAsetInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
   pengiriman?: Prisma.PengirimanPesananUncheckedCreateNestedOneWithoutJurnalInput
@@ -4605,6 +4696,7 @@ export type JurnalUpdateWithoutPerolehanAsetInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
   pengiriman?: Prisma.PengirimanPesananUpdateOneWithoutJurnalNestedInput
@@ -4650,6 +4742,7 @@ export type JurnalUncheckedUpdateWithoutPerolehanAsetInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
   pengiriman?: Prisma.PengirimanPesananUncheckedUpdateOneWithoutJurnalNestedInput
@@ -4689,6 +4782,7 @@ export type JurnalCreateWithoutPelepasanAsetInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -4734,6 +4828,7 @@ export type JurnalUncheckedCreateWithoutPelepasanAsetInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -4789,6 +4884,7 @@ export type JurnalUpdateWithoutPelepasanAsetInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -4834,6 +4930,7 @@ export type JurnalUncheckedUpdateWithoutPelepasanAsetInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -4872,6 +4969,7 @@ export type JurnalCreateWithoutPenyusutanAsetInput = {
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutJurnalInput
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -4917,6 +5015,7 @@ export type JurnalUncheckedCreateWithoutPenyusutanAsetInput = {
   catatanPenolakan?: string | null
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -4972,6 +5071,7 @@ export type JurnalUpdateWithoutPenyusutanAsetInput = {
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutJurnalNestedInput
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -5017,6 +5117,7 @@ export type JurnalUncheckedUpdateWithoutPenyusutanAsetInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -5057,6 +5158,7 @@ export type JurnalCreateWithoutPenyesuaianPersediaanInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
   pengiriman?: Prisma.PengirimanPesananCreateNestedOneWithoutJurnalInput
@@ -5102,6 +5204,7 @@ export type JurnalUncheckedCreateWithoutPenyesuaianPersediaanInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
   pengiriman?: Prisma.PengirimanPesananUncheckedCreateNestedOneWithoutJurnalInput
@@ -5157,6 +5260,7 @@ export type JurnalUpdateWithoutPenyesuaianPersediaanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
   pengiriman?: Prisma.PengirimanPesananUpdateOneWithoutJurnalNestedInput
@@ -5202,6 +5306,7 @@ export type JurnalUncheckedUpdateWithoutPenyesuaianPersediaanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
   pengiriman?: Prisma.PengirimanPesananUncheckedUpdateOneWithoutJurnalNestedInput
@@ -5241,6 +5346,7 @@ export type JurnalCreateWithoutTutupBukuInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -5286,6 +5392,7 @@ export type JurnalUncheckedCreateWithoutTutupBukuInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -5341,6 +5448,7 @@ export type JurnalUpdateWithoutTutupBukuInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -5386,6 +5494,7 @@ export type JurnalUncheckedUpdateWithoutTutupBukuInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -5425,6 +5534,7 @@ export type JurnalCreateWithoutPphFinalInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -5470,6 +5580,7 @@ export type JurnalUncheckedCreateWithoutPphFinalInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -5525,6 +5636,7 @@ export type JurnalUpdateWithoutPphFinalInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -5570,6 +5682,7 @@ export type JurnalUncheckedUpdateWithoutPphFinalInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -5609,6 +5722,7 @@ export type JurnalCreateWithoutPriveInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -5654,6 +5768,7 @@ export type JurnalUncheckedCreateWithoutPriveInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -5709,6 +5824,7 @@ export type JurnalUpdateWithoutPriveInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -5754,6 +5870,7 @@ export type JurnalUncheckedUpdateWithoutPriveInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -5793,6 +5910,7 @@ export type JurnalCreateWithoutPenggajianInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -5838,6 +5956,7 @@ export type JurnalUncheckedCreateWithoutPenggajianInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -5881,6 +6000,7 @@ export type JurnalCreateWithoutPenggajianDibalikInput = {
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutJurnalInput
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -5926,6 +6046,7 @@ export type JurnalUncheckedCreateWithoutPenggajianDibalikInput = {
   catatanPenolakan?: string | null
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -5955,6 +6076,97 @@ export type JurnalCreateOrConnectWithoutPenggajianDibalikInput = {
   create: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianDibalikInput, Prisma.JurnalUncheckedCreateWithoutPenggajianDibalikInput>
 }
 
+export type JurnalCreateWithoutPenggajianDilunasiInput = {
+  id?: string
+  nomor: string
+  tanggal?: Date | string
+  keterangan?: string | null
+  sumber?: $Enums.SumberJurnal
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  proyek?: Prisma.ProyekCreateNestedOneWithoutJurnalInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutJurnalInput
+  baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
+  penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
+  penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
+  penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
+  pengiriman?: Prisma.PengirimanPesananCreateNestedOneWithoutJurnalInput
+  fakturPenjualan?: Prisma.FakturPenjualanCreateNestedOneWithoutJurnalInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedOneWithoutJurnalInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedOneWithoutJurnalInput
+  tutupBuku?: Prisma.TutupBukuCreateNestedOneWithoutJurnalInput
+  pphFinal?: Prisma.PphFinalBulananCreateNestedOneWithoutJurnalInput
+  pelepasanAset?: Prisma.PelepasanAsetCreateNestedOneWithoutJurnalInput
+  prive?: Prisma.PriveCreateNestedOneWithoutJurnalInput
+  returPenjualan?: Prisma.ReturPenjualanCreateNestedOneWithoutJurnalInput
+  fakturPembelian?: Prisma.FakturPembelianCreateNestedOneWithoutJurnalInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedOneWithoutJurnalInput
+  returPembelian?: Prisma.ReturPembelianCreateNestedOneWithoutJurnalInput
+  penggajian?: Prisma.PenggajianCreateNestedOneWithoutJurnalInput
+  dokumenKas?: Prisma.DokumenKasCreateNestedOneWithoutJurnalInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanJurnalInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiJurnalInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakJurnalInput
+  tutupBukuPerusahaan?: Prisma.TutupBukuPerusahaanCreateNestedOneWithoutJurnalInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedOneWithoutJurnalPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedOneWithoutJurnalPenerimaInput
+  talanganMitra?: Prisma.TalanganMitraCreateNestedOneWithoutJurnalInput
+  pembayaranMitra?: Prisma.PembayaranMitraCreateNestedOneWithoutJurnalInput
+}
+
+export type JurnalUncheckedCreateWithoutPenggajianDilunasiInput = {
+  id?: string
+  nomor: string
+  tanggal?: Date | string
+  keterangan?: string | null
+  sumber?: $Enums.SumberJurnal
+  proyekId?: string | null
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
+  penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
+  penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
+  pengiriman?: Prisma.PengirimanPesananUncheckedCreateNestedOneWithoutJurnalInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedOneWithoutJurnalInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedOneWithoutJurnalInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedOneWithoutJurnalInput
+  tutupBuku?: Prisma.TutupBukuUncheckedCreateNestedOneWithoutJurnalInput
+  pphFinal?: Prisma.PphFinalBulananUncheckedCreateNestedOneWithoutJurnalInput
+  pelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedOneWithoutJurnalInput
+  prive?: Prisma.PriveUncheckedCreateNestedOneWithoutJurnalInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedOneWithoutJurnalInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedOneWithoutJurnalInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedOneWithoutJurnalInput
+  returPembelian?: Prisma.ReturPembelianUncheckedCreateNestedOneWithoutJurnalInput
+  penggajian?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalInput
+  dokumenKas?: Prisma.DokumenKasUncheckedCreateNestedOneWithoutJurnalInput
+  tutupBukuPerusahaan?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedOneWithoutJurnalInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedOneWithoutJurnalPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedOneWithoutJurnalPenerimaInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedOneWithoutJurnalInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedOneWithoutJurnalInput
+}
+
+export type JurnalCreateOrConnectWithoutPenggajianDilunasiInput = {
+  where: Prisma.JurnalWhereUniqueInput
+  create: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianDilunasiInput, Prisma.JurnalUncheckedCreateWithoutPenggajianDilunasiInput>
+}
+
 export type JurnalUpsertWithoutPenggajianInput = {
   update: Prisma.XOR<Prisma.JurnalUpdateWithoutPenggajianInput, Prisma.JurnalUncheckedUpdateWithoutPenggajianInput>
   create: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianInput, Prisma.JurnalUncheckedCreateWithoutPenggajianInput>
@@ -5982,6 +6194,7 @@ export type JurnalUpdateWithoutPenggajianInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6027,6 +6240,7 @@ export type JurnalUncheckedUpdateWithoutPenggajianInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6076,6 +6290,7 @@ export type JurnalUpdateWithoutPenggajianDibalikInput = {
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutJurnalNestedInput
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6121,6 +6336,104 @@ export type JurnalUncheckedUpdateWithoutPenggajianDibalikInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
+  perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
+  pengiriman?: Prisma.PengirimanPesananUncheckedUpdateOneWithoutJurnalNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateOneWithoutJurnalNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateOneWithoutJurnalNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateOneWithoutJurnalNestedInput
+  tutupBuku?: Prisma.TutupBukuUncheckedUpdateOneWithoutJurnalNestedInput
+  pphFinal?: Prisma.PphFinalBulananUncheckedUpdateOneWithoutJurnalNestedInput
+  pelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateOneWithoutJurnalNestedInput
+  prive?: Prisma.PriveUncheckedUpdateOneWithoutJurnalNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedUpdateOneWithoutJurnalNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedUpdateOneWithoutJurnalNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateOneWithoutJurnalNestedInput
+  returPembelian?: Prisma.ReturPembelianUncheckedUpdateOneWithoutJurnalNestedInput
+  penggajian?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalNestedInput
+  dokumenKas?: Prisma.DokumenKasUncheckedUpdateOneWithoutJurnalNestedInput
+  tutupBukuPerusahaan?: Prisma.TutupBukuPerusahaanUncheckedUpdateOneWithoutJurnalNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateOneWithoutJurnalPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateOneWithoutJurnalPenerimaNestedInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedUpdateOneWithoutJurnalNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateOneWithoutJurnalNestedInput
+}
+
+export type JurnalUpsertWithoutPenggajianDilunasiInput = {
+  update: Prisma.XOR<Prisma.JurnalUpdateWithoutPenggajianDilunasiInput, Prisma.JurnalUncheckedUpdateWithoutPenggajianDilunasiInput>
+  create: Prisma.XOR<Prisma.JurnalCreateWithoutPenggajianDilunasiInput, Prisma.JurnalUncheckedCreateWithoutPenggajianDilunasiInput>
+  where?: Prisma.JurnalWhereInput
+}
+
+export type JurnalUpdateToOneWithWhereWithoutPenggajianDilunasiInput = {
+  where?: Prisma.JurnalWhereInput
+  data: Prisma.XOR<Prisma.JurnalUpdateWithoutPenggajianDilunasiInput, Prisma.JurnalUncheckedUpdateWithoutPenggajianDilunasiInput>
+}
+
+export type JurnalUpdateWithoutPenggajianDilunasiInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber?: Prisma.EnumSumberJurnalFieldUpdateOperationsInput | $Enums.SumberJurnal
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proyek?: Prisma.ProyekUpdateOneWithoutJurnalNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutJurnalNestedInput
+  baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
+  penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
+  penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
+  pengiriman?: Prisma.PengirimanPesananUpdateOneWithoutJurnalNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUpdateOneWithoutJurnalNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateOneWithoutJurnalNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUpdateOneWithoutJurnalNestedInput
+  tutupBuku?: Prisma.TutupBukuUpdateOneWithoutJurnalNestedInput
+  pphFinal?: Prisma.PphFinalBulananUpdateOneWithoutJurnalNestedInput
+  pelepasanAset?: Prisma.PelepasanAsetUpdateOneWithoutJurnalNestedInput
+  prive?: Prisma.PriveUpdateOneWithoutJurnalNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUpdateOneWithoutJurnalNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUpdateOneWithoutJurnalNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUpdateOneWithoutJurnalNestedInput
+  returPembelian?: Prisma.ReturPembelianUpdateOneWithoutJurnalNestedInput
+  penggajian?: Prisma.PenggajianUpdateOneWithoutJurnalNestedInput
+  dokumenKas?: Prisma.DokumenKasUpdateOneWithoutJurnalNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanJurnalNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiJurnalNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakJurnalNestedInput
+  tutupBukuPerusahaan?: Prisma.TutupBukuPerusahaanUpdateOneWithoutJurnalNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateOneWithoutJurnalPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateOneWithoutJurnalPenerimaNestedInput
+  talanganMitra?: Prisma.TalanganMitraUpdateOneWithoutJurnalNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUpdateOneWithoutJurnalNestedInput
+}
+
+export type JurnalUncheckedUpdateWithoutPenggajianDilunasiInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumber?: Prisma.EnumSumberJurnalFieldUpdateOperationsInput | $Enums.SumberJurnal
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
+  penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
+  penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6161,6 +6474,7 @@ export type JurnalCreateWithoutTalanganMitraInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -6206,6 +6520,7 @@ export type JurnalUncheckedCreateWithoutTalanganMitraInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -6261,6 +6576,7 @@ export type JurnalUpdateWithoutTalanganMitraInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6306,6 +6622,7 @@ export type JurnalUncheckedUpdateWithoutTalanganMitraInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6345,6 +6662,7 @@ export type JurnalCreateWithoutPembayaranMitraInput = {
   baris?: Prisma.BarisJurnalCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedOneWithoutJurnalInput
@@ -6390,6 +6708,7 @@ export type JurnalUncheckedCreateWithoutPembayaranMitraInput = {
   baris?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutJurnalInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedCreateNestedManyWithoutJurnalInput
   penggajianDibalik?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPembalikInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedCreateNestedOneWithoutJurnalPelunasanInput
   perolehanAset?: Prisma.AsetTetapUncheckedCreateNestedOneWithoutJurnalPerolehanInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedOneWithoutJurnalInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedOneWithoutJurnalInput
@@ -6445,6 +6764,7 @@ export type JurnalUpdateWithoutPembayaranMitraInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6490,6 +6810,7 @@ export type JurnalUncheckedUpdateWithoutPembayaranMitraInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6580,6 +6901,7 @@ export type JurnalUpdateWithoutDiajukanOlehInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6624,6 +6946,7 @@ export type JurnalUncheckedUpdateWithoutDiajukanOlehInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6681,6 +7004,7 @@ export type JurnalUpdateWithoutDisetujuiOlehInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6725,6 +7049,7 @@ export type JurnalUncheckedUpdateWithoutDisetujuiOlehInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6782,6 +7107,7 @@ export type JurnalUpdateWithoutDitolakOlehInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6826,6 +7152,7 @@ export type JurnalUncheckedUpdateWithoutDitolakOlehInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -6899,6 +7226,7 @@ export type JurnalUpdateWithoutPerusahaanInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -6944,6 +7272,7 @@ export type JurnalUncheckedUpdateWithoutPerusahaanInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -7017,6 +7346,7 @@ export type JurnalUpdateWithoutProyekInput = {
   baris?: Prisma.BarisJurnalUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUpdateOneWithoutJurnalNestedInput
@@ -7062,6 +7392,7 @@ export type JurnalUncheckedUpdateWithoutProyekInput = {
   baris?: Prisma.BarisJurnalUncheckedUpdateManyWithoutJurnalNestedInput
   penyusutanAset?: Prisma.PenyusutanAsetUncheckedUpdateManyWithoutJurnalNestedInput
   penggajianDibalik?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPembalikNestedInput
+  penggajianDilunasi?: Prisma.PenggajianUncheckedUpdateOneWithoutJurnalPelunasanNestedInput
   perolehanAset?: Prisma.AsetTetapUncheckedUpdateOneWithoutJurnalPerolehanNestedInput
   penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateOneWithoutJurnalNestedInput
   penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateOneWithoutJurnalNestedInput
@@ -7164,6 +7495,7 @@ export type JurnalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   baris?: boolean | Prisma.Jurnal$barisArgs<ExtArgs>
   penyusutanAset?: boolean | Prisma.Jurnal$penyusutanAsetArgs<ExtArgs>
   penggajianDibalik?: boolean | Prisma.Jurnal$penggajianDibalikArgs<ExtArgs>
+  penggajianDilunasi?: boolean | Prisma.Jurnal$penggajianDilunasiArgs<ExtArgs>
   perolehanAset?: boolean | Prisma.Jurnal$perolehanAsetArgs<ExtArgs>
   penyesuaianPersediaan?: boolean | Prisma.Jurnal$penyesuaianPersediaanArgs<ExtArgs>
   penerimaanBarang?: boolean | Prisma.Jurnal$penerimaanBarangArgs<ExtArgs>
@@ -7263,6 +7595,7 @@ export type JurnalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   baris?: boolean | Prisma.Jurnal$barisArgs<ExtArgs>
   penyusutanAset?: boolean | Prisma.Jurnal$penyusutanAsetArgs<ExtArgs>
   penggajianDibalik?: boolean | Prisma.Jurnal$penggajianDibalikArgs<ExtArgs>
+  penggajianDilunasi?: boolean | Prisma.Jurnal$penggajianDilunasiArgs<ExtArgs>
   perolehanAset?: boolean | Prisma.Jurnal$perolehanAsetArgs<ExtArgs>
   penyesuaianPersediaan?: boolean | Prisma.Jurnal$penyesuaianPersediaanArgs<ExtArgs>
   penerimaanBarang?: boolean | Prisma.Jurnal$penerimaanBarangArgs<ExtArgs>
@@ -7313,6 +7646,7 @@ export type $JurnalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     baris: Prisma.$BarisJurnalPayload<ExtArgs>[]
     penyusutanAset: Prisma.$PenyusutanAsetPayload<ExtArgs>[]
     penggajianDibalik: Prisma.$PenggajianPayload<ExtArgs> | null
+    penggajianDilunasi: Prisma.$PenggajianPayload<ExtArgs> | null
     perolehanAset: Prisma.$AsetTetapPayload<ExtArgs> | null
     penyesuaianPersediaan: Prisma.$PenyesuaianPersediaanPayload<ExtArgs> | null
     penerimaanBarang: Prisma.$PenerimaanBarangPayload<ExtArgs> | null
@@ -7766,6 +8100,7 @@ export interface Prisma__JurnalClient<T, Null = never, ExtArgs extends runtime.T
   baris<T extends Prisma.Jurnal$barisArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$barisArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarisJurnalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   penyusutanAset<T extends Prisma.Jurnal$penyusutanAsetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$penyusutanAsetArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PenyusutanAsetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   penggajianDibalik<T extends Prisma.Jurnal$penggajianDibalikArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$penggajianDibalikArgs<ExtArgs>>): Prisma.Prisma__PenggajianClient<runtime.Types.Result.GetResult<Prisma.$PenggajianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  penggajianDilunasi<T extends Prisma.Jurnal$penggajianDilunasiArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$penggajianDilunasiArgs<ExtArgs>>): Prisma.Prisma__PenggajianClient<runtime.Types.Result.GetResult<Prisma.$PenggajianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   perolehanAset<T extends Prisma.Jurnal$perolehanAsetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$perolehanAsetArgs<ExtArgs>>): Prisma.Prisma__AsetTetapClient<runtime.Types.Result.GetResult<Prisma.$AsetTetapPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   penyesuaianPersediaan<T extends Prisma.Jurnal$penyesuaianPersediaanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$penyesuaianPersediaanArgs<ExtArgs>>): Prisma.Prisma__PenyesuaianPersediaanClient<runtime.Types.Result.GetResult<Prisma.$PenyesuaianPersediaanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   penerimaanBarang<T extends Prisma.Jurnal$penerimaanBarangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jurnal$penerimaanBarangArgs<ExtArgs>>): Prisma.Prisma__PenerimaanBarangClient<runtime.Types.Result.GetResult<Prisma.$PenerimaanBarangPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -8306,6 +8641,25 @@ export type Jurnal$penyusutanAsetArgs<ExtArgs extends runtime.Types.Extensions.I
  * Jurnal.penggajianDibalik
  */
 export type Jurnal$penggajianDibalikArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Penggajian
+   */
+  select?: Prisma.PenggajianSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Penggajian
+   */
+  omit?: Prisma.PenggajianOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PenggajianInclude<ExtArgs> | null
+  where?: Prisma.PenggajianWhereInput
+}
+
+/**
+ * Jurnal.penggajianDilunasi
+ */
+export type Jurnal$penggajianDilunasiArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Penggajian
    */

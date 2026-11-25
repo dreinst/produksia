@@ -87,7 +87,7 @@ export async function buatPenggajian(dataFormulir: FormData) {
   if (proyekId) await bacaProyekId(dataFormulir, db, perusahaanId);
 
   // D1 §2.4.3: satu penggajian per (perusahaan, bulan); pesan lama tetap
-  if (await db.penggajian.findUnique({ where: { perusahaanId_bulan_batalKe: { perusahaanId, bulan: periode, batalKe: 0 } } })) throw new Error(`Penggajian periode ${periode} sudah diproses. Batalkan dulu bila ingin mengoreksi`);
+  if (await db.penggajian.findFirst({ where: { jenis: "GAJI_BULANAN", perusahaanId, bulan: periode, batalKe: 0 } })) throw new Error(`Penggajian periode ${periode} sudah diproses. Batalkan dulu bila ingin mengoreksi`);
   const akunKas = await db.akun.findUnique({ where: { id: akunKasId } });
   if (!akunKas?.kasBank) throw new Error("Akun kas/bank tidak valid");
   await pastikanAkunMilik(db, [akunKasId], perusahaanId);

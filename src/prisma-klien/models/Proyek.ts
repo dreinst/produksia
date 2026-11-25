@@ -49,6 +49,7 @@ export type ProyekMinAggregateOutputType = {
   keterangan: string | null
   warna: string | null
   namaKlien: string | null
+  diubahPada: Date | null
   perusahaanId: string | null
 }
 
@@ -65,6 +66,7 @@ export type ProyekMaxAggregateOutputType = {
   keterangan: string | null
   warna: string | null
   namaKlien: string | null
+  diubahPada: Date | null
   perusahaanId: string | null
 }
 
@@ -81,6 +83,7 @@ export type ProyekCountAggregateOutputType = {
   keterangan: number
   warna: number
   namaKlien: number
+  diubahPada: number
   perusahaanId: number
   _all: number
 }
@@ -109,6 +112,7 @@ export type ProyekMinAggregateInputType = {
   keterangan?: true
   warna?: true
   namaKlien?: true
+  diubahPada?: true
   perusahaanId?: true
 }
 
@@ -125,6 +129,7 @@ export type ProyekMaxAggregateInputType = {
   keterangan?: true
   warna?: true
   namaKlien?: true
+  diubahPada?: true
   perusahaanId?: true
 }
 
@@ -141,6 +146,7 @@ export type ProyekCountAggregateInputType = {
   keterangan?: true
   warna?: true
   namaKlien?: true
+  diubahPada?: true
   perusahaanId?: true
   _all?: true
 }
@@ -244,6 +250,7 @@ export type ProyekGroupByOutputType = {
   keterangan: string | null
   warna: string | null
   namaKlien: string | null
+  diubahPada: Date
   perusahaanId: string
   _count: ProyekCountAggregateOutputType | null
   _avg: ProyekAvgAggregateOutputType | null
@@ -283,6 +290,7 @@ export type ProyekWhereInput = {
   keterangan?: Prisma.StringNullableFilter<"Proyek"> | string | null
   warna?: Prisma.StringNullableFilter<"Proyek"> | string | null
   namaKlien?: Prisma.StringNullableFilter<"Proyek"> | string | null
+  diubahPada?: Prisma.DateTimeFilter<"Proyek"> | Date | string
   perusahaanId?: Prisma.StringFilter<"Proyek"> | string
   pelanggan?: Prisma.XOR<Prisma.PelangganNullableScalarRelationFilter, Prisma.PelangganWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
@@ -323,6 +331,7 @@ export type ProyekOrderByWithRelationInput = {
   keterangan?: Prisma.SortOrderInput | Prisma.SortOrder
   warna?: Prisma.SortOrderInput | Prisma.SortOrder
   namaKlien?: Prisma.SortOrderInput | Prisma.SortOrder
+  diubahPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   pelanggan?: Prisma.PelangganOrderByWithRelationInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
@@ -366,6 +375,7 @@ export type ProyekWhereUniqueInput = Prisma.AtLeast<{
   keterangan?: Prisma.StringNullableFilter<"Proyek"> | string | null
   warna?: Prisma.StringNullableFilter<"Proyek"> | string | null
   namaKlien?: Prisma.StringNullableFilter<"Proyek"> | string | null
+  diubahPada?: Prisma.DateTimeFilter<"Proyek"> | Date | string
   perusahaanId?: Prisma.StringFilter<"Proyek"> | string
   pelanggan?: Prisma.XOR<Prisma.PelangganNullableScalarRelationFilter, Prisma.PelangganWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
@@ -406,6 +416,7 @@ export type ProyekOrderByWithAggregationInput = {
   keterangan?: Prisma.SortOrderInput | Prisma.SortOrder
   warna?: Prisma.SortOrderInput | Prisma.SortOrder
   namaKlien?: Prisma.SortOrderInput | Prisma.SortOrder
+  diubahPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   _count?: Prisma.ProyekCountOrderByAggregateInput
   _avg?: Prisma.ProyekAvgOrderByAggregateInput
@@ -430,6 +441,7 @@ export type ProyekScalarWhereWithAggregatesInput = {
   keterangan?: Prisma.StringNullableWithAggregatesFilter<"Proyek"> | string | null
   warna?: Prisma.StringNullableWithAggregatesFilter<"Proyek"> | string | null
   namaKlien?: Prisma.StringNullableWithAggregatesFilter<"Proyek"> | string | null
+  diubahPada?: Prisma.DateTimeWithAggregatesFilter<"Proyek"> | Date | string
   perusahaanId?: Prisma.StringWithAggregatesFilter<"Proyek"> | string
 }
 
@@ -445,6 +457,7 @@ export type ProyekCreateInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -484,6 +497,7 @@ export type ProyekUncheckedCreateInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -521,6 +535,7 @@ export type ProyekUpdateInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -560,6 +575,7 @@ export type ProyekUncheckedUpdateInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -598,6 +614,7 @@ export type ProyekCreateManyInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
 }
 
@@ -613,6 +630,7 @@ export type ProyekUpdateManyMutationInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProyekUncheckedUpdateManyInput = {
@@ -628,6 +646,7 @@ export type ProyekUncheckedUpdateManyInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -664,6 +683,7 @@ export type ProyekCountOrderByAggregateInput = {
   keterangan?: Prisma.SortOrder
   warna?: Prisma.SortOrder
   namaKlien?: Prisma.SortOrder
+  diubahPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
 }
 
@@ -685,6 +705,7 @@ export type ProyekMaxOrderByAggregateInput = {
   keterangan?: Prisma.SortOrder
   warna?: Prisma.SortOrder
   namaKlien?: Prisma.SortOrder
+  diubahPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
 }
 
@@ -701,6 +722,7 @@ export type ProyekMinOrderByAggregateInput = {
   keterangan?: Prisma.SortOrder
   warna?: Prisma.SortOrder
   namaKlien?: Prisma.SortOrder
+  diubahPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
 }
 
@@ -803,10 +825,12 @@ export type ProyekCreateNestedOneWithoutAcaraAbsenInput = {
   connect?: Prisma.ProyekWhereUniqueInput
 }
 
-export type ProyekUpdateOneRequiredWithoutAcaraAbsenNestedInput = {
+export type ProyekUpdateOneWithoutAcaraAbsenNestedInput = {
   create?: Prisma.XOR<Prisma.ProyekCreateWithoutAcaraAbsenInput, Prisma.ProyekUncheckedCreateWithoutAcaraAbsenInput>
   connectOrCreate?: Prisma.ProyekCreateOrConnectWithoutAcaraAbsenInput
   upsert?: Prisma.ProyekUpsertWithoutAcaraAbsenInput
+  disconnect?: Prisma.ProyekWhereInput | boolean
+  delete?: Prisma.ProyekWhereInput | boolean
   connect?: Prisma.ProyekWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProyekUpdateToOneWithWhereWithoutAcaraAbsenInput, Prisma.ProyekUpdateWithoutAcaraAbsenInput>, Prisma.ProyekUncheckedUpdateWithoutAcaraAbsenInput>
 }
@@ -1143,6 +1167,7 @@ export type ProyekCreateWithoutPerusahaanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanCreateNestedManyWithoutProyekInput
@@ -1181,6 +1206,7 @@ export type ProyekUncheckedCreateWithoutPerusahaanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutProyekInput
@@ -1247,6 +1273,7 @@ export type ProyekScalarWhereInput = {
   keterangan?: Prisma.StringNullableFilter<"Proyek"> | string | null
   warna?: Prisma.StringNullableFilter<"Proyek"> | string | null
   namaKlien?: Prisma.StringNullableFilter<"Proyek"> | string | null
+  diubahPada?: Prisma.DateTimeFilter<"Proyek"> | Date | string
   perusahaanId?: Prisma.StringFilter<"Proyek"> | string
 }
 
@@ -1262,6 +1289,7 @@ export type ProyekCreateWithoutAntarSebagaiProyekPemberiInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -1300,6 +1328,7 @@ export type ProyekUncheckedCreateWithoutAntarSebagaiProyekPemberiInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -1341,6 +1370,7 @@ export type ProyekCreateWithoutAntarSebagaiProyekPenerimaInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -1379,6 +1409,7 @@ export type ProyekUncheckedCreateWithoutAntarSebagaiProyekPenerimaInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -1431,6 +1462,7 @@ export type ProyekUpdateWithoutAntarSebagaiProyekPemberiInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -1469,6 +1501,7 @@ export type ProyekUncheckedUpdateWithoutAntarSebagaiProyekPemberiInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -1516,6 +1549,7 @@ export type ProyekUpdateWithoutAntarSebagaiProyekPenerimaInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -1554,6 +1588,7 @@ export type ProyekUncheckedUpdateWithoutAntarSebagaiProyekPenerimaInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -1590,6 +1625,7 @@ export type ProyekCreateWithoutPenugasanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -1628,6 +1664,7 @@ export type ProyekUncheckedCreateWithoutPenugasanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -1680,6 +1717,7 @@ export type ProyekUpdateWithoutPenugasanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -1718,6 +1756,7 @@ export type ProyekUncheckedUpdateWithoutPenugasanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -1754,6 +1793,7 @@ export type ProyekCreateWithoutAcaraAbsenInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -1792,6 +1832,7 @@ export type ProyekUncheckedCreateWithoutAcaraAbsenInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -1844,6 +1885,7 @@ export type ProyekUpdateWithoutAcaraAbsenInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -1882,6 +1924,7 @@ export type ProyekUncheckedUpdateWithoutAcaraAbsenInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -1918,6 +1961,7 @@ export type ProyekCreateWithoutArsipHonorInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -1956,6 +2000,7 @@ export type ProyekUncheckedCreateWithoutArsipHonorInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -2008,6 +2053,7 @@ export type ProyekUpdateWithoutArsipHonorInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -2046,6 +2092,7 @@ export type ProyekUncheckedUpdateWithoutArsipHonorInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -2082,6 +2129,7 @@ export type ProyekCreateWithoutPelangganInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanCreateNestedManyWithoutProyekInput
@@ -2119,6 +2167,7 @@ export type ProyekUncheckedCreateWithoutPelangganInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -2182,6 +2231,7 @@ export type ProyekCreateWithoutPenawaranInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanCreateNestedManyWithoutProyekInput
@@ -2220,6 +2270,7 @@ export type ProyekUncheckedCreateWithoutPenawaranInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutProyekInput
@@ -2272,6 +2323,7 @@ export type ProyekUpdateWithoutPenawaranInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUpdateManyWithoutProyekNestedInput
@@ -2310,6 +2362,7 @@ export type ProyekUncheckedUpdateWithoutPenawaranInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutProyekNestedInput
@@ -2346,6 +2399,7 @@ export type ProyekCreateWithoutPesananInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -2384,6 +2438,7 @@ export type ProyekUncheckedCreateWithoutPesananInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutProyekInput
@@ -2436,6 +2491,7 @@ export type ProyekUpdateWithoutPesananInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -2474,6 +2530,7 @@ export type ProyekUncheckedUpdateWithoutPesananInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutProyekNestedInput
@@ -2510,6 +2567,7 @@ export type ProyekCreateWithoutPesananPembelianInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -2548,6 +2606,7 @@ export type ProyekUncheckedCreateWithoutPesananPembelianInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -2600,6 +2659,7 @@ export type ProyekUpdateWithoutPesananPembelianInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -2638,6 +2698,7 @@ export type ProyekUncheckedUpdateWithoutPesananPembelianInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -2674,6 +2735,7 @@ export type ProyekCreateWithoutJurnalInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -2712,6 +2774,7 @@ export type ProyekUncheckedCreateWithoutJurnalInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -2764,6 +2827,7 @@ export type ProyekUpdateWithoutJurnalInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -2802,6 +2866,7 @@ export type ProyekUncheckedUpdateWithoutJurnalInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -2838,6 +2903,7 @@ export type ProyekCreateWithoutDokumenKasInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -2876,6 +2942,7 @@ export type ProyekUncheckedCreateWithoutDokumenKasInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -2928,6 +2995,7 @@ export type ProyekUpdateWithoutDokumenKasInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -2966,6 +3034,7 @@ export type ProyekUncheckedUpdateWithoutDokumenKasInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3002,6 +3071,7 @@ export type ProyekCreateWithoutPeminjamanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -3040,6 +3110,7 @@ export type ProyekUncheckedCreateWithoutPeminjamanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -3092,6 +3163,7 @@ export type ProyekUpdateWithoutPeminjamanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -3130,6 +3202,7 @@ export type ProyekUncheckedUpdateWithoutPeminjamanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3166,6 +3239,7 @@ export type ProyekCreateWithoutKerusakanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -3204,6 +3278,7 @@ export type ProyekUncheckedCreateWithoutKerusakanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -3256,6 +3331,7 @@ export type ProyekUpdateWithoutKerusakanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -3294,6 +3370,7 @@ export type ProyekUncheckedUpdateWithoutKerusakanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3330,6 +3407,7 @@ export type ProyekCreateWithoutPenggajianInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -3368,6 +3446,7 @@ export type ProyekUncheckedCreateWithoutPenggajianInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -3420,6 +3499,7 @@ export type ProyekUpdateWithoutPenggajianInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -3458,6 +3538,7 @@ export type ProyekUncheckedUpdateWithoutPenggajianInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3494,6 +3575,7 @@ export type ProyekCreateWithoutBerkasInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -3532,6 +3614,7 @@ export type ProyekUncheckedCreateWithoutBerkasInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -3584,6 +3667,7 @@ export type ProyekUpdateWithoutBerkasInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -3622,6 +3706,7 @@ export type ProyekUncheckedUpdateWithoutBerkasInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3658,6 +3743,7 @@ export type ProyekCreateWithoutAksesBerkasInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -3696,6 +3782,7 @@ export type ProyekUncheckedCreateWithoutAksesBerkasInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -3748,6 +3835,7 @@ export type ProyekUpdateWithoutAksesBerkasInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -3786,6 +3874,7 @@ export type ProyekUncheckedUpdateWithoutAksesBerkasInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3822,6 +3911,7 @@ export type ProyekCreateWithoutBarisAnggaranInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -3860,6 +3950,7 @@ export type ProyekUncheckedCreateWithoutBarisAnggaranInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -3912,6 +4003,7 @@ export type ProyekUpdateWithoutBarisAnggaranInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -3950,6 +4042,7 @@ export type ProyekUncheckedUpdateWithoutBarisAnggaranInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -3986,6 +4079,7 @@ export type ProyekCreateWithoutMitraInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -4024,6 +4118,7 @@ export type ProyekUncheckedCreateWithoutMitraInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -4076,6 +4171,7 @@ export type ProyekUpdateWithoutMitraInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -4114,6 +4210,7 @@ export type ProyekUncheckedUpdateWithoutMitraInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -4150,6 +4247,7 @@ export type ProyekCreateWithoutTalanganMitraInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -4188,6 +4286,7 @@ export type ProyekUncheckedCreateWithoutTalanganMitraInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -4240,6 +4339,7 @@ export type ProyekUpdateWithoutTalanganMitraInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -4278,6 +4378,7 @@ export type ProyekUncheckedUpdateWithoutTalanganMitraInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -4314,6 +4415,7 @@ export type ProyekCreateWithoutPembayaranMitraInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -4352,6 +4454,7 @@ export type ProyekUncheckedCreateWithoutPembayaranMitraInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -4404,6 +4507,7 @@ export type ProyekUpdateWithoutPembayaranMitraInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -4442,6 +4546,7 @@ export type ProyekUncheckedUpdateWithoutPembayaranMitraInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -4478,6 +4583,7 @@ export type ProyekCreateWithoutKontenInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -4516,6 +4622,7 @@ export type ProyekUncheckedCreateWithoutKontenInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -4568,6 +4675,7 @@ export type ProyekUpdateWithoutKontenInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -4606,6 +4714,7 @@ export type ProyekUncheckedUpdateWithoutKontenInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -4642,6 +4751,7 @@ export type ProyekCreateWithoutTugasDesainInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -4680,6 +4790,7 @@ export type ProyekUncheckedCreateWithoutTugasDesainInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -4732,6 +4843,7 @@ export type ProyekUpdateWithoutTugasDesainInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -4770,6 +4882,7 @@ export type ProyekUncheckedUpdateWithoutTugasDesainInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -4806,6 +4919,7 @@ export type ProyekCreateWithoutKampanyeInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   pelanggan?: Prisma.PelangganCreateNestedOneWithoutProyekInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutProyekInput
   penawaran?: Prisma.PenawaranPenjualanCreateNestedManyWithoutProyekInput
@@ -4844,6 +4958,7 @@ export type ProyekUncheckedCreateWithoutKampanyeInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
   penawaran?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutProyekInput
   pesanan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutProyekInput
@@ -4896,6 +5011,7 @@ export type ProyekUpdateWithoutKampanyeInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
@@ -4934,6 +5050,7 @@ export type ProyekUncheckedUpdateWithoutKampanyeInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -4971,6 +5088,7 @@ export type ProyekCreateManyPerusahaanInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
 }
 
 export type ProyekUpdateWithoutPerusahaanInput = {
@@ -4985,6 +5103,7 @@ export type ProyekUpdateWithoutPerusahaanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pelanggan?: Prisma.PelangganUpdateOneWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUpdateManyWithoutProyekNestedInput
@@ -5023,6 +5142,7 @@ export type ProyekUncheckedUpdateWithoutPerusahaanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutProyekNestedInput
@@ -5060,6 +5180,7 @@ export type ProyekUncheckedUpdateManyWithoutPerusahaanInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProyekCreateManyPelangganInput = {
@@ -5074,6 +5195,7 @@ export type ProyekCreateManyPelangganInput = {
   keterangan?: string | null
   warna?: string | null
   namaKlien?: string | null
+  diubahPada?: Date | string
   perusahaanId?: string
 }
 
@@ -5089,6 +5211,7 @@ export type ProyekUpdateWithoutPelangganInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutProyekNestedInput
   penawaran?: Prisma.PenawaranPenjualanUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUpdateManyWithoutProyekNestedInput
@@ -5126,6 +5249,7 @@ export type ProyekUncheckedUpdateWithoutPelangganInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   penawaran?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutProyekNestedInput
   pesanan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutProyekNestedInput
@@ -5163,6 +5287,7 @@ export type ProyekUncheckedUpdateManyWithoutPelangganInput = {
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKlien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -5390,6 +5515,7 @@ export type ProyekSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   keterangan?: boolean
   warna?: boolean
   namaKlien?: boolean
+  diubahPada?: boolean
   perusahaanId?: boolean
   pelanggan?: boolean | Prisma.Proyek$pelangganArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -5431,6 +5557,7 @@ export type ProyekSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   keterangan?: boolean
   warna?: boolean
   namaKlien?: boolean
+  diubahPada?: boolean
   perusahaanId?: boolean
   pelanggan?: boolean | Prisma.Proyek$pelangganArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -5449,6 +5576,7 @@ export type ProyekSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   keterangan?: boolean
   warna?: boolean
   namaKlien?: boolean
+  diubahPada?: boolean
   perusahaanId?: boolean
   pelanggan?: boolean | Prisma.Proyek$pelangganArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -5467,10 +5595,11 @@ export type ProyekSelectScalar = {
   keterangan?: boolean
   warna?: boolean
   namaKlien?: boolean
+  diubahPada?: boolean
   perusahaanId?: boolean
 }
 
-export type ProyekOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "pelangganId" | "status" | "nilaiKontrak" | "anggaranBiaya" | "tanggalMulai" | "tanggalSelesai" | "keterangan" | "warna" | "namaKlien" | "perusahaanId", ExtArgs["result"]["proyek"]>
+export type ProyekOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "pelangganId" | "status" | "nilaiKontrak" | "anggaranBiaya" | "tanggalMulai" | "tanggalSelesai" | "keterangan" | "warna" | "namaKlien" | "diubahPada" | "perusahaanId", ExtArgs["result"]["proyek"]>
 export type ProyekInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pelanggan?: boolean | Prisma.Proyek$pelangganArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -5557,6 +5686,10 @@ export type $ProyekPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      * Nama klien teks bebas (HKA client_name, ≤160). Dipakai bila pelangganId kosong
      */
     namaKlien: string | null
+    /**
+     * Waktu perubahan terakhir, untuk GET /api/integrasi/v1/proyek?diubahSejak=
+     */
+    diubahPada: Date
     /**
      * Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
      */
@@ -6020,6 +6153,7 @@ export interface ProyekFieldRefs {
   readonly keterangan: Prisma.FieldRef<"Proyek", 'String'>
   readonly warna: Prisma.FieldRef<"Proyek", 'String'>
   readonly namaKlien: Prisma.FieldRef<"Proyek", 'String'>
+  readonly diubahPada: Prisma.FieldRef<"Proyek", 'DateTime'>
   readonly perusahaanId: Prisma.FieldRef<"Proyek", 'String'>
 }
     

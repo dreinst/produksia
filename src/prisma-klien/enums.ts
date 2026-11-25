@@ -85,6 +85,14 @@ export const JenisKaryawan = {
 export type JenisKaryawan = (typeof JenisKaryawan)[keyof typeof JenisKaryawan]
 
 
+export const JenisPenggajian = {
+  GAJI_BULANAN: 'GAJI_BULANAN',
+  HONOR_EVENT: 'HONOR_EVENT'
+} as const
+
+export type JenisPenggajian = (typeof JenisPenggajian)[keyof typeof JenisPenggajian]
+
+
 export const StatusAset = {
   AKTIF: 'AKTIF',
   DIJUAL: 'DIJUAL',

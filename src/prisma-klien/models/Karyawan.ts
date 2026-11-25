@@ -376,6 +376,8 @@ export type KaryawanWhereInput = {
   barisPenggajian?: Prisma.BarisPenggajianListRelationFilter
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   arsipHonorLamas?: Prisma.ArsipHonorLamaListRelationFilter
+  komponenGaji?: Prisma.KomponenGajiListRelationFilter
+  kasbon?: Prisma.DokumenKasListRelationFilter
 }
 
 export type KaryawanOrderByWithRelationInput = {
@@ -410,6 +412,8 @@ export type KaryawanOrderByWithRelationInput = {
   barisPenggajian?: Prisma.BarisPenggajianOrderByRelationAggregateInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaOrderByRelationAggregateInput
+  komponenGaji?: Prisma.KomponenGajiOrderByRelationAggregateInput
+  kasbon?: Prisma.DokumenKasOrderByRelationAggregateInput
 }
 
 export type KaryawanWhereUniqueInput = Prisma.AtLeast<{
@@ -448,6 +452,8 @@ export type KaryawanWhereUniqueInput = Prisma.AtLeast<{
   barisPenggajian?: Prisma.BarisPenggajianListRelationFilter
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   arsipHonorLamas?: Prisma.ArsipHonorLamaListRelationFilter
+  komponenGaji?: Prisma.KomponenGajiListRelationFilter
+  kasbon?: Prisma.DokumenKasListRelationFilter
 }, "id" | "kode" | "absenUserId" | "penggunaId_perusahaanId">
 
 export type KaryawanOrderByWithAggregationInput = {
@@ -538,6 +544,8 @@ export type KaryawanCreateInput = {
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateInput = {
@@ -568,6 +576,8 @@ export type KaryawanUncheckedCreateInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUpdateInput = {
@@ -598,6 +608,8 @@ export type KaryawanUpdateInput = {
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateInput = {
@@ -628,6 +640,8 @@ export type KaryawanUncheckedUpdateInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanCreateManyInput = {
@@ -1049,6 +1063,22 @@ export type KaryawanUncheckedUpdateManyWithoutAkunBebanNestedInput = {
   deleteMany?: Prisma.KaryawanScalarWhereInput | Prisma.KaryawanScalarWhereInput[]
 }
 
+export type KaryawanCreateNestedOneWithoutKasbonInput = {
+  create?: Prisma.XOR<Prisma.KaryawanCreateWithoutKasbonInput, Prisma.KaryawanUncheckedCreateWithoutKasbonInput>
+  connectOrCreate?: Prisma.KaryawanCreateOrConnectWithoutKasbonInput
+  connect?: Prisma.KaryawanWhereUniqueInput
+}
+
+export type KaryawanUpdateOneWithoutKasbonNestedInput = {
+  create?: Prisma.XOR<Prisma.KaryawanCreateWithoutKasbonInput, Prisma.KaryawanUncheckedCreateWithoutKasbonInput>
+  connectOrCreate?: Prisma.KaryawanCreateOrConnectWithoutKasbonInput
+  upsert?: Prisma.KaryawanUpsertWithoutKasbonInput
+  disconnect?: Prisma.KaryawanWhereInput | boolean
+  delete?: Prisma.KaryawanWhereInput | boolean
+  connect?: Prisma.KaryawanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.KaryawanUpdateToOneWithWhereWithoutKasbonInput, Prisma.KaryawanUpdateWithoutKasbonInput>, Prisma.KaryawanUncheckedUpdateWithoutKasbonInput>
+}
+
 export type KaryawanCreateNestedOneWithoutBarisPenggajianInput = {
   create?: Prisma.XOR<Prisma.KaryawanCreateWithoutBarisPenggajianInput, Prisma.KaryawanUncheckedCreateWithoutBarisPenggajianInput>
   connectOrCreate?: Prisma.KaryawanCreateOrConnectWithoutBarisPenggajianInput
@@ -1061,6 +1091,20 @@ export type KaryawanUpdateOneRequiredWithoutBarisPenggajianNestedInput = {
   upsert?: Prisma.KaryawanUpsertWithoutBarisPenggajianInput
   connect?: Prisma.KaryawanWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.KaryawanUpdateToOneWithWhereWithoutBarisPenggajianInput, Prisma.KaryawanUpdateWithoutBarisPenggajianInput>, Prisma.KaryawanUncheckedUpdateWithoutBarisPenggajianInput>
+}
+
+export type KaryawanCreateNestedOneWithoutKomponenGajiInput = {
+  create?: Prisma.XOR<Prisma.KaryawanCreateWithoutKomponenGajiInput, Prisma.KaryawanUncheckedCreateWithoutKomponenGajiInput>
+  connectOrCreate?: Prisma.KaryawanCreateOrConnectWithoutKomponenGajiInput
+  connect?: Prisma.KaryawanWhereUniqueInput
+}
+
+export type KaryawanUpdateOneRequiredWithoutKomponenGajiNestedInput = {
+  create?: Prisma.XOR<Prisma.KaryawanCreateWithoutKomponenGajiInput, Prisma.KaryawanUncheckedCreateWithoutKomponenGajiInput>
+  connectOrCreate?: Prisma.KaryawanCreateOrConnectWithoutKomponenGajiInput
+  upsert?: Prisma.KaryawanUpsertWithoutKomponenGajiInput
+  connect?: Prisma.KaryawanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.KaryawanUpdateToOneWithWhereWithoutKomponenGajiInput, Prisma.KaryawanUpdateWithoutKomponenGajiInput>, Prisma.KaryawanUncheckedUpdateWithoutKomponenGajiInput>
 }
 
 export type KaryawanCreateWithoutPenggunaInput = {
@@ -1090,6 +1134,8 @@ export type KaryawanCreateWithoutPenggunaInput = {
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutPenggunaInput = {
@@ -1119,6 +1165,8 @@ export type KaryawanUncheckedCreateWithoutPenggunaInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutPenggunaInput = {
@@ -1203,6 +1251,8 @@ export type KaryawanCreateWithoutPerusahaanInput = {
   akunBeban?: Prisma.AkunCreateNestedOneWithoutKaryawanBebanInput
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutPerusahaanInput = {
@@ -1232,6 +1282,8 @@ export type KaryawanUncheckedCreateWithoutPerusahaanInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutPerusahaanInput = {
@@ -1287,6 +1339,8 @@ export type KaryawanCreateWithoutDepartemenInput = {
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutDepartemenInput = {
@@ -1316,6 +1370,8 @@ export type KaryawanUncheckedCreateWithoutDepartemenInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutDepartemenInput = {
@@ -1371,6 +1427,8 @@ export type KaryawanCreateWithoutPenugasanInput = {
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutPenugasanInput = {
@@ -1400,6 +1458,8 @@ export type KaryawanUncheckedCreateWithoutPenugasanInput = {
   pelanggan?: Prisma.PelangganUncheckedCreateNestedManyWithoutPenjualInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutPenugasanInput = {
@@ -1445,6 +1505,8 @@ export type KaryawanUpdateWithoutPenugasanInput = {
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutPenugasanInput = {
@@ -1474,6 +1536,8 @@ export type KaryawanUncheckedUpdateWithoutPenugasanInput = {
   pelanggan?: Prisma.PelangganUncheckedUpdateManyWithoutPenjualNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanCreateWithoutArsipHonorLamasInput = {
@@ -1503,6 +1567,8 @@ export type KaryawanCreateWithoutArsipHonorLamasInput = {
   akunBeban?: Prisma.AkunCreateNestedOneWithoutKaryawanBebanInput
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutArsipHonorLamasInput = {
@@ -1532,6 +1598,8 @@ export type KaryawanUncheckedCreateWithoutArsipHonorLamasInput = {
   pelanggan?: Prisma.PelangganUncheckedCreateNestedManyWithoutPenjualInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutArsipHonorLamasInput = {
@@ -1577,6 +1645,8 @@ export type KaryawanUpdateWithoutArsipHonorLamasInput = {
   akunBeban?: Prisma.AkunUpdateOneWithoutKaryawanBebanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutArsipHonorLamasInput = {
@@ -1606,6 +1676,8 @@ export type KaryawanUncheckedUpdateWithoutArsipHonorLamasInput = {
   pelanggan?: Prisma.PelangganUncheckedUpdateManyWithoutPenjualNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanCreateWithoutPelangganInput = {
@@ -1635,6 +1707,8 @@ export type KaryawanCreateWithoutPelangganInput = {
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutPelangganInput = {
@@ -1664,6 +1738,8 @@ export type KaryawanUncheckedCreateWithoutPelangganInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutPelangganInput = {
@@ -1709,6 +1785,8 @@ export type KaryawanUpdateWithoutPelangganInput = {
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutPelangganInput = {
@@ -1738,6 +1816,8 @@ export type KaryawanUncheckedUpdateWithoutPelangganInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanCreateWithoutAkunBebanInput = {
@@ -1767,6 +1847,8 @@ export type KaryawanCreateWithoutAkunBebanInput = {
   barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutAkunBebanInput = {
@@ -1796,6 +1878,8 @@ export type KaryawanUncheckedCreateWithoutAkunBebanInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutAkunBebanInput = {
@@ -1822,6 +1906,146 @@ export type KaryawanUpdateWithWhereUniqueWithoutAkunBebanInput = {
 export type KaryawanUpdateManyWithWhereWithoutAkunBebanInput = {
   where: Prisma.KaryawanScalarWhereInput
   data: Prisma.XOR<Prisma.KaryawanUpdateManyMutationInput, Prisma.KaryawanUncheckedUpdateManyWithoutAkunBebanInput>
+}
+
+export type KaryawanCreateWithoutKasbonInput = {
+  id?: string
+  kode: string
+  nama: string
+  jabatan?: string | null
+  tanggalBergabung?: Date | string | null
+  status?: string
+  gajiPokok?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  jenis?: $Enums.JenisKaryawan
+  statusPtkp?: string | null
+  nik?: string | null
+  npwp?: string | null
+  telepon?: string | null
+  bankNama?: string | null
+  bankRekening?: string | null
+  bankAtasNama?: string | null
+  absenUserId?: number | null
+  departemen?: Prisma.DepartemenCreateNestedOneWithoutKaryawanInput
+  pengguna?: Prisma.PenggunaCreateNestedOneWithoutKaryawanInput
+  pelanggan?: Prisma.PelangganCreateNestedManyWithoutPenjualInput
+  penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutKaryawanInput
+  akunBeban?: Prisma.AkunCreateNestedOneWithoutKaryawanBebanInput
+  barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+}
+
+export type KaryawanUncheckedCreateWithoutKasbonInput = {
+  id?: string
+  kode: string
+  nama: string
+  departemenId?: string | null
+  penggunaId?: string | null
+  jabatan?: string | null
+  tanggalBergabung?: Date | string | null
+  status?: string
+  gajiPokok?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  akunBebanId?: string | null
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  jenis?: $Enums.JenisKaryawan
+  statusPtkp?: string | null
+  nik?: string | null
+  npwp?: string | null
+  telepon?: string | null
+  bankNama?: string | null
+  bankRekening?: string | null
+  bankAtasNama?: string | null
+  absenUserId?: number | null
+  perusahaanId?: string
+  pelanggan?: Prisma.PelangganUncheckedCreateNestedManyWithoutPenjualInput
+  penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
+  barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+}
+
+export type KaryawanCreateOrConnectWithoutKasbonInput = {
+  where: Prisma.KaryawanWhereUniqueInput
+  create: Prisma.XOR<Prisma.KaryawanCreateWithoutKasbonInput, Prisma.KaryawanUncheckedCreateWithoutKasbonInput>
+}
+
+export type KaryawanUpsertWithoutKasbonInput = {
+  update: Prisma.XOR<Prisma.KaryawanUpdateWithoutKasbonInput, Prisma.KaryawanUncheckedUpdateWithoutKasbonInput>
+  create: Prisma.XOR<Prisma.KaryawanCreateWithoutKasbonInput, Prisma.KaryawanUncheckedCreateWithoutKasbonInput>
+  where?: Prisma.KaryawanWhereInput
+}
+
+export type KaryawanUpdateToOneWithWhereWithoutKasbonInput = {
+  where?: Prisma.KaryawanWhereInput
+  data: Prisma.XOR<Prisma.KaryawanUpdateWithoutKasbonInput, Prisma.KaryawanUncheckedUpdateWithoutKasbonInput>
+}
+
+export type KaryawanUpdateWithoutKasbonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jabatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tanggalBergabung?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  gajiPokok?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jenis?: Prisma.EnumJenisKaryawanFieldUpdateOperationsInput | $Enums.JenisKaryawan
+  statusPtkp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAtasNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  absenUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  departemen?: Prisma.DepartemenUpdateOneWithoutKaryawanNestedInput
+  pengguna?: Prisma.PenggunaUpdateOneWithoutKaryawanNestedInput
+  pelanggan?: Prisma.PelangganUpdateManyWithoutPenjualNestedInput
+  penugasan?: Prisma.PenugasanProyekUpdateManyWithoutKaryawanNestedInput
+  akunBeban?: Prisma.AkunUpdateOneWithoutKaryawanBebanNestedInput
+  barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+}
+
+export type KaryawanUncheckedUpdateWithoutKasbonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  departemenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penggunaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tanggalBergabung?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  gajiPokok?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jenis?: Prisma.EnumJenisKaryawanFieldUpdateOperationsInput | $Enums.JenisKaryawan
+  statusPtkp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAtasNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  absenUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  pelanggan?: Prisma.PelangganUncheckedUpdateManyWithoutPenjualNestedInput
+  penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
+  barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanCreateWithoutBarisPenggajianInput = {
@@ -1851,6 +2075,8 @@ export type KaryawanCreateWithoutBarisPenggajianInput = {
   akunBeban?: Prisma.AkunCreateNestedOneWithoutKaryawanBebanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanUncheckedCreateWithoutBarisPenggajianInput = {
@@ -1880,6 +2106,8 @@ export type KaryawanUncheckedCreateWithoutBarisPenggajianInput = {
   pelanggan?: Prisma.PelangganUncheckedCreateNestedManyWithoutPenjualInput
   penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
 }
 
 export type KaryawanCreateOrConnectWithoutBarisPenggajianInput = {
@@ -1925,6 +2153,8 @@ export type KaryawanUpdateWithoutBarisPenggajianInput = {
   akunBeban?: Prisma.AkunUpdateOneWithoutKaryawanBebanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutBarisPenggajianInput = {
@@ -1954,6 +2184,148 @@ export type KaryawanUncheckedUpdateWithoutBarisPenggajianInput = {
   pelanggan?: Prisma.PelangganUncheckedUpdateManyWithoutPenjualNestedInput
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
+}
+
+export type KaryawanCreateWithoutKomponenGajiInput = {
+  id?: string
+  kode: string
+  nama: string
+  jabatan?: string | null
+  tanggalBergabung?: Date | string | null
+  status?: string
+  gajiPokok?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  jenis?: $Enums.JenisKaryawan
+  statusPtkp?: string | null
+  nik?: string | null
+  npwp?: string | null
+  telepon?: string | null
+  bankNama?: string | null
+  bankRekening?: string | null
+  bankAtasNama?: string | null
+  absenUserId?: number | null
+  departemen?: Prisma.DepartemenCreateNestedOneWithoutKaryawanInput
+  pengguna?: Prisma.PenggunaCreateNestedOneWithoutKaryawanInput
+  pelanggan?: Prisma.PelangganCreateNestedManyWithoutPenjualInput
+  penugasan?: Prisma.PenugasanProyekCreateNestedManyWithoutKaryawanInput
+  akunBeban?: Prisma.AkunCreateNestedOneWithoutKaryawanBebanInput
+  barisPenggajian?: Prisma.BarisPenggajianCreateNestedManyWithoutKaryawanInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutKaryawanInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasCreateNestedManyWithoutKaryawanInput
+}
+
+export type KaryawanUncheckedCreateWithoutKomponenGajiInput = {
+  id?: string
+  kode: string
+  nama: string
+  departemenId?: string | null
+  penggunaId?: string | null
+  jabatan?: string | null
+  tanggalBergabung?: Date | string | null
+  status?: string
+  gajiPokok?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  akunBebanId?: string | null
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  jenis?: $Enums.JenisKaryawan
+  statusPtkp?: string | null
+  nik?: string | null
+  npwp?: string | null
+  telepon?: string | null
+  bankNama?: string | null
+  bankRekening?: string | null
+  bankAtasNama?: string | null
+  absenUserId?: number | null
+  perusahaanId?: string
+  pelanggan?: Prisma.PelangganUncheckedCreateNestedManyWithoutPenjualInput
+  penugasan?: Prisma.PenugasanProyekUncheckedCreateNestedManyWithoutKaryawanInput
+  barisPenggajian?: Prisma.BarisPenggajianUncheckedCreateNestedManyWithoutKaryawanInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedCreateNestedManyWithoutKaryawanInput
+  kasbon?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutKaryawanInput
+}
+
+export type KaryawanCreateOrConnectWithoutKomponenGajiInput = {
+  where: Prisma.KaryawanWhereUniqueInput
+  create: Prisma.XOR<Prisma.KaryawanCreateWithoutKomponenGajiInput, Prisma.KaryawanUncheckedCreateWithoutKomponenGajiInput>
+}
+
+export type KaryawanUpsertWithoutKomponenGajiInput = {
+  update: Prisma.XOR<Prisma.KaryawanUpdateWithoutKomponenGajiInput, Prisma.KaryawanUncheckedUpdateWithoutKomponenGajiInput>
+  create: Prisma.XOR<Prisma.KaryawanCreateWithoutKomponenGajiInput, Prisma.KaryawanUncheckedCreateWithoutKomponenGajiInput>
+  where?: Prisma.KaryawanWhereInput
+}
+
+export type KaryawanUpdateToOneWithWhereWithoutKomponenGajiInput = {
+  where?: Prisma.KaryawanWhereInput
+  data: Prisma.XOR<Prisma.KaryawanUpdateWithoutKomponenGajiInput, Prisma.KaryawanUncheckedUpdateWithoutKomponenGajiInput>
+}
+
+export type KaryawanUpdateWithoutKomponenGajiInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jabatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tanggalBergabung?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  gajiPokok?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jenis?: Prisma.EnumJenisKaryawanFieldUpdateOperationsInput | $Enums.JenisKaryawan
+  statusPtkp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAtasNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  absenUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  departemen?: Prisma.DepartemenUpdateOneWithoutKaryawanNestedInput
+  pengguna?: Prisma.PenggunaUpdateOneWithoutKaryawanNestedInput
+  pelanggan?: Prisma.PelangganUpdateManyWithoutPenjualNestedInput
+  penugasan?: Prisma.PenugasanProyekUpdateManyWithoutKaryawanNestedInput
+  akunBeban?: Prisma.AkunUpdateOneWithoutKaryawanBebanNestedInput
+  barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
+}
+
+export type KaryawanUncheckedUpdateWithoutKomponenGajiInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  departemenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penggunaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tanggalBergabung?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  gajiPokok?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tunjangan?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jenis?: Prisma.EnumJenisKaryawanFieldUpdateOperationsInput | $Enums.JenisKaryawan
+  statusPtkp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAtasNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  absenUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  pelanggan?: Prisma.PelangganUncheckedUpdateManyWithoutPenjualNestedInput
+  penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
+  barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
+  arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanCreateManyPenggunaInput = {
@@ -2008,6 +2380,8 @@ export type KaryawanUpdateWithoutPenggunaInput = {
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutPenggunaInput = {
@@ -2037,6 +2411,8 @@ export type KaryawanUncheckedUpdateWithoutPenggunaInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateManyWithoutPenggunaInput = {
@@ -2116,6 +2492,8 @@ export type KaryawanUpdateWithoutPerusahaanInput = {
   akunBeban?: Prisma.AkunUpdateOneWithoutKaryawanBebanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutPerusahaanInput = {
@@ -2145,6 +2523,8 @@ export type KaryawanUncheckedUpdateWithoutPerusahaanInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateManyWithoutPerusahaanInput = {
@@ -2224,6 +2604,8 @@ export type KaryawanUpdateWithoutDepartemenInput = {
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutDepartemenInput = {
@@ -2253,6 +2635,8 @@ export type KaryawanUncheckedUpdateWithoutDepartemenInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateManyWithoutDepartemenInput = {
@@ -2332,6 +2716,8 @@ export type KaryawanUpdateWithoutAkunBebanInput = {
   barisPenggajian?: Prisma.BarisPenggajianUpdateManyWithoutKaryawanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateWithoutAkunBebanInput = {
@@ -2361,6 +2747,8 @@ export type KaryawanUncheckedUpdateWithoutAkunBebanInput = {
   penugasan?: Prisma.PenugasanProyekUncheckedUpdateManyWithoutKaryawanNestedInput
   barisPenggajian?: Prisma.BarisPenggajianUncheckedUpdateManyWithoutKaryawanNestedInput
   arsipHonorLamas?: Prisma.ArsipHonorLamaUncheckedUpdateManyWithoutKaryawanNestedInput
+  komponenGaji?: Prisma.KomponenGajiUncheckedUpdateManyWithoutKaryawanNestedInput
+  kasbon?: Prisma.DokumenKasUncheckedUpdateManyWithoutKaryawanNestedInput
 }
 
 export type KaryawanUncheckedUpdateManyWithoutAkunBebanInput = {
@@ -2398,6 +2786,8 @@ export type KaryawanCountOutputType = {
   penugasan: number
   barisPenggajian: number
   arsipHonorLamas: number
+  komponenGaji: number
+  kasbon: number
 }
 
 export type KaryawanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2405,6 +2795,8 @@ export type KaryawanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   penugasan?: boolean | KaryawanCountOutputTypeCountPenugasanArgs
   barisPenggajian?: boolean | KaryawanCountOutputTypeCountBarisPenggajianArgs
   arsipHonorLamas?: boolean | KaryawanCountOutputTypeCountArsipHonorLamasArgs
+  komponenGaji?: boolean | KaryawanCountOutputTypeCountKomponenGajiArgs
+  kasbon?: boolean | KaryawanCountOutputTypeCountKasbonArgs
 }
 
 /**
@@ -2445,6 +2837,20 @@ export type KaryawanCountOutputTypeCountArsipHonorLamasArgs<ExtArgs extends runt
   where?: Prisma.ArsipHonorLamaWhereInput
 }
 
+/**
+ * KaryawanCountOutputType without action
+ */
+export type KaryawanCountOutputTypeCountKomponenGajiArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KomponenGajiWhereInput
+}
+
+/**
+ * KaryawanCountOutputType without action
+ */
+export type KaryawanCountOutputTypeCountKasbonArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DokumenKasWhereInput
+}
+
 
 export type KaryawanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2478,6 +2884,8 @@ export type KaryawanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   barisPenggajian?: boolean | Prisma.Karyawan$barisPenggajianArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   arsipHonorLamas?: boolean | Prisma.Karyawan$arsipHonorLamasArgs<ExtArgs>
+  komponenGaji?: boolean | Prisma.Karyawan$komponenGajiArgs<ExtArgs>
+  kasbon?: boolean | Prisma.Karyawan$kasbonArgs<ExtArgs>
   _count?: boolean | Prisma.KaryawanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["karyawan"]>
 
@@ -2577,6 +2985,8 @@ export type KaryawanInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   barisPenggajian?: boolean | Prisma.Karyawan$barisPenggajianArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   arsipHonorLamas?: boolean | Prisma.Karyawan$arsipHonorLamasArgs<ExtArgs>
+  komponenGaji?: boolean | Prisma.Karyawan$komponenGajiArgs<ExtArgs>
+  kasbon?: boolean | Prisma.Karyawan$kasbonArgs<ExtArgs>
   _count?: boolean | Prisma.KaryawanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type KaryawanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2603,6 +3013,14 @@ export type $KaryawanPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     barisPenggajian: Prisma.$BarisPenggajianPayload<ExtArgs>[]
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     arsipHonorLamas: Prisma.$ArsipHonorLamaPayload<ExtArgs>[]
+    /**
+     * Riwayat komponen gaji berversi (lihat KomponenGaji)
+     */
+    komponenGaji: Prisma.$KomponenGajiPayload<ExtArgs>[]
+    /**
+     * Kas keluar/masuk kasbon (DokumenKas dengan akun lawan 1-1700 Piutang Lain-lain)
+     */
+    kasbon: Prisma.$DokumenKasPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3064,6 +3482,8 @@ export interface Prisma__KaryawanClient<T, Null = never, ExtArgs extends runtime
   barisPenggajian<T extends Prisma.Karyawan$barisPenggajianArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Karyawan$barisPenggajianArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarisPenggajianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   perusahaan<T extends Prisma.PerusahaanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerusahaanDefaultArgs<ExtArgs>>): Prisma.Prisma__PerusahaanClient<runtime.Types.Result.GetResult<Prisma.$PerusahaanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   arsipHonorLamas<T extends Prisma.Karyawan$arsipHonorLamasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Karyawan$arsipHonorLamasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArsipHonorLamaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  komponenGaji<T extends Prisma.Karyawan$komponenGajiArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Karyawan$komponenGajiArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KomponenGajiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kasbon<T extends Prisma.Karyawan$kasbonArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Karyawan$kasbonArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DokumenKasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3667,6 +4087,54 @@ export type Karyawan$arsipHonorLamasArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.ArsipHonorLamaScalarFieldEnum | Prisma.ArsipHonorLamaScalarFieldEnum[]
+}
+
+/**
+ * Karyawan.komponenGaji
+ */
+export type Karyawan$komponenGajiArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KomponenGaji
+   */
+  select?: Prisma.KomponenGajiSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KomponenGaji
+   */
+  omit?: Prisma.KomponenGajiOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KomponenGajiInclude<ExtArgs> | null
+  where?: Prisma.KomponenGajiWhereInput
+  orderBy?: Prisma.KomponenGajiOrderByWithRelationInput | Prisma.KomponenGajiOrderByWithRelationInput[]
+  cursor?: Prisma.KomponenGajiWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KomponenGajiScalarFieldEnum | Prisma.KomponenGajiScalarFieldEnum[]
+}
+
+/**
+ * Karyawan.kasbon
+ */
+export type Karyawan$kasbonArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DokumenKas
+   */
+  select?: Prisma.DokumenKasSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DokumenKas
+   */
+  omit?: Prisma.DokumenKasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DokumenKasInclude<ExtArgs> | null
+  where?: Prisma.DokumenKasWhereInput
+  orderBy?: Prisma.DokumenKasOrderByWithRelationInput | Prisma.DokumenKasOrderByWithRelationInput[]
+  cursor?: Prisma.DokumenKasWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DokumenKasScalarFieldEnum | Prisma.DokumenKasScalarFieldEnum[]
 }
 
 /**
