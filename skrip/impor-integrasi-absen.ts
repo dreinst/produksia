@@ -351,9 +351,21 @@ async function main(db: Klien) {
   if (!terapkan) console.log("Uji kering: belum ada yang ditulis. Tambahkan --terapkan untuk menulis.");
 }
 
+/**
+ * Pesan galat ringkas tanpa isi data (temuan tinjau T1 no. 10): galat Prisma memuat argumen kueri (bisa berisi nomor
+ * HP atau rekening), jadi hanya nama, kode, dan baris pertama yang dicetak.
+ */
+function pesanAman(e: unknown): string {
+  if (!(e instanceof Error)) return "galat tidak dikenal";
+  if (!e.name.startsWith("PrismaClient")) return e.message.split("\n")[0].slice(0, 300);
+  const kode = (e as { code?: string }).code;
+  const baris = e.message.split("\n").map((x) => x.trim()).find((x) => x.startsWith("Invalid `")) ?? "";
+  return `${e.name}${kode ? ` ${kode}` : ""}${baris ? `: ${baris.replace(/ invocation.*$/, " invocation")}` : ""}`;
+}
+
 (terapkan ? dbAsli.$transaction((tx) => main(tx), { timeout: 15 * 60_000, maxWait: 30_000 }) : main(dbAsli))
   .then(() => process.exit(0))
   .catch((e) => {
-    console.error("IMPOR GAGAL:", e instanceof Error ? e.message : e);
+    console.error("IMPOR GAGAL:", pesanAman(e));
     process.exit(1);
   });
