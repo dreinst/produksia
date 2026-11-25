@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
-import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
+import { hakDataInduk } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
-import { bacaUang, format } from "@/lib/uang";
+import { bacaUang } from "@/lib/uang";
 import { bacaTanggalIsian } from "@/lib/dokumenPenjualan";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 
@@ -58,7 +58,8 @@ export async function tambahPenugasan(proyekId: string, dataFormulir: FormData) 
         aksi: "BUAT",
         jenis: "Penugasan Proyek",
         nomor: proyek.kode,
-        keterangan: `${karyawan.kode} - ${karyawan.nama} ditugaskan sebagai ${peran}${honor && punyaHak(pengguna, "sdm.lihat") ? `, honor ${format(honor)}` : ""}`,
+        // Nominal honor tidak dicatat: log modul proyek terbaca pemegang hak proyek tanpa sdm.lihat (temuan tinjau T1 no. 7)
+        keterangan: `${karyawan.kode} - ${karyawan.nama} ditugaskan sebagai ${peran}${honor ? ", dengan honor" : ""}`,
         modul: "proyek",
         entitasId: proyek.id,
         perusahaanId: proyek.perusahaanId,

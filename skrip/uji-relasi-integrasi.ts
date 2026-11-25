@@ -54,6 +54,8 @@ async function main() {
     await jalankan("crew utama ditugaskan ke proyek PT lain", () => tambahPenugasan(prjLain.id, formulir({ karyawanId: crew.id, peran: "Crew", mulai: "2026-11-01", selesai: "2026-11-02", honor: "350000" })));
     const tugas = await db.penugasanProyek.findFirstOrThrow({ where: { proyekId: prjLain.id, karyawanId: crew.id } });
     pastikan(tugas.peran === "Crew" && Number(tugas.honor) === 350000, "penugasan tersimpan dengan honor");
+    const logTugas = await db.logAktivitas.findFirstOrThrow({ where: { jenis: "Penugasan Proyek", nomor: prjLain.kode }, orderBy: { waktu: "desc" } });
+    pastikan(!/350|Rp/.test(logTugas.keterangan ?? "") && (logTugas.keterangan ?? "").includes("dengan honor"), "log modul proyek tidak memuat nominal honor");
     await harusDitolak("penugasan ganda peran sama", () => tambahPenugasan(prjLain.id, formulir({ karyawanId: crew.id, peran: "Crew" })), "sudah ditugaskan sebagai Crew");
     await jalankan("peran lain di proyek sama boleh", () => tambahPenugasan(prjLain.id, formulir({ karyawanId: crew.id, peran: "Kapten" })));
     await harusDitolak("selesai sebelum mulai", () => tambahPenugasan(prjUtama.id, formulir({ karyawanId: crew.id, peran: "Crew", mulai: "2026-11-05", selesai: "2026-11-01" })), "tidak boleh sebelum");
