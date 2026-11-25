@@ -117,8 +117,8 @@ async function main() {
   pastikan((await db.logAktivitas.count({ where: SYARAT_UJI })) === 0, "awal: tidak ada sisa baris uji log");
 
   console.log("=== 1. Daftar modul dan warna lencana ===");
-  const harapanModul = ["auth", "pengguna", "pengaturan", "perusahaan", "antar-perusahaan", "penjualan", "dokumen", "crm", "konten", "tugas-desain", "kampanye", "proyek", "anggaran-proyek", "bagi-hasil", "berkas"];
-  pastikan(DAFTAR_MODUL_LOG.length === harapanModul.length && harapanModul.every((m) => (DAFTAR_MODUL_LOG as string[]).includes(m)), "DAFTAR_MODUL_LOG memuat 15 modul DESAIN §3.3");
+  const harapanModul = ["auth", "pengguna", "pengaturan", "perusahaan", "antar-perusahaan", "penjualan", "dokumen", "crm", "konten", "tugas-desain", "kampanye", "proyek", "anggaran-proyek", "bagi-hasil", "berkas", "sdm"];
+  pastikan(DAFTAR_MODUL_LOG.length === harapanModul.length && harapanModul.every((m) => (DAFTAR_MODUL_LOG as string[]).includes(m)), "DAFTAR_MODUL_LOG memuat 15 modul DESAIN §3.3 ditambah sdm (impor karyawan)");
   pastikan(DAFTAR_MODUL_LOG.every((m) => MODUL_LOG[m].label.trim() !== "" && (MODUL_LOG[m].hakLihat === null || SEMUA_HAK.includes(MODUL_LOG[m].hakLihat!))), "setiap modul berlabel dan hak lihatnya kunci yang ada");
   const hakModul: Partial<Record<ModulLog, Hak | null>> = { crm: "lead.lihat", berkas: "berkas.lihat", konten: "konten.lihat", "tugas-desain": "tugas-desain.lihat", kampanye: "kampanye.lihat", pengguna: "pengguna.kelola", proyek: "data-induk.lihat", "anggaran-proyek": "anggaran-proyek.lihat", "bagi-hasil": "bagi-hasil.lihat", auth: null, pengaturan: null, perusahaan: null, dokumen: null };
   pastikan(Object.entries(hakModul).every(([m, h]) => MODUL_LOG[m as ModulLog].hakLihat === h), "hak lihat modul sesuai tabel D7 §3.7.2");
@@ -286,7 +286,7 @@ async function main() {
   pastikan(["Waktu", "Pengguna", "Aksi", "Dokumen", "Keterangan"].every((k) => teksPemilik.includes(k)) && teksPemilik.includes("Tingkat sistem"), "kolom lama tampil dan saringan perusahaan tersedia di gabungan");
   const hAdmin = await bukaHalaman("ADMIN", "semua");
   const harapanAdmin = await db.logAktivitas.count({ where: syaratLogTerlihat(admin, null) });
-  pastikan(hAdmin.total === harapanAdmin && hAdmin.total === semuaSekarang - (await db.logAktivitas.count({ where: { modul: "pengguna" } })) && hAdmin.total < semuaSekarang, "ADMIN gabungan: semua kecuali modul pengguna (tanpa pengguna.kelola)");
+  pastikan(hAdmin.total === harapanAdmin && hAdmin.total === semuaSekarang - (await db.logAktivitas.count({ where: { modul: { in: ["pengguna", "sdm"] } } })) && hAdmin.total < semuaSekarang, "ADMIN gabungan: semua kecuali modul pengguna dan sdm (tanpa pengguna.kelola dan sdm.lihat)");
   const hCrm = await bukaHalaman("PEMILIK", "semua", { q: AWALAN, modul: "crm" });
   pastikan(hCrm.total === 1 && hCrm.tambahan.modul === "crm", "saringan modul dari query dan dipertahankan paginasi");
   const hAksi = await bukaHalaman("ADMIN", "semua", { q: AWALAN, aksi: "UNGGAH" });

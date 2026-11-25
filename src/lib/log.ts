@@ -28,7 +28,8 @@ export type ModulLog =
   | "proyek"
   | "anggaran-proyek"
   | "bagi-hasil"
-  | "berkas";
+  | "berkas"
+  | "sdm";
 
 /**
  * Label dan hak lihat tambahan tiap modul. Catatan bermodul hanya terlihat bagi pemegang log-aktivitas.lihat
@@ -51,6 +52,7 @@ export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }
   "anggaran-proyek": { label: "Anggaran proyek", hakLihat: "anggaran-proyek.lihat" },
   "bagi-hasil": { label: "Mitra & bagi hasil", hakLihat: "bagi-hasil.lihat" },
   berkas: { label: "Berkas", hakLihat: "berkas.lihat" },
+  sdm: { label: "SDM", hakLihat: "sdm.lihat" },
 };
 
 export const DAFTAR_MODUL_LOG = Object.keys(MODUL_LOG) as ModulLog[];

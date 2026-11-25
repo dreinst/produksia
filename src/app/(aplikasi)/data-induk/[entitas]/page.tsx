@@ -57,7 +57,14 @@ export default async function HalamanDataInduk({
 
   return (
     <div className="space-y-8">
-      <h1 className="judul-halaman">{config.label}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="judul-halaman">{config.label}</h1>
+        {entitas === "karyawan" && bolehTulis && (
+          <Link href="/sdm/karyawan/impor" className="tombol tombol-garis">
+            Impor CSV atau XLSX
+          </Link>
+        )}
+      </div>
 
       {bolehTulis && (
         <FormulirDataInduk
