@@ -241,3 +241,14 @@ Migrasi baru (aditif, jalan lewat `migrate deploy` biasa):
 - Migrasi lain gagal, atau versi baru harus ditarik sesudah jalan: pulihkan cadangan 10.1 no. 1 (bagian 3, "Pulihkan dari backup") lalu deploy kode lama. Kode lama tidak mengenal perusahaan lain, berkas, dan dokumen baru, jadi jangan menjalankannya di atas skema baru. Data yang dicatat sesudah deploy ikut hilang.
 - Faktur lama (sebelum migrasi `20261112090000`) dibalik dengan aturan lama bila dihapus. Bila pesanannya punya faktur lain, koreksi lewat retur lebih aman; periksa kartu Barang Terkirim di Integritas sebelum dan sesudahnya.
 
+
+## 11. Rilis integrasi absen dan payroll gabungan (Coolify)
+
+Berlaku untuk cabang `fitur/integrasi-absen` (tahap 1 dan 2). Migrasinya aditif, tetapi beberapa berkas mengisi data dan mengganti kunci unik (`20261125090000` sampai `20261126090000`), dan aplikasi lama tidak mengenal kolom serta aturannya (temuan tinjau T1 no. 9). Karena itu jendela "aplikasi lama tetap melayani sesudah migrasi" di bagian 9 TIDAK berlaku untuk rilis ini.
+
+1. Cadangkan basis data (bagian 3) dan catat jumlah baris serta saldo neraca (`skrip/verifikasi-cadangan.sh` atau kueri yang sama dengan uji replika).
+2. Hentikan container aplikasi di Coolify (Stop), supaya tidak ada permintaan yang ditulis aplikasi lama ke skema baru.
+3. Jalankan migrasi (`prisma migrate deploy`) dari image baru, lalu cocokkan jumlah baris dan saldo neraca dengan langkah 1 (yang boleh berubah: Akun bertambah 2-1450 dan 2-1460).
+4. Isi env baru di Coolify: Produksia `INTEGRASI_ABSEN_KUNCI`, `INTEGRASI_ABSEN_RAHASIA`, `ABSEN_URL_INTERNAL=http://dproabsent-app:3000`; dproabsent `PRODUKSIA_URL_INTERNAL=http://produksia-app:3000`, `PRODUKSIA_KUNCI`, `PRODUKSIA_RAHASIA` (pasangan kunci dan rahasia yang sama di kedua sisi). Pasang alias jaringan `produksia-app` dan `dproabsent-app` (Configuration, General, Network aliases).
+5. Nyalakan aplikasi baru, buka `/api/sehat`, lalu buka Pengaturan, Perusahaan & Pajak, Integritas: semua kartu (termasuk Subledger penggajian) harus cocok sebelum pengguna dipersilakan masuk.
+6. Dari dalam jaringan `coolify`, uji satu permintaan bertanda tangan ke `/api/integrasi/v1/proyek`; dari domain publik jalur yang sama harus dijawab 403.
