@@ -10,7 +10,7 @@ import {
   TITIK_PLATFORM,
   nadaKanban,
 } from "@/lib/labelPemasaran";
-import { saringPerusahaan } from "@/lib/perusahaan";
+import { pastikanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { SYARAT_TUGAS_AKTIF } from "@/lib/desain";
 import { bacaWaktuLokal, formatTanggal, tanggalIso } from "@/lib/waktu";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
@@ -262,9 +262,8 @@ export async function kunciKonten(tx: Klien, id: string): Promise<Konten | null>
 
 /** Kunci konten aktif; melempar "Konten tidak ditemukan" bila tidak ada atau sudah diarsipkan. */
 export async function kunciKontenAktif(tx: Klien, id: string): Promise<Konten> {
-  const k = await kunciKonten(tx, id);
-  if (!k) throw new Error(PESAN_KONTEN_TIDAK_ADA);
-  return k;
+  // konten perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  return pastikanTerakses(await kunciKonten(tx, id), PESAN_KONTEN_TIDAK_ADA);
 }
 
 const labelStatus = (s: StatusKonten) => STATUS_KONTEN[s].label;

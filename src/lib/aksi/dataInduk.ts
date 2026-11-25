@@ -15,7 +15,7 @@ import { perbaruiHargaRata } from "@/lib/stok";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
 import { bacaFotoDariFormulir } from "@/lib/foto";
-import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pastikanGudangMilik, pastikanPerusahaanAktif } from "@/lib/perusahaan";
+import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pastikanGudangMilik, pastikanPerusahaanAktif, pastikanTerakses, PESAN_DATA_TIDAK_ADA } from "@/lib/perusahaan";
 import { LABEL_STATUS_PROYEK, statusProyekSah, validasiProyek } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
 import { DAFTAR_JENIS_KARYAWAN, rapikanNik, rapikanNpwp, rapikanPtkp, rapikanRekening, rapikanTelepon } from "@/lib/karyawan";
@@ -130,6 +130,11 @@ async function bacaData(config: KonfigurasiEntitas, dataFormulir: FormData, untu
 const ENTITAS_BERPEMILIK = new Set(["akun", "barang", "gudang", "proyek", "karyawan"]);
 
 type DataLama = { perusahaanId: string | null; kode: string; jenis?: string; status?: string };
+
+/** Pemilik bawaan skema bila isian perusahaan tidak terkirim saat membuat data baru: akun dan gudang bersama, lainnya utama. */
+function pemilikBawaan(slug: string): string | null {
+  return slug === "akun" || slug === "gudang" ? null : PERUSAHAAN_UTAMA;
+}
 
 /** Kode perusahaan (urut) untuk pesan galat. */
 async function daftarKodePerusahaan(ids: (string | null)[]): Promise<string> {
@@ -286,6 +291,9 @@ async function pastikanGantiPemilikAman(slug: string, id: string, lama: DataLama
 async function periksaPemilik(slug: string, id: string | null, data: Record<string, unknown>, lama: DataLama | null): Promise<void> {
   if (!ENTITAS_BERPEMILIK.has(slug)) return;
   const baru = data[BIDANG_PERUSAHAAN] as string | null | undefined;
+  // pemilik akhir harus perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1); pemilik lama diperiksa pemanggil
+  const pemilikTujuan = baru !== undefined ? baru : lama ? lama.perusahaanId : pemilikBawaan(slug);
+  await pastikanTerakses({ perusahaanId: pemilikTujuan }, "Perusahaan tidak ditemukan");
   if (typeof baru === "string" && baru !== lama?.perusahaanId) {
     const p = await db.perusahaan.findUnique({ where: { id: baru }, select: { nama: true, aktif: true } });
     if (!p) throw new Error("Perusahaan tidak ditemukan");
@@ -433,10 +441,12 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
 
 export async function ubahDataInduk(slug: string, id: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  const lama = ENTITAS_BERPEMILIK.has(slug) ? ((await delegasiBacaSatu(config.model).findUnique({ where: { id } })) as DataLama | null) : null;
+  // data milik perusahaan lain diperlakukan seperti data yang tidak ada (temuan tinjau T1 no. 1)
+  if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses(lama, PESAN_DATA_TIDAK_ADA);
   const data = await bacaData(config, dataFormulir, true);
   if ("indukId" in data && data.indukId === id) throw new Error("Data tidak bisa menjadi induk dirinya sendiri");
   validasiKhusus(slug, data);
-  const lama = ENTITAS_BERPEMILIK.has(slug) ? ((await delegasiBacaSatu(config.model).findUnique({ where: { id } })) as DataLama | null) : null;
   await periksaPemilik(slug, id, data, lama);
   if (slug === "karyawan" && lama) pastikanKolomAbsenTetap(lama as Record<string, unknown>, data);
   if (slug === "proyek" && lama && typeof data.status === "string" && data.status !== lama.status) {
@@ -525,6 +535,7 @@ async function hapusProyek(id: string) {
 
 export async function hapusDataInduk(slug: string, id: string) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses((await delegasiBacaSatu(config.model).findUnique({ where: { id: String(id ?? "") } })) as DataLama | null, PESAN_DATA_TIDAK_ADA);
   // Ambil identitas akun sebelum dihapus agar jejak audit tetap bermakna
   const jejakAkun = slug === "akun" ? await db.akun.findUnique({ where: { id }, select: { kode: true, nama: true } }) : null;
   if (slug === "proyek") await hapusProyek(String(id ?? ""));
@@ -567,8 +578,7 @@ export async function ubahStokBarang(barangId: string, dataFormulir: FormData) {
   if (!gudangId) throw new Error("Gudang wajib dipilih");
   const stokBaru = bacaUang(String(dataFormulir.get("stok") ?? ""), "Stok", { allowZero: true });
 
-  const barang = await db.barang.findUnique({ where: { id: barangId }, select: { kode: true, jenis: true, hargaBeli: true, perusahaanId: true } });
-  if (!barang) throw new Error("Barang tidak ditemukan");
+  const barang = await pastikanTerakses(await db.barang.findUnique({ where: { id: barangId }, select: { kode: true, jenis: true, hargaBeli: true, perusahaanId: true } }), "Barang tidak ditemukan");
   if (barang.jenis !== "BARANG") throw new Error("Jasa tidak punya stok");
 
   const existing = await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } });
@@ -632,8 +642,7 @@ export async function unggahFotoBarangFormulir(barangId: string, _sebelumnya: St
   return jalankanFormulir(async () => {
     await wajibHakAksi("stok-induk.tulis");
     const daftarFoto = await bacaFotoDariFormulir(dataFormulir, "foto", { maksimal: 3, wajib: true });
-    const barang = await db.barang.findUnique({ where: { id: barangId }, select: { _count: { select: { foto: true } } } });
-    if (!barang) throw new Error("Barang tidak ditemukan");
+    const barang = await pastikanTerakses(await db.barang.findUnique({ where: { id: barangId }, select: { perusahaanId: true, _count: { select: { foto: true } } } }), "Barang tidak ditemukan");
     const mulai = barang._count.foto;
     await db.foto.createMany({ data: daftarFoto.map((f, i) => ({ barangId, urutan: mulai + i, tipe: f.tipe, ukuran: f.ukuran, isi: f.isi })) });
     revalidasiFotoBarang(barangId);
@@ -644,9 +653,10 @@ export async function unggahFotoBarangFormulir(barangId: string, _sebelumnya: St
 export async function hapusFotoBarangFormulir(fotoId: string) {
   return jalankanFormulir(async () => {
     await wajibHakAksi("stok-induk.tulis");
-    const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { barangId: true } });
+    const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { barangId: true, barang: { select: { perusahaanId: true } } } });
     // Foto bukti peminjaman (barangId null) punya aksi hapus sendiri dengan hak berbeda
     if (!foto?.barangId) throw new Error("Foto barang tidak ditemukan");
+    await pastikanTerakses(foto.barang, "Foto barang tidak ditemukan");
     await db.foto.delete({ where: { id: fotoId } });
     revalidasiFotoBarang(foto.barangId);
   });

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { diLuarPermintaan, penggunaSaatIni, pastikanHak, sesiSaatIni, wajibMasukAksi } from "@/lib/otentikasi";
@@ -58,6 +59,79 @@ export async function pastikanAksesPerusahaan(pengguna: { id: string } | null, p
     const p = await klien.perusahaan.findUnique({ where: { id: perusahaanId }, select: { nama: true } });
     throw new Error(`Anda tidak punya akses ke perusahaan ${p?.nama ?? perusahaanId}`);
   }
+}
+
+/*
+ * Pemeriksa kepemilikan perusahaan terpusat (temuan tinjau T1 no. 1). Setiap jalur yang membuka data milik satu
+ * perusahaan lewat id atau kata kunci (halaman detail, aksi server, pencarian, API, rute cetak, ekspor) wajib lewat
+ * fungsi di bawah ini. Aturannya satu:
+ * - data tanpa pemilik (perusahaanId null: akun, gudang, barang bersama, log lama) selalu boleh;
+ * - pengguna tanpa baris AksesPerusahaan boleh semua perusahaan (perilaku lama), begitu juga pengguna skrip;
+ * - selain itu perusahaan data harus ada di AksesPerusahaan pengguna.
+ * Penolakan sengaja tampil sama dengan data yang tidak ada (notFound di halaman, 404 di API, pesan "tidak ditemukan"
+ * yang sama di aksi), supaya keberadaan dokumen perusahaan lain tidak bocor.
+ */
+
+/** Pesan aksi untuk data yang tidak ada; sama dengan terjemahan P2025 (findUniqueOrThrow) di jalankanFormulir. */
+export const PESAN_DATA_TIDAK_ADA = "Data tidak ditemukan (mungkin sudah dihapus).";
+
+/** true bila pengguna boleh membaca dan mengubah data milik perusahaanId. Pengguna bawaan: pengguna permintaan ini. */
+export async function bolehAksesPerusahaan(perusahaanId: string | null | undefined, pengguna?: { id: string } | null): Promise<boolean> {
+  if (!perusahaanId) return true;
+  const p = pengguna === undefined ? await penggunaSaatIni() : pengguna;
+  if (!p) return true;
+  const akses = await aksesPerusahaan(p.id);
+  return !akses || akses.has(perusahaanId);
+}
+
+/**
+ * Untuk aksi server: mengembalikan baris bila ada dan perusahaannya boleh diakses, selain itu melempar Error(pesan).
+ * Pakai pesan yang sama dengan galat "tidak ditemukan" aksi itu. `perusahaanId` wajib ikut di select.
+ */
+export async function pastikanTerakses<T extends { perusahaanId: string | null }>(baris: T | null | undefined, pesan: string, pengguna?: { id: string } | null): Promise<T> {
+  if (!baris || !(await bolehAksesPerusahaan(baris.perusahaanId, pengguna))) throw new Error(pesan);
+  return baris;
+}
+
+/** Untuk halaman dan komponen server: notFound() bila baris tidak ada atau perusahaannya tidak boleh diakses. */
+export async function wajibTerakses<T extends { perusahaanId: string | null }>(baris: T | null | undefined, pengguna?: { id: string } | null): Promise<T> {
+  if (!baris || !(await bolehAksesPerusahaan(baris.perusahaanId, pengguna))) notFound();
+  return baris;
+}
+
+/**
+ * Penyaring Prisma untuk kueri lintas perusahaan (pencarian, ekspor, API): {} bila pengguna boleh semua perusahaan,
+ * selain itu { perusahaanId: { in: [...] } }. `bersama` = data tanpa pemilik (perusahaanId null) ikut lolos.
+ * Gabungkan dengan AND bila where lain memakai OR.
+ */
+export async function saringAksesPerusahaan(pengguna?: { id: string } | null): Promise<{ perusahaanId?: { in: string[] } }> {
+  const ids = await idPerusahaanTerakses(pengguna);
+  return ids ? { perusahaanId: { in: ids } } : {};
+}
+
+/** Seperti saringAksesPerusahaan, untuk data ber-pemilik opsional: milik perusahaan yang boleh diakses ATAU bersama. */
+export async function saringAksesAtauBersama(pengguna?: { id: string } | null): Promise<{ OR?: [{ perusahaanId: { in: string[] } }, { perusahaanId: null }] }> {
+  const ids = await idPerusahaanTerakses(pengguna);
+  return ids ? { OR: [{ perusahaanId: { in: ids } }, { perusahaanId: null }] } : {};
+}
+
+/** Daftar id perusahaan yang boleh diakses, atau null bila semua. */
+export async function idPerusahaanTerakses(pengguna?: { id: string } | null): Promise<string[] | null> {
+  const p = pengguna === undefined ? await penggunaSaatIni() : pengguna;
+  const akses = p ? await aksesPerusahaan(p.id) : null;
+  return akses ? [...akses] : null;
+}
+
+/**
+ * Pengelola pengguna yang aksesnya terbatas hanya boleh melihat dan menyentuh pengguna yang seluruh aksesnya ada di dalam
+ * akses pelaku (pengguna tanpa baris akses = semua perusahaan). Tanpa ini admin terbatas bisa mengatur ulang kata sandi
+ * pengguna berakses lebih luas lalu memakai akunnya (temuan tinjau T1 no. 1). Pelaku berakses semua selalu boleh.
+ */
+export async function penggunaTercakup(pelaku: { id: string }, sasaranId: string): Promise<boolean> {
+  const aksesPelaku = await idPerusahaanTerakses(pelaku);
+  if (!aksesPelaku) return true;
+  const aksesSasaran = (await idPerusahaanTerakses({ id: sasaranId })) ?? (await db.perusahaan.findMany({ select: { id: true } })).map((p) => p.id);
+  return aksesSasaran.every((p) => aksesPelaku.includes(p));
 }
 
 /** Fungsi murni penentu lingkup; diuji langsung oleh skrip/uji-lingkup-perusahaan.ts. null = gabungan. */
@@ -227,6 +301,8 @@ export async function pemilikTunggalBarang(klien: Klien, barangIds: string[]): P
  */
 export async function perusahaanDokumenPersediaan(klien: Klien, barangIds: string[], dataFormulir?: FormData): Promise<string> {
   const perusahaanId = await pemilikTunggalBarang(klien, barangIds);
+  // barang milik perusahaan yang tidak boleh diakses diperlakukan seperti barang yang tidak ada (temuan tinjau T1 no. 1)
+  await pastikanTerakses({ perusahaanId }, "Barang tidak ditemukan");
   const isian = String(dataFormulir?.get("perusahaanId") ?? "").trim();
   if (isian && isian !== perusahaanId) {
     throw new Error(`Barang di dokumen ini milik ${await namaPerusahaan(klien, perusahaanId)}; dokumen persediaan harus di perusahaan pemilik barang`);

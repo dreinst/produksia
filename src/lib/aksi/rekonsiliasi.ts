@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { bacaMutasi, sidikMutasi, type PetaKolom, type SudutPandang } from "@/lib/mutasiBank";
+import { bolehAksesPerusahaan, pastikanTerakses, saringAksesPerusahaan } from "@/lib/perusahaan";
 
 function bacaSudutPandang(dataFormulir: FormData): SudutPandang {
   const v = String(dataFormulir.get("sudutPandang") ?? "otomatis");
@@ -13,6 +14,22 @@ function bacaSudutPandang(dataFormulir: FormData): SudutPandang {
 import { D } from "@/lib/uang";
 
 const HALAMAN = "/rekonsiliasi/kas-bank";
+
+/*
+ * Kepemilikan perusahaan (temuan tinjau T1 no. 1): mutasi bank ikut akun kas/bank-nya. Akun milik perusahaan di luar
+ * AksesPerusahaan pengguna diperlakukan seperti tidak ada. Akun bersama boleh, tetapi baris jurnal yang disentuh
+ * (dicocokkan atau dilepas) harus milik perusahaan yang boleh diakses.
+ */
+async function akunTerakses(akunId: string, pesan: string) {
+  return pastikanTerakses(await db.akun.findUnique({ where: { id: akunId }, select: { id: true, kode: true, kasBank: true, perusahaanId: true } }), pesan);
+}
+
+/** true bila baris jurnal (lewat jurnalnya) milik perusahaan yang boleh diakses; null (tidak ada pasangan) selalu boleh. */
+async function barisJurnalTerakses(barisJurnalId: string | null): Promise<boolean> {
+  if (!barisJurnalId) return true;
+  const b = await db.barisJurnal.findUnique({ where: { id: barisJurnalId }, select: { jurnal: { select: { perusahaanId: true } } } });
+  return !b || (await bolehAksesPerusahaan(b.jurnal.perusahaanId));
+}
 
 async function catat(pengguna: { id: string; nama: string }, aksi: string, nomor: string, keterangan: string) {
   await db.logAktivitas.create({ data: { penggunaId: pengguna.id === "skrip-uji" ? null : pengguna.id, penggunaNama: pengguna.nama, aksi, jenis: "Rekonsiliasi", nomor, keterangan } });
@@ -45,8 +62,8 @@ export async function imporMutasi(dataFormulir: FormData) {
   const nama = String(dataFormulir.get("namaBerkas") ?? "mutasi.csv");
   const isi = String(dataFormulir.get("isi") ?? "");
   if (!akunId) throw new Error("Akun kas/bank wajib dipilih");
-  const akun = await db.akun.findUnique({ where: { id: akunId } });
-  if (!akun || !akun.kasBank) throw new Error("Akun harus akun kas/bank");
+  const akun = await akunTerakses(akunId, "Akun harus akun kas/bank");
+  if (!akun.kasBank) throw new Error("Akun harus akun kas/bank");
   const manual: Partial<Record<keyof PetaKolom, number | null>> = {};
   for (const k of ["tanggal", "keterangan", "referensi", "masuk", "keluar", "jumlah", "saldo"] as const) {
     const v = dataFormulir.get(`kolom_${k}`);
@@ -77,9 +94,12 @@ export async function cocokkanOtomatis(dataFormulir: FormData) {
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const toleransi = Math.min(Math.max(Number(dataFormulir.get("toleransiHari") ?? 3), 0), 31);
   if (!akunId) throw new Error("Akun kas/bank wajib dipilih");
+  await akunTerakses(akunId, "Akun kas/bank tidak ditemukan");
+  // akun bersama: hanya jurnal perusahaan yang boleh diakses yang jadi calon pasangan
+  const saringJurnal = await saringAksesPerusahaan();
   const [mutasi, baris] = await Promise.all([
     db.mutasiBank.findMany({ where: { akunId, barisJurnalId: null }, orderBy: { tanggal: "asc" } }),
-    db.barisJurnal.findMany({ where: { akunId, mutasiBank: null }, include: { jurnal: { select: { tanggal: true, nomor: true } } }, orderBy: { jurnal: { tanggal: "asc" } } }),
+    db.barisJurnal.findMany({ where: { akunId, mutasiBank: null, jurnal: saringJurnal }, include: { jurnal: { select: { tanggal: true, nomor: true } } }, orderBy: { jurnal: { tanggal: "asc" } } }),
   ]);
   const terpakai = new Set<string>();
   let cocok = 0, perhatian = 0;
@@ -112,6 +132,7 @@ export async function cocokkanOtomatis(dataFormulir: FormData) {
 export async function konfirmasiPerhatian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const akunId = String(dataFormulir.get("akunId") ?? "");
+  await akunTerakses(akunId, "Akun kas/bank tidak ditemukan");
   const tercentang = new Set<string>();
   for (const [k, v] of dataFormulir.entries()) if (k.startsWith("cek_") && v === "on") tercentang.add(k.slice(4));
   const daftar = await db.mutasiBank.findMany({ where: { akunId, perluPerhatian: true }, select: { id: true, dikonfirmasiPada: true } });
@@ -131,8 +152,13 @@ export async function cocokkanManual(dataFormulir: FormData) {
   const mutasiId = String(dataFormulir.get("mutasiId") ?? "");
   const barisId = String(dataFormulir.get("barisId") ?? "");
   if (!mutasiId || !barisId) throw new Error("Pilih satu mutasi rekening dan satu baris jurnal");
-  const [m, b] = await Promise.all([db.mutasiBank.findUnique({ where: { id: mutasiId } }), db.barisJurnal.findUnique({ where: { id: barisId }, include: { mutasiBank: true, jurnal: { select: { nomor: true } } } })]);
+  const [m, b] = await Promise.all([
+    db.mutasiBank.findUnique({ where: { id: mutasiId }, include: { akun: { select: { perusahaanId: true } } } }),
+    db.barisJurnal.findUnique({ where: { id: barisId }, include: { mutasiBank: true, jurnal: { select: { nomor: true, perusahaanId: true } } } }),
+  ]);
   if (!m || !b) throw new Error("Mutasi atau baris jurnal tidak ditemukan");
+  await pastikanTerakses(m.akun, "Mutasi atau baris jurnal tidak ditemukan");
+  await pastikanTerakses(b.jurnal, "Mutasi atau baris jurnal tidak ditemukan");
   if (m.barisJurnalId) throw new Error("Mutasi ini sudah dicocokkan");
   if (b.mutasiBank) throw new Error(`Baris jurnal ${b.jurnal.nomor} sudah dicocokkan dengan mutasi lain`);
   if (b.akunId !== m.akunId) throw new Error("Baris jurnal bukan dari akun kas/bank yang sama");
@@ -151,8 +177,10 @@ export async function cocokkanManual(dataFormulir: FormData) {
 export async function lepasCocok(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const mutasiId = String(dataFormulir.get("mutasiId") ?? "");
-  const m = await db.mutasiBank.findUnique({ where: { id: mutasiId } });
+  const m = await db.mutasiBank.findUnique({ where: { id: mutasiId }, include: { akun: { select: { perusahaanId: true } } } });
   if (!m) throw new Error("Mutasi tidak ditemukan");
+  await pastikanTerakses(m.akun, "Mutasi tidak ditemukan");
+  if (!(await barisJurnalTerakses(m.barisJurnalId))) throw new Error("Mutasi tidak ditemukan");
   await db.$transaction([
     ...(m.barisJurnalId ? [db.barisJurnal.update({ where: { id: m.barisJurnalId }, data: { rekonsiliasiPada: null } })] : []),
     db.mutasiBank.update({ where: { id: mutasiId }, data: { barisJurnalId: null, perluPerhatian: false, dikonfirmasiPada: null } }),
@@ -167,7 +195,10 @@ export async function hapusMutasi(dataFormulir: FormData) {
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const berkas = String(dataFormulir.get("berkas") ?? "");
   if (!akunId || !berkas) throw new Error("Akun dan nama berkas wajib");
+  await akunTerakses(akunId, "Akun kas/bank tidak ditemukan");
   const daftar = await db.mutasiBank.findMany({ where: { akunId, berkas }, select: { id: true, barisJurnalId: true } });
+  // pencocokan dengan jurnal perusahaan lain (akun bersama) tidak boleh dilepas pengguna ini
+  for (const d of daftar) if (!(await barisJurnalTerakses(d.barisJurnalId))) throw new Error("Mutasi tidak ditemukan");
   await db.$transaction([
     db.barisJurnal.updateMany({ where: { id: { in: daftar.map((d) => d.barisJurnalId).filter((x): x is string => !!x) } }, data: { rekonsiliasiPada: null } }),
     db.mutasiBank.deleteMany({ where: { akunId, berkas } }),

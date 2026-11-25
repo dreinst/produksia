@@ -7,6 +7,7 @@ import { catatAktivitas } from "@/lib/log";
 import { galatMasihDipakai, jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { akunKeuanganProyek } from "@/lib/keuanganProyek";
 import { bacaNamaKategori, kunciNama, terapkanKategoriAnggaranBawaan } from "@/lib/kategoriAnggaran";
+import { pastikanTerakses } from "@/lib/perusahaan";
 
 /*
  * Aksi kategori anggaran proyek dan pemetaan akun beban (D5 §3.4, §6.2), hak `kategori-anggaran.ubah` (DESAIN H2).
@@ -118,7 +119,7 @@ export async function simpanPemetaanKategori(dataFormulir: FormData) {
   const akunIds = [...isian.keys()];
   const kategoriIds = [...new Set([...isian.values()].filter(Boolean))];
   const [akun, kategori, peran] = await Promise.all([
-    db.akun.findMany({ where: { id: { in: akunIds } }, select: { id: true, kode: true, nama: true, jenis: true } }),
+    db.akun.findMany({ where: { id: { in: akunIds } }, select: { id: true, kode: true, nama: true, jenis: true, perusahaanId: true } }),
     db.kategoriAnggaran.findMany({ where: { id: { in: kategoriIds } }, select: { id: true, nama: true } }),
     akunKeuanganProyek(db),
   ]);
@@ -127,6 +128,8 @@ export async function simpanPemetaanKategori(dataFormulir: FormData) {
   for (const [akunId, kategoriId] of isian) {
     const a = akunPer.get(akunId);
     if (!a) throw new Error("Akun tidak ditemukan");
+    // akun milik perusahaan di luar AksesPerusahaan pengguna = tidak ditemukan (temuan tinjau T1 no. 1)
+    await pastikanTerakses(a, "Akun tidak ditemukan");
     if (a.jenis !== "BEBAN") throw new Error(`Akun ${a.kode} ${a.nama} bukan akun beban`);
     if (!kategoriId) continue;
     if (!namaKategori.has(kategoriId)) throw new Error("Kategori tidak ditemukan");

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { punyaHak } from "@/lib/hakAkses";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
-import { lingkupPerusahaan, perusahaanDokumenBaru, perusahaanFormulir } from "@/lib/perusahaan";
+import { lingkupPerusahaan, pastikanTerakses, perusahaanDokumenBaru, perusahaanFormulir } from "@/lib/perusahaan";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { formatWaktu } from "@/lib/waktu";
 import type { JenisTahapLead, StatusTindakLanjut } from "@/prisma-klien/enums";
@@ -67,6 +67,11 @@ function revalidasi(...rute: string[]) {
   for (const r of rute) revalidatePath(r);
 }
 
+/** Lead ada dan perusahaannya boleh diakses pengguna (temuan tinjau T1 no. 1); selain itu galat "Lead tidak ditemukan". */
+async function pastikanLeadTerakses(leadId: string) {
+  return pastikanTerakses(await db.lead.findUnique({ where: { id: String(leadId ?? "") }, select: { perusahaanId: true } }), "Lead tidak ditemukan");
+}
+
 /** Teks isian dipangkas (kosong = ""). */
 const isian = (fd: FormData, k: string) => {
   const v = fd.get(k);
@@ -126,8 +131,7 @@ export async function ubahLead(leadId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
   const data = bacaIsianLead(dataFormulir, "ubah");
   await db.$transaction(async (tx) => {
-    const lama = await tx.lead.findUnique({ where: { id: leadId } });
-    if (!lama) throw new Error("Lead tidak ditemukan");
+    const lama = await pastikanTerakses(await tx.lead.findUnique({ where: { id: leadId } }), "Lead tidak ditemukan");
     if (lama.dihapusPada) throw new Error(PESAN_TERARSIP);
     const rujukan = await validasiRujukanLead(tx, data, { perusahaanId: lama.perusahaanId, leadLama: lama, pengguna });
     const baru = { ...data, sumber: rujukan.sumber, picId: rujukan.picId };
@@ -176,8 +180,7 @@ export async function pindahTahapLead(leadId: string, dataFormulir: FormData) {
   const tahapId = isian(dataFormulir, "tahapId");
   const alasan = isian(dataFormulir, "alasan") || null;
   if (alasan && Array.from(alasan).length > PANJANG_ALASAN) throw new Error(`Alasan maksimal ${PANJANG_ALASAN} karakter`);
-  const lead = await db.lead.findUnique({ where: { id: leadId }, select: { perusahaanId: true } });
-  if (!lead) throw new Error("Lead tidak ditemukan");
+  const lead = await pastikanLeadTerakses(leadId);
   await db.$transaction(async (tx) => {
     await kunciPengaturanCrm(tx, lead.perusahaanId, false);
     const l = await tx.lead.findUnique({ where: { id: leadId }, include: { tahap: { select: { id: true, nama: true, jenis: true } } } });
@@ -223,6 +226,7 @@ export async function tambahCatatanLead(leadId: string, dataFormulir: FormData) 
   const isi = isian(dataFormulir, "isi");
   if (!isi) throw new Error("Catatan tidak boleh kosong");
   if (Array.from(isi).length > PANJANG_CATATAN_LEAD) throw new Error(`Catatan maksimal ${PANJANG_CATATAN_LEAD} karakter`);
+  await pastikanLeadTerakses(leadId);
   await db.$transaction(async (tx) => {
     await kunciLeadAktif(tx, leadId);
     await catatAktivitasLead(tx, { leadId, jenis: "CATATAN", isi, pengguna });
@@ -240,8 +244,7 @@ async function namaPerusahaanLead(perusahaanId: string) {
 
 export async function arsipkanLead(leadId: string) {
   const pengguna = await wajibHakAksi("lead.hapus");
-  const lead = await db.lead.findUnique({ where: { id: leadId }, select: { nama: true, namaUsaha: true, perusahaanId: true, dihapusPada: true } });
-  if (!lead) throw new Error("Lead tidak ditemukan");
+  const lead = await pastikanTerakses(await db.lead.findUnique({ where: { id: leadId }, select: { nama: true, namaUsaha: true, perusahaanId: true, dihapusPada: true } }), "Lead tidak ditemukan");
   if (lead.dihapusPada) throw new Error("Lead sudah diarsipkan");
   const namaP = await namaPerusahaanLead(lead.perusahaanId);
   await db.$transaction(async (tx) => {
@@ -263,8 +266,7 @@ export async function arsipkanLeadFormulir(leadId: string): Promise<StatusFormul
 
 export async function pulihkanLead(leadId: string) {
   const pengguna = await wajibHakAksi("lead.hapus");
-  const lead = await db.lead.findUnique({ where: { id: leadId }, select: { nama: true, namaUsaha: true, perusahaanId: true, dihapusPada: true } });
-  if (!lead) throw new Error("Lead tidak ditemukan");
+  const lead = await pastikanTerakses(await db.lead.findUnique({ where: { id: leadId }, select: { nama: true, namaUsaha: true, perusahaanId: true, dihapusPada: true } }), "Lead tidak ditemukan");
   if (!lead.dihapusPada) throw new Error("Lead tidak sedang diarsipkan");
   const namaP = await namaPerusahaanLead(lead.perusahaanId);
   await db.$transaction(async (tx) => {
@@ -325,8 +327,7 @@ export async function konversiLeadKePelanggan(leadId: string, dataFormulir: Form
   const kodeIsian = isian(dataFormulir, "kode");
   const abaikanMirip = dataFormulir.get("abaikanMirip") === "1";
   const lanjut = isian(dataFormulir, "lanjut");
-  const lead = await db.lead.findUnique({ where: { id: leadId } });
-  if (!lead) throw new Error("Lead tidak ditemukan");
+  const lead = await pastikanTerakses(await db.lead.findUnique({ where: { id: leadId } }), "Lead tidak ditemukan");
   if (lead.dihapusPada) throw new Error(PESAN_TERARSIP);
   if (!lead.pelangganId) {
     if (kodeIsian) await pastikanKodePelangganBebas(kodeIsian);
@@ -387,8 +388,7 @@ export async function tautkanLeadKePelanggan(leadId: string, pelangganId: string
   const pengguna = await wajibHakAksi("lead.ubah");
   pastikanHak(pengguna, "data-induk.lihat");
   const lanjut = isian(dataFormulir, "lanjut");
-  const lead = await db.lead.findUnique({ where: { id: leadId }, select: { nama: true, perusahaanId: true, pelangganId: true, dihapusPada: true } });
-  if (!lead) throw new Error("Lead tidak ditemukan");
+  const lead = await pastikanTerakses(await db.lead.findUnique({ where: { id: leadId }, select: { nama: true, perusahaanId: true, pelangganId: true, dihapusPada: true } }), "Lead tidak ditemukan");
   if (lead.dihapusPada) throw new Error(PESAN_TERARSIP);
   if (!lead.pelangganId) {
     const pelanggan = await db.pelanggan.findUnique({ where: { id: String(pelangganId ?? "") }, select: { id: true, kode: true, nama: true } });
@@ -444,6 +444,7 @@ export async function buatTindakLanjut(dataFormulir: FormData) {
   const penerimaIsian = isian(dataFormulir, "ditugaskanKeId");
   // perusahaan dari lead (isian perusahaanId diabaikan); tanpa lead lewat perusahaanDokumenBaru
   const perusahaanTanpaLead = leadId ? null : await perusahaanDokumenBaru(dataFormulir);
+  if (leadId) await pastikanLeadTerakses(leadId);
   await db.$transaction(async (tx) => {
     const lead = leadId ? await kunciLeadAktif(tx, leadId) : null;
     const perusahaanId = lead ? lead.perusahaanId : perusahaanTanpaLead!;
@@ -479,8 +480,7 @@ export async function buatTindakLanjutFormulir(_sebelumnya: StatusFormulir, data
  * menunggu). Mengembalikan baris tindak lanjut.
  */
 async function tindakLanjutTerbuka(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], id: string) {
-  const t = await tx.tindakLanjut.findUnique({ where: { id: String(id ?? "") } });
-  if (!t) throw new Error("Tindak lanjut tidak ditemukan");
+  const t = await pastikanTerakses(await tx.tindakLanjut.findUnique({ where: { id: String(id ?? "") } }), "Tindak lanjut tidak ditemukan");
   if (t.leadId) {
     await tx.$queryRaw`SELECT 1 FROM "Lead" WHERE "id" = ${t.leadId} FOR SHARE`;
     const lead = await tx.lead.findUnique({ where: { id: t.leadId }, select: { dihapusPada: true } });
@@ -621,8 +621,7 @@ export async function tambahTahapLeadFormulir(_sebelumnya: StatusFormulir, dataF
 
 /** Tahap dibaca dari basis data (perusahaan dari baris tahap, bukan dari klien) lalu dikunci pengaturan perusahaannya. */
 async function tahapTerkunci(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], id: string) {
-  const awal = await tx.tahapLead.findUnique({ where: { id: String(id ?? "") }, select: { perusahaanId: true } });
-  if (!awal) throw new Error("Tahap tidak ditemukan");
+  const awal = await pastikanTerakses(await tx.tahapLead.findUnique({ where: { id: String(id ?? "") }, select: { perusahaanId: true } }), "Tahap tidak ditemukan");
   await kunciPengaturanCrm(tx, awal.perusahaanId, true);
   const t = await tx.tahapLead.findUnique({ where: { id: String(id) } });
   if (!t) throw new Error("Tahap tidak ditemukan");
@@ -737,8 +736,7 @@ export async function tambahSumberLeadFormulir(_sebelumnya: StatusFormulir, data
 export async function hapusSumberLead(id: string) {
   const pengguna = await wajibHakAksi("pengaturan-crm.ubah");
   await db.$transaction(async (tx) => {
-    const awal = await tx.sumberLead.findUnique({ where: { id: String(id ?? "") }, select: { perusahaanId: true } });
-    if (!awal) throw new Error("Sumber lead tidak ditemukan");
+    const awal = await pastikanTerakses(await tx.sumberLead.findUnique({ where: { id: String(id ?? "") }, select: { perusahaanId: true } }), "Sumber lead tidak ditemukan");
     await kunciPengaturanCrm(tx, awal.perusahaanId, true);
     const s = await tx.sumberLead.findUnique({ where: { id: String(id) } });
     if (!s) throw new Error("Sumber lead tidak ditemukan");

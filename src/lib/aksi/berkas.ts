@@ -7,6 +7,7 @@ import { wajibHakAksi, wajibMasukAksi } from "@/lib/otentikasi";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { jalankanFormulir, jalankanFormulirHasil, type StatusFormulir } from "@/lib/statusFormulir";
 import { catatAktivitas } from "@/lib/log";
+import { bolehAksesPerusahaan, pastikanTerakses } from "@/lib/perusahaan";
 import {
   FOLDER_BAWAAN,
   PESAN_BERKAS_TIDAK_ADA,
@@ -124,7 +125,8 @@ export async function pulihkanBerkas(id: string) {
 export async function hapusPermanenBerkas(id: string) {
   const pengguna = await wajibHakAksi("berkas.akses-penuh");
   const b = await db.berkas.findUnique({ where: { id }, select: { id: true, namaBerkas: true, folderKode: true, proyekId: true, perusahaanId: true, jenisEntitas: true, ukuran: true, dihapusPada: true, isiDihapusPada: true } });
-  if (!b || b.isiDihapusPada) throw new Error(PESAN_BERKAS_TIDAK_ADA);
+  // berkas perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  if (!b || b.isiDihapusPada || !(await bolehAksesPerusahaan(b.perusahaanId, pengguna))) throw new Error(PESAN_BERKAS_TIDAK_ADA);
   if (!b.dihapusPada) throw new Error("Buang berkas ke Sampah dulu sebelum menghapus permanen");
   await db.$transaction(async (tx) => {
     await tx.isiBerkas.deleteMany({ where: { berkasId: b.id } });
@@ -159,7 +161,8 @@ export async function buatTautanBagi(id: string, dataFormulir: FormData): Promis
 
 export async function cabutTautanBagi(tautanId: string) {
   const pengguna = await wajibMasukAksi();
-  const t = await db.tautanBagiBerkas.findUnique({ where: { id: tautanId }, select: { id: true, berkasId: true, dibuatOlehId: true, dicabutPada: true } });
+  const t = await db.tautanBagiBerkas.findUnique({ where: { id: tautanId }, select: { id: true, berkasId: true, dibuatOlehId: true, dicabutPada: true, berkas: { select: { perusahaanId: true } } } });
+  await pastikanTerakses(t && { perusahaanId: t.berkas.perusahaanId }, "Tautan tidak ditemukan", pengguna);
   if (!t) throw new Error("Tautan tidak ditemukan");
   const pembuat = !!t.dibuatOlehId && t.dibuatOlehId === idTersimpan(pengguna);
   let boleh = pembuat || punyaHak(pengguna, "berkas.akses-penuh");
@@ -279,8 +282,7 @@ export async function hapusFolderBerkas(kode: string) {
 
 export async function simpanAksesBerkasProyek(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("berkas.akses-penuh");
-  const proyek = await db.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } });
-  if (!proyek) throw new Error("Proyek tidak ditemukan");
+  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan", pengguna);
   const peranBoleh = rapikanPeranBoleh(dataFormulir.getAll("peran"));
   const penggunaIds = [...new Set(dataFormulir.getAll("pengguna").map((v) => String(v).trim()).filter(Boolean))];
   if (penggunaIds.length) {
@@ -310,8 +312,7 @@ export async function simpanAksesBerkasProyek(proyekId: string, dataFormulir: Fo
 
 export async function bukaPembatasanProyek(proyekId: string) {
   const pengguna = await wajibHakAksi("berkas.akses-penuh");
-  const proyek = await db.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } });
-  if (!proyek) throw new Error("Proyek tidak ditemukan");
+  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan", pengguna);
   await db.$transaction(async (tx) => {
     const r = await tx.aksesBerkasProyek.deleteMany({ where: { proyekId } });
     if (r.count === 0) return;

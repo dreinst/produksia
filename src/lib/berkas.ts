@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { PeranPengguna, Prisma, TagBerkas } from "@/prisma-klien/client";
 import { PERAN_DAPAT_DIATUR, peranEfektif, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { catatAktivitas, type KlienDb, type RuangTersembunyi } from "@/lib/log";
-import { perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { bolehAksesPerusahaan, idPerusahaanTerakses, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { bersihkanNamaBerkas, deteksiTipe, disajikanInline, kepalaDisposisi } from "@/lib/tipeBerkas";
 import { loloskanWildcard, normalkanKataCari } from "@/lib/daftar";
 
@@ -380,9 +380,13 @@ export function jenisLampiranTanpaHakLihat(pengguna: PenggunaSesi): JenisEntitas
   return DAFTAR_JENIS.filter((k) => !punyaHak(pengguna, JENIS_LAMPIRAN[k].hakLihat));
 }
 
-/** Folder terbatas dan proyek terbatas yang tidak boleh dibuka pengguna. null = akses penuh. */
+/**
+ * Folder terbatas dan proyek terbatas yang tidak boleh dibuka pengguna, ditambah perusahaan yang boleh diakses
+ * (AksesPerusahaan, temuan tinjau T1 no. 1). null = akses penuh: berkas.akses-penuh DAN boleh semua perusahaan.
+ */
 export async function ruangTersembunyi(klien: KlienDb, pengguna: PenggunaSesi): Promise<RuangTersembunyi> {
-  if (punyaHak(pengguna, "berkas.akses-penuh")) return null;
+  const perusahaan = (await idPerusahaanTerakses(pengguna)) ?? undefined;
+  if (punyaHak(pengguna, "berkas.akses-penuh")) return perusahaan ? { folder: [], proyek: [], perusahaan } : null;
   const peran = peranEfektif(pengguna);
   const id = idTersimpan(pengguna);
   const [folder, proyek] = await Promise.all([
@@ -392,12 +396,14 @@ export async function ruangTersembunyi(klien: KlienDb, pengguna: PenggunaSesi): 
   return {
     folder: folder.filter((f) => !f.peranBoleh.some((p) => peran.includes(p))).map((f) => f.kode),
     proyek: proyek.filter((a) => !a.peranBoleh.some((p) => peran.includes(p)) && a.pengguna.length === 0).map((a) => a.proyekId),
+    ...(perusahaan ? { perusahaan } : {}),
   };
 }
 
-export function berkasTersembunyi(b: { folderKode: string; jenisEntitas: string | null; proyekId: string | null }, ruang: RuangTersembunyi): boolean {
+export function berkasTersembunyi(b: { folderKode: string; jenisEntitas: string | null; proyekId: string | null; perusahaanId?: string | null }, ruang: RuangTersembunyi): boolean {
   if (!ruang) return false;
   const kunci = jenisLampiran(b.jenisEntitas)?.folderKunci;
+  if (ruang.perusahaan && b.perusahaanId && !ruang.perusahaan.includes(b.perusahaanId)) return true;
   return ruang.folder.includes(b.folderKode) || (!!kunci && ruang.folder.includes(kunci)) || (!!b.proyekId && ruang.proyek.includes(b.proyekId));
 }
 
@@ -428,6 +434,8 @@ export function syaratBerkasTerlihat(pengguna: PenggunaSesi, ruang: RuangTersemb
             { folderKode: { notIn: ruang.folder } },
             { OR: [{ jenisEntitas: null }, { jenisEntitas: { notIn: jenisKunciTersembunyi } }] },
             { OR: [{ proyekId: null }, { proyekId: { notIn: ruang.proyek } }] },
+            // berkas perusahaan yang tidak boleh diakses pengguna tidak pernah terlihat (temuan tinjau T1 no. 1)
+            ...(ruang.perusahaan ? [{ perusahaanId: { in: ruang.perusahaan } }] : []),
           ]
         : []),
       ...(punyaHak(pengguna, "tanda-tangan-cetak.buat")
@@ -611,7 +619,8 @@ export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masuk
     if (!j) return gagal(400, "Jenis lampiran tidak dikenal");
     if (!entitasId) return gagal(400, "Data tujuan lampiran wajib diisi");
     info = await j.baca(klien, entitasId);
-    if (!info) return gagal(404, "Data tujuan lampiran tidak ditemukan");
+    // entitas perusahaan yang tidak boleh diakses pengguna dijawab sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+    if (!info || !(await bolehAksesPerusahaan(info.perusahaanId, pengguna))) return gagal(404, "Data tujuan lampiran tidak ditemukan");
   }
 
   // 4. perusahaan dan proyek: lampiran mewarisi entitas, unggahan umum memilih sendiri

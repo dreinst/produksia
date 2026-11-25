@@ -8,6 +8,7 @@ import { DAFTAR_PERAN, PERAN_TAMBAHAN_BOLEH, PERAN_TERTINGGI, peranTertinggi, ty
 import { bacaEmailOpsional, bacaNamaPengguna, bacaNomorTelepon } from "@/lib/identitasPengguna";
 import { hapusSemuaSesiPengguna, hashKataSandi, periksaKekuatanKataSandi, wajibHakAksi } from "@/lib/otentikasi";
 import type { PeranPengguna } from "@/prisma-klien/enums";
+import { idPerusahaanTerakses, penggunaTercakup } from "@/lib/perusahaan";
 
 const HALAMAN = "/pengaturan/pengguna";
 
@@ -39,7 +40,7 @@ function bacaPeranTambahan(dataFormulir: FormData, peranUtama: PeranPengguna): P
 /** Aturan siapa boleh menyentuh akun siapa: akun Superadmin/Pemilik hanya oleh Superadmin/Pemilik. */
 async function ambilSasaran(pelaku: PenggunaSesi, id: string) {
   const sasaran = await db.pengguna.findUnique({ where: { id } });
-  if (!sasaran) throw new Error("Pengguna tidak ditemukan");
+  if (!sasaran || !(await penggunaTercakup(pelaku, sasaran.id))) throw new Error("Pengguna tidak ditemukan");
   if (peranTertinggi(sasaran.peran) && !peranTertinggi(pelaku.peran)) {
     throw new Error("Hanya Superadmin atau Pemilik yang bisa mengubah akun berperan Superadmin/Pemilik");
   }
@@ -73,7 +74,15 @@ export async function buatPengguna(dataFormulir: FormData) {
   if (peranTertinggi(peran) && !peranTertinggi(pelaku.peran)) throw new Error("Hanya Superadmin atau Pemilik yang bisa membuat akun Superadmin/Pemilik");
   await pastikanNamaPenggunaBebas(namaPengguna);
 
-  await db.pengguna.create({ data: { nama, namaPengguna, email, nomorTelepon, kataSandiHash: await hashKataSandi(kataSandi), peran, peranTambahan } });
+  // Pengguna baru tanpa baris akses = semua perusahaan; pelaku berakses terbatas hanya boleh membuat pengguna dengan
+  // akses seluas aksesnya sendiri (temuan tinjau T1 no. 1)
+  const aksesPelaku = await idPerusahaanTerakses(pelaku);
+  await db.pengguna.create({
+    data: {
+      nama, namaPengguna, email, nomorTelepon, kataSandiHash: await hashKataSandi(kataSandi), peran, peranTambahan,
+      ...(aksesPelaku ? { aksesPerusahaan: { create: aksesPelaku.map((perusahaanId) => ({ perusahaanId })) } } : {}),
+    },
+  });
   revalidatePath(HALAMAN);
 }
 
@@ -152,7 +161,7 @@ const UMUR_TAUTAN_MS = 24 * 60 * 60 * 1000;
 
 async function ambilPermintaan(pelaku: PenggunaSesi, id: string) {
   const p = await db.permintaanAturUlang.findUnique({ where: { id }, include: { pengguna: true } });
-  if (!p) throw new Error("Permintaan tidak ditemukan");
+  if (!p || !(await penggunaTercakup(pelaku, p.penggunaId))) throw new Error("Permintaan tidak ditemukan");
   if (peranTertinggi(p.pengguna.peran) && !peranTertinggi(pelaku.peran)) {
     throw new Error("Hanya Superadmin atau Pemilik yang bisa menangani permintaan akun Superadmin/Pemilik");
   }
@@ -203,8 +212,13 @@ export async function aturAksesPerusahaan(id: string, dataFormulir: FormData) {
   const pelaku = await wajibHakAksi("pengguna.kelola");
   const sasaran = await ambilSasaran(pelaku, id);
   if (sasaran.id === pelaku.id) throw new Error("Akses perusahaan akun sendiri tidak bisa diubah; minta Superadmin/Pemilik lain melakukannya");
-  const dipilih = [...new Set(dataFormulir.getAll("perusahaanId").map(String).filter(Boolean))].sort();
-  if (dipilih.length === 0) throw new Error("Pilih minimal satu perusahaan");
+  const isian = [...new Set(dataFormulir.getAll("perusahaanId").map(String).filter(Boolean))];
+  if (isian.length === 0) throw new Error("Pilih minimal satu perusahaan");
+  // Pelaku hanya boleh memberi akses ke perusahaan yang ia akses sendiri (temuan tinjau T1 no. 1); sasaran yang aksesnya
+  // lebih luas dari pelaku sudah ditolak ambilSasaran
+  const aksesPelaku = await idPerusahaanTerakses(pelaku);
+  if (aksesPelaku && isian.some((p) => !aksesPelaku.includes(p))) throw new Error("Perusahaan tidak ditemukan");
+  const dipilih = isian.sort();
   const ada = await db.perusahaan.findMany({ where: { id: { in: dipilih } }, select: { id: true, kode: true }, orderBy: { kode: "asc" } });
   if (ada.length !== dipilih.length) throw new Error("Perusahaan tidak ditemukan");
   await db.$transaction([

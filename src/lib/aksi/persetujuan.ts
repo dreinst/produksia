@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
+import { pastikanTerakses } from "@/lib/perusahaan";
 import { beritahuPersetujuan } from "@/lib/notifikasiPersetujuan";
 import {
   BERKAS,
@@ -44,8 +45,8 @@ export async function ajukanDokumen(jenis: JenisPersetujuan, id: string) {
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    const dok = await berkas.baca(tx, id);
-    if (!dok) throw new Error(`${berkas.label} tidak ditemukan (mungkin sudah dihapus)`);
+    // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan dokumen yang tidak ada
+    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
     if (berkas.pastikanBolehAjukan) await berkas.pastikanBolehAjukan(tx, id, pengguna);
     pastikanTransisi(dok, "MENUNGGU", berkas.label);
     await berkas.simpan(tx, id, dataAjukan(pengguna));
@@ -67,8 +68,8 @@ export async function setujuiDokumen(jenis: JenisPersetujuan, id: string) {
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    const dok = await berkas.baca(tx, id);
-    if (!dok) throw new Error(`${berkas.label} tidak ditemukan (mungkin sudah dihapus)`);
+    // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan dokumen yang tidak ada
+    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
     pastikanTransisi(dok, "DISETUJUI", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     if (berkas.pastikanBolehSetujui) await berkas.pastikanBolehSetujui(tx, id, pengguna);
@@ -94,8 +95,8 @@ export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan:
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    const dok = await berkas.baca(tx, id);
-    if (!dok) throw new Error(`${berkas.label} tidak ditemukan (mungkin sudah dihapus)`);
+    // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan dokumen yang tidak ada
+    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
     pastikanTransisi(dok, "DITOLAK", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     await berkas.simpan(tx, id, dataTolak(pengguna, alasan));

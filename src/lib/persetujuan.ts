@@ -53,6 +53,8 @@ export type DokumenPersetujuan = {
   tanggal: Date;
   statusPersetujuan: StatusPersetujuan;
   diajukanOlehId: string | null;
+  /** Pemilik dokumen, diperiksa pastikanTerakses sebelum transisi (temuan tinjau T1 no. 1). */
+  perusahaanId: string;
 };
 
 /** Kolom yang ditulis saat status berpindah; bentuknya sama untuk semua model dokumen. */
@@ -231,7 +233,7 @@ export type JenisPersetujuan =
   | "talanganMitra"
   | "pembayaranMitra";
 
-const pilihPersetujuan = { id: true, nomor: true, tanggal: true, statusPersetujuan: true, diajukanOlehId: true } as const;
+const pilihPersetujuan = { id: true, nomor: true, tanggal: true, statusPersetujuan: true, diajukanOlehId: true, perusahaanId: true } as const;
 
 /** Mata uang & kurs dokumen untuk jejak di baris jurnal (buku besar tetap IDR). */
 function asliDari(dok: { mataUangId: string | null; kurs: Desimal | number | string }): AsliMataUang | null {
@@ -419,9 +421,9 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     baca: async (tx, id) => {
       const p = await tx.peminjamanBarang.findUnique({
         where: { id },
-        select: { id: true, nomor: true, waktuKeluar: true, statusPersetujuan: true, diajukanOlehId: true },
+        select: { id: true, nomor: true, waktuKeluar: true, statusPersetujuan: true, diajukanOlehId: true, perusahaanId: true },
       });
-      return p ? { id: p.id, nomor: p.nomor, tanggal: p.waktuKeluar, statusPersetujuan: p.statusPersetujuan, diajukanOlehId: p.diajukanOlehId } : null;
+      return p ? { id: p.id, nomor: p.nomor, tanggal: p.waktuKeluar, statusPersetujuan: p.statusPersetujuan, diajukanOlehId: p.diajukanOlehId, perusahaanId: p.perusahaanId } : null;
     },
     simpan: async (tx, id, data) => void (await tx.peminjamanBarang.update({ where: { id }, data })),
     /**
@@ -470,9 +472,9 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     baca: async (tx, id) => {
       const k = await tx.laporanKerusakanBarang.findUnique({
         where: { id },
-        select: { id: true, nomor: true, waktuLapor: true, statusPersetujuan: true, diajukanOlehId: true },
+        select: { id: true, nomor: true, waktuLapor: true, statusPersetujuan: true, diajukanOlehId: true, perusahaanId: true },
       });
-      return k ? { id: k.id, nomor: k.nomor, tanggal: k.waktuLapor, statusPersetujuan: k.statusPersetujuan, diajukanOlehId: k.diajukanOlehId } : null;
+      return k ? { id: k.id, nomor: k.nomor, tanggal: k.waktuLapor, statusPersetujuan: k.statusPersetujuan, diajukanOlehId: k.diajukanOlehId, perusahaanId: k.perusahaanId } : null;
     },
     simpan: async (tx, id, data) => void (await tx.laporanKerusakanBarang.update({ where: { id }, data })),
     /**
@@ -504,9 +506,9 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     baca: async (tx, id) => {
       const a = await tx.asetTetap.findUnique({
         where: { id },
-        select: { id: true, kode: true, tanggalPerolehan: true, statusPersetujuan: true, diajukanOlehId: true },
+        select: { id: true, kode: true, tanggalPerolehan: true, statusPersetujuan: true, diajukanOlehId: true, perusahaanId: true },
       });
-      return a ? { id: a.id, nomor: a.kode, tanggal: a.tanggalPerolehan, statusPersetujuan: a.statusPersetujuan, diajukanOlehId: a.diajukanOlehId } : null;
+      return a ? { id: a.id, nomor: a.kode, tanggal: a.tanggalPerolehan, statusPersetujuan: a.statusPersetujuan, diajukanOlehId: a.diajukanOlehId, perusahaanId: a.perusahaanId } : null;
     },
     simpan: async (tx, id, data) => void (await tx.asetTetap.update({ where: { id }, data })),
     posting: async (tx, id) => {

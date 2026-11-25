@@ -1,7 +1,7 @@
 import type { Kampanye, Prisma, PrismaClient } from "@/prisma-klien/client";
 import type { GenderAudiens, StatusKampanye, TujuanKampanye } from "@/prisma-klien/enums";
 import { URUTAN_STATUS_KAMPANYE, URUTAN_TUJUAN } from "@/lib/labelPemasaran";
-import { saringPerusahaan } from "@/lib/perusahaan";
+import { pastikanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { D, uang, type Desimal } from "@/lib/uang";
 import type { ParamDaftar } from "@/lib/daftar";
 import { bacaWaktuLokal, tanggalIso } from "@/lib/waktu";
@@ -299,8 +299,8 @@ export async function kunciKampanyeAktif(tx: Klien, id: string, eksklusif = fals
   if (eksklusif) await tx.$queryRaw`SELECT 1 FROM "Kampanye" WHERE "id" = ${id} FOR UPDATE`;
   else await tx.$queryRaw`SELECT 1 FROM "Kampanye" WHERE "id" = ${id} FOR SHARE`;
   const k = await tx.kampanye.findFirst({ where: { id, diarsipkanPada: null } });
-  if (!k) throw new Error(PESAN_KAMPANYE_TIDAK_ADA);
-  return k;
+  // kampanye perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  return pastikanTerakses(k, PESAN_KAMPANYE_TIDAK_ADA);
 }
 
 export type IsianKampanye = {

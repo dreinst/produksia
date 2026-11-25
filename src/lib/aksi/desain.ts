@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { pastikanTerakses, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { bacaProyekId } from "@/lib/proyek";
 import { sinkronProyekLampiran } from "@/lib/berkas";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
@@ -134,8 +134,7 @@ export async function ubahTugasDesain(id: string, dataFormulir: FormData) {
   let kampanyeId: string | null = null;
   try {
     await db.$transaction(async (tx) => {
-      const awal = await tx.tugasDesain.findFirst({ where: { id, ...SYARAT_TUGAS_AKTIF }, select: { id: true, kontenId: true, kampanyeId: true, perusahaanId: true } });
-      if (!awal) throw new Error(PESAN_TUGAS_TIDAK_ADA);
+      const awal = await pastikanTerakses(await tx.tugasDesain.findFirst({ where: { id, ...SYARAT_TUGAS_AKTIF }, select: { id: true, kontenId: true, kampanyeId: true, perusahaanId: true } }), PESAN_TUGAS_TIDAK_ADA);
       // konten yang baru ditaut dikunci di bacaRujukanTugas sebelum baris tugas, urutan kunci sama dengan ubahKonten
       const rujukan = await bacaRujukanTugas(tx, pengguna, isian, { lama: awal });
       const lama = await kunciTugasAktif(tx, id);

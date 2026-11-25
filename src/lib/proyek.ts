@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
+import { pastikanTerakses, saringAksesPerusahaan } from "@/lib/perusahaan";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 
 /*
@@ -17,8 +18,8 @@ type Klien = PrismaClient | Prisma.TransactionClient;
 export async function bacaProyekId(dataFormulir: FormData, klien: Klien = db, perusahaanId?: string): Promise<string | null> {
   const proyekId = String(dataFormulir.get("proyekId") ?? "").trim();
   if (!proyekId) return null;
-  const ada = await klien.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } });
-  if (!ada) throw new Error("Proyek/event tidak ditemukan");
+  // proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
+  const ada = await pastikanTerakses(await klien.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek/event tidak ditemukan");
   if (perusahaanId && ada.perusahaanId !== perusahaanId) {
     const nama = new Map((await klien.perusahaan.findMany({ where: { id: { in: [ada.perusahaanId, perusahaanId] } }, select: { id: true, nama: true } })).map((p) => [p.id, p.nama]));
     throw new Error(`Proyek ${ada.kode} milik ${nama.get(ada.perusahaanId) ?? ada.perusahaanId}; pilih proyek ${nama.get(perusahaanId) ?? perusahaanId}`);
@@ -28,11 +29,12 @@ export async function bacaProyekId(dataFormulir: FormData, klien: Klien = db, pe
 
 /**
  * Daftar proyek untuk pilihan formulir: yang batal dan diarsipkan disembunyikan (D5 §3.1). `perusahaanId` diisi:
- * hanya proyek perusahaan itu. Kosong: semua perusahaan (perilaku lama).
+ * hanya proyek perusahaan itu. Kosong: semua perusahaan yang boleh diakses pengguna.
  */
 export async function daftarProyekAktif(klien: Klien = db, perusahaanId?: string | null) {
   return klien.proyek.findMany({
-    where: { status: { notIn: ["BATAL", "DIARSIP"] }, ...(perusahaanId ? { perusahaanId } : {}) },
+    // tanpa perusahaanId: semua perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1)
+    where: { status: { notIn: ["BATAL", "DIARSIP"] }, ...(perusahaanId ? { perusahaanId } : await saringAksesPerusahaan()) },
     orderBy: { kode: "asc" },
     select: { id: true, kode: true, nama: true, status: true },
   });

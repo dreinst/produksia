@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { sesiSaatIni, wajibHakAksi, wajibMasukAksi } from "@/lib/otentikasi";
-import { PERUSAHAAN_UTAMA, aturPerusahaanAktif, simpanLingkupSesi } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, aturPerusahaanAktif, pastikanTerakses, simpanLingkupSesi } from "@/lib/perusahaan";
 import { ambilPengaturanPerusahaan, idPengaturan } from "@/lib/pengaturanPerusahaan";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatAktivitas } from "@/lib/log";
@@ -264,6 +264,8 @@ const tampil = (v: unknown) => (v === null || v === undefined || v === "" ? "-" 
 export async function ubahPerusahaan(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const lama = await db.perusahaan.findUnique({ where: { id } });
+  // perusahaan di luar AksesPerusahaan pengguna = tidak ditemukan (temuan tinjau T1 no. 1)
+  await pastikanTerakses(lama && { perusahaanId: lama.id }, "Perusahaan tidak ditemukan");
   if (!lama) throw new Error("Perusahaan tidak ditemukan");
   const identitas = bacaIdentitas(dataFormulir);
   if (id === PERUSAHAAN_UTAMA && !identitas.aktif) throw new Error("Perusahaan utama tidak bisa diarsipkan");

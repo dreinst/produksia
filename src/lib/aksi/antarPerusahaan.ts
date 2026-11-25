@@ -10,7 +10,7 @@ import { D, bacaUang, format, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { catatJurnal } from "@/lib/akuntansi";
-import { akunAntarPerusahaan, pastikanAkunMilik } from "@/lib/perusahaan";
+import { akunAntarPerusahaan, pastikanAkunMilik, pastikanTerakses } from "@/lib/perusahaan";
 import { bacaProyekId } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
 import type { JenisAntarPerusahaan } from "@/prisma-klien/enums";
@@ -36,6 +36,8 @@ function bacaTeks(dataFormulir: FormData, nama: string): string {
 
 async function bacaPerusahaan(id: string, peran: "pemberi" | "penerima") {
   const p = await db.perusahaan.findUnique({ where: { id }, select: { id: true, kode: true, nama: true, aktif: true } });
+  // dua jurnal ditulis, satu per pihak, jadi pengguna harus boleh mengakses kedua perusahaan (temuan tinjau T1 no. 1)
+  await pastikanTerakses(p && { perusahaanId: p.id }, `Perusahaan ${peran} tidak ditemukan`);
   if (!p) throw new Error(`Perusahaan ${peran} tidak ditemukan`);
   if (!p.aktif) throw new Error(`Perusahaan ${p.nama} sudah diarsipkan; transaksi antar perusahaan baru tidak bisa dicatat untuknya`);
   return p;

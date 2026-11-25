@@ -14,7 +14,7 @@ import { bacaProyekId } from "@/lib/proyek";
 import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
-import { PERUSAHAAN_UTAMA, pastikanAkunMilik, pastikanBarangMilik, pastikanGudangMilik, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, PESAN_DATA_TIDAK_ADA, pastikanAkunMilik, pastikanBarangMilik, pastikanGudangMilik, pastikanTerakses, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import {
   KOLOM_SALIN_BARIS,
   KOLOM_SALIN_PENAWARAN_KE_PESANAN,
@@ -270,10 +270,12 @@ export async function buatPenawaran(dataFormulir: FormData) {
 export async function konversiPenawaranKePesanan(penawaranId: string) {
   const pengguna = await wajibHakAksi("pesanan.buat");
   // pemeriksaan awal saja; isi yang disalin dibaca ulang di dalam transaksi sesudah klaim (perbaikan P25)
-  const penawaran = await db.penawaranPenjualan.findUniqueOrThrow({
-    where: { id: penawaranId },
-    select: { id: true, nomor: true, status: true, statusKomersial: true },
-  });
+  // penawaran perusahaan yang tidak boleh diakses diperlakukan sama dengan penawaran yang tidak ada (temuan tinjau T1 no. 1)
+  const penawaran = await pastikanTerakses(
+    await db.penawaranPenjualan.findUnique({ where: { id: penawaranId }, select: { id: true, nomor: true, status: true, statusKomersial: true, perusahaanId: true } }),
+    PESAN_DATA_TIDAK_ADA,
+    pengguna,
+  );
   if (penawaran.status === "DIKONVERSI") throw new Error("Penawaran sudah dikonversi");
   if (penawaran.statusKomersial === "DITOLAK" || penawaran.statusKomersial === "KEDALUWARSA") {
     throw new Error(`Penawaran ${penawaran.nomor} berstatus ${LABEL_STATUS_KOMERSIAL[penawaran.statusKomersial]}; ubah statusnya dulu bila klien jadi setuju`);
@@ -365,7 +367,7 @@ export async function buatPengiriman(dataFormulir: FormData) {
     "Minimal 1 baris barang wajib dikirim",
   );
 
-  const pesanan = await db.pesananPenjualan.findUniqueOrThrow({ where: { id: pesananId }, include: { baris: true } });
+  const pesanan = await pastikanTerakses(await db.pesananPenjualan.findUnique({ where: { id: pesananId }, include: { baris: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
 
   // tidak boleh mengirim lebih dari sisa pesanan; barang harus sama dengan baris pesanannya (pola TB, tinjauan P13)
   for (const l of daftarBaris) {
@@ -541,6 +543,8 @@ export async function buatFaktur(dataFormulir: FormData) {
   // catatan A D1 §3.3: pengaturan pajak perusahaan pesanan dibaca di posisi lama supaya urutan pesan galat tetap;
   // pesanan yang tidak ada memakai utama sementara, lalu findUniqueOrThrow di bawah melempar galat lama
   const indukPerusahaan = await db.pesananPenjualan.findUnique({ where: { id: pesananId }, select: { perusahaanId: true } });
+  // pesanan perusahaan yang tidak boleh diakses ditolak sama dengan pesanan yang tidak ada (temuan tinjau T1 no. 1)
+  if (indukPerusahaan) await pastikanTerakses(indukPerusahaan, PESAN_DATA_TIDAK_ADA, pengguna);
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   const ppnPersen = bacaTarifPpn(dataFormulir.get("ppnPersen"), pengaturan);
 
@@ -742,6 +746,8 @@ export async function buatPenerimaan(dataFormulir: FormData) {
   const potonganPajak = typeof potonganMentah === "string" && potonganMentah.trim() !== "" ? bacaUang(potonganMentah, "Potongan PPh 23", { allowZero: true }) : D(0);
   // catatan A D1 §3.3: akun PPh 23 dibayar dimuka dari pengaturan perusahaan faktur, di posisi pemeriksaan lama
   const indukPerusahaan = await db.fakturPenjualan.findUnique({ where: { id: fakturId }, select: { perusahaanId: true } });
+  // faktur perusahaan yang tidak boleh diakses ditolak sama dengan faktur yang tidak ada (temuan tinjau T1 no. 1)
+  if (indukPerusahaan) await pastikanTerakses(indukPerusahaan, PESAN_DATA_TIDAK_ADA, pengguna);
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   if (potonganPajak.gt(0) && !pengaturan.akunPph23DimukaId) throw new Error(pesanAkunPajakBelumDiatur("Akun Pajak Dibayar Dimuka (PPh 23)", pengaturan.nama));
 
@@ -799,10 +805,14 @@ export async function buatRetur(dataFormulir: FormData) {
   // jalur ID (baris per barisFakturId) atau jalur lama ({ barangId, jumlah }), D2 §3.6
   const masukan = bacaBarisRetur(dataFormulir, "Minimal 1 baris barang wajib diretur");
 
-  const faktur = await db.fakturPenjualan.findUniqueOrThrow({
-    where: { id: fakturId },
-    include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }] }, retur: { include: { baris: true } }, penerimaan: true, pesanan: { select: { proyekId: true } } },
-  });
+  const faktur = await pastikanTerakses(
+    await db.fakturPenjualan.findUnique({
+      where: { id: fakturId },
+      include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }] }, retur: { include: { baris: true } }, penerimaan: true, pesanan: { select: { proyekId: true } } },
+    }),
+    PESAN_DATA_TIDAK_ADA,
+    pengguna,
+  );
   // dokumen anak mewarisi perusahaan faktur; gudang harus milik perusahaan itu atau bersama
   const perusahaanId = perusahaanDariInduk(faktur, dataFormulir);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
@@ -884,7 +894,11 @@ export async function buatUangMuka(dataFormulir: FormData) {
   if (!akunId) throw new Error("Akun Kas/Bank penerima wajib dipilih");
   const jumlah = bacaUang(dataFormulir.get("jumlah"), "Jumlah uang muka");
 
-  const pesanan = await db.pesananPenjualan.findUniqueOrThrow({ where: { id: pesananId }, include: { baris: true, uangMuka: true, rencanaTermin: { select: { id: true } } } });
+  const pesanan = await pastikanTerakses(
+    await db.pesananPenjualan.findUnique({ where: { id: pesananId }, include: { baris: true, uangMuka: true, rencanaTermin: { select: { id: true } } } }),
+    PESAN_DATA_TIDAK_ADA,
+    pengguna,
+  );
   // dokumen anak mewarisi perusahaan pesanan; akun kas harus milik perusahaan itu atau bersama
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
   await pastikanAkunMilik(db, [akunId], perusahaanId);

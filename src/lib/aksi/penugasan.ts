@@ -8,6 +8,7 @@ import { catatAktivitas } from "@/lib/log";
 import { bacaUang } from "@/lib/uang";
 import { bacaTanggalIsian } from "@/lib/dokumenPenjualan";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
+import { pastikanTerakses } from "@/lib/perusahaan";
 
 /*
  * Penugasan karyawan ke proyek (PenugasanProyek, brief integrasi 7.1). Karyawan perusahaan mana pun boleh ditugaskan ke
@@ -32,8 +33,8 @@ function segarkan(proyekId: string) {
 
 export async function tambahPenugasan(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(hakDataInduk("proyek").tulis);
-  const proyek = await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } });
-  if (!proyek) throw new Error("Proyek tidak ditemukan");
+  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1); karyawan perusahaan mana pun tetap boleh ditugaskan
+  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan");
   const karyawanId = teks(dataFormulir, "karyawanId");
   if (!karyawanId) throw new Error("Karyawan wajib dipilih");
   const karyawan = await db.karyawan.findUnique({ where: { id: karyawanId }, select: { id: true, kode: true, nama: true, status: true } });
@@ -79,6 +80,7 @@ export async function hapusPenugasan(proyekId: string, penugasanId: string) {
     select: { id: true, proyekId: true, peran: true, karyawan: { select: { kode: true, nama: true } }, proyek: { select: { kode: true, perusahaanId: true } } },
   });
   if (!p || p.proyekId !== proyekId) throw new Error("Penugasan tidak ditemukan di proyek ini");
+  await pastikanTerakses(p.proyek, "Penugasan tidak ditemukan di proyek ini");
   await db.$transaction(async (tx) => {
     await tx.penugasanProyek.delete({ where: { id: p.id } });
     await catatAktivitas(tx, pengguna, {

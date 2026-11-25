@@ -6,6 +6,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { catatAktivitas } from "@/lib/log";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { PANJANG_NAMA_KLIEN_PROYEK } from "@/lib/proyek";
+import { pastikanTerakses } from "@/lib/perusahaan";
 
 /*
  * Tampilan proyek (D5 §3.1): warna lencana dan nama klien teks bebas. Tidak menjurnal. Hak data-induk.tulis. Halaman
@@ -22,8 +23,8 @@ export async function ubahTampilanProyek(proyekId: string, dataFormulir: FormDat
   if (warna && !POLA_WARNA.test(warna)) throw new Error("Warna harus kode #rrggbb");
   const namaKlien = String(dataFormulir.get("namaKlien") ?? "").trim() || null;
   if (namaKlien && [...namaKlien].length > PANJANG_NAMA_KLIEN_PROYEK) throw new Error(`Nama klien maksimal ${PANJANG_NAMA_KLIEN_PROYEK} karakter`);
-  const proyek = await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true, warna: true, namaKlien: true } });
-  if (!proyek) throw new Error("Proyek tidak ditemukan");
+  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1)
+  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true, warna: true, namaKlien: true } }), "Proyek tidak ditemukan");
 
   const meta: Record<string, { dari: string | null; ke: string | null }> = {};
   if (proyek.warna !== warna) meta.warna = { dari: proyek.warna, ke: warna };

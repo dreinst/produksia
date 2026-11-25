@@ -10,6 +10,7 @@ import { BATAS_UANG_D5, kunciBarisProyek } from "@/lib/keuanganProyek";
 import { cariAtauBuatKategori, terapkanKategoriAnggaranBawaan } from "@/lib/kategoriAnggaran";
 import { muatBarisSumber, sinkronDokumenDalamTransaksi, type JenisSumberAnggaran } from "@/lib/sinkronAnggaran";
 import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
+import { pastikanTerakses } from "@/lib/perusahaan";
 
 /*
  * Aksi anggaran proyek (D5 §3.5, §3.6, §6.2): baris anggaran, sinkron dari penawaran atau pesanan, dan samakan
@@ -64,9 +65,8 @@ async function selesaikanKategori(tx: Parameters<typeof cariAtauBuatKategori>[0]
 }
 
 async function ambilProyek(proyekId: string) {
-  const p = await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } });
-  if (!p) throw new Error("Proyek tidak ditemukan");
-  return p;
+  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1)
+  return pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan");
 }
 
 /** Kategori bawaan diterapkan malas bila tabel kategori masih kosong (D5 §3.4). */

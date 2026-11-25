@@ -24,6 +24,8 @@ import {
   pastikanAkunMilik,
   pastikanBarangMilik,
   pastikanGudangMilik,
+  pastikanTerakses,
+  PESAN_DATA_TIDAK_ADA,
   perusahaanDariInduk,
   perusahaanDokumenBaru,
 } from "@/lib/perusahaan";
@@ -122,7 +124,7 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
     "Minimal 1 baris barang wajib diterima",
   );
 
-  const pesanan = await db.pesananPembelian.findUniqueOrThrow({ where: { id: pesananId }, include: { baris: true } });
+  const pesanan = await pastikanTerakses(await db.pesananPembelian.findUnique({ where: { id: pesananId }, include: { baris: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
 
   for (const l of daftarBaris) {
     const barisPesanan = pesanan.baris.find((ol) => ol.id === l.barisPesananId);
@@ -205,13 +207,15 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
   // catatan A D1 §3.3: pengaturan pajak perusahaan pesanan dibaca di posisi lama supaya urutan pesan galat tetap;
   // bila pesanan tidak ada, pengaturan utama dipakai sementara dan findUniqueOrThrow di bawah melempar galat lama
   const indukPerusahaan = await db.pesananPembelian.findUnique({ where: { id: pesananId }, select: { perusahaanId: true } });
+  // pesanan perusahaan yang tidak boleh diakses ditolak sama dengan pesanan yang tidak ada (temuan tinjau T1 no. 1)
+  if (indukPerusahaan) await pastikanTerakses(indukPerusahaan, PESAN_DATA_TIDAK_ADA, pengguna);
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   const ppnPersen = bacaTarifPpn(dataFormulir.get("ppnPersen"), pengaturan);
   const dpp = totalBaris(daftarBaris);
   const ppn = hitungPpn(dpp, ppnPersen);
   const total = dpp.plus(ppn);
 
-  const pesanan = await db.pesananPembelian.findUniqueOrThrow({ where: { id: pesananId }, include: { baris: true } });
+  const pesanan = await pastikanTerakses(await db.pesananPembelian.findUnique({ where: { id: pesananId }, include: { baris: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
 
   for (const l of daftarBaris) {
     const daftarBarisPesanan = pesanan.baris.filter((ol) => ol.barangId === l.barangId);
@@ -302,6 +306,8 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
   const potonganPajak = typeof potonganMentah === "string" && potonganMentah.trim() !== "" ? bacaUang(potonganMentah, "Potongan PPh 23", { allowZero: true }) : D(0);
   // catatan A D1 §3.3: pengaturan perusahaan faktur dibaca di posisi lama
   const indukPerusahaan = await db.fakturPembelian.findUnique({ where: { id: fakturId }, select: { perusahaanId: true } });
+  // faktur perusahaan yang tidak boleh diakses ditolak sama dengan faktur yang tidak ada (temuan tinjau T1 no. 1)
+  if (indukPerusahaan) await pastikanTerakses(indukPerusahaan, PESAN_DATA_TIDAK_ADA, pengguna);
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   if (potonganPajak.gt(0) && !pengaturan.akunPph23DipotongId) throw new Error(pesanAkunPajakBelumDiatur("Akun Hutang PPh 23", pengaturan.nama));
 
@@ -348,10 +354,14 @@ export async function buatReturPembelian(dataFormulir: FormData) {
 
   const daftarBaris = bacaBarisJumlah<{ barangId: string; jumlah: string | number }>(dataFormulir, "Minimal 1 baris barang wajib diretur");
 
-  const faktur = await db.fakturPembelian.findUniqueOrThrow({
-    where: { id: fakturId },
-    include: { baris: true, retur: { include: { baris: true } }, pembayaran: true, pesanan: { select: { proyekId: true } } },
-  });
+  const faktur = await pastikanTerakses(
+    await db.fakturPembelian.findUnique({
+      where: { id: fakturId },
+      include: { baris: true, retur: { include: { baris: true } }, pembayaran: true, pesanan: { select: { proyekId: true } } },
+    }),
+    PESAN_DATA_TIDAK_ADA,
+    pengguna,
+  );
 
   for (const l of daftarBaris) {
     const difaktur = jumlahkan(faktur.baris.filter((il) => il.barangId === l.barangId).map((il) => il.jumlah));

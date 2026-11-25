@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
-import { lingkupPerusahaan, perusahaanDokumenBaru, PERUSAHAAN_UTAMA, saringPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan, pastikanTerakses, PESAN_DATA_TIDAK_ADA, perusahaanDokumenBaru, PERUSAHAAN_UTAMA, saringPerusahaan } from "@/lib/perusahaan";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, uang, bacaUang, jumlahkan, format, type Desimal } from "@/lib/uang";
@@ -257,6 +257,8 @@ export async function lepasAset(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     const aset = await tx.asetTetap.findUniqueOrThrow({ where: { id: asetId }, include: { penyusutan: true, pelepasan: true } });
+    // aset perusahaan lain diperlakukan seperti tidak ada, dengan pesan P2025 yang sama (temuan tinjau T1 no. 1)
+    await pastikanTerakses(aset, PESAN_DATA_TIDAK_ADA);
     if (aset.status !== "AKTIF" || aset.pelepasan) throw new Error(`${aset.kode} sudah dilepas (${aset.status})`);
     if (aset.statusPersetujuan !== "DISETUJUI") throw new Error(`${aset.kode} belum disetujui, jadi belum masuk buku besar dan belum bisa dilepas`);
     if (tanggal < aset.tanggalPerolehan) throw new Error("Tanggal pelepasan tidak boleh sebelum tanggal perolehan");

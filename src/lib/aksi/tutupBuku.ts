@@ -8,7 +8,7 @@ import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, jumlahkan, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
-import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, aksesSemuaPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { akhirTahun, barisJurnalPenutup, kunciTahunBuku, ringkasanPenutupan, ringkasanPenutupanPerPerusahaan } from "@/lib/tutupBuku";
 import { dataLangsungDisetujui } from "@/lib/persetujuan";
 
@@ -38,6 +38,16 @@ async function segarkan() {
 }
 
 /**
+ * Tutup buku dan buka kembali menulis jurnal SEMUA perusahaan sekaligus, jadi hanya untuk pengguna yang punya akses ke
+ * semua perusahaan (temuan tinjau T1 no. 1).
+ */
+async function pastikanAksesSemua(): Promise<void> {
+  const ids = await idPerusahaanTerakses();
+  if (aksesSemuaPerusahaan(ids && new Set(ids), await db.perusahaan.findMany({ select: { id: true } }))) return;
+  throw new Error("Tutup buku berlaku untuk semua perusahaan, jadi hanya bisa dijalankan pengguna yang punya akses ke semua perusahaan");
+}
+
+/**
  * Menutup tahun buku untuk SEMUA perusahaan sekaligus (D1 §4.3, K4): untuk setiap perusahaan yang punya saldo
  * pendapatan/beban, akun-akun itu dinolkan ke Laba Ditahan lewat satu jurnal JU-TUTUP milik perusahaan itu bertanggal
  * 31 Desember. Satu baris TutupBuku (kunci tahun global, labaBersih = Σ semua perusahaan, jurnalId = JU-TUTUP utama)
@@ -46,6 +56,7 @@ async function segarkan() {
  */
 export async function tutupTahun(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tutup-buku.buat");
+  await pastikanAksesSemua();
   const tahun = bacaTahun(dataFormulir);
   if (tahun > new Date().getFullYear()) throw new Error(`Tahun ${tahun} belum berjalan; tutup buku hanya untuk tahun yang sudah/sedang berjalan`);
   if (await db.tutupBuku.findUnique({ where: { tahun } })) throw new Error(`Tahun buku ${tahun} sudah ditutup`);
@@ -128,6 +139,7 @@ export async function tutupTahun(dataFormulir: FormData) {
  */
 export async function bukaKembaliTahun(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tutup-buku.buat");
+  await pastikanAksesSemua();
   const tahun = bacaTahun(dataFormulir);
   const sebelum = await db.tutupBuku.findUnique({ where: { tahun }, select: { id: true } });
   if (!sebelum) throw new Error(`Tahun buku ${tahun} tidak dalam keadaan ditutup`);

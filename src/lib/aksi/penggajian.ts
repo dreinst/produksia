@@ -8,7 +8,7 @@ import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
-import { kunciPeriodeGaji, lingkupPerusahaan, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { kunciPeriodeGaji, lingkupPerusahaan, pastikanTerakses, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { bacaProyekId } from "@/lib/proyek";
 import { catatJurnalPelunasanHonor, catatJurnalPenggajian, nilaiPelunasanHonor, periksaAkunJurnalPenggajian } from "@/lib/sdm";
@@ -192,6 +192,8 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
 export async function pratinjauGajiBulanan(perusahaanId: string, bulan: string, isian: IsianGaji[]) {
   await wajibHakAksi("penggajian.buat");
   try {
+    // perusahaan di luar AksesPerusahaan pengguna = tidak ditemukan (temuan tinjau T1 no. 1)
+    await pastikanTerakses({ perusahaanId: String(perusahaanId ?? "") }, "Perusahaan tidak ditemukan");
     const { baris, peringatan } = await siapkanGajiBulanan(db, perusahaanId, bulan, isian);
     return { ok: true as const, peringatan, baris: baris.map(serialGaji) };
   } catch (e) {
@@ -253,8 +255,7 @@ export async function buatHonorEvent(dataFormulir: FormData) {
   const tanggal = bacaTanggal(dataFormulir);
   const keterangan = String(dataFormulir.get("keterangan") ?? "").trim() || null;
   const isian = bacaJson<IsianHonor>(dataFormulir, "baris", "Baris honor");
-  const proyek = await db.proyek.findUnique({ where: { id: proyekId }, select: { perusahaanId: true, kode: true } });
-  if (!proyek) throw new Error("Proyek tidak ditemukan");
+  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: proyekId }, select: { perusahaanId: true, kode: true } }), "Proyek tidak ditemukan");
   const { perusahaanId: lingkup } = await lingkupPerusahaan();
   if (lingkup && lingkup !== proyek.perusahaanId) throw new Error("Proyek ini bukan milik perusahaan di lingkup aktif");
   const akunKasId = String(dataFormulir.get("akunKasId") ?? "");
@@ -326,6 +327,7 @@ export async function buatHonorEvent(dataFormulir: FormData) {
 export async function pratinjauHonorEvent(proyekId: string, isian: IsianHonor[]) {
   await wajibHakAksi("penggajian.buat");
   try {
+    await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { perusahaanId: true } }), "Proyek tidak ditemukan");
     const siap = await siapkanHonorEvent(db, proyekId, isian);
     return { ok: true as const, peringatan: siap.peringatan, tanggal: siap.tanggal, baris: siap.baris.map(serialHonor) };
   } catch (e) {
@@ -364,6 +366,7 @@ export async function lunasiHonorEvent(dataFormulir: FormData) {
   const tanggal = bacaTanggal(dataFormulir);
   const g = await db.penggajian.findUnique({ where: { id }, select: { id: true, nomor: true, jenis: true, statusPersetujuan: true, dibatalkanPada: true, jurnalPelunasanId: true, perusahaanId: true, tanggal: true, akunKasId: true } });
   if (!g || g.jenis !== "HONOR_EVENT") throw new Error("Dokumen Honor Event tidak ditemukan");
+  await pastikanTerakses(g, "Dokumen Honor Event tidak ditemukan");
   if (g.dibatalkanPada) throw new Error(`${g.nomor} sudah dibatalkan`);
   if (g.statusPersetujuan !== "DISETUJUI") throw new Error(`${g.nomor} belum disetujui`);
   if (g.jurnalPelunasanId) throw new Error(`${g.nomor} sudah dilunasi`);
@@ -402,8 +405,7 @@ export async function ajukanKomponenGaji(dataFormulir: FormData) {
   };
   const hariKerja = Number(dataFormulir.get("hariKerja") ?? 22);
   if (!Number.isInteger(hariKerja) || hariKerja < 1 || hariKerja > 31) throw new Error("Hari kerja sebulan harus 1 sampai 31");
-  const k = await db.karyawan.findUnique({ where: { id: karyawanId }, select: { id: true, kode: true, jenis: true, perusahaanId: true } });
-  if (!k) throw new Error("Karyawan tidak ditemukan");
+  const k = await pastikanTerakses(await db.karyawan.findUnique({ where: { id: karyawanId }, select: { id: true, kode: true, jenis: true, perusahaanId: true } }), "Karyawan tidak ditemukan");
   if (k.jenis !== "INHOUSE") throw new Error("Komponen gaji hanya untuk karyawan inhouse; crew lepas berhonor per event");
   const { perusahaanId: lingkup } = await lingkupPerusahaan();
   if (lingkup && lingkup !== k.perusahaanId) throw new Error("Karyawan ini bukan milik perusahaan di lingkup aktif");
@@ -442,8 +444,9 @@ export async function putuskanKomponenGaji(dataFormulir: FormData) {
   if (!setuju && !catatan) throw new Error("Alasan penolakan wajib diisi");
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "KomponenGaji" WHERE "id" = ${id} FOR UPDATE`;
-    const v = await tx.komponenGaji.findUnique({ where: { id }, include: { karyawan: { select: { kode: true } } } });
+    const v = await tx.komponenGaji.findUnique({ where: { id }, include: { karyawan: { select: { kode: true, perusahaanId: true } } } });
     if (!v) throw new Error("Pengajuan tidak ditemukan");
+    await pastikanTerakses(v.karyawan, "Pengajuan tidak ditemukan");
     if (v.status !== "MENUNGGU") throw new Error("Pengajuan ini sudah diputuskan");
     if (v.diajukanOlehId && v.diajukanOlehId === pengguna.id) throw new Error("Pemisahan tugas: pengaju tidak boleh memutuskan pengajuannya sendiri");
     await tx.komponenGaji.update({

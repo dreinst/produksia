@@ -10,7 +10,7 @@ import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
-import { pastikanPerusahaanAktif } from "@/lib/perusahaan";
+import { pastikanPerusahaanAktif, pastikanTerakses } from "@/lib/perusahaan";
 import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
 import { akunKeuanganProyek, BATAS_UANG_D5, kunciBarisProyek } from "@/lib/keuanganProyek";
 import { akunPeranMitra, kunciBarisMitra, pesanModalMelebihi, postingPembayaranMitra, postingTalanganMitra, sisaModalMitra } from "@/lib/jurnalMitra";
@@ -68,9 +68,8 @@ const teks = (fd: FormData, k: string) => {
 const panjang = (s: string) => [...s].length;
 
 async function ambilProyek(proyekId: string) {
-  const p = await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } });
-  if (!p) throw new Error("Proyek tidak ditemukan");
-  return p;
+  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1); mitra dan dokumen mitra ikut proyeknya
+  return pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan");
 }
 
 function bacaCatatan(fd: FormData): string | null {

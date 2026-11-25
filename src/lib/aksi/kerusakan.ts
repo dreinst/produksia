@@ -11,7 +11,7 @@ import { bacaFotoDariFormulir } from "@/lib/foto";
 import { kunciStokUrut, kurangiStok, labelBarang } from "@/lib/stok";
 import { bacaProyekId } from "@/lib/proyek";
 import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
-import { pastikanGudangMilik, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
+import { pastikanGudangMilik, pastikanTerakses, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 
@@ -48,6 +48,16 @@ function bacaNamaPelapor(raw: FormDataEntryValue | null): string {
   const nama = String(raw ?? "").trim();
   if (!nama) throw new Error("Nama pelapor wajib diisi");
   return nama;
+}
+
+/** Laporan ada dan perusahaannya boleh diakses pengguna (temuan tinjau T1 no. 1); selain itu galat "tidak ditemukan". */
+async function pastikanKerusakanTerakses(kerusakanId: string) {
+  await pastikanTerakses(await db.laporanKerusakanBarang.findUnique({ where: { id: String(kerusakanId ?? "") }, select: { perusahaanId: true } }), "Laporan kerusakan tidak ditemukan");
+}
+
+/** Penyesuaian rujukan ada dan perusahaannya boleh diakses pengguna; selain itu galat "tidak ditemukan". */
+async function pastikanPenyesuaianTerakses(penyesuaianId: string) {
+  await pastikanTerakses(await db.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { perusahaanId: true } }), "Penyesuaian Stok tidak ditemukan");
 }
 
 async function catatLog(klien: KlienDb, pengguna: PenggunaSesi, aksi: string, nomor: string, keterangan: string) {
@@ -136,8 +146,7 @@ export async function ubahLaporanKerusakan(kerusakanId: string, dataFormulir: Fo
   const namaPelapor = bacaNamaPelapor(dataFormulir.get("namaPelapor"));
   const keterangan = String(dataFormulir.get("keterangan") ?? "").trim();
   const proyekId = await bacaProyekId(dataFormulir);
-  const dokumen = await db.laporanKerusakanBarang.findUnique({ where: { id: kerusakanId }, select: { nomor: true } });
-  if (!dokumen) throw new Error("Laporan kerusakan tidak ditemukan");
+  const dokumen = await pastikanTerakses(await db.laporanKerusakanBarang.findUnique({ where: { id: kerusakanId }, select: { nomor: true, perusahaanId: true } }), "Laporan kerusakan tidak ditemukan");
   await db.$transaction(async (tx) => {
     // Sama seperti Peminjaman Barang: boleh diubah kapan saja KECUALI sedang MENUNGGU persetujuan.
     const { count } = await tx.laporanKerusakanBarang.updateMany({
@@ -160,6 +169,8 @@ export async function tautkanPenyesuaianKerusakan(kerusakanId: string, dataFormu
   const pengguna = await wajibHakAksi("penyesuaian.setujui");
   const penyesuaianId = String(dataFormulir.get("penyesuaianId") ?? "").trim();
   if (!penyesuaianId) throw new Error("Penyesuaian Stok wajib dipilih");
+  await pastikanKerusakanTerakses(kerusakanId);
+  await pastikanPenyesuaianTerakses(penyesuaianId);
   await db.$transaction(async (tx) => {
     const dokumen = await tx.laporanKerusakanBarang.findUnique({ where: { id: kerusakanId } });
     if (!dokumen) throw new Error("Laporan kerusakan tidak ditemukan");
@@ -186,6 +197,7 @@ export async function tautkanPenyesuaianKerusakanFormulir(kerusakanId: string, _
 export async function unggahFotoKerusakan(kerusakanId: string, dataFormulir: FormData) {
   await wajibHakAksi("kerusakan.hapus");
   const daftarFoto = await bacaFotoDariFormulir(dataFormulir, "foto", { wajib: true });
+  await pastikanKerusakanTerakses(kerusakanId);
   await db.$transaction(async (tx) => {
     const ada = await tx.laporanKerusakanBarang.count({ where: { id: kerusakanId } });
     if (!ada) throw new Error("Laporan kerusakan tidak ditemukan");
@@ -200,8 +212,9 @@ export async function unggahFotoKerusakanFormulir(kerusakanId: string, _sebelumn
 
 export async function hapusFotoKerusakan(fotoId: string) {
   await wajibHakAksi("kerusakan.hapus");
-  const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { kerusakanId: true } });
-  if (!foto?.kerusakanId) throw new Error("Foto bukti tidak ditemukan");
+  const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { kerusakanId: true, kerusakan: { select: { perusahaanId: true } } } });
+  if (!foto?.kerusakanId || !foto.kerusakan) throw new Error("Foto bukti tidak ditemukan");
+  await pastikanTerakses(foto.kerusakan, "Foto bukti tidak ditemukan");
   await db.foto.delete({ where: { id: fotoId } });
   revalidatePath("/persediaan/kerusakan");
 }

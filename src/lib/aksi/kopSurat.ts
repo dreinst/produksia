@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
 import type { PenggunaSesi } from "@/lib/hakAkses";
-import { perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { pastikanTerakses, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { catatAktivitas } from "@/lib/log";
 import { buangSatuBerkas, slotTandaTangan } from "@/lib/berkas";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
@@ -100,8 +100,8 @@ async function pastikanNamaUnik(tx: Tx, perusahaanId: string, nama: string, kecu
 
 /** Kop aktif (belum dihapus) sesudah perusahaannya dikunci; argumen hasil .bind diperiksa ulang di sini. */
 async function kopAktif(tx: Tx, id: string) {
-  const awal = await tx.kopSurat.findUnique({ where: { id }, select: { perusahaanId: true } });
-  if (!awal) throw new Error(PESAN_KOP_TIDAK_ADA);
+  // kop perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  const awal = await pastikanTerakses(await tx.kopSurat.findUnique({ where: { id }, select: { perusahaanId: true } }), PESAN_KOP_TIDAK_ADA);
   await kunciPerusahaanKop(tx, awal.perusahaanId);
   const kop = await tx.kopSurat.findUnique({ where: { id } });
   if (!kop || kop.dihapusPada) throw new Error(PESAN_KOP_TIDAK_ADA);
@@ -274,8 +274,8 @@ function terakhir(fd: FormData, k: string): string {
  */
 export async function simpanTemplateCetak(kopId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
-  const awal = await db.kopSurat.findUnique({ where: { id: kopId }, select: { dihapusPada: true } });
-  if (!awal || awal.dihapusPada) throw new Error(PESAN_KOP_TIDAK_ADA);
+  const awal = await pastikanTerakses(await db.kopSurat.findUnique({ where: { id: kopId }, select: { dihapusPada: true, perusahaanId: true } }), PESAN_KOP_TIDAK_ADA);
+  if (awal.dihapusPada) throw new Error(PESAN_KOP_TIDAK_ADA);
   const isian = new Map<JenisDokumenCetak, IsianTemplateBaris>();
   for (const j of JENIS_DOKUMEN) {
     if (!dataFormulir.has(`tataLetak_${j}`)) continue;

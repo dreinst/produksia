@@ -7,7 +7,7 @@ import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, type Desimal } from "@/lib/uang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn } from "@/lib/pengaturanPerusahaan";
-import { pastikanBarangMilik } from "@/lib/perusahaan";
+import { bolehAksesPerusahaan, pastikanBarangMilik, pastikanTerakses } from "@/lib/perusahaan";
 import { bacaProyekId } from "@/lib/proyek";
 import { BERKAS } from "@/lib/persetujuan";
 import { tanggalIso } from "@/lib/waktu";
@@ -118,8 +118,7 @@ function segarkan(...jalur: string[]) {
  */
 export async function ubahPenawaran(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penawaran.ubah");
-  const lama = await db.penawaranPenjualan.findUnique({ where: { id } });
-  if (!lama) throw new Error("Penawaran tidak ditemukan");
+  const lama = await pastikanTerakses(await db.penawaranPenjualan.findUnique({ where: { id } }), "Penawaran tidak ditemukan");
   if (lama.status !== "DRAF") throw new Error("Penawaran yang sudah dikonversi tidak bisa diubah; ubah tampilannya saja");
   const perusahaanId = lama.perusahaanId;
   const isianPerusahaan = rapikanTeks(dataFormulir.get("perusahaanId"));
@@ -228,8 +227,7 @@ export async function ubahStatusPenawaran(id: string, dataFormulir: FormData) {
   await db.$transaction(async (tx) => {
     // kunci baris penawaran supaya bergiliran dengan konversi dan ubah status lain
     await tx.$queryRaw`SELECT 1 FROM "PenawaranPenjualan" WHERE "id" = ${id} FOR UPDATE`;
-    const p = await tx.penawaranPenjualan.findUnique({ where: { id }, select: { nomor: true, status: true, statusKomersial: true, perusahaanId: true } });
-    if (!p) throw new Error("Penawaran tidak ditemukan");
+    const p = await pastikanTerakses(await tx.penawaranPenjualan.findUnique({ where: { id }, select: { nomor: true, status: true, statusKomersial: true, perusahaanId: true } }), "Penawaran tidak ditemukan");
     if (p.status === "DIKONVERSI" && statusKe !== "DITERIMA") throw new Error("Penawaran sudah menjadi pesanan; statusnya tetap Diterima");
     if (p.statusKomersial === statusKe) return;
     await tx.penawaranPenjualan.update({ where: { id }, data: { statusKomersial: statusKe, statusKomersialPada: new Date() } });
@@ -276,8 +274,8 @@ export async function ubahTampilanDokumen(jenis: JenisDokumenPenjualan, id: stri
   const pengguna = await wajibHakJenisAksi(hakUbah, jenis);
   const { kolom, data } = bacaIsianTampilan(jenis, dataFormulir);
   const barisIsian = jenis === "penawaran" || jenis === "pesanan" || jenis === "faktur" ? bacaBarisTampilan(dataFormulir) : [];
-  const awal = await bacaDokumenTampilan(db, jenis, id);
-  if (!awal) throw new Error(`${LABEL_DOKUMEN_PENJUALAN[jenis]} tidak ditemukan`);
+  // dokumen perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  const awal = await pastikanTerakses(await bacaDokumenTampilan(db, jenis, id), `${LABEL_DOKUMEN_PENJUALAN[jenis]} tidak ditemukan`);
   const jenisNomor = JENIS_NOMOR[jenis];
   if (kolom.includes("nomorCetak") && jenisNomor && data.nomorCetak !== null && data.nomorCetak !== awal.nomorCetak) {
     data.nomorCetak = await bacaNomorCetakManual(db, { jenis: jenisNomor, perusahaanId: awal.perusahaanId, isian: data.nomorCetak, kecualiId: id });
@@ -367,8 +365,7 @@ export async function ubahRencanaTermin(jenis: "penawaran" | "pesanan", id: stri
     let dok: { nomor: string; total: Desimal; ppnPersen: Desimal; perusahaanId: string };
     if (jenis === "penawaran") {
       await tx.$queryRaw`SELECT 1 FROM "PenawaranPenjualan" WHERE "id" = ${id} FOR UPDATE`;
-      const p = await tx.penawaranPenjualan.findUnique({ where: { id }, select: { nomor: true, status: true, total: true, ppnPersen: true, perusahaanId: true } });
-      if (!p) throw new Error("Penawaran tidak ditemukan");
+      const p = await pastikanTerakses(await tx.penawaranPenjualan.findUnique({ where: { id }, select: { nomor: true, status: true, total: true, ppnPersen: true, perusahaanId: true } }), "Penawaran tidak ditemukan");
       if (p.status !== "DRAF") throw new Error("Rencana termin penawaran yang sudah dikonversi tidak bisa diubah; ubah di pesanannya");
       dok = p;
     } else {
@@ -377,7 +374,7 @@ export async function ubahRencanaTermin(jenis: "penawaran" | "pesanan", id: stri
         where: { id },
         select: { nomor: true, total: true, ppnPersen: true, perusahaanId: true, rencanaTermin: { select: { label: true, ditagihPada: true, _count: { select: { uangMuka: true } } } } },
       });
-      if (!p) throw new Error("Pesanan tidak ditemukan");
+      if (!p || !(await bolehAksesPerusahaan(p.perusahaanId))) throw new Error("Pesanan tidak ditemukan");
       pastikanRencanaPesananBolehDiubah(p.rencanaTermin.map((b) => ({ label: b.label, ditagihPada: b.ditagihPada, jumlahUangMuka: b._count.uangMuka })));
       dok = p;
     }
@@ -408,8 +405,7 @@ export async function ubahRencanaTermin(jenis: "penawaran" | "pesanan", id: stri
  */
 export async function terbitkanTagihanTermin(rencanaTerminId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pesanan.ubah");
-  const awal = await db.rencanaTermin.findUnique({ where: { id: rencanaTerminId }, select: { perusahaanId: true, pesananId: true, nomorCetak: true } });
-  if (!awal) throw new Error("Termin tidak ditemukan");
+  const awal = await pastikanTerakses(await db.rencanaTermin.findUnique({ where: { id: rencanaTerminId }, select: { perusahaanId: true, pesananId: true, nomorCetak: true } }), "Termin tidak ditemukan");
   if (!awal.pesananId) throw new Error("Tagihan termin diterbitkan dari pesanan");
   const jatuhTempo = bacaTanggalIsian(dataFormulir.get("jatuhTempo"), "Jatuh tempo tidak valid");
   const isianNomor = rapikanTeks(dataFormulir.get("nomorCetak"));
@@ -462,6 +458,7 @@ export async function terbitkanTagihanTermin(rencanaTerminId: string, dataFormul
  */
 export async function batalkanTagihanTermin(rencanaTerminId: string) {
   const pengguna = await wajibHakAksi("pesanan.ubah");
+  await pastikanTerakses(await db.rencanaTermin.findUnique({ where: { id: String(rencanaTerminId ?? "") }, select: { perusahaanId: true } }), "Termin tidak ditemukan");
   const pesananId = await db.$transaction(async (tx) => {
     const b = await pastikanBatalTagihanTermin(tx, rencanaTerminId);
     if (!b.ditagihPada && !b.nomorCetak) return b.pesananId;
@@ -487,7 +484,8 @@ async function bacaPerusahaanIsian(dataFormulir: FormData) {
   const perusahaanId = rapikanTeks(dataFormulir.get("perusahaanId"));
   if (!perusahaanId) throw new Error("Perusahaan wajib dipilih");
   const p = await db.perusahaan.findUnique({ where: { id: perusahaanId }, select: { id: true, kode: true } });
-  if (!p) throw new Error("Perusahaan tidak ditemukan");
+  // perusahaan yang tidak boleh diakses pengguna diperlakukan sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  if (!p || !(await bolehAksesPerusahaan(p.id))) throw new Error("Perusahaan tidak ditemukan");
   return p;
 }
 
@@ -581,8 +579,7 @@ export async function simpanFormatNomor(dataFormulir: FormData) {
 export async function hapusFormatNomor(id: string) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   await db.$transaction(async (tx) => {
-    const f = await tx.formatNomor.findUnique({ where: { id }, include: { perusahaan: { select: { kode: true } } } });
-    if (!f) throw new Error("Format nomor tidak ditemukan");
+    const f = await pastikanTerakses(await tx.formatNomor.findUnique({ where: { id }, include: { perusahaan: { select: { kode: true } } } }), "Format nomor tidak ditemukan");
     await tx.formatNomor.delete({ where: { id } });
     await catatLogPenjualan(tx, pengguna, {
       aksi: "HAPUS",

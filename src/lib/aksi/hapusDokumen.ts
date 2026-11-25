@@ -15,6 +15,7 @@ import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { catatJurnal } from "@/lib/akuntansi";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
+import { PESAN_DATA_TIDAK_ADA, pastikanTerakses } from "@/lib/perusahaan";
 import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/dokumenPenjualan";
 
 /*
@@ -214,9 +215,56 @@ const BATAS_WAKTU_HAPUS = 15_000;
 /** Kunci stok untuk baris dokumen yang mutasinya akan dibalik (satu gudang). */
 const kunciStokBaris = (tx: Tx, baris: { barangId: string }[], gudangId: string, buatKosong = false) => kunciStokUrut(tx, baris.map((b) => ({ barangId: b.barangId, gudangId, buatKosong })));
 
+/**
+ * Perusahaan pemilik dokumen yang akan dihapus (temuan tinjau T1 no. 1). Transaksi antar perusahaan milik dua perusahaan,
+ * jadi menghapusnya butuh akses ke keduanya. null = dokumen tidak ada.
+ */
+async function pemilikDokumen(jenis: JenisDokumen, id: string): Promise<string[] | null> {
+  const pilih = { select: { perusahaanId: true }, where: { id } } as const;
+  const satu = (d: { perusahaanId: string } | null) => (d ? [d.perusahaanId] : null);
+  switch (jenis) {
+    case "penawaran": return satu(await db.penawaranPenjualan.findUnique(pilih));
+    case "pesanan": return satu(await db.pesananPenjualan.findUnique(pilih));
+    case "pengiriman": return satu(await db.pengirimanPesanan.findUnique(pilih));
+    case "faktur": return satu(await db.fakturPenjualan.findUnique(pilih));
+    case "penerimaan": return satu(await db.penerimaanPenjualan.findUnique(pilih));
+    case "uangMuka": return satu(await db.uangMukaPelanggan.findUnique(pilih));
+    case "returPenjualan": return satu(await db.returPenjualan.findUnique(pilih));
+    case "pesananPembelian": return satu(await db.pesananPembelian.findUnique(pilih));
+    case "penerimaanBarang": return satu(await db.penerimaanBarang.findUnique(pilih));
+    case "fakturPembelian": return satu(await db.fakturPembelian.findUnique(pilih));
+    case "pembayaran": return satu(await db.pembayaranPembelian.findUnique(pilih));
+    case "returPembelian": return satu(await db.returPembelian.findUnique(pilih));
+    case "jurnal":
+    case "penyusutan": return satu(await db.jurnal.findUnique(pilih));
+    case "dokumenKas": return satu(await db.dokumenKas.findUnique(pilih));
+    case "penyesuaian": return satu(await db.penyesuaianPersediaan.findUnique(pilih));
+    case "pindahBarang": return satu(await db.pindahBarang.findUnique(pilih));
+    case "peminjamanBarang": return satu(await db.peminjamanBarang.findUnique(pilih));
+    case "laporanKerusakan": return satu(await db.laporanKerusakanBarang.findUnique(pilih));
+    case "pphFinal": return satu(await db.pphFinalBulanan.findUnique(pilih));
+    case "prive": return satu(await db.prive.findUnique(pilih));
+    case "aset": return satu(await db.asetTetap.findUnique(pilih));
+    case "pelepasanAset": {
+      const d = await db.pelepasanAset.findUnique({ where: { id }, select: { aset: { select: { perusahaanId: true } } } });
+      return d ? [d.aset.perusahaanId] : null;
+    }
+    case "penggajian": return satu(await db.penggajian.findUnique(pilih));
+    case "antarPerusahaan": {
+      const d = await db.transaksiAntarPerusahaan.findUnique({ where: { id }, select: { pemberiId: true, penerimaId: true } });
+      return d ? [d.pemberiId, d.penerimaId] : null;
+    }
+    case "talanganMitra": return satu(await db.talanganMitra.findUnique(pilih));
+    case "pembayaranMitra": return satu(await db.pembayaranMitra.findUnique(pilih));
+  }
+}
+
 export async function hapusDokumen(jenis: JenisDokumen, id: string) {
   // Jurnal & dokumen kas haknya ditentukan setelah datanya dibaca (menurut sumber jurnal / jenis kas)
   const pengguna = jenis === "jurnal" || jenis === "dokumenKas" ? await wajibMasukAksi() : await wajibHakAksi(HAK_HAPUS[jenis]);
+  // dokumen perusahaan yang tidak boleh diakses ditolak dengan pesan yang sama dengan dokumen yang tidak ada
+  const pemilik = await pemilikDokumen(jenis, id);
+  if (pemilik) for (const perusahaanId of pemilik) await pastikanTerakses({ perusahaanId }, PESAN_DATA_TIDAK_ADA, pengguna);
 
   await db.$transaction(async (tx) => {
     // Dokumen berpersetujuan dikunci lebih dulu, sebelum statusnya dibaca (perbaikan tinjauan P21). Hapus yang berjalan

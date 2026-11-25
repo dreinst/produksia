@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient, TugasDesain } from "@/prisma-klien/client";
 import type { PrioritasDesain, StatusTugasDesain } from "@/prisma-klien/enums";
 import { LABEL_PLATFORM, PRIORITAS_DESAIN, STATUS_DESAIN, URUTAN_PRIORITAS, URUTAN_STATUS_DESAIN, nadaKanban } from "@/lib/labelPemasaran";
-import { saringPerusahaan } from "@/lib/perusahaan";
+import { pastikanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { daftarBerkasAktifEntitas } from "@/lib/berkas";
@@ -137,8 +137,8 @@ export function cekStatusDesain(pengguna: PenggunaSesi, ke: string, jalur: Jalur
 export async function kunciTugasAktif(tx: Klien, id: string): Promise<TugasDesain> {
   await tx.$queryRaw`SELECT 1 FROM "TugasDesain" WHERE "id" = ${id} FOR UPDATE`;
   const t = await tx.tugasDesain.findFirst({ where: { id, ...SYARAT_TUGAS_AKTIF } });
-  if (!t) throw new Error(PESAN_TUGAS_TIDAK_ADA);
-  return t;
+  // tugas perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+  return pastikanTerakses(t, PESAN_TUGAS_TIDAK_ADA);
 }
 
 const labelStatusDesain = (s: StatusTugasDesain) => STATUS_DESAIN[s].label;
@@ -311,8 +311,8 @@ export async function bacaRujukanTugas(
     const baru = isian.kontenId !== lama?.kontenId;
     if (baru && !punyaHak(pengguna, "konten.lihat")) throw new Error("Anda tidak punya hak melihat konten untuk menautkannya");
     if (baru) await tx.$queryRaw`SELECT 1 FROM "Konten" WHERE "id" = ${isian.kontenId} FOR UPDATE`;
-    konten = await tx.konten.findFirst({ where: { id: isian.kontenId, ...(baru ? { diarsipkanPada: null } : {}) }, select: { id: true, judul: true, status: true, perusahaanId: true, proyekId: true } });
-    if (!konten) throw new Error("Konten terkait tidak ditemukan");
+    // konten dan kampanye perusahaan yang tidak boleh diakses tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+    konten = await pastikanTerakses(await tx.konten.findFirst({ where: { id: isian.kontenId, ...(baru ? { diarsipkanPada: null } : {}) }, select: { id: true, judul: true, status: true, perusahaanId: true, proyekId: true } }), "Konten terkait tidak ditemukan");
     if (baru) {
       if (lama && konten.perusahaanId !== lama.perusahaanId) throw new Error("Konten terkait milik perusahaan lain");
       const aktif = await tx.tugasDesain.findUnique({ where: { kunciKontenAktif: konten.id }, select: { id: true } });
@@ -322,8 +322,7 @@ export async function bacaRujukanTugas(
   if (isian.kampanyeId) {
     const baru = isian.kampanyeId !== lama?.kampanyeId;
     if (baru && !punyaHak(pengguna, "kampanye.lihat")) throw new Error("Anda tidak punya hak melihat kampanye untuk menautkannya");
-    kampanye = await tx.kampanye.findFirst({ where: { id: isian.kampanyeId, ...(baru ? { diarsipkanPada: null } : {}) }, select: { id: true, nama: true, perusahaanId: true, proyekId: true } });
-    if (!kampanye) throw new Error("Kampanye terkait tidak ditemukan");
+    kampanye = await pastikanTerakses(await tx.kampanye.findFirst({ where: { id: isian.kampanyeId, ...(baru ? { diarsipkanPada: null } : {}) }, select: { id: true, nama: true, perusahaanId: true, proyekId: true } }), "Kampanye terkait tidak ditemukan");
     if (baru && lama && kampanye.perusahaanId !== lama.perusahaanId) throw new Error("Kampanye terkait milik perusahaan lain");
   }
   if (konten && kampanye && konten.perusahaanId !== kampanye.perusahaanId) throw new Error("Konten dan kampanye terkait harus milik perusahaan yang sama");

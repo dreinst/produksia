@@ -13,7 +13,7 @@ import { hanyaPeminjamanSendiri, menungguKonfirmasiBaris, pastikanPeminjamanSend
 import { bacaProyekId } from "@/lib/proyek";
 import { bacaNomorTelepon } from "@/lib/identitasPengguna";
 import { BERKAS, dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
-import { pastikanGudangMilik, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
+import { pastikanGudangMilik, pastikanTerakses, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 
@@ -78,6 +78,11 @@ function bacaNamaPengambil(raw: FormDataEntryValue | null): string {
   const nama = String(raw ?? "").trim();
   if (!nama) throw new Error("Nama pengambil wajib diisi");
   return nama;
+}
+
+/** Peminjaman ada dan perusahaannya boleh diakses pengguna (temuan tinjau T1 no. 1); selain itu galat "tidak ditemukan". */
+async function pastikanPeminjamanTerakses(peminjamanId: string) {
+  await pastikanTerakses(await db.peminjamanBarang.findUnique({ where: { id: String(peminjamanId ?? "") }, select: { perusahaanId: true } }), "Dokumen peminjaman tidak ditemukan");
 }
 
 async function catatLog(klien: KlienDb, pengguna: PenggunaSesi, aksi: string, nomor: string, keterangan: string) {
@@ -173,6 +178,7 @@ export async function ajukanKembaliPeminjamanBarang(peminjamanId: string, dataFo
   if (!daftarKlaim.some((b) => b.jumlahKembali.gt(0))) throw new Error("Isi jumlah yang dibawa kembali minimal pada satu barang");
   const nomorTeleponKembali = bacaNomorTelepon(String(dataFormulir.get("nomorTeleponKembali") ?? ""), true);
   const daftarFoto = await bacaFotoDariFormulir(dataFormulir, "foto", { wajib: true });
+  await pastikanPeminjamanTerakses(peminjamanId);
 
   await db.$transaction(async (tx) => {
     // Dokumen dikunci lebih dulu, sebelum baris anaknya, sama urutannya dengan setujui dan hapus (tinjauan perbaikan
@@ -217,6 +223,7 @@ export async function konfirmasiKembaliPeminjamanBarang(peminjamanId: string, da
   const catatan = String(dataFormulir.get("catatan") ?? "").trim();
   const daftarKonfirmasi = bacaBarisKembali(dataFormulir.get("baris"));
   if (!tutupDenganSelisih && !daftarKonfirmasi.some((b) => b.jumlahKembali.gt(0))) throw new Error("Isi jumlah yang dikonfirmasi kembali minimal pada satu barang");
+  await pastikanPeminjamanTerakses(peminjamanId);
 
   await db.$transaction(async (tx) => {
     // Dokumen dikunci lebih dulu, lalu stok, lalu baris anak: urutan yang sama dengan setujui dan hapus (tinjauan
@@ -268,8 +275,7 @@ export async function ubahPeminjamanBarang(peminjamanId: string, dataFormulir: F
   const rencanaKembali = bacaRencanaKembali(dataFormulir.get("rencanaKembali"));
   const proyekId = await bacaProyekId(dataFormulir);
   // dicatatOlehId tidak pernah berubah sesudah dokumen dibuat, jadi penjaga kepemilikan aman dibaca di luar transaksi
-  const dokumen = await db.peminjamanBarang.findUnique({ where: { id: peminjamanId }, select: { nomor: true, dicatatOlehId: true } });
-  if (!dokumen) throw new Error("Dokumen peminjaman tidak ditemukan");
+  const dokumen = await pastikanTerakses(await db.peminjamanBarang.findUnique({ where: { id: peminjamanId }, select: { nomor: true, dicatatOlehId: true, perusahaanId: true } }), "Dokumen peminjaman tidak ditemukan");
   pastikanPeminjamanSendiri(pengguna, dokumen);
   await db.$transaction(async (tx) => {
     // Boleh diubah kapan saja selama belum ditutup, KECUALI sedang MENUNGGU: mengubahnya diam-diam
@@ -305,14 +311,16 @@ export async function tautkanPenyesuaianPeminjaman(peminjamanId: string, dataFor
   const pengguna = await wajibHakAksi("penyesuaian.setujui");
   const penyesuaianId = String(dataFormulir.get("penyesuaianId") ?? "").trim();
   if (!penyesuaianId) throw new Error("Penyesuaian Stok wajib dipilih");
+  await pastikanPeminjamanTerakses(peminjamanId);
   await db.$transaction(async (tx) => {
     const dokumen = await tx.peminjamanBarang.findUnique({ where: { id: peminjamanId }, include: { baris: true } });
     if (!dokumen) throw new Error("Dokumen peminjaman tidak ditemukan");
     if (!dokumen.ditutupPada) throw new Error(`${dokumen.nomor} masih terbuka; tutup dulu dengan selisih`);
     if (dokumen.penyesuaianId) throw new Error(`${dokumen.nomor} sudah ditautkan ke Penyesuaian Stok`);
     if (!dokumen.baris.some((b) => sisaBaris(b) > 0)) throw new Error(`${dokumen.nomor} tidak punya selisih; semua barang sudah kembali`);
-    const penyesuaian = await tx.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { nomor: true, statusPersetujuan: true, gudangId: true, perusahaanId: true, baris: { select: { barangId: true, jumlahSebelum: true, jumlahSesudah: true } } } });
-    if (!penyesuaian) throw new Error("Penyesuaian Stok tidak ditemukan");
+    const penyesuaianMentah = await tx.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { nomor: true, statusPersetujuan: true, gudangId: true, perusahaanId: true, baris: { select: { barangId: true, jumlahSebelum: true, jumlahSesudah: true } } } });
+    // penyesuaian perusahaan yang tidak boleh diakses = tidak ditemukan (temuan tinjau T1 no. 1), di posisi pesan lama
+    const penyesuaian = await pastikanTerakses(penyesuaianMentah, "Penyesuaian Stok tidak ditemukan", pengguna);
     if (penyesuaian.statusPersetujuan !== "DISETUJUI") throw new Error(`${penyesuaian.nomor} belum disetujui`);
     if (penyesuaian.gudangId !== dokumen.gudangId) throw new Error(`${penyesuaian.nomor} untuk gudang lain, bukan gudang dokumen ${dokumen.nomor}`);
     // D1 §3.3: penyesuaian yang ditautkan harus satu perusahaan dengan dokumen ini (diperiksa sesudah aturan lama)
@@ -344,6 +352,7 @@ export async function tautkanPenyesuaianPeminjamanFormulir(peminjamanId: string,
 export async function unggahFotoPeminjaman(peminjamanId: string, tahap: TahapFoto, dataFormulir: FormData) {
   await wajibHakAksi("peminjaman.hapus");
   const daftarFoto = await bacaFotoDariFormulir(dataFormulir, "foto", { wajib: true });
+  await pastikanPeminjamanTerakses(peminjamanId);
   await db.$transaction(async (tx) => {
     const ada = await tx.peminjamanBarang.count({ where: { id: peminjamanId } });
     if (!ada) throw new Error("Dokumen peminjaman tidak ditemukan");
@@ -358,9 +367,10 @@ export async function unggahFotoPeminjamanFormulir(peminjamanId: string, tahap: 
 
 export async function hapusFotoPeminjaman(fotoId: string) {
   await wajibHakAksi("peminjaman.hapus");
-  const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { peminjamanId: true } });
+  const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { peminjamanId: true, peminjaman: { select: { perusahaanId: true } } } });
   // Foto barang (peminjamanId null) dihapus lewat aksi data induk dengan hak stok-induk.tulis
-  if (!foto?.peminjamanId) throw new Error("Foto bukti tidak ditemukan");
+  if (!foto?.peminjamanId || !foto.peminjaman) throw new Error("Foto bukti tidak ditemukan");
+  await pastikanTerakses(foto.peminjaman, "Foto bukti tidak ditemukan");
   await db.foto.delete({ where: { id: fotoId } });
   revalidatePath("/persediaan/peminjaman");
 }

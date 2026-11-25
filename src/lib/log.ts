@@ -120,7 +120,12 @@ export async function catatMasuk(klien: KlienDb, pengguna: { id: string; nama: s
  * Folder dan proyek berkas yang tersembunyi bagi pengguna (null = akses penuh). Dibentuk ruangTersembunyi di
  * src/lib/berkas.ts (P06); sampai berkas tersedia, pemanggil mengirim null.
  */
-export type RuangTersembunyi = { folder: string[]; proyek: string[] } | null;
+export type RuangTersembunyi = {
+  folder: string[];
+  proyek: string[];
+  /** Perusahaan yang BOLEH diakses (AksesPerusahaan, temuan tinjau T1 no. 1); tidak diisi = semua perusahaan. */
+  perusahaan?: string[];
+} | null;
 
 /**
  * Syarat Prisma catatan log yang boleh dilihat pengguna (D7 §3.7.4). Cabang { modul: null } wajib ada: tanpa itu
