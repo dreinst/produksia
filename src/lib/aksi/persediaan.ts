@@ -10,7 +10,7 @@ import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { D, uang, type Desimal } from "@/lib/uang";
 import { kunciStokUrut, kurangiStok, perbaruiHargaRata, tambahStok } from "@/lib/stok";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
-import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { pastikanAkunMilik, pastikanGudangMilik, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
 
 type BarisPenyesuaian = { barangId: string; jumlahSesudah: Desimal; hargaSatuan: Desimal | null };
@@ -114,7 +114,7 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
         gudangId,
         akunLawanId,
         keterangan: keterangan || null,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: barisTersimpan },
       },
     });

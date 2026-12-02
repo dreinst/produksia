@@ -12,7 +12,7 @@ import { kunciStokUrut, labelBarang, pastikanStokTersedia } from "@/lib/stok";
 import { hanyaPeminjamanSendiri, menungguKonfirmasiBaris, pastikanPeminjamanSendiri, sisaBaris } from "@/lib/peminjaman";
 import { bacaProyekId } from "@/lib/proyek";
 import { bacaNomorTelepon } from "@/lib/identitasPengguna";
-import { BERKAS, dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
+import { BERKAS, dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { pastikanGudangMilik, pastikanTerakses, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
@@ -150,7 +150,7 @@ export async function buatPeminjamanBarang(dataFormulir: FormData) {
         rencanaKembali,
         dicatatOlehId: idPenggunaTersimpan(pengguna),
         dicatatOlehNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" as const } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: daftarBaris },
       },
     });

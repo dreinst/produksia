@@ -294,6 +294,21 @@ async function main() {
     harusDitolak("pengaju menyetujui kas keluarnya sendiri", () => setujuiDokumen("dokumenKas", dokKas.id), "tidak boleh menyetujui dokumennya sendiri"),
   );
   await sebagai(PEMERIKSA, () => jalankan("setujui kas keluar", () => setujuiDokumen("dokumenKas", dokKas.id)));
+
+  // T2 no. 10: pembuat draf tidak boleh menyetujui walau yang mengajukan pengguna lain
+  await sebagai(PEMERIKSA, () =>
+    jalankan("pemeriksa membuat draf kas keluar", () =>
+      buatKasKeluar(formulir({ akunKasId: akunKas.id, akunLawanId: akunBebanLain.id, jumlah: 125_000, keterangan: "Uji pembuat draf" })),
+    ),
+  );
+  const dokBuat = await db.dokumenKas.findFirstOrThrow({ where: { jenis: "KELUAR", keterangan: "Uji pembuat draf" }, orderBy: { dibuatPada: "desc" } });
+  const idPemeriksa = (await db.pengguna.findUniqueOrThrow({ where: { namaPengguna: PEMERIKSA }, select: { id: true } })).id;
+  pastikan(dokBuat.dibuatOlehId === idPemeriksa, "draf menyimpan pembuatnya (dibuatOlehId)");
+  await sebagai(PENGAJU, () => jalankan("pengguna lain mengajukan draf itu", () => ajukanDokumen("dokumenKas", dokBuat.id)));
+  await sebagai(PEMERIKSA, () =>
+    harusDitolak("pembuat draf menyetujui dokumen yang diajukan orang lain", () => setujuiDokumen("dokumenKas", dokBuat.id), "dibuat oleh Anda sendiri"),
+  );
+  await sebagai(PENGAJU_SDM, () => jalankan("pengguna ketiga menyetujui", () => setujuiDokumen("dokumenKas", dokBuat.id)));
   const dokKasSetelah = await db.dokumenKas.findUniqueOrThrow({ where: { id: dokKas.id } });
   pastikan(dokKasSetelah.statusPersetujuan === "DISETUJUI" && dokKasSetelah.jurnalId !== null, "kas keluar disetujui & berjurnal");
   const jKas = await jurnalSeimbang(dokKasSetelah.jurnalId!);

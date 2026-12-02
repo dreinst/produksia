@@ -14,7 +14,7 @@ import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
 import { perbaruiHargaRata } from "@/lib/stok";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
-import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaFotoDariFormulir } from "@/lib/foto";
 import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pastikanGudangMilik, pastikanPerusahaanAktif, pastikanTerakses, PESAN_DATA_TIDAK_ADA } from "@/lib/perusahaan";
 import { LABEL_STATUS_PROYEK, statusProyekSah, validasiProyek } from "@/lib/proyek";
@@ -412,7 +412,7 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
         keterangan,
         // dokumen milik pemilik barang, jadi jurnalnya sama di mode langsung dan saat disetujui (tinjauan P11 butir 1)
         perusahaanId,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: [{ barangId: barang.id, jumlahSebelum: D(0), jumlahSesudah: jumlahAwal, hargaSatuan }] },
       },
     });
@@ -632,7 +632,7 @@ export async function ubahStokBarang(barangId: string, dataFormulir: FormData) {
         akunLawanId,
         keterangan,
         perusahaanId,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" as const } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: [{ barangId, jumlahSebelum, jumlahSesudah: stokBaru, hargaSatuan }] },
       },
     });

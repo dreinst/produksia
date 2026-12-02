@@ -16,7 +16,7 @@ import {
 } from "@/lib/akuntansi";
 import { tandaiProyek } from "@/lib/akuntansi";
 import { bacaProyekId } from "@/lib/proyek";
-import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
 import {
@@ -258,7 +258,7 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
         kurs,
         nilaiAsli,
         jatuhTempo: tanggalJatuhTempo(pengaturan.terminHari),
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: {
           create: daftarBaris.map((l) => ({ barangId: l.barangId, jumlah: l.jumlah, harga: l.harga, subtotal: kali(l.jumlah, l.harga) })),
         },

@@ -1288,6 +1288,8 @@ model FakturPenjualan {
   retur             ReturPenjualan[]
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan      @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?              @relation("AjukanFakturPenjualan", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -1725,6 +1727,8 @@ model FakturPembelian {
   retur             ReturPembelian[]
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan      @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?              @relation("AjukanFakturPembelian", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -2116,6 +2120,8 @@ model DokumenKas {
 
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanDokumenKas", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -2170,6 +2176,8 @@ model AsetTetap {
   pelepasan         PelepasanAset?
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanAsetTetap", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -2312,6 +2320,8 @@ model PenyesuaianPersediaan {
   baris             BarisPenyesuaianPersediaan[]
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan            @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?                    @relation("AjukanPenyesuaianPersediaan", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -2418,6 +2428,8 @@ model PeminjamanBarang {
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts. Kru mengajukan (MENUNGGU), Gudang
   /// menyetujui (stok dikurangi saat itu) atau menolak.
   statusPersetujuan StatusPersetujuan @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPeminjamanBarang", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -2492,6 +2504,8 @@ model LaporanKerusakanBarang {
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts. Kru/Gudang melapor (MENUNGGU), Gudang
   /// menyetujui (stok dikurangi permanen saat itu) atau menolak.
   statusPersetujuan StatusPersetujuan @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanKerusakanBarang", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -2764,6 +2778,8 @@ model Penggajian {
   baris             BarisPenggajian[]
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPenggajian", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -3842,6 +3858,8 @@ model TalanganMitra {
   dibuatPada        DateTime          @default(now())
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanTalanganMitra", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?
@@ -3891,6 +3909,8 @@ model PembayaranMitra {
   dibuatPada        DateTime             @default(now())
   /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan    @default(DRAFT)
+  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+  dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?            @relation("AjukanPembayaranMitra", fields: [diajukanOlehId], references: [id])
   diajukanPada      DateTime?

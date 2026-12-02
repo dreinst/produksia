@@ -11,7 +11,7 @@ import { D, format, uang, kali, bacaUang, jumlahkan, terkecil, terbesar, type De
 import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, jenisBarang } from "@/lib/stok";
 import { catatJurnalPengiriman, catatJurnalFakturPenjualan, catatJurnalPenerimaanPenjualan, catatJurnalReturPenjualan, catatJurnalUangMuka, tandaiProyek } from "@/lib/akuntansi";
 import { bacaProyekId } from "@/lib/proyek";
-import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
 import { PERUSAHAAN_UTAMA, PESAN_DATA_TIDAK_ADA, pastikanAkunMilik, pastikanBarangMilik, pastikanGudangMilik, pastikanTerakses, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
@@ -681,7 +681,7 @@ export async function buatFaktur(dataFormulir: FormData) {
           ...teks,
           kopSuratId,
           nomorCetak: nomorCetakManual,
-          ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+          ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
           konsumsiSjTercatat: true,
           baris: { create: dataBarisFaktur(barisFaktur, nilaiTransit).map((b, i) => ({ ...b, konsumsiSj: { create: konsumsi[i] } })) },
         },

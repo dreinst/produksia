@@ -11,7 +11,7 @@ import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
 import { pastikanPerusahaanAktif, pastikanTerakses } from "@/lib/perusahaan";
-import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { akunKeuanganProyek, BATAS_UANG_D5, kunciBarisProyek } from "@/lib/keuanganProyek";
 import { akunPeranMitra, kunciBarisMitra, pesanModalMelebihi, postingPembayaranMitra, postingTalanganMitra, sisaModalMitra } from "@/lib/jurnalMitra";
 import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
@@ -310,7 +310,7 @@ export async function buatTalanganMitra(proyekId: string, dataFormulir: FormData
       data: {
         nomor, tanggal, perusahaanId: proyek.perusahaanId, proyekId: proyek.id, mitraId: mitra.id, akunBebanId: akun.id, jumlah, deskripsi, vendor, catatan,
         dicatatOlehId: idPenggunaTersimpan(pengguna), dicatatOlehNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" as const } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
       },
     });
     if (!perluPersetujuan) await postingTalanganMitra(tx, d.id);
@@ -372,7 +372,7 @@ export async function buatPembayaranMitra(proyekId: string, dataFormulir: FormDa
       data: {
         nomor, tanggal, perusahaanId: proyek.perusahaanId, proyekId: proyek.id, mitraId: mitra.id, jenis, jumlah, akunKasId: akunKas.id, catatan,
         dicatatOlehId: idPenggunaTersimpan(pengguna), dicatatOlehNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" as const } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
       },
     });
     if (!perluPersetujuan) await postingPembayaranMitra(tx, d.id);

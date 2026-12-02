@@ -75,6 +75,7 @@ export type PenggajianMinAggregateOutputType = {
   dibuatPada: Date | null
   perusahaanId: string | null
   statusPersetujuan: $Enums.StatusPersetujuan | null
+  dibuatOlehId: string | null
   diajukanOlehId: string | null
   diajukanPada: Date | null
   disetujuiOlehId: string | null
@@ -117,6 +118,7 @@ export type PenggajianMaxAggregateOutputType = {
   dibuatPada: Date | null
   perusahaanId: string | null
   statusPersetujuan: $Enums.StatusPersetujuan | null
+  dibuatOlehId: string | null
   diajukanOlehId: string | null
   diajukanPada: Date | null
   disetujuiOlehId: string | null
@@ -159,6 +161,7 @@ export type PenggajianCountAggregateOutputType = {
   dibuatPada: number
   perusahaanId: number
   statusPersetujuan: number
+  dibuatOlehId: number
   diajukanOlehId: number
   diajukanPada: number
   disetujuiOlehId: number
@@ -233,6 +236,7 @@ export type PenggajianMinAggregateInputType = {
   dibuatPada?: true
   perusahaanId?: true
   statusPersetujuan?: true
+  dibuatOlehId?: true
   diajukanOlehId?: true
   diajukanPada?: true
   disetujuiOlehId?: true
@@ -275,6 +279,7 @@ export type PenggajianMaxAggregateInputType = {
   dibuatPada?: true
   perusahaanId?: true
   statusPersetujuan?: true
+  dibuatOlehId?: true
   diajukanOlehId?: true
   diajukanPada?: true
   disetujuiOlehId?: true
@@ -317,6 +322,7 @@ export type PenggajianCountAggregateInputType = {
   dibuatPada?: true
   perusahaanId?: true
   statusPersetujuan?: true
+  dibuatOlehId?: true
   diajukanOlehId?: true
   diajukanPada?: true
   disetujuiOlehId?: true
@@ -446,6 +452,7 @@ export type PenggajianGroupByOutputType = {
   dibuatPada: Date
   perusahaanId: string
   statusPersetujuan: $Enums.StatusPersetujuan
+  dibuatOlehId: string | null
   diajukanOlehId: string | null
   diajukanPada: Date | null
   disetujuiOlehId: string | null
@@ -511,6 +518,7 @@ export type PenggajianWhereInput = {
   dibuatPada?: Prisma.DateTimeFilter<"Penggajian"> | Date | string
   perusahaanId?: Prisma.StringFilter<"Penggajian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"Penggajian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   diajukanOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
@@ -565,6 +573,7 @@ export type PenggajianOrderByWithRelationInput = {
   dibuatPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanPada?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -624,6 +633,7 @@ export type PenggajianWhereUniqueInput = Prisma.AtLeast<{
   dibuatPada?: Prisma.DateTimeFilter<"Penggajian"> | Date | string
   perusahaanId?: Prisma.StringFilter<"Penggajian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"Penggajian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   diajukanOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
@@ -676,6 +686,7 @@ export type PenggajianOrderByWithAggregationInput = {
   dibuatPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanPada?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -726,6 +737,7 @@ export type PenggajianScalarWhereWithAggregatesInput = {
   dibuatPada?: Prisma.DateTimeWithAggregatesFilter<"Penggajian"> | Date | string
   perusahaanId?: Prisma.StringWithAggregatesFilter<"Penggajian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanWithAggregatesFilter<"Penggajian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
   diajukanOlehId?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableWithAggregatesFilter<"Penggajian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableWithAggregatesFilter<"Penggajian"> | string | null
@@ -764,6 +776,7 @@ export type PenggajianCreateInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -813,6 +826,7 @@ export type PenggajianUncheckedCreateInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -854,6 +868,7 @@ export type PenggajianUpdateInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -903,6 +918,7 @@ export type PenggajianUncheckedUpdateInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -948,6 +964,7 @@ export type PenggajianCreateManyInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -986,6 +1003,7 @@ export type PenggajianUpdateManyMutationInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1023,6 +1041,7 @@ export type PenggajianUncheckedUpdateManyInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1080,6 +1099,7 @@ export type PenggajianCountOrderByAggregateInput = {
   dibuatPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrder
   diajukanPada?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
@@ -1137,6 +1157,7 @@ export type PenggajianMaxOrderByAggregateInput = {
   dibuatPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrder
   diajukanPada?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
@@ -1179,6 +1200,7 @@ export type PenggajianMinOrderByAggregateInput = {
   dibuatPada?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrder
   diajukanPada?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
@@ -1635,6 +1657,7 @@ export type PenggajianCreateWithoutDiajukanOlehInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1683,6 +1706,7 @@ export type PenggajianUncheckedCreateWithoutDiajukanOlehInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
   disetujuiPada?: Date | string | null
@@ -1733,6 +1757,7 @@ export type PenggajianCreateWithoutDisetujuiOlehInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1781,6 +1806,7 @@ export type PenggajianUncheckedCreateWithoutDisetujuiOlehInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
@@ -1831,6 +1857,7 @@ export type PenggajianCreateWithoutDitolakOlehInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1879,6 +1906,7 @@ export type PenggajianUncheckedCreateWithoutDitolakOlehInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -1952,6 +1980,7 @@ export type PenggajianScalarWhereInput = {
   dibuatPada?: Prisma.DateTimeFilter<"Penggajian"> | Date | string
   perusahaanId?: Prisma.StringFilter<"Penggajian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"Penggajian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   diajukanOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableFilter<"Penggajian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"Penggajian"> | string | null
@@ -2022,6 +2051,7 @@ export type PenggajianCreateWithoutPerusahaanInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2069,6 +2099,7 @@ export type PenggajianUncheckedCreateWithoutPerusahaanInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2136,6 +2167,7 @@ export type PenggajianCreateWithoutProyekInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2183,6 +2215,7 @@ export type PenggajianUncheckedCreateWithoutProyekInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2250,6 +2283,7 @@ export type PenggajianCreateWithoutAkunKasInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2297,6 +2331,7 @@ export type PenggajianUncheckedCreateWithoutAkunKasInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2364,6 +2399,7 @@ export type PenggajianCreateWithoutJurnalPembalikInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2412,6 +2448,7 @@ export type PenggajianUncheckedCreateWithoutJurnalPembalikInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2457,6 +2494,7 @@ export type PenggajianCreateWithoutJurnalPelunasanInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2505,6 +2543,7 @@ export type PenggajianUncheckedCreateWithoutJurnalPelunasanInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2550,6 +2589,7 @@ export type PenggajianCreateWithoutJurnalInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2597,6 +2637,7 @@ export type PenggajianUncheckedCreateWithoutJurnalInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2654,6 +2695,7 @@ export type PenggajianUpdateWithoutJurnalPembalikInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2702,6 +2744,7 @@ export type PenggajianUncheckedUpdateWithoutJurnalPembalikInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2753,6 +2796,7 @@ export type PenggajianUpdateWithoutJurnalPelunasanInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2801,6 +2845,7 @@ export type PenggajianUncheckedUpdateWithoutJurnalPelunasanInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2852,6 +2897,7 @@ export type PenggajianUpdateWithoutJurnalInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2899,6 +2945,7 @@ export type PenggajianUncheckedUpdateWithoutJurnalInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2940,6 +2987,7 @@ export type PenggajianCreateWithoutBarisInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2988,6 +3036,7 @@ export type PenggajianUncheckedCreateWithoutBarisInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3033,6 +3082,7 @@ export type PenggajianCreateWithoutHonorDilunasiInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -3081,6 +3131,7 @@ export type PenggajianUncheckedCreateWithoutHonorDilunasiInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3137,6 +3188,7 @@ export type PenggajianUpdateWithoutBarisInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3185,6 +3237,7 @@ export type PenggajianUncheckedUpdateWithoutBarisInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3236,6 +3289,7 @@ export type PenggajianUpdateWithoutHonorDilunasiInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3284,6 +3338,7 @@ export type PenggajianUncheckedUpdateWithoutHonorDilunasiInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3324,6 +3379,7 @@ export type PenggajianCreateWithoutRekapKehadiranInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -3372,6 +3428,7 @@ export type PenggajianUncheckedCreateWithoutRekapKehadiranInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3428,6 +3485,7 @@ export type PenggajianUpdateWithoutRekapKehadiranInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3476,6 +3534,7 @@ export type PenggajianUncheckedUpdateWithoutRekapKehadiranInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3520,6 +3579,7 @@ export type PenggajianCreateManyDiajukanOlehInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
   disetujuiPada?: Date | string | null
@@ -3561,6 +3621,7 @@ export type PenggajianCreateManyDisetujuiOlehInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
@@ -3602,6 +3663,7 @@ export type PenggajianCreateManyDitolakOlehInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3639,6 +3701,7 @@ export type PenggajianUpdateWithoutDiajukanOlehInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3687,6 +3750,7 @@ export type PenggajianUncheckedUpdateWithoutDiajukanOlehInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3731,6 +3795,7 @@ export type PenggajianUncheckedUpdateManyWithoutDiajukanOlehInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3768,6 +3833,7 @@ export type PenggajianUpdateWithoutDisetujuiOlehInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3816,6 +3882,7 @@ export type PenggajianUncheckedUpdateWithoutDisetujuiOlehInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3860,6 +3927,7 @@ export type PenggajianUncheckedUpdateManyWithoutDisetujuiOlehInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3897,6 +3965,7 @@ export type PenggajianUpdateWithoutDitolakOlehInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3945,6 +4014,7 @@ export type PenggajianUncheckedUpdateWithoutDitolakOlehInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3989,6 +4059,7 @@ export type PenggajianUncheckedUpdateManyWithoutDitolakOlehInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4029,6 +4100,7 @@ export type PenggajianCreateManyPerusahaanInput = {
   penggunaNama: string
   dibuatPada?: Date | string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -4067,6 +4139,7 @@ export type PenggajianUpdateWithoutPerusahaanInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4114,6 +4187,7 @@ export type PenggajianUncheckedUpdateWithoutPerusahaanInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4158,6 +4232,7 @@ export type PenggajianUncheckedUpdateManyWithoutPerusahaanInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4199,6 +4274,7 @@ export type PenggajianCreateManyProyekInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -4237,6 +4313,7 @@ export type PenggajianUpdateWithoutProyekInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4284,6 +4361,7 @@ export type PenggajianUncheckedUpdateWithoutProyekInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4328,6 +4406,7 @@ export type PenggajianUncheckedUpdateManyWithoutProyekInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4369,6 +4448,7 @@ export type PenggajianCreateManyAkunKasInput = {
   dibuatPada?: Date | string
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -4407,6 +4487,7 @@ export type PenggajianUpdateWithoutAkunKasInput = {
   penggunaNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4454,6 +4535,7 @@ export type PenggajianUncheckedUpdateWithoutAkunKasInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4498,6 +4580,7 @@ export type PenggajianUncheckedUpdateManyWithoutAkunKasInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4589,6 +4672,7 @@ export type PenggajianSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   dibuatPada?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -4644,6 +4728,7 @@ export type PenggajianSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   dibuatPada?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -4695,6 +4780,7 @@ export type PenggajianSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   dibuatPada?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -4746,6 +4832,7 @@ export type PenggajianSelectScalar = {
   dibuatPada?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -4770,7 +4857,7 @@ export type PenggajianSelectScalar = {
   dilunasiOlehNama?: boolean
 }
 
-export type PenggajianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "periode" | "bulan" | "tanggal" | "akunKasId" | "proyekId" | "totalGajiPokok" | "totalTunjangan" | "totalPotongan" | "totalDibayar" | "keterangan" | "jurnalId" | "penggunaNama" | "dibuatPada" | "perusahaanId" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan" | "dibatalkanPada" | "dibatalkanOlehNama" | "jurnalPembalikId" | "batalKe" | "jenis" | "honorKe" | "totalUpahEvent" | "totalBonus" | "totalPph21" | "totalBpjsKaryawan" | "totalBpjsPerusahaan" | "totalKasbon" | "jurnalPelunasanId" | "dilunasiPada" | "dilunasiOlehNama", ExtArgs["result"]["penggajian"]>
+export type PenggajianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "periode" | "bulan" | "tanggal" | "akunKasId" | "proyekId" | "totalGajiPokok" | "totalTunjangan" | "totalPotongan" | "totalDibayar" | "keterangan" | "jurnalId" | "penggunaNama" | "dibuatPada" | "perusahaanId" | "statusPersetujuan" | "dibuatOlehId" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan" | "dibatalkanPada" | "dibatalkanOlehNama" | "jurnalPembalikId" | "batalKe" | "jenis" | "honorKe" | "totalUpahEvent" | "totalBonus" | "totalPph21" | "totalBpjsKaryawan" | "totalBpjsPerusahaan" | "totalKasbon" | "jurnalPelunasanId" | "dilunasiPada" | "dilunasiOlehNama", ExtArgs["result"]["penggajian"]>
 export type PenggajianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   akunKas?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.Penggajian$proyekArgs<ExtArgs>
@@ -4864,6 +4951,10 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
      * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
      */
     statusPersetujuan: $Enums.StatusPersetujuan
+    /**
+     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+     */
+    dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null
     disetujuiOlehId: string | null
@@ -5356,6 +5447,7 @@ export interface PenggajianFieldRefs {
   readonly dibuatPada: Prisma.FieldRef<"Penggajian", 'DateTime'>
   readonly perusahaanId: Prisma.FieldRef<"Penggajian", 'String'>
   readonly statusPersetujuan: Prisma.FieldRef<"Penggajian", 'StatusPersetujuan'>
+  readonly dibuatOlehId: Prisma.FieldRef<"Penggajian", 'String'>
   readonly diajukanOlehId: Prisma.FieldRef<"Penggajian", 'String'>
   readonly diajukanPada: Prisma.FieldRef<"Penggajian", 'DateTime'>
   readonly disetujuiOlehId: Prisma.FieldRef<"Penggajian", 'String'>

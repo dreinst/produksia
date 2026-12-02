@@ -12,7 +12,7 @@ import { bolehAksesPerusahaan, kunciPeriodeGaji, lingkupPerusahaan, pastikanTera
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { bacaProyekId } from "@/lib/proyek";
 import { catatJurnalPelunasanHonor, catatJurnalPenggajian, nilaiPelunasanHonor, periksaAkunJurnalPenggajian } from "@/lib/sdm";
-import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { kunciKaryawan, siapkanGajiBulanan, siapkanHonorEvent, type BarisGajiSiap, type IsianGaji, type IsianHonor } from "@/lib/penggajianSiapkan";
 import { format } from "@/lib/uang";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
@@ -157,7 +157,7 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
         totalDibayar,
         keterangan,
         penggunaNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: dataBaris },
       },
     });
@@ -305,7 +305,7 @@ export async function buatHonorEvent(dataFormulir: FormData) {
         totalDibayar: nilaiPelunasanHonor(dataBaris),
         keterangan,
         penggunaNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: dataBaris },
       },
     });

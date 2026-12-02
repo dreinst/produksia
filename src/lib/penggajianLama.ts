@@ -16,7 +16,7 @@ import { kunciPeriodeGaji, lingkupPerusahaan, pastikanKaryawanMilik, perusahaanD
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { bacaProyekId } from "@/lib/proyek";
 import { akunGajiBawaan, catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
-import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 
 const NOL = D(0);
 
@@ -156,7 +156,7 @@ export async function buatPenggajian(dataFormulir: FormData) {
         totalDibayar,
         keterangan,
         penggunaNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: barisTersimpan },
       },
     });

@@ -10,7 +10,7 @@ import { uang, type Desimal } from "@/lib/uang";
 import { bacaFotoDariFormulir } from "@/lib/foto";
 import { kunciStokUrut, kurangiStok, labelBarang } from "@/lib/stok";
 import { bacaProyekId } from "@/lib/proyek";
-import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { pastikanGudangMilik, pastikanTerakses, perusahaanDokumenPersediaan } from "@/lib/perusahaan";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
@@ -119,7 +119,7 @@ export async function buatLaporanKerusakan(dataFormulir: FormData) {
         keterangan: keterangan || null,
         dicatatOlehId: idPenggunaTersimpan(pengguna),
         dicatatOlehNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" as const } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: { create: daftarBaris },
       },
     });

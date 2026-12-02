@@ -9,7 +9,7 @@ import { D, format } from "@/lib/uang";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
 import { perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
-import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { POLA_MASA, POLA_NTPN, postingSetoranPph21, pph21TerutangMasa, setoranMasa } from "@/lib/setoranPph21";
 
@@ -65,7 +65,7 @@ export async function buatSetoranPph21(dataFormulir: FormData) {
         keterangan,
         dibuatOlehId: idPenggunaTersimpan(pengguna),
         dibuatOlehNama: pengguna.nama,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" as const } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
       },
     });
     if (!perluPersetujuan) await postingSetoranPph21(tx, d.id);

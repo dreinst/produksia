@@ -11,7 +11,7 @@ import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import type { SumberJurnal } from "@/prisma-klien/enums";
 import { bacaProyekId } from "@/lib/proyek";
-import { BERKAS, dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { BERKAS, dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { pastikanAkunMilik, pastikanKaryawanMilik, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { akunGajiBawaan } from "@/lib/sdm";
 
@@ -181,7 +181,7 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
     const d = await tx.dokumenKas.create({
       data: {
         nomor, perusahaanId, jenis, akunKasId, akunLawanId, jumlah, keterangan: keterangan || null, proyekId, karyawanId, dibuatOleh: pengguna.nama,
-        ...(langsung ? dataLangsungDisetujui(pengguna) : { statusPersetujuan: "DRAFT" as const }),
+        ...(langsung ? dataLangsungDisetujui(pengguna) : dataDraf(pengguna)),
       },
     });
     if (langsung) await BERKAS.dokumenKas.posting(tx, d.id);

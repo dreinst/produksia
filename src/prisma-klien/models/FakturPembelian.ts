@@ -67,6 +67,7 @@ export type FakturPembelianMinAggregateOutputType = {
   jurnalId: string | null
   perusahaanId: string | null
   statusPersetujuan: $Enums.StatusPersetujuan | null
+  dibuatOlehId: string | null
   diajukanOlehId: string | null
   diajukanPada: Date | null
   disetujuiOlehId: string | null
@@ -97,6 +98,7 @@ export type FakturPembelianMaxAggregateOutputType = {
   jurnalId: string | null
   perusahaanId: string | null
   statusPersetujuan: $Enums.StatusPersetujuan | null
+  dibuatOlehId: string | null
   diajukanOlehId: string | null
   diajukanPada: Date | null
   disetujuiOlehId: string | null
@@ -127,6 +129,7 @@ export type FakturPembelianCountAggregateOutputType = {
   jurnalId: number
   perusahaanId: number
   statusPersetujuan: number
+  dibuatOlehId: number
   diajukanOlehId: number
   diajukanPada: number
   disetujuiOlehId: number
@@ -179,6 +182,7 @@ export type FakturPembelianMinAggregateInputType = {
   jurnalId?: true
   perusahaanId?: true
   statusPersetujuan?: true
+  dibuatOlehId?: true
   diajukanOlehId?: true
   diajukanPada?: true
   disetujuiOlehId?: true
@@ -209,6 +213,7 @@ export type FakturPembelianMaxAggregateInputType = {
   jurnalId?: true
   perusahaanId?: true
   statusPersetujuan?: true
+  dibuatOlehId?: true
   diajukanOlehId?: true
   diajukanPada?: true
   disetujuiOlehId?: true
@@ -239,6 +244,7 @@ export type FakturPembelianCountAggregateInputType = {
   jurnalId?: true
   perusahaanId?: true
   statusPersetujuan?: true
+  dibuatOlehId?: true
   diajukanOlehId?: true
   diajukanPada?: true
   disetujuiOlehId?: true
@@ -356,6 +362,7 @@ export type FakturPembelianGroupByOutputType = {
   jurnalId: string | null
   perusahaanId: string
   statusPersetujuan: $Enums.StatusPersetujuan
+  dibuatOlehId: string | null
   diajukanOlehId: string | null
   diajukanPada: Date | null
   disetujuiOlehId: string | null
@@ -409,6 +416,7 @@ export type FakturPembelianWhereInput = {
   jurnalId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   perusahaanId?: Prisma.StringFilter<"FakturPembelian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"FakturPembelian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   diajukanOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableFilter<"FakturPembelian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
@@ -451,6 +459,7 @@ export type FakturPembelianOrderByWithRelationInput = {
   jurnalId?: Prisma.SortOrderInput | Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanPada?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -496,6 +505,7 @@ export type FakturPembelianWhereUniqueInput = Prisma.AtLeast<{
   revaluasiPada?: Prisma.DateTimeNullableFilter<"FakturPembelian"> | Date | string | null
   perusahaanId?: Prisma.StringFilter<"FakturPembelian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"FakturPembelian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   diajukanOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableFilter<"FakturPembelian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
@@ -538,6 +548,7 @@ export type FakturPembelianOrderByWithAggregationInput = {
   jurnalId?: Prisma.SortOrderInput | Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   diajukanPada?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -576,6 +587,7 @@ export type FakturPembelianScalarWhereWithAggregatesInput = {
   jurnalId?: Prisma.StringNullableWithAggregatesFilter<"FakturPembelian"> | string | null
   perusahaanId?: Prisma.StringWithAggregatesFilter<"FakturPembelian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanWithAggregatesFilter<"FakturPembelian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableWithAggregatesFilter<"FakturPembelian"> | string | null
   diajukanOlehId?: Prisma.StringNullableWithAggregatesFilter<"FakturPembelian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableWithAggregatesFilter<"FakturPembelian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableWithAggregatesFilter<"FakturPembelian"> | string | null
@@ -600,6 +612,7 @@ export type FakturPembelianCreateInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -639,6 +652,7 @@ export type FakturPembelianUncheckedCreateInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -666,6 +680,7 @@ export type FakturPembelianUpdateInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -705,6 +720,7 @@ export type FakturPembelianUncheckedUpdateInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -738,6 +754,7 @@ export type FakturPembelianCreateManyInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -762,6 +779,7 @@ export type FakturPembelianUpdateManyMutationInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -789,6 +807,7 @@ export type FakturPembelianUncheckedUpdateManyInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -829,6 +848,7 @@ export type FakturPembelianCountOrderByAggregateInput = {
   jurnalId?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrder
   diajukanPada?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
@@ -869,6 +889,7 @@ export type FakturPembelianMaxOrderByAggregateInput = {
   jurnalId?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrder
   diajukanPada?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
@@ -899,6 +920,7 @@ export type FakturPembelianMinOrderByAggregateInput = {
   jurnalId?: Prisma.SortOrder
   perusahaanId?: Prisma.SortOrder
   statusPersetujuan?: Prisma.SortOrder
+  dibuatOlehId?: Prisma.SortOrder
   diajukanOlehId?: Prisma.SortOrder
   diajukanPada?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
@@ -1353,6 +1375,7 @@ export type FakturPembelianCreateWithoutDiajukanOlehInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1391,6 +1414,7 @@ export type FakturPembelianUncheckedCreateWithoutDiajukanOlehInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
   disetujuiPada?: Date | string | null
@@ -1427,6 +1451,7 @@ export type FakturPembelianCreateWithoutDisetujuiOlehInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1465,6 +1490,7 @@ export type FakturPembelianUncheckedCreateWithoutDisetujuiOlehInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
@@ -1501,6 +1527,7 @@ export type FakturPembelianCreateWithoutDitolakOlehInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1539,6 +1566,7 @@ export type FakturPembelianUncheckedCreateWithoutDitolakOlehInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -1600,6 +1628,7 @@ export type FakturPembelianScalarWhereInput = {
   jurnalId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   perusahaanId?: Prisma.StringFilter<"FakturPembelian"> | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"FakturPembelian"> | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   diajukanOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
   diajukanPada?: Prisma.DateTimeNullableFilter<"FakturPembelian"> | Date | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"FakturPembelian"> | string | null
@@ -1656,6 +1685,7 @@ export type FakturPembelianCreateWithoutPerusahaanInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1693,6 +1723,7 @@ export type FakturPembelianUncheckedCreateWithoutPerusahaanInput = {
   revaluasiPada?: Date | string | null
   jurnalId?: string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -1746,6 +1777,7 @@ export type FakturPembelianCreateWithoutMataUangInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1783,6 +1815,7 @@ export type FakturPembelianUncheckedCreateWithoutMataUangInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -1836,6 +1869,7 @@ export type FakturPembelianCreateWithoutPemasokInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1873,6 +1907,7 @@ export type FakturPembelianUncheckedCreateWithoutPemasokInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -1926,6 +1961,7 @@ export type FakturPembelianCreateWithoutPesananInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -1963,6 +1999,7 @@ export type FakturPembelianUncheckedCreateWithoutPesananInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2016,6 +2053,7 @@ export type FakturPembelianCreateWithoutPenerimaanInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2053,6 +2091,7 @@ export type FakturPembelianUncheckedCreateWithoutPenerimaanInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2106,6 +2145,7 @@ export type FakturPembelianCreateWithoutBarisInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2144,6 +2184,7 @@ export type FakturPembelianUncheckedCreateWithoutBarisInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2186,6 +2227,7 @@ export type FakturPembelianUpdateWithoutBarisInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2224,6 +2266,7 @@ export type FakturPembelianUncheckedUpdateWithoutBarisInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2250,6 +2293,7 @@ export type FakturPembelianCreateWithoutPembayaranInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2288,6 +2332,7 @@ export type FakturPembelianUncheckedCreateWithoutPembayaranInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2330,6 +2375,7 @@ export type FakturPembelianUpdateWithoutPembayaranInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2368,6 +2414,7 @@ export type FakturPembelianUncheckedUpdateWithoutPembayaranInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2394,6 +2441,7 @@ export type FakturPembelianCreateWithoutReturInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2432,6 +2480,7 @@ export type FakturPembelianUncheckedCreateWithoutReturInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2474,6 +2523,7 @@ export type FakturPembelianUpdateWithoutReturInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2512,6 +2562,7 @@ export type FakturPembelianUncheckedUpdateWithoutReturInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2538,6 +2589,7 @@ export type FakturPembelianCreateWithoutJurnalInput = {
   kursRevaluasi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Date | string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
@@ -2575,6 +2627,7 @@ export type FakturPembelianUncheckedCreateWithoutJurnalInput = {
   revaluasiPada?: Date | string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2618,6 +2671,7 @@ export type FakturPembelianUpdateWithoutJurnalInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2655,6 +2709,7 @@ export type FakturPembelianUncheckedUpdateWithoutJurnalInput = {
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2688,6 +2743,7 @@ export type FakturPembelianCreateManyDiajukanOlehInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
   disetujuiPada?: Date | string | null
@@ -2717,6 +2773,7 @@ export type FakturPembelianCreateManyDisetujuiOlehInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiPada?: Date | string | null
@@ -2746,6 +2803,7 @@ export type FakturPembelianCreateManyDitolakOlehInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -2769,6 +2827,7 @@ export type FakturPembelianUpdateWithoutDiajukanOlehInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2807,6 +2866,7 @@ export type FakturPembelianUncheckedUpdateWithoutDiajukanOlehInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2839,6 +2899,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2862,6 +2923,7 @@ export type FakturPembelianUpdateWithoutDisetujuiOlehInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2900,6 +2962,7 @@ export type FakturPembelianUncheckedUpdateWithoutDisetujuiOlehInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2932,6 +2995,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2955,6 +3019,7 @@ export type FakturPembelianUpdateWithoutDitolakOlehInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2993,6 +3058,7 @@ export type FakturPembelianUncheckedUpdateWithoutDitolakOlehInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3025,6 +3091,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutDitolakOlehInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3053,6 +3120,7 @@ export type FakturPembelianCreateManyPerusahaanInput = {
   revaluasiPada?: Date | string | null
   jurnalId?: string | null
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3077,6 +3145,7 @@ export type FakturPembelianUpdateWithoutPerusahaanInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3114,6 +3183,7 @@ export type FakturPembelianUncheckedUpdateWithoutPerusahaanInput = {
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3146,6 +3216,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutPerusahaanInput = {
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3175,6 +3246,7 @@ export type FakturPembelianCreateManyMataUangInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3199,6 +3271,7 @@ export type FakturPembelianUpdateWithoutMataUangInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3236,6 +3309,7 @@ export type FakturPembelianUncheckedUpdateWithoutMataUangInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3268,6 +3342,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutMataUangInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3297,6 +3372,7 @@ export type FakturPembelianCreateManyPemasokInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3321,6 +3397,7 @@ export type FakturPembelianUpdateWithoutPemasokInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3358,6 +3435,7 @@ export type FakturPembelianUncheckedUpdateWithoutPemasokInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3390,6 +3468,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutPemasokInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3419,6 +3498,7 @@ export type FakturPembelianCreateManyPesananInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3443,6 +3523,7 @@ export type FakturPembelianUpdateWithoutPesananInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3480,6 +3561,7 @@ export type FakturPembelianUncheckedUpdateWithoutPesananInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3512,6 +3594,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutPesananInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3541,6 +3624,7 @@ export type FakturPembelianCreateManyPenerimaanInput = {
   jurnalId?: string | null
   perusahaanId?: string
   statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
   diajukanOlehId?: string | null
   diajukanPada?: Date | string | null
   disetujuiOlehId?: string | null
@@ -3565,6 +3649,7 @@ export type FakturPembelianUpdateWithoutPenerimaanInput = {
   kursRevaluasi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   revaluasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3602,6 +3687,7 @@ export type FakturPembelianUncheckedUpdateWithoutPenerimaanInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3634,6 +3720,7 @@ export type FakturPembelianUncheckedUpdateManyWithoutPenerimaanInput = {
   jurnalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3713,6 +3800,7 @@ export type FakturPembelianSelect<ExtArgs extends runtime.Types.Extensions.Inter
   jurnalId?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -3756,6 +3844,7 @@ export type FakturPembelianSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   jurnalId?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -3795,6 +3884,7 @@ export type FakturPembelianSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   jurnalId?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -3834,6 +3924,7 @@ export type FakturPembelianSelectScalar = {
   jurnalId?: boolean
   perusahaanId?: boolean
   statusPersetujuan?: boolean
+  dibuatOlehId?: boolean
   diajukanOlehId?: boolean
   diajukanPada?: boolean
   disetujuiOlehId?: boolean
@@ -3843,7 +3934,7 @@ export type FakturPembelianSelectScalar = {
   catatanPenolakan?: boolean
 }
 
-export type FakturPembelianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "tanggal" | "jatuhTempo" | "pemasokId" | "pesananId" | "penerimaanId" | "status" | "total" | "dpp" | "ppnPersen" | "ppn" | "mataUangId" | "kurs" | "nilaiAsli" | "kursRevaluasi" | "revaluasiPada" | "jurnalId" | "perusahaanId" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["fakturPembelian"]>
+export type FakturPembelianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "tanggal" | "jatuhTempo" | "pemasokId" | "pesananId" | "penerimaanId" | "status" | "total" | "dpp" | "ppnPersen" | "ppn" | "mataUangId" | "kurs" | "nilaiAsli" | "kursRevaluasi" | "revaluasiPada" | "jurnalId" | "perusahaanId" | "statusPersetujuan" | "dibuatOlehId" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["fakturPembelian"]>
 export type FakturPembelianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pemasok?: boolean | Prisma.PemasokDefaultArgs<ExtArgs>
   pesanan?: boolean | Prisma.FakturPembelian$pesananArgs<ExtArgs>
@@ -3933,6 +4024,10 @@ export type $FakturPembelianPayload<ExtArgs extends runtime.Types.Extensions.Int
      * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
      */
     statusPersetujuan: $Enums.StatusPersetujuan
+    /**
+     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
+     */
+    dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null
     disetujuiOlehId: string | null
@@ -4395,6 +4490,7 @@ export interface FakturPembelianFieldRefs {
   readonly jurnalId: Prisma.FieldRef<"FakturPembelian", 'String'>
   readonly perusahaanId: Prisma.FieldRef<"FakturPembelian", 'String'>
   readonly statusPersetujuan: Prisma.FieldRef<"FakturPembelian", 'StatusPersetujuan'>
+  readonly dibuatOlehId: Prisma.FieldRef<"FakturPembelian", 'String'>
   readonly diajukanOlehId: Prisma.FieldRef<"FakturPembelian", 'String'>
   readonly diajukanPada: Prisma.FieldRef<"FakturPembelian", 'DateTime'>
   readonly disetujuiOlehId: Prisma.FieldRef<"FakturPembelian", 'String'>

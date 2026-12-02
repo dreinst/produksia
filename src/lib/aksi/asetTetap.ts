@@ -11,7 +11,7 @@ import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, uang, bacaUang, jumlahkan, format, type Desimal } from "@/lib/uang";
 import { catatJurnalPerolehanAset } from "@/lib/akuntansi";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
-import { dataLangsungDisetujui, persetujuanWajib } from "@/lib/persetujuan";
+import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { tanggalIso } from "@/lib/waktu";
 
 /**
@@ -85,7 +85,7 @@ export async function buatAsetTetap(dataFormulir: FormData) {
         akunPembayaranId,
         perusahaanId,
         jurnalPerolehanId: jurnal?.id ?? null,
-        ...(perluPersetujuan ? { statusPersetujuan: "DRAFT" } : dataLangsungDisetujui(pengguna)),
+        ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
       },
     });
   });
