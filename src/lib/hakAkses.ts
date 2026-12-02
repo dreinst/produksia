@@ -100,6 +100,7 @@ export const HAK_LAIN = [
   "berkas.bagikan", // Tautan bagi publik bertoken (D7)
   "berkas.akses-penuh", // Semua folder & proyek terbatas, atur pembatasan, hapus permanen; HAK_TERTINGGI_SAJA (D7)
   "beranda-keuangan.lihat", // Tab Keuangan di beranda (D7)
+  "katalog.kelola", // Katalog harga untuk proposal: kategori, item, paket, dan harga (fitur katalog harga)
 ] as const;
 
 export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
@@ -128,6 +129,7 @@ export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
   "berkas.bagikan": "Berkas · buat & cabut tautan bagi publik",
   "berkas.akses-penuh": "Berkas · semua folder & proyek terbatas, atur pembatasan, hapus permanen",
   "beranda-keuangan.lihat": "Beranda · ringkasan keuangan",
+  "katalog.kelola": "Katalog harga · kelola kategori, item, paket, dan harga",
 };
 
 export type Hak = HakDokumen | (typeof HAK_LAIN)[number];
@@ -216,6 +218,8 @@ export const HAK_ADMIN_BARU: readonly Hak[] = [
   ...hakDok("konten", "lihat"), ...hakDok("tugas-desain", "lihat", "buat", "ubah"), ...hakDok("kampanye", "lihat"),
   // D7 platform (tanpa berkas.hapus dan berkas.akses-penuh)
   ...hakDok("berkas", "lihat", "buat", "ubah"), "berkas.bagikan", "beranda-keuangan.lihat",
+  // katalog harga (penyusun proposal cukup memilih item, tanpa hak ini)
+  "katalog.kelola",
 ];
 
 /**

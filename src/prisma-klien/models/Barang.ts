@@ -31,6 +31,7 @@ export type BarangAvgAggregateOutputType = {
   hargaJual: runtime.Decimal | null
   hargaMinimum: runtime.Decimal | null
   stokMinimum: runtime.Decimal | null
+  urutan: number | null
 }
 
 export type BarangSumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type BarangSumAggregateOutputType = {
   hargaJual: runtime.Decimal | null
   hargaMinimum: runtime.Decimal | null
   stokMinimum: runtime.Decimal | null
+  urutan: number | null
 }
 
 export type BarangMinAggregateOutputType = {
@@ -59,6 +61,11 @@ export type BarangMinAggregateOutputType = {
   akunHppId: string | null
   akunPersediaanId: string | null
   akunBebanId: string | null
+  satuanDurasi: string | null
+  aktif: boolean | null
+  urutan: number | null
+  sumber: string | null
+  hargaBelumDitetapkan: boolean | null
 }
 
 export type BarangMaxAggregateOutputType = {
@@ -80,6 +87,11 @@ export type BarangMaxAggregateOutputType = {
   akunHppId: string | null
   akunPersediaanId: string | null
   akunBebanId: string | null
+  satuanDurasi: string | null
+  aktif: boolean | null
+  urutan: number | null
+  sumber: string | null
+  hargaBelumDitetapkan: boolean | null
 }
 
 export type BarangCountAggregateOutputType = {
@@ -101,6 +113,11 @@ export type BarangCountAggregateOutputType = {
   akunHppId: number
   akunPersediaanId: number
   akunBebanId: number
+  satuanDurasi: number
+  aktif: number
+  urutan: number
+  sumber: number
+  hargaBelumDitetapkan: number
   _all: number
 }
 
@@ -110,6 +127,7 @@ export type BarangAvgAggregateInputType = {
   hargaJual?: true
   hargaMinimum?: true
   stokMinimum?: true
+  urutan?: true
 }
 
 export type BarangSumAggregateInputType = {
@@ -117,6 +135,7 @@ export type BarangSumAggregateInputType = {
   hargaJual?: true
   hargaMinimum?: true
   stokMinimum?: true
+  urutan?: true
 }
 
 export type BarangMinAggregateInputType = {
@@ -138,6 +157,11 @@ export type BarangMinAggregateInputType = {
   akunHppId?: true
   akunPersediaanId?: true
   akunBebanId?: true
+  satuanDurasi?: true
+  aktif?: true
+  urutan?: true
+  sumber?: true
+  hargaBelumDitetapkan?: true
 }
 
 export type BarangMaxAggregateInputType = {
@@ -159,6 +183,11 @@ export type BarangMaxAggregateInputType = {
   akunHppId?: true
   akunPersediaanId?: true
   akunBebanId?: true
+  satuanDurasi?: true
+  aktif?: true
+  urutan?: true
+  sumber?: true
+  hargaBelumDitetapkan?: true
 }
 
 export type BarangCountAggregateInputType = {
@@ -180,6 +209,11 @@ export type BarangCountAggregateInputType = {
   akunHppId?: true
   akunPersediaanId?: true
   akunBebanId?: true
+  satuanDurasi?: true
+  aktif?: true
+  urutan?: true
+  sumber?: true
+  hargaBelumDitetapkan?: true
   _all?: true
 }
 
@@ -288,6 +322,11 @@ export type BarangGroupByOutputType = {
   akunHppId: string | null
   akunPersediaanId: string | null
   akunBebanId: string | null
+  satuanDurasi: string | null
+  aktif: boolean
+  urutan: number
+  sumber: string | null
+  hargaBelumDitetapkan: boolean
   _count: BarangCountAggregateOutputType | null
   _avg: BarangAvgAggregateOutputType | null
   _sum: BarangSumAggregateOutputType | null
@@ -332,6 +371,11 @@ export type BarangWhereInput = {
   akunHppId?: Prisma.StringNullableFilter<"Barang"> | string | null
   akunPersediaanId?: Prisma.StringNullableFilter<"Barang"> | string | null
   akunBebanId?: Prisma.StringNullableFilter<"Barang"> | string | null
+  satuanDurasi?: Prisma.StringNullableFilter<"Barang"> | string | null
+  aktif?: Prisma.BoolFilter<"Barang"> | boolean
+  urutan?: Prisma.IntFilter<"Barang"> | number
+  sumber?: Prisma.StringNullableFilter<"Barang"> | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFilter<"Barang"> | boolean
   kelompok?: Prisma.XOR<Prisma.KelompokBarangNullableScalarRelationFilter, Prisma.KelompokBarangWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanNullableScalarRelationFilter, Prisma.PerusahaanWhereInput> | null
   stok?: Prisma.StokBarangListRelationFilter
@@ -353,6 +397,9 @@ export type BarangWhereInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangListRelationFilter
   barisKerusakan?: Prisma.BarisKerusakanBarangListRelationFilter
   foto?: Prisma.FotoListRelationFilter
+  komponenPaket?: Prisma.KomponenPaketBarangListRelationFilter
+  dipakaiPaket?: Prisma.KomponenPaketBarangListRelationFilter
+  riwayatHarga?: Prisma.RiwayatHargaBarangListRelationFilter
 }
 
 export type BarangOrderByWithRelationInput = {
@@ -374,6 +421,11 @@ export type BarangOrderByWithRelationInput = {
   akunHppId?: Prisma.SortOrderInput | Prisma.SortOrder
   akunPersediaanId?: Prisma.SortOrderInput | Prisma.SortOrder
   akunBebanId?: Prisma.SortOrderInput | Prisma.SortOrder
+  satuanDurasi?: Prisma.SortOrderInput | Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  sumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  hargaBelumDitetapkan?: Prisma.SortOrder
   kelompok?: Prisma.KelompokBarangOrderByWithRelationInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
   stok?: Prisma.StokBarangOrderByRelationAggregateInput
@@ -395,6 +447,9 @@ export type BarangOrderByWithRelationInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangOrderByRelationAggregateInput
   barisKerusakan?: Prisma.BarisKerusakanBarangOrderByRelationAggregateInput
   foto?: Prisma.FotoOrderByRelationAggregateInput
+  komponenPaket?: Prisma.KomponenPaketBarangOrderByRelationAggregateInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangOrderByRelationAggregateInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangOrderByRelationAggregateInput
 }
 
 export type BarangWhereUniqueInput = Prisma.AtLeast<{
@@ -419,6 +474,11 @@ export type BarangWhereUniqueInput = Prisma.AtLeast<{
   akunHppId?: Prisma.StringNullableFilter<"Barang"> | string | null
   akunPersediaanId?: Prisma.StringNullableFilter<"Barang"> | string | null
   akunBebanId?: Prisma.StringNullableFilter<"Barang"> | string | null
+  satuanDurasi?: Prisma.StringNullableFilter<"Barang"> | string | null
+  aktif?: Prisma.BoolFilter<"Barang"> | boolean
+  urutan?: Prisma.IntFilter<"Barang"> | number
+  sumber?: Prisma.StringNullableFilter<"Barang"> | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFilter<"Barang"> | boolean
   kelompok?: Prisma.XOR<Prisma.KelompokBarangNullableScalarRelationFilter, Prisma.KelompokBarangWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanNullableScalarRelationFilter, Prisma.PerusahaanWhereInput> | null
   stok?: Prisma.StokBarangListRelationFilter
@@ -440,6 +500,9 @@ export type BarangWhereUniqueInput = Prisma.AtLeast<{
   barisPeminjaman?: Prisma.BarisPeminjamanBarangListRelationFilter
   barisKerusakan?: Prisma.BarisKerusakanBarangListRelationFilter
   foto?: Prisma.FotoListRelationFilter
+  komponenPaket?: Prisma.KomponenPaketBarangListRelationFilter
+  dipakaiPaket?: Prisma.KomponenPaketBarangListRelationFilter
+  riwayatHarga?: Prisma.RiwayatHargaBarangListRelationFilter
 }, "id" | "kode">
 
 export type BarangOrderByWithAggregationInput = {
@@ -461,6 +524,11 @@ export type BarangOrderByWithAggregationInput = {
   akunHppId?: Prisma.SortOrderInput | Prisma.SortOrder
   akunPersediaanId?: Prisma.SortOrderInput | Prisma.SortOrder
   akunBebanId?: Prisma.SortOrderInput | Prisma.SortOrder
+  satuanDurasi?: Prisma.SortOrderInput | Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  sumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  hargaBelumDitetapkan?: Prisma.SortOrder
   _count?: Prisma.BarangCountOrderByAggregateInput
   _avg?: Prisma.BarangAvgOrderByAggregateInput
   _max?: Prisma.BarangMaxOrderByAggregateInput
@@ -490,6 +558,11 @@ export type BarangScalarWhereWithAggregatesInput = {
   akunHppId?: Prisma.StringNullableWithAggregatesFilter<"Barang"> | string | null
   akunPersediaanId?: Prisma.StringNullableWithAggregatesFilter<"Barang"> | string | null
   akunBebanId?: Prisma.StringNullableWithAggregatesFilter<"Barang"> | string | null
+  satuanDurasi?: Prisma.StringNullableWithAggregatesFilter<"Barang"> | string | null
+  aktif?: Prisma.BoolWithAggregatesFilter<"Barang"> | boolean
+  urutan?: Prisma.IntWithAggregatesFilter<"Barang"> | number
+  sumber?: Prisma.StringNullableWithAggregatesFilter<"Barang"> | string | null
+  hargaBelumDitetapkan?: Prisma.BoolWithAggregatesFilter<"Barang"> | boolean
 }
 
 export type BarangCreateInput = {
@@ -505,6 +578,11 @@ export type BarangCreateInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -526,6 +604,9 @@ export type BarangCreateInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateInput = {
@@ -547,6 +628,11 @@ export type BarangUncheckedCreateInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -562,6 +648,9 @@ export type BarangUncheckedCreateInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUpdateInput = {
@@ -577,6 +666,11 @@ export type BarangUpdateInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -598,6 +692,9 @@ export type BarangUpdateInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateInput = {
@@ -619,6 +716,11 @@ export type BarangUncheckedUpdateInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -634,6 +736,9 @@ export type BarangUncheckedUpdateInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateManyInput = {
@@ -655,6 +760,11 @@ export type BarangCreateManyInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangUpdateManyMutationInput = {
@@ -670,6 +780,11 @@ export type BarangUpdateManyMutationInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangUncheckedUpdateManyInput = {
@@ -691,6 +806,11 @@ export type BarangUncheckedUpdateManyInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangListRelationFilter = {
@@ -722,6 +842,11 @@ export type BarangCountOrderByAggregateInput = {
   akunHppId?: Prisma.SortOrder
   akunPersediaanId?: Prisma.SortOrder
   akunBebanId?: Prisma.SortOrder
+  satuanDurasi?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  sumber?: Prisma.SortOrder
+  hargaBelumDitetapkan?: Prisma.SortOrder
 }
 
 export type BarangAvgOrderByAggregateInput = {
@@ -729,6 +854,7 @@ export type BarangAvgOrderByAggregateInput = {
   hargaJual?: Prisma.SortOrder
   hargaMinimum?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
 }
 
 export type BarangMaxOrderByAggregateInput = {
@@ -750,6 +876,11 @@ export type BarangMaxOrderByAggregateInput = {
   akunHppId?: Prisma.SortOrder
   akunPersediaanId?: Prisma.SortOrder
   akunBebanId?: Prisma.SortOrder
+  satuanDurasi?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  sumber?: Prisma.SortOrder
+  hargaBelumDitetapkan?: Prisma.SortOrder
 }
 
 export type BarangMinOrderByAggregateInput = {
@@ -771,6 +902,11 @@ export type BarangMinOrderByAggregateInput = {
   akunHppId?: Prisma.SortOrder
   akunPersediaanId?: Prisma.SortOrder
   akunBebanId?: Prisma.SortOrder
+  satuanDurasi?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  sumber?: Prisma.SortOrder
+  hargaBelumDitetapkan?: Prisma.SortOrder
 }
 
 export type BarangSumOrderByAggregateInput = {
@@ -778,6 +914,7 @@ export type BarangSumOrderByAggregateInput = {
   hargaJual?: Prisma.SortOrder
   hargaMinimum?: Prisma.SortOrder
   stokMinimum?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
 }
 
 export type BarangScalarRelationFilter = {
@@ -1258,6 +1395,48 @@ export type BarangUpdateOneRequiredWithoutBarisKerusakanNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BarangUpdateToOneWithWhereWithoutBarisKerusakanInput, Prisma.BarangUpdateWithoutBarisKerusakanInput>, Prisma.BarangUncheckedUpdateWithoutBarisKerusakanInput>
 }
 
+export type BarangCreateNestedOneWithoutKomponenPaketInput = {
+  create?: Prisma.XOR<Prisma.BarangCreateWithoutKomponenPaketInput, Prisma.BarangUncheckedCreateWithoutKomponenPaketInput>
+  connectOrCreate?: Prisma.BarangCreateOrConnectWithoutKomponenPaketInput
+  connect?: Prisma.BarangWhereUniqueInput
+}
+
+export type BarangCreateNestedOneWithoutDipakaiPaketInput = {
+  create?: Prisma.XOR<Prisma.BarangCreateWithoutDipakaiPaketInput, Prisma.BarangUncheckedCreateWithoutDipakaiPaketInput>
+  connectOrCreate?: Prisma.BarangCreateOrConnectWithoutDipakaiPaketInput
+  connect?: Prisma.BarangWhereUniqueInput
+}
+
+export type BarangUpdateOneRequiredWithoutKomponenPaketNestedInput = {
+  create?: Prisma.XOR<Prisma.BarangCreateWithoutKomponenPaketInput, Prisma.BarangUncheckedCreateWithoutKomponenPaketInput>
+  connectOrCreate?: Prisma.BarangCreateOrConnectWithoutKomponenPaketInput
+  upsert?: Prisma.BarangUpsertWithoutKomponenPaketInput
+  connect?: Prisma.BarangWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BarangUpdateToOneWithWhereWithoutKomponenPaketInput, Prisma.BarangUpdateWithoutKomponenPaketInput>, Prisma.BarangUncheckedUpdateWithoutKomponenPaketInput>
+}
+
+export type BarangUpdateOneRequiredWithoutDipakaiPaketNestedInput = {
+  create?: Prisma.XOR<Prisma.BarangCreateWithoutDipakaiPaketInput, Prisma.BarangUncheckedCreateWithoutDipakaiPaketInput>
+  connectOrCreate?: Prisma.BarangCreateOrConnectWithoutDipakaiPaketInput
+  upsert?: Prisma.BarangUpsertWithoutDipakaiPaketInput
+  connect?: Prisma.BarangWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BarangUpdateToOneWithWhereWithoutDipakaiPaketInput, Prisma.BarangUpdateWithoutDipakaiPaketInput>, Prisma.BarangUncheckedUpdateWithoutDipakaiPaketInput>
+}
+
+export type BarangCreateNestedOneWithoutRiwayatHargaInput = {
+  create?: Prisma.XOR<Prisma.BarangCreateWithoutRiwayatHargaInput, Prisma.BarangUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.BarangCreateOrConnectWithoutRiwayatHargaInput
+  connect?: Prisma.BarangWhereUniqueInput
+}
+
+export type BarangUpdateOneRequiredWithoutRiwayatHargaNestedInput = {
+  create?: Prisma.XOR<Prisma.BarangCreateWithoutRiwayatHargaInput, Prisma.BarangUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.BarangCreateOrConnectWithoutRiwayatHargaInput
+  upsert?: Prisma.BarangUpsertWithoutRiwayatHargaInput
+  connect?: Prisma.BarangWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BarangUpdateToOneWithWhereWithoutRiwayatHargaInput, Prisma.BarangUpdateWithoutRiwayatHargaInput>, Prisma.BarangUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
 export type BarangCreateWithoutPerusahaanInput = {
   id?: string
   kode: string
@@ -1271,6 +1450,11 @@ export type BarangCreateWithoutPerusahaanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanCreateNestedManyWithoutBarangInput
@@ -1291,6 +1475,9 @@ export type BarangCreateWithoutPerusahaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutPerusahaanInput = {
@@ -1311,6 +1498,11 @@ export type BarangUncheckedCreateWithoutPerusahaanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -1326,6 +1518,9 @@ export type BarangUncheckedCreateWithoutPerusahaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutPerusahaanInput = {
@@ -1376,6 +1571,11 @@ export type BarangScalarWhereInput = {
   akunHppId?: Prisma.StringNullableFilter<"Barang"> | string | null
   akunPersediaanId?: Prisma.StringNullableFilter<"Barang"> | string | null
   akunBebanId?: Prisma.StringNullableFilter<"Barang"> | string | null
+  satuanDurasi?: Prisma.StringNullableFilter<"Barang"> | string | null
+  aktif?: Prisma.BoolFilter<"Barang"> | boolean
+  urutan?: Prisma.IntFilter<"Barang"> | number
+  sumber?: Prisma.StringNullableFilter<"Barang"> | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFilter<"Barang"> | boolean
 }
 
 export type BarangCreateWithoutKelompokInput = {
@@ -1391,6 +1591,11 @@ export type BarangCreateWithoutKelompokInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanCreateNestedManyWithoutBarangInput
@@ -1411,6 +1616,9 @@ export type BarangCreateWithoutKelompokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutKelompokInput = {
@@ -1431,6 +1639,11 @@ export type BarangUncheckedCreateWithoutKelompokInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -1446,6 +1659,9 @@ export type BarangUncheckedCreateWithoutKelompokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutKelompokInput = {
@@ -1487,6 +1703,11 @@ export type BarangCreateWithoutStokInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanCreateNestedManyWithoutBarangInput
@@ -1507,6 +1728,9 @@ export type BarangCreateWithoutStokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutStokInput = {
@@ -1528,6 +1752,11 @@ export type BarangUncheckedCreateWithoutStokInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPengiriman?: Prisma.BarisPengirimanUncheckedCreateNestedManyWithoutBarangInput
@@ -1542,6 +1771,9 @@ export type BarangUncheckedCreateWithoutStokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutStokInput = {
@@ -1573,6 +1805,11 @@ export type BarangUpdateWithoutStokInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUpdateManyWithoutBarangNestedInput
@@ -1593,6 +1830,9 @@ export type BarangUpdateWithoutStokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutStokInput = {
@@ -1614,6 +1854,11 @@ export type BarangUncheckedUpdateWithoutStokInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPengiriman?: Prisma.BarisPengirimanUncheckedUpdateManyWithoutBarangNestedInput
@@ -1628,6 +1873,9 @@ export type BarangUncheckedUpdateWithoutStokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPenawaranInput = {
@@ -1643,6 +1891,11 @@ export type BarangCreateWithoutBarisPenawaranInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -1663,6 +1916,9 @@ export type BarangCreateWithoutBarisPenawaranInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPenawaranInput = {
@@ -1684,6 +1940,11 @@ export type BarangUncheckedCreateWithoutBarisPenawaranInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPengiriman?: Prisma.BarisPengirimanUncheckedCreateNestedManyWithoutBarangInput
@@ -1698,6 +1959,9 @@ export type BarangUncheckedCreateWithoutBarisPenawaranInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPenawaranInput = {
@@ -1729,6 +1993,11 @@ export type BarangUpdateWithoutBarisPenawaranInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -1749,6 +2018,9 @@ export type BarangUpdateWithoutBarisPenawaranInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPenawaranInput = {
@@ -1770,6 +2042,11 @@ export type BarangUncheckedUpdateWithoutBarisPenawaranInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPengiriman?: Prisma.BarisPengirimanUncheckedUpdateManyWithoutBarangNestedInput
@@ -1784,6 +2061,9 @@ export type BarangUncheckedUpdateWithoutBarisPenawaranInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPesananPenjualanInput = {
@@ -1799,6 +2079,11 @@ export type BarangCreateWithoutBarisPesananPenjualanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -1819,6 +2104,9 @@ export type BarangCreateWithoutBarisPesananPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPesananPenjualanInput = {
@@ -1840,6 +2128,11 @@ export type BarangUncheckedCreateWithoutBarisPesananPenjualanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPengiriman?: Prisma.BarisPengirimanUncheckedCreateNestedManyWithoutBarangInput
@@ -1854,6 +2147,9 @@ export type BarangUncheckedCreateWithoutBarisPesananPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPesananPenjualanInput = {
@@ -1885,6 +2181,11 @@ export type BarangUpdateWithoutBarisPesananPenjualanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -1905,6 +2206,9 @@ export type BarangUpdateWithoutBarisPesananPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPesananPenjualanInput = {
@@ -1926,6 +2230,11 @@ export type BarangUncheckedUpdateWithoutBarisPesananPenjualanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPengiriman?: Prisma.BarisPengirimanUncheckedUpdateManyWithoutBarangNestedInput
@@ -1940,6 +2249,9 @@ export type BarangUncheckedUpdateWithoutBarisPesananPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPengirimanInput = {
@@ -1955,6 +2267,11 @@ export type BarangCreateWithoutBarisPengirimanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -1975,6 +2292,9 @@ export type BarangCreateWithoutBarisPengirimanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPengirimanInput = {
@@ -1996,6 +2316,11 @@ export type BarangUncheckedCreateWithoutBarisPengirimanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2010,6 +2335,9 @@ export type BarangUncheckedCreateWithoutBarisPengirimanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPengirimanInput = {
@@ -2041,6 +2369,11 @@ export type BarangUpdateWithoutBarisPengirimanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2061,6 +2394,9 @@ export type BarangUpdateWithoutBarisPengirimanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPengirimanInput = {
@@ -2082,6 +2418,11 @@ export type BarangUncheckedUpdateWithoutBarisPengirimanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -2096,6 +2437,9 @@ export type BarangUncheckedUpdateWithoutBarisPengirimanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisFakturPenjualanInput = {
@@ -2111,6 +2455,11 @@ export type BarangCreateWithoutBarisFakturPenjualanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -2131,6 +2480,9 @@ export type BarangCreateWithoutBarisFakturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisFakturPenjualanInput = {
@@ -2152,6 +2504,11 @@ export type BarangUncheckedCreateWithoutBarisFakturPenjualanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2166,6 +2523,9 @@ export type BarangUncheckedCreateWithoutBarisFakturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisFakturPenjualanInput = {
@@ -2197,6 +2557,11 @@ export type BarangUpdateWithoutBarisFakturPenjualanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2217,6 +2582,9 @@ export type BarangUpdateWithoutBarisFakturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisFakturPenjualanInput = {
@@ -2238,6 +2606,11 @@ export type BarangUncheckedUpdateWithoutBarisFakturPenjualanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -2252,6 +2625,9 @@ export type BarangUncheckedUpdateWithoutBarisFakturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisReturPenjualanInput = {
@@ -2267,6 +2643,11 @@ export type BarangCreateWithoutBarisReturPenjualanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -2287,6 +2668,9 @@ export type BarangCreateWithoutBarisReturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisReturPenjualanInput = {
@@ -2308,6 +2692,11 @@ export type BarangUncheckedCreateWithoutBarisReturPenjualanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2322,6 +2711,9 @@ export type BarangUncheckedCreateWithoutBarisReturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisReturPenjualanInput = {
@@ -2353,6 +2745,11 @@ export type BarangUpdateWithoutBarisReturPenjualanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2373,6 +2770,9 @@ export type BarangUpdateWithoutBarisReturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisReturPenjualanInput = {
@@ -2394,6 +2794,11 @@ export type BarangUncheckedUpdateWithoutBarisReturPenjualanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -2408,6 +2813,9 @@ export type BarangUncheckedUpdateWithoutBarisReturPenjualanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPesananPembelianInput = {
@@ -2423,6 +2831,11 @@ export type BarangCreateWithoutBarisPesananPembelianInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -2443,6 +2856,9 @@ export type BarangCreateWithoutBarisPesananPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPesananPembelianInput = {
@@ -2464,6 +2880,11 @@ export type BarangUncheckedCreateWithoutBarisPesananPembelianInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2478,6 +2899,9 @@ export type BarangUncheckedCreateWithoutBarisPesananPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPesananPembelianInput = {
@@ -2509,6 +2933,11 @@ export type BarangUpdateWithoutBarisPesananPembelianInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2529,6 +2958,9 @@ export type BarangUpdateWithoutBarisPesananPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPesananPembelianInput = {
@@ -2550,6 +2982,11 @@ export type BarangUncheckedUpdateWithoutBarisPesananPembelianInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -2564,6 +3001,9 @@ export type BarangUncheckedUpdateWithoutBarisPesananPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPenerimaanBarangInput = {
@@ -2579,6 +3019,11 @@ export type BarangCreateWithoutBarisPenerimaanBarangInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -2599,6 +3044,9 @@ export type BarangCreateWithoutBarisPenerimaanBarangInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPenerimaanBarangInput = {
@@ -2620,6 +3068,11 @@ export type BarangUncheckedCreateWithoutBarisPenerimaanBarangInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2634,6 +3087,9 @@ export type BarangUncheckedCreateWithoutBarisPenerimaanBarangInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPenerimaanBarangInput = {
@@ -2665,6 +3121,11 @@ export type BarangUpdateWithoutBarisPenerimaanBarangInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2685,6 +3146,9 @@ export type BarangUpdateWithoutBarisPenerimaanBarangInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPenerimaanBarangInput = {
@@ -2706,6 +3170,11 @@ export type BarangUncheckedUpdateWithoutBarisPenerimaanBarangInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -2720,6 +3189,9 @@ export type BarangUncheckedUpdateWithoutBarisPenerimaanBarangInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisFakturPembelianInput = {
@@ -2735,6 +3207,11 @@ export type BarangCreateWithoutBarisFakturPembelianInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -2755,6 +3232,9 @@ export type BarangCreateWithoutBarisFakturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisFakturPembelianInput = {
@@ -2776,6 +3256,11 @@ export type BarangUncheckedCreateWithoutBarisFakturPembelianInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2790,6 +3275,9 @@ export type BarangUncheckedCreateWithoutBarisFakturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisFakturPembelianInput = {
@@ -2821,6 +3309,11 @@ export type BarangUpdateWithoutBarisFakturPembelianInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2841,6 +3334,9 @@ export type BarangUpdateWithoutBarisFakturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisFakturPembelianInput = {
@@ -2862,6 +3358,11 @@ export type BarangUncheckedUpdateWithoutBarisFakturPembelianInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -2876,6 +3377,9 @@ export type BarangUncheckedUpdateWithoutBarisFakturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisReturPembelianInput = {
@@ -2891,6 +3395,11 @@ export type BarangCreateWithoutBarisReturPembelianInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -2911,6 +3420,9 @@ export type BarangCreateWithoutBarisReturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisReturPembelianInput = {
@@ -2932,6 +3444,11 @@ export type BarangUncheckedCreateWithoutBarisReturPembelianInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -2946,6 +3463,9 @@ export type BarangUncheckedCreateWithoutBarisReturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisReturPembelianInput = {
@@ -2977,6 +3497,11 @@ export type BarangUpdateWithoutBarisReturPembelianInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -2997,6 +3522,9 @@ export type BarangUpdateWithoutBarisReturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisReturPembelianInput = {
@@ -3018,6 +3546,11 @@ export type BarangUncheckedUpdateWithoutBarisReturPembelianInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -3032,6 +3565,9 @@ export type BarangUncheckedUpdateWithoutBarisReturPembelianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutAkunPendapatanInput = {
@@ -3047,6 +3583,11 @@ export type BarangCreateWithoutAkunPendapatanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3067,6 +3608,9 @@ export type BarangCreateWithoutAkunPendapatanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutAkunPendapatanInput = {
@@ -3087,6 +3631,11 @@ export type BarangUncheckedCreateWithoutAkunPendapatanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3102,6 +3651,9 @@ export type BarangUncheckedCreateWithoutAkunPendapatanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutAkunPendapatanInput = {
@@ -3127,6 +3679,11 @@ export type BarangCreateWithoutAkunHppInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3147,6 +3704,9 @@ export type BarangCreateWithoutAkunHppInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutAkunHppInput = {
@@ -3167,6 +3727,11 @@ export type BarangUncheckedCreateWithoutAkunHppInput = {
   akunPendapatanId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3182,6 +3747,9 @@ export type BarangUncheckedCreateWithoutAkunHppInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutAkunHppInput = {
@@ -3207,6 +3775,11 @@ export type BarangCreateWithoutAkunPersediaanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3227,6 +3800,9 @@ export type BarangCreateWithoutAkunPersediaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutAkunPersediaanInput = {
@@ -3247,6 +3823,11 @@ export type BarangUncheckedCreateWithoutAkunPersediaanInput = {
   akunPendapatanId?: string | null
   akunHppId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3262,6 +3843,9 @@ export type BarangUncheckedCreateWithoutAkunPersediaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutAkunPersediaanInput = {
@@ -3287,6 +3871,11 @@ export type BarangCreateWithoutAkunBebanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3307,6 +3896,9 @@ export type BarangCreateWithoutAkunBebanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutAkunBebanInput = {
@@ -3327,6 +3919,11 @@ export type BarangUncheckedCreateWithoutAkunBebanInput = {
   akunPendapatanId?: string | null
   akunHppId?: string | null
   akunPersediaanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3342,6 +3939,9 @@ export type BarangUncheckedCreateWithoutAkunBebanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutAkunBebanInput = {
@@ -3431,6 +4031,11 @@ export type BarangCreateWithoutBarisPindahInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3451,6 +4056,9 @@ export type BarangCreateWithoutBarisPindahInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPindahInput = {
@@ -3472,6 +4080,11 @@ export type BarangUncheckedCreateWithoutBarisPindahInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3486,6 +4099,9 @@ export type BarangUncheckedCreateWithoutBarisPindahInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPindahInput = {
@@ -3517,6 +4133,11 @@ export type BarangUpdateWithoutBarisPindahInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -3537,6 +4158,9 @@ export type BarangUpdateWithoutBarisPindahInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPindahInput = {
@@ -3558,6 +4182,11 @@ export type BarangUncheckedUpdateWithoutBarisPindahInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -3572,6 +4201,9 @@ export type BarangUncheckedUpdateWithoutBarisPindahInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPenyesuaianInput = {
@@ -3587,6 +4219,11 @@ export type BarangCreateWithoutBarisPenyesuaianInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3607,6 +4244,9 @@ export type BarangCreateWithoutBarisPenyesuaianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPenyesuaianInput = {
@@ -3628,6 +4268,11 @@ export type BarangUncheckedCreateWithoutBarisPenyesuaianInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3642,6 +4287,9 @@ export type BarangUncheckedCreateWithoutBarisPenyesuaianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPenyesuaianInput = {
@@ -3673,6 +4321,11 @@ export type BarangUpdateWithoutBarisPenyesuaianInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -3693,6 +4346,9 @@ export type BarangUpdateWithoutBarisPenyesuaianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPenyesuaianInput = {
@@ -3714,6 +4370,11 @@ export type BarangUncheckedUpdateWithoutBarisPenyesuaianInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -3728,6 +4389,9 @@ export type BarangUncheckedUpdateWithoutBarisPenyesuaianInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutFotoInput = {
@@ -3743,6 +4407,11 @@ export type BarangCreateWithoutFotoInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3763,6 +4432,9 @@ export type BarangCreateWithoutFotoInput = {
   barisPindah?: Prisma.BarisPindahBarangCreateNestedManyWithoutBarangInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutFotoInput = {
@@ -3784,6 +4456,11 @@ export type BarangUncheckedCreateWithoutFotoInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3798,6 +4475,9 @@ export type BarangUncheckedCreateWithoutFotoInput = {
   barisPindah?: Prisma.BarisPindahBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutFotoInput = {
@@ -3829,6 +4509,11 @@ export type BarangUpdateWithoutFotoInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -3849,6 +4534,9 @@ export type BarangUpdateWithoutFotoInput = {
   barisPindah?: Prisma.BarisPindahBarangUpdateManyWithoutBarangNestedInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutFotoInput = {
@@ -3870,6 +4558,11 @@ export type BarangUncheckedUpdateWithoutFotoInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -3884,6 +4577,9 @@ export type BarangUncheckedUpdateWithoutFotoInput = {
   barisPindah?: Prisma.BarisPindahBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisPeminjamanInput = {
@@ -3899,6 +4595,11 @@ export type BarangCreateWithoutBarisPeminjamanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -3919,6 +4620,9 @@ export type BarangCreateWithoutBarisPeminjamanInput = {
   barisPindah?: Prisma.BarisPindahBarangCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisPeminjamanInput = {
@@ -3940,6 +4644,11 @@ export type BarangUncheckedCreateWithoutBarisPeminjamanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -3954,6 +4663,9 @@ export type BarangUncheckedCreateWithoutBarisPeminjamanInput = {
   barisPindah?: Prisma.BarisPindahBarangUncheckedCreateNestedManyWithoutBarangInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisPeminjamanInput = {
@@ -3985,6 +4697,11 @@ export type BarangUpdateWithoutBarisPeminjamanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -4005,6 +4722,9 @@ export type BarangUpdateWithoutBarisPeminjamanInput = {
   barisPindah?: Prisma.BarisPindahBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisPeminjamanInput = {
@@ -4026,6 +4746,11 @@ export type BarangUncheckedUpdateWithoutBarisPeminjamanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4040,6 +4765,9 @@ export type BarangUncheckedUpdateWithoutBarisPeminjamanInput = {
   barisPindah?: Prisma.BarisPindahBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangCreateWithoutBarisKerusakanInput = {
@@ -4055,6 +4783,11 @@ export type BarangCreateWithoutBarisKerusakanInput = {
   stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: string | null
   dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
   stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
@@ -4075,6 +4808,9 @@ export type BarangCreateWithoutBarisKerusakanInput = {
   barisPindah?: Prisma.BarisPindahBarangCreateNestedManyWithoutBarangInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
 }
 
 export type BarangUncheckedCreateWithoutBarisKerusakanInput = {
@@ -4096,6 +4832,11 @@ export type BarangUncheckedCreateWithoutBarisKerusakanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
   stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
@@ -4110,6 +4851,9 @@ export type BarangUncheckedCreateWithoutBarisKerusakanInput = {
   barisPindah?: Prisma.BarisPindahBarangUncheckedCreateNestedManyWithoutBarangInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
   foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
 }
 
 export type BarangCreateOrConnectWithoutBarisKerusakanInput = {
@@ -4141,6 +4885,11 @@ export type BarangUpdateWithoutBarisKerusakanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -4161,6 +4910,9 @@ export type BarangUpdateWithoutBarisKerusakanInput = {
   barisPindah?: Prisma.BarisPindahBarangUpdateManyWithoutBarangNestedInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutBarisKerusakanInput = {
@@ -4182,6 +4934,11 @@ export type BarangUncheckedUpdateWithoutBarisKerusakanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4196,6 +4953,573 @@ export type BarangUncheckedUpdateWithoutBarisKerusakanInput = {
   barisPindah?: Prisma.BarisPindahBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
+}
+
+export type BarangCreateWithoutKomponenPaketInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis?: $Enums.JenisBarang
+  satuan?: string
+  warna?: string | null
+  hargaBeli?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: string | null
+  dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
+  kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
+  stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanCreateNestedManyWithoutBarangInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanCreateNestedManyWithoutBarangInput
+  barisPengiriman?: Prisma.BarisPengirimanCreateNestedManyWithoutBarangInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanCreateNestedManyWithoutBarangInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanCreateNestedManyWithoutBarangInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianCreateNestedManyWithoutBarangInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangCreateNestedManyWithoutBarangInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianCreateNestedManyWithoutBarangInput
+  barisReturPembelian?: Prisma.BarisReturPembelianCreateNestedManyWithoutBarangInput
+  akunPendapatan?: Prisma.AkunCreateNestedOneWithoutBarangPendapatanInput
+  akunHpp?: Prisma.AkunCreateNestedOneWithoutBarangHppInput
+  akunPersediaan?: Prisma.AkunCreateNestedOneWithoutBarangPersediaanInput
+  akunBeban?: Prisma.AkunCreateNestedOneWithoutBarangBebanInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanCreateNestedManyWithoutBarangInput
+  barisPindah?: Prisma.BarisPindahBarangCreateNestedManyWithoutBarangInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
+  foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
+}
+
+export type BarangUncheckedCreateWithoutKomponenPaketInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis?: $Enums.JenisBarang
+  kelompokId?: string | null
+  satuan?: string
+  warna?: string | null
+  hargaBeli?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: string | null
+  perusahaanId?: string | null
+  dibuatPada?: Date | string
+  akunPendapatanId?: string | null
+  akunHppId?: string | null
+  akunPersediaanId?: string | null
+  akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
+  stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPengiriman?: Prisma.BarisPengirimanUncheckedCreateNestedManyWithoutBarangInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUncheckedCreateNestedManyWithoutBarangInput
+  barisPindah?: Prisma.BarisPindahBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
+  foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
+}
+
+export type BarangCreateOrConnectWithoutKomponenPaketInput = {
+  where: Prisma.BarangWhereUniqueInput
+  create: Prisma.XOR<Prisma.BarangCreateWithoutKomponenPaketInput, Prisma.BarangUncheckedCreateWithoutKomponenPaketInput>
+}
+
+export type BarangCreateWithoutDipakaiPaketInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis?: $Enums.JenisBarang
+  satuan?: string
+  warna?: string | null
+  hargaBeli?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: string | null
+  dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
+  kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
+  stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanCreateNestedManyWithoutBarangInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanCreateNestedManyWithoutBarangInput
+  barisPengiriman?: Prisma.BarisPengirimanCreateNestedManyWithoutBarangInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanCreateNestedManyWithoutBarangInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanCreateNestedManyWithoutBarangInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianCreateNestedManyWithoutBarangInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangCreateNestedManyWithoutBarangInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianCreateNestedManyWithoutBarangInput
+  barisReturPembelian?: Prisma.BarisReturPembelianCreateNestedManyWithoutBarangInput
+  akunPendapatan?: Prisma.AkunCreateNestedOneWithoutBarangPendapatanInput
+  akunHpp?: Prisma.AkunCreateNestedOneWithoutBarangHppInput
+  akunPersediaan?: Prisma.AkunCreateNestedOneWithoutBarangPersediaanInput
+  akunBeban?: Prisma.AkunCreateNestedOneWithoutBarangBebanInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanCreateNestedManyWithoutBarangInput
+  barisPindah?: Prisma.BarisPindahBarangCreateNestedManyWithoutBarangInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
+  foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangCreateNestedManyWithoutBarangInput
+}
+
+export type BarangUncheckedCreateWithoutDipakaiPaketInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis?: $Enums.JenisBarang
+  kelompokId?: string | null
+  satuan?: string
+  warna?: string | null
+  hargaBeli?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: string | null
+  perusahaanId?: string | null
+  dibuatPada?: Date | string
+  akunPendapatanId?: string | null
+  akunHppId?: string | null
+  akunPersediaanId?: string | null
+  akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
+  stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPengiriman?: Prisma.BarisPengirimanUncheckedCreateNestedManyWithoutBarangInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUncheckedCreateNestedManyWithoutBarangInput
+  barisPindah?: Prisma.BarisPindahBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
+  foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedCreateNestedManyWithoutBarangInput
+}
+
+export type BarangCreateOrConnectWithoutDipakaiPaketInput = {
+  where: Prisma.BarangWhereUniqueInput
+  create: Prisma.XOR<Prisma.BarangCreateWithoutDipakaiPaketInput, Prisma.BarangUncheckedCreateWithoutDipakaiPaketInput>
+}
+
+export type BarangUpsertWithoutKomponenPaketInput = {
+  update: Prisma.XOR<Prisma.BarangUpdateWithoutKomponenPaketInput, Prisma.BarangUncheckedUpdateWithoutKomponenPaketInput>
+  create: Prisma.XOR<Prisma.BarangCreateWithoutKomponenPaketInput, Prisma.BarangUncheckedCreateWithoutKomponenPaketInput>
+  where?: Prisma.BarangWhereInput
+}
+
+export type BarangUpdateToOneWithWhereWithoutKomponenPaketInput = {
+  where?: Prisma.BarangWhereInput
+  data: Prisma.XOR<Prisma.BarangUpdateWithoutKomponenPaketInput, Prisma.BarangUncheckedUpdateWithoutKomponenPaketInput>
+}
+
+export type BarangUpdateWithoutKomponenPaketInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisBarangFieldUpdateOperationsInput | $Enums.JenisBarang
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBeli?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
+  stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUpdateManyWithoutBarangNestedInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUpdateManyWithoutBarangNestedInput
+  barisPengiriman?: Prisma.BarisPengirimanUpdateManyWithoutBarangNestedInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUpdateManyWithoutBarangNestedInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUpdateManyWithoutBarangNestedInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUpdateManyWithoutBarangNestedInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUpdateManyWithoutBarangNestedInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUpdateManyWithoutBarangNestedInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUpdateManyWithoutBarangNestedInput
+  akunPendapatan?: Prisma.AkunUpdateOneWithoutBarangPendapatanNestedInput
+  akunHpp?: Prisma.AkunUpdateOneWithoutBarangHppNestedInput
+  akunPersediaan?: Prisma.AkunUpdateOneWithoutBarangPersediaanNestedInput
+  akunBeban?: Prisma.AkunUpdateOneWithoutBarangBebanNestedInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUpdateManyWithoutBarangNestedInput
+  barisPindah?: Prisma.BarisPindahBarangUpdateManyWithoutBarangNestedInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
+  foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
+}
+
+export type BarangUncheckedUpdateWithoutKomponenPaketInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisBarangFieldUpdateOperationsInput | $Enums.JenisBarang
+  kelompokId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBeli?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPengiriman?: Prisma.BarisPengirimanUncheckedUpdateManyWithoutBarangNestedInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPindah?: Prisma.BarisPindahBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
+}
+
+export type BarangUpsertWithoutDipakaiPaketInput = {
+  update: Prisma.XOR<Prisma.BarangUpdateWithoutDipakaiPaketInput, Prisma.BarangUncheckedUpdateWithoutDipakaiPaketInput>
+  create: Prisma.XOR<Prisma.BarangCreateWithoutDipakaiPaketInput, Prisma.BarangUncheckedCreateWithoutDipakaiPaketInput>
+  where?: Prisma.BarangWhereInput
+}
+
+export type BarangUpdateToOneWithWhereWithoutDipakaiPaketInput = {
+  where?: Prisma.BarangWhereInput
+  data: Prisma.XOR<Prisma.BarangUpdateWithoutDipakaiPaketInput, Prisma.BarangUncheckedUpdateWithoutDipakaiPaketInput>
+}
+
+export type BarangUpdateWithoutDipakaiPaketInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisBarangFieldUpdateOperationsInput | $Enums.JenisBarang
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBeli?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
+  stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUpdateManyWithoutBarangNestedInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUpdateManyWithoutBarangNestedInput
+  barisPengiriman?: Prisma.BarisPengirimanUpdateManyWithoutBarangNestedInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUpdateManyWithoutBarangNestedInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUpdateManyWithoutBarangNestedInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUpdateManyWithoutBarangNestedInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUpdateManyWithoutBarangNestedInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUpdateManyWithoutBarangNestedInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUpdateManyWithoutBarangNestedInput
+  akunPendapatan?: Prisma.AkunUpdateOneWithoutBarangPendapatanNestedInput
+  akunHpp?: Prisma.AkunUpdateOneWithoutBarangHppNestedInput
+  akunPersediaan?: Prisma.AkunUpdateOneWithoutBarangPersediaanNestedInput
+  akunBeban?: Prisma.AkunUpdateOneWithoutBarangBebanNestedInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUpdateManyWithoutBarangNestedInput
+  barisPindah?: Prisma.BarisPindahBarangUpdateManyWithoutBarangNestedInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
+  foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
+}
+
+export type BarangUncheckedUpdateWithoutDipakaiPaketInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisBarangFieldUpdateOperationsInput | $Enums.JenisBarang
+  kelompokId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBeli?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPengiriman?: Prisma.BarisPengirimanUncheckedUpdateManyWithoutBarangNestedInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPindah?: Prisma.BarisPindahBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
+}
+
+export type BarangCreateWithoutRiwayatHargaInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis?: $Enums.JenisBarang
+  satuan?: string
+  warna?: string | null
+  hargaBeli?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: string | null
+  dibuatPada?: Date | string
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
+  kelompok?: Prisma.KelompokBarangCreateNestedOneWithoutBarangInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutBarangInput
+  stok?: Prisma.StokBarangCreateNestedManyWithoutBarangInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanCreateNestedManyWithoutBarangInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanCreateNestedManyWithoutBarangInput
+  barisPengiriman?: Prisma.BarisPengirimanCreateNestedManyWithoutBarangInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanCreateNestedManyWithoutBarangInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanCreateNestedManyWithoutBarangInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianCreateNestedManyWithoutBarangInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangCreateNestedManyWithoutBarangInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianCreateNestedManyWithoutBarangInput
+  barisReturPembelian?: Prisma.BarisReturPembelianCreateNestedManyWithoutBarangInput
+  akunPendapatan?: Prisma.AkunCreateNestedOneWithoutBarangPendapatanInput
+  akunHpp?: Prisma.AkunCreateNestedOneWithoutBarangHppInput
+  akunPersediaan?: Prisma.AkunCreateNestedOneWithoutBarangPersediaanInput
+  akunBeban?: Prisma.AkunCreateNestedOneWithoutBarangBebanInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanCreateNestedManyWithoutBarangInput
+  barisPindah?: Prisma.BarisPindahBarangCreateNestedManyWithoutBarangInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangCreateNestedManyWithoutBarangInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangCreateNestedManyWithoutBarangInput
+  foto?: Prisma.FotoCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangCreateNestedManyWithoutKomponenInput
+}
+
+export type BarangUncheckedCreateWithoutRiwayatHargaInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis?: $Enums.JenisBarang
+  kelompokId?: string | null
+  satuan?: string
+  warna?: string | null
+  hargaBeli?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: string | null
+  perusahaanId?: string | null
+  dibuatPada?: Date | string
+  akunPendapatanId?: string | null
+  akunHppId?: string | null
+  akunPersediaanId?: string | null
+  akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
+  stok?: Prisma.StokBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPengiriman?: Prisma.BarisPengirimanUncheckedCreateNestedManyWithoutBarangInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUncheckedCreateNestedManyWithoutBarangInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUncheckedCreateNestedManyWithoutBarangInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUncheckedCreateNestedManyWithoutBarangInput
+  barisPindah?: Prisma.BarisPindahBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedCreateNestedManyWithoutBarangInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedCreateNestedManyWithoutBarangInput
+  foto?: Prisma.FotoUncheckedCreateNestedManyWithoutBarangInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutPaketInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedCreateNestedManyWithoutKomponenInput
+}
+
+export type BarangCreateOrConnectWithoutRiwayatHargaInput = {
+  where: Prisma.BarangWhereUniqueInput
+  create: Prisma.XOR<Prisma.BarangCreateWithoutRiwayatHargaInput, Prisma.BarangUncheckedCreateWithoutRiwayatHargaInput>
+}
+
+export type BarangUpsertWithoutRiwayatHargaInput = {
+  update: Prisma.XOR<Prisma.BarangUpdateWithoutRiwayatHargaInput, Prisma.BarangUncheckedUpdateWithoutRiwayatHargaInput>
+  create: Prisma.XOR<Prisma.BarangCreateWithoutRiwayatHargaInput, Prisma.BarangUncheckedCreateWithoutRiwayatHargaInput>
+  where?: Prisma.BarangWhereInput
+}
+
+export type BarangUpdateToOneWithWhereWithoutRiwayatHargaInput = {
+  where?: Prisma.BarangWhereInput
+  data: Prisma.XOR<Prisma.BarangUpdateWithoutRiwayatHargaInput, Prisma.BarangUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
+export type BarangUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisBarangFieldUpdateOperationsInput | $Enums.JenisBarang
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBeli?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
+  stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUpdateManyWithoutBarangNestedInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUpdateManyWithoutBarangNestedInput
+  barisPengiriman?: Prisma.BarisPengirimanUpdateManyWithoutBarangNestedInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUpdateManyWithoutBarangNestedInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUpdateManyWithoutBarangNestedInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUpdateManyWithoutBarangNestedInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUpdateManyWithoutBarangNestedInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUpdateManyWithoutBarangNestedInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUpdateManyWithoutBarangNestedInput
+  akunPendapatan?: Prisma.AkunUpdateOneWithoutBarangPendapatanNestedInput
+  akunHpp?: Prisma.AkunUpdateOneWithoutBarangHppNestedInput
+  akunPersediaan?: Prisma.AkunUpdateOneWithoutBarangPersediaanNestedInput
+  akunBeban?: Prisma.AkunUpdateOneWithoutBarangBebanNestedInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUpdateManyWithoutBarangNestedInput
+  barisPindah?: Prisma.BarisPindahBarangUpdateManyWithoutBarangNestedInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
+  foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+}
+
+export type BarangUncheckedUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisBarangFieldUpdateOperationsInput | $Enums.JenisBarang
+  kelompokId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBeli?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaJual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPengiriman?: Prisma.BarisPengirimanUncheckedUpdateManyWithoutBarangNestedInput
+  barisFakturPenjualan?: Prisma.BarisFakturPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisReturPenjualan?: Prisma.BarisReturPenjualanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPesananPembelian?: Prisma.BarisPesananPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenerimaanBarang?: Prisma.BarisPenerimaanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisFakturPembelian?: Prisma.BarisFakturPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisReturPembelian?: Prisma.BarisReturPembelianUncheckedUpdateManyWithoutBarangNestedInput
+  barisPenyesuaian?: Prisma.BarisPenyesuaianPersediaanUncheckedUpdateManyWithoutBarangNestedInput
+  barisPindah?: Prisma.BarisPindahBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
+  foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
 }
 
 export type BarangCreateManyPerusahaanInput = {
@@ -4216,6 +5540,11 @@ export type BarangCreateManyPerusahaanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangUpdateWithoutPerusahaanInput = {
@@ -4231,6 +5560,11 @@ export type BarangUpdateWithoutPerusahaanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUpdateManyWithoutBarangNestedInput
@@ -4251,6 +5585,9 @@ export type BarangUpdateWithoutPerusahaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutPerusahaanInput = {
@@ -4271,6 +5608,11 @@ export type BarangUncheckedUpdateWithoutPerusahaanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4286,6 +5628,9 @@ export type BarangUncheckedUpdateWithoutPerusahaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateManyWithoutPerusahaanInput = {
@@ -4306,6 +5651,11 @@ export type BarangUncheckedUpdateManyWithoutPerusahaanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangCreateManyKelompokInput = {
@@ -4326,6 +5676,11 @@ export type BarangCreateManyKelompokInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangUpdateWithoutKelompokInput = {
@@ -4341,6 +5696,11 @@ export type BarangUpdateWithoutKelompokInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUpdateManyWithoutBarangNestedInput
@@ -4361,6 +5721,9 @@ export type BarangUpdateWithoutKelompokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutKelompokInput = {
@@ -4381,6 +5744,11 @@ export type BarangUncheckedUpdateWithoutKelompokInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4396,6 +5764,9 @@ export type BarangUncheckedUpdateWithoutKelompokInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateManyWithoutKelompokInput = {
@@ -4416,6 +5787,11 @@ export type BarangUncheckedUpdateManyWithoutKelompokInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangCreateManyAkunPendapatanInput = {
@@ -4436,6 +5812,11 @@ export type BarangCreateManyAkunPendapatanInput = {
   akunHppId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangCreateManyAkunHppInput = {
@@ -4456,6 +5837,11 @@ export type BarangCreateManyAkunHppInput = {
   akunPendapatanId?: string | null
   akunPersediaanId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangCreateManyAkunPersediaanInput = {
@@ -4476,6 +5862,11 @@ export type BarangCreateManyAkunPersediaanInput = {
   akunPendapatanId?: string | null
   akunHppId?: string | null
   akunBebanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangCreateManyAkunBebanInput = {
@@ -4496,6 +5887,11 @@ export type BarangCreateManyAkunBebanInput = {
   akunPendapatanId?: string | null
   akunHppId?: string | null
   akunPersediaanId?: string | null
+  satuanDurasi?: string | null
+  aktif?: boolean
+  urutan?: number
+  sumber?: string | null
+  hargaBelumDitetapkan?: boolean
 }
 
 export type BarangUpdateWithoutAkunPendapatanInput = {
@@ -4511,6 +5907,11 @@ export type BarangUpdateWithoutAkunPendapatanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -4531,6 +5932,9 @@ export type BarangUpdateWithoutAkunPendapatanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutAkunPendapatanInput = {
@@ -4551,6 +5955,11 @@ export type BarangUncheckedUpdateWithoutAkunPendapatanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4566,6 +5975,9 @@ export type BarangUncheckedUpdateWithoutAkunPendapatanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateManyWithoutAkunPendapatanInput = {
@@ -4586,6 +5998,11 @@ export type BarangUncheckedUpdateManyWithoutAkunPendapatanInput = {
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangUpdateWithoutAkunHppInput = {
@@ -4601,6 +6018,11 @@ export type BarangUpdateWithoutAkunHppInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -4621,6 +6043,9 @@ export type BarangUpdateWithoutAkunHppInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutAkunHppInput = {
@@ -4641,6 +6066,11 @@ export type BarangUncheckedUpdateWithoutAkunHppInput = {
   akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4656,6 +6086,9 @@ export type BarangUncheckedUpdateWithoutAkunHppInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateManyWithoutAkunHppInput = {
@@ -4676,6 +6109,11 @@ export type BarangUncheckedUpdateManyWithoutAkunHppInput = {
   akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangUpdateWithoutAkunPersediaanInput = {
@@ -4691,6 +6129,11 @@ export type BarangUpdateWithoutAkunPersediaanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -4711,6 +6154,9 @@ export type BarangUpdateWithoutAkunPersediaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutAkunPersediaanInput = {
@@ -4731,6 +6177,11 @@ export type BarangUncheckedUpdateWithoutAkunPersediaanInput = {
   akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4746,6 +6197,9 @@ export type BarangUncheckedUpdateWithoutAkunPersediaanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateManyWithoutAkunPersediaanInput = {
@@ -4766,6 +6220,11 @@ export type BarangUncheckedUpdateManyWithoutAkunPersediaanInput = {
   akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunBebanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BarangUpdateWithoutAkunBebanInput = {
@@ -4781,6 +6240,11 @@ export type BarangUpdateWithoutAkunBebanInput = {
   stokMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   kelompok?: Prisma.KelompokBarangUpdateOneWithoutBarangNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneWithoutBarangNestedInput
   stok?: Prisma.StokBarangUpdateManyWithoutBarangNestedInput
@@ -4801,6 +6265,9 @@ export type BarangUpdateWithoutAkunBebanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateWithoutAkunBebanInput = {
@@ -4821,6 +6288,11 @@ export type BarangUncheckedUpdateWithoutAkunBebanInput = {
   akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stok?: Prisma.StokBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisPenawaran?: Prisma.BarisPenawaranPenjualanUncheckedUpdateManyWithoutBarangNestedInput
   barisPesananPenjualan?: Prisma.BarisPesananPenjualanUncheckedUpdateManyWithoutBarangNestedInput
@@ -4836,6 +6308,9 @@ export type BarangUncheckedUpdateWithoutAkunBebanInput = {
   barisPeminjaman?: Prisma.BarisPeminjamanBarangUncheckedUpdateManyWithoutBarangNestedInput
   barisKerusakan?: Prisma.BarisKerusakanBarangUncheckedUpdateManyWithoutBarangNestedInput
   foto?: Prisma.FotoUncheckedUpdateManyWithoutBarangNestedInput
+  komponenPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutPaketNestedInput
+  dipakaiPaket?: Prisma.KomponenPaketBarangUncheckedUpdateManyWithoutKomponenNestedInput
+  riwayatHarga?: Prisma.RiwayatHargaBarangUncheckedUpdateManyWithoutBarangNestedInput
 }
 
 export type BarangUncheckedUpdateManyWithoutAkunBebanInput = {
@@ -4856,6 +6331,11 @@ export type BarangUncheckedUpdateManyWithoutAkunBebanInput = {
   akunPendapatanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunHppId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   akunPersediaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuanDurasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  sumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hargaBelumDitetapkan?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -4879,6 +6359,9 @@ export type BarangCountOutputType = {
   barisPeminjaman: number
   barisKerusakan: number
   foto: number
+  komponenPaket: number
+  dipakaiPaket: number
+  riwayatHarga: number
 }
 
 export type BarangCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4897,6 +6380,9 @@ export type BarangCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   barisPeminjaman?: boolean | BarangCountOutputTypeCountBarisPeminjamanArgs
   barisKerusakan?: boolean | BarangCountOutputTypeCountBarisKerusakanArgs
   foto?: boolean | BarangCountOutputTypeCountFotoArgs
+  komponenPaket?: boolean | BarangCountOutputTypeCountKomponenPaketArgs
+  dipakaiPaket?: boolean | BarangCountOutputTypeCountDipakaiPaketArgs
+  riwayatHarga?: boolean | BarangCountOutputTypeCountRiwayatHargaArgs
 }
 
 /**
@@ -5014,6 +6500,27 @@ export type BarangCountOutputTypeCountFotoArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.FotoWhereInput
 }
 
+/**
+ * BarangCountOutputType without action
+ */
+export type BarangCountOutputTypeCountKomponenPaketArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KomponenPaketBarangWhereInput
+}
+
+/**
+ * BarangCountOutputType without action
+ */
+export type BarangCountOutputTypeCountDipakaiPaketArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KomponenPaketBarangWhereInput
+}
+
+/**
+ * BarangCountOutputType without action
+ */
+export type BarangCountOutputTypeCountRiwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatHargaBarangWhereInput
+}
+
 
 export type BarangSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5034,6 +6541,11 @@ export type BarangSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   akunHppId?: boolean
   akunPersediaanId?: boolean
   akunBebanId?: boolean
+  satuanDurasi?: boolean
+  aktif?: boolean
+  urutan?: boolean
+  sumber?: boolean
+  hargaBelumDitetapkan?: boolean
   kelompok?: boolean | Prisma.Barang$kelompokArgs<ExtArgs>
   perusahaan?: boolean | Prisma.Barang$perusahaanArgs<ExtArgs>
   stok?: boolean | Prisma.Barang$stokArgs<ExtArgs>
@@ -5055,6 +6567,9 @@ export type BarangSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   barisPeminjaman?: boolean | Prisma.Barang$barisPeminjamanArgs<ExtArgs>
   barisKerusakan?: boolean | Prisma.Barang$barisKerusakanArgs<ExtArgs>
   foto?: boolean | Prisma.Barang$fotoArgs<ExtArgs>
+  komponenPaket?: boolean | Prisma.Barang$komponenPaketArgs<ExtArgs>
+  dipakaiPaket?: boolean | Prisma.Barang$dipakaiPaketArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.Barang$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.BarangCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["barang"]>
 
@@ -5077,6 +6592,11 @@ export type BarangSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   akunHppId?: boolean
   akunPersediaanId?: boolean
   akunBebanId?: boolean
+  satuanDurasi?: boolean
+  aktif?: boolean
+  urutan?: boolean
+  sumber?: boolean
+  hargaBelumDitetapkan?: boolean
   kelompok?: boolean | Prisma.Barang$kelompokArgs<ExtArgs>
   perusahaan?: boolean | Prisma.Barang$perusahaanArgs<ExtArgs>
   akunPendapatan?: boolean | Prisma.Barang$akunPendapatanArgs<ExtArgs>
@@ -5104,6 +6624,11 @@ export type BarangSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   akunHppId?: boolean
   akunPersediaanId?: boolean
   akunBebanId?: boolean
+  satuanDurasi?: boolean
+  aktif?: boolean
+  urutan?: boolean
+  sumber?: boolean
+  hargaBelumDitetapkan?: boolean
   kelompok?: boolean | Prisma.Barang$kelompokArgs<ExtArgs>
   perusahaan?: boolean | Prisma.Barang$perusahaanArgs<ExtArgs>
   akunPendapatan?: boolean | Prisma.Barang$akunPendapatanArgs<ExtArgs>
@@ -5131,9 +6656,14 @@ export type BarangSelectScalar = {
   akunHppId?: boolean
   akunPersediaanId?: boolean
   akunBebanId?: boolean
+  satuanDurasi?: boolean
+  aktif?: boolean
+  urutan?: boolean
+  sumber?: boolean
+  hargaBelumDitetapkan?: boolean
 }
 
-export type BarangOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "jenis" | "kelompokId" | "satuan" | "warna" | "hargaBeli" | "hargaJual" | "hargaMinimum" | "stokMinimum" | "deskripsi" | "perusahaanId" | "dibuatPada" | "akunPendapatanId" | "akunHppId" | "akunPersediaanId" | "akunBebanId", ExtArgs["result"]["barang"]>
+export type BarangOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "jenis" | "kelompokId" | "satuan" | "warna" | "hargaBeli" | "hargaJual" | "hargaMinimum" | "stokMinimum" | "deskripsi" | "perusahaanId" | "dibuatPada" | "akunPendapatanId" | "akunHppId" | "akunPersediaanId" | "akunBebanId" | "satuanDurasi" | "aktif" | "urutan" | "sumber" | "hargaBelumDitetapkan", ExtArgs["result"]["barang"]>
 export type BarangInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   kelompok?: boolean | Prisma.Barang$kelompokArgs<ExtArgs>
   perusahaan?: boolean | Prisma.Barang$perusahaanArgs<ExtArgs>
@@ -5156,6 +6686,9 @@ export type BarangInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   barisPeminjaman?: boolean | Prisma.Barang$barisPeminjamanArgs<ExtArgs>
   barisKerusakan?: boolean | Prisma.Barang$barisKerusakanArgs<ExtArgs>
   foto?: boolean | Prisma.Barang$fotoArgs<ExtArgs>
+  komponenPaket?: boolean | Prisma.Barang$komponenPaketArgs<ExtArgs>
+  dipakaiPaket?: boolean | Prisma.Barang$dipakaiPaketArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.Barang$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.BarangCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BarangIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5199,6 +6732,9 @@ export type $BarangPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     barisPeminjaman: Prisma.$BarisPeminjamanBarangPayload<ExtArgs>[]
     barisKerusakan: Prisma.$BarisKerusakanBarangPayload<ExtArgs>[]
     foto: Prisma.$FotoPayload<ExtArgs>[]
+    komponenPaket: Prisma.$KomponenPaketBarangPayload<ExtArgs>[]
+    dipakaiPaket: Prisma.$KomponenPaketBarangPayload<ExtArgs>[]
+    riwayatHarga: Prisma.$RiwayatHargaBarangPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5236,6 +6772,26 @@ export type $BarangPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      * Untuk JASA yang dibeli: beban yang didebit saat Faktur Pembelian
      */
     akunBebanId: string | null
+    /**
+     * satuan durasi tampil di proposal (mis. "Event", "Day"); isian awal satuan frekuensi baris dokumen mode event
+     */
+    satuanDurasi: string | null
+    /**
+     * nonaktif = tidak ditawarkan lagi di pemilih dokumen penjualan; dokumen lama tetap utuh
+     */
+    aktif: boolean
+    /**
+     * urutan di dalam kategori katalog
+     */
+    urutan: number
+    /**
+     * asal data, mis. nomor proposal sumber impor
+     */
+    sumber: string | null
+    /**
+     * harga katalog belum ditetapkan (harga jual 0 bukan harga sungguhan)
+     */
+    hargaBelumDitetapkan: boolean
   }, ExtArgs["result"]["barang"]>
   composites: {}
 }
@@ -5651,6 +7207,9 @@ export interface Prisma__BarangClient<T, Null = never, ExtArgs extends runtime.T
   barisPeminjaman<T extends Prisma.Barang$barisPeminjamanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barang$barisPeminjamanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarisPeminjamanBarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   barisKerusakan<T extends Prisma.Barang$barisKerusakanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barang$barisKerusakanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarisKerusakanBarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   foto<T extends Prisma.Barang$fotoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barang$fotoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  komponenPaket<T extends Prisma.Barang$komponenPaketArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barang$komponenPaketArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KomponenPaketBarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dipakaiPaket<T extends Prisma.Barang$dipakaiPaketArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barang$dipakaiPaketArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KomponenPaketBarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  riwayatHarga<T extends Prisma.Barang$riwayatHargaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barang$riwayatHargaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatHargaBarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5698,6 +7257,11 @@ export interface BarangFieldRefs {
   readonly akunHppId: Prisma.FieldRef<"Barang", 'String'>
   readonly akunPersediaanId: Prisma.FieldRef<"Barang", 'String'>
   readonly akunBebanId: Prisma.FieldRef<"Barang", 'String'>
+  readonly satuanDurasi: Prisma.FieldRef<"Barang", 'String'>
+  readonly aktif: Prisma.FieldRef<"Barang", 'Boolean'>
+  readonly urutan: Prisma.FieldRef<"Barang", 'Int'>
+  readonly sumber: Prisma.FieldRef<"Barang", 'String'>
+  readonly hargaBelumDitetapkan: Prisma.FieldRef<"Barang", 'Boolean'>
 }
     
 
@@ -6570,6 +8134,78 @@ export type Barang$fotoArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.FotoScalarFieldEnum | Prisma.FotoScalarFieldEnum[]
+}
+
+/**
+ * Barang.komponenPaket
+ */
+export type Barang$komponenPaketArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KomponenPaketBarang
+   */
+  select?: Prisma.KomponenPaketBarangSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KomponenPaketBarang
+   */
+  omit?: Prisma.KomponenPaketBarangOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KomponenPaketBarangInclude<ExtArgs> | null
+  where?: Prisma.KomponenPaketBarangWhereInput
+  orderBy?: Prisma.KomponenPaketBarangOrderByWithRelationInput | Prisma.KomponenPaketBarangOrderByWithRelationInput[]
+  cursor?: Prisma.KomponenPaketBarangWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KomponenPaketBarangScalarFieldEnum | Prisma.KomponenPaketBarangScalarFieldEnum[]
+}
+
+/**
+ * Barang.dipakaiPaket
+ */
+export type Barang$dipakaiPaketArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KomponenPaketBarang
+   */
+  select?: Prisma.KomponenPaketBarangSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KomponenPaketBarang
+   */
+  omit?: Prisma.KomponenPaketBarangOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KomponenPaketBarangInclude<ExtArgs> | null
+  where?: Prisma.KomponenPaketBarangWhereInput
+  orderBy?: Prisma.KomponenPaketBarangOrderByWithRelationInput | Prisma.KomponenPaketBarangOrderByWithRelationInput[]
+  cursor?: Prisma.KomponenPaketBarangWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KomponenPaketBarangScalarFieldEnum | Prisma.KomponenPaketBarangScalarFieldEnum[]
+}
+
+/**
+ * Barang.riwayatHarga
+ */
+export type Barang$riwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatHargaBarang
+   */
+  select?: Prisma.RiwayatHargaBarangSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatHargaBarang
+   */
+  omit?: Prisma.RiwayatHargaBarangOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatHargaBarangInclude<ExtArgs> | null
+  where?: Prisma.RiwayatHargaBarangWhereInput
+  orderBy?: Prisma.RiwayatHargaBarangOrderByWithRelationInput | Prisma.RiwayatHargaBarangOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatHargaBarangWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatHargaBarangScalarFieldEnum | Prisma.RiwayatHargaBarangScalarFieldEnum[]
 }
 
 /**

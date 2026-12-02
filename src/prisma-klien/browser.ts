@@ -669,3 +669,14 @@ export type MetrikIklan = Prisma.MetrikIklanModel
  * mengirim perusahaan harus gagal, bukan diam-diam menimpa pengaturan DPRO.
  */
 export type PengaturanPemasaran = Prisma.PengaturanPemasaranModel
+/**
+ * Model KomponenPaketBarang
+ * Komponen paket katalog: Barang paket berisi beberapa Barang lain. Harga jual paket = jumlah (harga komponen ×
+ * jumlah), dihitung ulang setiap harga komponen berubah (src/lib/katalog.ts). Satu tingkat: komponen bukan paket.
+ */
+export type KomponenPaketBarang = Prisma.KomponenPaketBarangModel
+/**
+ * Model RiwayatHargaBarang
+ * Riwayat harga jual Barang (katalog dan data induk). Pengguna disimpan tanpa FK seperti LogAktivitas.
+ */
+export type RiwayatHargaBarang = Prisma.RiwayatHargaBarangModel

@@ -33,6 +33,7 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/penjualan/faktur", label: "Faktur Penjualan", kode: "FJ", hak: "faktur.lihat" },
       { href: "/penjualan/penerimaan", label: "Penerimaan", kode: "TRM", hak: "penerimaan.lihat" },
       { href: "/penjualan/retur", label: "Retur Penjualan", kode: "RJ", hak: "retur-penjualan.lihat" },
+      { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" },
     ],
   },
   // CRM (D4 §7.1, D7 §7.8, DESAIN R2/R3): Pengaturan CRM ada di tautan pengaturan, bukan di grup ini

@@ -165,7 +165,9 @@ export const ModelName = {
   SetIklan: 'SetIklan',
   Iklan: 'Iklan',
   MetrikIklan: 'MetrikIklan',
-  PengaturanPemasaran: 'PengaturanPemasaran'
+  PengaturanPemasaran: 'PengaturanPemasaran',
+  KomponenPaketBarang: 'KomponenPaketBarang',
+  RiwayatHargaBarang: 'RiwayatHargaBarang'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -493,7 +495,9 @@ export type GudangScalarFieldEnum = (typeof GudangScalarFieldEnum)[keyof typeof 
 export const KelompokBarangScalarFieldEnum = {
   id: 'id',
   nama: 'nama',
-  indukId: 'indukId'
+  indukId: 'indukId',
+  urutan: 'urutan',
+  aktif: 'aktif'
 } as const
 
 export type KelompokBarangScalarFieldEnum = (typeof KelompokBarangScalarFieldEnum)[keyof typeof KelompokBarangScalarFieldEnum]
@@ -517,7 +521,12 @@ export const BarangScalarFieldEnum = {
   akunPendapatanId: 'akunPendapatanId',
   akunHppId: 'akunHppId',
   akunPersediaanId: 'akunPersediaanId',
-  akunBebanId: 'akunBebanId'
+  akunBebanId: 'akunBebanId',
+  satuanDurasi: 'satuanDurasi',
+  aktif: 'aktif',
+  urutan: 'urutan',
+  sumber: 'sumber',
+  hargaBelumDitetapkan: 'hargaBelumDitetapkan'
 } as const
 
 export type BarangScalarFieldEnum = (typeof BarangScalarFieldEnum)[keyof typeof BarangScalarFieldEnum]
@@ -2415,6 +2424,31 @@ export const PengaturanPemasaranScalarFieldEnum = {
 } as const
 
 export type PengaturanPemasaranScalarFieldEnum = (typeof PengaturanPemasaranScalarFieldEnum)[keyof typeof PengaturanPemasaranScalarFieldEnum]
+
+
+export const KomponenPaketBarangScalarFieldEnum = {
+  id: 'id',
+  paketId: 'paketId',
+  komponenId: 'komponenId',
+  jumlah: 'jumlah',
+  urutan: 'urutan'
+} as const
+
+export type KomponenPaketBarangScalarFieldEnum = (typeof KomponenPaketBarangScalarFieldEnum)[keyof typeof KomponenPaketBarangScalarFieldEnum]
+
+
+export const RiwayatHargaBarangScalarFieldEnum = {
+  id: 'id',
+  barangId: 'barangId',
+  hargaLama: 'hargaLama',
+  hargaBaru: 'hargaBaru',
+  penggunaId: 'penggunaId',
+  penggunaNama: 'penggunaNama',
+  keterangan: 'keterangan',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatHargaBarangScalarFieldEnum = (typeof RiwayatHargaBarangScalarFieldEnum)[keyof typeof RiwayatHargaBarangScalarFieldEnum]
 
 
 export const SortOrder = {

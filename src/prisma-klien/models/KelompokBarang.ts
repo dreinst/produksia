@@ -20,46 +20,76 @@ export type KelompokBarangModel = runtime.Types.Result.DefaultSelection<Prisma.$
 
 export type AggregateKelompokBarang = {
   _count: KelompokBarangCountAggregateOutputType | null
+  _avg: KelompokBarangAvgAggregateOutputType | null
+  _sum: KelompokBarangSumAggregateOutputType | null
   _min: KelompokBarangMinAggregateOutputType | null
   _max: KelompokBarangMaxAggregateOutputType | null
+}
+
+export type KelompokBarangAvgAggregateOutputType = {
+  urutan: number | null
+}
+
+export type KelompokBarangSumAggregateOutputType = {
+  urutan: number | null
 }
 
 export type KelompokBarangMinAggregateOutputType = {
   id: string | null
   nama: string | null
   indukId: string | null
+  urutan: number | null
+  aktif: boolean | null
 }
 
 export type KelompokBarangMaxAggregateOutputType = {
   id: string | null
   nama: string | null
   indukId: string | null
+  urutan: number | null
+  aktif: boolean | null
 }
 
 export type KelompokBarangCountAggregateOutputType = {
   id: number
   nama: number
   indukId: number
+  urutan: number
+  aktif: number
   _all: number
 }
 
+
+export type KelompokBarangAvgAggregateInputType = {
+  urutan?: true
+}
+
+export type KelompokBarangSumAggregateInputType = {
+  urutan?: true
+}
 
 export type KelompokBarangMinAggregateInputType = {
   id?: true
   nama?: true
   indukId?: true
+  urutan?: true
+  aktif?: true
 }
 
 export type KelompokBarangMaxAggregateInputType = {
   id?: true
   nama?: true
   indukId?: true
+  urutan?: true
+  aktif?: true
 }
 
 export type KelompokBarangCountAggregateInputType = {
   id?: true
   nama?: true
   indukId?: true
+  urutan?: true
+  aktif?: true
   _all?: true
 }
 
@@ -101,6 +131,18 @@ export type KelompokBarangAggregateArgs<ExtArgs extends runtime.Types.Extensions
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: KelompokBarangAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: KelompokBarangSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: KelompokBarangMinAggregateInputType
@@ -131,6 +173,8 @@ export type KelompokBarangGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   _count?: KelompokBarangCountAggregateInputType | true
+  _avg?: KelompokBarangAvgAggregateInputType
+  _sum?: KelompokBarangSumAggregateInputType
   _min?: KelompokBarangMinAggregateInputType
   _max?: KelompokBarangMaxAggregateInputType
 }
@@ -139,7 +183,11 @@ export type KelompokBarangGroupByOutputType = {
   id: string
   nama: string
   indukId: string | null
+  urutan: number
+  aktif: boolean
   _count: KelompokBarangCountAggregateOutputType | null
+  _avg: KelompokBarangAvgAggregateOutputType | null
+  _sum: KelompokBarangSumAggregateOutputType | null
   _min: KelompokBarangMinAggregateOutputType | null
   _max: KelompokBarangMaxAggregateOutputType | null
 }
@@ -166,6 +214,8 @@ export type KelompokBarangWhereInput = {
   id?: Prisma.StringFilter<"KelompokBarang"> | string
   nama?: Prisma.StringFilter<"KelompokBarang"> | string
   indukId?: Prisma.StringNullableFilter<"KelompokBarang"> | string | null
+  urutan?: Prisma.IntFilter<"KelompokBarang"> | number
+  aktif?: Prisma.BoolFilter<"KelompokBarang"> | boolean
   induk?: Prisma.XOR<Prisma.KelompokBarangNullableScalarRelationFilter, Prisma.KelompokBarangWhereInput> | null
   anak?: Prisma.KelompokBarangListRelationFilter
   barang?: Prisma.BarangListRelationFilter
@@ -175,6 +225,8 @@ export type KelompokBarangOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   indukId?: Prisma.SortOrderInput | Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
   induk?: Prisma.KelompokBarangOrderByWithRelationInput
   anak?: Prisma.KelompokBarangOrderByRelationAggregateInput
   barang?: Prisma.BarangOrderByRelationAggregateInput
@@ -187,6 +239,8 @@ export type KelompokBarangWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.KelompokBarangWhereInput | Prisma.KelompokBarangWhereInput[]
   nama?: Prisma.StringFilter<"KelompokBarang"> | string
   indukId?: Prisma.StringNullableFilter<"KelompokBarang"> | string | null
+  urutan?: Prisma.IntFilter<"KelompokBarang"> | number
+  aktif?: Prisma.BoolFilter<"KelompokBarang"> | boolean
   induk?: Prisma.XOR<Prisma.KelompokBarangNullableScalarRelationFilter, Prisma.KelompokBarangWhereInput> | null
   anak?: Prisma.KelompokBarangListRelationFilter
   barang?: Prisma.BarangListRelationFilter
@@ -196,9 +250,13 @@ export type KelompokBarangOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   indukId?: Prisma.SortOrderInput | Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
   _count?: Prisma.KelompokBarangCountOrderByAggregateInput
+  _avg?: Prisma.KelompokBarangAvgOrderByAggregateInput
   _max?: Prisma.KelompokBarangMaxOrderByAggregateInput
   _min?: Prisma.KelompokBarangMinOrderByAggregateInput
+  _sum?: Prisma.KelompokBarangSumOrderByAggregateInput
 }
 
 export type KelompokBarangScalarWhereWithAggregatesInput = {
@@ -208,11 +266,15 @@ export type KelompokBarangScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"KelompokBarang"> | string
   nama?: Prisma.StringWithAggregatesFilter<"KelompokBarang"> | string
   indukId?: Prisma.StringNullableWithAggregatesFilter<"KelompokBarang"> | string | null
+  urutan?: Prisma.IntWithAggregatesFilter<"KelompokBarang"> | number
+  aktif?: Prisma.BoolWithAggregatesFilter<"KelompokBarang"> | boolean
 }
 
 export type KelompokBarangCreateInput = {
   id?: string
   nama: string
+  urutan?: number
+  aktif?: boolean
   induk?: Prisma.KelompokBarangCreateNestedOneWithoutAnakInput
   anak?: Prisma.KelompokBarangCreateNestedManyWithoutIndukInput
   barang?: Prisma.BarangCreateNestedManyWithoutKelompokInput
@@ -222,6 +284,8 @@ export type KelompokBarangUncheckedCreateInput = {
   id?: string
   nama: string
   indukId?: string | null
+  urutan?: number
+  aktif?: boolean
   anak?: Prisma.KelompokBarangUncheckedCreateNestedManyWithoutIndukInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutKelompokInput
 }
@@ -229,6 +293,8 @@ export type KelompokBarangUncheckedCreateInput = {
 export type KelompokBarangUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   induk?: Prisma.KelompokBarangUpdateOneWithoutAnakNestedInput
   anak?: Prisma.KelompokBarangUpdateManyWithoutIndukNestedInput
   barang?: Prisma.BarangUpdateManyWithoutKelompokNestedInput
@@ -238,6 +304,8 @@ export type KelompokBarangUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   indukId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   anak?: Prisma.KelompokBarangUncheckedUpdateManyWithoutIndukNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutKelompokNestedInput
 }
@@ -246,17 +314,23 @@ export type KelompokBarangCreateManyInput = {
   id?: string
   nama: string
   indukId?: string | null
+  urutan?: number
+  aktif?: boolean
 }
 
 export type KelompokBarangUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type KelompokBarangUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   indukId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type KelompokBarangNullableScalarRelationFilter = {
@@ -278,18 +352,32 @@ export type KelompokBarangCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   indukId?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+}
+
+export type KelompokBarangAvgOrderByAggregateInput = {
+  urutan?: Prisma.SortOrder
 }
 
 export type KelompokBarangMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   indukId?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
 }
 
 export type KelompokBarangMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   indukId?: Prisma.SortOrder
+  urutan?: Prisma.SortOrder
+  aktif?: Prisma.SortOrder
+}
+
+export type KelompokBarangSumOrderByAggregateInput = {
+  urutan?: Prisma.SortOrder
 }
 
 export type KelompokBarangCreateNestedOneWithoutAnakInput = {
@@ -369,6 +457,8 @@ export type KelompokBarangUpdateOneWithoutBarangNestedInput = {
 export type KelompokBarangCreateWithoutAnakInput = {
   id?: string
   nama: string
+  urutan?: number
+  aktif?: boolean
   induk?: Prisma.KelompokBarangCreateNestedOneWithoutAnakInput
   barang?: Prisma.BarangCreateNestedManyWithoutKelompokInput
 }
@@ -377,6 +467,8 @@ export type KelompokBarangUncheckedCreateWithoutAnakInput = {
   id?: string
   nama: string
   indukId?: string | null
+  urutan?: number
+  aktif?: boolean
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutKelompokInput
 }
 
@@ -388,6 +480,8 @@ export type KelompokBarangCreateOrConnectWithoutAnakInput = {
 export type KelompokBarangCreateWithoutIndukInput = {
   id?: string
   nama: string
+  urutan?: number
+  aktif?: boolean
   anak?: Prisma.KelompokBarangCreateNestedManyWithoutIndukInput
   barang?: Prisma.BarangCreateNestedManyWithoutKelompokInput
 }
@@ -395,6 +489,8 @@ export type KelompokBarangCreateWithoutIndukInput = {
 export type KelompokBarangUncheckedCreateWithoutIndukInput = {
   id?: string
   nama: string
+  urutan?: number
+  aktif?: boolean
   anak?: Prisma.KelompokBarangUncheckedCreateNestedManyWithoutIndukInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutKelompokInput
 }
@@ -423,6 +519,8 @@ export type KelompokBarangUpdateToOneWithWhereWithoutAnakInput = {
 export type KelompokBarangUpdateWithoutAnakInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   induk?: Prisma.KelompokBarangUpdateOneWithoutAnakNestedInput
   barang?: Prisma.BarangUpdateManyWithoutKelompokNestedInput
 }
@@ -431,6 +529,8 @@ export type KelompokBarangUncheckedUpdateWithoutAnakInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   indukId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   barang?: Prisma.BarangUncheckedUpdateManyWithoutKelompokNestedInput
 }
 
@@ -457,11 +557,15 @@ export type KelompokBarangScalarWhereInput = {
   id?: Prisma.StringFilter<"KelompokBarang"> | string
   nama?: Prisma.StringFilter<"KelompokBarang"> | string
   indukId?: Prisma.StringNullableFilter<"KelompokBarang"> | string | null
+  urutan?: Prisma.IntFilter<"KelompokBarang"> | number
+  aktif?: Prisma.BoolFilter<"KelompokBarang"> | boolean
 }
 
 export type KelompokBarangCreateWithoutBarangInput = {
   id?: string
   nama: string
+  urutan?: number
+  aktif?: boolean
   induk?: Prisma.KelompokBarangCreateNestedOneWithoutAnakInput
   anak?: Prisma.KelompokBarangCreateNestedManyWithoutIndukInput
 }
@@ -470,6 +574,8 @@ export type KelompokBarangUncheckedCreateWithoutBarangInput = {
   id?: string
   nama: string
   indukId?: string | null
+  urutan?: number
+  aktif?: boolean
   anak?: Prisma.KelompokBarangUncheckedCreateNestedManyWithoutIndukInput
 }
 
@@ -492,6 +598,8 @@ export type KelompokBarangUpdateToOneWithWhereWithoutBarangInput = {
 export type KelompokBarangUpdateWithoutBarangInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   induk?: Prisma.KelompokBarangUpdateOneWithoutAnakNestedInput
   anak?: Prisma.KelompokBarangUpdateManyWithoutIndukNestedInput
 }
@@ -500,17 +608,23 @@ export type KelompokBarangUncheckedUpdateWithoutBarangInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
   indukId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   anak?: Prisma.KelompokBarangUncheckedUpdateManyWithoutIndukNestedInput
 }
 
 export type KelompokBarangCreateManyIndukInput = {
   id?: string
   nama: string
+  urutan?: number
+  aktif?: boolean
 }
 
 export type KelompokBarangUpdateWithoutIndukInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   anak?: Prisma.KelompokBarangUpdateManyWithoutIndukNestedInput
   barang?: Prisma.BarangUpdateManyWithoutKelompokNestedInput
 }
@@ -518,6 +632,8 @@ export type KelompokBarangUpdateWithoutIndukInput = {
 export type KelompokBarangUncheckedUpdateWithoutIndukInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
   anak?: Prisma.KelompokBarangUncheckedUpdateManyWithoutIndukNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutKelompokNestedInput
 }
@@ -525,6 +641,8 @@ export type KelompokBarangUncheckedUpdateWithoutIndukInput = {
 export type KelompokBarangUncheckedUpdateManyWithoutIndukInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -571,6 +689,8 @@ export type KelompokBarangSelect<ExtArgs extends runtime.Types.Extensions.Intern
   id?: boolean
   nama?: boolean
   indukId?: boolean
+  urutan?: boolean
+  aktif?: boolean
   induk?: boolean | Prisma.KelompokBarang$indukArgs<ExtArgs>
   anak?: boolean | Prisma.KelompokBarang$anakArgs<ExtArgs>
   barang?: boolean | Prisma.KelompokBarang$barangArgs<ExtArgs>
@@ -581,6 +701,8 @@ export type KelompokBarangSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   nama?: boolean
   indukId?: boolean
+  urutan?: boolean
+  aktif?: boolean
   induk?: boolean | Prisma.KelompokBarang$indukArgs<ExtArgs>
 }, ExtArgs["result"]["kelompokBarang"]>
 
@@ -588,6 +710,8 @@ export type KelompokBarangSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   nama?: boolean
   indukId?: boolean
+  urutan?: boolean
+  aktif?: boolean
   induk?: boolean | Prisma.KelompokBarang$indukArgs<ExtArgs>
 }, ExtArgs["result"]["kelompokBarang"]>
 
@@ -595,9 +719,11 @@ export type KelompokBarangSelectScalar = {
   id?: boolean
   nama?: boolean
   indukId?: boolean
+  urutan?: boolean
+  aktif?: boolean
 }
 
-export type KelompokBarangOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "indukId", ExtArgs["result"]["kelompokBarang"]>
+export type KelompokBarangOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "indukId" | "urutan" | "aktif", ExtArgs["result"]["kelompokBarang"]>
 export type KelompokBarangInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   induk?: boolean | Prisma.KelompokBarang$indukArgs<ExtArgs>
   anak?: boolean | Prisma.KelompokBarang$anakArgs<ExtArgs>
@@ -622,6 +748,11 @@ export type $KelompokBarangPayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: string
     nama: string
     indukId: string | null
+    /**
+     * Katalog harga: urutan tampil di antara saudara dan status aktif (nonaktif = tidak ditawarkan di pemilih dokumen)
+     */
+    urutan: number
+    aktif: boolean
   }, ExtArgs["result"]["kelompokBarang"]>
   composites: {}
 }
@@ -1051,6 +1182,8 @@ export interface KelompokBarangFieldRefs {
   readonly id: Prisma.FieldRef<"KelompokBarang", 'String'>
   readonly nama: Prisma.FieldRef<"KelompokBarang", 'String'>
   readonly indukId: Prisma.FieldRef<"KelompokBarang", 'String'>
+  readonly urutan: Prisma.FieldRef<"KelompokBarang", 'Int'>
+  readonly aktif: Prisma.FieldRef<"KelompokBarang", 'Boolean'>
 }
     
 

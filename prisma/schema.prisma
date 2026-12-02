@@ -836,6 +836,9 @@ model KelompokBarang {
   induk   KelompokBarang?  @relation("PohonKelompok", fields: [indukId], references: [id])
   anak    KelompokBarang[] @relation("PohonKelompok")
   barang  Barang[]
+  /// Katalog harga: urutan tampil di antara saudara dan status aktif (nonaktif = tidak ditawarkan di pemilih dokumen)
+  urutan  Int              @default(0)
+  aktif   Boolean          @default(true)
 
   @@index([indukId])
 }
@@ -890,6 +893,21 @@ model Barang {
   barisPeminjaman  BarisPeminjamanBarang[]
   barisKerusakan   BarisKerusakanBarang[]
   foto             Foto[]
+
+  // ---- katalog harga (model tambahan di blok "Katalog harga" akhir berkas) ----
+  /// satuan durasi tampil di proposal (mis. "Event", "Day"); isian awal satuan frekuensi baris dokumen mode event
+  satuanDurasi         String?
+  /// nonaktif = tidak ditawarkan lagi di pemilih dokumen penjualan; dokumen lama tetap utuh
+  aktif                Boolean               @default(true)
+  /// urutan di dalam kategori katalog
+  urutan               Int                   @default(0)
+  /// asal data, mis. nomor proposal sumber impor
+  sumber               String?
+  /// harga katalog belum ditetapkan (harga jual 0 bukan harga sungguhan)
+  hargaBelumDitetapkan Boolean               @default(false)
+  komponenPaket        KomponenPaketBarang[] @relation("PaketBarang")
+  dipakaiPaket         KomponenPaketBarang[] @relation("KomponenBarang")
+  riwayatHarga         RiwayatHargaBarang[]
 
   @@index([kelompokId])
   @@index([akunPendapatanId])
@@ -4223,4 +4241,37 @@ model PengaturanPemasaran {
   pilarKonten    String[]
   diubahOlehNama String?
   diubahPada     DateTime   @updatedAt
+}
+
+// ---------- Katalog harga (fitur/katalog-harga) ----------
+
+/// Komponen paket katalog: Barang paket berisi beberapa Barang lain. Harga jual paket = jumlah (harga komponen ×
+/// jumlah), dihitung ulang setiap harga komponen berubah (src/lib/katalog.ts). Satu tingkat: komponen bukan paket.
+model KomponenPaketBarang {
+  id         String  @id @default(cuid())
+  paketId    String
+  paket      Barang  @relation("PaketBarang", fields: [paketId], references: [id], onDelete: Cascade)
+  komponenId String
+  komponen   Barang  @relation("KomponenBarang", fields: [komponenId], references: [id], onDelete: Restrict)
+  jumlah     Decimal @default(1) @db.Decimal(18, 2)
+  urutan     Int     @default(0)
+
+  @@unique([paketId, komponenId])
+  @@index([komponenId])
+}
+
+/// Riwayat harga jual Barang (katalog dan data induk). Pengguna disimpan tanpa FK seperti LogAktivitas.
+model RiwayatHargaBarang {
+  id           String   @id @default(cuid())
+  barangId     String
+  barang       Barang   @relation(fields: [barangId], references: [id], onDelete: Cascade)
+  /// null = harga pertama (barang baru atau impor)
+  hargaLama    Decimal? @db.Decimal(18, 2)
+  hargaBaru    Decimal  @db.Decimal(18, 2)
+  penggunaId   String?
+  penggunaNama String
+  keterangan   String?
+  waktu        DateTime @default(now())
+
+  @@index([barangId, waktu])
 }

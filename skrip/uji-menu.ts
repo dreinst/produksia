@@ -222,6 +222,7 @@ const TAMBAHAN_PER_PAKET: Tambahan[] = [
   },
   { paket: "P43", letak: "grup", grup: "Pemasaran", setelah: "/pemasaran/desain", tautan: { href: "/pemasaran/iklan", label: "Iklan", hak: "kampanye.lihat" } },
   { paket: "P44", letak: "pengaturan", setelah: "/crm/pengaturan", tautan: { href: "/pengaturan/daftar-pilihan", label: "Daftar Pilihan", ikon: "format_list_bulleted", hak: "pengaturan.tulis" } },
+  { paket: "KATALOG", letak: "grup", grup: "Penjualan", setelah: "/penjualan/retur", tautan: { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
