@@ -5,7 +5,7 @@ import { DAFTAR_PERAN, PERAN_TAMBAHAN_BOLEH, hitungHak, hitungHakPengguna, type 
 /*
  * Notifikasi dalam aplikasi (D7 §3.4). Berkas ini TIDAK "use server" dan tidak mengimpor db: klien basis data
  * selalu dikirim pemanggil (db atau tx), jadi notifikasi ikut transaksi aksi pemicunya. Notifikasi milik penerima
- * dan lintas perusahaan; perusahaanId hanya dipakai untuk mengganti lingkup saat notifikasi dibuka.
+ * dan lintas perusahaan; perusahaanId dipakai untuk mengganti lingkup saat notifikasi dibuka dan untuk menyaring penerima.
  */
 
 export type KlienDb = PrismaClient | Prisma.TransactionClient;
@@ -60,14 +60,18 @@ export function rapikanJudulNotifikasi(judul: string): string {
 
 /**
  * Menyimpan satu notifikasi per penerima. Penerima: tanpa null, "", "skrip-uji", pelaku (`kecuali`), dan duplikat,
- * lalu disaring ke pengguna yang ada dan aktif sehingga sisipan tidak pernah gagal FK. Kunci yang sama untuk
+ * lalu disaring ke pengguna yang ada, aktif, dan boleh mengakses perusahaan notifikasi, sehingga sisipan tidak pernah
+ * gagal FK. Kunci yang sama untuk
  * penerima yang sama tidak tersimpan dua kali. Mengembalikan jumlah baris yang tersimpan.
  */
 export async function kirimNotifikasi(tx: KlienDb, m: MasukanNotifikasi): Promise<number> {
   const judul = rapikanJudulNotifikasi(m.judul);
   const calon = [...new Set(m.penggunaIds.filter((id): id is string => !!id && id !== ID_SKRIP_UJI && id !== m.kecuali))];
   if (calon.length === 0) return 0;
-  const ada = await tx.pengguna.findMany({ where: { id: { in: calon }, aktif: true }, select: { id: true } });
+  // Disaring per akses penerima (keputusan user sesudah tahap 2 no. 5): notifikasi milik satu perusahaan tidak dikirim ke
+  // pengguna yang AksesPerusahaan-nya tidak mencakup perusahaan itu. Pengguna tanpa baris akses = semua perusahaan.
+  const saringAkses = m.perusahaanId ? { OR: [{ aksesPerusahaan: { none: {} } }, { aksesPerusahaan: { some: { perusahaanId: m.perusahaanId } } }] } : {};
+  const ada = await tx.pengguna.findMany({ where: { id: { in: calon }, aktif: true, ...saringAkses }, select: { id: true } });
   if (ada.length === 0) return 0;
   const isi = (m.isi ?? "").trim().slice(0, PANJANG_ISI_NOTIFIKASI) || null;
   const tautan = tautanInternal(m.tautan);

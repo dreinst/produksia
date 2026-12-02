@@ -11,7 +11,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import FilterPeriode from "@/komponen/ui/FilterPeriode";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, daftarPerusahaan, idPerusahaanTerakses, lingkupPerusahaan } from "@/lib/perusahaan";
 
 const angka = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 const tgl = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
@@ -23,7 +23,11 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
   // Lingkup perusahaan (D1 §8.4, R-12): pilihan akun = akun kas/bank milik perusahaan lingkup atau bersama. Perhitungan
   // per akun TIDAK disaring perusahaan, karena saldo rekening koran mencakup semua jurnal akun itu.
   const { perusahaanId: p } = await lingkupPerusahaan();
-  const [daftarAkun, pengaturan, semuaPerusahaan] = await Promise.all([daftarAkunKasBank(db, p), ambilPengaturanPerusahaan(db), daftarPerusahaan(true)]);
+  const [daftarAkun, pengaturan, semuaPerusahaan, terakses] = await Promise.all([daftarAkunKasBank(db, p), ambilPengaturanPerusahaan(db), daftarPerusahaan(true), idPerusahaanTerakses()]);
+  // Akun bersama (keputusan user sesudah tahap 2 no. 5, temuan tinjau T2 no. 2): jurnal perusahaan yang tidak boleh
+  // diakses tetap dihitung di saldo dan tampil sebagai baris, tetapi nomor, keterangan, dan kode perusahaannya disamarkan
+  // dan tidak bisa dipilih untuk dicocokkan.
+  const terlihat = (perusahaanId: string) => !terakses || terakses.includes(perusahaanId);
   const kodePerusahaan = new Map(semuaPerusahaan.map((x) => [x.id, x.kode]));
   const akhiran = (milik: string | null) => (!p && milik ? ` · ${kodePerusahaan.get(milik) ?? milik}` : "");
   const akunParam = Array.isArray(param.akun) ? param.akun[param.akun.length - 1] : param.akun;
@@ -47,7 +51,8 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
   // juga dipakai perusahaan lain, jadi tampilan peran lama (semua jurnal milik utama) tetap sama.
   const dipakaiLain = !akun.perusahaanId && (p !== PERUSAHAAN_UTAMA || jurnalLainUtama > 0);
   // Nomor jurnal milik perusahaan di luar lingkup tunggal diberi akhiran kode perusahaannya
-  const nomorJurnal = (j: { nomor: string; perusahaanId: string }) => (p && j.perusahaanId !== p ? `${j.nomor} · ${kodePerusahaan.get(j.perusahaanId) ?? j.perusahaanId}` : j.nomor);
+  const nomorJurnal = (j: { nomor: string; perusahaanId: string }) =>
+    !terlihat(j.perusahaanId) ? "Jurnal perusahaan lain" : p && j.perusahaanId !== p ? `${j.nomor} · ${kodePerusahaan.get(j.perusahaanId) ?? j.perusahaanId}` : j.nomor;
   const saldoBuku = D(saldoBukuAgg._sum.debit ?? 0).minus(D(saldoBukuAgg._sum.kredit ?? 0));
   const mutasiBelum = mutasi.filter((m) => !m.barisJurnalId);
   const perluPerhatian = mutasi.filter((m) => m.perluPerhatian && !m.dikonfirmasiPada);
@@ -58,7 +63,7 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
   const saldoRekeningHarap = saldoBuku.minus(nilaiBarisBelum).plus(nilaiMutasiBelum);
   const selisih = saldoRekening ? saldoRekening.minus(saldoRekeningHarap) : null;
   const kandidatUntuk = (m: (typeof mutasi)[number]) =>
-    barisBelum.filter((b) => (D(m.masuk).gt(0) ? D(b.debit).equals(m.masuk) && D(b.kredit).isZero() : D(b.kredit).equals(m.keluar) && D(b.debit).isZero()));
+    barisBelum.filter((b) => terlihat(b.jurnal.perusahaanId)).filter((b) => (D(m.masuk).gt(0) ? D(b.debit).equals(m.masuk) && D(b.kredit).isZero() : D(b.kredit).equals(m.keluar) && D(b.debit).isZero()));
   const tuntas = mutasiBelum.length + barisBelum.length + perluPerhatian.length === 0;
 
   return (
@@ -144,7 +149,7 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
                               <span className="lencana lencana-emerald">Cocok</span>
                             )}
                             <span className="mono text-slate-500">{nomorJurnal(m.barisJurnal.jurnal)}{bedaTanggal ? ` (${tgl(m.barisJurnal.jurnal.tanggal)})` : ""}</span>
-                            {bolehTulis && (
+                            {bolehTulis && terlihat(m.barisJurnal.jurnal.perusahaanId) && (
                               <FormulirAksi aksi={lepasCocokFormulir} className="inline"><input type="hidden" name="mutasiId" value={m.id} /><button type="submit" className="tombol-tautan-bahaya">lepas</button></FormulirAksi>
                             )}
                           </span>
@@ -186,7 +191,7 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
                   <tr key={b.id} className={!b.mutasiBank ? "bg-amber-50/40" : undefined}>
                     <td className="whitespace-nowrap">{tgl(b.jurnal.tanggal)}</td>
                     <td className="mono">{nomorJurnal(b.jurnal)}</td>
-                    <td>{b.keterangan ?? b.jurnal.keterangan ?? ""}</td>
+                    <td>{terlihat(b.jurnal.perusahaanId) ? (b.keterangan ?? b.jurnal.keterangan ?? "") : <span className="redup">Disamarkan</span>}</td>
                     <td className="text-right angka text-emerald-700">{Number(b.debit) ? angka(b.debit) : ""}</td>
                     <td className="text-right angka text-blue-700">{Number(b.kredit) ? angka(b.kredit) : ""}</td>
                     <td>

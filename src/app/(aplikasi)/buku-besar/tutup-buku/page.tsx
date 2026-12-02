@@ -9,8 +9,8 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { NomorDokumen } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan } from "@/lib/perusahaan";
-import { jumlahkan } from "@/lib/uang";
+import { PERUSAHAAN_UTAMA, daftarPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
+import { D, jumlahkan } from "@/lib/uang";
 
 const rp = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
@@ -19,7 +19,7 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
   const pengguna = await wajibHak("buku-besar.lihat");
   const bolehTulis = punyaHak(pengguna, "tutup-buku.buat");
   const { tahun: tahunParam } = await searchParams;
-  const [pengaturan, pemetaan, daftarTutup, batasJurnal] = await Promise.all([
+  const [pengaturan, pemetaan, daftarTutupSemua, batasJurnal, terakses] = await Promise.all([
     ambilPengaturanPerusahaan(db),
     db.pemetaanAkun.findUnique({ where: { id: "default" }, include: { labaDitahan: true } }),
     db.tutupBuku.findMany({
@@ -34,7 +34,23 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
       orderBy: { tahun: "desc" },
     }),
     db.jurnal.aggregate({ _min: { tanggal: true }, _max: { tanggal: true } }),
+    idPerusahaanTerakses(),
   ]);
+  // Saring per akses (temuan tinjau T2 no. 7): pengguna berakses sebagian hanya melihat laba dan jurnal tutup buku
+  // perusahaan yang boleh ia akses. Laba bersih per tahun dijumlah ulang dari rincian yang terlihat; tutup buku lama
+  // tanpa rincian (milik utama) hanya tampil bila utama boleh diakses.
+  const terlihat = (perusahaanId: string) => !terakses || terakses.includes(perusahaanId);
+  const daftarTutup = daftarTutupSemua.map((t) => {
+    if (!terakses) return t;
+    const rincianPerusahaan = t.rincianPerusahaan.filter((r) => terlihat(r.perusahaanId));
+    const tanpaRincian = t.rincianPerusahaan.length === 0;
+    return {
+      ...t,
+      rincianPerusahaan,
+      jurnal: tanpaRincian && terlihat(PERUSAHAAN_UTAMA) ? t.jurnal : null,
+      labaBersih: tanpaRincian ? (terlihat(PERUSAHAAN_UTAMA) ? t.labaBersih : D(0)) : jumlahkan(rincianPerusahaan.map((r) => D(r.labaBersih))),
+    };
+  });
   const tahunIni = new Date().getFullYear();
   const tahunAwal = Math.min(batasJurnal._min.tanggal?.getFullYear() ?? tahunIni, pengaturan.tahunBuku, ...daftarTutup.map((t) => t.tahun));
   const tahunAkhir = Math.max(batasJurnal._max.tanggal?.getFullYear() ?? tahunIni, tahunIni, pengaturan.tahunBuku);
@@ -45,7 +61,8 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
   // Tutup buku tidak mengikuti lingkup (D1 §7.4, §8.4): pratinjau per perusahaan bersaldo dari pratinjauTutupBuku,
   // sama dengan yang dibukukan tutupTahun. Ringkasan gabungan tidak dipakai untuk baris karena akun bersama yang
   // saldonya saling meniadakan antar perusahaan tetap dinolkan di jurnal masing-masing (tinjauan P12 R4).
-  const [pratinjau, semuaPerusahaan] = await Promise.all([pratinjauTutupBuku(db, tahunDipilih), daftarPerusahaan(true)]);
+  const [pratinjauSemua, semuaPerusahaan] = await Promise.all([pratinjauTutupBuku(db, tahunDipilih), daftarPerusahaan(true)]);
+  const pratinjau = pratinjauSemua.filter((x) => terlihat(x.perusahaan.id));
   const warna = new Map(semuaPerusahaan.map((x) => [x.id, x.warna]));
   const tutupDipilih = tutupPer.get(tahunDipilih);
   const totalPendapatan = jumlahkan(pratinjau.map((x) => x.ringkasan.totalPendapatan));
