@@ -181,7 +181,7 @@ Penyusutan bulanan memakai garis lurus: (harga perolehan dikurangi nilai sisa) d
 
 ## 8k. Pembatalan penggajian
 
-Penggajian yang sudah disetujui sudah masuk buku besar, jadi tidak dihapus. Tombol Batalkan membuat jurnal pembalik GJB bertanggal hari pembatalan: setiap baris jurnal asal dicatat ulang dengan debit dan kredit ditukar, di perusahaan dan proyek yang sama. Jurnal asal tetap ada, dokumen tetap tersimpan bertanda dibatalkan, dan bulan itu boleh diproses ulang. Pembalik bertanggal hari pembatalan, bukan tanggal gaji, supaya laporan bulan yang sudah dilaporkan tidak berubah diam-diam; akibatnya tahun buku hari pembatalan yang harus terbuka. Penggajian yang masih draf, menunggu, atau ditolak belum berjurnal, jadi tetap dihapus seperti biasa.
+Penggajian yang sudah disetujui sudah masuk buku besar, jadi tidak dihapus. Tombol Batalkan membuat jurnal pembalik GJB bertanggal sama dengan jurnal asal: setiap baris jurnal asal dicatat ulang dengan debit dan kredit ditukar, di perusahaan dan proyek yang sama. Jurnal asal tetap ada, dokumen tetap tersimpan bertanda dibatalkan, dan bulan itu boleh diproses ulang. Pembalik bertanggal sama dengan jurnal asal supaya beban bulan gaji tidak tercatat dobel saat bulan itu diproses ulang. Karena itu pembatalan ditolak bila tahun buku jurnal asal sudah ditutup, atau bila PPh 21 masa pajak itu sudah disetor lewat dokumen Setoran PPh 21. Penggajian yang masih draf, menunggu, atau ditolak belum berjurnal, jadi tetap dihapus seperti biasa.
 
 ## 8l. Dimensi proyek per baris jurnal
 
