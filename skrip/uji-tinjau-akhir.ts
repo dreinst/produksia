@@ -1,0 +1,150 @@
+import "dotenv/config";
+// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
+process.env.UJI_TANPA_SESI = "1";
+import { db } from "../src/lib/db";
+import { D } from "../src/lib/uang";
+import { catatJurnal } from "../src/lib/akuntansi";
+import { periksaTanpaProyekNegatif, saldoBebanTanpaProyek } from "../src/lib/alokasiBiaya";
+import { buatJurnalManual, buatKasKeluar } from "../src/lib/aksi/jurnal";
+import { buatAlokasiBiayaProyek } from "../src/lib/aksi/alokasiBiaya";
+import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
+import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
+
+/*
+ * Uji regresi temuan tinjauan akhir (TEMUAN-TINJAU-AKHIR.md, HEAD 0eb4aff). Tiap bagian memakai skenario gagal yang
+ * ditemukan peninjau dan memastikan skenario itu kini ditolak.
+ *  1. Alokasi bertanggal mundur tidak boleh memakai biaya yang sudah dialokasikan dokumen bertanggal lebih akhir.
+ *  2. Jurnal biaya asal yang sudah dialokasikan tidak bisa dihapus (jurnal umum, dokumen kas); kartu Integritas
+ *     menangkap beban tanpa proyek yang negatif.
+ * Data uji berawalan TTA dan dibuang di awal dan akhir.
+ */
+
+const K = "TTA";
+const TH = new Date().getFullYear();
+const tgl = (bb: string) => `${TH}-${bb}`;
+const sama = (a: unknown, b: number) => D(a as number).equals(D(b));
+
+async function bersihkan() {
+  const proyek = await db.proyek.findMany({ where: { kode: { startsWith: K } }, select: { id: true } });
+  const akun = await db.akun.findMany({ where: { kode: { startsWith: K } }, select: { id: true } });
+  const idProyek = proyek.map((p) => p.id);
+  const idAkun = akun.map((a) => a.id);
+  const jurnal = await db.jurnal.findMany({ where: { OR: [{ baris: { some: { akunId: { in: idAkun } } } }, { baris: { some: { proyekId: { in: idProyek } } } }] }, select: { id: true } });
+  const idJurnal = jurnal.map((j) => j.id);
+  await db.alokasiBiayaProyek.deleteMany({ where: { akunBebanId: { in: idAkun } } });
+  await db.dokumenKas.deleteMany({ where: { OR: [{ akunLawanId: { in: idAkun } }, { jurnalId: { in: idJurnal } }] } });
+  await db.barisJurnal.deleteMany({ where: { jurnalId: { in: idJurnal } } });
+  await db.jurnal.deleteMany({ where: { id: { in: idJurnal } } });
+  await db.proyek.deleteMany({ where: { id: { in: idProyek } } });
+  await db.akun.deleteMany({ where: { id: { in: idAkun } } });
+}
+
+async function biaya(akunId: string, kasId: string, jumlah: number, tanggal: string, ket: string) {
+  return db.$transaction((tx) =>
+    catatJurnal(tx, "JU", `${K} ${ket}`, "KAS_KELUAR", [
+      { akunId, debit: D(jumlah), kredit: D(0), keterangan: ket },
+      { akunId: kasId, debit: D(0), kredit: D(jumlah), keterangan: ket },
+    ], { tanggal: new Date(`${tanggal}T12:00:00`), perusahaanId: "utama" }),
+  );
+}
+
+const alokasi = (akunBebanId: string, proyekId: string, jumlah: number, tanggal: string, keterangan?: string) =>
+  buatAlokasiBiayaProyek(formulir({ tanggal, akunBebanId, keterangan, baris: [{ proyekId, jumlah }] }));
+
+async function main() {
+  await bersihkan();
+  aturPersetujuan(false);
+  try {
+    const kas = await db.akun.findFirstOrThrow({ where: { kode: "1-1100" } });
+    const prA = await db.proyek.create({ data: { kode: `${K}-A`, nama: "Proyek Uji Tinjau A" } });
+    const prB = await db.proyek.create({ data: { kode: `${K}-B`, nama: "Proyek Uji Tinjau B" } });
+
+    console.log("=== 1. Alokasi bertanggal mundur ===");
+    const b1 = await db.akun.create({ data: { kode: `${K}-B1`, nama: "Beban Uji Tinjau 1", jenis: "BEBAN" } });
+    await biaya(b1.id, kas.id, 100_000, tgl("01-15"), "biaya Januari");
+    await jalankan("alokasi 31 Mar 100 rb ke A", () => alokasi(b1.id, prA.id, 100_000, tgl("03-31")));
+    await harusDitolak("alokasi 1 Feb 100 rb ke B (mundur, biaya sudah habis di 31 Mar)", () => alokasi(b1.id, prB.id, 100_000, tgl("02-01")), "melebihi biaya akun");
+    await harusDitolak("alokasi 1 Feb 1 rupiah pun", () => alokasi(b1.id, prB.id, 1, tgl("02-01")), "melebihi biaya akun");
+    pastikan(sama(await saldoBebanTanpaProyek(db, "utama", b1.id, new Date(`${tgl("02-01")}T12:00:00`)), 0), "saldo terendah per 1 Feb = 0 (bukan 100 rb seperti sebelum perbaikan)");
+    await biaya(b1.id, kas.id, 40_000, tgl("04-10"), "biaya April");
+    await harusDitolak("alokasi 1 Feb 40 rb walau ada biaya baru 10 Apr (saldo 31 Mar tetap 0)", () => alokasi(b1.id, prB.id, 40_000, tgl("02-01")), "melebihi biaya akun");
+    await jalankan("alokasi 15 Apr 40 rb ke B (biaya April)", () => alokasi(b1.id, prB.id, 40_000, tgl("04-15")));
+    const sisa1 = await periksaTanpaProyekNegatif(db, ["utama"]);
+    pastikan(!sisa1.some((t) => t.akunId === b1.id), "akun B1 tidak pernah negatif sepanjang tahun");
+
+    console.log("=== 1b. Cek ulang saat disetujui (dua draf, yang mundur disetujui terakhir) ===");
+    const b1b = await db.akun.create({ data: { kode: `${K}-B1B`, nama: "Beban Uji Tinjau 1b", jenis: "BEBAN" } });
+    await biaya(b1b.id, kas.id, 100_000, tgl("01-15"), "biaya Januari 1b");
+    aturPersetujuan(true);
+    await sebagai("owner", () => jalankan("draf 31 Mar 100 rb ke A", () => alokasi(b1b.id, prA.id, 100_000, tgl("03-31"), `${K} draf akhir`)));
+    await sebagai("owner", () => jalankan("draf 1 Feb 100 rb ke B", () => alokasi(b1b.id, prB.id, 100_000, tgl("02-01"), `${K} draf mundur`)));
+    const drafAkhir = await db.alokasiBiayaProyek.findFirstOrThrow({ where: { keterangan: `${K} draf akhir` } });
+    const drafMundur = await db.alokasiBiayaProyek.findFirstOrThrow({ where: { keterangan: `${K} draf mundur` } });
+    await sebagai("owner", () => jalankan("ajukan draf akhir", () => ajukanDokumen("alokasiBiaya", drafAkhir.id)));
+    await sebagai("owner", () => jalankan("ajukan draf mundur", () => ajukanDokumen("alokasiBiaya", drafMundur.id)));
+    await sebagai("admin", () => jalankan("setujui draf 31 Mar", () => setujuiDokumen("alokasiBiaya", drafAkhir.id)));
+    await sebagai("admin", () => harusDitolak("setujui draf 1 Feb (mundur)", () => setujuiDokumen("alokasiBiaya", drafMundur.id), "melebihi biaya akun"));
+    aturPersetujuan(false);
+
+    console.log("=== 2. Jurnal biaya asal yang sudah dialokasikan ===");
+    // jurnal umum dan kas keluar selalu bertanggal hari ini, jadi alokasinya juga hari ini
+    const hariIni = new Date().toISOString().slice(0, 10);
+    const b2 = await db.akun.create({ data: { kode: `${K}-B2`, nama: "Beban Uji Tinjau 2", jenis: "BEBAN" } });
+    await jalankan("jurnal umum 50 rb tanpa proyek", () =>
+      buatJurnalManual(formulir({ keterangan: `${K} asal JU`, baris: [{ akunId: b2.id, debit: 50_000, kredit: 0 }, { akunId: kas.id, debit: 0, kredit: 50_000 }] })),
+    );
+    const asalJu = await db.jurnal.findFirstOrThrow({ where: { keterangan: { contains: `${K} asal JU` } } });
+    await jalankan("alokasi 50 rb ke A", () => alokasi(b2.id, prA.id, 50_000, hariIni));
+    await harusDitolak("hapus jurnal umum asal", () => hapusDokumen("jurnal", asalJu.id), "sudah dialokasikan ke proyek");
+    pastikan(!!(await db.jurnal.findUnique({ where: { id: asalJu.id } })), "jurnal asal tetap ada");
+
+    // dokumen kas hanya ada saat alur persetujuan hidup (mode langsung hanya membuat jurnal KK)
+    aturPersetujuan(true);
+    await sebagai("owner", () => jalankan("kas keluar 30 rb ke B2 tanpa proyek (draf)", () =>
+      buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: b2.id, jumlah: 30_000, keterangan: `${K} asal KK` })),
+    ));
+    const drafKk = await db.dokumenKas.findFirstOrThrow({ where: { keterangan: { contains: `${K} asal KK` } } });
+    await sebagai("owner", () => jalankan("ajukan kas keluar", () => ajukanDokumen("dokumenKas", drafKk.id)));
+    await sebagai("admin", () => jalankan("setujui kas keluar", () => setujuiDokumen("dokumenKas", drafKk.id)));
+    aturPersetujuan(false);
+    const dokKk = await db.dokumenKas.findUniqueOrThrow({ where: { id: drafKk.id } });
+    pastikan(!!dokKk.jurnalId, "dokumen kas disetujui dan berjurnal");
+    await jalankan("alokasi 30 rb ke B", () => alokasi(b2.id, prB.id, 30_000, hariIni));
+    await harusDitolak("hapus dokumen kas asal", () => hapusDokumen("dokumenKas", dokKk.id), "sudah dialokasikan ke proyek");
+    if (dokKk.jurnalId) await harusDitolak("hapus jurnal KK asal lewat menu jurnal", () => hapusDokumen("jurnal", dokKk.jurnalId!), "sudah dialokasikan ke proyek");
+    pastikan(!!(await db.dokumenKas.findUnique({ where: { id: dokKk.id } })), "dokumen kas asal tetap ada");
+
+    await jalankan("jurnal umum 20 rb tambahan tanpa proyek", () =>
+      buatJurnalManual(formulir({ keterangan: `${K} tambahan`, baris: [{ akunId: b2.id, debit: 20_000, kredit: 0 }, { akunId: kas.id, debit: 0, kredit: 20_000 }] })),
+    );
+    const tambahan = await db.jurnal.findFirstOrThrow({ where: { keterangan: { contains: `${K} tambahan` } } });
+    await jalankan("hapus jurnal tambahan yang belum dialokasikan tetap boleh", () => hapusDokumen("jurnal", tambahan.id));
+
+    const b3 = await db.akun.create({ data: { kode: `${K}-B3`, nama: "Beban Uji Tinjau 3", jenis: "BEBAN" } });
+    await jalankan("jurnal umum akun tanpa alokasi", () =>
+      buatJurnalManual(formulir({ keterangan: `${K} bebas`, baris: [{ akunId: b3.id, debit: 10_000, kredit: 0 }, { akunId: kas.id, debit: 0, kredit: 10_000 }] })),
+    );
+    const bebas = await db.jurnal.findFirstOrThrow({ where: { keterangan: { contains: `${K} bebas` } } });
+    await jalankan("hapus jurnal akun yang tidak pernah dialokasikan tetap boleh", () => hapusDokumen("jurnal", bebas.id));
+
+    console.log("=== 2b. Kartu Integritas: beban tanpa proyek negatif ===");
+    pastikan(!(await periksaTanpaProyekNegatif(db, ["utama"])).some((t) => t.akunId === b2.id), "sebelum kerusakan: B2 tidak muncul");
+    // tiru data lama yang rusak: kredit beban tanpa proyek langsung lewat catatJurnal (bukan jalur aksi)
+    await biaya(kas.id, b2.id, 60_000, hariIni, "kredit beban mentah");
+    const temuan = await periksaTanpaProyekNegatif(db, ["utama"]);
+    const t2 = temuan.find((t) => t.akunId === b2.id);
+    pastikan(!!t2 && sama(t2.saldo, -60_000) && t2.tahun === TH, "kartu Integritas menangkap B2 tanpa proyek -60 rb");
+  } finally {
+    aturPersetujuan(false);
+    await bersihkan();
+  }
+  console.log("=== DONE, semua uji tinjauan akhir lulus ===");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => db.$disconnect());

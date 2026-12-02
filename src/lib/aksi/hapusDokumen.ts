@@ -13,6 +13,7 @@ import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
 import { Prisma } from "@/prisma-klien/client";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { catatJurnal } from "@/lib/akuntansi";
+import { jagaTanpaProyek } from "@/lib/alokasiBiaya";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { PESAN_DATA_TIDAK_ADA, pastikanTerakses } from "@/lib/perusahaan";
@@ -129,10 +130,17 @@ function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" 
 
 async function hapusJurnal(tx: Tx, jurnalId: string | null | undefined) {
   if (!jurnalId) return;
-  const jurnal = await tx.jurnal.findUnique({ where: { id: jurnalId }, select: { tanggal: true } });
+  const jurnal = await tx.jurnal.findUnique({
+    where: { id: jurnalId },
+    select: { tanggal: true, perusahaanId: true, baris: { select: { akunId: true, debit: true, kredit: true, proyekId: true } } },
+  });
   if (jurnal) await pastikanTahunTerbuka(tx, jurnal.tanggal);
+  // satu titik untuk semua jalur hapus (jurnal manual, dokumen kas, pembatalan dokumen lain): biaya yang sudah
+  // dialokasikan ke proyek tidak boleh hilang dari sisi tanpa proyek (tinjauan akhir no. 2)
+  const periksa = jurnal ? await jagaTanpaProyek(tx, jurnal.perusahaanId, jurnal.tanggal, jurnal.baris, "hapus") : null;
   await tx.barisJurnal.deleteMany({ where: { jurnalId } });
   await tx.jurnal.delete({ where: { id: jurnalId } });
+  if (periksa) await periksa();
 }
 
 async function catatLog(tx: Tx, pengguna: PenggunaSesi, jenis: JenisDokumen, nomor: string, keterangan: string) {
@@ -825,8 +833,10 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
             const setor = await setoranDisetujui(tx, d.perusahaanId, d.bulan);
             if (setor) throw new Error(`PPh 21 masa ${d.bulan} sudah disetor (${setor.nomor}); ${d.nomor} tidak bisa dibatalkan. Batalkan setorannya dulu atau koreksi lewat masa berikutnya`);
           }
-          const balik = (j: NonNullable<typeof d.jurnal>, judul: string) =>
-            catatJurnal(
+          // pembalik gaji menurunkan beban tanpa proyek seperti hapus jurnal; dijaga sama (tinjauan akhir no. 2)
+          const balik = async (j: NonNullable<typeof d.jurnal>, judul: string) => {
+            const periksa = await jagaTanpaProyek(tx, d.perusahaanId, j.tanggal, j.baris, "balik");
+            const hasil = await catatJurnal(
               tx,
               "GJB",
               `Pembatalan ${d.nomor} (${j.nomor}) ${judul}`,
@@ -835,6 +845,9 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
               j.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? j.nomor}`, proyekId: b.proyekId })),
               { tanggal: j.tanggal, perusahaanId: d.perusahaanId },
             );
+            await periksa();
+            return hasil;
+          };
           const pembalik = await balik(d.jurnal, d.jenis === "HONOR_EVENT" ? "honor event" : `penggajian ${d.bulan}`);
           const pembalikLunas = d.jurnalPelunasan ? await balik(d.jurnalPelunasan, "pelunasan honor") : null;
           const batalKe =

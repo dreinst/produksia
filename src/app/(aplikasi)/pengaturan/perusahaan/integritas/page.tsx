@@ -9,6 +9,7 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import Ikon from "@/komponen/ui/Ikon";
 import { periksaSubledgerGaji, type BarisSubledger } from "@/lib/integritasGaji";
+import { periksaTanpaProyekNegatif } from "@/lib/alokasiBiaya";
 
 const KOLOM: { kunci: Exclude<keyof HasilSinkron, "pemetaanAda" | "seimbang" | "totalDebit" | "totalKredit">; label: string }[] = [
   { kunci: "persediaan", label: "Persediaan" },
@@ -101,6 +102,12 @@ export default async function HalamanIntegritasPerusahaan() {
   const subledger: (BarisSubledger[] | null)[] = [];
   for (const p of daftar) subledger.push(await cobaPeriksa(`subledger gaji ${p.kode}`, () => periksaSubledgerGaji(db, p.id)));
   const subledgerGabungan = aksesPenuh ? await cobaPeriksa("subledger gaji gabungan", () => periksaSubledgerGaji(db)) : null;
+  // tinjauan akhir no. 2: akun beban yang sudah dialokasikan ke proyek tidak boleh bersaldo tanpa proyek negatif
+  const tanpaProyekNegatif = await cobaPeriksa("beban tanpa proyek negatif", async () => {
+    const temuan = await periksaTanpaProyekNegatif(db, daftar.map((p) => p.id));
+    const akun = await db.akun.findMany({ where: { id: { in: temuan.map((t) => t.akunId) } }, select: { id: true, kode: true, nama: true } });
+    return temuan.map((t) => ({ ...t, akun: akun.find((a) => a.id === t.akunId), perusahaan: daftar.find((p) => p.id === t.perusahaanId) }));
+  });
   const kolomSubledger = (subledgerGabungan ?? subledger.find((x) => x) ?? []).map((b) => ({ kunci: b.kunci, label: b.label, kode: b.kode }));
 
   return (
@@ -203,6 +210,35 @@ export default async function HalamanIntegritasPerusahaan() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="kartu space-y-3">
+        <div>
+          <h2 className="judul-kartu">Beban tanpa proyek negatif</h2>
+          <p className="subjudul-kartu">Akun beban yang pernah dipindah ke proyek lewat Alokasi Biaya Proyek. Saldo bagian tanpa proyek, dihitung sejak 1 Januari, tidak boleh negatif di tanggal mana pun dalam tahun itu.</p>
+        </div>
+        {!tanpaProyekNegatif ? (
+          <p className="flex items-center gap-2 text-sm font-semibold text-rose-700">
+            <Ikon nama="error" className="!text-[18px]" />
+            Gagal diperiksa, lihat log server
+          </p>
+        ) : tanpaProyekNegatif.length === 0 ? (
+          <p className="flex items-center gap-2 text-sm text-emerald-700">
+            <Ikon nama="check_circle" className="!text-[18px]" />
+            Tidak ada beban tanpa proyek yang negatif
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-100 text-sm">
+            {tanpaProyekNegatif.map((t) => (
+              <li key={`${t.perusahaanId}-${t.akunId}-${t.tahun}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+                <span className="min-w-0 text-rose-700">
+                  {t.perusahaan?.kode ?? t.perusahaanId} · {t.akun ? `${t.akun.kode} ${t.akun.nama}` : t.akunId} · tahun {t.tahun}
+                </span>
+                <span className="angka font-semibold text-rose-700">Rp {Number(t.saldo).toLocaleString("id-ID")}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {aksesPenuh && (
