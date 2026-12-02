@@ -171,12 +171,10 @@ export default function FormulirItemKatalog({
             Harga belum ditetapkan (harga 0 hanya sementara)
           </label>
         )}
-        {!paket && (
-          <label className="flex items-start gap-2 text-sm md:col-span-2 min-h-11">
-            <input type="checkbox" name="titipanKlien" defaultChecked={nilaiAwal.titipanKlien} className="mt-1" />
-            <span>Titipan klien, bukan produk DPRO (mis. hadiah uang, voucher, honor juri). Item disimpan sebagai catatan, dinonaktifkan, dan tidak ditawarkan di penawaran.</span>
-          </label>
-        )}
+        <label className="flex items-start gap-2 text-sm md:col-span-2 min-h-11">
+          <input type="checkbox" name="titipanKlien" defaultChecked={nilaiAwal.titipanKlien} className="mt-1" />
+          <span>Titipan klien, bukan produk DPRO (mis. hadiah uang, voucher, honor juri). Item disimpan sebagai catatan, dinonaktifkan, dan tidak ditawarkan di penawaran.</span>
+        </label>
       </section>
 
       <section className="kartu space-y-3" aria-labelledby="judul-komponen">

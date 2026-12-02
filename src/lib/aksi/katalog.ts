@@ -272,7 +272,6 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
     const hargaBaru = komponen.length ? hargaPaket(hargaKomponen) : hargaIsian!;
     const belum = komponen.length ? hargaKomponen.some((k) => k.belum) : belumDitetapkanIsian;
 
-    if (titipanKlien && komponen.length) throw new Error("Paket tidak bisa ditandai titipan klien");
     const data = { nama, deskripsi, satuan, satuanDurasi, sumber, keteranganSumber, titipanKlien, kelompokId, hargaJual: hargaBaru, hargaBelumDitetapkan: belum, ...(titipanKlien ? { aktif: false } : {}) };
     let barang: { id: string; kode: string; nama: string; perusahaanId: string | null };
     if (lama) {
