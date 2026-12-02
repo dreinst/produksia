@@ -7,7 +7,8 @@ import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { periksaSubledgerGaji } from "../src/lib/integritasGaji";
-import { siapkanGajiBulanan } from "../src/lib/penggajianSiapkan";
+import { siapkanGajiBulanan, siapkanHonorEvent } from "../src/lib/penggajianSiapkan";
+import { PERUSAHAAN_UTAMA } from "../src/lib/perusahaan";
 import { buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { ajukanKomponenGaji, buatGajiBulananBerincian, buatHonorEvent, lunasiHonorEvent, putuskanKomponenGaji } from "../src/lib/aksi/penggajian";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
@@ -20,10 +21,12 @@ import * as ruteRekap from "../src/app/api/integrasi/v1/rekap-kehadiran/route";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
 /*
- * Payroll gabungan ujung ke ujung di satu perusahaan uji: komponen gaji berversi (Owner), kasbon lewat 1-1700, gaji
- * bulanan berincian Januari sampai Desember (TER lalu Pasal 17 setahun), potongan per jenis ke akun yang benar,
- * Honor Event dari rekap absen (aturan versi 409 dan penggantian draf), pelunasan lewat kas, honor inhouse dilunasi
- * gaji bulanan, pembatalan berantai, subledger Integritas, serta API integrasi (HMAC, Traefik, Idempotency-Key).
+ * Payroll gabungan ujung ke ujung: gaji bulanan karyawan X di perusahaan uji (komponen gaji berversi, kasbon lewat
+ * 1-1700, Januari sampai Desember: TER lalu Pasal 17 setahun), lalu Honor Event dari rekap absen untuk proyek milik
+ * perusahaan uji yang dibukukan di DPRO (keputusan user sesudah tahap 2 no. 1) dengan crew DPRO (A, B lepas; Y inhouse):
+ * aturan versi 409, penggantian draf, tanggal wajib bulan acara, pelunasan lewat kas, honor inhouse dilunasi gaji
+ * bulanan DPRO, pembatalan berantai (honor yang sudah dilunasi ditolak), subledger Integritas, serta API integrasi
+ * (HMAC, Traefik, Idempotency-Key).
  */
 const n = (v: { toString(): string } | null | undefined) => Number(v ?? 0);
 const tag = Date.now();
@@ -37,14 +40,19 @@ async function barisJurnal(jurnalId: string) {
 
 async function main() {
   for (const sisa of await db.perusahaan.findMany({ where: { nama: "PT Uji Payroll Gabungan" }, select: { id: true } })) await bersihkan(sisa.id);
+  await bersihkanDpro();
   const pt = await db.perusahaan.create({ data: { kode: `PGJ${tag % 100000}`, nama: "PT Uji Payroll Gabungan", urutan: 95 } });
   process.env.UJI_PERUSAHAAN = pt.id; // lingkup aksi = perusahaan uji
   const kas = await db.akun.findUniqueOrThrow({ where: { kode: "1-1100" } });
   const piutangLain = await db.akun.findUniqueOrThrow({ where: { kode: "1-1700" } });
-  const x = await db.karyawan.create({ data: { kode: `PGJ-X-${tag}`, nama: "Xena Inhouse", jenis: "INHOUSE", statusPtkp: "TK/0", npwp: "0123456789012345", perusahaanId: pt.id, absenUserId: acak } });
-  const a = await db.karyawan.create({ data: { kode: `PGJ-A-${tag}`, nama: "Andi Crew", jenis: "FREELANCE", npwp: "0123456789012346", perusahaanId: pt.id, absenUserId: acak + 1 } });
-  const b = await db.karyawan.create({ data: { kode: `PGJ-B-${tag}`, nama: "Bayu Kapten", jenis: "FREELANCE", perusahaanId: pt.id, absenUserId: acak + 2 } });
+  const x = await db.karyawan.create({ data: { kode: `PGJ-X-${tag}`, nama: "Xena Inhouse", jenis: "INHOUSE", statusPtkp: "TK/0", npwp: "0123456789012345", perusahaanId: pt.id } });
+  // crew honor selalu karyawan DPRO
+  const a = await db.karyawan.create({ data: { kode: `PGJD-A-${tag}`, nama: "Andi Crew", jenis: "FREELANCE", npwp: "0123456789012346", perusahaanId: PERUSAHAAN_UTAMA, absenUserId: acak + 1 } });
+  const b = await db.karyawan.create({ data: { kode: `PGJD-B-${tag}`, nama: "Bayu Kapten", jenis: "FREELANCE", perusahaanId: PERUSAHAAN_UTAMA, absenUserId: acak + 2 } });
+  const y = await db.karyawan.create({ data: { kode: `PGJD-Y-${tag}`, nama: "Yuni Inhouse", jenis: "INHOUSE", statusPtkp: "TK/0", npwp: "0123456789012347", perusahaanId: PERUSAHAAN_UTAMA, absenUserId: acak } });
+  const xPt = await db.karyawan.create({ data: { kode: `PGJ-Z-${tag}`, nama: "Zaki Crew PT", jenis: "FREELANCE", perusahaanId: pt.id, absenUserId: acak + 3 } });
   const proyek = await db.proyek.create({ data: { kode: `PGJ-P-${tag}`, nama: "Gala Uji Payroll", perusahaanId: pt.id, tanggalMulai: new Date("2026-11-20T00:00:00Z") } });
+  const proyekDpro = await db.proyek.create({ data: { kode: `PGJD-P-${tag}`, nama: "Gala Uji DPRO", perusahaanId: PERUSAHAAN_UTAMA, tanggalMulai: new Date("2026-11-22T00:00:00Z") } });
   const eventId = acak;
 
   try {
@@ -63,7 +71,7 @@ async function main() {
     // ---------- kasbon lewat 1-1700 ----------
     await harusDitolak("kas keluar ke 1-1700 tanpa karyawan ditolak", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: piutangLain.id, jumlah: 500_000, perusahaanId: pt.id })), "kasbon");
     await jalankan("kasbon X 500.000 (Dr 1-1700 / Cr Kas)", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: piutangLain.id, jumlah: 500_000, karyawanId: x.id, perusahaanId: pt.id, keterangan: "kasbon uji X" })));
-    await jalankan("kasbon B 200.000", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: piutangLain.id, jumlah: 200_000, karyawanId: b.id, perusahaanId: pt.id, keterangan: "kasbon uji B" })));
+    await jalankan("kasbon B 200.000 di DPRO", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: piutangLain.id, jumlah: 200_000, karyawanId: b.id, perusahaanId: PERUSAHAAN_UTAMA, keterangan: "kasbon uji B" })));
     const dk = await db.dokumenKas.findMany({ where: { karyawanId: { in: [x.id, b.id] } } });
     pastikan(dk.length === 2 && dk.every((d) => d.statusPersetujuan === "DISETUJUI" && d.jurnalId), "kasbon tersimpan sebagai DokumenKas berjurnal walau persetujuan mati");
 
@@ -163,7 +171,7 @@ async function main() {
     const baris1 = [
       { absenUserId: a.absenUserId!, peran: "CREW", menitDibayar: 1200, menitLembur: 0, hariKapten: 0, upah: 2_500_000, alpa: 0 },
       { absenUserId: b.absenUserId!, peran: "KAPTEN", menitDibayar: 0, menitLembur: 0, hariKapten: 2, upah: 1_000_000, alpa: 0 },
-      { absenUserId: x.absenUserId!, peran: "CREW", menitDibayar: 300, menitLembur: 0, hariKapten: 0, upah: 500_000, alpa: 1 },
+      { absenUserId: y.absenUserId!, peran: "CREW", menitDibayar: 300, menitLembur: 0, hariKapten: 0, upah: 500_000, alpa: 1 },
     ];
     const pathRekap = "/api/integrasi/v1/rekap-kehadiran";
     const badanV1 = JSON.stringify({ absenEventId: eventId, versi: 1, baris: baris1 });
@@ -176,28 +184,32 @@ async function main() {
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 2, baris: baris2 })).status === 200, "versi sama dengan isi sama diterima ulang 200");
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 2, baris: baris1 })).status === 409, "versi sama dengan isi berbeda ditolak 409");
 
-    // ---------- Honor Event ----------
+    // ---------- Honor Event (dibukukan di DPRO) ----------
     aturPersetujuan(true);
-    const isianHonor = [{ karyawanId: a.id, hari: 2 }, { karyawanId: b.id, hari: 2, kasbon: 100_000 }, { karyawanId: x.id, hari: 1 }];
+    const isianHonor = [{ karyawanId: a.id, hari: 2 }, { karyawanId: b.id, hari: 2, kasbon: 100_000 }, { karyawanId: y.id, hari: 1 }];
+    await harusDitolak("Honor Event dengan lingkup perusahaan lain ditolak", () => buatHonorEvent(formulir({ proyekId: proyek.id, tanggal: "2026-11-21", akunKasId: kas.id, baris: isianHonor })), "dibukukan di DPRO");
+    process.env.UJI_PERUSAHAAN = PERUSAHAAN_UTAMA; // honor dan gaji crew DPRO
+    await harusDitolak("tanggal Honor Event di luar bulan selesainya acara ditolak (T2 no. 6)", () => buatHonorEvent(formulir({ proyekId: proyek.id, tanggal: "2026-12-01", akunKasId: kas.id, baris: isianHonor })), "bulan selesainya acara");
     await sebagai("superadmin", () => jalankan("buat Honor Event (draf)", () => buatHonorEvent(formulir({ proyekId: proyek.id, tanggal: "2026-11-21", akunKasId: kas.id, baris: isianHonor }))));
     const draf = await db.penggajian.findFirstOrThrow({ where: { proyekId: proyek.id, jenis: "HONOR_EVENT", batalKe: 0 } });
     pastikan(draf.statusPersetujuan === "DRAFT" && draf.honorKe === 1 && !draf.jurnalId, "Honor Event draf tanpa jurnal, honorKe 1");
+    pastikan(draf.perusahaanId === PERUSAHAAN_UTAMA && draf.proyekId === proyek.id, "Honor Event proyek perusahaan uji tercatat di DPRO, proyek disimpan sebagai rujukan");
     const v3 = await terimaRekap({ absenEventId: eventId, versi: 3, baris: baris2 });
     pastikan(v3.status === 201 && !(await db.penggajian.findUnique({ where: { id: draf.id } })), "versi 3 saat honor masih DRAFT: draf dihapus, rekap diganti");
     await sebagai("superadmin", () => jalankan("buat ulang Honor Event dari versi 3", () => buatHonorEvent(formulir({ proyekId: proyek.id, tanggal: "2026-11-21", akunKasId: kas.id, baris: isianHonor }))));
     const he = await db.penggajian.findFirstOrThrow({ where: { proyekId: proyek.id, jenis: "HONOR_EVENT", batalKe: 0 }, include: { baris: { include: { karyawan: true } } } });
-    const ba = he.baris.find((r) => r.karyawanId === a.id)!, bb = he.baris.find((r) => r.karyawanId === b.id)!, bx = he.baris.find((r) => r.karyawanId === x.id)!;
+    const ba = he.baris.find((r) => r.karyawanId === a.id)!, bb = he.baris.find((r) => r.karyawanId === b.id)!, bx = he.baris.find((r) => r.karyawanId === y.id)!;
     // A ber-NPWP 3 jt / 2 hari = 1,5 jt sehari: TER harian 0,5% = 15.000. B tanpa NPWP 1 jt / 2 hari: 0,5% x 120% = 6.000.
     pastikan(n(ba.pph21) === 15_000 && ba.metodePph === "TER_HARIAN" && n(ba.diterima) === 2_985_000, "honor A 3.000.000: PPh 15.000 (TER harian 0,5%), diterima 2.985.000");
     pastikan(n(bb.pph21) === 6_000 && n(bb.kasbon) === 100_000 && n(bb.diterima) === 894_000, "honor B 1.000.000 tanpa NPWP: PPh 6.000 (120%), kasbon 100.000, diterima 894.000");
-    pastikan(n(bx.pph21) === 0 && bx.metodePph === "LEWAT_GAJI" && bx.jenisKaryawan === "INHOUSE", "honor X inhouse: PPh 0 di honor, dipajaki lewat gaji");
+    pastikan(n(bx.pph21) === 0 && bx.metodePph === "LEWAT_GAJI" && bx.jenisKaryawan === "INHOUSE", "honor Y inhouse: PPh 0 di honor, dipajaki lewat gaji");
     pastikan(n(he.totalDibayar) === 3_879_000, "dibayar lewat kas = crew lepas saja 2.985.000 + 894.000");
     await sebagai("superadmin", () => jalankan("ajukan Honor Event", () => ajukanDokumen("penggajian", he.id)));
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 4, baris: baris2 })).status === 409, "versi 4 saat honor MENUNGGU ditolak 409");
     await sebagai("owner", () => jalankan("Owner menyetujui Honor Event", () => setujuiDokumen("penggajian", he.id)));
     const heSetuju = await db.penggajian.findUniqueOrThrow({ where: { id: he.id } });
     const { j: jHonor, per: perHonor } = await barisJurnal(heSetuju.jurnalId!);
-    pastikan(jHonor.proyekId === proyek.id && jHonor.tanggal.toISOString().slice(0, 7) === "2026-11", "jurnal honor bertanda proyek dan bertanggal bulan event");
+    pastikan(jHonor.perusahaanId === PERUSAHAAN_UTAMA && jHonor.proyekId === null && jHonor.tanggal.toISOString().slice(0, 7) === "2026-11", "jurnal honor milik DPRO, tanpa dimensi proyek perusahaan lain, bertanggal bulan event");
     pastikan(perHonor("5-1200", "debit") === 4_500_000 && perHonor("2-1310", "kredit") === 21_000 && perHonor("1-1700", "kredit") === 100_000 && perHonor("2-1450", "kredit") === 4_379_000, "jurnal honor: Dr 5-1200 4.500.000 / Cr 2-1310 21.000 / Cr 1-1700 100.000 / Cr 2-1450 4.379.000");
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 4, baris: baris2 })).status === 409, "versi 4 setelah honor DISETUJUI ditolak 409");
     pastikan((await terapkanAcaraAbsen(String(eventId), { proyekId: null, nama: "Gala hari H", mulai: null, selesai: null })).status === 409, "melepas tautan acara yang rekapnya dipakai honor ditolak 409");
@@ -205,19 +217,23 @@ async function main() {
     aturPersetujuan(false);
     await jalankan("lunasi honor crew lepas lewat kas", () => lunasiHonorEvent(formulir({ id: he.id, akunKasId: kas.id, tanggal: "2026-11-24" })));
     const heLunas = await db.penggajian.findUniqueOrThrow({ where: { id: he.id } });
-    const { per: perLunas } = await barisJurnal(heLunas.jurnalPelunasanId!);
-    pastikan(perLunas("2-1450", "debit") === 3_879_000 && perLunas("1-1100", "kredit") === 3_879_000, "pelunasan: Dr 2-1450 3.879.000 / Cr Kas 3.879.000");
+    const { j: jLunas, per: perLunas } = await barisJurnal(heLunas.jurnalPelunasanId!);
+    pastikan(perLunas("2-1450", "debit") === 3_879_000 && perLunas("1-1100", "kredit") === 3_879_000 && jLunas.perusahaanId === PERUSAHAAN_UTAMA && jLunas.proyekId === null, "pelunasan DPRO: Dr 2-1450 3.879.000 / Cr Kas 3.879.000, tanpa proyek perusahaan lain");
     await harusDitolak("pelunasan kedua ditolak", () => lunasiHonorEvent(formulir({ id: he.id, akunKasId: kas.id, tanggal: "2026-11-24" })), "sudah dilunasi");
 
-    // ---------- honor inhouse dilunasi gaji bulan event ----------
+    // ---------- honor inhouse dilunasi gaji bulan event (DPRO) ----------
+    const ajukanY = formulir({ karyawanId: y.id, berlakuMulai: "2026-01", gajiPokok: 10_000_000, hariKerja: 22, alasan: "Gaji awal uji Y" });
+    await sebagai("superadmin", () => jalankan("ajukan komponen gaji Y", () => ajukanKomponenGaji(ajukanY)));
+    const vY = await db.komponenGaji.findFirstOrThrow({ where: { karyawanId: y.id } });
+    await sebagai("owner", () => jalankan("Owner menyetujui komponen gaji Y", () => putuskanKomponenGaji(formulir({ id: vY.id, keputusan: "setujui" }))));
     // Alpa gaji bulanan tidak diambil dari rekap event (rekap X memuat alpa 1 sesi), hanya dari isian SDM (temuan T2 no. 1)
-    const bawaanNov = await siapkanGajiBulanan(db, pt.id, "2026-11");
-    pastikan(bawaanNov.baris.find((r) => r.karyawan.id === x.id)?.hasil.alpa === 0, "bawaan gaji November: alpa 0 walau rekap event X memuat alpa 1 sesi");
-    await harusDitolak("alpa tanpa alasan ditolak", () => buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id, alpa: 1 }] })), "alasan alpa");
-    await jalankan("gaji November 2026 X (dengan upah event, alpa 1 hari kantor dari SDM)", () =>
-      buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id, alpa: 1, catatanAlpa: "Tidak masuk kantor 12 Nov tanpa kabar" }] })),
+    const bawaanNov = await siapkanGajiBulanan(db, PERUSAHAAN_UTAMA, "2026-11", [{ karyawanId: y.id }]);
+    pastikan(bawaanNov.baris.find((r) => r.karyawan.id === y.id)?.hasil.alpa === 0, "bawaan gaji November: alpa 0 walau rekap event Y memuat alpa 1 sesi");
+    await harusDitolak("alpa tanpa alasan ditolak", () => buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: PERUSAHAAN_UTAMA, baris: [{ karyawanId: y.id, alpa: 1 }] })), "alasan alpa");
+    await jalankan("gaji November 2026 Y (dengan upah event, alpa 1 hari kantor dari SDM)", () =>
+      buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: PERUSAHAAN_UTAMA, baris: [{ karyawanId: y.id, alpa: 1, catatanAlpa: "Tidak masuk kantor 12 Nov tanpa kabar" }] })),
     );
-    const nov = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: pt.id, bulan: "2026-11", jenis: "GAJI_BULANAN", batalKe: 0 }, include: { baris: true } });
+    const nov = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: PERUSAHAAN_UTAMA, bulan: "2026-11", jenis: "GAJI_BULANAN", batalKe: 0, baris: { some: { karyawanId: y.id } } }, include: { baris: true } });
     // alpa 1 hari dari SDM -> potongan 10 jt / 22 = 454.545; bruto 10 jt - 454.545 + upah 500.000 = 10.045.455
     const bn = nov.baris[0];
     pastikan(n(bn.upahEvent) === 500_000 && bn.alpa === 1 && n(bn.potonganAbsen) === 454_545 && bn.catatanAlpa === "Tidak masuk kantor 12 Nov tanpa kabar", "November: upah event 500.000, alpa 1 hari dari SDM beralasan (potongan 454.545)");
@@ -226,28 +242,43 @@ async function main() {
     pastikan(n(bn.brutoPajak) === 10_045_455 && n(bn.pph21) === 200_909, "November: bruto 10.045.455 x TER A 2% = 200.909");
     const { per: perNov } = await barisJurnal(nov.jurnalId!);
     pastikan(perNov("2-1450", "debit") === 500_000 && perNov("5-2100", "debit") === 9_545_455, "jurnal November: Dr 2-1450 500.000 (honor inhouse), Dr 5-2100 9.545.455 (pokok - potongan absen)");
-    pastikan((await db.barisPenggajian.findUniqueOrThrow({ where: { id: bx.id } })).lunasLewatGajiId === nov.id, "baris honor X ditandai lunas lewat gaji November");
+    pastikan((await db.barisPenggajian.findUniqueOrThrow({ where: { id: bx.id } })).lunasLewatGajiId === nov.id, "baris honor Y ditandai lunas lewat gaji November DPRO");
 
     const sub = await periksaSubledgerGaji(db, pt.id);
-    pastikan(sub.every((s) => s.sinkron), `subledger cocok: ${sub.map((s) => `${s.kode} ${s.bukuBesar.toFixed(0)}`).join(", ")}`);
-    const subPph = sub.find((s) => s.kunci === "pph21")!;
-    pastikan(n(subPph.bukuBesar) === 200_000 * 11 + 800_000 + 21_000 + 200_909, "saldo Hutang PPh 21 = 11 x 200.000 + 800.000 + 21.000 + 200.909");
+    pastikan(sub.every((s) => s.sinkron), `subledger perusahaan uji cocok: ${sub.map((s) => `${s.kode} ${s.bukuBesar.toFixed(0)}`).join(", ")}`);
+    pastikan(n(sub.find((s) => s.kunci === "pph21")!.bukuBesar) === 200_000 * 11 + 800_000, "saldo Hutang PPh 21 perusahaan uji = 11 x 200.000 + 800.000 (honor tidak ikut)");
     pastikan(!sub.some((s) => s.kunci === "bpjs"), "Integritas tidak lagi memeriksa Hutang BPJS");
-    pastikan(n(sub.find((s) => s.kunci === "kasbon")!.bukuBesar) === 100_000 && n(sub.find((s) => s.kunci === "upah")!.bukuBesar) === 0, "saldo kasbon 100.000 (sisa B), Hutang Upah 0");
+    const subDpro = await periksaSubledgerGaji(db, PERUSAHAAN_UTAMA);
+    pastikan(subDpro.every((s) => s.sinkron), `subledger DPRO cocok: ${subDpro.map((s) => `${s.kode} ${s.bukuBesar.toFixed(0)}/${s.dokumen.toFixed(0)}`).join(", ")}`);
 
     // ---------- pembatalan berantai ----------
     await harusDitolak("batal honor yang sudah dibayar lewat gaji ditolak", () => hapusDokumen("penggajian", he.id), "batalkan gaji itu dulu");
     await jalankan("batalkan gaji November", () => hapusDokumen("penggajian", nov.id));
     pastikan((await db.barisPenggajian.findUniqueOrThrow({ where: { id: bx.id } })).lunasLewatGajiId === null, "pembatalan gaji melepas honor inhouse");
-    await jalankan("batalkan Honor Event", () => hapusDokumen("penggajian", he.id));
-    const heBatal = await db.penggajian.findUniqueOrThrow({ where: { id: he.id }, include: { rekapKehadiran: true } });
-    pastikan(heBatal.dibatalkanPada !== null && heBatal.batalKe === 1 && heBatal.rekapKehadiran.length === 0, "honor dibatalkan, rekap dilepas untuk honor baru");
-    const sub2 = await periksaSubledgerGaji(db, pt.id);
-    pastikan(sub2.every((s) => s.sinkron) && n(sub2.find((s) => s.kunci === "upah")!.bukuBesar) === 0 && n(sub2.find((s) => s.kunci === "kasbon")!.bukuBesar) === 200_000, "setelah pembatalan subledger tetap cocok; kasbon B kembali 200.000");
-    pastikan((await terapkanAcaraAbsen(String(eventId), { proyekId: null, nama: "Gala hari H", mulai: null, selesai: null })).status === 200, "setelah honor dibatalkan, tautan acara boleh dilepas (proyekId null)");
+    await harusDitolak("batal Honor Event yang sudah dilunasi ditolak (T2 no. 3)", () => hapusDokumen("penggajian", he.id), "sudah dilunasi");
+    pastikan((await terapkanAcaraAbsen(String(eventId), { proyekId: null, nama: "Gala hari H", mulai: null, selesai: null })).status === 409, "tautan acara honor yang sudah dilunasi tetap tidak bisa dilepas");
 
+    // ---------- proyek milik DPRO: jurnal bertanda proyek; honor belum dilunasi boleh dibatalkan ----------
+    const eventDpro = acak + 7;
+    pastikan((await terapkanAcaraAbsen(String(eventDpro), { proyekId: proyekDpro.id, nama: "Gala DPRO", mulai: "2026-11-22T01:00:00.000Z", selesai: "2026-11-22T14:00:00.000Z" })).status === 200, "acara kedua tertaut ke proyek DPRO");
+    const barisDpro = [{ absenUserId: a.absenUserId!, peran: "CREW", menitDibayar: 600, menitLembur: 0, hariKapten: 0, upah: 1_000_000, alpa: 0 }];
+    pastikan((await terimaRekap({ absenEventId: eventDpro, versi: 1, baris: [...barisDpro, { ...barisDpro[0], absenUserId: xPt.absenUserId! }] })).status === 201, "rekap acara kedua versi 1 (memuat crew perusahaan uji) diterima");
+    const siapPt = await siapkanHonorEvent(db, proyekDpro.id);
+    pastikan(siapPt.peringatan.some((p) => p.includes("bukan karyawan DPRO")), "crew yang bukan karyawan DPRO memblokir Honor Event");
+    pastikan((await terimaRekap({ absenEventId: eventDpro, versi: 2, baris: barisDpro })).status === 201, "rekap acara kedua versi 2 tanpa crew perusahaan uji");
+    await jalankan("Honor Event proyek DPRO", () => buatHonorEvent(formulir({ proyekId: proyekDpro.id, tanggal: "2026-11-22", akunKasId: kas.id, baris: [{ karyawanId: a.id, hari: 1 }] })));
+    const he2 = await db.penggajian.findFirstOrThrow({ where: { proyekId: proyekDpro.id, jenis: "HONOR_EVENT", batalKe: 0 } });
+    const { j: jHonor2 } = await barisJurnal(he2.jurnalId!);
+    pastikan(jHonor2.proyekId === proyekDpro.id && jHonor2.perusahaanId === PERUSAHAAN_UTAMA, "jurnal honor proyek DPRO bertanda proyek");
+    await jalankan("batalkan Honor Event yang belum dilunasi", () => hapusDokumen("penggajian", he2.id));
+    const heBatal = await db.penggajian.findUniqueOrThrow({ where: { id: he2.id }, include: { rekapKehadiran: true } });
+    pastikan(heBatal.dibatalkanPada !== null && heBatal.batalKe === 1 && heBatal.rekapKehadiran.length === 0, "honor dibatalkan, rekap dilepas untuk honor baru");
+    pastikan((await terapkanAcaraAbsen(String(eventDpro), { proyekId: null, nama: "Gala DPRO", mulai: null, selesai: null })).status === 200, "setelah honor dibatalkan, tautan acara boleh dilepas (proyekId null)");
     const pembalikHonor = await db.jurnal.findUniqueOrThrow({ where: { id: heBatal.jurnalPembalikId! } });
-    pastikan(pembalikHonor.tanggal.toISOString().slice(0, 10) === jHonor.tanggal.toISOString().slice(0, 10), "jurnal pembalik honor bertanggal sama dengan jurnal asal (bulan event)");
+    pastikan(pembalikHonor.tanggal.toISOString().slice(0, 10) === jHonor2.tanggal.toISOString().slice(0, 10), "jurnal pembalik honor bertanggal sama dengan jurnal asal (bulan event)");
+    const sub2 = await periksaSubledgerGaji(db, PERUSAHAAN_UTAMA);
+    pastikan(sub2.every((s) => s.sinkron), "setelah pembatalan subledger DPRO tetap cocok");
+    process.env.UJI_PERUSAHAAN = pt.id;
     // setoran PPh 21 lewat Kas Keluar (Dr 2-1310) membuat gaji sebelumnya tidak bisa dibatalkan lagi
     const hutangPph = await db.akun.findUniqueOrThrow({ where: { kode: "2-1310" } });
     await jalankan("setor PPh 21 lewat Kas Keluar", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: hutangPph.id, jumlah: 800_000, perusahaanId: pt.id, keterangan: "setor PPh 21 uji" })));
@@ -258,6 +289,7 @@ async function main() {
     console.log("=== DONE, uji payroll gabungan lulus ===");
   } finally {
     aturPersetujuan(false);
+    await bersihkanDpro();
     await bersihkan(pt.id);
   }
 }
@@ -282,6 +314,39 @@ async function bersihkan(perusahaanId: string) {
   await db.karyawan.deleteMany({ where: { OR: [{ perusahaanId }, { absenUserId: { in: karyawan.map((k) => (k.absenUserId ?? -100) + 50) } }] } });
   await db.proyek.deleteMany({ where: { perusahaanId } });
   await db.perusahaan.delete({ where: { id: perusahaanId } });
+}
+
+/**
+ * Hapus data uji di sisi DPRO: crew berkode PGJD-*, proyek PGJD-P-*, honor dan gaji yang memuat crew itu, kasbon,
+ * jurnal, rekap, dan tautan acaranya. Dipanggil di awal (sisa run gagal) dan di akhir.
+ */
+async function bersihkanDpro() {
+  const crew = await db.karyawan.findMany({ where: { kode: { startsWith: "PGJD-" } }, select: { id: true, absenUserId: true } });
+  const proyek = await db.proyek.findMany({ where: { kode: { startsWith: "PGJD-P-" } }, select: { id: true } });
+  const crewId = crew.map((k) => k.id);
+  const gaji = await db.penggajian.findMany({
+    where: { OR: [{ proyekId: { in: proyek.map((p) => p.id) } }, { baris: { some: { karyawanId: { in: crewId } } } }] },
+    select: { id: true, jurnalId: true, jurnalPembalikId: true, jurnalPelunasanId: true },
+  });
+  const kasbon = await db.dokumenKas.findMany({ where: { karyawanId: { in: crewId } }, select: { id: true, jurnalId: true } });
+  const jurnalId = [...gaji.flatMap((g) => [g.jurnalId, g.jurnalPembalikId, g.jurnalPelunasanId]), ...kasbon.map((k) => k.jurnalId)].filter((x): x is string => Boolean(x));
+  // jurnal pembalik pelunasan dan jurnal lain yang menyebut nomor dokumen uji
+  const nomor = (await db.penggajian.findMany({ where: { id: { in: gaji.map((g) => g.id) } }, select: { nomor: true } })).map((g) => g.nomor);
+  const jurnalLain = nomor.length ? await db.jurnal.findMany({ where: { OR: nomor.map((n) => ({ keterangan: { contains: n } })) }, select: { id: true } }) : [];
+  const semuaJurnal = [...new Set([...jurnalId, ...jurnalLain.map((j) => j.id)])];
+  const tautan = await db.tautanAcaraAbsen.findMany({ where: { OR: [{ proyekId: { in: proyek.map((p) => p.id) } }, { absenEventId: { in: crew.map((k) => k.absenUserId ?? -1).flatMap((v) => [v, v + 7]) } }] }, select: { absenEventId: true } });
+  const eventId = [...tautan.map((t) => t.absenEventId), ...crew.map((k) => k.absenUserId ?? -1).flatMap((v) => [v, v + 7])];
+  await db.rekapKehadiranMasuk.deleteMany({ where: { OR: [{ absenEventId: { in: eventId } }, { penggajianId: { in: gaji.map((g) => g.id) } }] } });
+  await db.barisPenggajian.updateMany({ where: { lunasLewatGajiId: { in: gaji.map((g) => g.id) } }, data: { lunasLewatGajiId: null } });
+  await db.barisPenggajian.deleteMany({ where: { penggajianId: { in: gaji.map((g) => g.id) } } });
+  await db.penggajian.deleteMany({ where: { id: { in: gaji.map((g) => g.id) } } });
+  await db.dokumenKas.deleteMany({ where: { id: { in: kasbon.map((k) => k.id) } } });
+  await db.barisJurnal.deleteMany({ where: { jurnalId: { in: semuaJurnal } } });
+  await db.jurnal.deleteMany({ where: { id: { in: semuaJurnal } } });
+  await db.komponenGaji.deleteMany({ where: { karyawanId: { in: crewId } } });
+  await db.tautanAcaraAbsen.deleteMany({ where: { absenEventId: { in: eventId } } });
+  await db.karyawan.deleteMany({ where: { id: { in: crewId } } });
+  await db.proyek.deleteMany({ where: { id: { in: proyek.map((p) => p.id) } } });
 }
 
 main()

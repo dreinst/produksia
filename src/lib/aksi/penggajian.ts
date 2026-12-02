@@ -8,7 +8,7 @@ import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
-import { kunciPeriodeGaji, lingkupPerusahaan, pastikanTerakses, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { bolehAksesPerusahaan, kunciPeriodeGaji, lingkupPerusahaan, pastikanTerakses, perusahaanDokumenBaru, PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { bacaProyekId } from "@/lib/proyek";
 import { catatJurnalPelunasanHonor, catatJurnalPenggajian, nilaiPelunasanHonor, periksaAkunJurnalPenggajian } from "@/lib/sdm";
@@ -246,19 +246,20 @@ export async function buatHonorEvent(dataFormulir: FormData) {
   const tanggal = bacaTanggal(dataFormulir);
   const keterangan = String(dataFormulir.get("keterangan") ?? "").trim() || null;
   const isian = bacaJson<IsianHonor>(dataFormulir, "baris", "Baris honor");
-  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: proyekId }, select: { perusahaanId: true, kode: true } }), "Proyek tidak ditemukan");
-  const { perusahaanId: lingkup } = await lingkupPerusahaan();
-  if (lingkup && lingkup !== proyek.perusahaanId) throw new Error("Proyek ini bukan milik perusahaan di lingkup aktif");
+  const proyek = await pastikanHonorBoleh(pengguna, proyekId);
   const akunKasId = String(dataFormulir.get("akunKasId") ?? "");
-  await bacaAkunKas(akunKasId, proyek.perusahaanId);
+  await bacaAkunKas(akunKasId, PERUSAHAAN_UTAMA);
   const perluPersetujuan = await persetujuanWajib(db);
   const nomor = await nomorDokumenBerikutnya(db.penggajian, "GJ");
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
-    const siap = await siapkanHonorEvent(tx, proyekId, isian);
+    const siap = await siapkanHonorEvent(tx, proyekId, isian, undefined, tanggal);
     if (!siap.rekap.length) throw new Error("Tidak ada rekap absen baru untuk proyek ini");
     if (siap.peringatan.length) throw new Error(siap.peringatan.join("; "));
+    // temuan tinjau T2 no. 6: honor diakui di bulan selesainya acara, bukan bulan bebas pilihan petugas
+    const bulanDok = tanggal.toISOString().slice(0, 7);
+    if (siap.bulanAcara && bulanDok !== siap.bulanAcara) throw new Error(`Tanggal Honor Event harus di bulan selesainya acara (${siap.bulanAcara})`);
     const rekapIds = siap.rekap.map((r) => r.id);
     // kunci baris rekap supaya dua petugas tidak memakai rekap yang sama bersamaan
     await tx.$queryRaw`SELECT 1 FROM "RekapKehadiranMasuk" WHERE "id" = ANY(${rekapIds}) FOR UPDATE`;
@@ -289,7 +290,8 @@ export async function buatHonorEvent(dataFormulir: FormData) {
         honorKe: await honorKeBerikutnya(tx, proyekId),
         periode: `HONOR@${nomor}`,
         bulan: tanggal.toISOString().slice(0, 7),
-        perusahaanId: proyek.perusahaanId,
+        // honor selalu di DPRO (keputusan user sesudah tahap 2 no. 1); proyek perusahaan lain hanya rujukan
+        perusahaanId: PERUSAHAAN_UTAMA,
         tanggal,
         akunKasId,
         proyekId,
@@ -314,13 +316,26 @@ export async function buatHonorEvent(dataFormulir: FormData) {
   redirect("/sdm/penggajian");
 }
 
+/**
+ * Syarat membuat Honor Event: honor dibukukan di DPRO, jadi pengguna harus berakses ke DPRO dan ke perusahaan pemilik
+ * proyek, dan lingkup aktif harus DPRO atau semua perusahaan.
+ */
+async function pastikanHonorBoleh(pengguna: { id: string }, proyekId: string) {
+  const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { perusahaanId: true, kode: true } }), "Proyek tidak ditemukan", pengguna);
+  if (!(await bolehAksesPerusahaan(PERUSAHAAN_UTAMA, pengguna))) throw new Error("Honor Event dibukukan di DPRO; Anda tidak punya akses ke DPRO");
+  const { perusahaanId: lingkup } = await lingkupPerusahaan();
+  if (lingkup && lingkup !== PERUSAHAAN_UTAMA) throw new Error("Honor Event dibukukan di DPRO. Pilih lingkup DPRO atau semua perusahaan");
+  return proyek;
+}
+
 /** Pratinjau baris Honor Event (angka sama dengan saat disimpan). */
-export async function pratinjauHonorEvent(proyekId: string, isian: IsianHonor[]) {
-  await wajibHakAksi("penggajian.buat");
+export async function pratinjauHonorEvent(proyekId: string, isian: IsianHonor[], tanggal?: string) {
+  const pengguna = await wajibHakAksi("penggajian.buat");
   try {
-    await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { perusahaanId: true } }), "Proyek tidak ditemukan");
-    const siap = await siapkanHonorEvent(db, proyekId, isian);
-    return { ok: true as const, peringatan: siap.peringatan, tanggal: siap.tanggal, baris: siap.baris.map(serialHonor) };
+    await pastikanHonorBoleh(pengguna, proyekId);
+    const tgl = tanggal && /^\d{4}-\d{2}-\d{2}$/.test(tanggal) ? new Date(`${tanggal}T00:00:00Z`) : undefined;
+    const siap = await siapkanHonorEvent(db, proyekId, isian, undefined, tgl);
+    return { ok: true as const, peringatan: siap.peringatan, tanggal: siap.tanggal, bulanAcara: siap.bulanAcara, baris: siap.baris.map(serialHonor) };
   } catch (e) {
     return { ok: false as const, galat: e instanceof Error ? e.message : String(e) };
   }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
+import { bolehAksesPerusahaan, PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { buatHonorEventFormulir, pratinjauHonorEvent } from "@/lib/aksi/penggajian";
 import { formatTanggal, hariIniWib } from "@/lib/waktu";
@@ -10,7 +10,11 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import EditorHonorEvent from "@/komponen/sdm/EditorHonorEvent";
 
-/** Honor Event baru untuk satu proyek, dari rekap kehadiran absen yang belum dipakai. */
+/**
+ * Honor Event baru untuk satu proyek, dari rekap kehadiran absen yang belum dipakai. Honor selalu dibukukan di DPRO
+ * (keputusan user sesudah tahap 2 no. 1); syarat akses dan lingkup diperiksa pratinjauHonorEvent dan ditampilkan
+ * sebagai galat.
+ */
 export default async function HalamanHonorEventBaru({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await wajibHak("penggajian.buat");
   const sp = await searchParams;
@@ -18,11 +22,10 @@ export default async function HalamanHonorEventBaru({ searchParams }: { searchPa
   if (!proyekId) notFound();
   const proyek = await db.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, nama: true, perusahaanId: true } });
   if (!proyek || !(await bolehAksesPerusahaan(proyek.perusahaanId))) notFound();
-  const { perusahaanId } = await lingkupPerusahaan();
-  if (perusahaanId && perusahaanId !== proyek.perusahaanId) notFound();
+  const proyekDpro = proyek.perusahaanId === PERUSAHAAN_UTAMA;
   const [siap, akunKas, acara] = await Promise.all([
     pratinjauHonorEvent(proyek.id, []),
-    daftarAkunKasBank(db, proyek.perusahaanId),
+    daftarAkunKasBank(db, PERUSAHAAN_UTAMA),
     db.tautanAcaraAbsen.findMany({ where: { proyekId: proyek.id }, orderBy: { mulai: "asc" } }),
   ]);
   const rekap = await db.rekapKehadiranMasuk.findMany({ where: { absenEventId: { in: acara.map((a) => a.absenEventId) }, diganti: false }, select: { absenEventId: true, versi: true, totalUpah: true, penggajian: { select: { id: true, nomor: true } } } });
@@ -34,7 +37,7 @@ export default async function HalamanHonorEventBaru({ searchParams }: { searchPa
       <KepalaHalaman
         jejak={[{ label: "SDM" }, { label: "Penggajian", href: "/sdm/penggajian" }]}
         judul={`Honor Event ${proyek.kode}`}
-        subjudul={`${proyek.nama}. Jurnal saat disetujui: Dr 5-1200 Biaya Langsung Event (bertanda proyek) / Cr Hutang PPh 21 / Cr Hutang Gaji dan Upah, lalu dilunasi lewat kas.`}
+        subjudul={`${proyek.nama}. Honor selalu dibukukan di DPRO. Jurnal saat disetujui: Dr 5-1200 Biaya Langsung Event${proyekDpro ? " (bertanda proyek)" : " (proyek perusahaan lain hanya dicatat sebagai rujukan dokumen)"} / Cr Hutang PPh 21 / Cr Hutang Gaji dan Upah, lalu dilunasi lewat kas DPRO.`}
         aksi={<Link href="/sdm/penggajian" className="tombol tombol-garis">Kembali</Link>}
       />
 
@@ -91,8 +94,8 @@ export default async function HalamanHonorEventBaru({ searchParams }: { searchPa
           <input type="hidden" name="proyekId" value={proyek.id} />
           <div className="bidang">
             <label className="label" htmlFor="tanggal">Tanggal pengakuan *</label>
-            <input id="tanggal" name="tanggal" type="date" required defaultValue={siap.tanggal} max={hariIni} className="isian" />
-            <span className="petunjuk">Bawaan: hari terakhir acara, supaya biaya dan upah karyawan inhouse diakui di bulan event.</span>
+            <input id="tanggal" name="tanggal" type="date" required defaultValue={siap.tanggal} min={siap.bulanAcara ? `${siap.bulanAcara}-01` : undefined} max={siap.bulanAcara && `${siap.bulanAcara}-31` < hariIni ? akhirBulanTeks(siap.bulanAcara) : hariIni} className="isian" />
+            <span className="petunjuk">Wajib di bulan selesainya acara{siap.bulanAcara ? ` (${siap.bulanAcara})` : ""}. Tarif PPh 21 dibaca per tanggal ini.</span>
           </div>
           <div className="bidang">
             <label className="label" htmlFor="akunKasId">Rencana dibayar dari *</label>
@@ -118,4 +121,10 @@ export default async function HalamanHonorEventBaru({ searchParams }: { searchPa
       )}
     </div>
   );
+}
+
+/** Tanggal terakhir bulan YYYY-MM sebagai teks YYYY-MM-DD. */
+function akhirBulanTeks(bulan: string) {
+  const [t, b] = bulan.split("-").map(Number);
+  return new Date(Date.UTC(t, b, 0)).toISOString().slice(0, 10);
 }

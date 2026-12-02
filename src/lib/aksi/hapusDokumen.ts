@@ -753,6 +753,9 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
           // honor karyawan inhouse yang sudah masuk gaji bulanan harus dilepas dulu lewat pembatalan gaji itu
           const dipakai = await tx.barisPenggajian.findFirst({ where: { penggajianId: id, lunasLewatGaji: { dibatalkanPada: null } }, select: { lunasLewatGaji: { select: { nomor: true } } } });
           if (dipakai?.lunasLewatGaji) throw new Error(`${d.nomor} sudah dibayar lewat gaji ${dipakai.lunasLewatGaji.nomor}; batalkan gaji itu dulu`);
+          // temuan tinjau T2 no. 3: uang honor sudah keluar ke crew. Membalik pelunasan akan menghidupkan lagi hutang dan
+          // kas yang sebenarnya sudah terpakai, jadi pembatalan ditolak; koreksi lewat dokumen kas tersendiri.
+          if (d.jurnalPelunasanId) throw new Error(`${d.nomor} sudah dilunasi lewat ${d.jurnalPelunasan?.nomor ?? "jurnal pelunasan"}; Honor Event yang sudah dibayar tidak bisa dibatalkan`);
         }
         if (d.statusPersetujuan === "DISETUJUI" && d.jurnal) {
           // Gaji yang sudah masuk buku besar tidak dihapus fisik: jurnal asal tetap, lalu dibalik oleh jurnal GJB

@@ -98,7 +98,7 @@ function sisi(akunId: string, nilai: Desimal, kredit: boolean, keterangan: strin
  *   Dr Hutang Gaji dan Upah (upah event karyawan inhouse yang sudah diakui Honor Event di bulan event)
  *   Cr Hutang PPh 21 · Cr 1-1700 (kasbon) · Cr Pendapatan Lain-lain
  *   (potongan lain) · Cr Hutang Potongan Gaji (hanya sisa potongan lama tanpa rincian) · Cr Kas-Bank (diterima).
- * Honor Event (GJ, bertanda proyek): Dr 5-1200 Biaya Langsung Event (bruto) / Cr Hutang PPh 21 / Cr 1-1700 (kasbon) /
+ * Honor Event (GJ, selalu di DPRO, bertanda proyek bila proyek milik DPRO): Dr 5-1200 Biaya Langsung Event (bruto) / Cr Hutang PPh 21 / Cr 1-1700 (kasbon) /
  *   Cr Hutang Gaji dan Upah (yang diterima; crew lepas dilunasi lewat kas, karyawan inhouse lewat gaji bulanan).
  */
 export async function susunJurnalPenggajian(tx: Tx, penggajianId: string) {
@@ -157,6 +157,17 @@ export async function periksaAkunJurnalPenggajian(tx: Tx, penggajianId: string) 
   await pastikanAkunMilik(tx, akun, g.perusahaanId);
 }
 
+/**
+ * Dimensi proyek jurnal gaji atau honor. Honor Event selalu dibukukan di DPRO (keputusan user sesudah tahap 2 no. 1),
+ * tanpa jurnal antar perusahaan; proyek perusahaan lain hanya disimpan sebagai rujukan di dokumen (Penggajian.proyekId),
+ * jadi jurnal hanya bertanda proyek bila proyeknya milik perusahaan dokumen.
+ */
+async function proyekJurnal(tx: Tx, g: { proyekId: string | null; perusahaanId: string }) {
+  if (!g.proyekId) return null;
+  const p = await tx.proyek.findUnique({ where: { id: g.proyekId }, select: { perusahaanId: true } });
+  return p?.perusahaanId === g.perusahaanId ? g.proyekId : null;
+}
+
 export async function catatJurnalPenggajian(tx: Tx, penggajianId: string, opsi: OpsiJurnal = {}) {
   const { g, baris } = await susunJurnalPenggajian(tx, penggajianId);
   const jurnal = await catatJurnal(
@@ -166,7 +177,7 @@ export async function catatJurnalPenggajian(tx: Tx, penggajianId: string, opsi: 
     "PENGGAJIAN",
     baris,
     // jurnal gaji selalu milik perusahaan penggajian (D1 §4.1), apa pun isi opsi
-    { tanggal: g.tanggal, proyekId: g.proyekId, ...opsi, perusahaanId: g.perusahaanId },
+    { tanggal: g.tanggal, proyekId: await proyekJurnal(tx, g), ...opsi, perusahaanId: g.perusahaanId },
   );
   if (jurnal) {
     await tx.penggajian.update({ where: { id: g.id }, data: { jurnalId: jurnal.id } });
@@ -179,7 +190,7 @@ export function nilaiPelunasanHonor(baris: { jenisKaryawan: string | null; diter
   return jumlahkan(baris.filter((b) => b.jenisKaryawan !== "INHOUSE").map((b) => b.diterima));
 }
 
-/** Jurnal pelunasan Honor Event lewat kas: Dr Hutang Gaji dan Upah / Cr Kas-Bank, bertanda proyek. */
+/** Jurnal pelunasan Honor Event lewat kas: Dr Hutang Gaji dan Upah / Cr Kas-Bank, bertanda proyek bila proyek milik DPRO. */
 export async function catatJurnalPelunasanHonor(tx: Tx, penggajianId: string, akunKasId: string, tanggal: Date) {
   const g = await tx.penggajian.findUniqueOrThrow({ where: { id: penggajianId }, include: { baris: true } });
   const nilai = nilaiPelunasanHonor(g.baris);
@@ -194,7 +205,7 @@ export async function catatJurnalPelunasanHonor(tx: Tx, penggajianId: string, ak
       { akunId: wajibAkunGaji(gaji, "hutangUpah").id, debit: nilai, kredit: NOL, keterangan: `Pelunasan honor ${g.nomor}` },
       { akunId: akunKasId, debit: NOL, kredit: nilai, keterangan: `Pembayaran honor ${g.nomor}` },
     ],
-    { tanggal, proyekId: g.proyekId, perusahaanId: g.perusahaanId },
+    { tanggal, proyekId: await proyekJurnal(tx, g), perusahaanId: g.perusahaanId },
   );
 }
 

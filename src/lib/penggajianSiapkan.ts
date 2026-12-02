@@ -1,6 +1,7 @@
 import type { PrismaClient, Prisma } from "@/prisma-klien/client";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import { akhirBulan, bacaTabelPph } from "@/lib/penggajianTarif";
+import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { hitungGajiBulanan, hitungHonor, type HasilGajiBulanan, type HasilHonor, type RiwayatTahunIni } from "@/lib/penggajianHitung";
 
 type Klien = PrismaClient | Prisma.TransactionClient;
@@ -228,9 +229,13 @@ export type BarisHonorSiap = {
  * Bahan Honor Event satu proyek: rekap kehadiran yang belum dipakai (tidak diganti, belum masuk dokumen) dari semua
  * acara absen yang tertaut ke proyek itu. Satu baris per crew (gabungan semua acara). Hari kerja bawaan: hari kapten
  * untuk kapten, jumlah hari kalender acara yang diikuti untuk crew (rekap tidak memuat tanggal per sesi). Tanggal
- * pengakuan = tanggal selesai acara terakhir (WIB), paling lambat hari ini.
+ * bawaan = tanggal selesai acara terakhir (WIB), paling lambat hari ini; bulanAcara = bulan tanggal itu, dan tanggal
+ * dokumen wajib di bulan itu (temuan tinjau T2 no. 6). Tarif PPh dibaca per tanggal dokumen, bukan per hari ini.
+ *
+ * Honor selalu dibukukan di DPRO (keputusan user sesudah tahap 2 no. 1), jadi crew wajib karyawan DPRO walau proyeknya
+ * milik perusahaan lain.
  */
-export async function siapkanHonorEvent(klien: Klien, proyekId: string, isian?: IsianHonor[], untukPenggajianId?: string) {
+export async function siapkanHonorEvent(klien: Klien, proyekId: string, isian?: IsianHonor[], untukPenggajianId?: string, tanggalDokumen?: Date) {
   const proyek = await klien.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, nama: true, perusahaanId: true } });
   if (!proyek) throw new Error("Proyek tidak ditemukan");
   const acara = await klien.tautanAcaraAbsen.findMany({ where: { proyekId }, select: { absenEventId: true, nama: true, mulai: true, selesai: true } });
@@ -262,13 +267,21 @@ export async function siapkanHonorEvent(klien: Klien, proyekId: string, isian?: 
   const petaKaryawan = new Map(karyawan.map((k) => [k.absenUserId!, k]));
   const kasbon = await saldoKasbon(klien, karyawan.map((k) => k.id), untukPenggajianId);
   const petaIsian = new Map((isian ?? []).map((i) => [i.karyawanId, i]));
-  const tabel = await bacaTabelPph(new Date(), klien);
+  const akhirAcara = acara
+    .filter((a) => rekap.some((r) => r.absenEventId === a.absenEventId))
+    .map((a) => a.selesai ?? a.mulai)
+    .filter((d): d is Date => d != null)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  const hariIni = tanggalWib(new Date());
+  const tanggal = akhirAcara && tanggalWib(akhirAcara) < hariIni ? tanggalWib(akhirAcara) : hariIni;
+  const bulanAcara = akhirAcara ? tanggalWib(akhirAcara).slice(0, 7) : null;
+  const tabel = await bacaTabelPph(tanggalDokumen ?? new Date(`${tanggal}T12:00:00Z`), klien);
   const peringatan: string[] = [];
   const baris: BarisHonorSiap[] = [];
   for (const x of [...kumpul.values()].sort((a, b) => a.absenUserId - b.absenUserId)) {
     const k = petaKaryawan.get(x.absenUserId) ?? null;
     if (!k) peringatan.push(`Crew absen #${x.absenUserId} belum ada di Produksia (tunggu sinkron crew dari absen)`);
-    else if (k.perusahaanId !== proyek.perusahaanId) peringatan.push(`${k.kode} - ${k.nama} milik perusahaan lain; honor lintas perusahaan belum didukung`);
+    else if (k.perusahaanId !== PERUSAHAAN_UTAMA) peringatan.push(`${k.kode} - ${k.nama} bukan karyawan DPRO; honor event selalu dibayar DPRO`);
     const i = k ? petaIsian.get(k.id) : undefined;
     const hari = Math.max(1, Math.trunc(Number(i?.hari ?? x.hariCrew)) || 1);
     const saldo = k ? (kasbon.get(k.id) ?? NOL) : NOL;
@@ -288,12 +301,5 @@ export async function siapkanHonorEvent(klien: Klien, proyekId: string, isian?: 
       hasil,
     });
   }
-  const akhirAcara = acara
-    .filter((a) => rekap.some((r) => r.absenEventId === a.absenEventId))
-    .map((a) => a.selesai ?? a.mulai)
-    .filter((d): d is Date => d != null)
-    .sort((a, b) => b.getTime() - a.getTime())[0];
-  const hariIni = tanggalWib(new Date());
-  const tanggal = akhirAcara && tanggalWib(akhirAcara) < hariIni ? tanggalWib(akhirAcara) : hariIni;
-  return { proyek, acara, rekap, baris, peringatan, tanggal, total: jumlahkan(baris.map((b) => b.hasil?.bruto ?? NOL)) };
+  return { proyek, acara, rekap, baris, peringatan, tanggal, bulanAcara, total: jumlahkan(baris.map((b) => b.hasil?.bruto ?? NOL)) };
 }
