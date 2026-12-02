@@ -9,6 +9,8 @@ import { buatJurnalManual, buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { buatAlokasiBiayaProyek } from "../src/lib/aksi/alokasiBiaya";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import { buatPenawaran, buatPesanan } from "../src/lib/aksi/penjualan";
+import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
 /*
@@ -17,6 +19,8 @@ import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } 
  *  1. Alokasi bertanggal mundur tidak boleh memakai biaya yang sudah dialokasikan dokumen bertanggal lebih akhir.
  *  2. Jurnal biaya asal yang sudah dialokasikan tidak bisa dihapus (jurnal umum, dokumen kas); kartu Integritas
  *     menangkap beban tanpa proyek yang negatif.
+ *  3. Barang titipan klien atau nonaktif ditolak server di baris BARU penawaran dan pesanan (permintaan langsung);
+ *     baris lama di penawaran yang diubah tetap boleh.
  * Data uji berawalan TTA dan dibuang di awal dan akhir.
  */
 
@@ -38,6 +42,17 @@ async function bersihkan() {
   await db.jurnal.deleteMany({ where: { id: { in: idJurnal } } });
   await db.proyek.deleteMany({ where: { id: { in: idProyek } } });
   await db.akun.deleteMany({ where: { id: { in: idAkun } } });
+  const pel = (await db.pelanggan.findMany({ where: { kode: { startsWith: K } }, select: { id: true } })).map((x) => x.id);
+  await db.barisPesananPenjualan.deleteMany({ where: { pesanan: { pelangganId: { in: pel } } } });
+  await db.rencanaTermin.deleteMany({ where: { OR: [{ pesanan: { pelangganId: { in: pel } } }, { penawaran: { pelangganId: { in: pel } } }] } });
+  await db.pesananPenjualan.deleteMany({ where: { pelangganId: { in: pel } } });
+  await db.barisPenawaranPenjualan.deleteMany({ where: { penawaran: { pelangganId: { in: pel } } } });
+  await db.penawaranPenjualan.deleteMany({ where: { pelangganId: { in: pel } } });
+  await db.pelanggan.deleteMany({ where: { id: { in: pel } } });
+  const brg = (await db.barang.findMany({ where: { kode: { startsWith: K } }, select: { id: true } })).map((x) => x.id);
+  await db.komponenPaketBarang.deleteMany({ where: { OR: [{ paketId: { in: brg } }, { komponenId: { in: brg } }] } });
+  await db.riwayatHargaBarang.deleteMany({ where: { barangId: { in: brg } } });
+  await db.barang.deleteMany({ where: { id: { in: brg } } });
 }
 
 async function biaya(akunId: string, kasId: string, jumlah: number, tanggal: string, ket: string) {
@@ -135,6 +150,31 @@ async function main() {
     const temuan = await periksaTanpaProyekNegatif(db, ["utama"]);
     const t2 = temuan.find((t) => t.akunId === b2.id);
     pastikan(!!t2 && sama(t2.saldo, -60_000) && t2.tahun === TH, "kartu Integritas menangkap B2 tanpa proyek -60 rb");
+
+    console.log("=== 3. Barang titipan atau nonaktif lewat permintaan langsung ===");
+    const pelanggan = await db.pelanggan.create({ data: { kode: `${K}-PLG`, nama: "Klien Uji Tinjau" } });
+    const jasa = (kode: string, nama: string, extra: { aktif?: boolean; titipanKlien?: boolean } = {}) =>
+      db.barang.create({ data: { kode: `${K}-${kode}`, nama: `${K} ${nama}`, satuan: "Paket", jenis: "JASA", hargaJual: 100_000, ...extra } });
+    const biasa = await jasa("BIASA", "Jasa Biasa");
+    const titipan = await jasa("TTP", "Hadiah Titipan", { titipanKlien: true, aktif: false });
+    const titipanAktif = await jasa("TTPA", "Voucher Titipan", { titipanKlien: true });
+    const mati = await jasa("MATI", "Jasa Nonaktif", { aktif: false });
+    const isian = (barang: { id: string }[]) => formulir({ pelangganId: pelanggan.id, baris: barang.map((b) => ({ barangId: b.id, jumlah: 1, harga: 100_000 })) });
+    await harusDitolak("penawaran baru berisi barang titipan", () => buatPenawaran(isian([biasa, titipan])), "titipan klien");
+    await harusDitolak("penawaran baru berisi barang titipan yang (keliru) aktif", () => buatPenawaran(isian([titipanAktif])), "titipan klien");
+    await harusDitolak("penawaran baru berisi barang nonaktif", () => buatPenawaran(isian([mati])), "sudah nonaktif");
+    await harusDitolak("pesanan baru berisi barang titipan", () => buatPesanan(isian([titipan])), "titipan klien");
+    await harusDitolak("pesanan baru berisi barang nonaktif", () => buatPesanan(isian([biasa, mati])), "sudah nonaktif");
+    pastikan((await db.penawaranPenjualan.count({ where: { pelangganId: pelanggan.id } })) === 0, "tidak ada penawaran yang tersimpan");
+
+    const lamaAktif = await jasa("LAMA", "Jasa Lama");
+    await jalankan("penawaran berisi Jasa Lama yang masih aktif", () => buatPenawaran(isian([lamaAktif])));
+    const pnw = await db.penawaranPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id } });
+    await db.barang.update({ where: { id: lamaAktif.id }, data: { aktif: false } });
+    await jalankan("ubah penawaran: baris lama berbarang yang kini nonaktif tetap boleh", () => ubahPenawaran(pnw.id, isian([lamaAktif, biasa])));
+    pastikan((await db.barisPenawaranPenjualan.count({ where: { penawaranId: pnw.id } })) === 2, "penawaran kini dua baris (lama + biasa)");
+    await harusDitolak("ubah penawaran: menambah barang nonaktif lain", () => ubahPenawaran(pnw.id, isian([lamaAktif, mati])), "sudah nonaktif");
+    await harusDitolak("ubah penawaran: menambah barang titipan", () => ubahPenawaran(pnw.id, isian([lamaAktif, titipan])), "titipan klien");
   } finally {
     aturPersetujuan(false);
     await bersihkan();

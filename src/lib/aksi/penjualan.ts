@@ -45,6 +45,7 @@ import {
   barisBerbarang,
   periksaHakBarisBebas,
   periksaHargaNego,
+  pastikanBarangBolehDijual,
   pastikanKopSuratDokumen,
   returMenutup,
   rapikanTeks,
@@ -155,6 +156,7 @@ async function bacaDokumenAkar(pengguna: PenggunaSesi, dataFormulir: FormData, d
   await periksaHakBarisBebas(db, pengguna, daftarBaris);
   const berbarang = barisBerbarang(daftarBaris);
   await periksaHargaNego(db, pengguna, berbarang);
+  await pastikanBarangBolehDijual(db, berbarang.map((l) => l.barangId));
   // dokumen akar (D1 §3.3): perusahaan dari isian atau lingkup; barang dan proyek harus milik perusahaan itu
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   await pastikanBarangMilik(db, berbarang.map((l) => l.barangId), perusahaanId);

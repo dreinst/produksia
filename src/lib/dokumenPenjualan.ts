@@ -415,6 +415,31 @@ export async function periksaHargaNego(klien: Klien, pengguna: PenggunaSesi, daf
   }
 }
 
+/**
+ * Barang titipan klien atau nonaktif tidak boleh masuk BARIS BARU dokumen penjualan, sama dengan saringan pemilih di
+ * formulir (muatOpsiDokumenPenjualan), supaya permintaan langsung yang melewati UI juga ditolak (tinjauan akhir no. 3).
+ * `barangLama`: barang yang sudah ada di dokumen yang sedang diubah; baris lama itu tetap boleh dipertahankan walau
+ * barangnya kemudian dinonaktifkan atau ditandai titipan.
+ */
+export async function pastikanBarangBolehDijual(klien: Klien, barangIds: readonly string[], barangLama: readonly string[] = []) {
+  const lama = new Set(barangLama);
+  const baru = [...new Set(barangIds)].filter((id) => !lama.has(id));
+  if (baru.length === 0) return;
+  const terlarang = await klien.barang.findMany({
+    where: { id: { in: baru }, OR: [{ titipanKlien: true }, { aktif: false }] },
+    select: { nama: true, titipanKlien: true },
+    orderBy: { nama: "asc" },
+  });
+  const b = terlarang[0];
+  if (b) {
+    throw new Error(
+      b.titipanKlien
+        ? `${b.nama} adalah titipan klien, bukan produk yang dijual; pakai baris bebas bila perlu dicantumkan`
+        : `${b.nama} sudah nonaktif dan tidak bisa ditambahkan ke dokumen penjualan`,
+    );
+  }
+}
+
 /** Baris berbarang (bukan baris bebas) untuk periksaHargaNego dan pastikanBarangMilik. */
 export function barisBerbarang(baris: readonly BarisDokumen[]): { barangId: string; jumlah: Desimal; harga: Desimal }[] {
   return baris.flatMap((b) => (b.barangId ? [{ barangId: b.barangId, jumlah: b.jumlah, harga: b.harga }] : []));

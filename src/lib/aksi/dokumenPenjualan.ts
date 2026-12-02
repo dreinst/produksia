@@ -38,6 +38,7 @@ import {
   pastikanKopSuratDokumen,
   periksaHakBarisBebas,
   periksaHargaNego,
+  pastikanBarangBolehDijual,
   rapikanDaftarSeksi,
   rapikanTeks,
   ringkasPerubahan,
@@ -135,6 +136,9 @@ export async function ubahPenawaran(id: string, dataFormulir: FormData) {
   await periksaHakBarisBebas(db, pengguna, daftarBaris);
   const berbarang = barisBerbarang(daftarBaris);
   await periksaHargaNego(db, pengguna, berbarang);
+  // baris lama boleh tetap memakai barang yang kini nonaktif atau titipan; barang baru tidak (tinjauan akhir no. 3)
+  const barangLama = await db.barisPenawaranPenjualan.findMany({ where: { penawaranId: id }, select: { barangId: true } });
+  await pastikanBarangBolehDijual(db, berbarang.map((l) => l.barangId), barangLama.map((b) => b.barangId));
   await pastikanBarangMilik(db, berbarang.map((l) => l.barangId), perusahaanId);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
 
