@@ -1,22 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { FILTER_TANPA_PROYEK } from "@/lib/filterProyek";
 
 type OpsiAkun = { id: string; kode: string; nama: string };
-type Row = { akunId: string; debit: number; kredit: number; keterangan: string };
+type OpsiProyek = { id: string; label: string };
+/** proyekId: kosong = ikut proyek kepala formulir, "tanpa" = tanpa proyek, selain itu id proyek (tahap 3). */
+type Row = { akunId: string; debit: number; kredit: number; keterangan: string; proyekId: string };
 
-export default function EditorBarisJurnal({ daftarAkun }: { daftarAkun: OpsiAkun[] }) {
-  const [isian, setIsian] = useState<Row[]>([
-    { akunId: "", debit: 0, kredit: 0, keterangan: "" },
-    { akunId: "", debit: 0, kredit: 0, keterangan: "" },
-  ]);
+const barisKosong = (): Row => ({ akunId: "", debit: 0, kredit: 0, keterangan: "", proyekId: "" });
+
+/** `daftarProyek` diisi: tampil kolom Proyek per baris, yang menimpa proyek kepala jurnal untuk baris itu. */
+export default function EditorBarisJurnal({ daftarAkun, daftarProyek }: { daftarAkun: OpsiAkun[]; daftarProyek?: OpsiProyek[] }) {
+  const [isian, setIsian] = useState<Row[]>([barisKosong(), barisKosong()]);
 
   function ubahBaris(index: number, patch: Partial<Row>) {
     setIsian((sebelumnya) => sebelumnya.map((r, i) => (i === index ? { ...r, ...patch } : r)));
   }
 
   function tambahBaris() {
-    setIsian((sebelumnya) => [...sebelumnya, { akunId: "", debit: 0, kredit: 0, keterangan: "" }]);
+    setIsian((sebelumnya) => [...sebelumnya, barisKosong()]);
   }
 
   function hapusBaris(index: number) {
@@ -31,10 +34,11 @@ export default function EditorBarisJurnal({ daftarAkun }: { daftarAkun: OpsiAkun
     <div className="md:col-span-2 space-y-2">
       <input type="hidden" name="baris" value={JSON.stringify(isian)} />
       <div className="kartu kartu-tabel"><div className="bungkus-tabel">
-        <table className="tabel-polos min-w-[36rem]">
+        <table className={`tabel-polos ${daftarProyek ? "min-w-[48rem]" : "min-w-[36rem]"}`}>
         <thead>
           <tr>
             <th>Akun</th>
+            {daftarProyek && <th>Proyek</th>}
             <th>Keterangan</th>
             <th className="w-32">Debit</th>
             <th className="w-32">Kredit</th>
@@ -58,6 +62,24 @@ export default function EditorBarisJurnal({ daftarAkun }: { daftarAkun: OpsiAkun
                   ))}
                 </select>
               </td>
+              {daftarProyek && (
+                <td>
+                  <select
+                    className="isian isian-kecil"
+                    aria-label={`Proyek baris ${i + 1}`}
+                    value={barisIsian.proyekId}
+                    onChange={(e) => ubahBaris(i, { proyekId: e.target.value })}
+                  >
+                    <option value="">Ikut kepala</option>
+                    <option value={FILTER_TANPA_PROYEK}>Tanpa proyek</option>
+                    {daftarProyek.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              )}
               <td>
                 <input
                   type="text"

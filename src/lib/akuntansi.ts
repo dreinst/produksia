@@ -22,7 +22,11 @@ import { pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
  */
 
 type Tx = Prisma.TransactionClient;
-type InputBarisJurnal = { akunId: string; debit: Desimal; kredit: Desimal; keterangan: string };
+/**
+ * `proyekId` baris (tahap 3): tidak diisi = ikut proyek kepala (opsi.proyekId), null = tanpa proyek, teks = proyek itu.
+ * Laporan proyek membaca baris, jadi satu jurnal boleh membagi biayanya ke beberapa proyek.
+ */
+export type InputBarisJurnal = { akunId: string; debit: Desimal; kredit: Desimal; keterangan: string; proyekId?: string | null };
 /** `frekuensi` hanya dipakai jurnal penjualan (mode event, D2 §3.2); kosong = 1. Jurnal pembelian tidak membacanya. */
 export type BarisDokumen = { barangId: string; jumlah: Desimal; harga: Desimal; frekuensi?: Desimal };
 export type SumberOtomatis =
@@ -45,7 +49,8 @@ export type AsliMataUang = { mataUangId: string; kurs: Desimal };
  * Pilihan saat mencatat jurnal otomatis.
  * `tanggal`: dipakai alur persetujuan supaya jurnal memakai TANGGAL DOKUMEN, bukan tanggal saat disetujui
  * (kalau tidak, laporan bisa bergeser periode hanya karena pemeriksa menyetujui terlambat).
- * `proyekId`: dimensi event. `asli`: mata uang & kurs dokumen (lihat AsliMataUang).
+ * `proyekId`: dimensi event, menjadi bawaan setiap baris yang tidak mengisi proyeknya sendiri.
+ * `asli`: mata uang & kurs dokumen (lihat AsliMataUang).
  * `perusahaanId`: pemilik jurnal; wajib di catatJurnal (OpsiJurnalPerusahaan), di pembungkus diambil dari dokumen.
  */
 export type OpsiJurnal = { tanggal?: Date; proyekId?: string | null; asli?: AsliMataUang | null; perusahaanId?: string };
@@ -175,6 +180,31 @@ async function perusahaanDokumen(prefix: string, perusahaanId: string | undefine
   return d.perusahaanId;
 }
 
+/**
+ * Proyek yang disimpan di kepala jurnal (Jurnal.proyekId, dipertahankan selama transisi): proyek bersama semua baris,
+ * null bila baris memakai proyek berbeda atau ada baris tanpa proyek.
+ */
+export function proyekSeragam(daftar: readonly (string | null)[]): string | null {
+  const pertama = daftar[0] ?? null;
+  return pertama && daftar.every((p) => p === pertama) ? pertama : null;
+}
+
+/**
+ * Proyek dimensi jurnal wajib ada dan milik perusahaan jurnal (keputusan user sesudah tahap 2 no. 1: aturan kepemilikan
+ * proyek per perusahaan). Trigger DB baris_jurnal_proyek_sah dan jurnal_proyek_sah menjaga aturan yang sama.
+ */
+export async function pastikanProyekMilik(tx: Tx, proyekIds: readonly (string | null | undefined)[], perusahaanId: string): Promise<void> {
+  const ids = [...new Set(proyekIds.filter((x): x is string => !!x))];
+  if (ids.length === 0) return;
+  const daftar = await tx.proyek.findMany({ where: { id: { in: ids } }, select: { id: true, kode: true, perusahaanId: true, perusahaan: { select: { nama: true } } } });
+  if (daftar.length !== ids.length) throw new Error("Proyek/event tidak ditemukan");
+  const salah = daftar.find((p) => p.perusahaanId !== perusahaanId);
+  if (salah) {
+    const pemilik = await tx.perusahaan.findUnique({ where: { id: perusahaanId }, select: { nama: true } });
+    throw new Error(`Proyek ${salah.kode} milik ${salah.perusahaan.nama}; jurnal ${pemilik?.nama ?? perusahaanId} hanya boleh memakai proyek perusahaannya sendiri`);
+  }
+}
+
 /** Membuat satu jurnal seimbang milik satu perusahaan; baris bernilai nol dibuang; akun kelompok dan akun milik perusahaan lain ditolak. */
 export async function catatJurnal(
   tx: Tx,
@@ -194,6 +224,10 @@ export async function catatJurnal(
   }
   await pastikanAkunRinci(tx, baris.map((b) => b.akunId));
   await pastikanAkunMilik(tx, baris.map((b) => b.akunId), opsi.perusahaanId);
+  // dimensi proyek per baris: bawaan proyek kepala, baris boleh menimpanya (tahap 3)
+  const proyekBaris = baris.map((b) => (b.proyekId === undefined ? (opsi.proyekId ?? null) : b.proyekId));
+  await pastikanProyekMilik(tx, proyekBaris, opsi.perusahaanId);
+  const proyekKepala = proyekSeragam(proyekBaris);
   const tanggal = opsi.tanggal ?? new Date();
   await pastikanTahunTerbuka(tx, tanggal);
   const nomor = await nomorDokumenBerikutnya(tx.jurnal, prefix);
@@ -216,16 +250,25 @@ export async function catatJurnal(
       perusahaanId: opsi.perusahaanId,
       // Satu baris Jurnal = sudah masuk buku besar; statusnya selalu DISETUJUI (lihat schema.prisma)
       statusPersetujuan: "DISETUJUI",
-      ...(opsi.proyekId ? { proyekId: opsi.proyekId } : {}),
-      baris: { create: baris.map((b) => ({ ...b, ...jejak(b) })) },
+      ...(proyekKepala ? { proyekId: proyekKepala } : {}),
+      baris: {
+        create: baris.map((b, i) => ({ akunId: b.akunId, debit: b.debit, kredit: b.kredit, keterangan: b.keterangan, proyekId: proyekBaris[i], ...jejak(b) })),
+      },
     },
   });
 }
 
-/** Menandai jurnal dengan proyek/event asal dokumennya (dimensi Laba Rugi per event & LPJ). */
+/**
+ * Menandai jurnal dengan proyek/event asal dokumennya (dimensi Laba Rugi per event & LPJ). Baris yang belum berproyek
+ * diberi proyek ini; baris yang sudah berproyek tidak diubah. Kepala jurnal mengikuti aturan proyekSeragam.
+ */
 export async function tandaiProyek(tx: Tx, jurnal: { id: string } | null | undefined, proyekId: string | null | undefined) {
   if (!jurnal || !proyekId) return;
-  await tx.jurnal.update({ where: { id: jurnal.id }, data: { proyekId } });
+  const j = await tx.jurnal.findUniqueOrThrow({ where: { id: jurnal.id }, select: { perusahaanId: true } });
+  await pastikanProyekMilik(tx, [proyekId], j.perusahaanId);
+  await tx.barisJurnal.updateMany({ where: { jurnalId: jurnal.id, proyekId: null }, data: { proyekId } });
+  const lain = await tx.barisJurnal.count({ where: { jurnalId: jurnal.id, NOT: { proyekId } } });
+  await tx.jurnal.update({ where: { id: jurnal.id }, data: { proyekId: lain === 0 ? proyekId : null } });
 }
 
 /** Nilai pokok satu baris: hanya BARANG (jasa tidak punya persediaan). */

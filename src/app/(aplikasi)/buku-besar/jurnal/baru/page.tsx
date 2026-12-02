@@ -53,10 +53,10 @@ export default async function HalamanJurnalBaru() {
               </option>
             ))}
           </select>
-          <span className="petunjuk">Dipakai untuk Laba Rugi per event dan LPJ. Ikut ke semua dokumen turunannya.</span>
+          <span className="petunjuk">Bawaan semua baris. Kolom Proyek di tiap baris bisa menimpanya, misalnya untuk membagi biaya ke beberapa event.</span>
         </div>
 
-        <EditorBarisJurnal daftarAkun={daftarAkun} />
+        <EditorBarisJurnal daftarAkun={daftarAkun} daftarProyek={daftarProyek.map((pr) => ({ id: pr.id, label: `${pr.kode} - ${pr.nama}${akhiran(pr.perusahaanId)}` }))} />
 
         <div className="md:col-span-2">
           <button type="submit" className="tombol tombol-utama">

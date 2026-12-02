@@ -388,6 +388,9 @@ function aturanKonsistensi(): { kode: KodeKonsistensi; label: string; hitung: Pr
       label: "Dokumen atau jurnal memakai proyek perusahaan lain",
       hitung: [
         ...DATA_BERPROYEK.map((t) => bedaInduk(t, "proyekId", "Proyek")),
+        // dimensi proyek per baris jurnal (tahap 3): proyek baris wajib milik perusahaan jurnalnya
+        Prisma.sql`SELECT COUNT(*) FROM "BarisJurnal" b JOIN "Jurnal" j ON j."id" = b."jurnalId" JOIN "Proyek" p ON p."id" = b."proyekId" WHERE p."perusahaanId" <> j."perusahaanId"`,
+        Prisma.sql`SELECT COUNT(*) FROM "RincianProyekDokumenKas" r JOIN "DokumenKas" d ON d."id" = r."dokumenKasId" JOIN "Proyek" p ON p."id" = r."proyekId" WHERE p."perusahaanId" <> d."perusahaanId"`,
         bedaInduk("TransaksiAntarPerusahaan", "proyekPemberiId", "Proyek", "perusahaanId", "pemberiId"),
         bedaInduk("TransaksiAntarPerusahaan", "proyekPenerimaId", "Proyek", "perusahaanId", "penerimaId"),
       ],

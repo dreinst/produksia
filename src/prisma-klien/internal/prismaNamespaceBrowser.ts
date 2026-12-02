@@ -170,7 +170,8 @@ export const ModelName = {
   RekapKehadiranDitolak: 'RekapKehadiranDitolak',
   SetoranPph21: 'SetoranPph21',
   KomponenPaketBarang: 'KomponenPaketBarang',
-  RiwayatHargaBarang: 'RiwayatHargaBarang'
+  RiwayatHargaBarang: 'RiwayatHargaBarang',
+  RincianProyekDokumenKas: 'RincianProyekDokumenKas'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1193,7 +1194,8 @@ export const BarisJurnalScalarFieldEnum = {
   rekonsiliasiPada: 'rekonsiliasiPada',
   mataUangAsliId: 'mataUangAsliId',
   kursAsli: 'kursAsli',
-  nilaiAsli: 'nilaiAsli'
+  nilaiAsli: 'nilaiAsli',
+  proyekId: 'proyekId'
 } as const
 
 export type BarisJurnalScalarFieldEnum = (typeof BarisJurnalScalarFieldEnum)[keyof typeof BarisJurnalScalarFieldEnum]
@@ -2531,6 +2533,18 @@ export const RiwayatHargaBarangScalarFieldEnum = {
 } as const
 
 export type RiwayatHargaBarangScalarFieldEnum = (typeof RiwayatHargaBarangScalarFieldEnum)[keyof typeof RiwayatHargaBarangScalarFieldEnum]
+
+
+export const RincianProyekDokumenKasScalarFieldEnum = {
+  id: 'id',
+  dokumenKasId: 'dokumenKasId',
+  proyekId: 'proyekId',
+  jumlah: 'jumlah',
+  keterangan: 'keterangan',
+  urutan: 'urutan'
+} as const
+
+export type RincianProyekDokumenKasScalarFieldEnum = (typeof RincianProyekDokumenKasScalarFieldEnum)[keyof typeof RincianProyekDokumenKasScalarFieldEnum]
 
 
 export const SortOrder = {

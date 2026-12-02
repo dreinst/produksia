@@ -8372,7 +8372,9 @@ export type $JurnalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     keterangan: string | null
     sumber: $Enums.SumberJurnal
     /**
-     * Dimensi event/proyek: diwarisi dari pesanan (jurnal otomatis) atau dipilih di jurnal manual/kas
+     * Proyek kepala jurnal, dipertahankan selama transisi ke dimensi per baris (BarisJurnal.proyekId). Terisi hanya bila
+     * SEMUA baris memakai proyek yang sama; jurnal yang barisnya campur atau tanpa proyek berkepala null. Laporan proyek
+     * tidak membaca kolom ini lagi.
      */
     proyekId: string | null
     /**

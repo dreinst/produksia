@@ -649,7 +649,8 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
           "SPB",
           `Pembatalan ${d.nomor} (${d.jurnal.nomor}) setoran PPh 21 masa ${d.masaPajak}`,
           "PENGGAJIAN",
-          d.jurnal.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? d.jurnal!.nomor}` })),
+          // pembalik menyalin proyek setiap baris (dimensi proyek per baris, tahap 3)
+          d.jurnal.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? d.jurnal!.nomor}`, proyekId: b.proyekId })),
           { tanggal: d.jurnal.tanggal, perusahaanId: d.perusahaanId },
         );
         await tx.setoranPph21.update({ where: { id }, data: { dibatalkanPada: new Date(), dibatalkanOlehNama: pengguna.nama, jurnalPembalikId: pembalik?.id ?? null } });
@@ -802,8 +803,9 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
               "GJB",
               `Pembatalan ${d.nomor} (${j.nomor}) ${judul}`,
               "PENGGAJIAN",
-              j.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? j.nomor}` })),
-              { tanggal: j.tanggal, proyekId: j.proyekId, perusahaanId: d.perusahaanId },
+              // pembalik menyalin proyek setiap baris (dimensi proyek per baris, tahap 3)
+              j.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? j.nomor}`, proyekId: b.proyekId })),
+              { tanggal: j.tanggal, perusahaanId: d.perusahaanId },
             );
           const pembalik = await balik(d.jurnal, d.jenis === "HONOR_EVENT" ? "honor event" : `penggajian ${d.bulan}`);
           const pembalikLunas = d.jurnalPelunasan ? await balik(d.jurnalPelunasan, "pelunasan honor") : null;

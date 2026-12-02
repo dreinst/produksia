@@ -260,8 +260,9 @@ async function pastikanGantiPemilikAman(slug: string, id: string, lama: DataLama
       db.penawaranPenjualan.findMany({ where: lain, ...pilih }),
       db.pesananPenjualan.findMany({ where: lain, ...pilih }),
       db.pesananPembelian.findMany({ where: lain, ...pilih }),
-      db.jurnal.findMany({ where: lain, ...pilih }),
-      db.dokumenKas.findMany({ where: lain, ...pilih }),
+      // kepala jurnal dan dimensi proyek per baris (tahap 3)
+      db.jurnal.findMany({ where: { OR: [lain, { perusahaanId: { not: baru }, baris: { some: { proyekId: id } } }] }, ...pilih }),
+      db.dokumenKas.findMany({ where: { OR: [lain, { perusahaanId: { not: baru }, rincianProyek: { some: { proyekId: id } } }] }, ...pilih }),
       db.penggajian.findMany({ where: lain, ...pilih }),
       db.talanganMitra.findMany({ where: lain, ...pilih }),
       db.pembayaranMitra.findMany({ where: lain, ...pilih }),

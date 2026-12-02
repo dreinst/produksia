@@ -342,12 +342,19 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     baca: (tx, id) => tx.dokumenKas.findUnique({ where: { id }, select: pilihPersetujuan }),
     simpan: async (tx, id, data) => void (await tx.dokumenKas.update({ where: { id }, data })),
     posting: async (tx, id) => {
-      const d = await tx.dokumenKas.findUniqueOrThrow({ where: { id }, include: { akunKas: { select: { kode: true } } } });
+      const d = await tx.dokumenKas.findUniqueOrThrow({ where: { id }, include: { akunKas: { select: { kode: true } }, rincianProyek: { orderBy: { urutan: "asc" } } } });
       const jumlah = D(d.jumlah);
       const NOL = D(0);
       const ket = d.keterangan || (d.jenis === "MASUK" ? "Kas Masuk" : "Kas Keluar");
+      // Kas Keluar berincian proyek (tahap 3): satu baris akun lawan per rincian dengan proyeknya, satu baris kas tanpa
+      // proyek supaya tetap cocok dengan satu mutasi bank di rekonsiliasi
       const baris =
-        d.jenis === "MASUK"
+        d.rincianProyek.length > 0
+          ? [
+              ...d.rincianProyek.map((r) => ({ akunId: d.akunLawanId, debit: D(r.jumlah), kredit: NOL, keterangan: r.keterangan || ket, proyekId: r.proyekId })),
+              { akunId: d.akunKasId, debit: NOL, kredit: jumlah, keterangan: ket, proyekId: null },
+            ]
+          : d.jenis === "MASUK"
           ? [
               { akunId: d.akunKasId, debit: jumlah, kredit: NOL, keterangan: ket },
               { akunId: d.akunLawanId, debit: NOL, kredit: jumlah, keterangan: ket },
@@ -364,8 +371,9 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
       if (jurnal) await tx.dokumenKas.update({ where: { id }, data: { jurnalId: jurnal.id } });
     },
     ringkas: async (tx, id) => {
-      const d = await tx.dokumenKas.findUniqueOrThrow({ where: { id }, include: { akunKas: true, akunLawan: true } });
-      return `${d.jenis === "MASUK" ? "Kas masuk" : "Kas keluar"} ${format(d.jumlah)}, ${d.akunKas.kode} ${d.akunKas.nama} ↔ ${d.akunLawan.kode} ${d.akunLawan.nama}`;
+      const d = await tx.dokumenKas.findUniqueOrThrow({ where: { id }, include: { akunKas: true, akunLawan: true, _count: { select: { rincianProyek: true } } } });
+      const bagi = d._count.rincianProyek > 0 ? `, dibagi ke ${d._count.rincianProyek} rincian proyek` : "";
+      return `${d.jenis === "MASUK" ? "Kas masuk" : "Kas keluar"} ${format(d.jumlah)}, ${d.akunKas.kode} ${d.akunKas.nama} ↔ ${d.akunLawan.kode} ${d.akunLawan.nama}${bagi}`;
     },
   },
 

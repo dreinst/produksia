@@ -784,6 +784,8 @@ model Proyek {
   pesanan          PesananPenjualan[]
   pesananPembelian PesananPembelian[]
   jurnal           Jurnal[]
+  barisJurnal      BarisJurnal[]
+  rincianKas       RincianProyekDokumenKas[]
   penggajian       Penggajian[]
   dokumenKas       DokumenKas[]
   peminjaman       PeminjamanBarang[]
@@ -2020,7 +2022,9 @@ model Jurnal {
   tanggal    DateTime     @default(now())
   keterangan String?
   sumber     SumberJurnal @default(MANUAL)
-  /// Dimensi event/proyek: diwarisi dari pesanan (jurnal otomatis) atau dipilih di jurnal manual/kas
+  /// Proyek kepala jurnal, dipertahankan selama transisi ke dimensi per baris (BarisJurnal.proyekId). Terisi hanya bila
+  /// SEMUA baris memakai proyek yang sama; jurnal yang barisnya campur atau tanpa proyek berkepala null. Laporan proyek
+  /// tidak membaca kolom ini lagi.
   proyekId   String?
   proyek     Proyek?      @relation(fields: [proyekId], references: [id])
 
@@ -2100,9 +2104,15 @@ model BarisJurnal {
   mataUangAsli     MataUang?   @relation("MataUangAsliBarisJurnal", fields: [mataUangAsliId], references: [id])
   kursAsli         Decimal?    @db.Decimal(18, 6)
   nilaiAsli        Decimal?    @db.Decimal(18, 2)
+  /// Dimensi proyek per baris (tahap 3, KEBIJAKAN-AKUNTANSI.md "Dimensi proyek"). Bawaannya proyek kepala jurnal;
+  /// baris boleh menimpanya. Semua laporan proyek membaca kolom ini. Proyek wajib milik perusahaan jurnal, dijaga di
+  /// kode (pastikanProyekMilik) dan di DB (trigger migrasi 20261203090000_baris_jurnal_proyek).
+  proyekId         String?
+  proyek           Proyek?     @relation(fields: [proyekId], references: [id])
 
   @@index([jurnalId])
   @@index([akunId])
+  @@index([proyekId])
 }
 
 /// Dokumen Kas Masuk / Kas Keluar yang melewati persetujuan.
@@ -2113,28 +2123,30 @@ model BarisJurnal {
 /// ditautkan lewat `jurnalId`. Kas masuk/keluar yang dicatat tanpa alur persetujuan (pengaturan
 /// `wajibPersetujuan` mati) tetap langsung menjadi Jurnal seperti sebelumnya.
 model DokumenKas {
-  id          String          @id @default(cuid())
-  nomor       String          @unique
-  jenis       JenisDokumenKas
-  tanggal     DateTime        @default(now())
-  akunKasId   String
-  akunKas     Akun            @relation("AkunKasDokumenKas", fields: [akunKasId], references: [id])
-  akunLawanId String
-  akunLawan   Akun            @relation("AkunLawanDokumenKas", fields: [akunLawanId], references: [id])
-  jumlah      Decimal         @db.Decimal(18, 2)
-  keterangan  String?
-  proyekId    String?
-  proyek      Proyek?         @relation(fields: [proyekId], references: [id])
+  id            String                    @id @default(cuid())
+  nomor         String                    @unique
+  jenis         JenisDokumenKas
+  tanggal       DateTime                  @default(now())
+  akunKasId     String
+  akunKas       Akun                      @relation("AkunKasDokumenKas", fields: [akunKasId], references: [id])
+  akunLawanId   String
+  akunLawan     Akun                      @relation("AkunLawanDokumenKas", fields: [akunLawanId], references: [id])
+  jumlah        Decimal                   @db.Decimal(18, 2)
+  keterangan    String?
+  proyekId      String?
+  proyek        Proyek?                   @relation(fields: [proyekId], references: [id])
   /// Kasbon: karyawan pemilik piutang bila akun lawan 1-1700 Piutang Lain-lain (wajib untuk akun itu). Kas keluar
   /// menambah kasbon, kas masuk mengurangi (pengembalian tunai). Subledger kasbon = dokumen ini dikurangi potongan
   /// kasbon di Penggajian yang disetujui.
-  karyawanId  String?
-  karyawan    Karyawan?       @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
+  karyawanId    String?
+  karyawan      Karyawan?                 @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
   /// Terisi setelah disetujui: jurnal KM/KK yang dihasilkan
-  jurnalId    String?         @unique
-  jurnal      Jurnal?         @relation("JurnalDokumenKas", fields: [jurnalId], references: [id])
-  dibuatOleh  String
-  dibuatPada  DateTime        @default(now())
+  jurnalId      String?                   @unique
+  jurnal        Jurnal?                   @relation("JurnalDokumenKas", fields: [jurnalId], references: [id])
+  /// Kas Keluar yang dibagi ke beberapa proyek (tahap 3). Kosong = tidak dibagi, proyekId berlaku untuk seluruh jumlah.
+  rincianProyek RincianProyekDokumenKas[]
+  dibuatOleh    String
+  dibuatPada    DateTime                  @default(now())
 
   /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
@@ -4396,4 +4408,22 @@ model RiwayatHargaBarang {
   waktu        DateTime @default(now())
 
   @@index([barangId, waktu])
+}
+
+/// Rincian Kas Keluar per proyek (tahap 3, dimensi proyek per baris jurnal). Saat disetujui tiap rincian menjadi satu
+/// baris jurnal akun lawan dengan proyeknya; baris kas tetap satu (tanpa proyek bila rinciannya campur) supaya tetap
+/// cocok dengan satu mutasi bank di rekonsiliasi. Total rincian = DokumenKas.jumlah, dijaga di src/lib/aksi/jurnal.ts.
+model RincianProyekDokumenKas {
+  id           String     @id @default(cuid())
+  dokumenKasId String
+  dokumenKas   DokumenKas @relation(fields: [dokumenKasId], references: [id], onDelete: Cascade)
+  /// null = bagian tanpa proyek
+  proyekId     String?
+  proyek       Proyek?    @relation(fields: [proyekId], references: [id], onDelete: SetNull)
+  jumlah       Decimal    @db.Decimal(18, 2)
+  keterangan   String?
+  urutan       Int        @default(0)
+
+  @@index([dokumenKasId])
+  @@index([proyekId])
 }

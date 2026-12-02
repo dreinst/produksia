@@ -371,7 +371,22 @@ async function main() {
   });
   await cekPelanggaran("gudang perusahaan uji menjadi milik utama", { GUDANG_DOKUMEN: 2, STOK_GUDANG: 1 }, (tx) => tx.gudang.update({ where: { id: gudangU.id }, data: { perusahaanId: PERUSAHAAN_UTAMA } }));
   await cekPelanggaran("barang perusahaan uji menjadi milik utama", { BARANG_BARIS: 4, STOK_GUDANG: 1 }, (tx) => tx.barang.update({ where: { id: barangU.id }, data: { perusahaanId: PERUSAHAAN_UTAMA } }));
-  await cekPelanggaran("jurnal manual memakai proyek utama", { PROYEK_DOKUMEN: 1 }, async (tx) => {
+  // tahap 3: proyek perusahaan lain di jurnal sekarang ditolak trigger DB (jurnal_proyek_sah, baris_jurnal_proyek_sah)
+  let ditolakDb = "";
+  try {
+    await dalamTxBatal(async (tx) => {
+      const proyekUt = await tx.proyek.create({ data: { kode: `${KODE}-PRJ-UT`, nama: "Event Uji Laporan Utama", perusahaanId: PERUSAHAAN_UTAMA } });
+      await tx.jurnal.updateMany({ where: { keterangan: `${KODE} JU` }, data: { proyekId: proyekUt.id } });
+    });
+  } catch (e) {
+    ditolakDb = String((e as Error).message);
+  }
+  pastikan(ditolakDb.includes("milik perusahaan lain"), `jurnal manual memakai proyek utama ditolak trigger DB (${ditolakDb.slice(-120)})`);
+  // pemeriksa Integritas tetap menangkap data lama yang melanggar: trigger dimatikan di dalam transaksi yang dibatalkan
+  const barisJu = await db.barisJurnal.count({ where: { jurnal: { keterangan: `${KODE} JU` } } });
+  await cekPelanggaran("jurnal manual memakai proyek utama (data lama, trigger mati)", { PROYEK_DOKUMEN: 1 + barisJu }, async (tx) => {
+    await tx.$executeRawUnsafe(`ALTER TABLE "Jurnal" DISABLE TRIGGER "jurnal_proyek_sah"`);
+    await tx.$executeRawUnsafe(`ALTER TABLE "BarisJurnal" DISABLE TRIGGER "baris_jurnal_proyek_sah"`);
     const proyekUt = await tx.proyek.create({ data: { kode: `${KODE}-PRJ-UT`, nama: "Event Uji Laporan Utama", perusahaanId: PERUSAHAAN_UTAMA } });
     await tx.jurnal.updateMany({ where: { keterangan: `${KODE} JU` }, data: { proyekId: proyekUt.id } });
   });

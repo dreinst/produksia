@@ -13,6 +13,7 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir, saringMilikAtauBersama } from "@/lib/perusahaan";
 import { PERINGATAN_TANPA_EVENT } from "@/lib/verifikasi";
 import { buatKasKeluarFormulir } from "@/lib/aksi/jurnal";
+import RincianProyekKas from "@/komponen/kas-bank/RincianProyekKas";
 
 export default async function HalamanKasKeluar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("kas-keluar.lihat");
@@ -114,8 +115,10 @@ export default async function HalamanKasKeluar({ searchParams }: { searchParams:
               </option>
             ))}
           </select>
-          <span className="petunjuk">Dipakai untuk Laba Rugi per event dan LPJ. Ikut ke semua dokumen turunannya.</span>
+          <span className="petunjuk">Dipakai untuk Laba Rugi per event dan LPJ. Untuk satu pembayaran beberapa event, pakai Bagi ke beberapa proyek.</span>
         </div>
+
+        <RincianProyekKas daftarProyek={daftarProyek.map((pr) => ({ id: pr.id, label: `${pr.kode} - ${pr.nama}${akhiran(pr.perusahaanId)}` }))} />
 
         <div className="md:col-span-2">
           <button type="submit" className="tombol tombol-utama">

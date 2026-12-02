@@ -14,8 +14,11 @@ import { bacaProyekId } from "@/lib/proyek";
 import { BERKAS, dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { pastikanAkunMilik, pastikanKaryawanMilik, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { akunGajiBawaan } from "@/lib/sdm";
+import { pastikanProyekMilik, proyekSeragam } from "@/lib/akuntansi";
+import { FILTER_TANPA_PROYEK } from "@/lib/filterProyek";
 
-type InputBarisJurnal = { akunId: string; debit: Desimal; kredit: Desimal; keterangan?: string };
+/** `proyekId`: tidak diisi = ikut proyek kepala formulir, null = tanpa proyek, teks = proyek baris itu (tahap 3). */
+type InputBarisJurnal = { akunId: string; debit: Desimal; kredit: Desimal; keterangan?: string; proyekId?: string | null };
 
 function bacaBarisJurnal(raw: FormDataEntryValue | null): InputBarisJurnal[] {
   if (typeof raw !== "string" || !raw) throw new Error("Minimal 2 baris jurnal wajib diisi");
@@ -26,13 +29,18 @@ function bacaBarisJurnal(raw: FormDataEntryValue | null): InputBarisJurnal[] {
     throw new Error("Format baris jurnal tidak valid");
   }
   if (!Array.isArray(hasilBaca)) throw new Error("Minimal 2 baris jurnal wajib diisi");
-  return (hasilBaca as { akunId?: string; debit?: unknown; kredit?: unknown; keterangan?: string }[])
-    .map((l) => ({
-      akunId: String(l.akunId ?? ""),
-      debit: uang(l.debit as string | number | undefined),
-      kredit: uang(l.kredit as string | number | undefined),
-      keterangan: l.keterangan ? String(l.keterangan) : undefined,
-    }))
+  return (hasilBaca as { akunId?: string; debit?: unknown; kredit?: unknown; keterangan?: string; proyekId?: unknown }[])
+    .map((l) => {
+      const proyek = typeof l.proyekId === "string" ? l.proyekId.trim() : "";
+      return {
+        akunId: String(l.akunId ?? ""),
+        debit: uang(l.debit as string | number | undefined),
+        kredit: uang(l.kredit as string | number | undefined),
+        keterangan: l.keterangan ? String(l.keterangan) : undefined,
+        // isian proyek baris: kosong = ikut kepala, "tanpa" = tanpa proyek, selain itu id proyek
+        ...(proyek ? { proyekId: proyek === FILTER_TANPA_PROYEK ? null : proyek } : {}),
+      };
+    })
     .filter((l) => l.debit.gt(0) || l.kredit.gt(0));
 }
 
@@ -56,6 +64,9 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
   if (totalDebit.isZero()) throw new Error("Jumlah jurnal tidak boleh nol");
   await pastikanAkunRinci(db, daftarBaris.map((l) => l.akunId));
   await pastikanAkunMilik(db, daftarBaris.map((l) => l.akunId), perusahaanId);
+  // dimensi proyek per baris (tahap 3): bawaan proyek kepala, baris boleh menimpanya; proyek wajib milik perusahaan jurnal
+  const proyekBaris = daftarBaris.map((l) => (l.proyekId === undefined ? proyekId : l.proyekId));
+  await pastikanProyekMilik(db, proyekBaris, perusahaanId);
   // Pemeriksaan tahun dan pencatatan di satu transaksi supaya kunci tahun (tinjauan P12 R3) dipegang sampai jurnal tersimpan
   return db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, new Date());
@@ -68,15 +79,16 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
         keterangan,
         sumber,
         perusahaanId,
-        proyekId,
+        proyekId: proyekSeragam(proyekBaris),
         // Satu baris Jurnal = sudah masuk buku besar, jadi statusnya selalu DISETUJUI (lihat schema.prisma)
         statusPersetujuan: "DISETUJUI",
         baris: {
-          create: daftarBaris.map((l) => ({
+          create: daftarBaris.map((l, i) => ({
             akunId: l.akunId,
             debit: l.debit,
             kredit: l.kredit,
             keterangan: l.keterangan || null,
+            proyekId: proyekBaris[i],
           })),
         },
       },
@@ -132,6 +144,53 @@ async function periksaKasbon(akunLawanId: string, karyawanId: string | null, per
 }
 
 /**
+ * Rincian Kas Keluar per proyek (tahap 3) dari isian JSON `rincianProyek`. Kosong = tidak dibagi. Bila diisi: minimal
+ * dua rincian, jumlah tiap rincian positif, totalnya sama dengan jumlah dokumen, proyek tidak berulang, tidak bersama
+ * proyek kepala atau kasbon, dan proyeknya milik perusahaan dokumen.
+ */
+async function bacaRincianProyek(
+  dataFormulir: FormData,
+  ctx: { jenis: "MASUK" | "KELUAR"; jumlah: Desimal; proyekId: string | null; karyawanId: string | null; perusahaanId: string },
+): Promise<{ proyekId: string | null; jumlah: Desimal; keterangan: string | null; urutan: number }[]> {
+  const raw = dataFormulir.get("rincianProyek");
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  let isi: unknown;
+  try {
+    isi = JSON.parse(raw);
+  } catch {
+    throw new Error("Format rincian proyek tidak valid");
+  }
+  if (!Array.isArray(isi)) throw new Error("Format rincian proyek tidak valid");
+  const rincian = (isi as { proyekId?: unknown; jumlah?: unknown; keterangan?: unknown }[])
+    .map((r, urutan) => ({
+      proyekId: typeof r.proyekId === "string" && r.proyekId.trim() ? r.proyekId.trim() : null,
+      jumlah: uang(r.jumlah as string | number | undefined),
+      keterangan: typeof r.keterangan === "string" && r.keterangan.trim() ? r.keterangan.trim() : null,
+      urutan,
+    }))
+    .filter((r) => !r.jumlah.isZero() || r.proyekId);
+  if (rincian.length === 0) return [];
+  if (ctx.jenis !== "KELUAR") throw new Error("Rincian per proyek hanya untuk Kas Keluar");
+  if (ctx.karyawanId) throw new Error("Kasbon tidak bisa dibagi ke beberapa proyek");
+  if (ctx.proyekId) throw new Error("Pilih salah satu: Proyek / Event untuk seluruh jumlah, atau rincian per proyek");
+  if (rincian.length < 2) throw new Error("Rincian per proyek minimal dua baris; untuk satu proyek pakai isian Proyek / Event");
+  if (rincian.some((r) => !r.jumlah.gt(0))) throw new Error("Jumlah setiap rincian proyek wajib lebih dari nol");
+  const kunci = rincian.map((r) => r.proyekId ?? "");
+  if (new Set(kunci).size !== kunci.length) throw new Error("Satu proyek hanya boleh muncul sekali di rincian (termasuk Tanpa proyek)");
+  const total = jumlahkan(rincian.map((r) => r.jumlah));
+  if (!total.equals(ctx.jumlah)) throw new Error(`Total rincian proyek ${format(total)} belum sama dengan jumlah ${format(ctx.jumlah)}`);
+  // proyek perusahaan yang tidak boleh diakses diperlakukan seperti tidak ada (sama dengan bacaProyekId)
+  for (const r of rincian) if (r.proyekId) await bacaProyekId(formulirProyek(r.proyekId), db, ctx.perusahaanId);
+  return rincian;
+}
+
+function formulirProyek(proyekId: string): FormData {
+  const f = new FormData();
+  f.set("proyekId", proyekId);
+  return f;
+}
+
+/**
  * Kas Masuk / Kas Keluar.
  *
  * Dengan alur persetujuan menyala, dokumennya disimpan lebih dulu di DokumenKas (DRAFT) dan BELUM
@@ -145,12 +204,14 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
   await periksaKasbon(akunLawanId, karyawanId, perusahaanId);
+  const rincianProyek = await bacaRincianProyek(dataFormulir, { jenis, jumlah, proyekId, karyawanId, perusahaanId });
   const zero = D(0);
   const halaman = jenis === "MASUK" ? "/kas-bank/masuk" : "/kas-bank/keluar";
   const label = jenis === "MASUK" ? "Kas Masuk" : "Kas Keluar";
 
   const langsung = !(await persetujuanWajib(db));
-  if (langsung && !karyawanId) {
+  // kasbon dan Kas Keluar berincian proyek selalu lewat DokumenKas: dokumen itulah subledger kasbon dan tempat rinciannya
+  if (langsung && !karyawanId && rincianProyek.length === 0) {
     await buatJurnalSeimbang(
       keterangan || label,
       jenis === "MASUK"
@@ -182,6 +243,7 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
       data: {
         nomor, perusahaanId, jenis, akunKasId, akunLawanId, jumlah, keterangan: keterangan || null, proyekId, karyawanId, dibuatOleh: pengguna.nama,
         ...(langsung ? dataLangsungDisetujui(pengguna) : dataDraf(pengguna)),
+        ...(rincianProyek.length > 0 ? { rincianProyek: { create: rincianProyek } } : {}),
       },
     });
     if (langsung) await BERKAS.dokumenKas.posting(tx, d.id);

@@ -27,7 +27,7 @@ export default async function DaftarDokumenKasDraf({
   const gabungan = perusahaanId === null;
   const daftar = await db.dokumenKas.findMany({
     where: { jenis, statusPersetujuan: { in: ["DRAFT", "MENUNGGU", "DITOLAK"] satisfies StatusPersetujuan[] }, ...(perusahaanId ? { perusahaanId } : {}) },
-    include: { akunKas: true, akunLawan: true, proyek: { select: { kode: true } }, diajukanOleh: { select: { nama: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
+    include: { akunKas: true, akunLawan: true, proyek: { select: { kode: true } }, rincianProyek: { orderBy: { urutan: "asc" }, select: { jumlah: true, proyek: { select: { kode: true } } } }, diajukanOleh: { select: { nama: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
     orderBy: { tanggal: "desc" },
   });
   if (daftar.length === 0) return null;
@@ -80,7 +80,11 @@ export default async function DaftarDokumenKasDraf({
                   <Rp nilai={d.jumlah} />
                 </td>
                 <td className="text-slate-600">{d.keterangan ?? "-"}</td>
-                <td className="text-slate-500">{d.proyek?.kode ?? "-"}</td>
+                <td className="text-slate-500">
+                  {d.rincianProyek.length > 0
+                    ? d.rincianProyek.map((r) => `${r.proyek?.kode ?? "Tanpa proyek"} ${Number(r.jumlah).toLocaleString("id-ID")}`).join("; ")
+                    : (d.proyek?.kode ?? "-")}
+                </td>
                 <td className="text-slate-500">{d.diajukanOleh?.nama ?? d.dibuatOleh}</td>
                 <td>
                   <SelPersetujuan

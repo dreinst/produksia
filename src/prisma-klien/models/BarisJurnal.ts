@@ -51,6 +51,7 @@ export type BarisJurnalMinAggregateOutputType = {
   mataUangAsliId: string | null
   kursAsli: runtime.Decimal | null
   nilaiAsli: runtime.Decimal | null
+  proyekId: string | null
 }
 
 export type BarisJurnalMaxAggregateOutputType = {
@@ -64,6 +65,7 @@ export type BarisJurnalMaxAggregateOutputType = {
   mataUangAsliId: string | null
   kursAsli: runtime.Decimal | null
   nilaiAsli: runtime.Decimal | null
+  proyekId: string | null
 }
 
 export type BarisJurnalCountAggregateOutputType = {
@@ -77,6 +79,7 @@ export type BarisJurnalCountAggregateOutputType = {
   mataUangAsliId: number
   kursAsli: number
   nilaiAsli: number
+  proyekId: number
   _all: number
 }
 
@@ -106,6 +109,7 @@ export type BarisJurnalMinAggregateInputType = {
   mataUangAsliId?: true
   kursAsli?: true
   nilaiAsli?: true
+  proyekId?: true
 }
 
 export type BarisJurnalMaxAggregateInputType = {
@@ -119,6 +123,7 @@ export type BarisJurnalMaxAggregateInputType = {
   mataUangAsliId?: true
   kursAsli?: true
   nilaiAsli?: true
+  proyekId?: true
 }
 
 export type BarisJurnalCountAggregateInputType = {
@@ -132,6 +137,7 @@ export type BarisJurnalCountAggregateInputType = {
   mataUangAsliId?: true
   kursAsli?: true
   nilaiAsli?: true
+  proyekId?: true
   _all?: true
 }
 
@@ -232,6 +238,7 @@ export type BarisJurnalGroupByOutputType = {
   mataUangAsliId: string | null
   kursAsli: runtime.Decimal | null
   nilaiAsli: runtime.Decimal | null
+  proyekId: string | null
   _count: BarisJurnalCountAggregateOutputType | null
   _avg: BarisJurnalAvgAggregateOutputType | null
   _sum: BarisJurnalSumAggregateOutputType | null
@@ -268,10 +275,12 @@ export type BarisJurnalWhereInput = {
   mataUangAsliId?: Prisma.StringNullableFilter<"BarisJurnal"> | string | null
   kursAsli?: Prisma.DecimalNullableFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.DecimalNullableFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.StringNullableFilter<"BarisJurnal"> | string | null
   jurnal?: Prisma.XOR<Prisma.JurnalScalarRelationFilter, Prisma.JurnalWhereInput>
   akun?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   mutasiBank?: Prisma.XOR<Prisma.MutasiBankNullableScalarRelationFilter, Prisma.MutasiBankWhereInput> | null
   mataUangAsli?: Prisma.XOR<Prisma.MataUangNullableScalarRelationFilter, Prisma.MataUangWhereInput> | null
+  proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
 }
 
 export type BarisJurnalOrderByWithRelationInput = {
@@ -285,10 +294,12 @@ export type BarisJurnalOrderByWithRelationInput = {
   mataUangAsliId?: Prisma.SortOrderInput | Prisma.SortOrder
   kursAsli?: Prisma.SortOrderInput | Prisma.SortOrder
   nilaiAsli?: Prisma.SortOrderInput | Prisma.SortOrder
+  proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
   jurnal?: Prisma.JurnalOrderByWithRelationInput
   akun?: Prisma.AkunOrderByWithRelationInput
   mutasiBank?: Prisma.MutasiBankOrderByWithRelationInput
   mataUangAsli?: Prisma.MataUangOrderByWithRelationInput
+  proyek?: Prisma.ProyekOrderByWithRelationInput
 }
 
 export type BarisJurnalWhereUniqueInput = Prisma.AtLeast<{
@@ -305,10 +316,12 @@ export type BarisJurnalWhereUniqueInput = Prisma.AtLeast<{
   mataUangAsliId?: Prisma.StringNullableFilter<"BarisJurnal"> | string | null
   kursAsli?: Prisma.DecimalNullableFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.DecimalNullableFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.StringNullableFilter<"BarisJurnal"> | string | null
   jurnal?: Prisma.XOR<Prisma.JurnalScalarRelationFilter, Prisma.JurnalWhereInput>
   akun?: Prisma.XOR<Prisma.AkunScalarRelationFilter, Prisma.AkunWhereInput>
   mutasiBank?: Prisma.XOR<Prisma.MutasiBankNullableScalarRelationFilter, Prisma.MutasiBankWhereInput> | null
   mataUangAsli?: Prisma.XOR<Prisma.MataUangNullableScalarRelationFilter, Prisma.MataUangWhereInput> | null
+  proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
 }, "id">
 
 export type BarisJurnalOrderByWithAggregationInput = {
@@ -322,6 +335,7 @@ export type BarisJurnalOrderByWithAggregationInput = {
   mataUangAsliId?: Prisma.SortOrderInput | Prisma.SortOrder
   kursAsli?: Prisma.SortOrderInput | Prisma.SortOrder
   nilaiAsli?: Prisma.SortOrderInput | Prisma.SortOrder
+  proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BarisJurnalCountOrderByAggregateInput
   _avg?: Prisma.BarisJurnalAvgOrderByAggregateInput
   _max?: Prisma.BarisJurnalMaxOrderByAggregateInput
@@ -343,6 +357,7 @@ export type BarisJurnalScalarWhereWithAggregatesInput = {
   mataUangAsliId?: Prisma.StringNullableWithAggregatesFilter<"BarisJurnal"> | string | null
   kursAsli?: Prisma.DecimalNullableWithAggregatesFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.DecimalNullableWithAggregatesFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.StringNullableWithAggregatesFilter<"BarisJurnal"> | string | null
 }
 
 export type BarisJurnalCreateInput = {
@@ -357,6 +372,7 @@ export type BarisJurnalCreateInput = {
   akun: Prisma.AkunCreateNestedOneWithoutBarisJurnalInput
   mutasiBank?: Prisma.MutasiBankCreateNestedOneWithoutBarisJurnalInput
   mataUangAsli?: Prisma.MataUangCreateNestedOneWithoutBarisJurnalAsliInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutBarisJurnalInput
 }
 
 export type BarisJurnalUncheckedCreateInput = {
@@ -370,6 +386,7 @@ export type BarisJurnalUncheckedCreateInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
   mutasiBank?: Prisma.MutasiBankUncheckedCreateNestedOneWithoutBarisJurnalInput
 }
 
@@ -385,6 +402,7 @@ export type BarisJurnalUpdateInput = {
   akun?: Prisma.AkunUpdateOneRequiredWithoutBarisJurnalNestedInput
   mutasiBank?: Prisma.MutasiBankUpdateOneWithoutBarisJurnalNestedInput
   mataUangAsli?: Prisma.MataUangUpdateOneWithoutBarisJurnalAsliNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutBarisJurnalNestedInput
 }
 
 export type BarisJurnalUncheckedUpdateInput = {
@@ -398,6 +416,7 @@ export type BarisJurnalUncheckedUpdateInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mutasiBank?: Prisma.MutasiBankUncheckedUpdateOneWithoutBarisJurnalNestedInput
 }
 
@@ -412,6 +431,7 @@ export type BarisJurnalCreateManyInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
 }
 
 export type BarisJurnalUpdateManyMutationInput = {
@@ -435,6 +455,7 @@ export type BarisJurnalUncheckedUpdateManyInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BarisJurnalListRelationFilter = {
@@ -458,6 +479,7 @@ export type BarisJurnalCountOrderByAggregateInput = {
   mataUangAsliId?: Prisma.SortOrder
   kursAsli?: Prisma.SortOrder
   nilaiAsli?: Prisma.SortOrder
+  proyekId?: Prisma.SortOrder
 }
 
 export type BarisJurnalAvgOrderByAggregateInput = {
@@ -478,6 +500,7 @@ export type BarisJurnalMaxOrderByAggregateInput = {
   mataUangAsliId?: Prisma.SortOrder
   kursAsli?: Prisma.SortOrder
   nilaiAsli?: Prisma.SortOrder
+  proyekId?: Prisma.SortOrder
 }
 
 export type BarisJurnalMinOrderByAggregateInput = {
@@ -491,6 +514,7 @@ export type BarisJurnalMinOrderByAggregateInput = {
   mataUangAsliId?: Prisma.SortOrder
   kursAsli?: Prisma.SortOrder
   nilaiAsli?: Prisma.SortOrder
+  proyekId?: Prisma.SortOrder
 }
 
 export type BarisJurnalSumOrderByAggregateInput = {
@@ -544,6 +568,48 @@ export type BarisJurnalUncheckedUpdateManyWithoutMataUangAsliNestedInput = {
   connect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
   update?: Prisma.BarisJurnalUpdateWithWhereUniqueWithoutMataUangAsliInput | Prisma.BarisJurnalUpdateWithWhereUniqueWithoutMataUangAsliInput[]
   updateMany?: Prisma.BarisJurnalUpdateManyWithWhereWithoutMataUangAsliInput | Prisma.BarisJurnalUpdateManyWithWhereWithoutMataUangAsliInput[]
+  deleteMany?: Prisma.BarisJurnalScalarWhereInput | Prisma.BarisJurnalScalarWhereInput[]
+}
+
+export type BarisJurnalCreateNestedManyWithoutProyekInput = {
+  create?: Prisma.XOR<Prisma.BarisJurnalCreateWithoutProyekInput, Prisma.BarisJurnalUncheckedCreateWithoutProyekInput> | Prisma.BarisJurnalCreateWithoutProyekInput[] | Prisma.BarisJurnalUncheckedCreateWithoutProyekInput[]
+  connectOrCreate?: Prisma.BarisJurnalCreateOrConnectWithoutProyekInput | Prisma.BarisJurnalCreateOrConnectWithoutProyekInput[]
+  createMany?: Prisma.BarisJurnalCreateManyProyekInputEnvelope
+  connect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+}
+
+export type BarisJurnalUncheckedCreateNestedManyWithoutProyekInput = {
+  create?: Prisma.XOR<Prisma.BarisJurnalCreateWithoutProyekInput, Prisma.BarisJurnalUncheckedCreateWithoutProyekInput> | Prisma.BarisJurnalCreateWithoutProyekInput[] | Prisma.BarisJurnalUncheckedCreateWithoutProyekInput[]
+  connectOrCreate?: Prisma.BarisJurnalCreateOrConnectWithoutProyekInput | Prisma.BarisJurnalCreateOrConnectWithoutProyekInput[]
+  createMany?: Prisma.BarisJurnalCreateManyProyekInputEnvelope
+  connect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+}
+
+export type BarisJurnalUpdateManyWithoutProyekNestedInput = {
+  create?: Prisma.XOR<Prisma.BarisJurnalCreateWithoutProyekInput, Prisma.BarisJurnalUncheckedCreateWithoutProyekInput> | Prisma.BarisJurnalCreateWithoutProyekInput[] | Prisma.BarisJurnalUncheckedCreateWithoutProyekInput[]
+  connectOrCreate?: Prisma.BarisJurnalCreateOrConnectWithoutProyekInput | Prisma.BarisJurnalCreateOrConnectWithoutProyekInput[]
+  upsert?: Prisma.BarisJurnalUpsertWithWhereUniqueWithoutProyekInput | Prisma.BarisJurnalUpsertWithWhereUniqueWithoutProyekInput[]
+  createMany?: Prisma.BarisJurnalCreateManyProyekInputEnvelope
+  set?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  disconnect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  delete?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  connect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  update?: Prisma.BarisJurnalUpdateWithWhereUniqueWithoutProyekInput | Prisma.BarisJurnalUpdateWithWhereUniqueWithoutProyekInput[]
+  updateMany?: Prisma.BarisJurnalUpdateManyWithWhereWithoutProyekInput | Prisma.BarisJurnalUpdateManyWithWhereWithoutProyekInput[]
+  deleteMany?: Prisma.BarisJurnalScalarWhereInput | Prisma.BarisJurnalScalarWhereInput[]
+}
+
+export type BarisJurnalUncheckedUpdateManyWithoutProyekNestedInput = {
+  create?: Prisma.XOR<Prisma.BarisJurnalCreateWithoutProyekInput, Prisma.BarisJurnalUncheckedCreateWithoutProyekInput> | Prisma.BarisJurnalCreateWithoutProyekInput[] | Prisma.BarisJurnalUncheckedCreateWithoutProyekInput[]
+  connectOrCreate?: Prisma.BarisJurnalCreateOrConnectWithoutProyekInput | Prisma.BarisJurnalCreateOrConnectWithoutProyekInput[]
+  upsert?: Prisma.BarisJurnalUpsertWithWhereUniqueWithoutProyekInput | Prisma.BarisJurnalUpsertWithWhereUniqueWithoutProyekInput[]
+  createMany?: Prisma.BarisJurnalCreateManyProyekInputEnvelope
+  set?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  disconnect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  delete?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  connect?: Prisma.BarisJurnalWhereUniqueInput | Prisma.BarisJurnalWhereUniqueInput[]
+  update?: Prisma.BarisJurnalUpdateWithWhereUniqueWithoutProyekInput | Prisma.BarisJurnalUpdateWithWhereUniqueWithoutProyekInput[]
+  updateMany?: Prisma.BarisJurnalUpdateManyWithWhereWithoutProyekInput | Prisma.BarisJurnalUpdateManyWithWhereWithoutProyekInput[]
   deleteMany?: Prisma.BarisJurnalScalarWhereInput | Prisma.BarisJurnalScalarWhereInput[]
 }
 
@@ -658,6 +724,7 @@ export type BarisJurnalCreateWithoutMataUangAsliInput = {
   jurnal: Prisma.JurnalCreateNestedOneWithoutBarisInput
   akun: Prisma.AkunCreateNestedOneWithoutBarisJurnalInput
   mutasiBank?: Prisma.MutasiBankCreateNestedOneWithoutBarisJurnalInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutBarisJurnalInput
 }
 
 export type BarisJurnalUncheckedCreateWithoutMataUangAsliInput = {
@@ -670,6 +737,7 @@ export type BarisJurnalUncheckedCreateWithoutMataUangAsliInput = {
   rekonsiliasiPada?: Date | string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
   mutasiBank?: Prisma.MutasiBankUncheckedCreateNestedOneWithoutBarisJurnalInput
 }
 
@@ -713,6 +781,61 @@ export type BarisJurnalScalarWhereInput = {
   mataUangAsliId?: Prisma.StringNullableFilter<"BarisJurnal"> | string | null
   kursAsli?: Prisma.DecimalNullableFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.DecimalNullableFilter<"BarisJurnal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.StringNullableFilter<"BarisJurnal"> | string | null
+}
+
+export type BarisJurnalCreateWithoutProyekInput = {
+  id?: string
+  debit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  kredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  rekonsiliasiPada?: Date | string | null
+  kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  jurnal: Prisma.JurnalCreateNestedOneWithoutBarisInput
+  akun: Prisma.AkunCreateNestedOneWithoutBarisJurnalInput
+  mutasiBank?: Prisma.MutasiBankCreateNestedOneWithoutBarisJurnalInput
+  mataUangAsli?: Prisma.MataUangCreateNestedOneWithoutBarisJurnalAsliInput
+}
+
+export type BarisJurnalUncheckedCreateWithoutProyekInput = {
+  id?: string
+  jurnalId: string
+  akunId: string
+  debit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  kredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  rekonsiliasiPada?: Date | string | null
+  mataUangAsliId?: string | null
+  kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mutasiBank?: Prisma.MutasiBankUncheckedCreateNestedOneWithoutBarisJurnalInput
+}
+
+export type BarisJurnalCreateOrConnectWithoutProyekInput = {
+  where: Prisma.BarisJurnalWhereUniqueInput
+  create: Prisma.XOR<Prisma.BarisJurnalCreateWithoutProyekInput, Prisma.BarisJurnalUncheckedCreateWithoutProyekInput>
+}
+
+export type BarisJurnalCreateManyProyekInputEnvelope = {
+  data: Prisma.BarisJurnalCreateManyProyekInput | Prisma.BarisJurnalCreateManyProyekInput[]
+  skipDuplicates?: boolean
+}
+
+export type BarisJurnalUpsertWithWhereUniqueWithoutProyekInput = {
+  where: Prisma.BarisJurnalWhereUniqueInput
+  update: Prisma.XOR<Prisma.BarisJurnalUpdateWithoutProyekInput, Prisma.BarisJurnalUncheckedUpdateWithoutProyekInput>
+  create: Prisma.XOR<Prisma.BarisJurnalCreateWithoutProyekInput, Prisma.BarisJurnalUncheckedCreateWithoutProyekInput>
+}
+
+export type BarisJurnalUpdateWithWhereUniqueWithoutProyekInput = {
+  where: Prisma.BarisJurnalWhereUniqueInput
+  data: Prisma.XOR<Prisma.BarisJurnalUpdateWithoutProyekInput, Prisma.BarisJurnalUncheckedUpdateWithoutProyekInput>
+}
+
+export type BarisJurnalUpdateManyWithWhereWithoutProyekInput = {
+  where: Prisma.BarisJurnalScalarWhereInput
+  data: Prisma.XOR<Prisma.BarisJurnalUpdateManyMutationInput, Prisma.BarisJurnalUncheckedUpdateManyWithoutProyekInput>
 }
 
 export type BarisJurnalCreateWithoutAkunInput = {
@@ -726,6 +849,7 @@ export type BarisJurnalCreateWithoutAkunInput = {
   jurnal: Prisma.JurnalCreateNestedOneWithoutBarisInput
   mutasiBank?: Prisma.MutasiBankCreateNestedOneWithoutBarisJurnalInput
   mataUangAsli?: Prisma.MataUangCreateNestedOneWithoutBarisJurnalAsliInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutBarisJurnalInput
 }
 
 export type BarisJurnalUncheckedCreateWithoutAkunInput = {
@@ -738,6 +862,7 @@ export type BarisJurnalUncheckedCreateWithoutAkunInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
   mutasiBank?: Prisma.MutasiBankUncheckedCreateNestedOneWithoutBarisJurnalInput
 }
 
@@ -778,6 +903,7 @@ export type BarisJurnalCreateWithoutJurnalInput = {
   akun: Prisma.AkunCreateNestedOneWithoutBarisJurnalInput
   mutasiBank?: Prisma.MutasiBankCreateNestedOneWithoutBarisJurnalInput
   mataUangAsli?: Prisma.MataUangCreateNestedOneWithoutBarisJurnalAsliInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutBarisJurnalInput
 }
 
 export type BarisJurnalUncheckedCreateWithoutJurnalInput = {
@@ -790,6 +916,7 @@ export type BarisJurnalUncheckedCreateWithoutJurnalInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
   mutasiBank?: Prisma.MutasiBankUncheckedCreateNestedOneWithoutBarisJurnalInput
 }
 
@@ -830,6 +957,7 @@ export type BarisJurnalCreateWithoutMutasiBankInput = {
   jurnal: Prisma.JurnalCreateNestedOneWithoutBarisInput
   akun: Prisma.AkunCreateNestedOneWithoutBarisJurnalInput
   mataUangAsli?: Prisma.MataUangCreateNestedOneWithoutBarisJurnalAsliInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutBarisJurnalInput
 }
 
 export type BarisJurnalUncheckedCreateWithoutMutasiBankInput = {
@@ -843,6 +971,7 @@ export type BarisJurnalUncheckedCreateWithoutMutasiBankInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
 }
 
 export type BarisJurnalCreateOrConnectWithoutMutasiBankInput = {
@@ -872,6 +1001,7 @@ export type BarisJurnalUpdateWithoutMutasiBankInput = {
   jurnal?: Prisma.JurnalUpdateOneRequiredWithoutBarisNestedInput
   akun?: Prisma.AkunUpdateOneRequiredWithoutBarisJurnalNestedInput
   mataUangAsli?: Prisma.MataUangUpdateOneWithoutBarisJurnalAsliNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutBarisJurnalNestedInput
 }
 
 export type BarisJurnalUncheckedUpdateWithoutMutasiBankInput = {
@@ -885,6 +1015,7 @@ export type BarisJurnalUncheckedUpdateWithoutMutasiBankInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BarisJurnalCreateManyMataUangAsliInput = {
@@ -897,6 +1028,7 @@ export type BarisJurnalCreateManyMataUangAsliInput = {
   rekonsiliasiPada?: Date | string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
 }
 
 export type BarisJurnalUpdateWithoutMataUangAsliInput = {
@@ -910,6 +1042,7 @@ export type BarisJurnalUpdateWithoutMataUangAsliInput = {
   jurnal?: Prisma.JurnalUpdateOneRequiredWithoutBarisNestedInput
   akun?: Prisma.AkunUpdateOneRequiredWithoutBarisJurnalNestedInput
   mutasiBank?: Prisma.MutasiBankUpdateOneWithoutBarisJurnalNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutBarisJurnalNestedInput
 }
 
 export type BarisJurnalUncheckedUpdateWithoutMataUangAsliInput = {
@@ -922,6 +1055,7 @@ export type BarisJurnalUncheckedUpdateWithoutMataUangAsliInput = {
   rekonsiliasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mutasiBank?: Prisma.MutasiBankUncheckedUpdateOneWithoutBarisJurnalNestedInput
 }
 
@@ -933,6 +1067,61 @@ export type BarisJurnalUncheckedUpdateManyWithoutMataUangAsliInput = {
   kredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rekonsiliasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type BarisJurnalCreateManyProyekInput = {
+  id?: string
+  jurnalId: string
+  akunId: string
+  debit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  kredit?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: string | null
+  rekonsiliasiPada?: Date | string | null
+  mataUangAsliId?: string | null
+  kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type BarisJurnalUpdateWithoutProyekInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  debit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  kredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rekonsiliasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  jurnal?: Prisma.JurnalUpdateOneRequiredWithoutBarisNestedInput
+  akun?: Prisma.AkunUpdateOneRequiredWithoutBarisJurnalNestedInput
+  mutasiBank?: Prisma.MutasiBankUpdateOneWithoutBarisJurnalNestedInput
+  mataUangAsli?: Prisma.MataUangUpdateOneWithoutBarisJurnalAsliNestedInput
+}
+
+export type BarisJurnalUncheckedUpdateWithoutProyekInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jurnalId?: Prisma.StringFieldUpdateOperationsInput | string
+  akunId?: Prisma.StringFieldUpdateOperationsInput | string
+  debit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  kredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rekonsiliasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  mutasiBank?: Prisma.MutasiBankUncheckedUpdateOneWithoutBarisJurnalNestedInput
+}
+
+export type BarisJurnalUncheckedUpdateManyWithoutProyekInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jurnalId?: Prisma.StringFieldUpdateOperationsInput | string
+  akunId?: Prisma.StringFieldUpdateOperationsInput | string
+  debit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  kredit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rekonsiliasiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
@@ -947,6 +1136,7 @@ export type BarisJurnalCreateManyAkunInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
 }
 
 export type BarisJurnalUpdateWithoutAkunInput = {
@@ -960,6 +1150,7 @@ export type BarisJurnalUpdateWithoutAkunInput = {
   jurnal?: Prisma.JurnalUpdateOneRequiredWithoutBarisNestedInput
   mutasiBank?: Prisma.MutasiBankUpdateOneWithoutBarisJurnalNestedInput
   mataUangAsli?: Prisma.MataUangUpdateOneWithoutBarisJurnalAsliNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutBarisJurnalNestedInput
 }
 
 export type BarisJurnalUncheckedUpdateWithoutAkunInput = {
@@ -972,6 +1163,7 @@ export type BarisJurnalUncheckedUpdateWithoutAkunInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mutasiBank?: Prisma.MutasiBankUncheckedUpdateOneWithoutBarisJurnalNestedInput
 }
 
@@ -985,6 +1177,7 @@ export type BarisJurnalUncheckedUpdateManyWithoutAkunInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BarisJurnalCreateManyJurnalInput = {
@@ -997,6 +1190,7 @@ export type BarisJurnalCreateManyJurnalInput = {
   mataUangAsliId?: string | null
   kursAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: string | null
 }
 
 export type BarisJurnalUpdateWithoutJurnalInput = {
@@ -1010,6 +1204,7 @@ export type BarisJurnalUpdateWithoutJurnalInput = {
   akun?: Prisma.AkunUpdateOneRequiredWithoutBarisJurnalNestedInput
   mutasiBank?: Prisma.MutasiBankUpdateOneWithoutBarisJurnalNestedInput
   mataUangAsli?: Prisma.MataUangUpdateOneWithoutBarisJurnalAsliNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutBarisJurnalNestedInput
 }
 
 export type BarisJurnalUncheckedUpdateWithoutJurnalInput = {
@@ -1022,6 +1217,7 @@ export type BarisJurnalUncheckedUpdateWithoutJurnalInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mutasiBank?: Prisma.MutasiBankUncheckedUpdateOneWithoutBarisJurnalNestedInput
 }
 
@@ -1035,6 +1231,7 @@ export type BarisJurnalUncheckedUpdateManyWithoutJurnalInput = {
   mataUangAsliId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kursAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiAsli?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1050,10 +1247,12 @@ export type BarisJurnalSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   mataUangAsliId?: boolean
   kursAsli?: boolean
   nilaiAsli?: boolean
+  proyekId?: boolean
   jurnal?: boolean | Prisma.JurnalDefaultArgs<ExtArgs>
   akun?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   mutasiBank?: boolean | Prisma.BarisJurnal$mutasiBankArgs<ExtArgs>
   mataUangAsli?: boolean | Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>
+  proyek?: boolean | Prisma.BarisJurnal$proyekArgs<ExtArgs>
 }, ExtArgs["result"]["barisJurnal"]>
 
 export type BarisJurnalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1067,9 +1266,11 @@ export type BarisJurnalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   mataUangAsliId?: boolean
   kursAsli?: boolean
   nilaiAsli?: boolean
+  proyekId?: boolean
   jurnal?: boolean | Prisma.JurnalDefaultArgs<ExtArgs>
   akun?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   mataUangAsli?: boolean | Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>
+  proyek?: boolean | Prisma.BarisJurnal$proyekArgs<ExtArgs>
 }, ExtArgs["result"]["barisJurnal"]>
 
 export type BarisJurnalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1083,9 +1284,11 @@ export type BarisJurnalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   mataUangAsliId?: boolean
   kursAsli?: boolean
   nilaiAsli?: boolean
+  proyekId?: boolean
   jurnal?: boolean | Prisma.JurnalDefaultArgs<ExtArgs>
   akun?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   mataUangAsli?: boolean | Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>
+  proyek?: boolean | Prisma.BarisJurnal$proyekArgs<ExtArgs>
 }, ExtArgs["result"]["barisJurnal"]>
 
 export type BarisJurnalSelectScalar = {
@@ -1099,24 +1302,28 @@ export type BarisJurnalSelectScalar = {
   mataUangAsliId?: boolean
   kursAsli?: boolean
   nilaiAsli?: boolean
+  proyekId?: boolean
 }
 
-export type BarisJurnalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "jurnalId" | "akunId" | "debit" | "kredit" | "keterangan" | "rekonsiliasiPada" | "mataUangAsliId" | "kursAsli" | "nilaiAsli", ExtArgs["result"]["barisJurnal"]>
+export type BarisJurnalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "jurnalId" | "akunId" | "debit" | "kredit" | "keterangan" | "rekonsiliasiPada" | "mataUangAsliId" | "kursAsli" | "nilaiAsli" | "proyekId", ExtArgs["result"]["barisJurnal"]>
 export type BarisJurnalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   jurnal?: boolean | Prisma.JurnalDefaultArgs<ExtArgs>
   akun?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   mutasiBank?: boolean | Prisma.BarisJurnal$mutasiBankArgs<ExtArgs>
   mataUangAsli?: boolean | Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>
+  proyek?: boolean | Prisma.BarisJurnal$proyekArgs<ExtArgs>
 }
 export type BarisJurnalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   jurnal?: boolean | Prisma.JurnalDefaultArgs<ExtArgs>
   akun?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   mataUangAsli?: boolean | Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>
+  proyek?: boolean | Prisma.BarisJurnal$proyekArgs<ExtArgs>
 }
 export type BarisJurnalIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   jurnal?: boolean | Prisma.JurnalDefaultArgs<ExtArgs>
   akun?: boolean | Prisma.AkunDefaultArgs<ExtArgs>
   mataUangAsli?: boolean | Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>
+  proyek?: boolean | Prisma.BarisJurnal$proyekArgs<ExtArgs>
 }
 
 export type $BarisJurnalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1126,6 +1333,7 @@ export type $BarisJurnalPayload<ExtArgs extends runtime.Types.Extensions.Interna
     akun: Prisma.$AkunPayload<ExtArgs>
     mutasiBank: Prisma.$MutasiBankPayload<ExtArgs> | null
     mataUangAsli: Prisma.$MataUangPayload<ExtArgs> | null
+    proyek: Prisma.$ProyekPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1145,6 +1353,12 @@ export type $BarisJurnalPayload<ExtArgs extends runtime.Types.Extensions.Interna
     mataUangAsliId: string | null
     kursAsli: runtime.Decimal | null
     nilaiAsli: runtime.Decimal | null
+    /**
+     * Dimensi proyek per baris (tahap 3, KEBIJAKAN-AKUNTANSI.md "Dimensi proyek"). Bawaannya proyek kepala jurnal;
+     * baris boleh menimpanya. Semua laporan proyek membaca kolom ini. Proyek wajib milik perusahaan jurnal, dijaga di
+     * kode (pastikanProyekMilik) dan di DB (trigger migrasi 20261203090000_baris_jurnal_proyek).
+     */
+    proyekId: string | null
   }, ExtArgs["result"]["barisJurnal"]>
   composites: {}
 }
@@ -1543,6 +1757,7 @@ export interface Prisma__BarisJurnalClient<T, Null = never, ExtArgs extends runt
   akun<T extends Prisma.AkunDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AkunDefaultArgs<ExtArgs>>): Prisma.Prisma__AkunClient<runtime.Types.Result.GetResult<Prisma.$AkunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   mutasiBank<T extends Prisma.BarisJurnal$mutasiBankArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisJurnal$mutasiBankArgs<ExtArgs>>): Prisma.Prisma__MutasiBankClient<runtime.Types.Result.GetResult<Prisma.$MutasiBankPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mataUangAsli<T extends Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisJurnal$mataUangAsliArgs<ExtArgs>>): Prisma.Prisma__MataUangClient<runtime.Types.Result.GetResult<Prisma.$MataUangPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  proyek<T extends Prisma.BarisJurnal$proyekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisJurnal$proyekArgs<ExtArgs>>): Prisma.Prisma__ProyekClient<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1582,6 +1797,7 @@ export interface BarisJurnalFieldRefs {
   readonly mataUangAsliId: Prisma.FieldRef<"BarisJurnal", 'String'>
   readonly kursAsli: Prisma.FieldRef<"BarisJurnal", 'Decimal'>
   readonly nilaiAsli: Prisma.FieldRef<"BarisJurnal", 'Decimal'>
+  readonly proyekId: Prisma.FieldRef<"BarisJurnal", 'String'>
 }
     
 
@@ -2018,6 +2234,25 @@ export type BarisJurnal$mataUangAsliArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.MataUangInclude<ExtArgs> | null
   where?: Prisma.MataUangWhereInput
+}
+
+/**
+ * BarisJurnal.proyek
+ */
+export type BarisJurnal$proyekArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Proyek
+   */
+  select?: Prisma.ProyekSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Proyek
+   */
+  omit?: Prisma.ProyekOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProyekInclude<ExtArgs> | null
+  where?: Prisma.ProyekWhereInput
 }
 
 /**
