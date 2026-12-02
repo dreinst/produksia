@@ -73,7 +73,7 @@ Boleh dipakai untuk pemasukan yang memang tanpa pelanggan dan tanpa tagihan (bun
 
 ## 7. Tanda event pada dokumen
 
-Penawaran, Pesanan Penjualan, Pesanan Pembelian, Kas Masuk/Keluar, dan Jurnal Umum wajib diberi tanda event bila memang milik sebuah event; dokumen turunannya mewarisi tanda itu. Dokumen tanpa event tidak muncul di Laba Rugi per event maupun LPJ. Dialog verifikasi sebelum simpan menampilkan peringatan bila event kosong.
+Penawaran, Pesanan Penjualan, Pesanan Pembelian, Kas Masuk/Keluar, dan Jurnal Umum wajib diberi tanda event bila memang milik sebuah event; dokumen turunannya mewarisi tanda itu. Dokumen tanpa event tidak muncul di Laba Rugi per event maupun LPJ. Dialog verifikasi sebelum simpan menampilkan peringatan bila event kosong. Jurnal Umum dan Kas Keluar juga bisa membagi satu transaksi ke beberapa event (bagian 8l).
 
 ## 8. Verifikasi singkat sebelum simpan
 
@@ -183,6 +183,20 @@ Penyusutan bulanan memakai garis lurus: (harga perolehan dikurangi nilai sisa) d
 
 Penggajian yang sudah disetujui sudah masuk buku besar, jadi tidak dihapus. Tombol Batalkan membuat jurnal pembalik GJB bertanggal hari pembatalan: setiap baris jurnal asal dicatat ulang dengan debit dan kredit ditukar, di perusahaan dan proyek yang sama. Jurnal asal tetap ada, dokumen tetap tersimpan bertanda dibatalkan, dan bulan itu boleh diproses ulang. Pembalik bertanggal hari pembatalan, bukan tanggal gaji, supaya laporan bulan yang sudah dilaporkan tidak berubah diam-diam; akibatnya tahun buku hari pembatalan yang harus terbuka. Penggajian yang masih draf, menunggu, atau ditolak belum berjurnal, jadi tetap dihapus seperti biasa.
 
+## 8l. Dimensi proyek per baris jurnal
+
+Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya:
+
+- Setiap baris jurnal boleh punya proyek sendiri. Bila pembuat jurnal tidak menyebut proyek baris, baris memakai proyek kepala. Penulis jurnal lama (dokumen penjualan, pembelian, kas, penggajian, mitra) tetap mengisi proyek kepala dan barisnya ikut otomatis, di kode (`catatJurnal`) maupun di basis data (trigger saat insert).
+- Selama transisi, `Jurnal.proyekId` tetap diisi bila semua baris berproyek sama, dan kosong bila barisnya berbeda proyek atau sebagian tanpa proyek. Semua laporan proyek membaca proyek dari baris: LPJ, Laba Rugi per proyek (akrual dan basis kas, tahunan dan bulanan), keuangan proyek dan realisasi anggaran, bagi hasil, PDF laporan keuangan proyek, dan beranda.
+- Proyek baris wajib milik perusahaan jurnalnya. Ini dijaga di kode dan di basis data; proyek yang sudah dipakai jurnal suatu perusahaan tidak bisa dipindah ke perusahaan lain.
+- Jurnal Umum manual punya kolom proyek per baris ("Ikut kepala", "Tanpa proyek", atau proyek tertentu).
+- Kas Keluar bisa dibagi ke beberapa proyek dengan nominal per proyek. Jurnalnya satu baris kas tanpa proyek (supaya satu mutasi bank tetap satu baris di rekonsiliasi) dan satu baris lawan per proyek. Kas keluar per proyek di LPJ dihitung dari baris lawan proyek itu. Kasbon tidak bisa dibagi.
+- Jurnal pembalik (pembatalan Setoran PPh 21, penggajian, Alokasi Biaya Proyek) menyalin proyek setiap baris asal.
+- Lampiran berkas jurnal tetap mengikuti proyek kepala.
+- Alokasi Biaya Proyek (ALB) memindahkan biaya yang sudah tercatat tanpa proyek ke beberapa proyek lewat satu dokumen yang melalui persetujuan. Jurnal JU-ALB mendebit akun beban per proyek dan mengkredit akun yang sama tanpa proyek, jadi laba rugi perusahaan tidak berubah. Totalnya tidak boleh melebihi biaya akun itu yang belum berproyek dari awal tahun sampai tanggal dokumen; batas ini diperiksa lagi saat disetujui. Alokasi yang disetujui dibatalkan lewat jurnal pembalik bertanggal sama, jurnalnya tidak bisa dihapus dari Jurnal Umum. Kalau jurnal biaya asal dihapus sesudah dialokasikan, biaya tanpa proyek akun itu bisa menjadi negatif; batalkan alokasinya dulu.
+- Jurnal Umum manual tetap boleh langsung memakai proyek per baris. Alokasi dipakai untuk memindah biaya yang sudah dibukukan, karena hasilnya mengubah laporan dan bagi hasil proyek sehingga perlu disetujui pengguna lain.
+
 ## 9. Yang sengaja belum dibuat
 
 - Diskon di Penawaran/Pesanan (baru di Faktur).
@@ -202,6 +216,7 @@ Penggajian yang sudah disetujui sudah masuk buku besar, jadi tidak dihapus. Tomb
 
 ## Riwayat
 
+- 2 Des 2026: proyek menjadi dimensi baris jurnal, Kas Keluar bisa dibagi ke beberapa proyek, dan dokumen Alokasi Biaya Proyek (bagian 8l).
 - 25 Nov 2026: peminjaman barang tidak lagi mengurangi StokBarang di kode, sesuai kebijakan 8c; tersedia = stok dikurangi yang di luar.
 - 25 Nov 2026: pembatalan penggajian yang disetujui memakai jurnal pembalik, bukan hapus fisik (bagian 8k).
 - 25 Nov 2026: penyusutan bertanggal akhir periode, berurutan per aset, tidak sebelum perolehan, dan memeriksa tahun buku dari tanggal periode (bagian 8j).
