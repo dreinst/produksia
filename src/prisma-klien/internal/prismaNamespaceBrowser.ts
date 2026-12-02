@@ -1627,6 +1627,7 @@ export const BarisPenggajianScalarFieldEnum = {
   tunjLain: 'tunjLain',
   hariKerja: 'hariKerja',
   alpa: 'alpa',
+  catatanAlpa: 'catatanAlpa',
   potonganAbsen: 'potonganAbsen',
   upahEvent: 'upahEvent',
   bonus: 'bonus',

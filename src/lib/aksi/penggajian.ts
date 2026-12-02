@@ -21,7 +21,7 @@ import type { Prisma } from "@/prisma-klien/client";
 /*
  * Aksi payroll gabungan: gaji bulanan berincian (PPh 21 tanpa BPJS, kasbon, potongan absen, upah event inhouse), Honor
  * Event per proyek dari rekap absen, pelunasan honor lewat kas, dan komponen gaji berversi yang disetujui Owner.
- * Semua angka dihitung ulang di server (src/lib/penggajianSiapkan.ts); isian klien hanya alpa, bonus, kasbon,
+ * Semua angka dihitung ulang di server (src/lib/penggajianSiapkan.ts); isian klien hanya alpa (dengan alasan), bonus, kasbon,
  * potongan lain, bulan terakhir (gaji) serta hari kerja dan kasbon (honor).
  */
 
@@ -72,6 +72,7 @@ function dataBarisGaji(b: BarisGajiSiap) {
     tunjLain: h.tunjLain,
     hariKerja: h.hariKerja,
     alpa: h.alpa,
+    catatanAlpa: b.catatanAlpa,
     potonganAbsen: h.potonganAbsen,
     upahEvent: h.upahEvent,
     bonus: h.bonus,
@@ -163,11 +164,13 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
     }
     await periksaAkunJurnalPenggajian(tx, g.id);
     if (!perluPersetujuan) await catatJurnalPenggajian(tx, g.id);
+    // alpa dan alasannya ikut tercatat di log (keputusan user atas temuan tinjau T2 no. 1)
+    const alpaLog = baris.filter((b) => b.hasil.alpa > 0).map((b) => `${b.karyawan.kode} ${b.hasil.alpa} hari (${b.catatanAlpa})`);
     await catatLogBuat(
       tx,
       pengguna,
       nomor,
-      `Gaji ${bulan}: ${dataBaris.length} karyawan, PPh 21 ${format(tot.totalPph21)}, kasbon ${format(tot.totalKasbon)}, dibayar ${format(totalDibayar)}${perluPersetujuan ? "; masih draf" : ""}`,
+      `Gaji ${bulan}: ${dataBaris.length} karyawan, PPh 21 ${format(tot.totalPph21)}, kasbon ${format(tot.totalKasbon)}, dibayar ${format(totalDibayar)}${alpaLog.length ? `; alpa ${alpaLog.join(", ")}` : ""}${perluPersetujuan ? "; masih draf" : ""}`,
     );
   });
 
@@ -206,6 +209,7 @@ function serialGaji(b: BarisGajiSiap) {
     tunjangan: s(h.tunjangan),
     hariKerja: h.hariKerja,
     alpa: h.alpa,
+    catatanAlpa: b.catatanAlpa ?? "",
     potonganAbsen: s(h.potonganAbsen),
     upahEvent: s(h.upahEvent),
     honorNomor: b.honorNomor,

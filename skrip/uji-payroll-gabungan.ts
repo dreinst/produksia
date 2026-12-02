@@ -7,6 +7,7 @@ import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { periksaSubledgerGaji } from "../src/lib/integritasGaji";
+import { siapkanGajiBulanan } from "../src/lib/penggajianSiapkan";
 import { buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { ajukanKomponenGaji, buatGajiBulananBerincian, buatHonorEvent, lunasiHonorEvent, putuskanKomponenGaji } from "../src/lib/aksi/penggajian";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
@@ -209,11 +210,19 @@ async function main() {
     await harusDitolak("pelunasan kedua ditolak", () => lunasiHonorEvent(formulir({ id: he.id, akunKasId: kas.id, tanggal: "2026-11-24" })), "sudah dilunasi");
 
     // ---------- honor inhouse dilunasi gaji bulan event ----------
-    await jalankan("gaji November 2026 X (dengan upah event)", () => buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id }] })));
+    // Alpa gaji bulanan tidak diambil dari rekap event (rekap X memuat alpa 1 sesi), hanya dari isian SDM (temuan T2 no. 1)
+    const bawaanNov = await siapkanGajiBulanan(db, pt.id, "2026-11");
+    pastikan(bawaanNov.baris.find((r) => r.karyawan.id === x.id)?.hasil.alpa === 0, "bawaan gaji November: alpa 0 walau rekap event X memuat alpa 1 sesi");
+    await harusDitolak("alpa tanpa alasan ditolak", () => buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id, alpa: 1 }] })), "alasan alpa");
+    await jalankan("gaji November 2026 X (dengan upah event, alpa 1 hari kantor dari SDM)", () =>
+      buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id, alpa: 1, catatanAlpa: "Tidak masuk kantor 12 Nov tanpa kabar" }] })),
+    );
     const nov = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: pt.id, bulan: "2026-11", jenis: "GAJI_BULANAN", batalKe: 0 }, include: { baris: true } });
-    // alpa 1 dari rekap -> potongan 10 jt / 22 = 454.545; bruto 10 jt - 454.545 + upah 500.000 = 10.045.455
+    // alpa 1 hari dari SDM -> potongan 10 jt / 22 = 454.545; bruto 10 jt - 454.545 + upah 500.000 = 10.045.455
     const bn = nov.baris[0];
-    pastikan(n(bn.upahEvent) === 500_000 && bn.alpa === 1 && n(bn.potonganAbsen) === 454_545, "November: upah event 500.000 dan alpa 1 dari rekap absen (potongan 454.545)");
+    pastikan(n(bn.upahEvent) === 500_000 && bn.alpa === 1 && n(bn.potonganAbsen) === 454_545 && bn.catatanAlpa === "Tidak masuk kantor 12 Nov tanpa kabar", "November: upah event 500.000, alpa 1 hari dari SDM beralasan (potongan 454.545)");
+    const logNov = await db.logAktivitas.findFirst({ where: { jenis: "Penggajian", nomor: nov.nomor, aksi: "BUAT" }, orderBy: { waktu: "desc" } });
+    pastikan(Boolean(logNov?.keterangan?.includes("alpa") && logNov.keterangan.includes("12 Nov tanpa kabar")), "alpa dan alasannya tercatat di log aktivitas");
     pastikan(n(bn.brutoPajak) === 10_045_455 && n(bn.pph21) === 200_909, "November: bruto 10.045.455 x TER A 2% = 200.909");
     const { per: perNov } = await barisJurnal(nov.jurnalId!);
     pastikan(perNov("2-1450", "debit") === 500_000 && perNov("5-2100", "debit") === 9_545_455, "jurnal November: Dr 2-1450 500.000 (honor inhouse), Dr 5-2100 9.545.455 (pokok - potongan absen)");

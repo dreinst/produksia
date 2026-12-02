@@ -2821,7 +2821,11 @@ model BarisPenggajian {
   tunjLain          Decimal        @default(0) @db.Decimal(18, 2)
   /// Hari kerja sebulan (gaji bulanan) atau hari kerja di event (honor); dasar potongan absen dan TER harian
   hariKerja         Int?
+  /// Gaji bulanan: HARI kerja kantor tidak hadir tanpa keterangan, diisi SDM per bulan (bukan dari rekap event absen,
+  /// temuan tinjau T2 no. 1). Honor Event: jumlah sesi alpa dari rekap absen, hanya catatan (tidak memotong apa pun).
   alpa              Int            @default(0)
+  /// Alasan alpa gaji bulanan, wajib bila alpa > 0; ikut tercatat di log aktivitas
+  catatanAlpa       String?
   /// gajiPokok / hariKerja x alpa, dibulatkan ke rupiah
   potonganAbsen     Decimal        @default(0) @db.Decimal(18, 2)
   upahEvent         Decimal        @default(0) @db.Decimal(18, 2)

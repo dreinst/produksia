@@ -8,8 +8,10 @@ const NOL = D(0);
 
 /*
  * Penyiapan baris Penggajian dari data: komponen gaji versi berlaku, riwayat setahun untuk masa pajak terakhir,
- * saldo kasbon, honor event karyawan inhouse yang belum dilunasi, alpa dari rekap absen, dan baris Honor Event dari
- * rekap kehadiran. Dipakai halaman (pratinjau) dan aksi simpan, jadi angka yang tampil sama dengan yang disimpan.
+ * saldo kasbon, honor event karyawan inhouse yang belum dilunasi, dan baris Honor Event dari rekap kehadiran. Alpa gaji
+ * bulanan TIDAK diambil dari rekap event absen (temuan tinjau T2 no. 1): rekap menghitung SESI tanpa absen sah di satu
+ * acara, bukan hari kerja kantor. Alpa diisi SDM per bulan dengan alasan. Bila kelak absen punya presensi kantor,
+ * sumbernya wajib dihitung per tanggal unik, bukan per sesi. Dipakai halaman (pratinjau) dan aksi simpan, jadi angka yang tampil sama dengan yang disimpan.
  */
 
 /** Dokumen penggajian yang dihitung sebagai "sudah terjadi": tidak dibatalkan dan tidak ditolak. */
@@ -90,30 +92,12 @@ export async function honorInhouseTertunda(klien: Klien, perusahaanId: string, b
   return peta;
 }
 
-/** Batas bulan WIB: [awal, akhir) dalam UTC. */
-function rentangBulanWib(bulan: string): [Date, Date] {
-  const [t, b] = bulan.split("-").map(Number);
-  return [new Date(Date.UTC(t, b - 1, 1) - 7 * 3600_000), new Date(Date.UTC(t, b, 1) - 7 * 3600_000)];
-}
-
-/** Alpa dari rekap absen (sesi tanpa absen masuk sah) untuk acara yang mulai di bulan itu, per absenUserId. */
-export async function alpaDariRekap(klien: Klien, absenUserIds: number[], bulan: string): Promise<Map<number, number>> {
-  const peta = new Map<number, number>();
-  if (!absenUserIds.length) return peta;
-  const [awal, akhir] = rentangBulanWib(bulan);
-  const acara = await klien.tautanAcaraAbsen.findMany({ where: { mulai: { gte: awal, lt: akhir } }, select: { absenEventId: true } });
-  if (!acara.length) return peta;
-  const baris = await klien.barisRekapKehadiran.findMany({
-    where: { absenUserId: { in: absenUserIds }, alpa: { gt: 0 }, rekap: { diganti: false, absenEventId: { in: acara.map((a) => a.absenEventId) } } },
-    select: { absenUserId: true, alpa: true },
-  });
-  for (const b of baris) peta.set(b.absenUserId, (peta.get(b.absenUserId) ?? 0) + b.alpa);
-  return peta;
-}
-
 export type IsianGaji = {
   karyawanId: string;
+  /** Hari kerja kantor tidak hadir tanpa keterangan, diisi SDM */
   alpa?: number;
+  /** Alasan alpa, wajib bila alpa > 0 */
+  catatanAlpa?: string | null;
   bonus?: string | number;
   potonganLain?: string | number;
   keteranganPotongan?: string | null;
@@ -126,6 +110,7 @@ export type BarisGajiSiap = {
   komponenGajiId: string | null;
   hasil: HasilGajiBulanan;
   keteranganPotongan: string | null;
+  catatanAlpa: string | null;
   saldoKasbon: Desimal;
   honorBarisIds: string[];
   honorNomor: string[];
@@ -133,7 +118,7 @@ export type BarisGajiSiap = {
 
 /**
  * Baris gaji bulanan. Tanpa isian: semua karyawan aktif perusahaan itu yang punya komponen gaji berlaku atau honor
- * inhouse tertunda, dengan isian bawaan (alpa dari rekap absen, bulan terakhir = Desember). Dengan isian: hanya
+ * inhouse tertunda, dengan isian bawaan (alpa 0, bulan terakhir = Desember). Dengan isian: hanya
  * karyawan di isian, dengan nilai isian. Galat bila isian tidak sah (kasbon melebihi saldo, karyawan tanpa komponen).
  */
 export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bulan: string, isian?: IsianGaji[]) {
@@ -143,16 +128,15 @@ export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bul
   const kandidat = await klien.karyawan.findMany({
     where: { perusahaanId, status: "AKTIF", ...(isian ? { id: { in: isian.map((i) => i.karyawanId) } } : { jenis: "INHOUSE" }) },
     orderBy: { nama: "asc" },
-    select: { id: true, kode: true, nama: true, jabatan: true, statusPtkp: true, npwp: true, nik: true, jenis: true, absenUserId: true },
+    select: { id: true, kode: true, nama: true, jabatan: true, statusPtkp: true, npwp: true, nik: true, jenis: true },
   });
   if (isian && kandidat.length !== new Set(isian.map((i) => i.karyawanId)).size) throw new Error("Karyawan tidak ditemukan, tidak aktif, atau bukan milik perusahaan ini");
   const ids = kandidat.map((k) => k.id);
-  const [komponen, { peta: riwayat, tertunda }, kasbon, honor, alpa] = await Promise.all([
+  const [komponen, { peta: riwayat, tertunda }, kasbon, honor] = await Promise.all([
     komponenBerlaku(klien, ids, bulan),
     riwayatTahunIni(klien, perusahaanId, ids, bulan),
     saldoKasbon(klien, ids),
     honorInhouseTertunda(klien, perusahaanId, bulan, ids),
-    alpaDariRekap(klien, kandidat.map((k) => k.absenUserId).filter((x): x is number => x != null), bulan),
   ]);
   const peringatan: string[] = [];
   const petaIsian = new Map((isian ?? []).map((i) => [i.karyawanId, i]));
@@ -174,6 +158,9 @@ export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bul
     const saldo = kasbon.get(k.id) ?? NOL;
     if (kasbonIsian.gt(saldo)) throw new Error(`${k.kode} - ${k.nama}: potongan kasbon ${kasbonIsian.toFixed(0)} melebihi saldo kasbon ${saldo.toFixed(0)}`);
     if (i && D(i.potonganLain ?? 0).gt(0) && !String(i.keteranganPotongan ?? "").trim()) throw new Error(`${k.kode} - ${k.nama}: keterangan potongan lain wajib diisi`);
+    const alpa = Math.max(0, Math.trunc(Number(i?.alpa ?? 0)) || 0);
+    const catatanAlpa = String(i?.catatanAlpa ?? "").trim().slice(0, 300) || null;
+    if (alpa > 0 && !catatanAlpa) throw new Error(`${k.kode} - ${k.nama}: alasan alpa ${alpa} hari wajib diisi`);
     const hasil = hitungGajiBulanan(
       {
         gajiPokok: D(kg?.gajiPokok ?? 0),
@@ -181,7 +168,7 @@ export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bul
         tunjKeluarga: D(kg?.tunjKeluarga ?? 0),
         tunjLain: D(kg?.tunjLain ?? 0),
         hariKerja: kg?.hariKerja ?? 22,
-        alpa: i?.alpa ?? (k.absenUserId != null ? (alpa.get(k.absenUserId) ?? 0) : 0),
+        alpa,
         upahEvent: h?.total ?? NOL,
         bonus: D(i?.bonus ?? 0),
         kasbon: kasbonIsian,
@@ -201,6 +188,7 @@ export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bul
       komponenGajiId: kg?.id ?? null,
       hasil,
       keteranganPotongan: i?.keteranganPotongan ? String(i.keteranganPotongan).trim() || null : null,
+      catatanAlpa: alpa > 0 ? catatanAlpa : null,
       saldoKasbon: saldo,
       honorBarisIds: h?.barisIds ?? [],
       honorNomor: h?.nomor ?? [],

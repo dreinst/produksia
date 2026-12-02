@@ -103,6 +103,7 @@ export type BarisPenggajianMinAggregateOutputType = {
   tunjLain: runtime.Decimal | null
   hariKerja: number | null
   alpa: number | null
+  catatanAlpa: string | null
   potonganAbsen: runtime.Decimal | null
   upahEvent: runtime.Decimal | null
   bonus: runtime.Decimal | null
@@ -143,6 +144,7 @@ export type BarisPenggajianMaxAggregateOutputType = {
   tunjLain: runtime.Decimal | null
   hariKerja: number | null
   alpa: number | null
+  catatanAlpa: string | null
   potonganAbsen: runtime.Decimal | null
   upahEvent: runtime.Decimal | null
   bonus: runtime.Decimal | null
@@ -183,6 +185,7 @@ export type BarisPenggajianCountAggregateOutputType = {
   tunjLain: number
   hariKerja: number
   alpa: number
+  catatanAlpa: number
   potonganAbsen: number
   upahEvent: number
   bonus: number
@@ -285,6 +288,7 @@ export type BarisPenggajianMinAggregateInputType = {
   tunjLain?: true
   hariKerja?: true
   alpa?: true
+  catatanAlpa?: true
   potonganAbsen?: true
   upahEvent?: true
   bonus?: true
@@ -325,6 +329,7 @@ export type BarisPenggajianMaxAggregateInputType = {
   tunjLain?: true
   hariKerja?: true
   alpa?: true
+  catatanAlpa?: true
   potonganAbsen?: true
   upahEvent?: true
   bonus?: true
@@ -365,6 +370,7 @@ export type BarisPenggajianCountAggregateInputType = {
   tunjLain?: true
   hariKerja?: true
   alpa?: true
+  catatanAlpa?: true
   potonganAbsen?: true
   upahEvent?: true
   bonus?: true
@@ -492,6 +498,7 @@ export type BarisPenggajianGroupByOutputType = {
   tunjLain: runtime.Decimal
   hariKerja: number | null
   alpa: number
+  catatanAlpa: string | null
   potonganAbsen: runtime.Decimal
   upahEvent: runtime.Decimal
   bonus: runtime.Decimal
@@ -555,6 +562,7 @@ export type BarisPenggajianWhereInput = {
   tunjLain?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.IntNullableFilter<"BarisPenggajian"> | number | null
   alpa?: Prisma.IntFilter<"BarisPenggajian"> | number
+  catatanAlpa?: Prisma.StringNullableFilter<"BarisPenggajian"> | string | null
   potonganAbsen?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -599,6 +607,7 @@ export type BarisPenggajianOrderByWithRelationInput = {
   tunjLain?: Prisma.SortOrder
   hariKerja?: Prisma.SortOrderInput | Prisma.SortOrder
   alpa?: Prisma.SortOrder
+  catatanAlpa?: Prisma.SortOrderInput | Prisma.SortOrder
   potonganAbsen?: Prisma.SortOrder
   upahEvent?: Prisma.SortOrder
   bonus?: Prisma.SortOrder
@@ -646,6 +655,7 @@ export type BarisPenggajianWhereUniqueInput = Prisma.AtLeast<{
   tunjLain?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.IntNullableFilter<"BarisPenggajian"> | number | null
   alpa?: Prisma.IntFilter<"BarisPenggajian"> | number
+  catatanAlpa?: Prisma.StringNullableFilter<"BarisPenggajian"> | string | null
   potonganAbsen?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -690,6 +700,7 @@ export type BarisPenggajianOrderByWithAggregationInput = {
   tunjLain?: Prisma.SortOrder
   hariKerja?: Prisma.SortOrderInput | Prisma.SortOrder
   alpa?: Prisma.SortOrder
+  catatanAlpa?: Prisma.SortOrderInput | Prisma.SortOrder
   potonganAbsen?: Prisma.SortOrder
   upahEvent?: Prisma.SortOrder
   bonus?: Prisma.SortOrder
@@ -738,6 +749,7 @@ export type BarisPenggajianScalarWhereWithAggregatesInput = {
   tunjLain?: Prisma.DecimalWithAggregatesFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.IntNullableWithAggregatesFilter<"BarisPenggajian"> | number | null
   alpa?: Prisma.IntWithAggregatesFilter<"BarisPenggajian"> | number
+  catatanAlpa?: Prisma.StringNullableWithAggregatesFilter<"BarisPenggajian"> | string | null
   potonganAbsen?: Prisma.DecimalWithAggregatesFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalWithAggregatesFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalWithAggregatesFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -776,6 +788,7 @@ export type BarisPenggajianCreateInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -818,6 +831,7 @@ export type BarisPenggajianUncheckedCreateInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -856,6 +870,7 @@ export type BarisPenggajianUpdateInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -898,6 +913,7 @@ export type BarisPenggajianUncheckedUpdateInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -938,6 +954,7 @@ export type BarisPenggajianCreateManyInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -976,6 +993,7 @@ export type BarisPenggajianUpdateManyMutationInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1014,6 +1032,7 @@ export type BarisPenggajianUncheckedUpdateManyInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1064,6 +1083,7 @@ export type BarisPenggajianCountOrderByAggregateInput = {
   tunjLain?: Prisma.SortOrder
   hariKerja?: Prisma.SortOrder
   alpa?: Prisma.SortOrder
+  catatanAlpa?: Prisma.SortOrder
   potonganAbsen?: Prisma.SortOrder
   upahEvent?: Prisma.SortOrder
   bonus?: Prisma.SortOrder
@@ -1134,6 +1154,7 @@ export type BarisPenggajianMaxOrderByAggregateInput = {
   tunjLain?: Prisma.SortOrder
   hariKerja?: Prisma.SortOrder
   alpa?: Prisma.SortOrder
+  catatanAlpa?: Prisma.SortOrder
   potonganAbsen?: Prisma.SortOrder
   upahEvent?: Prisma.SortOrder
   bonus?: Prisma.SortOrder
@@ -1174,6 +1195,7 @@ export type BarisPenggajianMinOrderByAggregateInput = {
   tunjLain?: Prisma.SortOrder
   hariKerja?: Prisma.SortOrder
   alpa?: Prisma.SortOrder
+  catatanAlpa?: Prisma.SortOrder
   potonganAbsen?: Prisma.SortOrder
   upahEvent?: Prisma.SortOrder
   bonus?: Prisma.SortOrder
@@ -1414,6 +1436,7 @@ export type BarisPenggajianCreateWithoutKaryawanInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1454,6 +1477,7 @@ export type BarisPenggajianUncheckedCreateWithoutKaryawanInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1523,6 +1547,7 @@ export type BarisPenggajianScalarWhereInput = {
   tunjLain?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.IntNullableFilter<"BarisPenggajian"> | number | null
   alpa?: Prisma.IntFilter<"BarisPenggajian"> | number
+  catatanAlpa?: Prisma.StringNullableFilter<"BarisPenggajian"> | string | null
   potonganAbsen?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFilter<"BarisPenggajian"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1561,6 +1586,7 @@ export type BarisPenggajianCreateWithoutPenggajianInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1601,6 +1627,7 @@ export type BarisPenggajianUncheckedCreateWithoutPenggajianInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1649,6 +1676,7 @@ export type BarisPenggajianCreateWithoutLunasLewatGajiInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1690,6 +1718,7 @@ export type BarisPenggajianUncheckedCreateWithoutLunasLewatGajiInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1769,6 +1798,7 @@ export type BarisPenggajianCreateWithoutKomponenGajiInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1810,6 +1840,7 @@ export type BarisPenggajianUncheckedCreateWithoutKomponenGajiInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1874,6 +1905,7 @@ export type BarisPenggajianCreateManyKaryawanInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1912,6 +1944,7 @@ export type BarisPenggajianUpdateWithoutKaryawanInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1952,6 +1985,7 @@ export type BarisPenggajianUncheckedUpdateWithoutKaryawanInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1991,6 +2025,7 @@ export type BarisPenggajianUncheckedUpdateManyWithoutKaryawanInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2030,6 +2065,7 @@ export type BarisPenggajianCreateManyPenggajianInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2070,6 +2106,7 @@ export type BarisPenggajianCreateManyLunasLewatGajiInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2107,6 +2144,7 @@ export type BarisPenggajianUpdateWithoutPenggajianInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2147,6 +2185,7 @@ export type BarisPenggajianUncheckedUpdateWithoutPenggajianInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2186,6 +2225,7 @@ export type BarisPenggajianUncheckedUpdateManyWithoutPenggajianInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2224,6 +2264,7 @@ export type BarisPenggajianUpdateWithoutLunasLewatGajiInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2265,6 +2306,7 @@ export type BarisPenggajianUncheckedUpdateWithoutLunasLewatGajiInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2304,6 +2346,7 @@ export type BarisPenggajianUncheckedUpdateManyWithoutLunasLewatGajiInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2343,6 +2386,7 @@ export type BarisPenggajianCreateManyKomponenGajiInput = {
   tunjLain?: runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: number | null
   alpa?: number
+  catatanAlpa?: string | null
   potonganAbsen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2380,6 +2424,7 @@ export type BarisPenggajianUpdateWithoutKomponenGajiInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2421,6 +2466,7 @@ export type BarisPenggajianUncheckedUpdateWithoutKomponenGajiInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2460,6 +2506,7 @@ export type BarisPenggajianUncheckedUpdateManyWithoutKomponenGajiInput = {
   tunjLain?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   hariKerja?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   alpa?: Prisma.IntFieldUpdateOperationsInput | number
+  catatanAlpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   potonganAbsen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   upahEvent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   bonus?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2501,6 +2548,7 @@ export type BarisPenggajianSelect<ExtArgs extends runtime.Types.Extensions.Inter
   tunjLain?: boolean
   hariKerja?: boolean
   alpa?: boolean
+  catatanAlpa?: boolean
   potonganAbsen?: boolean
   upahEvent?: boolean
   bonus?: boolean
@@ -2545,6 +2593,7 @@ export type BarisPenggajianSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   tunjLain?: boolean
   hariKerja?: boolean
   alpa?: boolean
+  catatanAlpa?: boolean
   potonganAbsen?: boolean
   upahEvent?: boolean
   bonus?: boolean
@@ -2589,6 +2638,7 @@ export type BarisPenggajianSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   tunjLain?: boolean
   hariKerja?: boolean
   alpa?: boolean
+  catatanAlpa?: boolean
   potonganAbsen?: boolean
   upahEvent?: boolean
   bonus?: boolean
@@ -2633,6 +2683,7 @@ export type BarisPenggajianSelectScalar = {
   tunjLain?: boolean
   hariKerja?: boolean
   alpa?: boolean
+  catatanAlpa?: boolean
   potonganAbsen?: boolean
   upahEvent?: boolean
   bonus?: boolean
@@ -2659,7 +2710,7 @@ export type BarisPenggajianSelectScalar = {
   lunasLewatGajiId?: boolean
 }
 
-export type BarisPenggajianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "penggajianId" | "karyawanId" | "gajiPokok" | "tunjangan" | "potongan" | "keteranganPotongan" | "diterima" | "tunjJabatan" | "tunjKeluarga" | "tunjLain" | "hariKerja" | "alpa" | "potonganAbsen" | "upahEvent" | "bonus" | "brutoPajak" | "pph21" | "metodePph" | "bulanTerakhir" | "bpjsKesKaryawan" | "bpjsJhtKaryawan" | "bpjsJpKaryawan" | "bpjsKesPerusahaan" | "bpjsJhtPerusahaan" | "bpjsJpPerusahaan" | "bpjsJkkPerusahaan" | "bpjsJkmPerusahaan" | "kasbon" | "potonganLain" | "komponenGajiId" | "jenisKaryawan" | "peran" | "menitDibayar" | "menitLembur" | "hariKapten" | "lunasLewatGajiId", ExtArgs["result"]["barisPenggajian"]>
+export type BarisPenggajianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "penggajianId" | "karyawanId" | "gajiPokok" | "tunjangan" | "potongan" | "keteranganPotongan" | "diterima" | "tunjJabatan" | "tunjKeluarga" | "tunjLain" | "hariKerja" | "alpa" | "catatanAlpa" | "potonganAbsen" | "upahEvent" | "bonus" | "brutoPajak" | "pph21" | "metodePph" | "bulanTerakhir" | "bpjsKesKaryawan" | "bpjsJhtKaryawan" | "bpjsJpKaryawan" | "bpjsKesPerusahaan" | "bpjsJhtPerusahaan" | "bpjsJpPerusahaan" | "bpjsJkkPerusahaan" | "bpjsJkmPerusahaan" | "kasbon" | "potonganLain" | "komponenGajiId" | "jenisKaryawan" | "peran" | "menitDibayar" | "menitLembur" | "hariKapten" | "lunasLewatGajiId", ExtArgs["result"]["barisPenggajian"]>
 export type BarisPenggajianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   penggajian?: boolean | Prisma.PenggajianDefaultArgs<ExtArgs>
   karyawan?: boolean | Prisma.KaryawanDefaultArgs<ExtArgs>
@@ -2703,7 +2754,15 @@ export type $BarisPenggajianPayload<ExtArgs extends runtime.Types.Extensions.Int
      * Hari kerja sebulan (gaji bulanan) atau hari kerja di event (honor); dasar potongan absen dan TER harian
      */
     hariKerja: number | null
+    /**
+     * Gaji bulanan: HARI kerja kantor tidak hadir tanpa keterangan, diisi SDM per bulan (bukan dari rekap event absen,
+     * temuan tinjau T2 no. 1). Honor Event: jumlah sesi alpa dari rekap absen, hanya catatan (tidak memotong apa pun).
+     */
     alpa: number
+    /**
+     * Alasan alpa gaji bulanan, wajib bila alpa > 0; ikut tercatat di log aktivitas
+     */
+    catatanAlpa: string | null
     /**
      * gajiPokok / hariKerja x alpa, dibulatkan ke rupiah
      */
@@ -3192,6 +3251,7 @@ export interface BarisPenggajianFieldRefs {
   readonly tunjLain: Prisma.FieldRef<"BarisPenggajian", 'Decimal'>
   readonly hariKerja: Prisma.FieldRef<"BarisPenggajian", 'Int'>
   readonly alpa: Prisma.FieldRef<"BarisPenggajian", 'Int'>
+  readonly catatanAlpa: Prisma.FieldRef<"BarisPenggajian", 'String'>
   readonly potonganAbsen: Prisma.FieldRef<"BarisPenggajian", 'Decimal'>
   readonly upahEvent: Prisma.FieldRef<"BarisPenggajian", 'Decimal'>
   readonly bonus: Prisma.FieldRef<"BarisPenggajian", 'Decimal'>

@@ -189,7 +189,7 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
                     <tr key={b.id}>
                       <td><span className="mono text-slate-500">{b.karyawan.kode}</span> {b.karyawan.nama}</td>
                       <td className="text-right angka">{rp(b.gajiPokok)}</td>
-                      <td className="text-right angka">{b.alpa ? `${rp(b.potonganAbsen)} (${b.alpa} hari)` : "-"}</td>
+                      <td className="text-right angka" title={b.catatanAlpa ?? undefined}>{b.alpa ? `${rp(b.potonganAbsen)} (${b.alpa} hari)` : "-"}{b.catatanAlpa && <span className="block text-xs text-slate-500 whitespace-normal">{b.catatanAlpa}</span>}</td>
                       <td className="text-right angka">{rp(b.tunjangan)}</td>
                       <td className="text-right angka">{rp(b.upahEvent)}</td>
                       <td className="text-right angka">{rp(b.bonus)}</td>

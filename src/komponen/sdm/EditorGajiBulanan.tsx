@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { pratinjauGajiBulanan, type BarisGajiSerial } from "@/lib/aksi/penggajian";
 
-type Isian = { karyawanId: string; alpa: number; bonus: string; kasbon: string; potonganLain: string; keteranganPotongan: string; bulanTerakhir: boolean };
+type Isian = { karyawanId: string; alpa: number; catatanAlpa: string; bonus: string; kasbon: string; potonganLain: string; keteranganPotongan: string; bulanTerakhir: boolean };
 
 const rp = (v: string | number) => Number(v).toLocaleString("id-ID");
 const METODE: Record<string, string> = { TER_A: "TER A", TER_B: "TER B", TER_C: "TER C", PASAL17_TAHUNAN: "Pasal 17 setahun" };
@@ -11,6 +11,7 @@ const METODE: Record<string, string> = { TER_A: "TER A", TER_B: "TER B", TER_C: 
 const dariBaris = (b: BarisGajiSerial): Isian => ({
   karyawanId: b.karyawanId,
   alpa: b.alpa,
+  catatanAlpa: b.catatanAlpa,
   bonus: b.bonus === "0" ? "" : b.bonus,
   kasbon: b.kasbon === "0" ? "" : b.kasbon,
   potonganLain: b.potonganLain === "0" ? "" : b.potonganLain,
@@ -21,7 +22,8 @@ const dariBaris = (b: BarisGajiSerial): Isian => ({
 /**
  * Baris Proses Gaji berincian. Gaji pokok, tunjangan, upah event inhouse, dan PPh 21 dihitung server
  * (pratinjauGajiBulanan, rumus yang sama dengan saat disimpan); di sini hanya alpa, bonus, kasbon, potongan lain, dan
- * tanda bulan terakhir yang bisa diubah. Karyawan yang tidak dibayar bulan ini dihapus barisnya.
+ * tanda bulan terakhir yang bisa diubah. Alpa = hari kerja kantor tanpa keterangan, diisi SDM dengan alasan (tidak
+ * diambil dari rekap event absen). Karyawan yang tidak dibayar bulan ini dihapus barisnya.
  */
 export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { perusahaanId: string; bulan: string; barisAwal: BarisGajiSerial[] }) {
   const [isian, setIsian] = useState<Isian[]>(barisAwal.map(dariBaris));
@@ -63,7 +65,7 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
               <tr>
                 <th>Karyawan</th>
                 <th className="text-right">Gaji pokok</th>
-                <th className="w-20 text-right">Alpa (hari)</th>
+                <th className="w-20 text-right" title="Hari kerja kantor tidak hadir tanpa keterangan, diisi SDM">Alpa kantor (hari)</th>
                 <th className="text-right">Potongan absen</th>
                 <th className="text-right">Tunjangan</th>
                 <th className="text-right">Upah event</th>
@@ -93,6 +95,9 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
                     <td className="text-right angka">{rp(h.gajiPokok)}</td>
                     <td className="text-right">
                       <input type="number" min={0} max={h.hariKerja} step={1} className="isian isian-kecil w-16 text-right" aria-label={`Alpa ${h.nama}`} value={i.alpa} onChange={(e) => ubah(i.karyawanId, { alpa: Math.max(0, Number(e.target.value) || 0) })} />
+                      {i.alpa > 0 && (
+                        <input className="isian isian-kecil mt-1 w-40" aria-label={`Alasan alpa ${h.nama}`} placeholder="Alasan alpa *" required value={i.catatanAlpa} onChange={(e) => ubah(i.karyawanId, { catatanAlpa: e.target.value })} />
+                      )}
                     </td>
                     <td className="text-right angka">{rp(h.potonganAbsen)}</td>
                     <td className="text-right angka">{rp(h.tunjangan)}</td>
