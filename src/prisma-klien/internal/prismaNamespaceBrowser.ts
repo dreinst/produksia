@@ -165,7 +165,8 @@ export const ModelName = {
   SetIklan: 'SetIklan',
   Iklan: 'Iklan',
   MetrikIklan: 'MetrikIklan',
-  PengaturanPemasaran: 'PengaturanPemasaran'
+  PengaturanPemasaran: 'PengaturanPemasaran',
+  LogRekeningKaryawan: 'LogRekeningKaryawan'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -345,6 +346,10 @@ export const KaryawanScalarFieldEnum = {
   bankNama: 'bankNama',
   bankRekening: 'bankRekening',
   bankAtasNama: 'bankAtasNama',
+  rekeningPerluVerifikasi: 'rekeningPerluVerifikasi',
+  rekeningDiubahOlehId: 'rekeningDiubahOlehId',
+  rekeningDiverifikasiOleh: 'rekeningDiverifikasiOleh',
+  rekeningDiverifikasiPada: 'rekeningDiverifikasiPada',
   absenUserId: 'absenUserId',
   perusahaanId: 'perusahaanId'
 } as const
@@ -2416,6 +2421,21 @@ export const PengaturanPemasaranScalarFieldEnum = {
 } as const
 
 export type PengaturanPemasaranScalarFieldEnum = (typeof PengaturanPemasaranScalarFieldEnum)[keyof typeof PengaturanPemasaranScalarFieldEnum]
+
+
+export const LogRekeningKaryawanScalarFieldEnum = {
+  id: 'id',
+  karyawanId: 'karyawanId',
+  waktu: 'waktu',
+  sumber: 'sumber',
+  penggunaId: 'penggunaId',
+  penggunaNama: 'penggunaNama',
+  akhirLama: 'akhirLama',
+  akhirBaru: 'akhirBaru',
+  rincian: 'rincian'
+} as const
+
+export type LogRekeningKaryawanScalarFieldEnum = (typeof LogRekeningKaryawanScalarFieldEnum)[keyof typeof LogRekeningKaryawanScalarFieldEnum]
 
 
 export const SortOrder = {

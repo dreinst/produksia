@@ -567,21 +567,29 @@ model Karyawan {
   diubahPada       DateTime          @default(now()) @updatedAt
 
   /// Jenis hubungan kerja: INHOUSE (staf, gaji bulanan) atau FREELANCE (crew lepas, honor per event)
-  jenis        JenisKaryawan @default(INHOUSE)
+  jenis                    JenisKaryawan         @default(INHOUSE)
   /// Status PTKP untuk PPh 21 (TK/0 sampai TK/3, K/0 sampai K/3, K/I/0 sampai K/I/3); daftar di src/lib/karyawan.ts
-  statusPtkp   String?
+  statusPtkp               String?
   /// NIK KTP 16 digit
-  nik          String?
+  nik                      String?
   /// NPWP 15 atau 16 digit (tanpa tanda baca)
-  npwp         String?
+  npwp                     String?
   /// Nomor HP format 62xxxxxxxxxx
-  telepon      String?
+  telepon                  String?
   /// Rekening pembayaran gaji atau honor. Hanya tampil bagi pemegang hak SDM (sdm.lihat).
-  bankNama     String?
-  bankRekening String?
-  bankAtasNama String?
+  bankNama                 String?
+  bankRekening             String?
+  bankAtasNama             String?
+  /// true sesudah rekening (nomor, bank, atau atas nama) berubah dari sumber mana pun; pelunasan honor dan gaji
+  /// ditolak sampai SDM lain memverifikasi (temuan tinjau T2 no. 4). Riwayat di LogRekeningKaryawan.
+  rekeningPerluVerifikasi  Boolean               @default(false)
+  /// Pengguna yang terakhir mengubah rekening (kosong bila dari dproabsent); pemverifikasi tidak boleh orang ini
+  rekeningDiubahOlehId     String?
+  rekeningDiverifikasiOleh String?
+  rekeningDiverifikasiPada DateTime?
+  logRekening              LogRekeningKaryawan[]
   /// Id User di dproabsent (absen.dpro.events); kunci sinkron crew. Diisi impor atau integrasi, bukan formulir.
-  absenUserId  Int?          @unique
+  absenUserId              Int?                  @unique
 
   /// Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
   perusahaanId    String           @default("utama")
@@ -4227,4 +4235,22 @@ model PengaturanPemasaran {
   pilarKonten    String[]
   diubahOlehNama String?
   diubahPada     DateTime   @updatedAt
+}
+
+/// Riwayat perubahan dan verifikasi rekening karyawan (temuan tinjau T2 no. 4). Hanya 4 digit akhir yang disimpan.
+model LogRekeningKaryawan {
+  id           String   @id @default(cuid())
+  karyawanId   String
+  karyawan     Karyawan @relation(fields: [karyawanId], references: [id], onDelete: Cascade)
+  waktu        DateTime @default(now())
+  /// ABSEN, FORMULIR, IMPOR, atau VERIFIKASI
+  sumber       String
+  penggunaId   String?
+  penggunaNama String
+  akhirLama    String?
+  akhirBaru    String?
+  /// Bagian yang berubah, mis. "nomor rekening, atas nama"
+  rincian      String?
+
+  @@index([karyawanId, waktu])
 }

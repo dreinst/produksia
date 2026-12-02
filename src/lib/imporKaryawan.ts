@@ -3,6 +3,7 @@ import { DAFTAR_JENIS_KARYAWAN, DAFTAR_PTKP, rapikanNik, rapikanNpwp, rapikanPtk
 import { tanggalDariSerialExcel, type Lembar } from "@/lib/lembarKerja";
 import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { uang, type Desimal } from "@/lib/uang";
+import { catatPerubahanRekening } from "@/lib/rekening";
 
 /*
  * Impor karyawan dari CSV atau XLSX (brief integrasi, keputusan 6: staf tetap kantor tidak punya sumber data lain).
@@ -245,13 +246,17 @@ export async function simpanImporKaryawan(
   for (const b of baris) {
     if (!b.data) throw new Error(`Baris ${b.nomor} masih bergalat`);
     const { kode, gajiPokok, tunjangan, ...isi } = b.data;
-    const lama = await tx.karyawan.findUnique({ where: { kode }, select: { id: true, absenUserId: true, perusahaanId: true } });
+    const lama = await tx.karyawan.findUnique({ where: { kode }, select: { id: true, absenUserId: true, perusahaanId: true, bankRekening: true, bankNama: true, bankAtasNama: true } });
     if (lama?.absenUserId != null) throw new Error(`${kode} adalah crew dproabsent; ubah datanya di aplikasi absen`);
+    // perubahan rekening lewat impor dicatat dan perlu verifikasi SDM (temuan tinjau T2 no. 4)
     if (lama) {
-      await tx.karyawan.update({ where: { id: lama.id }, data: isi });
+      const tanda = await catatPerubahanRekening(tx, { karyawanId: lama.id, lama, baru: isi, sumber: "IMPOR", pengguna: pengaju });
+      await tx.karyawan.update({ where: { id: lama.id }, data: { ...isi, ...tanda } });
       ubah++;
     } else {
       const k = await tx.karyawan.create({ data: { kode, ...(isi as Omit<DataBarisImpor, "kode" | "gajiPokok" | "tunjangan">), gajiPokok: 0, tunjangan: 0 } });
+      const tanda = await catatPerubahanRekening(tx, { karyawanId: k.id, lama: null, baru: isi, sumber: "IMPOR", pengguna: pengaju });
+      if (tanda.rekeningPerluVerifikasi) await tx.karyawan.update({ where: { id: k.id }, data: tanda });
       baru++;
       if (gajiPokok?.gt(0) || tunjangan?.gt(0)) {
         const gabung = isi.tanggalBergabung ? new Date(isi.tanggalBergabung.getTime() + 7 * 3600_000).toISOString().slice(0, 7) : null;

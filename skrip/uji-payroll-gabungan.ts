@@ -13,6 +13,7 @@ import { buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { ajukanKomponenGaji, buatGajiBulananBerincian, buatHonorEvent, lunasiHonorEvent, putuskanKomponenGaji } from "../src/lib/aksi/penggajian";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import { verifikasiRekening } from "../src/lib/aksi/rekening";
 import { terapkanAcaraAbsen, terapkanKaryawanAbsen, terimaRekap } from "../src/lib/integrasi/layanan";
 import { headerTanda, jawabanSah, sha256Hex } from "../src/lib/integrasi/tanda";
 import * as ruteProyek from "../src/app/api/integrasi/v1/proyek/route";
@@ -159,10 +160,12 @@ async function main() {
     pastikan((await ruteKaryawan.PUT(minta("PUT", pathCrew, badanCrew, { "Idempotency-Key": kunciBaru }), ctx({ absenUserId: String(idCrew) }))).status === 409, "kunci berstatus 0 yang baru dibuat tetap 409 (sedang diproses)");
     const crewBaru = await db.karyawan.findUniqueOrThrow({ where: { absenUserId: idCrew } });
     pastikan(crewBaru.kode === `CRW-${idCrew}` && crewBaru.jenis === "FREELANCE" && crewBaru.perusahaanId === "utama" && crewBaru.telepon === "6281234567890" && crewBaru.bankRekening === "1234567890" && crewBaru.bankAtasNama === "Citra Crew Baru", "crew baru: CRW-id, FREELANCE, utama, HP 62..., rekening tanpa spasi");
+    const logBaru = await db.logRekeningKaryawan.findMany({ where: { karyawanId: crewBaru.id } });
+    pastikan(crewBaru.rekeningPerluVerifikasi && logBaru.length === 1 && logBaru[0].sumber === "ABSEN" && logBaru[0].akhirLama === null && logBaru[0].akhirBaru === "7890", "rekening crew baru dari absen dicatat (akhir 7890) dan perlu verifikasi");
     await db.karyawan.update({ where: { id: crewBaru.id }, data: { bankNama: "BCA", statusPtkp: "K/1" } });
     await terapkanKaryawanAbsen(String(idCrew), { nama: "Citra Crew", telepon: null, aktif: false, bank: { nama: null, rekening: null, atasNama: null } });
     const crewNonaktif = await db.karyawan.findUniqueOrThrow({ where: { absenUserId: idCrew } });
-    pastikan(crewNonaktif.status === "NONAKTIF" && crewNonaktif.nama === "Citra Crew" && crewNonaktif.bankRekening === null && crewNonaktif.bankNama === "BCA" && crewNonaktif.statusPtkp === "K/1", "crew dinonaktifkan tidak dihapus; kolom milik Produksia (bank, PTKP) tidak tertimpa");
+    pastikan(crewNonaktif.status === "NONAKTIF" && crewNonaktif.nama === "Citra Crew" && crewNonaktif.bankRekening === "1234567890" && crewNonaktif.bankNama === "BCA" && crewNonaktif.statusPtkp === "K/1", "crew dinonaktifkan tidak dihapus; kolom milik Produksia (bank, PTKP) tidak tertimpa");
 
     // ---------- tautan acara dan rekap ----------
     pastikan((await terapkanAcaraAbsen(String(eventId), { proyekId: "tidak-ada", nama: "x", mulai: null, selesai: null })).status === 404, "PUT acara-absen ke proyek yang tidak ada: 404");
@@ -215,6 +218,18 @@ async function main() {
     pastikan((await terapkanAcaraAbsen(String(eventId), { proyekId: null, nama: "Gala hari H", mulai: null, selesai: null })).status === 409, "melepas tautan acara yang rekapnya dipakai honor ditolak 409");
 
     aturPersetujuan(false);
+    // ---------- rekening berubah memblokir pelunasan sampai diverifikasi (T2 no. 4) ----------
+    await db.karyawan.update({ where: { id: a.id }, data: { bankRekening: "1111222233", bankAtasNama: "Andi Crew" } });
+    pastikan((await terapkanKaryawanAbsen(String(a.absenUserId), { nama: "Andi Crew", telepon: null, aktif: true, bank: { nama: "BNI", rekening: "9999 8888 7777", atasNama: null } })).status === 200, "absen mengirim rekening baru untuk A");
+    const aUbah = await db.karyawan.findUniqueOrThrow({ where: { id: a.id }, include: { logRekening: true } });
+    pastikan(aUbah.rekeningPerluVerifikasi && aUbah.logRekening.some((l) => l.sumber === "ABSEN" && l.akhirLama === "2233" && l.akhirBaru === "7777" && l.penggunaNama === "dproabsent"), "perubahan rekening A dari absen dicatat (2233 menjadi 7777) dan menunggu verifikasi");
+    await harusDitolak("pelunasan ditolak selama rekening A belum diverifikasi", () => lunasiHonorEvent(formulir({ id: he.id, akunKasId: kas.id, tanggal: "2026-11-24" })), "belum diverifikasi");
+    const superadmin = await db.pengguna.findFirstOrThrow({ where: { namaPengguna: "superadmin" } });
+    await db.karyawan.update({ where: { id: a.id }, data: { rekeningDiubahOlehId: superadmin.id } }); // seolah superadmin yang mengubah lewat formulir
+    await sebagai("superadmin", () => harusDitolak("pengubah rekening tidak boleh memverifikasi sendiri", () => verifikasiRekening(formulir({ karyawanId: a.id })), "Pemisahan tugas"));
+    await sebagai("owner", () => jalankan("SDM lain memverifikasi rekening A", () => verifikasiRekening(formulir({ karyawanId: a.id }))));
+    const aSah = await db.karyawan.findUniqueOrThrow({ where: { id: a.id }, include: { logRekening: true } });
+    pastikan(!aSah.rekeningPerluVerifikasi && aSah.rekeningDiverifikasiPada !== null && aSah.logRekening.some((l) => l.sumber === "VERIFIKASI"), "rekening A terverifikasi dan tercatat di log");
     await jalankan("lunasi honor crew lepas lewat kas", () => lunasiHonorEvent(formulir({ id: he.id, akunKasId: kas.id, tanggal: "2026-11-24" })));
     const heLunas = await db.penggajian.findUniqueOrThrow({ where: { id: he.id } });
     const { j: jLunas, per: perLunas } = await barisJurnal(heLunas.jurnalPelunasanId!);

@@ -15,6 +15,7 @@ import { catatJurnalPelunasanHonor, catatJurnalPenggajian, nilaiPelunasanHonor, 
 import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
 import { siapkanGajiBulanan, siapkanHonorEvent, type BarisGajiSiap, type IsianGaji, type IsianHonor } from "@/lib/penggajianSiapkan";
 import { format } from "@/lib/uang";
+import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma } from "@/prisma-klien/client";
 
@@ -136,6 +137,8 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
     const { baris } = await siapkanGajiBulanan(tx, perusahaanId, bulan, isian.map((i) => ({ ...i, karyawanId: String(i.karyawanId) })));
+    // gaji bulanan dibayar dari kas saat jurnalnya dicatat; rekening yang berubah wajib diverifikasi dulu (T2 no. 4)
+    await pastikanRekeningTerverifikasi(tx, baris.map((b) => b.karyawan.id), `Gaji ${bulan}`);
     const dataBaris = baris.map(dataBarisGaji);
     const tot = totalDari(dataBaris);
     const totalDibayar = jumlahkan(dataBaris.map((b) => b.diterima));
@@ -381,8 +384,9 @@ export async function lunasiHonorEvent(dataFormulir: FormData) {
   if (tanggal < new Date(g.tanggal.toISOString().slice(0, 10))) throw new Error("Tanggal pelunasan tidak boleh sebelum tanggal honor");
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "Penggajian" WHERE "id" = ${id} FOR UPDATE`;
-    const lagi = await tx.penggajian.findUniqueOrThrow({ where: { id }, select: { jurnalPelunasanId: true } });
+    const lagi = await tx.penggajian.findUniqueOrThrow({ where: { id }, select: { jurnalPelunasanId: true, baris: { where: { jenisKaryawan: { not: "INHOUSE" } }, select: { karyawanId: true } } } });
     if (lagi.jurnalPelunasanId) throw new Error(`${g.nomor} sudah dilunasi`);
+    await pastikanRekeningTerverifikasi(tx, lagi.baris.map((b) => b.karyawanId), `Pelunasan ${g.nomor}`);
     const jurnal = await catatJurnalPelunasanHonor(tx, id, akunKasId, tanggal);
     if (!jurnal) throw new Error(`${g.nomor} tidak punya honor crew lepas yang perlu dibayar lewat kas`);
     await tx.penggajian.update({ where: { id }, data: { jurnalPelunasanId: jurnal.id, dilunasiPada: tanggal, dilunasiOlehNama: pengguna.nama, akunKasId } });

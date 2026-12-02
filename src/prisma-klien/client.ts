@@ -693,3 +693,8 @@ export type MetrikIklan = Prisma.MetrikIklanModel
  * mengirim perusahaan harus gagal, bukan diam-diam menimpa pengaturan DPRO.
  */
 export type PengaturanPemasaran = Prisma.PengaturanPemasaranModel
+/**
+ * Model LogRekeningKaryawan
+ * Riwayat perubahan dan verifikasi rekening karyawan (temuan tinjau T2 no. 4). Hanya 4 digit akhir yang disimpan.
+ */
+export type LogRekeningKaryawan = Prisma.LogRekeningKaryawanModel

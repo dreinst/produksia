@@ -5,6 +5,7 @@ import FormulirDataInduk from "@/komponen/data-induk/FormulirDataInduk";
 import FormLaporKerusakanInline from "@/komponen/persediaan/FormLaporKerusakanInline";
 import { PemilihGudang } from "@/komponen/persediaan/EditorBarisPeminjaman";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
+import PanelKaryawan from "@/komponen/sdm/PanelKaryawan";
 import PemilihFoto from "@/komponen/ui/PemilihFoto";
 import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { ambilDaftarOpsi, delegasiBaca } from "@/lib/dataInduk";
@@ -147,6 +148,8 @@ export default async function HalamanUbahDataInduk({
           </FormulirAksi>
         </div>
       )}
+
+      {config.slug === "karyawan" && <PanelKaryawan id={id} pengguna={pengguna} />}
 
       {bolehLaporKerusakan && (
         <div className="kartu">

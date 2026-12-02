@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { catatPerubahanRekening } from "@/lib/rekening";
 import type { Prisma } from "@/prisma-klien/client";
 import { D, jumlahkan } from "@/lib/uang";
 import { rapikanRekening, rapikanTelepon } from "@/lib/karyawan";
@@ -54,6 +55,9 @@ export async function daftarProyek(url: URL): Promise<Jawaban> {
  * Nama bank hanya ditulis bila absen mengirimnya (absen menyimpan rekening sebagai teks bebas; nama bank sering
  * kosong dan boleh dilengkapi SDM di Produksia). Crew nonaktif tidak dihapus. Crew baru: kode CRW-<id>, jabatan Crew,
  * FREELANCE, akun beban 5-1200, perusahaan utama, gaji 0 (sama dengan skrip impor tahap 1).
+ *
+ * Rekening (temuan tinjau T2 no. 4): rekening kosong atau tidak terbaca TIDAK menimpa rekening yang ada (atas nama dan
+ * bank juga tidak), dan setiap perubahan dicatat di LogRekeningKaryawan serta menandai perlu verifikasi SDM.
  */
 export async function terapkanKaryawanAbsen(absenUserIdTeks: string, data: unknown, klien: Tx | typeof db = db): Promise<Jawaban> {
   if (!/^\d{1,9}$/.test(absenUserIdTeks)) return galat(400, "absenUserId harus bilangan bulat.");
@@ -79,10 +83,12 @@ export async function terapkanKaryawanAbsen(absenUserIdTeks: string, data: unkno
   }
   const atasNama = teks(bank.atasNama)?.trim() || (rekening ? nama : null);
   const namaBank = teks(bank.nama)?.trim() || null;
-  const milikAbsen = { nama, telepon, status: b.aktif ? "AKTIF" : "NONAKTIF", bankRekening: rekening, bankAtasNama: atasNama, ...(namaBank ? { bankNama: namaBank } : {}) };
-  const ada = await klien.karyawan.findUnique({ where: { absenUserId }, select: { id: true } });
+  const bankBaru = rekening ? { bankRekening: rekening, bankAtasNama: atasNama, ...(namaBank ? { bankNama: namaBank } : {}) } : {};
+  const milikAbsen = { nama, telepon, status: b.aktif ? "AKTIF" : "NONAKTIF", ...bankBaru };
+  const ada = await klien.karyawan.findUnique({ where: { absenUserId }, select: { id: true, bankRekening: true, bankNama: true, bankAtasNama: true } });
   if (ada) {
-    await klien.karyawan.update({ where: { id: ada.id }, data: milikAbsen });
+    const tanda = await catatPerubahanRekening(klien, { karyawanId: ada.id, lama: ada, baru: bankBaru, sumber: "ABSEN", pengguna: null });
+    await klien.karyawan.update({ where: { id: ada.id }, data: { ...milikAbsen, ...tanda } });
     return jawab(200, { absenUserId, dibuat: false, karyawanId: ada.id });
   }
   const akunCrew = await klien.akun.findUnique({ where: { kode: "5-1200" }, select: { id: true } });
@@ -92,6 +98,8 @@ export async function terapkanKaryawanAbsen(absenUserIdTeks: string, data: unkno
     data: { ...milikAbsen, kode, jabatan: "Crew", jenis: "FREELANCE", tanggalBergabung: new Date(), akunBebanId: akunCrew?.id ?? null, gajiPokok: 0, tunjangan: 0, perusahaanId: PERUSAHAAN_UTAMA, absenUserId },
     select: { id: true },
   });
+  const tanda = await catatPerubahanRekening(klien, { karyawanId: k.id, lama: null, baru: bankBaru, sumber: "ABSEN", pengguna: null });
+  if (tanda.rekeningPerluVerifikasi) await klien.karyawan.update({ where: { id: k.id }, data: tanda });
   return jawab(200, { absenUserId, dibuat: true, karyawanId: k.id });
 }
 

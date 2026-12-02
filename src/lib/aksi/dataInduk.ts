@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { catatPerubahanRekening, type Rekening } from "@/lib/rekening";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
@@ -432,7 +433,14 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const data = await bacaData(config, dataFormulir, false);
   validasiKhusus(slug, data);
   await periksaPemilik(slug, null, data, null);
-  if (slug !== "barang" || !(await buatBarangDenganJumlahAwal(pengguna, data, dataFormulir))) {
+  if (slug === "karyawan") {
+    // rekening yang diisi saat membuat karyawan juga dicatat dan perlu verifikasi (temuan tinjau T2 no. 4)
+    await db.$transaction(async (tx) => {
+      const k = await tx.karyawan.create({ data: data as Prisma.KaryawanUncheckedCreateInput, select: { id: true } });
+      const tanda = await catatPerubahanRekening(tx, { karyawanId: k.id, lama: null, baru: data as Rekening, sumber: "FORMULIR", pengguna });
+      if (tanda.rekeningPerluVerifikasi) await tx.karyawan.update({ where: { id: k.id }, data: tanda });
+    });
+  } else if (slug !== "barang" || !(await buatBarangDenganJumlahAwal(pengguna, data, dataFormulir))) {
     await delegasi(config.model).create({ data });
   }
   if (slug === "akun") await catatBaganAkun(pengguna, "BUAT", String(data.kode ?? ""), `Akun ${String(data.kode ?? "")} — ${String(data.nama ?? "")} dibuat`);
@@ -465,6 +473,12 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
         meta: { dari, ke },
         perusahaanId: (data[BIDANG_PERUSAHAAN] as string | undefined) ?? lama.perusahaanId,
       });
+    });
+  } else if (slug === "karyawan" && lama) {
+    // setiap perubahan rekening dicatat dan menandai perlu verifikasi (temuan tinjau T2 no. 4)
+    await db.$transaction(async (tx) => {
+      const tanda = await catatPerubahanRekening(tx, { karyawanId: id, lama: lama as Rekening, baru: data as Rekening, sumber: "FORMULIR", pengguna });
+      await tx.karyawan.update({ where: { id }, data: { ...(data as Prisma.KaryawanUncheckedUpdateInput), ...tanda } });
     });
   } else {
     await delegasi(config.model).update({ where: { id }, data });

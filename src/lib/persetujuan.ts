@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
+import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import { peranTertinggi, type Hak, type KodeDokumen, type PenggunaSesi } from "@/lib/hakAkses";
 import { D, format, type Desimal } from "@/lib/uang";
@@ -536,6 +537,9 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     baca: (tx, id) => tx.penggajian.findUnique({ where: { id }, select: pilihPersetujuan }),
     simpan: async (tx, id, data) => void (await tx.penggajian.update({ where: { id }, data })),
     posting: async (tx, id) => {
+      // gaji bulanan langsung dibayar dari kas di jurnal ini: rekening yang berubah wajib diverifikasi (T2 no. 4)
+      const g = await tx.penggajian.findUniqueOrThrow({ where: { id }, select: { jenis: true, bulan: true, baris: { select: { karyawanId: true } } } });
+      if (g.jenis === "GAJI_BULANAN") await pastikanRekeningTerverifikasi(tx, g.baris.map((b) => b.karyawanId), `Persetujuan gaji ${g.bulan}`);
       await catatJurnalPenggajian(tx, id);
     },
     ringkas: async (tx, id) => {
