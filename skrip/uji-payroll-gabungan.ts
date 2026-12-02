@@ -7,7 +7,7 @@ import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { periksaSubledgerGaji } from "../src/lib/integritasGaji";
-import { siapkanGajiBulanan, siapkanHonorEvent } from "../src/lib/penggajianSiapkan";
+import { kunciKaryawan, saldoKasbon, siapkanGajiBulanan, siapkanHonorEvent } from "../src/lib/penggajianSiapkan";
 import { PERUSAHAAN_UTAMA } from "../src/lib/perusahaan";
 import { buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { ajukanKomponenGaji, buatGajiBulananBerincian, buatHonorEvent, lunasiHonorEvent, putuskanKomponenGaji } from "../src/lib/aksi/penggajian";
@@ -318,6 +318,10 @@ async function main() {
     const spSetuju = await db.setoranPph21.findUniqueOrThrow({ where: { id: sp.id } });
     const { per: perSetor } = await barisJurnal(spSetuju.jurnalId!);
     pastikan(perSetor("2-1310", "debit") === 800_000 && perSetor("1-1100", "kredit") === 800_000, "jurnal setoran: Dr 2-1310 800.000 / Cr Kas 800.000");
+    const subSetor = await periksaSubledgerGaji(db, pt.id);
+    const pph = subSetor.find((x) => x.kunci === "pph21")!;
+    pastikan(subSetor.every((x) => x.sinkron) && pph.bukuBesar.toNumber() === pph.dokumen.toNumber(), `subledger tetap cocok sesudah setoran (2-1310 ${pph.bukuBesar.toFixed(0)} = dokumen ${pph.dokumen.toFixed(0)})`);
+    pastikan(subSetor.some((x) => x.kunci === "kasbon-negatif" && x.sinkron), "tidak ada karyawan bersaldo kasbon minus");
     aturPersetujuan(false);
     await harusDitolak("batal gaji Desember yang PPh 21-nya sudah disetor ditolak", () => hapusDokumen("penggajian", des.id), "sudah disetor");
     await jalankan("batalkan setoran yang sudah disetujui", () => hapusDokumen("setoranPph21", sp.id));
@@ -325,6 +329,27 @@ async function main() {
     const { per: perBalik } = await barisJurnal(spBatal.jurnalPembalikId!);
     pastikan(spBatal.dibatalkanPada !== null && perBalik("2-1310", "kredit") === 800_000, "setoran dibatalkan, jurnal dibalik (Cr 2-1310 800.000)");
     await jalankan("sesudah setoran dibatalkan, gaji Desember boleh dibatalkan", () => hapusDokumen("penggajian", des.id));
+
+    // T2 no. 9: dua transaksi yang memotong kasbon karyawan yang sama berjalan berurutan
+    const jejak: string[] = [];
+    const tunda = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    await Promise.all([
+      db.$transaction(async (tx) => {
+        await kunciKaryawan(tx, [b.id, a.id]);
+        jejak.push("T1 kunci");
+        await saldoKasbon(tx, [b.id]);
+        await tunda(400);
+        jejak.push("T1 selesai");
+      }),
+      (async () => {
+        await tunda(100);
+        await db.$transaction(async (tx) => {
+          await kunciKaryawan(tx, [a.id, b.id]);
+          jejak.push("T2 kunci");
+        });
+      })(),
+    ]);
+    pastikan(jejak.join(",") === "T1 kunci,T1 selesai,T2 kunci", `kunci karyawan membuat transaksi kasbon kedua menunggu (${jejak.join(", ")})`);
 
     const sinkron = await periksaSinkron(db);
     pastikan(sinkron.seimbang, "buku besar tetap seimbang");

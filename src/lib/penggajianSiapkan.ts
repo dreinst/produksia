@@ -29,6 +29,16 @@ export async function komponenBerlaku(klien: Klien, karyawanIds: string[], bulan
   return peta;
 }
 
+/**
+ * Kunci baris karyawan (urut id supaya tidak saling menunggu) sebelum saldoKasbon dibaca di transaksi yang memotong
+ * kasbon (temuan tinjau T2 no. 9). Dua penggajian serentak untuk karyawan yang sama jadi berurutan, sehingga yang kedua
+ * membaca saldo sesudah potongan yang pertama dan tidak memotong saldo yang sama dua kali.
+ */
+export async function kunciKaryawan(tx: Prisma.TransactionClient, karyawanIds: string[]): Promise<void> {
+  const ids = [...new Set(karyawanIds)].sort();
+  if (ids.length) await tx.$queryRaw`SELECT 1 FROM "Karyawan" WHERE "id" = ANY(${ids}) ORDER BY "id" FOR UPDATE`;
+}
+
 /** Saldo kasbon per karyawan: kas keluar 1-1700 disetujui - kas masuk 1-1700 disetujui - potongan kasbon dokumen hidup. */
 export async function saldoKasbon(klien: Klien, karyawanIds: string[], kecualiPenggajianId?: string): Promise<Map<string, Desimal>> {
   const [kas, potong] = await Promise.all([

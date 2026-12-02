@@ -13,7 +13,7 @@ import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { bacaProyekId } from "@/lib/proyek";
 import { catatJurnalPelunasanHonor, catatJurnalPenggajian, nilaiPelunasanHonor, periksaAkunJurnalPenggajian } from "@/lib/sdm";
 import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
-import { siapkanGajiBulanan, siapkanHonorEvent, type BarisGajiSiap, type IsianGaji, type IsianHonor } from "@/lib/penggajianSiapkan";
+import { kunciKaryawan, siapkanGajiBulanan, siapkanHonorEvent, type BarisGajiSiap, type IsianGaji, type IsianHonor } from "@/lib/penggajianSiapkan";
 import { format } from "@/lib/uang";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { PenggunaSesi } from "@/lib/hakAkses";
@@ -136,6 +136,7 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
+    await kunciKaryawan(tx, isian.map((i) => String(i.karyawanId)));
     const { baris } = await siapkanGajiBulanan(tx, perusahaanId, bulan, isian.map((i) => ({ ...i, karyawanId: String(i.karyawanId) })));
     // gaji bulanan dibayar dari kas saat jurnalnya dicatat; rekening yang berubah wajib diverifikasi dulu (T2 no. 4)
     await pastikanRekeningTerverifikasi(tx, baris.map((b) => b.karyawan.id), `Gaji ${bulan}`);
@@ -257,6 +258,8 @@ export async function buatHonorEvent(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
+    // karyawan honor baru diketahui dari rekap: kunci dulu, lalu hitung ulang supaya saldo kasbon dibaca sesudah kunci
+    await kunciKaryawan(tx, (await siapkanHonorEvent(tx, proyekId, isian, undefined, tanggal)).baris.flatMap((b) => (b.karyawan ? [b.karyawan.id] : [])));
     const siap = await siapkanHonorEvent(tx, proyekId, isian, undefined, tanggal);
     if (!siap.rekap.length) throw new Error("Tidak ada rekap absen baru untuk proyek ini");
     if (siap.peringatan.length) throw new Error(siap.peringatan.join("; "));
