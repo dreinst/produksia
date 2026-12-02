@@ -5,7 +5,7 @@ import Link from "next/link";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 import type { StatusFormulir } from "@/lib/statusFormulir";
-import { MAKS_KOMPONEN_PAKET, PANJANG_DESKRIPSI_ITEM, PANJANG_NAMA_ITEM, PANJANG_SATUAN, PANJANG_SUMBER, SATUAN_DURASI_KATALOG, SATUAN_KATALOG } from "@/lib/katalogBaris";
+import { MAKS_KOMPONEN_PAKET, PANJANG_DESKRIPSI_ITEM, PANJANG_KETERANGAN_SUMBER, PANJANG_NAMA_ITEM, PANJANG_SATUAN, PANJANG_SUMBER, SATUAN_DURASI_KATALOG, SATUAN_KATALOG } from "@/lib/katalogBaris";
 
 /*
  * Formulir tambah atau ubah item katalog. Bila komponen paket diisi, harga satuan dihitung dari komponen (server
@@ -21,6 +21,8 @@ export type NilaiItemKatalog = {
   hargaBelumDitetapkan: boolean;
   kelompokId: string;
   sumber: string;
+  keteranganSumber: string;
+  titipanKlien: boolean;
   komponen: { komponenId: string; jumlah: string }[];
 };
 export type PilihanKomponen = { id: string; nama: string; kode: string; harga: number; satuan: string; perusahaanId: string | null };
@@ -148,10 +150,31 @@ export default function FormulirItemKatalog({
           </label>
           <input id="item-sumber" name="sumber" maxLength={PANJANG_SUMBER} defaultValue={nilaiAwal.sumber} className="isian" placeholder="Mis. nomor proposal asal harga" />
         </div>
+        <div className="bidang md:col-span-2">
+          <label htmlFor="item-keterangan-sumber" className="label">
+            Keterangan sumber
+          </label>
+          <textarea
+            id="item-keterangan-sumber"
+            name="keteranganSumber"
+            rows={2}
+            maxLength={PANJANG_KETERANGAN_SUMBER}
+            defaultValue={nilaiAwal.keteranganSumber}
+            className="isian"
+            placeholder="Mis. nama baris di proposal asal atau catatan selisih harga"
+          />
+          <span className="petunjuk">Hanya catatan internal, tidak ikut ke dokumen.</span>
+        </div>
         {!paket && (
           <label className="flex items-center gap-2 text-sm md:col-span-2 min-h-11">
             <input type="checkbox" name="hargaBelumDitetapkan" defaultChecked={nilaiAwal.hargaBelumDitetapkan} />
             Harga belum ditetapkan (harga 0 hanya sementara)
+          </label>
+        )}
+        {!paket && (
+          <label className="flex items-start gap-2 text-sm md:col-span-2 min-h-11">
+            <input type="checkbox" name="titipanKlien" defaultChecked={nilaiAwal.titipanKlien} className="mt-1" />
+            <span>Titipan klien, bukan produk DPRO (mis. hadiah uang, voucher, honor juri). Item disimpan sebagai catatan, dinonaktifkan, dan tidak ditawarkan di penawaran.</span>
           </label>
         )}
       </section>

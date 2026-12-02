@@ -13,6 +13,7 @@ export const PANJANG_NAMA_KATEGORI = 80;
 export const PANJANG_DESKRIPSI_ITEM = 3000;
 export const PANJANG_SATUAN = 20;
 export const PANJANG_SUMBER = 120;
+export const PANJANG_KETERANGAN_SUMBER = 1000;
 export const MAKS_KOMPONEN_PAKET = 50;
 
 export type ItemKatalogBaris = {

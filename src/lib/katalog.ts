@@ -13,7 +13,7 @@ import { catatAktivitas, type PelakuLog } from "@/lib/log";
 
 type Klien = PrismaClient | Prisma.TransactionClient;
 
-export { SATUAN_KATALOG, SATUAN_DURASI_KATALOG, PANJANG_NAMA_ITEM, PANJANG_NAMA_KATEGORI, PANJANG_DESKRIPSI_ITEM, PANJANG_SATUAN, PANJANG_SUMBER, MAKS_KOMPONEN_PAKET } from "@/lib/katalogBaris";
+export { SATUAN_KATALOG, SATUAN_DURASI_KATALOG, PANJANG_NAMA_ITEM, PANJANG_NAMA_KATEGORI, PANJANG_DESKRIPSI_ITEM, PANJANG_SATUAN, PANJANG_SUMBER, PANJANG_KETERANGAN_SUMBER, MAKS_KOMPONEN_PAKET } from "@/lib/katalogBaris";
 /** Kode Barang yang dibuat katalog: KTL-00001 dan seterusnya. */
 export const AWALAN_KODE_KATALOG = "KTL-";
 

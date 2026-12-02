@@ -41,7 +41,7 @@ export default async function HalamanItemKatalog({ params }: { params: Promise<{
       <KepalaHalaman
         jejak={[{ label: "Penjualan" }, { label: "Katalog Harga", href: "/penjualan/katalog" }]}
         judul={b.nama}
-        subjudul={`${b.kode}${b.jenis === "BARANG" ? " · barang stok" : ""}${b.sumber ? ` · sumber ${b.sumber}` : ""}${b.aktif ? "" : " · nonaktif"}`}
+        subjudul={`${b.kode}${b.jenis === "BARANG" ? " · barang stok" : ""}${b.sumber ? ` · sumber ${b.sumber}` : ""}${b.titipanKlien ? " · titipan klien" : b.aktif ? "" : " · nonaktif"}`}
         lencana={b.perusahaan ? <LencanaPerusahaan kode={b.perusahaan.kode} warna={b.perusahaan.warna} nama={b.perusahaan.nama} /> : <span className="lencana lencana-slate">Bersama</span>}
       />
       <FormulirItemKatalog
@@ -55,6 +55,8 @@ export default async function HalamanItemKatalog({ params }: { params: Promise<{
           hargaBelumDitetapkan: b.hargaBelumDitetapkan,
           kelompokId: b.kelompokId ?? "",
           sumber: b.sumber ?? "",
+          keteranganSumber: b.keteranganSumber ?? "",
+          titipanKlien: b.titipanKlien,
           komponen: b.komponenPaket.map((k) => ({ komponenId: k.komponenId, jumlah: k.jumlah.toString() })),
         }}
         daftarKategori={pilihan.daftarKategori}
@@ -72,7 +74,7 @@ export default async function HalamanItemKatalog({ params }: { params: Promise<{
       )}
       <section className="kartu kartu-tabel" aria-labelledby="judul-riwayat">
         <h2 id="judul-riwayat" className="judul-kartu px-4 pt-4">
-          Riwayat harga
+          Riwayat harga dan nama
         </h2>
         <div className="bungkus-tabel">
           <table className="tabel-polos min-w-[36rem]">

@@ -32,7 +32,7 @@ export async function muatOpsiDokumenPenjualan(perusahaanId: string, jenis: "pen
     db.pelanggan.findMany({ orderBy: { nama: "asc" } }),
     // katalog: item nonaktif dan item di kategori nonaktif tidak ditawarkan (halaman ubah menambahkan barang baris lama)
     db.barang.findMany({
-      where: { kode: { not: KODE_BARANG_LAIN }, aktif: true, ...saringMilikAtauBersama(perusahaanId), AND: [{ OR: [{ kelompokId: null }, { kelompok: { aktif: true } }] }] },
+      where: { kode: { not: KODE_BARANG_LAIN }, aktif: true, titipanKlien: false, ...saringMilikAtauBersama(perusahaanId), AND: [{ OR: [{ kelompokId: null }, { kelompok: { aktif: true } }] }] },
       orderBy: { nama: "asc" },
       include: { komponenPaket: { orderBy: { urutan: "asc" }, select: { komponen: { select: { id: true, nama: true } } } } },
     }),

@@ -34,6 +34,8 @@ export default async function HalamanItemKatalogBaru({ searchParams }: { searchP
           hargaBelumDitetapkan: false,
           kelompokId: pilihan.daftarKategori.some((k) => k.id === kategoriAwal) ? kategoriAwal : "",
           sumber: "",
+          keteranganSumber: "",
+          titipanKlien: false,
           komponen: [],
         }}
         daftarKategori={pilihan.daftarKategori}

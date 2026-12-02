@@ -16,6 +16,7 @@ import {
   PANJANG_NAMA_KATEGORI,
   PANJANG_SATUAN,
   PANJANG_SUMBER,
+  PANJANG_KETERANGAN_SUMBER,
   catatPerubahanHarga,
   hargaPaket,
   kodeKatalogBerikutnya,
@@ -216,6 +217,9 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
   const satuan = teksKatalog(dataFormulir.get("satuan"), "Satuan", PANJANG_SATUAN, true)!;
   const satuanDurasi = teksKatalog(dataFormulir.get("satuanDurasi"), "Satuan durasi", PANJANG_SATUAN);
   const sumber = teksKatalog(dataFormulir.get("sumber"), "Sumber", PANJANG_SUMBER);
+  const keteranganSumber = teksPanjang(dataFormulir.get("keteranganSumber"), "Keterangan sumber", PANJANG_KETERANGAN_SUMBER);
+  // titipan klien (hadiah uang, voucher, honor juri) bukan produk DPRO: disimpan untuk catatan, tidak ditawarkan
+  const titipanKlien = dataFormulir.get("titipanKlien") === "on";
   const kelompokId = teksKatalog(dataFormulir.get("kelompokId"), "Kategori", 40);
   const belumDitetapkanIsian = dataFormulir.get("hargaBelumDitetapkan") === "on";
   const komponen = bacaKomponen(dataFormulir.get("komponen"));
@@ -268,7 +272,8 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
     const hargaBaru = komponen.length ? hargaPaket(hargaKomponen) : hargaIsian!;
     const belum = komponen.length ? hargaKomponen.some((k) => k.belum) : belumDitetapkanIsian;
 
-    const data = { nama, deskripsi, satuan, satuanDurasi, sumber, kelompokId, hargaJual: hargaBaru, hargaBelumDitetapkan: belum };
+    if (titipanKlien && komponen.length) throw new Error("Paket tidak bisa ditandai titipan klien");
+    const data = { nama, deskripsi, satuan, satuanDurasi, sumber, keteranganSumber, titipanKlien, kelompokId, hargaJual: hargaBaru, hargaBelumDitetapkan: belum, ...(titipanKlien ? { aktif: false } : {}) };
     let barang: { id: string; kode: string; nama: string; perusahaanId: string | null };
     if (lama) {
       const kategoriPindah = (lama.kelompokId ?? null) !== kelompokId;
@@ -324,11 +329,12 @@ export async function aturAktifItemKatalog(id: string, aktif: boolean) {
   const pengguna = await wajibHakAksi(HAK);
   await db.$transaction(async (tx) => {
     const b = await pastikanTerakses(
-      await tx.barang.findUnique({ where: { id: String(id ?? "") }, select: { id: true, kode: true, nama: true, aktif: true, perusahaanId: true } }),
+      await tx.barang.findUnique({ where: { id: String(id ?? "") }, select: { id: true, kode: true, nama: true, aktif: true, perusahaanId: true, titipanKlien: true } }),
       PESAN_DATA_TIDAK_ADA,
     );
     if (b.kode === KODE_BARANG_LAIN) throw new Error("Barang sistem item bebas tidak dikelola di katalog");
     if (b.aktif === aktif) return;
+    if (aktif && b.titipanKlien) throw new Error(`${b.nama} ditandai titipan klien, jadi tidak ditawarkan. Hilangkan tanda titipan di formulir item bila memang produk DPRO.`);
     await tx.barang.update({ where: { id: b.id }, data: { aktif } });
     await catatAktivitas(tx, pengguna, {
       aksi: aktif ? "AKTIFKAN" : "NONAKTIFKAN",

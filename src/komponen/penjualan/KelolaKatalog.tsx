@@ -24,6 +24,8 @@ export type ItemKelola = {
   satuanDurasi: string | null;
   harga: number;
   hargaBelumDitetapkan: boolean;
+  titipanKlien: boolean;
+  keteranganSumber: string | null;
   aktif: boolean;
   urutan: number;
   kelompokId: string | null;
@@ -52,7 +54,8 @@ export default function KelolaKatalog({ kategori, item }: { kategori: KategoriKe
   const akar = useMemo(() => kategori.filter((k) => !k.indukId || !kategori.some((x) => x.id === k.indukId)).sort(urut), [kategori]);
   const anakDari = (id: string) => kategori.filter((k) => k.indukId === id).sort(urut);
   const semuaItemDi = (wadah: string | null) => item.filter((i) => (i.kelompokId ?? null) === wadah).sort(urut);
-  const itemCocok = (i: ItemKelola) => !kunciCari || cocok(i.nama, kunciCari) || cocok(i.deskripsi, kunciCari) || cocok(i.kode, kunciCari) || cocok(i.sumber, kunciCari);
+  const itemCocok = (i: ItemKelola) =>
+    !kunciCari || cocok(i.nama, kunciCari) || cocok(i.deskripsi, kunciCari) || cocok(i.kode, kunciCari) || cocok(i.sumber, kunciCari) || cocok(i.keteranganSumber, kunciCari);
   const kategoriCocok = (k: KategoriKelola) => !!kunciCari && cocok(k.nama, kunciCari);
   const itemTampil = (wadah: string | null, k?: KategoriKelola) => semuaItemDi(wadah).filter((i) => (nonaktif || i.aktif) && (!kunciCari || itemCocok(i) || (k && kategoriCocok(k))));
 
@@ -160,6 +163,11 @@ export default function KelolaKatalog({ kategori, item }: { kategori: KategoriKe
                 </Link>
                 {i.jumlahKomponen > 0 && <span className="lencana lencana-blue">Paket · {i.jumlahKomponen} komponen</span>}
                 {i.hargaBelumDitetapkan && <span className="lencana lencana-amber">Harga belum ditetapkan</span>}
+                {i.titipanKlien && (
+                  <span className="lencana lencana-slate" title="Titipan atau milik klien, bukan produk DPRO; tidak ditawarkan di penawaran">
+                    Titipan klien
+                  </span>
+                )}
                 {!i.aktif && <span className="lencana lencana-slate">Nonaktif</span>}
                 {i.jenis === "BARANG" && <span className="lencana lencana-slate">Barang stok</span>}
                 {i.perusahaan && <LencanaPerusahaan kode={i.perusahaan.kode} warna={i.perusahaan.warna} />}
@@ -180,9 +188,11 @@ export default function KelolaKatalog({ kategori, item }: { kategori: KategoriKe
               <Link href={`/penjualan/katalog/item/${i.id}`} className="tombol-tautan min-h-9 px-1">
                 Ubah
               </Link>
-              <button type="button" className="tombol-tautan min-h-9 px-1" disabled={sibuk} onClick={() => jalankan(() => aturAktifItemKatalogFormulir(i.id, !i.aktif))}>
-                {i.aktif ? "Nonaktifkan" : "Aktifkan"}
-              </button>
+              {!i.titipanKlien && (
+                <button type="button" className="tombol-tautan min-h-9 px-1" disabled={sibuk} onClick={() => jalankan(() => aturAktifItemKatalogFormulir(i.id, !i.aktif))}>
+                  {i.aktif ? "Nonaktifkan" : "Aktifkan"}
+                </button>
+              )}
             </div>
           </li>
         ))}

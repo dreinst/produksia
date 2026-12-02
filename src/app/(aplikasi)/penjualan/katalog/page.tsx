@@ -28,6 +28,8 @@ export default async function HalamanKatalog() {
         satuanDurasi: true,
         hargaJual: true,
         hargaBelumDitetapkan: true,
+        titipanKlien: true,
+        keteranganSumber: true,
         aktif: true,
         urutan: true,
         kelompokId: true,
