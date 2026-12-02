@@ -12,7 +12,7 @@ import { ajukanKomponenGaji, buatGajiBulananBerincian, buatHonorEvent, lunasiHon
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { terapkanAcaraAbsen, terapkanKaryawanAbsen, terimaRekap } from "../src/lib/integrasi/layanan";
-import { headerTanda } from "../src/lib/integrasi/tanda";
+import { headerTanda, jawabanSah, sha256Hex } from "../src/lib/integrasi/tanda";
 import * as ruteProyek from "../src/app/api/integrasi/v1/proyek/route";
 import * as ruteKaryawan from "../src/app/api/integrasi/v1/karyawan-absen/[absenUserId]/route";
 import * as ruteRekap from "../src/app/api/integrasi/v1/rekap-kehadiran/route";
@@ -94,14 +94,24 @@ async function main() {
     const minta = (metode: string, pathQuery: string, badan = "", ekstra: Record<string, string> = {}, waktu?: number) =>
       new Request(`http://produksia-app:3000${pathQuery}`, {
         method: metode,
-        headers: { "Content-Type": "application/json", ...headerTanda({ kunci, rahasia, metode, pathQuery, badan, waktu }), ...ekstra },
+        // Idempotency-Key ikut ditandatangani (kontrak 2 Des 2026)
+        headers: { "Content-Type": "application/json", ...headerTanda({ kunci, rahasia, metode, pathQuery, badan, waktu, idempotencyKey: ekstra["Idempotency-Key"] ?? "" }), ...ekstra },
         body: metode === "GET" ? undefined : badan,
       });
+    /** Jawaban rute wajib bertanda tangan Produksia dan terikat ke X-Tanda permintaannya. */
+    const sahUntuk = async (req: Request, res: Response) =>
+      jawabanSah({ header: (h) => res.headers.get(h), rahasia, status: res.status, tandaPermintaan: req.headers.get("x-tanda") ?? "", badan: await res.clone().text() });
     const ctx = <P>(p: P) => ({ params: Promise.resolve(p) });
     const pq = `/api/integrasi/v1/proyek?status=BERJALAN&diubahSejak=${encodeURIComponent(new Date(tag - 60_000).toISOString())}`;
-    const r1 = await ruteProyek.GET(minta("GET", pq), ctx({}));
+    const q1 = minta("GET", pq);
+    const r1 = await ruteProyek.GET(q1, ctx({}));
+    pastikan(await sahUntuk(q1, r1), "jawaban GET /proyek bertanda tangan Produksia dan terikat ke permintaannya");
+    pastikan(!(await sahUntuk(minta("GET", pq, "", {}, Math.floor(Date.now() / 1000) - 1), r1)), "jawaban yang sama tidak sah untuk permintaan lain (tidak bisa diputar ulang)");
     const daftar = (await r1.json()) as { id: string }[];
     pastikan(r1.status === 200 && daftar.some((p) => p.id === proyek.id), "GET /proyek bertanda tangan (query ter-encode) memuat proyek baru");
+    const q401 = minta("GET", pq, "", {}, Math.floor(Date.now() / 1000) - 400);
+    const r401 = await ruteProyek.GET(q401, ctx({}));
+    pastikan(r401.status === 401 && (await sahUntuk(q401, r401)), "jawaban galat 401 juga bertanda tangan");
     pastikan((await ruteProyek.GET(minta("GET", pq, "", { "x-real-ip": "1.2.3.4" }), ctx({}))).status === 403, "permintaan ber-x-real-ip (Traefik) ditolak 403");
     pastikan((await ruteProyek.GET(minta("GET", pq, "", { "x-forwarded-server": "traefik" }), ctx({}))).status === 403, "permintaan ber-x-forwarded-server ditolak 403");
     pastikan((await ruteProyek.GET(minta("GET", pq, "", { "x-forwarded-for": "10.0.0.5", "x-forwarded-host": "produksia-app" }), ctx({}))).status === 200, "x-forwarded-for dan x-forwarded-host (diisi Next) tidak ditolak");
@@ -121,6 +131,22 @@ async function main() {
     pastikan(p1.status === 200 && j1.dibuat && p2.headers.get("Idempotent-Replayed") === "true" && ((await p2.json()) as { dibuat: boolean }).dibuat, "PUT karyawan-absen membuat crew; kiriman ulang dijawab ulang (Idempotent-Replayed)");
     const p3 = await ruteKaryawan.PUT(minta("PUT", pathCrew, badanCrew.replace("Citra", "Cinta"), { "Idempotency-Key": kunciIdem }), ctx({ absenUserId: String(idCrew) }));
     pastikan(p3.status === 422, "kunci idempotensi sama untuk badan lain ditolak 422");
+    // Idempotency-Key ikut ditandatangani: kunci ditukar sesudah tanda tangan dibuat ditolak 401
+    const tukar = minta("PUT", pathCrew, badanCrew, { "Idempotency-Key": `${kunciIdem}-a` });
+    const hTukar = new Headers(tukar.headers);
+    hTukar.set("Idempotency-Key", `${kunciIdem}-b`);
+    pastikan((await ruteKaryawan.PUT(new Request(tukar.url, { method: "PUT", headers: hTukar, body: badanCrew }), ctx({ absenUserId: String(idCrew) }))).status === 401, "Idempotency-Key ditukar sesudah ditandatangani ditolak 401");
+    // badan lebih dari 1 MB ditolak 413 sebelum dibaca
+    const besar = JSON.stringify({ nama: "x".repeat(1_100_000), telepon: null, aktif: true, bank: { rekening: null } });
+    pastikan((await ruteKaryawan.PUT(minta("PUT", pathCrew, besar, { "Idempotency-Key": `${kunciIdem}-besar` }), ctx({ absenUserId: String(idCrew) }))).status === 413, "badan lebih dari 1 MB ditolak 413");
+    // klaim Idempotency-Key "sedang diproses" yang macet lebih dari 5 menit diklaim ulang
+    const kunciMacet = `${kunciIdem}-macet`;
+    await db.kunciIdempotensi.create({ data: { kunci: kunciMacet, klien: "absen", metode: "PUT", jalur: pathCrew, hashPermintaan: "x", status: 0, dibuatPada: new Date(Date.now() - 6 * 60_000) } });
+    const pMacet = await ruteKaryawan.PUT(minta("PUT", pathCrew, badanCrew, { "Idempotency-Key": kunciMacet }), ctx({ absenUserId: String(idCrew) }));
+    pastikan(pMacet.status === 200, "kunci berstatus 0 yang macet lebih dari 5 menit diklaim ulang dan diproses");
+    const kunciBaru = `${kunciIdem}-baru`;
+    await db.kunciIdempotensi.create({ data: { kunci: kunciBaru, klien: "absen", metode: "PUT", jalur: pathCrew, hashPermintaan: sha256Hex(`PUT\n${pathCrew}\n${badanCrew}`), status: 0 } });
+    pastikan((await ruteKaryawan.PUT(minta("PUT", pathCrew, badanCrew, { "Idempotency-Key": kunciBaru }), ctx({ absenUserId: String(idCrew) }))).status === 409, "kunci berstatus 0 yang baru dibuat tetap 409 (sedang diproses)");
     const crewBaru = await db.karyawan.findUniqueOrThrow({ where: { absenUserId: idCrew } });
     pastikan(crewBaru.kode === `CRW-${idCrew}` && crewBaru.jenis === "FREELANCE" && crewBaru.perusahaanId === "utama" && crewBaru.telepon === "6281234567890" && crewBaru.bankRekening === "1234567890" && crewBaru.bankAtasNama === "Citra Crew Baru", "crew baru: CRW-id, FREELANCE, utama, HP 62..., rekening tanpa spasi");
     await db.karyawan.update({ where: { id: crewBaru.id }, data: { bankNama: "BCA", statusPtkp: "K/1" } });

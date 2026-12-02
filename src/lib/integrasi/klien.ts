@@ -1,4 +1,4 @@
-import { headerTanda } from "@/lib/integrasi/tanda";
+import { headerTanda, jawabanSah } from "@/lib/integrasi/tanda";
 import { konfigAbsen } from "@/lib/integrasi/masuk";
 
 /*
@@ -41,13 +41,19 @@ async function mintaAbsen<T>(path: string, query?: Record<string, string | null 
   if (!integrasiAbsenAktif()) throw new Error("Integrasi absen belum dikonfigurasi (ABSEN_URL_INTERNAL, INTEGRASI_ABSEN_KUNCI, INTEGRASI_ABSEN_RAHASIA)");
   const qs = query ? new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => e[1] != null && e[1] !== "")).toString() : "";
   const pathQuery = `${PREFIKS}${path}${qs ? `?${qs}` : ""}`;
+  const tanda = headerTanda({ kunci: k.kunci, rahasia: k.rahasia, metode: "GET", pathQuery, badan: "" });
   const res = await fetch(k.url + pathQuery, {
     method: "GET",
-    headers: { Accept: "application/json", ...headerTanda({ kunci: k.kunci, rahasia: k.rahasia, metode: "GET", pathQuery, badan: "" }) },
+    headers: { Accept: "application/json", ...tanda },
     signal: AbortSignal.timeout(BATAS_MS),
     cache: "no-store",
   });
   const teks = await res.text();
+  // Jawaban wajib bertanda tangan dproabsent dan terikat ke permintaan ini (temuan tinjau T2 no. 4 dan 12): kontainer
+  // lain yang memakai alias dproabsent-app tidak bisa menyuapkan rekening atau tautan proyek palsu.
+  if (!jawabanSah({ header: (n) => res.headers.get(n), rahasia: k.rahasia, status: res.status, tandaPermintaan: tanda["X-Tanda"], badan: teks })) {
+    throw new GalatAbsen(0, `GET ${path}: jawaban HTTP ${res.status} tidak bertanda tangan sah dari absen`);
+  }
   let data: unknown = null;
   try {
     data = teks ? JSON.parse(teks) : null;
