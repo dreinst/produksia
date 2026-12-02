@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
+import { wajibAksesPenuh } from "@/lib/perusahaan";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { HAK_BAWAAN, LABEL_PERAN, type Hak } from "@/lib/hakAkses";
 import { bacaMatriksFormulir, kotakMatriks } from "@/lib/matriksHakAkses";
@@ -25,6 +26,7 @@ async function catat(penggunaId: string, penggunaNama: string, keterangan: strin
  */
 export async function simpanHakAkses(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("hak-akses.kelola");
+  await wajibAksesPenuh(pengguna);
   const { peranDiproses, tercentang } = bacaMatriksFormulir(dataFormulir);
   const kotak = kotakMatriks();
 
@@ -60,6 +62,7 @@ export async function simpanHakAkses(dataFormulir: FormData) {
 /** Menghapus semua penyesuaian: setiap peran kembali ke bawaan. */
 export async function pulihkanHakBawaan() {
   const pengguna = await wajibHakAksi("hak-akses.kelola");
+  await wajibAksesPenuh(pengguna);
   const { count } = await db.hakAksesPeran.deleteMany();
   if (count) await catat(pengguna.id, pengguna.nama, `${count} penyesuaian dihapus; semua peran kembali ke bawaan`);
   revalidatePath(HALAMAN);

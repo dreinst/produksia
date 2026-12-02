@@ -1,5 +1,6 @@
 "use server";
 
+import { wajibAksesPenuh } from "@/lib/perusahaan";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -21,7 +22,7 @@ async function pastikanAkunPemetaanBersama(daftarAkunId: string[]): Promise<void
 }
 
 export async function simpanPemetaanAkun(dataFormulir: FormData) {
-  await wajibHakAksi("pemetaan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pemetaan.tulis"));
   const piutangUsahaId = String(dataFormulir.get("piutangUsahaId") ?? "");
   const persediaanId = String(dataFormulir.get("persediaanId") ?? "");
   const hppId = String(dataFormulir.get("hppId") ?? "");
@@ -71,7 +72,7 @@ export async function simpanPemetaanAkunFormulir(_sebelumnya: StatusFormulir, da
  * tiket/sponsor/booth, Pelanggan Umum), lalu kategori anggaran proyek bawaan dan pemetaan akunnya (D5 §8 no. 23).
  */
 export async function terapkanBaganAkun() {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const hasil = await terapkanBaganAkunStandar(db);
   await terapkanDataFlagship(db);
   // akun standar yang baru dibuat tetap dipetakan walaupun kategori bawaannya sudah ada (tinjauan P36 S1)
@@ -103,7 +104,7 @@ function bacaTahunBuku(nilai: string): number | null {
 
 /** Ganti tahun buku yang dibuka (dipakai dari kartu perusahaan di sidebar). */
 export async function gantiTahunBuku(dataFormulir: FormData) {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const tahunBuku = bacaTahunBuku(String(dataFormulir.get("tahunBuku") ?? "").trim());
   await db.pengaturanPerusahaan.upsert({ where: { id: "default" }, create: { id: "default", tahunBuku }, update: { tahunBuku } });
   revalidatePath("/", "layout");
@@ -119,7 +120,7 @@ export async function gantiTahunBukuFormulir(_sebelumnya: StatusFormulir, dataFo
  * (termasuk utama, baris "default") disimpan lewat ubahPerusahaan di aksi/perusahaan.ts.
  */
 export async function simpanPengaturanUmum(dataFormulir: FormData) {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const tahunBuku = bacaTahunBuku(String(dataFormulir.get("tahunBuku") ?? "").trim());
   // Alur persetujuan maker-checker: dimatikan berarti dokumen langsung dibukukan tanpa pemeriksa
   const wajibPersetujuan = dataFormulir.get("wajibPersetujuan") === "on";
@@ -151,6 +152,7 @@ function bacaKunci(label: string): string {
 
 export async function tambahPemetaanTambahan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pemetaan.tulis");
+  await wajibAksesPenuh(pengguna);
   const label = String(dataFormulir.get("label") ?? "").trim();
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const keterangan = String(dataFormulir.get("keterangan") ?? "").trim() || null;
@@ -166,7 +168,7 @@ export async function tambahPemetaanTambahan(dataFormulir: FormData) {
 }
 
 export async function ubahPemetaanTambahan(id: string, dataFormulir: FormData) {
-  await wajibHakAksi("pemetaan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pemetaan.tulis"));
   const akunId = String(dataFormulir.get("akunId") ?? "");
   if (!akunId) throw new Error("Akun wajib dipilih");
   await pastikanAkunRinci(db, [akunId]);
@@ -176,7 +178,7 @@ export async function ubahPemetaanTambahan(id: string, dataFormulir: FormData) {
 }
 
 export async function hapusPemetaanTambahan(id: string) {
-  await wajibHakAksi("pemetaan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pemetaan.tulis"));
   await db.pemetaanAkunTambahan.delete({ where: { id } });
   revalidatePath("/pengaturan/pemetaan-akun");
 }

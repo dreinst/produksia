@@ -263,7 +263,8 @@ export default function BilahSamping({
   const hariIni = new Date();
   const tahunBerjalan = tahunBuku === hariIni.getFullYear();
   const akhirTahunBuku = tahunBerjalan ? `${tahunBuku}-${String(hariIni.getMonth() + 1).padStart(2, "0")}-${String(hariIni.getDate()).padStart(2, "0")}` : `${tahunBuku}-12-31`;
-  const bolehGantiTahun = punyaHak(pengguna, "pengaturan.tulis");
+  // tahun buku berlaku untuk semua perusahaan: hanya pengguna berakses penuh (sama dengan syarat lingkup gabungan)
+  const bolehGantiTahun = punyaHak(pengguna, "pengaturan.tulis") && bolehGabungan;
   const gabungan = perusahaanAktif === null;
   const jumlahPerusahaanAktif = daftarPerusahaan.filter((p) => p.aktif).length;
 

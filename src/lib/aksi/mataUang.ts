@@ -6,7 +6,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { jalankanFormulir, jalankanFormulirHasil, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format } from "@/lib/uang";
 import { jalankanRevaluasi } from "@/lib/selisihKurs";
-import { lingkupPerusahaan, PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
+import { lingkupPerusahaan, PERUSAHAAN_UTAMA, wajibAksesPenuh } from "@/lib/perusahaan";
 
 /*
  * Pengaturan › Mata Uang & Kurs: daftar mata uang transaksi dan riwayat kursnya terhadap rupiah,
@@ -27,7 +27,7 @@ const MATA_UANG_STANDAR = [
 ] as const;
 
 export async function terapkanMataUangStandar() {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   let dibuat = 0;
   for (const mu of MATA_UANG_STANDAR) {
     const ada = await db.mataUang.findUnique({ where: { kode: mu.kode } });
@@ -46,7 +46,7 @@ function bacaKode(nilai: string): string {
 }
 
 export async function tambahMataUang(dataFormulir: FormData) {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const kode = bacaKode(String(dataFormulir.get("kode") ?? ""));
   const nama = String(dataFormulir.get("nama") ?? "").trim();
   const simbol = String(dataFormulir.get("simbol") ?? "").trim();
@@ -61,7 +61,7 @@ export async function tambahMataUang(dataFormulir: FormData) {
 }
 
 export async function ubahAktifMataUang(id: string, dataFormulir: FormData) {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const aktif = dataFormulir.get("aktif") === "on";
   const mu = await db.mataUang.findUniqueOrThrow({ where: { id } });
   if (mu.fungsional && !aktif) throw new Error(`${mu.kode} adalah mata uang fungsional (mata uang pelaporan), tidak bisa dinonaktifkan`);
@@ -70,7 +70,7 @@ export async function ubahAktifMataUang(id: string, dataFormulir: FormData) {
 }
 
 export async function hapusMataUang(id: string) {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const mu = await db.mataUang.findUniqueOrThrow({ where: { id } });
   if (mu.fungsional) throw new Error(`${mu.kode} adalah mata uang fungsional (mata uang pelaporan), tidak bisa dihapus`);
   const [jual, beli, pel, pem] = await Promise.all([
@@ -90,6 +90,7 @@ export async function hapusMataUang(id: string) {
 
 export async function catatKurs(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(pengguna);
   const mataUangId = String(dataFormulir.get("mataUangId") ?? "");
   const tanggalTeks = String(dataFormulir.get("tanggal") ?? "");
   const sumber = String(dataFormulir.get("sumber") ?? "").trim() || null;
@@ -112,7 +113,7 @@ export async function catatKurs(dataFormulir: FormData) {
 }
 
 export async function hapusKurs(id: string) {
-  await wajibHakAksi("pengaturan.tulis");
+  await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   await db.kursMataUang.delete({ where: { id } });
   revalidatePath(HALAMAN);
 }

@@ -51,6 +51,23 @@ export function aksesSemuaPerusahaan(akses: ReadonlySet<string> | null, semua: r
   return !akses || semua.every((p) => akses.has(p.id));
 }
 
+/**
+ * true bila pengguna berakses penuh: tanpa baris AksesPerusahaan (semua) atau barisnya mencakup semua perusahaan yang
+ * ada, termasuk arsip. Pengaturan global (tahun buku, pemetaan akun, mata uang, hak akses, tarif PPh 21) hanya untuk
+ * pengguna ini (keputusan user sesudah tahap 2 no. 5).
+ */
+export async function berAksesPenuh(pengguna: { id: string } | null | undefined): Promise<boolean> {
+  if (!pengguna) return true;
+  const akses = await aksesPerusahaan(pengguna.id);
+  if (!akses) return true;
+  return aksesSemuaPerusahaan(akses, await db.perusahaan.findMany({ select: { id: true } }));
+}
+
+/** Aksi server pengaturan global: tolak pengguna yang aksesnya dibatasi ke sebagian perusahaan. */
+export async function wajibAksesPenuh(pengguna: { id: string } | null | undefined): Promise<void> {
+  if (!(await berAksesPenuh(pengguna))) throw new Error("Pengaturan ini berlaku untuk semua perusahaan; hanya pengguna yang berakses ke semua perusahaan yang boleh mengubahnya");
+}
+
 /** Menolak bila pengguna tidak punya akses ke perusahaan itu. Pengguna kosong (skrip, seed) tidak diperiksa. */
 export async function pastikanAksesPerusahaan(pengguna: { id: string } | null, perusahaanId: string, klien: Klien = db): Promise<void> {
   if (!pengguna) return;
