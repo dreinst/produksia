@@ -698,3 +698,9 @@ export type PengaturanPemasaran = Prisma.PengaturanPemasaranModel
  * Riwayat perubahan dan verifikasi rekening karyawan (temuan tinjau T2 no. 4). Hanya 4 digit akhir yang disimpan.
  */
 export type LogRekeningKaryawan = Prisma.LogRekeningKaryawanModel
+/**
+ * Model RekapKehadiranDitolak
+ * Rekap kehadiran dari dproabsent yang ditolak 409 (versi lama, isi berbeda, atau rekap lama sudah dipakai Honor Event
+ * yang menunggu atau disetujui). Ditampilkan di halaman Penggajian supaya SDM tahu ada koreksi absen yang tertahan.
+ */
+export type RekapKehadiranDitolak = Prisma.RekapKehadiranDitolakModel

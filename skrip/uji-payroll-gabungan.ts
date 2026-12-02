@@ -184,6 +184,8 @@ async function main() {
     const v2 = await terimaRekap({ absenEventId: eventId, versi: 2, baris: baris2 });
     pastikan(v2.status === 201 && (v2.data as { diganti: boolean }).diganti, "versi 2 menggantikan versi 1 yang belum dipakai");
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 1, baris: baris1 })).status === 409, "versi lebih lama ditolak 409");
+    const tolak = await db.rekapKehadiranDitolak.findFirst({ where: { absenEventId: eventId, versi: 1 } });
+    pastikan(Boolean(tolak && tolak.alasan.includes("digantikan") && tolak.jumlahCrew === 3 && n(tolak.totalUpah) === 4_000_000), "penolakan 409 tercatat untuk halaman Penggajian (alasan, 3 crew, total 4.000.000)");
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 2, baris: baris2 })).status === 200, "versi sama dengan isi sama diterima ulang 200");
     pastikan((await terimaRekap({ absenEventId: eventId, versi: 2, baris: baris1 })).status === 409, "versi sama dengan isi berbeda ditolak 409");
 
@@ -316,6 +318,7 @@ async function bersihkan(perusahaanId: string) {
   const tautan = await db.tautanAcaraAbsen.findMany({ where: { OR: [{ proyekId: { in: proyek.map((p) => p.id) } }, { absenEventId: { in: karyawan.map((k) => k.absenUserId ?? -1) } }] }, select: { absenEventId: true } });
   const gaji = await db.penggajian.findMany({ where: { perusahaanId }, select: { id: true } });
   await db.rekapKehadiranMasuk.deleteMany({ where: { absenEventId: { in: [...tautan.map((t) => t.absenEventId), ...karyawan.map((k) => k.absenUserId ?? -1)] } } });
+  await db.rekapKehadiranDitolak.deleteMany({ where: { absenEventId: { in: [...tautan.map((t) => t.absenEventId), ...karyawan.map((k) => k.absenUserId ?? -1)] } } });
   await db.barisPenggajian.updateMany({ where: { penggajianId: { in: gaji.map((g) => g.id) } }, data: { lunasLewatGajiId: null } });
   await db.barisPenggajian.deleteMany({ where: { penggajianId: { in: gaji.map((g) => g.id) } } });
   await db.penggajian.deleteMany({ where: { perusahaanId } });
@@ -352,6 +355,7 @@ async function bersihkanDpro() {
   const tautan = await db.tautanAcaraAbsen.findMany({ where: { OR: [{ proyekId: { in: proyek.map((p) => p.id) } }, { absenEventId: { in: crew.map((k) => k.absenUserId ?? -1).flatMap((v) => [v, v + 7]) } }] }, select: { absenEventId: true } });
   const eventId = [...tautan.map((t) => t.absenEventId), ...crew.map((k) => k.absenUserId ?? -1).flatMap((v) => [v, v + 7])];
   await db.rekapKehadiranMasuk.deleteMany({ where: { OR: [{ absenEventId: { in: eventId } }, { penggajianId: { in: gaji.map((g) => g.id) } }] } });
+  await db.rekapKehadiranDitolak.deleteMany({ where: { absenEventId: { in: eventId } } });
   await db.barisPenggajian.updateMany({ where: { lunasLewatGajiId: { in: gaji.map((g) => g.id) } }, data: { lunasLewatGajiId: null } });
   await db.barisPenggajian.deleteMany({ where: { penggajianId: { in: gaji.map((g) => g.id) } } });
   await db.penggajian.deleteMany({ where: { id: { in: gaji.map((g) => g.id) } } });

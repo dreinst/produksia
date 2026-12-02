@@ -4254,3 +4254,21 @@ model LogRekeningKaryawan {
 
   @@index([karyawanId, waktu])
 }
+
+/// Rekap kehadiran dari dproabsent yang ditolak 409 (versi lama, isi berbeda, atau rekap lama sudah dipakai Honor Event
+/// yang menunggu atau disetujui). Ditampilkan di halaman Penggajian supaya SDM tahu ada koreksi absen yang tertahan.
+model RekapKehadiranDitolak {
+  id           String   @id @default(cuid())
+  absenEventId Int
+  versi        Int
+  hashIsi      String
+  alasan       String
+  jumlahCrew   Int
+  totalUpah    Decimal  @db.Decimal(18, 2)
+  pertamaPada  DateTime @default(now())
+  terakhirPada DateTime @default(now())
+  jumlahKirim  Int      @default(1)
+
+  @@unique([absenEventId, versi, hashIsi])
+  @@index([terakhirPada])
+}

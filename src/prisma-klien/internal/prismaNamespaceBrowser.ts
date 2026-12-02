@@ -166,7 +166,8 @@ export const ModelName = {
   Iklan: 'Iklan',
   MetrikIklan: 'MetrikIklan',
   PengaturanPemasaran: 'PengaturanPemasaran',
-  LogRekeningKaryawan: 'LogRekeningKaryawan'
+  LogRekeningKaryawan: 'LogRekeningKaryawan',
+  RekapKehadiranDitolak: 'RekapKehadiranDitolak'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2436,6 +2437,22 @@ export const LogRekeningKaryawanScalarFieldEnum = {
 } as const
 
 export type LogRekeningKaryawanScalarFieldEnum = (typeof LogRekeningKaryawanScalarFieldEnum)[keyof typeof LogRekeningKaryawanScalarFieldEnum]
+
+
+export const RekapKehadiranDitolakScalarFieldEnum = {
+  id: 'id',
+  absenEventId: 'absenEventId',
+  versi: 'versi',
+  hashIsi: 'hashIsi',
+  alasan: 'alasan',
+  jumlahCrew: 'jumlahCrew',
+  totalUpah: 'totalUpah',
+  pertamaPada: 'pertamaPada',
+  terakhirPada: 'terakhirPada',
+  jumlahKirim: 'jumlahKirim'
+} as const
+
+export type RekapKehadiranDitolakScalarFieldEnum = (typeof RekapKehadiranDitolakScalarFieldEnum)[keyof typeof RekapKehadiranDitolakScalarFieldEnum]
 
 
 export const SortOrder = {

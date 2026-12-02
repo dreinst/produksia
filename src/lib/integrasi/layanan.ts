@@ -195,7 +195,7 @@ export async function terimaRekap(data: unknown): Promise<Jawaban> {
   }
   const hashIsi = sha256Hex(jsonUrut(baris));
 
-  return db.$transaction(async (tx) => {
+  const hasil = await db.$transaction(async (tx) => {
     // satu acara diproses satu per satu
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('rekap-absen'), ${absenEventId})`;
     const sama = await tx.rekapKehadiranMasuk.findUnique({ where: { absenEventId_versi: { absenEventId, versi } } });
@@ -232,4 +232,15 @@ export async function terimaRekap(data: unknown): Promise<Jawaban> {
     });
     return jawab(201, { absenEventId, versi, diganti: aktif.length > 0 });
   });
+  if (hasil.status === 409) {
+    // catat penolakan supaya terlihat di halaman Penggajian; kiriman ulang yang sama hanya menambah hitungan
+    const alasan = String((hasil.data as { galat?: string }).galat ?? "Ditolak").slice(0, 300);
+    const totalUpah = jumlahkan(baris.map((x) => D(x.upah)));
+    await db.rekapKehadiranDitolak.upsert({
+      where: { absenEventId_versi_hashIsi: { absenEventId, versi, hashIsi } },
+      create: { absenEventId, versi, hashIsi, alasan, jumlahCrew: new Set(baris.map((x) => x.absenUserId)).size, totalUpah },
+      update: { alasan, terakhirPada: new Date(), jumlahKirim: { increment: 1 } },
+    });
+  }
+  return hasil;
 }
