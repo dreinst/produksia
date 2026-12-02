@@ -596,7 +596,7 @@ async function TabBiaya({
   const bolehKas = punyaHak(pengguna, "kas-keluar.buat");
   return (
     <section className="space-y-4">
-      <p className="text-sm text-slate-600">Biaya aktual dibaca dari jurnal yang bertanda proyek ini, sama dengan LPJ. Bagi hasil mitra tidak termasuk.</p>
+      <p className="text-sm text-slate-600">Biaya aktual dibaca dari baris jurnal yang bertanda proyek ini, sama dengan LPJ. Bagi hasil mitra tidak termasuk.</p>
       {(bolehTalangan || bolehKas) && (
         <div className="flex flex-wrap items-center gap-3">
           {bolehTalangan && (

@@ -84,7 +84,12 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
       include: { uangMuka: true, faktur: { include: { penerimaan: true, retur: { select: { total: true } } } } },
     }),
     klien.pesananPembelian.findMany({ where: { proyekId }, orderBy: { tanggal: "asc" }, include: { pemasok: { select: { nama: true } }, faktur: { include: { pembayaran: true, retur: { select: { total: true } } } } } }),
-    klien.jurnal.findMany({ where: { proyekId, sumber: { not: "PENUTUP" } }, include: { baris: { include: { akun: { select: { kode: true, nama: true, jenis: true, kasBank: true } } } } } }),
+    // dimensi proyek per baris (tahap 3): jurnal yang punya minimal satu baris proyek ini, dengan semua barisnya
+    klien.jurnal.findMany({
+      where: { sumber: { not: "PENUTUP" }, baris: { some: { proyekId } } },
+      orderBy: [{ tanggal: "asc" }, { nomor: "asc" }],
+      include: { baris: { include: { akun: { select: { kode: true, nama: true, jenis: true, kasBank: true } } } } },
+    }),
   ]);
   const sekarang = new Date();
   const faktur = pesanan.flatMap((ps) =>
@@ -106,17 +111,28 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
     const retur = jumlahkan(b.faktur.flatMap((f) => f.retur.map((r) => r.total)));
     return { id: b.id, nomor: b.nomor, tanggal: b.tanggal, pemasok: b.pemasok.nama, total: D(b.total), status: b.status, faktur: fb, dibayar, sisaHutang: fb.minus(dibayar).minus(retur) };
   });
-  // Laba rugi event dari jurnal bertanda proyek
+  // Laba rugi event dari baris jurnal bertanda proyek. Baris proyek lain dan baris tanpa proyek di jurnal yang sama
+  // tidak dihitung.
   const kumpul = new Map<string, { kode: string; nama: string; jenis: string; jumlah: Desimal }>();
   let kasMasuk = nol, kasKeluar = nol;
   const bebanLain: RingkasanProyek["pengeluaran"]["bebanLain"] = [];
   for (const j of jurnal) {
     let bebanJurnalIni = nol;
-    for (const b of j.baris) {
-      if (b.akun.kasBank) {
+    const milik = j.baris.filter((b) => b.proyekId === proyekId);
+    const kasMilik = milik.filter((b) => b.akun.kasBank);
+    if (kasMilik.length > 0) {
+      for (const b of kasMilik) {
         kasMasuk = kasMasuk.plus(b.debit);
         kasKeluar = kasKeluar.plus(b.kredit);
       }
+    } else if (j.baris.some((b) => b.akun.kasBank && b.proyekId === null)) {
+      // Kas Keluar yang dibagi ke beberapa proyek: satu baris kas tanpa proyek (supaya tetap cocok dengan satu mutasi
+      // bank di rekonsiliasi), jadi kas proyek ini = selisih baris lawan milik proyek ini (KEBIJAKAN-AKUNTANSI.md).
+      const bersih = jumlahkan(milik.map((b) => D(b.debit).minus(b.kredit)));
+      if (bersih.gt(0)) kasKeluar = kasKeluar.plus(bersih);
+      else kasMasuk = kasMasuk.minus(bersih);
+    }
+    for (const b of milik) {
       if (b.akun.jenis === "PENDAPATAN" || b.akun.jenis === "BEBAN") {
         const nilai = b.akun.jenis === "PENDAPATAN" ? D(b.kredit).minus(b.debit) : D(b.debit).minus(b.kredit);
         const ada = kumpul.get(b.akun.kode) ?? { kode: b.akun.kode, nama: b.akun.nama, jenis: b.akun.jenis, jumlah: nol };

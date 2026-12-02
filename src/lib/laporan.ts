@@ -67,7 +67,8 @@ export async function saldoAkunPeriode(klien: PrismaClient, dari: Date | null, s
     klien.akun.findMany({ orderBy: { kode: "asc" } }),
     klien.barisJurnal.groupBy({
       by: ["akunId"],
-      where: { jurnal: { tanggal: { ...(dari ? { gte: dari } : {}), lte: sampai }, ...(tanpaPenutup ? { sumber: { not: "PENUTUP" as const } } : {}), ...(opsi.proyekId ? { proyekId: opsi.proyekId } : {}), ...(opsi.perusahaanId ? { perusahaanId: opsi.perusahaanId } : {}) } },
+      // saringan proyek dibaca dari baris jurnal (tahap 3), saringan lain dari kepala jurnal
+      where: { ...(opsi.proyekId ? { proyekId: opsi.proyekId } : {}), jurnal: { tanggal: { ...(dari ? { gte: dari } : {}), lte: sampai }, ...(tanpaPenutup ? { sumber: { not: "PENUTUP" as const } } : {}), ...(opsi.perusahaanId ? { perusahaanId: opsi.perusahaanId } : {}) } },
       _sum: { debit: true, kredit: true },
     }),
   ]);
@@ -238,7 +239,7 @@ export async function hitungLabaRugiBulanan(klien: PrismaClient = db, tahun: num
       JOIN "Akun" a ON a."id" = bj."akunId"
       WHERE j."tanggal" >= ${dari} AND j."tanggal" <= ${sampai} AND j."sumber" <> 'PENUTUP'
         AND a."jenis" IN ('PENDAPATAN', 'BEBAN')
-        ${opsi.proyekId ? Prisma.sql`AND j."proyekId" = ${opsi.proyekId}` : Prisma.empty}
+        ${opsi.proyekId ? Prisma.sql`AND bj."proyekId" = ${opsi.proyekId}` : Prisma.empty}
         ${opsi.perusahaanId ? Prisma.sql`AND j."perusahaanId" = ${opsi.perusahaanId}` : Prisma.empty}
       GROUP BY 1, 2, 3`,
     klien.pemetaanAkun.findUnique({ where: { id: "default" } }),

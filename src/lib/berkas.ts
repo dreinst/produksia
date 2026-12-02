@@ -184,6 +184,8 @@ export const JENIS_LAMPIRAN = {
     ...dokumenLama("jurnal"),
     folderBawaan: "KEUANGAN",
     baca: async (klien, id) => {
+      // proyek lampiran = proyek kepala jurnal (tahap 3: terisi hanya bila semua baris berproyek sama); jurnal yang
+      // dibagi ke beberapa proyek tidak membatasi lampirannya ke satu proyek
       const d = await klien.jurnal.findUnique({ where: { id }, select: { perusahaanId: true, proyekId: true, nomor: true } });
       return d ? { perusahaanId: d.perusahaanId, proyekId: d.proyekId, label: d.nomor } : null;
     },

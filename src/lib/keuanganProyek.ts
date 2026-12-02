@@ -255,11 +255,11 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
     klien.rencanaTermin.groupBy({ by: ["pesananId"], where: { ditagihPada: { not: null }, pesanan: { proyekId: { in: ids } } }, _sum: { jumlah: true } }),
     klien.barisAnggaranProyek.groupBy({ by: ["proyekId", "kategoriId"], where: { proyekId: { in: ids } }, _sum: { rencana: true } }),
     klien.$queryRaw<{ proyekId: string; akunId: string; d: Desimal | null; k: Desimal | null }[]>`
-      SELECT j."proyekId", b."akunId", SUM(b."debit") AS d, SUM(b."kredit") AS k
+      SELECT b."proyekId", b."akunId", SUM(b."debit") AS d, SUM(b."kredit") AS k
       FROM "BarisJurnal" b
       JOIN "Jurnal" j ON j."id" = b."jurnalId"
       JOIN "Akun" a ON a."id" = b."akunId"
-      WHERE a."jenis" = 'BEBAN' AND j."sumber" <> 'PENUTUP' AND j."proyekId" IN (${Prisma.join(ids)})
+      WHERE a."jenis" = 'BEBAN' AND j."sumber" <> 'PENUTUP' AND b."proyekId" IN (${Prisma.join(ids)})
       GROUP BY 1, 2`,
     muatPetaKategori(klien),
     akunKeuanganProyek(klien),
@@ -454,10 +454,11 @@ export async function rincianRealisasi(
   if (!proyek) return { baris: [], terpotong: false, batas, bagiLabaTersembunyi: opsi.denganBagiHasil ? null : D(0) };
   const akunPeran = await akunKeuanganProyek(klien);
   const idBagi = akunPeran.bebanBagiHasil?.id ?? null;
-  const syaratJurnal = { proyekId, sumber: { not: "PENUTUP" as const } };
+  // dimensi proyek dibaca dari baris jurnal (tahap 3), bukan dari kepala jurnal
+  const syaratJurnal = { sumber: { not: "PENUTUP" as const } };
   const sembunyikan = !opsi.denganBagiHasil && idBagi !== null;
   const hasil = await klien.barisJurnal.findMany({
-    where: { akun: { jenis: "BEBAN" }, jurnal: syaratJurnal, ...(sembunyikan ? { akunId: { not: idBagi } } : {}) },
+    where: { proyekId, akun: { jenis: "BEBAN" }, jurnal: syaratJurnal, ...(sembunyikan ? { akunId: { not: idBagi } } : {}) },
     orderBy: [{ jurnal: { tanggal: "desc" } }, { jurnal: { nomor: "asc" } }, { id: "asc" }],
     take: batas + 1,
     select: {
@@ -479,7 +480,7 @@ export async function rincianRealisasi(
   if (!opsi.denganBagiHasil) {
     if (idBagi === null) bagiLabaTersembunyi = D(0);
     else {
-      const agr = await klien.barisJurnal.aggregate({ where: { akunId: idBagi, jurnal: syaratJurnal }, _sum: { debit: true, kredit: true } });
+      const agr = await klien.barisJurnal.aggregate({ where: { proyekId, akunId: idBagi, jurnal: syaratJurnal }, _sum: { debit: true, kredit: true } });
       bagiLabaTersembunyi = D(agr._sum.debit ?? 0).minus(D(agr._sum.kredit ?? 0));
     }
   }

@@ -42,7 +42,7 @@ export default async function HalamanKeuanganProyek({ searchParams }: { searchPa
       <KepalaHalaman
         jejak={[{ label: "Proyek & Event", href: "/proyek" }, { label: "Keuangan Proyek" }]}
         judul="Keuangan Proyek"
-        subjudul="Anggaran, biaya aktual, dan margin per proyek. Pendapatan dihitung tanpa PPN; biaya diambil dari jurnal yang bertanda proyek."
+        subjudul="Anggaran, biaya aktual, dan margin per proyek. Pendapatan dihitung tanpa PPN; biaya diambil dari baris jurnal yang bertanda proyek."
         aksi={
           punyaHak(pengguna, "kategori-anggaran.ubah") ? (
             <Link href="/pengaturan/kategori-anggaran" className="tombol tombol-garis">

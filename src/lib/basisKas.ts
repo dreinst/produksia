@@ -71,12 +71,20 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
     akunPemetaanTambahan(klien, KUNCI_AKUN_FEE),
   ]);
   const idKas = akunKas.map((a) => a.id);
+  // Saringan proyek dibaca dari baris jurnal (tahap 3): jurnal kas yang punya baris proyek itu, dan hanya baris proyek
+  // itu yang dihitung. Baris kas sendiri dilewati di bawah, jadi Kas Keluar yang dibagi ke beberapa proyek (satu baris
+  // kas tanpa proyek) tetap terbagi menurut baris lawannya.
+  const proyekId = opsi.proyekId || null;
   const daftarJurnal = await klien.jurnal.findMany({
-    where: { tanggal: { gte: dari, lte: sampai }, baris: { some: { akunId: { in: idKas } } }, ...(opsi.proyekId ? { proyekId: opsi.proyekId } : {}), ...(p ? { perusahaanId: p } : {}) },
+    where: {
+      tanggal: { gte: dari, lte: sampai },
+      AND: [{ baris: { some: { akunId: { in: idKas } } } }, ...(proyekId ? [{ baris: { some: { proyekId } } }] : [])],
+      ...(p ? { perusahaanId: p } : {}),
+    },
     select: {
       id: true,
       tanggal: true,
-      baris: { select: { akunId: true, debit: true, kredit: true, akun: { select: { jenis: true, kode: true, kasBank: true } } } },
+      baris: { ...(proyekId ? { where: { proyekId } } : {}), select: { akunId: true, debit: true, kredit: true, akun: { select: { jenis: true, kode: true, kasBank: true } } } },
       penerimaanPenjualan: {
         select: {
           pelanggan: { select: { id: true, kode: true, nama: true } },
