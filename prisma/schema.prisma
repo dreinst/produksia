@@ -905,6 +905,10 @@ model Barang {
   sumber               String?
   /// harga katalog belum ditetapkan (harga jual 0 bukan harga sungguhan)
   hargaBelumDitetapkan Boolean               @default(false)
+  /// titipan atau milik klien (hadiah uang, voucher, honor juri), bukan produk DPRO: selalu nonaktif di katalog
+  titipanKlien         Boolean               @default(false)
+  /// keterangan asal data, mis. nama baris di proposal sumber dan catatan selisihnya
+  keteranganSumber     String?
   komponenPaket        KomponenPaketBarang[] @relation("PaketBarang")
   dipakaiPaket         KomponenPaketBarang[] @relation("KomponenBarang")
   riwayatHarga         RiwayatHargaBarang[]

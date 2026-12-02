@@ -7,18 +7,45 @@
   "catatanUmum": [
     "Baris info 'WIB Hotel : Golden Tulip, Jml Peserta 200 Orang' dan baris ringkasan kategori (qty x harga rata-rata, subtotal) tidak dimasukkan sebagai item.",
     "Tanda petik di awal teks hasil Excel (mis. 'Special Effect, 'Overall Best Gross) dibuang.",
-    "Item tanpa durasi di PDF disimpan tanpa satuan durasi."
+    "Item tanpa durasi di PDF disimpan tanpa satuan durasi.",
+    "Bagian 'kategori' menyalin proposal apa adanya untuk mencocokkan total. Yang ditulis ke basis data adalah bagian 'katalog': item yang dipakai ulang dengan nama generik, dikelompokkan per lini layanan DPRO. Setiap item menyebut nomor baris asalnya di 'asal'."
   ],
   "kategori": [
     {
       "kode": "A",
       "nama": "Jeep Wisata",
       "totalPdf": 95885000,
-      "pengali": { "jumlah": 151, "satuan": "Pax", "catatan": "Harga item per pax; baris kategori di PDF: 151 Pax x Rp 635.000 = Rp 95.885.000" },
+      "pengali": {
+        "jumlah": 151,
+        "satuan": "Pax",
+        "catatan": "Harga item per pax; baris kategori di PDF: 151 Pax x Rp 635.000 = Rp 95.885.000"
+      },
       "item": [
-        { "no": "A1", "nama": "Ceremony Closing Ceremony (Flare, Musik & Sound)", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 20000 },
-        { "no": "A2", "nama": "Adventure Jeep (include jas hujan, coffee break & Lunch)", "deskripsi": "Rute : Hotel - trip desa - Brakseng - Coban Talun", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 450000 },
-        { "no": "A3", "nama": "Polo shirt (Merah Maroon + bordir logo BMPD)", "qty": 1, "satuan": "Pcs", "durasi": "Event", "harga": 165000 }
+        {
+          "no": "A1",
+          "nama": "Ceremony Closing Ceremony (Flare, Musik & Sound)",
+          "qty": 1,
+          "satuan": "Paket",
+          "durasi": "Event",
+          "harga": 20000
+        },
+        {
+          "no": "A2",
+          "nama": "Adventure Jeep (include jas hujan, coffee break & Lunch)",
+          "deskripsi": "Rute : Hotel - trip desa - Brakseng - Coban Talun",
+          "qty": 1,
+          "satuan": "Pax",
+          "durasi": "Event",
+          "harga": 450000
+        },
+        {
+          "no": "A3",
+          "nama": "Polo shirt (Merah Maroon + bordir logo BMPD)",
+          "qty": 1,
+          "satuan": "Pcs",
+          "durasi": "Event",
+          "harga": 165000
+        }
       ]
     },
     {
@@ -26,17 +53,71 @@
       "nama": "Golf",
       "totalPdf": 166364500,
       "item": [
-        { "no": "B1", "nama": "Flag Off Tournament Golf", "qty": 1, "satuan": "Paket", "durasi": "Day", "harga": 1200000, "jumlahPdf": 1200000 },
         {
-          "no": "B2", "nama": "Tournament Golf", "qty": 62, "satuan": "Pax", "durasi": null, "harga": 1929750, "jumlahPdf": 119644500,
+          "no": "B1",
+          "nama": "Flag Off Tournament Golf",
+          "qty": 1,
+          "satuan": "Paket",
+          "durasi": "Day",
+          "harga": 1200000,
+          "jumlahPdf": 1200000
+        },
+        {
+          "no": "B2",
+          "nama": "Tournament Golf",
+          "qty": 62,
+          "satuan": "Pax",
+          "durasi": null,
+          "harga": 1929750,
+          "jumlahPdf": 119644500,
           "kategoriKomponen": "Komponen Tournament Golf",
           "catatan": "Paket; huruf sub-item di PDF a, b, c, d, f (tanpa e).",
           "komponen": [
-            { "no": "B2a", "nama": "Green Fee (Include : Simple Breakfast, Lunch & Scooring)", "jumlahPerPaket": 1, "qty": 62, "satuan": "Pax", "durasi": "Day", "harga": 1512500 },
-            { "no": "B2b", "nama": "Bola (1 Sleeve / Person)", "jumlahPerPaket": 1, "qty": 62, "satuan": "Sleeve", "durasi": "Day", "harga": 312250 },
-            { "no": "B2c", "nama": "Coolbox (2 Air Mineral, 1 Pocari)", "jumlahPerPaket": 1, "qty": 62, "satuan": "Pax", "durasi": "Day", "harga": 75000 },
-            { "no": "B2d", "nama": "Spunbond (Bola & Handuk)", "jumlahPerPaket": 1, "qty": 62, "satuan": "Pcs", "durasi": "Day", "harga": 5000 },
-            { "no": "B2f", "nama": "Mini - SportTowell", "jumlahPerPaket": 1, "qty": 62, "satuan": "Pcs", "durasi": "Day", "harga": 25000 }
+            {
+              "no": "B2a",
+              "nama": "Green Fee (Include : Simple Breakfast, Lunch & Scooring)",
+              "jumlahPerPaket": 1,
+              "qty": 62,
+              "satuan": "Pax",
+              "durasi": "Day",
+              "harga": 1512500
+            },
+            {
+              "no": "B2b",
+              "nama": "Bola (1 Sleeve / Person)",
+              "jumlahPerPaket": 1,
+              "qty": 62,
+              "satuan": "Sleeve",
+              "durasi": "Day",
+              "harga": 312250
+            },
+            {
+              "no": "B2c",
+              "nama": "Coolbox (2 Air Mineral, 1 Pocari)",
+              "jumlahPerPaket": 1,
+              "qty": 62,
+              "satuan": "Pax",
+              "durasi": "Day",
+              "harga": 75000
+            },
+            {
+              "no": "B2d",
+              "nama": "Spunbond (Bola & Handuk)",
+              "jumlahPerPaket": 1,
+              "qty": 62,
+              "satuan": "Pcs",
+              "durasi": "Day",
+              "harga": 5000
+            },
+            {
+              "no": "B2f",
+              "nama": "Mini - SportTowell",
+              "jumlahPerPaket": 1,
+              "qty": 62,
+              "satuan": "Pcs",
+              "durasi": "Day",
+              "harga": 25000
+            }
           ]
         }
       ],
@@ -46,21 +127,141 @@
           "judulPdf": "B.3 Perlengkapan",
           "subtotalPdf": 45520000,
           "item": [
-            { "no": "B3a", "nama": "Fore Caddie Fee (3 keterampilan)", "qty": 3, "satuan": "Orang", "durasi": "Day", "harga": 300000, "jumlahPdf": 900000 },
-            { "no": "B3b", "nama": "Print Backdrop Opening Ceremonial Putting Green 3*4m", "qty": 1, "satuan": "Pcs", "durasi": "Day", "harga": 480000, "jumlahPdf": 480000 },
-            { "no": "B3c", "nama": "Print Banner Hole in One 2,55*1,25m - 4 Hole Par 3 (By BMPD)", "qty": 4, "satuan": "Pcs", "durasi": "Event", "harga": 510000, "jumlahPdf": 2040000 },
-            { "no": "B3d", "nama": "Print Banner Backdrop Registrasi di Lobby 3*4m", "qty": 1, "satuan": "Pcs", "durasi": "Day", "harga": 480000, "jumlahPdf": 480000 },
-            { "no": "B3e", "nama": "Print Banner keterampilan (LD, NTP, NTL) 1*2m", "qty": 3, "satuan": "Pcs", "durasi": "Event", "harga": 240000, "jumlahPdf": 720000 },
-            { "no": "B3f", "nama": "Print Welcome Banner 1*5m", "qty": 1, "satuan": "Pcs", "durasi": "Event", "harga": 240000, "jumlahPdf": 240000 },
-            { "no": "B3g", "nama": "Backdrop Ballroom 3*6m", "qty": 1, "satuan": "Pcs", "durasi": "Day", "harga": 5000000, "jumlahPdf": 5000000 },
-            { "no": "B3h", "nama": "Pawang", "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 3500000, "jumlahPdf": 3500000 },
-            { "no": "B3i", "nama": "MC", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 1500000, "jumlahPdf": 1500000 },
-            { "no": "B3j", "nama": "Caddie Tip", "qty": 62, "satuan": "Paket", "durasi": "Day", "harga": 300000, "jumlahPdf": 18600000 },
-            { "no": "B3k", "nama": "CO2 Jet Putting Ceremony", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 2000000, "jumlahPdf": 2000000 },
-            { "no": "B3l", "nama": "Mini Garden Putting Ceremony 4m", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 2000000, "jumlahPdf": 2000000 },
-            { "no": "B3m", "nama": "Snack Pisang rebus, Telur rebus dan Jagung rebus di Hole 9 &14 (Par 3) + Aqua Cube", "qty": 2, "satuan": "Paket", "durasi": "Event", "harga": 1000000, "jumlahPdf": 2000000 },
-            { "no": "B3n", "nama": "Asuransi", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 5060000, "jumlahPdf": 5060000 },
-            { "no": "B3o", "nama": "Sewa Golf Cart", "qty": 2, "satuan": "Unit", "durasi": "Event", "harga": 500000, "jumlahPdf": 1000000 }
+            {
+              "no": "B3a",
+              "nama": "Fore Caddie Fee (3 keterampilan)",
+              "qty": 3,
+              "satuan": "Orang",
+              "durasi": "Day",
+              "harga": 300000,
+              "jumlahPdf": 900000
+            },
+            {
+              "no": "B3b",
+              "nama": "Print Backdrop Opening Ceremonial Putting Green 3*4m",
+              "qty": 1,
+              "satuan": "Pcs",
+              "durasi": "Day",
+              "harga": 480000,
+              "jumlahPdf": 480000
+            },
+            {
+              "no": "B3c",
+              "nama": "Print Banner Hole in One 2,55*1,25m - 4 Hole Par 3 (By BMPD)",
+              "qty": 4,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 510000,
+              "jumlahPdf": 2040000
+            },
+            {
+              "no": "B3d",
+              "nama": "Print Banner Backdrop Registrasi di Lobby 3*4m",
+              "qty": 1,
+              "satuan": "Pcs",
+              "durasi": "Day",
+              "harga": 480000,
+              "jumlahPdf": 480000
+            },
+            {
+              "no": "B3e",
+              "nama": "Print Banner keterampilan (LD, NTP, NTL) 1*2m",
+              "qty": 3,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 240000,
+              "jumlahPdf": 720000
+            },
+            {
+              "no": "B3f",
+              "nama": "Print Welcome Banner 1*5m",
+              "qty": 1,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 240000,
+              "jumlahPdf": 240000
+            },
+            {
+              "no": "B3g",
+              "nama": "Backdrop Ballroom 3*6m",
+              "qty": 1,
+              "satuan": "Pcs",
+              "durasi": "Day",
+              "harga": 5000000,
+              "jumlahPdf": 5000000
+            },
+            {
+              "no": "B3h",
+              "nama": "Pawang",
+              "qty": 1,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 3500000,
+              "jumlahPdf": 3500000
+            },
+            {
+              "no": "B3i",
+              "nama": "MC",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 1500000,
+              "jumlahPdf": 1500000
+            },
+            {
+              "no": "B3j",
+              "nama": "Caddie Tip",
+              "qty": 62,
+              "satuan": "Paket",
+              "durasi": "Day",
+              "harga": 300000,
+              "jumlahPdf": 18600000
+            },
+            {
+              "no": "B3k",
+              "nama": "CO2 Jet Putting Ceremony",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 2000000,
+              "jumlahPdf": 2000000
+            },
+            {
+              "no": "B3l",
+              "nama": "Mini Garden Putting Ceremony 4m",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 2000000,
+              "jumlahPdf": 2000000
+            },
+            {
+              "no": "B3m",
+              "nama": "Snack Pisang rebus, Telur rebus dan Jagung rebus di Hole 9 &14 (Par 3) + Aqua Cube",
+              "qty": 2,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 1000000,
+              "jumlahPdf": 2000000
+            },
+            {
+              "no": "B3n",
+              "nama": "Asuransi",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 5060000,
+              "jumlahPdf": 5060000
+            },
+            {
+              "no": "B3o",
+              "nama": "Sewa Golf Cart",
+              "qty": 2,
+              "satuan": "Unit",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 1000000
+            }
           ]
         }
       ]
@@ -73,40 +274,244 @@
         {
           "nama": "Seminar Sistem Pembayaran Terkini",
           "item": [
-            { "no": "CS1", "nama": "Registrasi - manual", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 0, "jumlahPdf": null, "hargaBelumDitetapkan": true, "catatan": "Di PDF tanpa qty, satuan, harga, dan jumlah; satuan Paket diisi agar item sah." },
-            { "no": "CS2", "nama": "Opening Mc - Mima Ilham", "qty": 2, "satuan": "Orang", "durasi": "Event", "harga": 4000000, "jumlahPdf": 8000000 },
-            { "no": "CS3", "nama": "Materi dari Narsum APSI (Honor Narsum & akomodasi)", "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 0, "jumlahPdf": 0, "hargaBelumDitetapkan": true, "catatan": "Unit cost di PDF Rp 15.000.000 tetapi jumlahnya Rp - (tidak ditagihkan di proposal ini)." }
+            {
+              "no": "CS1",
+              "nama": "Registrasi - manual",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 0,
+              "jumlahPdf": null,
+              "hargaBelumDitetapkan": true,
+              "catatan": "Di PDF tanpa qty, satuan, harga, dan jumlah; satuan Paket diisi agar item sah."
+            },
+            {
+              "no": "CS2",
+              "nama": "Opening Mc - Mima Ilham",
+              "qty": 2,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 4000000,
+              "jumlahPdf": 8000000
+            },
+            {
+              "no": "CS3",
+              "nama": "Materi dari Narsum APSI (Honor Narsum & akomodasi)",
+              "qty": 1,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 0,
+              "jumlahPdf": 0,
+              "hargaBelumDitetapkan": true,
+              "catatan": "Unit cost di PDF Rp 15.000.000 tetapi jumlahnya Rp - (tidak ditagihkan di proposal ini)."
+            }
           ]
         },
         {
           "nama": "Gala Dinner",
           "item": [
-            { "no": "CG1", "nama": "Paket Gala Dinner Halfday Golden Tulip (2x CB & 1x Dinner)", "qty": 225, "satuan": "Pax", "durasi": "Event", "harga": 200000, "jumlahPdf": 45000000 },
-            { "no": "CG2", "nama": "Registrasi, Photobooth AI Movie - unlimited 3 jam, file only", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 13500000, "jumlahPdf": 13500000 },
-            { "no": "CG3", "nama": "Usher", "qty": 6, "satuan": "Orang", "durasi": "Event", "harga": 500000, "jumlahPdf": 3000000 },
-            { "no": "CG4", "nama": "Bonanova Band", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 8500000, "jumlahPdf": 8500000 },
-            { "no": "CG5", "nama": "Opening Mc - Mima Ilham", "qty": 2, "satuan": "Orang", "durasi": "Event", "harga": 4000000, "jumlahPdf": 8000000 },
-            { "no": "CG6", "nama": "Sewa Kostum Bantengan & 1 x perform opening dancer", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 3500000, "jumlahPdf": 3500000 },
-            { "no": "CG7", "nama": "Penampilan Pemenang Idol MPP (Duet)", "qty": 4, "satuan": "Orang", "durasi": "Event", "harga": 0, "jumlahPdf": 0, "hargaBelumDitetapkan": true, "catatan": "Harga dan jumlah di PDF Rp -." },
-            { "no": "CG8", "nama": "Doorprize (Voucher MAP) (5jt,3jt,2jt, 250-10, 500-10, 750-10)", "qty": 250, "satuan": "Lembar", "durasi": "Event", "harga": 100000, "jumlahPdf": 25000000 },
-            { "no": "CG9", "nama": "Juri Perform BMPD", "qty": 3, "satuan": "Orang", "durasi": "Event", "harga": 3500000, "jumlahPdf": 10500000 },
-            { "no": "CG10", "nama": "Piala BMPD (Best Actor/Actrees, best dresscode, skenario terbaik, musik terbaik, dll) - 2D", "qty": 9, "satuan": "Pcs", "durasi": "Event", "harga": 500000, "jumlahPdf": 4500000 },
-            { "no": "CG11", "nama": "Piala Oscar (Best Perform)- 3D", "qty": 1, "satuan": "Pcs", "durasi": "Event", "harga": 1100000, "jumlahPdf": 1100000 },
-            { "no": "CG12", "nama": "Mockup Grandprize", "qty": 3, "satuan": "Pcs", "durasi": "Event", "harga": 200000, "jumlahPdf": 600000 },
             {
-              "no": "CG13", "nama": "Hadiah Movie Award", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 10250000, "jumlahPdf": 10250000,
+              "no": "CG1",
+              "nama": "Paket Gala Dinner Halfday Golden Tulip (2x CB & 1x Dinner)",
+              "qty": 225,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 200000,
+              "jumlahPdf": 45000000
+            },
+            {
+              "no": "CG2",
+              "nama": "Registrasi, Photobooth AI Movie - unlimited 3 jam, file only",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 13500000,
+              "jumlahPdf": 13500000
+            },
+            {
+              "no": "CG3",
+              "nama": "Usher",
+              "qty": 6,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 3000000
+            },
+            {
+              "no": "CG4",
+              "nama": "Bonanova Band",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 8500000,
+              "jumlahPdf": 8500000
+            },
+            {
+              "no": "CG5",
+              "nama": "Opening Mc - Mima Ilham",
+              "qty": 2,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 4000000,
+              "jumlahPdf": 8000000
+            },
+            {
+              "no": "CG6",
+              "nama": "Sewa Kostum Bantengan & 1 x perform opening dancer",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 3500000,
+              "jumlahPdf": 3500000
+            },
+            {
+              "no": "CG7",
+              "nama": "Penampilan Pemenang Idol MPP (Duet)",
+              "qty": 4,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 0,
+              "jumlahPdf": 0,
+              "hargaBelumDitetapkan": true,
+              "catatan": "Harga dan jumlah di PDF Rp -."
+            },
+            {
+              "no": "CG8",
+              "nama": "Doorprize (Voucher MAP) (5jt,3jt,2jt, 250-10, 500-10, 750-10)",
+              "qty": 250,
+              "satuan": "Lembar",
+              "durasi": "Event",
+              "harga": 100000,
+              "jumlahPdf": 25000000
+            },
+            {
+              "no": "CG9",
+              "nama": "Juri Perform BMPD",
+              "qty": 3,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 3500000,
+              "jumlahPdf": 10500000
+            },
+            {
+              "no": "CG10",
+              "nama": "Piala BMPD (Best Actor/Actrees, best dresscode, skenario terbaik, musik terbaik, dll) - 2D",
+              "qty": 9,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 4500000
+            },
+            {
+              "no": "CG11",
+              "nama": "Piala Oscar (Best Perform)- 3D",
+              "qty": 1,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 1100000,
+              "jumlahPdf": 1100000
+            },
+            {
+              "no": "CG12",
+              "nama": "Mockup Grandprize",
+              "qty": 3,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 200000,
+              "jumlahPdf": 600000
+            },
+            {
+              "no": "CG13",
+              "nama": "Hadiah Movie Award",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 10250000,
+              "jumlahPdf": 10250000,
               "kategoriKomponen": "Komponen Hadiah Movie Award",
               "catatan": "Paket; di PDF baris induk hanya berisi jumlah Rp 10.250.000, sub-item a sampai i berisi harga tanpa jumlah.",
               "komponen": [
-                { "no": "CG13a", "nama": "Best Performance 1 - Trophy 3D", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 2500000 },
-                { "no": "CG13b", "nama": "Best Performance 2 - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 2000000 },
-                { "no": "CG13c", "nama": "Best Performance 3 - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 1750000 },
-                { "no": "CG13d", "nama": "Best Performance 4 - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 1500000 },
-                { "no": "CG13e", "nama": "Best Actor - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 500000 },
-                { "no": "CG13f", "nama": "Best Actress - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 500000 },
-                { "no": "CG13g", "nama": "Best Music - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 500000 },
-                { "no": "CG13h", "nama": "Best Script - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 500000 },
-                { "no": "CG13i", "nama": "Best Costum - Akrilik", "jumlahPerPaket": 1, "qty": 1, "satuan": "Team", "durasi": "Event", "harga": 500000 }
+                {
+                  "no": "CG13a",
+                  "nama": "Best Performance 1 - Trophy 3D",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 2500000
+                },
+                {
+                  "no": "CG13b",
+                  "nama": "Best Performance 2 - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 2000000
+                },
+                {
+                  "no": "CG13c",
+                  "nama": "Best Performance 3 - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 1750000
+                },
+                {
+                  "no": "CG13d",
+                  "nama": "Best Performance 4 - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 1500000
+                },
+                {
+                  "no": "CG13e",
+                  "nama": "Best Actor - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Orang",
+                  "durasi": "Event",
+                  "harga": 500000
+                },
+                {
+                  "no": "CG13f",
+                  "nama": "Best Actress - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Orang",
+                  "durasi": "Event",
+                  "harga": 500000
+                },
+                {
+                  "no": "CG13g",
+                  "nama": "Best Music - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 500000
+                },
+                {
+                  "no": "CG13h",
+                  "nama": "Best Script - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 500000
+                },
+                {
+                  "no": "CG13i",
+                  "nama": "Best Costum - Akrilik",
+                  "jumlahPerPaket": 1,
+                  "qty": 1,
+                  "satuan": "Team",
+                  "durasi": "Event",
+                  "harga": 500000
+                }
               ]
             }
           ]
@@ -116,20 +521,132 @@
           "judulPdf": "C.14 Hadiah Turnamen Golf, A Kategori Hadiah",
           "subtotalPdf": 12000000,
           "item": [
-            { "no": "CHA1", "nama": "Flight A - Best Gross", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 1000000, "jumlahPdf": 1000000 },
-            { "no": "CHA2", "nama": "Flight A - Best Nett", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-            { "no": "CHA3", "nama": "Flight A - Runner Up Net", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 500000, "jumlahPdf": 500000 },
-            { "no": "CHA4", "nama": "Flight B - Best Gross", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 1000000, "jumlahPdf": 1000000 },
-            { "no": "CHA5", "nama": "Flight B - Best Nett", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-            { "no": "CHA6", "nama": "Flight B - Runner Up Net", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 500000, "jumlahPdf": 500000 },
-            { "no": "CHA7", "nama": "Flight C - Best Gross", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 1000000, "jumlahPdf": 1000000 },
-            { "no": "CHA8", "nama": "Flight C - Best Nett", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-            { "no": "CHA9", "nama": "Flight C - Runner Up Net", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 500000, "jumlahPdf": 500000 },
-            { "no": "CHA10", "nama": "Longest Drive", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-            { "no": "CHA11", "nama": "Nearest To The Pin", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-            { "no": "CHA12", "nama": "Nearest To The Line", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-            { "no": "CHA13", "nama": "Overall Best Gross", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 1500000, "jumlahPdf": 1500000 },
-            { "no": "CHA14", "nama": "Overall Best Net", "qty": 1, "satuan": "Pax", "durasi": "Event", "harga": 1500000, "jumlahPdf": 1500000 }
+            {
+              "no": "CHA1",
+              "nama": "Flight A - Best Gross",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 1000000,
+              "jumlahPdf": 1000000
+            },
+            {
+              "no": "CHA2",
+              "nama": "Flight A - Best Nett",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 750000,
+              "jumlahPdf": 750000
+            },
+            {
+              "no": "CHA3",
+              "nama": "Flight A - Runner Up Net",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 500000
+            },
+            {
+              "no": "CHA4",
+              "nama": "Flight B - Best Gross",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 1000000,
+              "jumlahPdf": 1000000
+            },
+            {
+              "no": "CHA5",
+              "nama": "Flight B - Best Nett",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 750000,
+              "jumlahPdf": 750000
+            },
+            {
+              "no": "CHA6",
+              "nama": "Flight B - Runner Up Net",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 500000
+            },
+            {
+              "no": "CHA7",
+              "nama": "Flight C - Best Gross",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 1000000,
+              "jumlahPdf": 1000000
+            },
+            {
+              "no": "CHA8",
+              "nama": "Flight C - Best Nett",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 750000,
+              "jumlahPdf": 750000
+            },
+            {
+              "no": "CHA9",
+              "nama": "Flight C - Runner Up Net",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 500000
+            },
+            {
+              "no": "CHA10",
+              "nama": "Longest Drive",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 750000,
+              "jumlahPdf": 750000
+            },
+            {
+              "no": "CHA11",
+              "nama": "Nearest To The Pin",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 750000,
+              "jumlahPdf": 750000
+            },
+            {
+              "no": "CHA12",
+              "nama": "Nearest To The Line",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 750000,
+              "jumlahPdf": 750000
+            },
+            {
+              "no": "CHA13",
+              "nama": "Overall Best Gross",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 1500000,
+              "jumlahPdf": 1500000
+            },
+            {
+              "no": "CHA14",
+              "nama": "Overall Best Net",
+              "qty": 1,
+              "satuan": "Pax",
+              "durasi": "Event",
+              "harga": 1500000,
+              "jumlahPdf": 1500000
+            }
           ]
         },
         {
@@ -137,10 +654,42 @@
           "judulPdf": "C.14 Hadiah Turnamen Golf, B Kategori Juara BMPD",
           "subtotalPdf": 17500000,
           "item": [
-            { "no": "CHB1", "nama": "Best Team 1", "qty": 5, "satuan": "Orang", "durasi": "Event", "harga": 1500000, "jumlahPdf": 7500000 },
-            { "no": "CHB2", "nama": "Best Team 2", "qty": 5, "satuan": "Orang", "durasi": "Event", "harga": 1000000, "jumlahPdf": 5000000 },
-            { "no": "CHB3", "nama": "Best Team 3", "qty": 5, "satuan": "Orang", "durasi": "Event", "harga": 600000, "jumlahPdf": 3000000 },
-            { "no": "CHB4", "nama": "Best Team 4", "qty": 5, "satuan": "Orang", "durasi": "Event", "harga": 400000, "jumlahPdf": 2000000 }
+            {
+              "no": "CHB1",
+              "nama": "Best Team 1",
+              "qty": 5,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 1500000,
+              "jumlahPdf": 7500000
+            },
+            {
+              "no": "CHB2",
+              "nama": "Best Team 2",
+              "qty": 5,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 1000000,
+              "jumlahPdf": 5000000
+            },
+            {
+              "no": "CHB3",
+              "nama": "Best Team 3",
+              "qty": 5,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 600000,
+              "jumlahPdf": 3000000
+            },
+            {
+              "no": "CHB4",
+              "nama": "Best Team 4",
+              "qty": 5,
+              "satuan": "Orang",
+              "durasi": "Event",
+              "harga": 400000,
+              "jumlahPdf": 2000000
+            }
           ]
         },
         {
@@ -148,41 +697,234 @@
           "judulPdf": "C.14 Hadiah Turnamen Golf, C Perlengkapan Pemenang",
           "subtotalPdf": 7700000,
           "item": [
-            { "no": "CHC1", "nama": "Trophy - 3D", "deskripsi": "- Overall Best Gross\n- Overall Best Net", "qty": 2, "satuan": "Pcs", "durasi": "Event", "harga": 1100000, "jumlahPdf": 2200000 },
-            { "no": "CHC2", "nama": "Trophy - Akrilik", "deskripsi": "- Flight A - Best Gross\n- Flight A - Best Nett", "qty": 2, "satuan": "Pcs", "durasi": "Event", "harga": 500000, "jumlahPdf": 1000000 },
-            { "no": "CHC3", "nama": "Trophy - Akrilik", "deskripsi": "- Flight A - Runner Up Net\n- Flight B - Best Gross\n- Flight B - Best Nett\n- Flight B - Runner Up Net\n- Flight C - Best Gross\n- Flight C - Best Nett\n- Flight C - Runner Up Net\n- Golf Cewek\n-- Overall Best Gross\n-- Overall Best Net", "qty": 9, "satuan": "Pcs", "durasi": "Event", "harga": 500000, "jumlahPdf": 4500000 },
-            { "no": "CHC4", "nama": "Mockup (all hadiah)", "deskripsi": "- Flight A - Best Gross - Trophy\n- Flight A - Best Nett - Throphy\n- Flight A - Runner Up Net\n- Flight B - Best Gross\n- Flight B - Best Nett\n- Flight B - Runner Up Net\n- Flight C - Best Gross\n- Flight C - Best Nett\n- Flight C - Runner Up Net\n- Longest Drive\n- Nearest To The Pin\n- Nearest To The Line\n- Overall Best Gross\n- Overall Best Net\n- Overall Best Gross Ladies\n- Overall Best Net Ladies\n- Best Team 1\n- Best Team 2\n- Best Team 3\n- Best Team 4\n- Putting Competition Ceremony", "qty": 21, "satuan": "Pcs", "durasi": "Event", "harga": 200000, "jumlahPdf": 4200000, "catatan": "Di PDF bernomor 3 (nomor 3 dipakai dua kali). Jumlahnya ikut total kategori C, tetapi tidak ikut subtotal Perlengkapan Pemenang Rp 7.700.000." }
+            {
+              "no": "CHC1",
+              "nama": "Trophy - 3D",
+              "deskripsi": "- Overall Best Gross\n- Overall Best Net",
+              "qty": 2,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 1100000,
+              "jumlahPdf": 2200000
+            },
+            {
+              "no": "CHC2",
+              "nama": "Trophy - Akrilik",
+              "deskripsi": "- Flight A - Best Gross\n- Flight A - Best Nett",
+              "qty": 2,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 1000000
+            },
+            {
+              "no": "CHC3",
+              "nama": "Trophy - Akrilik",
+              "deskripsi": "- Flight A - Runner Up Net\n- Flight B - Best Gross\n- Flight B - Best Nett\n- Flight B - Runner Up Net\n- Flight C - Best Gross\n- Flight C - Best Nett\n- Flight C - Runner Up Net\n- Golf Cewek\n-- Overall Best Gross\n-- Overall Best Net",
+              "qty": 9,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 500000,
+              "jumlahPdf": 4500000
+            },
+            {
+              "no": "CHC4",
+              "nama": "Mockup (all hadiah)",
+              "deskripsi": "- Flight A - Best Gross - Trophy\n- Flight A - Best Nett - Throphy\n- Flight A - Runner Up Net\n- Flight B - Best Gross\n- Flight B - Best Nett\n- Flight B - Runner Up Net\n- Flight C - Best Gross\n- Flight C - Best Nett\n- Flight C - Runner Up Net\n- Longest Drive\n- Nearest To The Pin\n- Nearest To The Line\n- Overall Best Gross\n- Overall Best Net\n- Overall Best Gross Ladies\n- Overall Best Net Ladies\n- Best Team 1\n- Best Team 2\n- Best Team 3\n- Best Team 4\n- Putting Competition Ceremony",
+              "qty": 21,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 200000,
+              "jumlahPdf": 4200000,
+              "catatan": "Di PDF bernomor 3 (nomor 3 dipakai dua kali). Jumlahnya ikut total kategori C, tetapi tidak ikut subtotal Perlengkapan Pemenang Rp 7.700.000."
+            }
           ]
         },
         {
           "nama": "Dekorasi Gala Dinner",
           "judulPdf": "C. Perlengkapan Gala Dinner, 15 Dekorasi",
           "item": [
-            { "no": "CD15a", "nama": "Gate & 4 Tiket box 1,3*2,4m - Registrasi", "qty": 4, "satuan": "Unit", "durasi": "Event", "harga": 2500000, "jumlahPdf": 10000000 },
-            { "no": "CD15b", "nama": "BG Movie Poster 3,00*4,88m - tanpa modul", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 2700000, "jumlahPdf": 2700000 },
-            { "no": "CD15c", "nama": "Wall of fame backdrop photobooth ai 3*5m - tanpa modul", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 2500000, "jumlahPdf": 2500000 },
-            { "no": "CD15d", "nama": "Bg Photobooth 2,44*3,66cm + Die cut", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 3500000, "jumlahPdf": 3500000 },
-            { "no": "CD15e", "nama": "Flooring Photobooth 2*3,66m", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 3000000, "jumlahPdf": 3000000 },
-            { "no": "CD15f", "nama": "Header Photobooth & Ornament 0,8*3,66m", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 2500000, "jumlahPdf": 2500000 },
-            { "no": "CD15g", "nama": "Gate Pintu 4*5m", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 3000000, "jumlahPdf": 3000000 },
-            { "no": "CD15h", "nama": "Main stage 4,88*20m - include tangga, karpet hitam", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 9500000, "jumlahPdf": 9500000 },
-            { "no": "CD15i", "nama": "Frame Led", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 12000000, "jumlahPdf": 12000000 },
-            { "no": "CD15j", "nama": "Stage Led 1,2*10m T:1m", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 3000000, "jumlahPdf": 3000000 },
-            { "no": "CD15k", "nama": "Led 3,5*9m + wings 3,5*2m- P2", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 22000000, "jumlahPdf": 22000000 },
-            { "no": "CD15l", "nama": "Rigging 20*5,5m + safety led 4*9m", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 6000000, "jumlahPdf": 6000000 },
-            { "no": "CD15m", "nama": "Karpet merah", "deskripsi": "30 M", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 2000000, "jumlahPdf": 2000000, "catatan": "Di PDF: 30 M x Rp 2.000.000 = Rp 2.000.000 (huruf l). Harga dibaca sebagai borongan 30 M, jadi disimpan 1 Paket dengan keterangan 30 M." },
-            { "no": "CD15n", "nama": "Wallcover sejuta bintang - background 3 ballroom", "deskripsi": "60 M", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 9000000, "jumlahPdf": 9000000, "catatan": "Di PDF: 60 M x Rp 9.000.000 = Rp 9.000.000 (huruf l). Harga dibaca sebagai borongan 60 M, jadi disimpan 1 Paket dengan keterangan 60 M." }
+            {
+              "no": "CD15a",
+              "nama": "Gate & 4 Tiket box 1,3*2,4m - Registrasi",
+              "qty": 4,
+              "satuan": "Unit",
+              "durasi": "Event",
+              "harga": 2500000,
+              "jumlahPdf": 10000000
+            },
+            {
+              "no": "CD15b",
+              "nama": "BG Movie Poster 3,00*4,88m - tanpa modul",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 2700000,
+              "jumlahPdf": 2700000
+            },
+            {
+              "no": "CD15c",
+              "nama": "Wall of fame backdrop photobooth ai 3*5m - tanpa modul",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 2500000,
+              "jumlahPdf": 2500000
+            },
+            {
+              "no": "CD15d",
+              "nama": "Bg Photobooth 2,44*3,66cm + Die cut",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 3500000,
+              "jumlahPdf": 3500000
+            },
+            {
+              "no": "CD15e",
+              "nama": "Flooring Photobooth 2*3,66m",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 3000000,
+              "jumlahPdf": 3000000
+            },
+            {
+              "no": "CD15f",
+              "nama": "Header Photobooth & Ornament 0,8*3,66m",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 2500000,
+              "jumlahPdf": 2500000
+            },
+            {
+              "no": "CD15g",
+              "nama": "Gate Pintu 4*5m",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 3000000,
+              "jumlahPdf": 3000000
+            },
+            {
+              "no": "CD15h",
+              "nama": "Main stage 4,88*20m - include tangga, karpet hitam",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 9500000,
+              "jumlahPdf": 9500000
+            },
+            {
+              "no": "CD15i",
+              "nama": "Frame Led",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 12000000,
+              "jumlahPdf": 12000000
+            },
+            {
+              "no": "CD15j",
+              "nama": "Stage Led 1,2*10m T:1m",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 3000000,
+              "jumlahPdf": 3000000
+            },
+            {
+              "no": "CD15k",
+              "nama": "Led 3,5*9m + wings 3,5*2m- P2",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 22000000,
+              "jumlahPdf": 22000000
+            },
+            {
+              "no": "CD15l",
+              "nama": "Rigging 20*5,5m + safety led 4*9m",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 6000000,
+              "jumlahPdf": 6000000
+            },
+            {
+              "no": "CD15m",
+              "nama": "Karpet merah",
+              "deskripsi": "30 M",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 2000000,
+              "jumlahPdf": 2000000,
+              "catatan": "Di PDF: 30 M x Rp 2.000.000 = Rp 2.000.000 (huruf l). Harga dibaca sebagai borongan 30 M, jadi disimpan 1 Paket dengan keterangan 30 M."
+            },
+            {
+              "no": "CD15n",
+              "nama": "Wallcover sejuta bintang - background 3 ballroom",
+              "deskripsi": "60 M",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 9000000,
+              "jumlahPdf": 9000000,
+              "catatan": "Di PDF: 60 M x Rp 9.000.000 = Rp 9.000.000 (huruf l). Harga dibaca sebagai borongan 60 M, jadi disimpan 1 Paket dengan keterangan 60 M."
+            }
           ]
         },
         {
           "nama": "Perlengkapan Gala Dinner",
           "judulPdf": "C. Perlengkapan Gala Dinner, nomor 16 sampai 20",
           "item": [
-            { "no": "CP16", "nama": "Sound system 10.000 watt", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 10000000, "jumlahPdf": 10000000 },
-            { "no": "CP17", "nama": "Lighting & Special Effect (dry ice, smoke, hazer, sparkle, 4 CO Jet)", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 25000000, "jumlahPdf": 25000000 },
-            { "no": "CP18", "nama": "Genset 100 Kva (Led 40 Kva, Sound & Lighting 60 Kva)", "qty": 1, "satuan": "Unit", "durasi": "Event", "harga": 4000000, "jumlahPdf": 4000000 },
-            { "no": "CP19", "nama": "Biaya Desain & Konten Visual", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 28000000, "jumlahPdf": 28000000 },
-            { "no": "CP20", "nama": "Gelang glow in the dark", "qty": 235, "satuan": "Pcs", "durasi": "Event", "harga": 7000, "jumlahPdf": 1645000 }
+            {
+              "no": "CP16",
+              "nama": "Sound system 10.000 watt",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 10000000,
+              "jumlahPdf": 10000000
+            },
+            {
+              "no": "CP17",
+              "nama": "Lighting & Special Effect (dry ice, smoke, hazer, sparkle, 4 CO Jet)",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 25000000,
+              "jumlahPdf": 25000000
+            },
+            {
+              "no": "CP18",
+              "nama": "Genset 100 Kva (Led 40 Kva, Sound & Lighting 60 Kva)",
+              "qty": 1,
+              "satuan": "Unit",
+              "durasi": "Event",
+              "harga": 4000000,
+              "jumlahPdf": 4000000
+            },
+            {
+              "no": "CP19",
+              "nama": "Biaya Desain & Konten Visual",
+              "qty": 1,
+              "satuan": "Paket",
+              "durasi": "Event",
+              "harga": 28000000,
+              "jumlahPdf": 28000000
+            },
+            {
+              "no": "CP20",
+              "nama": "Gelang glow in the dark",
+              "qty": 235,
+              "satuan": "Pcs",
+              "durasi": "Event",
+              "harga": 7000,
+              "jumlahPdf": 1645000
+            }
           ]
         }
       ]
@@ -192,8 +934,24 @@
       "nama": "Lain-lain",
       "totalPdf": 20800000,
       "item": [
-        { "no": "D1", "nama": "Dokumentasi (Foto Video Drone)", "qty": 1, "satuan": "Paket", "durasi": "Event", "harga": 18000000, "jumlahPdf": 18000000 },
-        { "no": "D2", "nama": "Meal Vendor & Crew", "qty": 70, "satuan": "Pax", "durasi": "Event", "harga": 40000, "jumlahPdf": 2800000 }
+        {
+          "no": "D1",
+          "nama": "Dokumentasi (Foto Video Drone)",
+          "qty": 1,
+          "satuan": "Paket",
+          "durasi": "Event",
+          "harga": 18000000,
+          "jumlahPdf": 18000000
+        },
+        {
+          "no": "D2",
+          "nama": "Meal Vendor & Crew",
+          "qty": 70,
+          "satuan": "Pax",
+          "durasi": "Event",
+          "harga": 40000,
+          "jumlahPdf": 2800000
+        }
       ]
     },
     {
@@ -201,13 +959,421 @@
       "nama": "Event - Man Power",
       "totalPdf": 30000000,
       "item": [
-        { "no": "E1", "nama": "Project Manager", "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 1500000, "jumlahPdf": 1500000 },
-        { "no": "E2", "nama": "Stage Manager", "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 1000000, "jumlahPdf": 1000000 },
-        { "no": "E3", "nama": "Production Crew", "qty": 5, "satuan": "Orang", "durasi": "Event", "harga": 500000, "jumlahPdf": 2500000 },
-        { "no": "E4", "nama": "Multimedia Crew", "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 750000, "jumlahPdf": 750000 },
-        { "no": "E5", "nama": "Floor Manager", "qty": 1, "satuan": "Orang", "durasi": "Event", "harga": 800000, "jumlahPdf": 800000 },
-        { "no": "E6", "nama": "Runner Crew", "qty": 12, "satuan": "Orang", "durasi": "Event", "harga": 400000, "jumlahPdf": 4800000 }
+        {
+          "no": "E1",
+          "nama": "Project Manager",
+          "qty": 1,
+          "satuan": "Orang",
+          "durasi": "Event",
+          "harga": 1500000,
+          "jumlahPdf": 1500000
+        },
+        {
+          "no": "E2",
+          "nama": "Stage Manager",
+          "qty": 1,
+          "satuan": "Orang",
+          "durasi": "Event",
+          "harga": 1000000,
+          "jumlahPdf": 1000000
+        },
+        {
+          "no": "E3",
+          "nama": "Production Crew",
+          "qty": 5,
+          "satuan": "Orang",
+          "durasi": "Event",
+          "harga": 500000,
+          "jumlahPdf": 2500000
+        },
+        {
+          "no": "E4",
+          "nama": "Multimedia Crew",
+          "qty": 1,
+          "satuan": "Orang",
+          "durasi": "Event",
+          "harga": 750000,
+          "jumlahPdf": 750000
+        },
+        {
+          "no": "E5",
+          "nama": "Floor Manager",
+          "qty": 1,
+          "satuan": "Orang",
+          "durasi": "Event",
+          "harga": 800000,
+          "jumlahPdf": 800000
+        },
+        {
+          "no": "E6",
+          "nama": "Runner Crew",
+          "qty": 12,
+          "satuan": "Orang",
+          "durasi": "Event",
+          "harga": 400000,
+          "jumlahPdf": 4800000
+        }
+      ],
+      "selisihDijelaskan": {
+        "jumlah": -18650000,
+        "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+      }
+    }
+  ],
+  "katalog": {
+    "kategori": [
+      {
+        "nama": "Jasa Event",
+        "sub": [
+          {
+            "nama": "Produksi & Dekorasi",
+            "item": [
+              {
+                "asal": ["B3b", "B3d"],
+                "nama": "Print backdrop 3x4m"
+              },
+              {
+                "asal": ["B3f"]
+              },
+              {
+                "asal": ["B3g"]
+              },
+              {
+                "asal": ["CD15a"],
+                "nama": "Gate & tiket box registrasi 1,3x2,4m"
+              },
+              {
+                "asal": ["CD15b"],
+                "nama": "Backdrop poster tema 3x4,88m (tanpa modul)"
+              },
+              {
+                "asal": ["CD15c"],
+                "nama": "Backdrop wall of fame 3x5m (tanpa modul)"
+              },
+              {
+                "asal": ["CD15d"]
+              },
+              {
+                "asal": ["CD15e"]
+              },
+              {
+                "asal": ["CD15f"]
+              },
+              {
+                "asal": ["CD15g"]
+              },
+              {
+                "asal": ["CD15h"]
+              },
+              {
+                "asal": ["CD15m"]
+              },
+              {
+                "asal": ["CD15n"]
+              }
+            ]
+          },
+          {
+            "nama": "Sound, Lighting & LED",
+            "item": [
+              {
+                "asal": ["CP16"]
+              },
+              {
+                "asal": ["CP17"]
+              },
+              {
+                "asal": ["CD15i"]
+              },
+              {
+                "asal": ["CD15j"]
+              },
+              {
+                "asal": ["CD15k"]
+              },
+              {
+                "asal": ["CD15l"]
+              },
+              {
+                "asal": ["CP18"]
+              }
+            ]
+          },
+          {
+            "nama": "Multimedia & Desain",
+            "item": [
+              {
+                "asal": ["CP19"]
+              },
+              {
+                "asal": ["CG2"],
+                "nama": "Photobooth AI + registrasi (unlimited 3 jam, file only)"
+              }
+            ]
+          },
+          {
+            "nama": "Man Power",
+            "item": [
+              {
+                "asal": ["E1"],
+                "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+              },
+              {
+                "asal": ["E2"],
+                "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+              },
+              {
+                "asal": ["E3"],
+                "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+              },
+              {
+                "asal": ["E4"],
+                "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+              },
+              {
+                "asal": ["E5"],
+                "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+              },
+              {
+                "asal": ["E6"],
+                "catatan": "Kategori E di proposal tertulis Rp 30.000.000, sedangkan rinciannya Rp 11.350.000. Selisih Rp 18.650.000 adalah fee penyelenggara (management fee), yang di Produksia diisi lewat kolom Management fee di Ringkasan penawaran."
+              },
+              {
+                "asal": ["CG3"]
+              },
+              {
+                "asal": ["B3h"]
+              },
+              {
+                "asal": ["CS1"]
+              }
+            ]
+          },
+          {
+            "nama": "Talent & MC",
+            "item": [
+              {
+                "asal": ["B3i"]
+              },
+              {
+                "asal": ["CS2", "CG5"],
+                "nama": "MC opening",
+                "catatan": "Talent di proposal: Mima Ilham."
+              },
+              {
+                "asal": ["CG4"],
+                "nama": "Band live",
+                "catatan": "Band di proposal: Bonanova Band."
+              },
+              {
+                "asal": ["CG6"]
+              },
+              {
+                "asal": ["CS3"],
+                "nama": "Narasumber (honor & akomodasi)",
+                "harga": 15000000,
+                "hargaBelumDitetapkan": false,
+                "catatan": "Harga referensi Rp 15.000.000; di proposal 089 tidak ditagihkan, ditanggung pihak lain."
+              }
+            ]
+          },
+          {
+            "nama": "Dokumentasi",
+            "item": [
+              {
+                "asal": ["D1"]
+              }
+            ]
+          },
+          {
+            "nama": "Konsumsi",
+            "item": [
+              {
+                "asal": ["D2"]
+              },
+              {
+                "asal": ["CG1"],
+                "nama": "Paket Gala Dinner Halfday (2x CB & 1x Dinner)",
+                "catatan": "Venue di proposal: Golden Tulip. Proposal hanya memuat harga per pax tanpa rincian harga komponen, jadi disimpan sebagai item biasa."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nama": "Merchandise & Produksi",
+        "item": [
+          {
+            "asal": ["A3"],
+            "nama": "Polo shirt bordir logo",
+            "deskripsi": "- Warna sesuai permintaan klien\n- Bordir logo klien",
+            "catatan": "Di proposal: merah maroon, bordir logo BMPD."
+          },
+          {
+            "asal": ["CP20"]
+          }
+        ],
+        "sub": [
+          {
+            "nama": "Trophy & Mockup",
+            "item": [
+              {
+                "asal": ["CG10"],
+                "nama": "Trophy 2D",
+                "deskripsi": null
+              },
+              {
+                "asal": ["CG11", "CHC1"],
+                "nama": "Trophy 3D",
+                "deskripsi": null
+              },
+              {
+                "asal": ["CHC2", "CHC3"],
+                "nama": "Trophy Akrilik",
+                "deskripsi": null
+              },
+              {
+                "asal": ["CG12", "CHC4"],
+                "nama": "Mockup hadiah",
+                "deskripsi": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nama": "Wisata & Golf",
+        "sub": [
+          {
+            "nama": "Wisata",
+            "item": [
+              {
+                "kode": "P089-A",
+                "asal": [],
+                "nama": "Paket Adventure Jeep",
+                "satuan": "Pax",
+                "durasi": "Event",
+                "hargaPdf": 635000,
+                "komponen": [
+                  {
+                    "asal": "A2",
+                    "jumlah": 1
+                  },
+                  {
+                    "asal": "A1",
+                    "jumlah": 1
+                  },
+                  {
+                    "asal": "A3",
+                    "jumlah": 1
+                  }
+                ],
+                "catatan": "Kategori A (Jeep Wisata) di proposal: 151 Pax x Rp 635.000, terdiri dari Adventure Jeep, closing ceremony, dan polo shirt."
+              },
+              {
+                "asal": ["A2"]
+              },
+              {
+                "asal": ["A1"],
+                "nama": "Closing ceremony (flare, musik & sound)",
+                "satuan": "Pax",
+                "catatan": "Di proposal bersatuan Paket, tetapi dihitung per pax dalam Rp 635.000 per peserta."
+              }
+            ]
+          },
+          {
+            "nama": "Golf",
+            "item": [
+              {
+                "asal": ["B2"]
+              },
+              {
+                "asal": ["B2a"]
+              },
+              {
+                "asal": ["B2b"]
+              },
+              {
+                "asal": ["B2c"]
+              },
+              {
+                "asal": ["B2d"]
+              },
+              {
+                "asal": ["B2f"]
+              },
+              {
+                "asal": ["B1"]
+              },
+              {
+                "asal": ["B3a"]
+              },
+              {
+                "asal": ["B3c"],
+                "nama": "Print Banner Hole in One 2,55x1,25m"
+              },
+              {
+                "asal": ["B3e"]
+              },
+              {
+                "asal": ["B3j"]
+              },
+              {
+                "asal": ["B3k"]
+              },
+              {
+                "asal": ["B3l"]
+              },
+              {
+                "asal": ["B3m"]
+              },
+              {
+                "asal": ["B3n"]
+              },
+              {
+                "asal": ["B3o"]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "titipan": {
+      "kategori": "Titipan klien",
+      "catatan": "Titipan atau milik klien, bukan produk DPRO. Cukup diketik bebas di penawaran bila perlu.",
+      "asal": [
+        "CHA1",
+        "CHA2",
+        "CHA3",
+        "CHA4",
+        "CHA5",
+        "CHA6",
+        "CHA7",
+        "CHA8",
+        "CHA9",
+        "CHA10",
+        "CHA11",
+        "CHA12",
+        "CHA13",
+        "CHA14",
+        "CHB1",
+        "CHB2",
+        "CHB3",
+        "CHB4",
+        "CG7",
+        "CG8",
+        "CG9",
+        "CG13",
+        "CG13a",
+        "CG13b",
+        "CG13c",
+        "CG13d",
+        "CG13e",
+        "CG13f",
+        "CG13g",
+        "CG13h",
+        "CG13i"
       ]
     }
-  ]
+  }
 }

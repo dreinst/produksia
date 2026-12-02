@@ -9570,7 +9570,9 @@ export const BarangScalarFieldEnum = {
   aktif: 'aktif',
   urutan: 'urutan',
   sumber: 'sumber',
-  hargaBelumDitetapkan: 'hargaBelumDitetapkan'
+  hargaBelumDitetapkan: 'hargaBelumDitetapkan',
+  titipanKlien: 'titipanKlien',
+  keteranganSumber: 'keteranganSumber'
 } as const
 
 export type BarangScalarFieldEnum = (typeof BarangScalarFieldEnum)[keyof typeof BarangScalarFieldEnum]
