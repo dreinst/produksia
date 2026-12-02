@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import Ikon from "@/komponen/ui/Ikon";
 import { angkaKlien, nilaiBarisKlien, subtotalKlien } from "@/lib/hitungDokumenKlien";
 import { PILIHAN_BEBAS } from "@/lib/barangLainLain";
+import { barisDariKategori, isiDariKatalog, itemKategori, kategoriTurunan, type ItemKatalogBaris, type KategoriBaris } from "@/lib/katalogBaris";
 
 /*
  * Editor baris penawaran dan pesanan penjualan (D2 §7.4). Dikendalikan PenyusunDokumenPenjualan (baris ikut ringkasan
@@ -12,7 +13,8 @@ import { PILIHAN_BEBAS } from "@/lib/barangLainLain";
  * lama tetap dipakai pembelian.
  */
 
-export type OpsiBarangPenjualan = { id: string; kode: string; nama: string; satuan: string; deskripsi: string | null; hargaBawaan: number; hargaMinimum: number };
+/** Barang yang ditawarkan; kolom katalog (kategori, durasi, urutan, paket) opsional untuk barang tambahan halaman ubah. */
+export type OpsiBarangPenjualan = ItemKatalogBaris & { kode: string; hargaMinimum: number };
 export type BarisEditor = {
   kunci: number;
   /** "" = belum dipilih, BEBAS = item bebas tanpa katalog, selain itu id barang */
@@ -61,6 +63,7 @@ export default function EditorBarisPenjualan({
   ubahSemua,
   event,
   daftarBarang,
+  daftarKategori = [],
   daftarSeksi,
   bolehNego,
   bolehBawahMinimum,
@@ -69,6 +72,7 @@ export default function EditorBarisPenjualan({
   ubahSemua: (fn: (s: BarisEditor[]) => BarisEditor[]) => void;
   event: boolean;
   daftarBarang: readonly OpsiBarangPenjualan[];
+  daftarKategori?: readonly KategoriBaris[];
   daftarSeksi: readonly string[];
   bolehNego: boolean;
   bolehBawahMinimum: boolean;
@@ -103,6 +107,27 @@ export default function EditorBarisPenjualan({
   };
   const kolom = event ? 10 : 8;
 
+  // pemilih bertingkat katalog: kategori per baris hanya menyaring pilihan barang (tidak dikirim ke server)
+  const [kategoriBaris, setKategoriBaris] = useState<Record<number, string>>({});
+  const [kategoriTambah, setKategoriTambah] = useState("");
+  const adaKategori = daftarKategori.length > 0;
+  const pilihanBarang = (kategoriId: string, barangTerpilih: string) => {
+    if (!kategoriId) return daftarBarang;
+    const ids = kategoriTurunan(kategoriId, daftarKategori);
+    const saring = ids.flatMap((id) => itemKategori(id, daftarBarang));
+    const terpilih = daftarBarang.find((x) => x.id === barangTerpilih);
+    return terpilih && !saring.includes(terpilih) ? [terpilih, ...saring] : saring;
+  };
+  const tambahKategori = () => {
+    const baru = barisDariKategori(kategoriTambah, daftarKategori, daftarBarang);
+    if (baru.length === 0) return;
+    ubahSemua((s) => [
+      // baris kosong yang belum diisi apa pun diganti isi kategori
+      ...s.filter((b) => barisDipakai(b) || b.barangId !== "" || b.nama.trim() !== "" || b.deskripsi.trim() !== ""),
+      ...baru.map((i) => ({ ...barisKosong(), ...i })),
+    ]);
+  };
+
   return (
     <div className="md:col-span-2 space-y-2">
       {event && (
@@ -131,6 +156,7 @@ export default function EditorBarisPenjualan({
             <tbody>
               {baris.map((b, i) => {
                 const barang = daftarBarang.find((x) => x.id === b.barangId);
+                const kategoriId = kategoriBaris[b.kunci] ?? barang?.kelompokId ?? "";
                 const harga = angkaKlien(b.harga);
                 const minimum = barang?.hargaMinimum ?? 0;
                 const diBawahBawaan = Boolean(barang) && harga < (barang?.hargaBawaan ?? 0);
@@ -144,24 +170,35 @@ export default function EditorBarisPenjualan({
                     <tr className="align-top">
                       <td className="mono text-slate-400 pt-3">{i + 1}</td>
                       <td className="space-y-1">
+                        {adaKategori && (
+                          <select
+                            className="isian isian-kecil"
+                            value={kategoriId}
+                            aria-label={`Kategori katalog baris ${i + 1}`}
+                            onChange={(e) => setKategoriBaris((k) => ({ ...k, [b.kunci]: e.target.value }))}
+                          >
+                            <option value="">Semua kategori</option>
+                            {daftarKategori.map((k) => (
+                              <option key={k.id} value={k.id}>
+                                {k.label}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                         <select
                           className="isian isian-kecil"
                           value={b.barangId}
                           aria-label={`Barang baris ${i + 1}`}
                           onChange={(e) => {
                             const pilih = daftarBarang.find((x) => x.id === e.target.value);
-                            ubah(i, {
-                              barangId: e.target.value,
-                              harga: pilih ? String(pilih.hargaBawaan) : b.harga,
-                              deskripsi: pilih && !b.deskripsi.trim() ? (pilih.deskripsi ?? "") : b.deskripsi,
-                            });
+                            ubah(i, pilih ? isiDariKatalog(b, barang, pilih) : { barangId: e.target.value });
                           }}
                         >
                           <option value="">-</option>
                           <option value={BEBAS} disabled={!bolehNego} title={!bolehNego ? "Item bebas butuh hak nego harga" : undefined}>
                             Item bebas (tanpa katalog)
                           </option>
-                          {daftarBarang.map((x) => (
+                          {pilihanBarang(kategoriId, b.barangId).map((x) => (
                             <option key={x.id} value={x.id}>
                               {x.kode} - {x.nama}
                             </option>
@@ -214,6 +251,7 @@ export default function EditorBarisPenjualan({
                           onChange={(e) => !hargaTerkunci && ubah(i, { harga: e.target.value })}
                           aria-label={`Harga baris ${i + 1}`}
                         />
+                        {barang?.hargaBelumDitetapkan && <div className="text-xs mt-1 text-amber-700">Harga katalog belum ditetapkan</div>}
                         {bolehNego && barang && (
                           <div className={`text-xs mt-1 ${diBawahMinimum && !bolehBawahMinimum ? "text-rose-600" : diBawahMinimum ? "text-amber-600" : "text-slate-400"}`}>
                             {diBawahMinimum
@@ -265,6 +303,21 @@ export default function EditorBarisPenjualan({
           <button type="button" onClick={() => ubahSemua((s) => [...s, barisKosong()])} className="tombol-tautan">
             + Tambah baris
           </button>
+          {adaKategori && (
+            <span className="flex items-center gap-2 flex-wrap">
+              <select className="isian isian-kecil w-auto max-w-[16rem]" value={kategoriTambah} onChange={(e) => setKategoriTambah(e.target.value)} aria-label="Kategori yang ditambahkan sekaligus">
+                <option value="">Pilih kategori</option>
+                {daftarKategori.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.label}
+                  </option>
+                ))}
+              </select>
+              <button type="button" onClick={tambahKategori} disabled={!kategoriTambah} className="tombol-tautan">
+                <Ikon nama="add" className="!text-[16px]" /> Tambah satu kategori
+              </button>
+            </span>
+          )}
           {event && baris.length > 1 && (
             <button type="button" onClick={kelompokkan} className="tombol-tautan">
               <Ikon nama="format_list_bulleted" className="!text-[16px]" /> Kelompokkan per seksi

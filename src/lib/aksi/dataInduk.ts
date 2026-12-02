@@ -19,6 +19,7 @@ import { bacaFotoDariFormulir } from "@/lib/foto";
 import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pastikanGudangMilik, pastikanPerusahaanAktif, pastikanTerakses, PESAN_DATA_TIDAK_ADA } from "@/lib/perusahaan";
 import { LABEL_STATUS_PROYEK, statusProyekSah, validasiProyek } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
+import { catatPerubahanHarga, kunciKatalog, perbaruiPaketPemakai } from "@/lib/katalog";
 import { DAFTAR_JENIS_KARYAWAN, rapikanNik, rapikanNpwp, rapikanPtkp, rapikanRekening, rapikanTelepon } from "@/lib/karyawan";
 
 // Batas atas kolom uang/kuantitas Decimal(18,2) di skema (16 digit sebelum koma).
@@ -480,12 +481,36 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
       const tanda = await catatPerubahanRekening(tx, { karyawanId: id, lama: lama as Rekening, baru: data as Rekening, sumber: "FORMULIR", pengguna });
       await tx.karyawan.update({ where: { id }, data: { ...(data as Prisma.KaryawanUncheckedUpdateInput), ...tanda } });
     });
+  } else if (slug === "barang") {
+    await ubahBarangDenganRiwayatHarga(pengguna, id, data);
   } else {
     await delegasi(config.model).update({ where: { id }, data });
   }
   if (slug === "akun") await catatBaganAkun(pengguna, "UBAH", String(data.kode ?? ""), `Akun ${String(data.kode ?? "")} — ${String(data.nama ?? "")} diubah`);
   revalidatePath(`/data-induk/${slug}`);
   redirect(`/data-induk/${slug}`);
+}
+
+/**
+ * Ubah Barang dari data induk dengan jejak harga katalog: perubahan harga jual dicatat di RiwayatHargaBarang dan log,
+ * lalu paket katalog yang memakai barang ini dihitung ulang. Harga paket sendiri mengikuti komponennya, jadi isian
+ * harga jual yang berbeda untuk paket ditolak.
+ */
+async function ubahBarangDenganRiwayatHarga(pengguna: PenggunaSesi, id: string, data: Record<string, unknown>) {
+  await db.$transaction(async (tx) => {
+    await kunciKatalog(tx);
+    const sebelum = await tx.barang.findUnique({ where: { id }, select: { hargaJual: true, _count: { select: { komponenPaket: true } } } });
+    if (!sebelum) throw new Error(PESAN_DATA_TIDAK_ADA);
+    const hargaBaru = data.hargaJual === undefined ? null : D(data.hargaJual as Desimal);
+    if (hargaBaru && sebelum._count.komponenPaket > 0 && !hargaBaru.eq(sebelum.hargaJual)) {
+      throw new Error("Harga jual paket dihitung dari komponennya; ubah komponen atau harganya di Katalog Harga");
+    }
+    const b = await tx.barang.update({ where: { id }, data: data as Prisma.BarangUncheckedUpdateInput, select: { id: true, kode: true, nama: true, perusahaanId: true, hargaJual: true } });
+    if (hargaBaru && !hargaBaru.eq(sebelum.hargaJual)) {
+      await catatPerubahanHarga(tx, pengguna, b, D(sebelum.hargaJual), D(b.hargaJual), "data induk");
+      await perbaruiPaketPemakai(tx, pengguna, b.id, b.nama);
+    }
+  });
 }
 
 /** SQLSTATE kebuntuan (40P01), gagal serialisasi (40001), dan kunci tidak tersedia (55P03). */

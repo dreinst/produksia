@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Ikon from "@/komponen/ui/Ikon";
 import { ringkasanDokumenKlien, type JenisNilaiKlien } from "@/lib/hitungDokumenKlien";
+import type { KategoriBaris } from "@/lib/katalogBaris";
 import EditorBarisPenjualan, { barisDipakai, barisKiriman, barisKosong, kunciBarisBaru, type BarisEditor, type OpsiBarangPenjualan } from "@/komponen/penjualan/EditorBarisPenjualan";
 import EditorRencanaTermin, { type ButirTerminAwal } from "@/komponen/penjualan/EditorRencanaTermin";
 
@@ -34,6 +35,7 @@ const rupiah = (n: number) => n.toLocaleString("id-ID");
 export default function PenyusunDokumenPenjualan({
   jenis,
   daftarBarang,
+  daftarKategori = [],
   daftarSeksi,
   bolehNego,
   bolehBawahMinimum,
@@ -43,6 +45,8 @@ export default function PenyusunDokumenPenjualan({
 }: {
   jenis: "penawaran" | "pesanan";
   daftarBarang: OpsiBarangPenjualan[];
+  /** kategori katalog aktif, induk sebelum anak (pemilih bertingkat di editor baris) */
+  daftarKategori?: KategoriBaris[];
   daftarSeksi: string[];
   bolehNego: boolean;
   bolehBawahMinimum: boolean;
@@ -129,7 +133,7 @@ export default function PenyusunDokumenPenjualan({
         </div>
       </div>
 
-      <EditorBarisPenjualan baris={baris} ubahSemua={setBaris} event={event} daftarBarang={daftarBarang} daftarSeksi={daftarSeksi} bolehNego={bolehNego} bolehBawahMinimum={bolehBawahMinimum} />
+      <EditorBarisPenjualan baris={baris} ubahSemua={setBaris} event={event} daftarBarang={daftarBarang} daftarKategori={daftarKategori} daftarSeksi={daftarSeksi} bolehNego={bolehNego} bolehBawahMinimum={bolehBawahMinimum} />
 
       <section className="md:col-span-2 grid grid-cols-1 gap-4">
         <div className="ubin space-y-2 text-sm max-w-xl">
