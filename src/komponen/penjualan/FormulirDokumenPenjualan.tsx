@@ -9,6 +9,8 @@ import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { saringMilikAtauBersama, type RingkasPerusahaan } from "@/lib/perusahaan";
 import { SEKSI_BAWAAN, TEKS_PEMBUKA_BAWAAN, TEKS_PENUTUP_BAWAAN } from "@/lib/dokumenPenjualan";
 import { tanggalIso } from "@/lib/waktu";
+import { datarkanKategori, type KategoriDatar } from "@/lib/katalog";
+import type { KategoriBaris } from "@/lib/katalogBaris";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import PenyusunDokumenPenjualan, { type NilaiAwalPenyusun } from "@/komponen/penjualan/PenyusunDokumenPenjualan";
@@ -26,9 +28,15 @@ export type OpsiDokumenPenjualan = Awaited<ReturnType<typeof muatOpsiDokumenPenj
 
 /** Pilihan formulir untuk perusahaan dokumen. Barang JASA-LAIN tidak ditawarkan (baris bebas memakai barangId kosong). */
 export async function muatOpsiDokumenPenjualan(perusahaanId: string, jenis: "penawaran" | "pesanan") {
-  const [daftarPelanggan, barang, daftarProyek, kop, pengaturanDokumen, pengaturan, formatNomor] = await Promise.all([
+  const [daftarPelanggan, barang, semuaKategori, daftarProyek, kop, pengaturanDokumen, pengaturan, formatNomor] = await Promise.all([
     db.pelanggan.findMany({ orderBy: { nama: "asc" } }),
-    db.barang.findMany({ where: { kode: { not: KODE_BARANG_LAIN }, ...saringMilikAtauBersama(perusahaanId) }, orderBy: { nama: "asc" } }),
+    // katalog: item nonaktif dan item di kategori nonaktif tidak ditawarkan (halaman ubah menambahkan barang baris lama)
+    db.barang.findMany({
+      where: { kode: { not: KODE_BARANG_LAIN }, aktif: true, ...saringMilikAtauBersama(perusahaanId), AND: [{ OR: [{ kelompokId: null }, { kelompok: { aktif: true } }] }] },
+      orderBy: { nama: "asc" },
+      include: { komponenPaket: { orderBy: { urutan: "asc" }, select: { komponen: { select: { id: true, nama: true } } } } },
+    }),
+    db.kelompokBarang.findMany({ select: { id: true, nama: true, indukId: true, urutan: true, aktif: true } }),
     daftarProyekAktif(db, perusahaanId),
     db.kopSurat.findMany({ where: { perusahaanId, dihapusPada: null }, orderBy: [{ bawaan: "desc" }, { nama: "asc" }], select: { id: true, nama: true, bawaan: true } }),
     db.pengaturanDokumenPenjualan.findUnique({ where: { perusahaanId } }),
@@ -43,8 +51,14 @@ export async function muatOpsiDokumenPenjualan(perusahaanId: string, jenis: "pen
     deskripsi: i.deskripsi,
     hargaBawaan: Number(i.hargaJual),
     hargaMinimum: Number(i.hargaMinimum),
+    kelompokId: i.kelompokId,
+    satuanDurasi: i.satuanDurasi,
+    urutan: i.urutan,
+    hargaBelumDitetapkan: i.hargaBelumDitetapkan,
+    komponen: i.komponenPaket.map((k) => k.komponen),
   }));
   return {
+    daftarKategori: kategoriTawaran(semuaKategori, daftarBarang),
     daftarPelanggan: daftarPelanggan.map((c) => ({ id: c.id, kode: c.kode, nama: c.nama })),
     daftarProyek: daftarProyek.map((p) => ({ id: p.id, kode: p.kode, nama: p.nama })),
     daftarBarang,
@@ -60,6 +74,19 @@ export async function muatOpsiDokumenPenjualan(perusahaanId: string, jenis: "pen
     pajak: { pkp: pengaturan.pkp, tarif: Number(pengaturan.tarifPpnPersen) },
     nomorOtomatis: !!formatNomor?.aktif,
   };
+}
+
+/**
+ * Kategori katalog untuk pemilih bertingkat: aktif dan induknya aktif, dan berisi item yang ditawarkan (langsung atau
+ * lewat subkategori). Urutan induk sebelum anak dengan label "Induk › Anak".
+ */
+function kategoriTawaran(semua: KategoriDatar[], barang: readonly { kelompokId?: string | null }[]): KategoriBaris[] {
+  const tampil = new Set<string>();
+  const datar = datarkanKategori(semua);
+  for (const k of datar) if (k.aktif && (!k.indukId || tampil.has(k.indukId))) tampil.add(k.id);
+  const berisi = new Set(barang.map((b) => b.kelompokId).filter((x): x is string => !!x));
+  for (const k of [...datar].reverse()) if (k.indukId && berisi.has(k.id) && tampil.has(k.id)) berisi.add(k.indukId);
+  return datar.filter((k) => tampil.has(k.id) && berisi.has(k.id)).map((k) => ({ id: k.id, nama: k.nama, indukId: k.indukId, label: k.label }));
 }
 
 /** Bidang perusahaan dokumen: tersembunyi (lingkup utama), atau baca saja dengan petunjuk atau tautan ganti. */
@@ -194,6 +221,7 @@ export default function FormulirDokumenPenjualan({
       <PenyusunDokumenPenjualan
         jenis={jenis}
         daftarBarang={opsi.daftarBarang}
+        daftarKategori={opsi.daftarKategori}
         daftarSeksi={opsi.daftarSeksi}
         bolehNego={bolehNego}
         bolehBawahMinimum={bolehBawahMinimum}
