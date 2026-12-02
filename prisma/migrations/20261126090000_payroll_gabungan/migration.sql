@@ -1,3 +1,6 @@
+-- Atomik: gagal di tengah tidak meninggalkan enum, kolom, atau tabel setengah jadi (temuan tinjau T2 no. 5)
+BEGIN;
+
 -- Payroll gabungan (tahap 2 integrasi): rincian gaji, PPh 21 TER dan Pasal 17, BPJS, kasbon, komponen gaji berversi,
 -- Honor Event per proyek, penampung rekap kehadiran dari dproabsent, dan idempotensi API integrasi.
 -- Semuanya penambahan: kolom baru nullable atau berbawaan, tabel baru, dan satu kunci unik yang diganti kunci parsial
@@ -416,3 +419,5 @@ ON CONFLICT DO NOTHING;
 INSERT INTO "KomponenGaji" ("id", "karyawanId", "berlakuMulai", "gajiPokok", "tunjLain", "hariKerja", "ikutBpjsKesehatan", "ikutBpjsTk", "alasan", "status", "diajukanOlehNama", "diputuskanOlehNama", "diputuskanPada")
 SELECT 'kg-awal-' || k."id", k."id", '2000-01', k."gajiPokok", k."tunjangan", 22, false, false, 'Versi awal dari data karyawan sebelum komponen gaji berversi', 'DISETUJUI', 'migrasi', 'migrasi', CURRENT_TIMESTAMP
 FROM "Karyawan" k WHERE (k."gajiPokok" > 0 OR k."tunjangan" > 0) AND NOT EXISTS (SELECT 1 FROM "KomponenGaji" g WHERE g."karyawanId" = k."id");
+
+COMMIT;

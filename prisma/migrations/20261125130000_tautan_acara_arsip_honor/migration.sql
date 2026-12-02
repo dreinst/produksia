@@ -1,3 +1,6 @@
+-- Atomik: gagal di tengah tidak meninggalkan enum, kolom, atau tabel setengah jadi (temuan tinjau T2 no. 5)
+BEGIN;
+
 -- Tautan acara dproabsent ke Proyek dan arsip honor crew lama dari dproduction (baca saja, NONAKTIF, tanpa jurnal).
 -- Tabel baru saja, aman untuk data yang ada.
 -- CreateTable
@@ -48,3 +51,5 @@ ALTER TABLE "TautanAcaraAbsen" ADD CONSTRAINT "TautanAcaraAbsen_proyekId_fkey" F
 ALTER TABLE "ArsipHonorLama" ADD CONSTRAINT "ArsipHonorLama_karyawanId_fkey" FOREIGN KEY ("karyawanId") REFERENCES "Karyawan"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 -- AddForeignKey
 ALTER TABLE "ArsipHonorLama" ADD CONSTRAINT "ArsipHonorLama_proyekId_fkey" FOREIGN KEY ("proyekId") REFERENCES "Proyek"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+COMMIT;

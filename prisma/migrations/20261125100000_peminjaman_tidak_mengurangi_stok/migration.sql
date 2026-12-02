@@ -1,3 +1,6 @@
+-- Atomik: gagal di tengah tidak meninggalkan enum, kolom, atau tabel setengah jadi (temuan tinjau T2 no. 5)
+BEGIN;
+
 -- Peminjaman Barang tidak lagi mengurangi StokBarang (KEBIJAKAN-AKUNTANSI 8c): barang yang dipinjam tetap milik
 -- perusahaan dan tetap dinilai di Persediaan, yang berkurang hanya angka tersedia di gudang (dihitung dari dokumen).
 -- Barang yang dulu dikurangkan saat peminjaman disetujui dikembalikan ke StokBarang gudang asalnya. Himpunan barisnya
@@ -12,3 +15,5 @@ WHERE p."statusPersetujuan" = 'DISETUJUI' AND b."jenis" = 'BARANG'
 GROUP BY bp."barangId", p."gudangId"
 HAVING SUM(bp."jumlah" - bp."jumlahKembali") > 0
 ON CONFLICT ("barangId", "gudangId") DO UPDATE SET "jumlah" = "StokBarang"."jumlah" + EXCLUDED."jumlah";
+
+COMMIT;

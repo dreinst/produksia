@@ -1,3 +1,6 @@
+-- Atomik: gagal di tengah tidak meninggalkan enum, kolom, atau tabel setengah jadi (temuan tinjau T2 no. 5)
+BEGIN;
+
 -- Kolom identitas, pajak, kontak, rekening, dan kunci absen untuk Karyawan (brief integrasi). Semua kolom baru nullable
 -- atau berbawaan, jadi aman untuk baris yang ada.
 CREATE TYPE "JenisKaryawan" AS ENUM ('INHOUSE', 'FREELANCE');
@@ -14,3 +17,5 @@ ADD COLUMN "statusPtkp" TEXT,
 ADD COLUMN "telepon" TEXT;
 
 CREATE UNIQUE INDEX "Karyawan_absenUserId_key" ON "Karyawan"("absenUserId");
+
+COMMIT;

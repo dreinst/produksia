@@ -1,3 +1,6 @@
+-- Atomik: gagal di tengah tidak meninggalkan enum, kolom, atau tabel setengah jadi (temuan tinjau T2 no. 5)
+BEGIN;
+
 -- Relasi baru (brief integrasi absen, keputusan 7.1 sampai 7.4). Aman untuk data yang ada: tabel baru, kolom baru
 -- diisi dulu baru dijadikan NOT NULL, dan kunci unik baru dibuat sebelum yang lama dibuang.
 
@@ -71,3 +74,5 @@ SELECT u."id", p."id" FROM "Pengguna" u CROSS JOIN "Perusahaan" p;
 -- 7.4 Karyawan per perusahaan: satu pengguna paling banyak satu karyawan per perusahaan
 CREATE UNIQUE INDEX "Karyawan_penggunaId_perusahaanId_key" ON "Karyawan"("penggunaId", "perusahaanId");
 DROP INDEX "Karyawan_penggunaId_key";
+
+COMMIT;
