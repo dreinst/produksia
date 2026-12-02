@@ -1,18 +1,20 @@
 import { Prisma } from "@/prisma-klien/client";
-import { D, uang, jumlahkan, type Desimal } from "@/lib/uang";
+import { D, uang, type Desimal } from "@/lib/uang";
 
 /*
- * Rumus payroll gabungan, murni (tanpa basis data). Tabel tarif masuk sebagai argumen (dibaca dari LapisanTarifPph,
- * ParameterPph21, dan TarifBpjs oleh src/lib/penggajianTarif.ts), jadi tes unit bisa memakai tabel yang sama dengan
- * produksi atau tabel buatan sendiri. Logika gaji mengikuti UAS SIA (src/lib/inti/penggajian.ts): potongan absen =
+ * Rumus payroll gabungan, murni (tanpa basis data). Tabel tarif masuk sebagai argumen (dibaca dari LapisanTarifPph dan
+ * ParameterPph21 oleh src/lib/penggajianTarif.ts), jadi tes unit bisa memakai tabel yang sama dengan produksi atau tabel
+ * buatan sendiri. D'Production tidak memotong BPJS (keputusan user 2 Des 2026): tidak ada iuran di rumus, jurnal, maupun
+ * slip; kolom BPJS di BarisPenggajian dan tabel TarifBpjs dibiarkan tetapi tidak dipakai.
+ * Logika gaji mengikuti UAS SIA (src/lib/inti/penggajian.ts): potongan absen =
  * gaji pokok / hari kerja x alpa, bonus dan upah event ikut bruto, potongan manual mengurangi yang diterima tetapi
  * tidak mengurangi bruto. PPh 21 memakai aturan PP 58/2023 dan PMK 168/2023 (UAS masih metode disetahunkan lama):
  *  - pegawai tetap Januari sampai November (dan bukan bulan terakhir): TER bulanan kategori A, B, C x bruto;
  *  - bulan terakhir (Desember atau berhenti bekerja): PPh setahun Pasal 17 atas PKP, dikurangi PPh yang sudah dipotong;
  *  - pekerja lepas (honor event): rata-rata bruto sehari sampai ambang (Rp2.500.000) memakai TER harian, di atasnya
  *    tarif Pasal 17 x 50% bruto, dihitung per pembayaran tanpa akumulasi.
- * Tanpa NPWP dan tanpa NIK: PPh 20% lebih tinggi (pengali 120%). PPh dibulatkan ke bawah ke rupiah penuh, iuran BPJS
- * dan potongan absen dibulatkan ke rupiah terdekat.
+ * Tanpa NPWP dan tanpa NIK: PPh 20% lebih tinggi (pengali 120%). PPh dibulatkan ke bawah ke rupiah penuh, potongan
+ * absen dibulatkan ke rupiah terdekat.
  */
 
 const NOL = D(0);
@@ -42,11 +44,6 @@ export type TabelPph = {
   pasal17: Lapisan[];
   param: Record<KunciParameterPph, Desimal>;
 };
-
-export const PROGRAM_BPJS = ["KESEHATAN", "JHT", "JP", "JKK", "JKM"] as const;
-export type ProgramBpjs = (typeof PROGRAM_BPJS)[number];
-export type TarifBpjsProgram = { persenKaryawan: Desimal; persenPerusahaan: Desimal; batasUpah: Desimal | null };
-export type TabelBpjs = Record<ProgramBpjs, TarifBpjsProgram>;
 
 const bulatBawah = (v: Desimal) => v.toDecimalPlaces(0, Prisma.Decimal.ROUND_DOWN);
 const bulat = (v: Desimal) => v.toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
@@ -117,7 +114,7 @@ export function pph21TerBulanan(bruto: Desimal, status: string | null | undefine
 export type InputTahunan = {
   /** Bruto Januari sampai bulan ini (termasuk bulan ini) */
   brutoSetahun: Desimal;
-  /** Iuran JHT dan JP yang dibayar karyawan, Januari sampai bulan ini */
+  /** Iuran pensiun (JHT, JP) yang dibayar karyawan Januari sampai bulan ini; selalu 0 di D'Production (tanpa BPJS) */
   iuranPensiunSetahun: Desimal;
   /** Jumlah bulan bekerja di tahun ini (untuk batas biaya jabatan) */
   jumlahBulan: number;
@@ -168,49 +165,6 @@ export function pph21Lepas(bruto: Desimal, hari: number, tabel: TabelPph, tanpaN
   return { metode: "PASAL17_50", rataHarian, persen: null, pph21: bulatBawah(persenDari(pajakProgresif(dpp, tabel.pasal17), kali100)) };
 }
 
-// ---------- BPJS ----------
-
-export type HasilBpjs = {
-  kesKaryawan: Desimal;
-  jhtKaryawan: Desimal;
-  jpKaryawan: Desimal;
-  kesPerusahaan: Desimal;
-  jhtPerusahaan: Desimal;
-  jpPerusahaan: Desimal;
-  jkkPerusahaan: Desimal;
-  jkmPerusahaan: Desimal;
-};
-
-export const BPJS_NOL: HasilBpjs = {
-  kesKaryawan: NOL, jhtKaryawan: NOL, jpKaryawan: NOL, kesPerusahaan: NOL, jhtPerusahaan: NOL, jpPerusahaan: NOL, jkkPerusahaan: NOL, jkmPerusahaan: NOL,
-};
-
-/** Iuran BPJS dari upah dasar (gaji pokok + tunjangan tetap), dengan batas upah per program bila ada. */
-export function hitungBpjs(upahDasar: Desimal, tarif: TabelBpjs, ikut: { kesehatan: boolean; ketenagakerjaan: boolean }): HasilBpjs {
-  const dasar = (p: ProgramBpjs) => {
-    const b = tarif[p].batasUpah;
-    return b === null ? upahDasar : Prisma.Decimal.min(upahDasar, b);
-  };
-  const iuran = (p: ProgramBpjs, pihak: "persenKaryawan" | "persenPerusahaan", ya: boolean) => (ya ? bulat(persenDari(dasar(p), tarif[p][pihak])) : NOL);
-  const k = ikut.kesehatan;
-  const t = ikut.ketenagakerjaan;
-  return {
-    kesKaryawan: iuran("KESEHATAN", "persenKaryawan", k),
-    kesPerusahaan: iuran("KESEHATAN", "persenPerusahaan", k),
-    jhtKaryawan: iuran("JHT", "persenKaryawan", t),
-    jhtPerusahaan: iuran("JHT", "persenPerusahaan", t),
-    jpKaryawan: iuran("JP", "persenKaryawan", t),
-    jpPerusahaan: iuran("JP", "persenPerusahaan", t),
-    jkkPerusahaan: iuran("JKK", "persenPerusahaan", t),
-    jkmPerusahaan: iuran("JKM", "persenPerusahaan", t),
-  };
-}
-
-export const totalBpjsKaryawan = (b: HasilBpjs) => b.kesKaryawan.plus(b.jhtKaryawan).plus(b.jpKaryawan);
-export const totalBpjsPerusahaan = (b: HasilBpjs) => jumlahkan([b.kesPerusahaan, b.jhtPerusahaan, b.jpPerusahaan, b.jkkPerusahaan, b.jkmPerusahaan]);
-/** Iuran perusahaan yang menjadi penghasilan bruto PPh 21 (JKK, JKM, Kesehatan). JHT dan JP perusahaan tidak. */
-export const bpjsPerusahaanKenaPajak = (b: HasilBpjs) => b.kesPerusahaan.plus(b.jkkPerusahaan).plus(b.jkmPerusahaan);
-
 // ---------- gaji bulanan ----------
 
 export type RiwayatTahunIni = { bruto: Desimal; pph21: Desimal; iuranPensiun: Desimal; jumlahBulan: number };
@@ -226,8 +180,6 @@ export type InputGajiBulanan = {
   bonus: Desimal;
   kasbon: Desimal;
   potonganLain: Desimal;
-  ikutBpjsKesehatan: boolean;
-  ikutBpjsTk: boolean;
   statusPtkp: string | null | undefined;
   tanpaNpwp: boolean;
   /** Desember atau bulan terakhir bekerja: PPh dihitung setahun */
@@ -247,7 +199,6 @@ export type HasilGajiBulanan = {
   potonganAbsen: Desimal;
   upahEvent: Desimal;
   bonus: Desimal;
-  bpjs: HasilBpjs;
   brutoPajak: Desimal;
   pph21: Desimal;
   metodePph: string;
@@ -255,21 +206,20 @@ export type HasilGajiBulanan = {
   tahunan: HasilTahunan | null;
   kasbon: Desimal;
   potonganLain: Desimal;
-  /** pph21 + BPJS karyawan + kasbon + potongan lain */
+  /** pph21 + kasbon + potongan lain */
   potongan: Desimal;
   diterima: Desimal;
 };
 
-export function hitungGajiBulanan(input: InputGajiBulanan, tabel: TabelPph, tarifBpjs: TabelBpjs): HasilGajiBulanan {
+export function hitungGajiBulanan(input: InputGajiBulanan, tabel: TabelPph): HasilGajiBulanan {
   const hariKerja = Math.max(1, Math.trunc(input.hariKerja) || 22);
   const alpa = Math.max(0, Math.trunc(input.alpa) || 0);
   if (alpa > hariKerja) throw new Error(`Alpa ${alpa} hari melebihi ${hariKerja} hari kerja`);
   const gajiPokok = uang(input.gajiPokok);
   const tunjangan = uang(input.tunjJabatan).plus(input.tunjKeluarga).plus(input.tunjLain);
   const potonganAbsen = bulat(gajiPokok.div(hariKerja).mul(alpa));
-  const bpjs = hitungBpjs(gajiPokok.plus(tunjangan), tarifBpjs, { kesehatan: input.ikutBpjsKesehatan, ketenagakerjaan: input.ikutBpjsTk });
   const penghasilanTunai = gajiPokok.minus(potonganAbsen).plus(tunjangan).plus(input.upahEvent).plus(input.bonus);
-  const brutoPajak = penghasilanTunai.plus(bpjsPerusahaanKenaPajak(bpjs));
+  const brutoPajak = penghasilanTunai;
   let pph21: Desimal;
   let metodePph: string;
   let persenTer: Desimal | null = null;
@@ -278,7 +228,7 @@ export function hitungGajiBulanan(input: InputGajiBulanan, tabel: TabelPph, tari
     tahunan = pph21Tahunan(
       {
         brutoSetahun: input.riwayat.bruto.plus(brutoPajak),
-        iuranPensiunSetahun: input.riwayat.iuranPensiun.plus(bpjs.jhtKaryawan).plus(bpjs.jpKaryawan),
+        iuranPensiunSetahun: input.riwayat.iuranPensiun,
         jumlahBulan: input.riwayat.jumlahBulan + 1,
         status: input.statusPtkp,
         sudahDipotong: input.riwayat.pph21,
@@ -299,7 +249,7 @@ export function hitungGajiBulanan(input: InputGajiBulanan, tabel: TabelPph, tari
   if (kasbon.isNegative() || potonganLain.isNegative() || D(input.bonus).isNegative() || D(input.upahEvent).isNegative()) {
     throw new Error("Bonus, upah event, kasbon, dan potongan lain tidak boleh negatif");
   }
-  const potongan = pph21.plus(totalBpjsKaryawan(bpjs)).plus(kasbon).plus(potonganLain);
+  const potongan = pph21.plus(kasbon).plus(potonganLain);
   return {
     gajiPokok,
     tunjJabatan: uang(input.tunjJabatan),
@@ -311,7 +261,6 @@ export function hitungGajiBulanan(input: InputGajiBulanan, tabel: TabelPph, tari
     potonganAbsen,
     upahEvent: uang(input.upahEvent),
     bonus: uang(input.bonus),
-    bpjs,
     brutoPajak,
     pph21,
     metodePph,

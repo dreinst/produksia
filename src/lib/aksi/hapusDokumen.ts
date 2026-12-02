@@ -861,13 +861,13 @@ export async function hapusDokumenLaluKembaliFormulir(jenis: JenisDokumen, id: s
 }
 
 /**
- * Pembatalan penggajian ditolak bila PPh 21 atau iuran BPJS yang dicatatnya kemungkinan sudah disetor: ada jurnal
- * selain penggajian (kas keluar atau jurnal umum) yang mendebit Hutang PPh 21 atau Hutang BPJS di perusahaan yang sama
+ * Pembatalan penggajian ditolak bila PPh 21 yang dicatatnya kemungkinan sudah disetor: ada jurnal
+ * selain penggajian (kas keluar atau jurnal umum) yang mendebit Hutang PPh 21 di perusahaan yang sama
  * pada atau sesudah tanggal jurnal gaji. Koreksinya lewat proses gaji bulan berikutnya, bukan pembatalan.
  */
 async function pastikanBelumDisetor(tx: Prisma.TransactionClient, perusahaanId: string, jurnal: { tanggal: Date; baris: { akunId: string; kredit: unknown }[] }) {
   const gaji = await akunGajiBawaan(tx);
-  const dipakai = [gaji.hutangPph21, gaji.hutangBpjs].filter((a): a is NonNullable<typeof a> => !!a && jurnal.baris.some((b) => b.akunId === a.id && D(b.kredit as string).gt(0)));
+  const dipakai = [gaji.hutangPph21].filter((a): a is NonNullable<typeof a> => !!a && jurnal.baris.some((b) => b.akunId === a.id && D(b.kredit as string).gt(0)));
   if (!dipakai.length) return;
   const setor = await tx.barisJurnal.findFirst({
     where: { akunId: { in: dipakai.map((a) => a.id) }, debit: { gt: 0 }, jurnal: { perusahaanId, sumber: { not: "PENGGAJIAN" }, tanggal: { gte: jurnal.tanggal } } },

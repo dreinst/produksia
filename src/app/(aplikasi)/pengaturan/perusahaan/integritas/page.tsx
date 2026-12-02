@@ -158,7 +158,7 @@ export default async function HalamanIntegritasPerusahaan() {
         <div className="kepala-kartu">
           <div>
             <h2 className="judul-kartu">Subledger penggajian</h2>
-            <p className="subjudul-kartu">Saldo akun dibandingkan dengan dokumen sumbernya: penggajian dan honor event yang disetujui, pelunasan honor, serta kas masuk dan kas keluar (setoran pajak dan BPJS, kasbon). Jurnal umum ke akun ini muncul sebagai selisih.</p>
+            <p className="subjudul-kartu">Saldo akun dibandingkan dengan dokumen sumbernya: penggajian dan honor event yang disetujui, pelunasan honor, serta kas masuk dan kas keluar (setoran pajak, kasbon). Jurnal umum ke akun ini muncul sebagai selisih.</p>
           </div>
         </div>
         <div className="bungkus-tabel">

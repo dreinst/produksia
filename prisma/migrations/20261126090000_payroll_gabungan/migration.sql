@@ -251,9 +251,7 @@ ALTER TABLE "Penggajian" ADD CONSTRAINT "Penggajian_honor_lengkap" CHECK ("jenis
 INSERT INTO "Akun" ("id", "kode", "nama", "jenis", "kelompok", "kasBank", "keterangan", "indukId")
 SELECT 'akun-2-1450', '2-1450', 'Hutang Gaji dan Upah', 'KEWAJIBAN', false, false, 'Honor event crew dan upah yang sudah diakui tetapi belum dibayar; dikredit Honor Event, didebit saat dilunasi', i."id"
 FROM "Akun" i WHERE i."kode" = '2-1000' AND NOT EXISTS (SELECT 1 FROM "Akun" WHERE "kode" = '2-1450');
-INSERT INTO "Akun" ("id", "kode", "nama", "jenis", "kelompok", "kasBank", "keterangan", "indukId")
-SELECT 'akun-2-1460', '2-1460', 'Hutang BPJS', 'KEWAJIBAN', false, false, 'Iuran BPJS Kesehatan dan Ketenagakerjaan (bagian karyawan dan perusahaan) yang belum disetor', i."id"
-FROM "Akun" i WHERE i."kode" = '2-1000' AND NOT EXISTS (SELECT 1 FROM "Akun" WHERE "kode" = '2-1460');
+-- 2-1460 Hutang BPJS sengaja tidak dibuat: D'Production tanpa BPJS (keputusan user 2 Des 2026).
 
 -- Tabel tarif sebagai data. TER bulanan dan harian: lampiran PP 58/2023 (batas dicocokkan dengan salinan JDIH
 -- Kemenkeu). Pasal 17 ayat (1) huruf a UU HPP. Baris baru ditambahkan dengan berlakuMulai baru, tidak menimpa.

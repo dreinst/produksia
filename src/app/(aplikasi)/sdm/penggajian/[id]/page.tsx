@@ -5,7 +5,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
-import { bpjsBaris, nilaiPelunasanHonor } from "@/lib/sdm";
+import { nilaiPelunasanHonor } from "@/lib/sdm";
 import { lunasiHonorEventFormulir } from "@/lib/aksi/penggajian";
 import { formatTanggal, hariIniWib } from "@/lib/waktu";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -93,10 +93,6 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
           <span className="angka">{rp(g.totalPph21)}</span>
         </div>
         <div>
-          <span className="label">BPJS karyawan / perusahaan</span>
-          <span className="angka">{rp(g.totalBpjsKaryawan)} / {rp(g.totalBpjsPerusahaan)}</span>
-        </div>
-        <div>
           <span className="label">{honor ? "Dibayar lewat kas" : "Dibayar"}</span>
           <span className="angka font-semibold">{rp(g.totalDibayar)}</span>
         </div>
@@ -171,7 +167,7 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
               </tbody>
             </table>
           ) : (
-            <table className="tabel min-w-[72rem] whitespace-nowrap">
+            <table className="tabel min-w-[60rem] whitespace-nowrap">
               <thead>
                 <tr>
                   <th>Karyawan</th>
@@ -182,8 +178,6 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
                   <th className="text-right">Bonus</th>
                   <th className="text-right">Bruto pajak</th>
                   <th>PPh 21</th>
-                  <th className="text-right">BPJS karyawan</th>
-                  <th className="text-right">BPJS perusahaan</th>
                   <th className="text-right">Kasbon</th>
                   <th className="text-right">Potongan lain</th>
                   <th className="text-right">Diterima</th>
@@ -191,7 +185,6 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
               </thead>
               <tbody>
                 {g.baris.map((b) => {
-                  const bp = bpjsBaris(b);
                   return (
                     <tr key={b.id}>
                       <td><span className="mono text-slate-500">{b.karyawan.kode}</span> {b.karyawan.nama}</td>
@@ -202,8 +195,6 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
                       <td className="text-right angka">{rp(b.bonus)}</td>
                       <td className="text-right angka">{b.metodePph ? rp(b.brutoPajak) : "-"}</td>
                       <td className="angka whitespace-nowrap">{rp(b.pph21)} <span className="text-xs text-slate-500">{METODE[b.metodePph ?? ""] ?? ""}</span></td>
-                      <td className="text-right angka">{rp(bp.karyawan)}</td>
-                      <td className="text-right angka">{rp(bp.perusahaan)}</td>
                       <td className="text-right angka">{rp(b.kasbon)}</td>
                       <td className="text-right angka" title={b.keteranganPotongan ?? undefined}>{rp(D(b.potonganLain, sisaTanpaRincian(b)))}</td>
                       <td className="text-right angka font-semibold">{rp(b.diterima)}</td>
@@ -246,6 +237,6 @@ function D(...nilai: { toString(): string }[]) {
   return nilai.reduce<number>((s, v) => s + Number(v), 0);
 }
 
-function sisaTanpaRincian(b: { potongan: { toString(): string }; pph21: { toString(): string }; kasbon: { toString(): string }; potonganLain: { toString(): string } } & Parameters<typeof bpjsBaris>[0]) {
-  return Number(b.potongan) - Number(b.pph21) - Number(bpjsBaris(b).karyawan) - Number(b.kasbon) - Number(b.potonganLain);
+function sisaTanpaRincian(b: { potongan: { toString(): string }; pph21: { toString(): string }; kasbon: { toString(): string }; potonganLain: { toString(): string } }) {
+  return Number(b.potongan) - Number(b.pph21) - Number(b.kasbon) - Number(b.potonganLain);
 }

@@ -38,7 +38,7 @@ export default async function HalamanKomponenGaji() {
       <KepalaHalaman
         jejak={[{ label: "SDM" }]}
         judul="Komponen Gaji"
-        subjudul="Gaji pokok, tunjangan, hari kerja, dan kepesertaan BPJS karyawan inhouse. Setiap perubahan diajukan dengan bulan mulai berlaku dan baru dipakai Proses Gaji setelah disetujui Owner."
+        subjudul="Gaji pokok, tunjangan, dan hari kerja karyawan inhouse. Satu-satunya jalan mengubah gaji: setiap perubahan diajukan dengan bulan mulai berlaku dan baru dipakai Proses Gaji setelah disetujui Owner."
       />
 
       {menunggu.length > 0 && (
@@ -57,7 +57,6 @@ export default async function HalamanKomponenGaji() {
                   <th>Berlaku</th>
                   <th className="text-right">Gaji pokok</th>
                   <th className="text-right">Tunjangan</th>
-                  <th>BPJS</th>
                   <th>Alasan</th>
                   <th>Diajukan</th>
                   {owner && <th />}
@@ -70,7 +69,6 @@ export default async function HalamanKomponenGaji() {
                     <td className="mono">{v.berlakuMulai}</td>
                     <td className="text-right angka whitespace-nowrap">{rp(v.gajiPokok)}</td>
                     <td className="text-right angka whitespace-nowrap">{rp({ toString: () => String(total(v)) })}</td>
-                    <td className="text-sm">{[v.ikutBpjsKesehatan && "Kesehatan", v.ikutBpjsTk && "Ketenagakerjaan"].filter(Boolean).join(", ") || "Tidak ikut"}</td>
                     <td className="text-sm">{v.alasan}</td>
                     <td className="text-sm text-slate-500">{v.diajukanOlehNama}, {formatTanggal(v.diajukanPada)}</td>
                     {owner && (
@@ -118,7 +116,6 @@ export default async function HalamanKomponenGaji() {
                 <th className="text-right">Gaji pokok</th>
                 <th className="text-right">Tunjangan</th>
                 <th className="text-right">Hari kerja</th>
-                <th>BPJS</th>
               </tr>
             </thead>
             <tbody>
@@ -134,10 +131,9 @@ export default async function HalamanKomponenGaji() {
                         <td className="text-right angka whitespace-nowrap">{rp(v.gajiPokok)}</td>
                         <td className="text-right angka whitespace-nowrap">{rp({ toString: () => String(total(v)) })}</td>
                         <td className="text-right angka">{v.hariKerja}</td>
-                        <td className="text-sm">{[v.ikutBpjsKesehatan && "Kesehatan", v.ikutBpjsTk && "Ketenagakerjaan"].filter(Boolean).join(", ") || "Tidak ikut"}</td>
                       </>
                     ) : (
-                      <td colSpan={5} className="text-amber-700 text-sm">Belum ada komponen gaji yang disetujui</td>
+                      <td colSpan={4} className="text-amber-700 text-sm">Belum ada komponen gaji yang disetujui</td>
                     )}
                   </tr>
                 );
@@ -187,10 +183,6 @@ export default async function HalamanKomponenGaji() {
             <label className="label" htmlFor="hariKerja">Hari kerja sebulan *</label>
             <input id="hariKerja" name="hariKerja" type="number" min={1} max={31} step="1" className="isian" required defaultValue={22} />
             <span className="petunjuk">Dasar potongan absen: gaji pokok / hari kerja x alpa.</span>
-          </div>
-          <div className="bidang justify-end gap-2">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="ikutBpjsKesehatan" defaultChecked /> Ikut BPJS Kesehatan</label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="ikutBpjsTk" defaultChecked /> Ikut BPJS Ketenagakerjaan</label>
           </div>
           <div className="bidang md:col-span-3">
             <label className="label" htmlFor="alasan">Alasan perubahan *</label>

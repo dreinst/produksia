@@ -19,7 +19,7 @@ const dariBaris = (b: BarisGajiSerial): Isian => ({
 });
 
 /**
- * Baris Proses Gaji berincian. Gaji pokok, tunjangan, upah event inhouse, PPh 21, dan BPJS dihitung server
+ * Baris Proses Gaji berincian. Gaji pokok, tunjangan, upah event inhouse, dan PPh 21 dihitung server
  * (pratinjauGajiBulanan, rumus yang sama dengan saat disimpan); di sini hanya alpa, bonus, kasbon, potongan lain, dan
  * tanda bulan terakhir yang bisa diubah. Karyawan yang tidak dibayar bulan ini dihapus barisnya.
  */
@@ -58,7 +58,7 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
       {galat && <div className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{galat}</div>}
       <div className="kartu kartu-tabel">
         <div className="bungkus-tabel">
-          <table className="tabel-polos min-w-[88rem]" aria-busy={sibuk}>
+          <table className="tabel-polos min-w-[78rem]" aria-busy={sibuk}>
             <thead>
               <tr>
                 <th>Karyawan</th>
@@ -70,8 +70,6 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
                 <th className="w-32 text-right">Bonus</th>
                 <th className="text-right">Bruto pajak</th>
                 <th className="text-right">PPh 21</th>
-                <th className="text-right">BPJS karyawan</th>
-                <th className="text-right">BPJS perusahaan</th>
                 <th className="w-32 text-right">Kasbon</th>
                 <th className="w-32 text-right">Potongan lain</th>
                 <th className="w-40">Keterangan potongan</th>
@@ -107,8 +105,6 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
                       {rp(h.pph21)}
                       <span className="block text-xs text-slate-500">{METODE[h.metodePph] ?? h.metodePph}</span>
                     </td>
-                    <td className="text-right angka">{rp(h.bpjsKaryawan)}</td>
-                    <td className="text-right angka">{rp(h.bpjsPerusahaan)}</td>
                     <td className="text-right">
                       <input type="number" min={0} max={Number(h.saldoKasbon)} step={1} disabled={Number(h.saldoKasbon) <= 0} className="isian isian-kecil w-28 text-right" aria-label={`Kasbon ${h.nama}`} value={i.kasbon} onChange={(e) => ubah(i.karyawanId, { kasbon: e.target.value })} />
                       <span className="block text-xs text-slate-500">saldo {rp(h.saldoKasbon)}</span>
@@ -133,7 +129,7 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
               })}
               {isian.length === 0 && (
                 <tr>
-                  <td colSpan={17} className="kosong">Tidak ada karyawan yang diikutkan.</td>
+                  <td colSpan={15} className="kosong">Tidak ada karyawan yang diikutkan.</td>
                 </tr>
               )}
             </tbody>
@@ -149,8 +145,6 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
                   <td className="text-right angka">{rp(total("bonus"))}</td>
                   <td className="text-right angka">{rp(total("brutoPajak"))}</td>
                   <td className="text-right angka">{rp(total("pph21"))}</td>
-                  <td className="text-right angka">{rp(total("bpjsKaryawan"))}</td>
-                  <td className="text-right angka">{rp(total("bpjsPerusahaan"))}</td>
                   <td className="text-right angka">{rp(total("kasbon"))}</td>
                   <td className="text-right angka">{rp(total("potonganLain"))}</td>
                   <td colSpan={2} />
@@ -163,7 +157,7 @@ export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { 
         </div>
       </div>
       <p className="petunjuk">
-        Bulan terakhir (Desember atau karyawan berhenti): PPh 21 dihitung setahun dengan tarif Pasal 17 dikurangi yang sudah dipotong. Bulan lain memakai TER bulanan. Iuran BPJS perusahaan JKK, JKM, dan Kesehatan ikut bruto pajak.
+        Bulan terakhir (Desember atau karyawan berhenti): PPh 21 dihitung setahun dengan tarif Pasal 17 dikurangi yang sudah dipotong. Bulan lain memakai TER bulanan. D&apos;Production tidak memotong BPJS.
       </p>
     </div>
   );

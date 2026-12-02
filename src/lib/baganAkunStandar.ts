@@ -75,7 +75,6 @@ export const BAGAN_AKUN_STANDAR: readonly AkunStandar[] = [
   { kode: "2-1330", nama: "Hutang PPN (Keluaran)", jenis: K, induk: "2-1300", asal: "USUL", keterangan: "PPN yang dipungut dari klien (hanya bila PKP); dipakai otomatis oleh Faktur Penjualan" },
   { kode: "2-1400", nama: "Beban yang Masih Harus Dibayar", jenis: K, induk: "2-1000", asal: "USUL", keterangan: "Gaji/listrik/vendor yang sudah jadi beban tapi belum ditagih" },
   { kode: "2-1450", nama: "Hutang Gaji dan Upah", jenis: K, induk: "2-1000", asal: "USUL", keterangan: "Honor event crew dan upah yang sudah diakui tetapi belum dibayar; dikredit Honor Event, didebit saat dilunasi" },
-  { kode: "2-1460", nama: "Hutang BPJS", jenis: K, induk: "2-1000", asal: "USUL", keterangan: "Iuran BPJS Kesehatan dan Ketenagakerjaan (bagian karyawan dan perusahaan) yang belum disetor" },
   { kode: "2-1500", nama: "Hutang Lain-lain", jenis: K, induk: "2-1000", asal: "USUL" },
   { kode: "2-1550", nama: "Hutang Antar Perusahaan", jenis: K, induk: "2-1000", asal: "USUL", keterangan: "Kewajiban ke perusahaan lain dalam grup D'Pro; dipakai otomatis oleh Transaksi Antar Perusahaan" },
   { kode: "2-1600", nama: "Barang Diterima Belum Ditagih", jenis: K, induk: "2-1000", asal: "USUL", keterangan: "Kewajiban sementara antara Terima Barang (TB) dan Faktur Pembelian (FB); dipakai otomatis oleh sistem" },

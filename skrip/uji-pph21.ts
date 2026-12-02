@@ -1,9 +1,8 @@
 import "dotenv/config";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
-import { bacaTabelPph, bacaTarifBpjs } from "../src/lib/penggajianTarif";
+import { bacaTabelPph } from "../src/lib/penggajianTarif";
 import {
-  hitungBpjs,
   hitungGajiBulanan,
   hitungHonor,
   kategoriTer,
@@ -17,14 +16,13 @@ import {
 import { pastikan } from "./bantuan";
 
 /*
- * Tes unit rumus PPh 21 dan BPJS dengan tabel tarif yang tersimpan di basis data (migrasi 20261126090000). Setiap
+ * Tes unit rumus PPh 21 (tanpa BPJS: D'Production tidak memotong BPJS) dengan tabel tarif yang tersimpan di basis data (migrasi 20261126090000). Setiap
  * angka harapan dihitung tangan di komentarnya, supaya bisa dicek ulang tanpa menjalankan kode.
  */
 const sama = (a: { toString(): string }, b: number) => Number(a.toString()) === b;
 
 async function main() {
   const tabel = await bacaTabelPph(new Date("2026-11-30T12:00:00Z"));
-  const bpjs = await bacaTarifBpjs(new Date("2026-11-30T12:00:00Z"));
 
   // Kategori dan PTKP
   pastikan(kategoriTer("TK/0") === "A" && kategoriTer("TK/1") === "A" && kategoriTer("K/0") === "A", "TK/0, TK/1, K/0 = TER A");
@@ -64,43 +62,37 @@ async function main() {
   const berhenti = pph21Tahunan({ brutoSetahun: D(30_000_000), iuranPensiunSetahun: D(0), jumlahBulan: 3, status: "TK/0", sudahDipotong: D(400_000) }, tabel);
   pastikan(sama(berhenti.pkp, 0) && sama(berhenti.pph21, -400_000), "berhenti bulan ke-3: PKP 0, potongan TER 400.000 dikembalikan");
 
-  // BPJS dari upah 10 jt: Kes 1% / 4%, JHT 2% / 3,7%, JP 1% / 2% (di bawah batas 10.547.400), JKK 0,24%, JKM 0,3%
-  const b10 = hitungBpjs(D(10_000_000), bpjs, { kesehatan: true, ketenagakerjaan: true });
-  pastikan(
-    sama(b10.kesKaryawan, 100_000) && sama(b10.kesPerusahaan, 400_000) && sama(b10.jhtKaryawan, 200_000) && sama(b10.jhtPerusahaan, 370_000) &&
-      sama(b10.jpKaryawan, 100_000) && sama(b10.jpPerusahaan, 200_000) && sama(b10.jkkPerusahaan, 24_000) && sama(b10.jkmPerusahaan, 30_000),
-    "BPJS upah 10 jt: 100.000/400.000, 200.000/370.000, 100.000/200.000, JKK 24.000, JKM 30.000",
-  );
-  // Upah 15 jt: Kesehatan dibatasi 12 jt (120.000 / 480.000), JP dibatasi 10.547.400 (105.474 / 210.948), JHT tanpa batas (300.000)
-  const b15 = hitungBpjs(D(15_000_000), bpjs, { kesehatan: true, ketenagakerjaan: true });
-  pastikan(sama(b15.kesKaryawan, 120_000) && sama(b15.kesPerusahaan, 480_000) && sama(b15.jpKaryawan, 105_474) && sama(b15.jpPerusahaan, 210_948) && sama(b15.jhtKaryawan, 300_000), "BPJS upah 15 jt memakai batas upah Kesehatan dan JP");
-  const tanpaTk = hitungBpjs(D(10_000_000), bpjs, { kesehatan: true, ketenagakerjaan: false });
-  pastikan(sama(tanpaTk.jhtKaryawan, 0) && sama(tanpaTk.jkkPerusahaan, 0) && sama(tanpaTk.kesKaryawan, 100_000), "tidak ikut BPJS Ketenagakerjaan: JHT, JP, JKK, JKM nol");
-
-  // Gaji bulanan lengkap, TK/0, gaji pokok 10 jt, ikut BPJS, November:
-  // bruto pajak = 10 jt + Kes 400.000 + JKK 24.000 + JKM 30.000 = 10.454.000 -> TER A 10.350.001 s.d. 10.700.000 = 2,5% -> 261.350
-  // diterima = 10 jt - 261.350 - (100.000 + 200.000 + 100.000) = 9.338.650
+  // Gaji bulanan lengkap tanpa BPJS, TK/0, gaji pokok 10 jt, November:
+  // bruto pajak = gaji pokok 10.000.000 (tanpa iuran BPJS) -> TER A 9.650.001 s.d. 10.050.000 = 2% -> 200.000
+  // diterima = 10.000.000 - 200.000 = 9.800.000
   const dasar: InputGajiBulanan = {
     gajiPokok: D(10_000_000), tunjJabatan: D(0), tunjKeluarga: D(0), tunjLain: D(0), hariKerja: 22, alpa: 0, upahEvent: D(0), bonus: D(0), kasbon: D(0), potonganLain: D(0),
-    ikutBpjsKesehatan: true, ikutBpjsTk: true, statusPtkp: "TK/0", tanpaNpwp: false, bulanTerakhir: false, riwayat: { bruto: D(0), pph21: D(0), iuranPensiun: D(0), jumlahBulan: 0 },
+    statusPtkp: "TK/0", tanpaNpwp: false, bulanTerakhir: false, riwayat: { bruto: D(0), pph21: D(0), iuranPensiun: D(0), jumlahBulan: 0 },
   };
-  const g = hitungGajiBulanan(dasar, tabel, bpjs);
-  pastikan(sama(g.brutoPajak, 10_454_000) && sama(g.pph21, 261_350) && g.metodePph === "TER_A" && sama(g.diterima, 9_338_650), "gaji 10 jt ber-BPJS: bruto 10.454.000, PPh 261.350, diterima 9.338.650");
+  const g = hitungGajiBulanan(dasar, tabel);
+  pastikan(sama(g.brutoPajak, 10_000_000) && sama(g.pph21, 200_000) && g.metodePph === "TER_A" && sama(g.diterima, 9_800_000) && sama(g.potongan, 200_000), "gaji 10 jt tanpa BPJS: bruto 10.000.000, PPh 200.000 (TER A 2%), diterima 9.800.000");
   // Potongan absen 4.400.000 / 22 x 2 = 400.000; kasbon 250.000 dan denda 50.000 mengurangi diterima, bukan bruto.
-  // Tanpa BPJS: bruto = 4.400.000 - 400.000 + tunjangan 600.000 = 4.600.000 (TER A 0%), diterima 4.600.000 - 300.000 = 4.300.000
-  const g2 = hitungGajiBulanan({ ...dasar, gajiPokok: D(4_400_000), tunjJabatan: D(600_000), alpa: 2, kasbon: D(250_000), potonganLain: D(50_000), ikutBpjsKesehatan: false, ikutBpjsTk: false }, tabel, bpjs);
+  // bruto = 4.400.000 - 400.000 + tunjangan 600.000 = 4.600.000 (TER A 0%), diterima 4.600.000 - 300.000 = 4.300.000
+  const g2 = hitungGajiBulanan({ ...dasar, gajiPokok: D(4_400_000), tunjJabatan: D(600_000), alpa: 2, kasbon: D(250_000), potonganLain: D(50_000) }, tabel);
   pastikan(sama(g2.potonganAbsen, 400_000) && sama(g2.brutoPajak, 4_600_000) && sama(g2.pph21, 0) && sama(g2.diterima, 4_300_000) && sama(g2.potongan, 300_000), "potongan absen 400.000, kasbon dan denda mengurangi diterima 4.300.000");
-  // Upah event 2 jt dan bonus 1 jt ikut bruto: 10 jt + 3 jt = 13 jt tanpa BPJS -> TER A 12.500.001 s.d. 13.750.000 = 5% -> 650.000
-  const g3 = hitungGajiBulanan({ ...dasar, upahEvent: D(2_000_000), bonus: D(1_000_000), ikutBpjsKesehatan: false, ikutBpjsTk: false }, tabel, bpjs);
+  // Upah event 2 jt dan bonus 1 jt ikut bruto: 10 jt + 3 jt = 13 jt -> TER A 12.500.001 s.d. 13.750.000 = 5% -> 650.000
+  const g3 = hitungGajiBulanan({ ...dasar, upahEvent: D(2_000_000), bonus: D(1_000_000) }, tabel);
   pastikan(sama(g3.brutoPajak, 13_000_000) && sama(g3.pph21, 650_000), "upah event dan bonus ikut bruto TER: 13.000.000 x 5% = 650.000");
-  // Desember dengan BPJS: 11 bulan riwayat bruto 10.454.000 dan PPh 261.350, iuran JHT+JP karyawan 300.000 sebulan.
-  // Setahun: bruto 125.448.000, biaya jabatan 6.000.000 (5% = 6.272.400 dibatasi), iuran 3.600.000, neto 115.848.000,
-  // PKP 61.848.000 -> 60 jt x 5% + 1.848.000 x 15% = 3.277.200. Sudah dipotong 11 x 261.350 = 2.874.850 -> Desember 402.350
-  const g4 = hitungGajiBulanan({ ...dasar, bulanTerakhir: true, riwayat: { bruto: D(10_454_000 * 11), pph21: D(261_350 * 11), iuranPensiun: D(300_000 * 11), jumlahBulan: 11 } }, tabel, bpjs);
-  pastikan(sama(g4.tahunan!.pkp, 61_848_000) && sama(g4.tahunan!.pphSetahun, 3_277_200) && sama(g4.pph21, 402_350) && g4.metodePph === "PASAL17_TAHUNAN", "Desember ber-BPJS: PKP 61.848.000, PPh setahun 3.277.200, Desember 402.350");
+  // K/1 gaji pokok 8 jt + tunjangan keluarga 1 jt = bruto 9.000.000 -> TER B 7.300.001 s.d. 9.200.000 = 1% -> 90.000,
+  // diterima 8.910.000
+  const g5 = hitungGajiBulanan({ ...dasar, gajiPokok: D(8_000_000), tunjKeluarga: D(1_000_000), statusPtkp: "K/1" }, tabel);
+  pastikan(g5.metodePph === "TER_B" && sama(g5.pph21, 90_000) && sama(g5.diterima, 8_910_000), "K/1 bruto 9.000.000: TER B 1% = 90.000, diterima 8.910.000");
+  // Desember tanpa BPJS: 11 bulan riwayat bruto 10.000.000 dan PPh 200.000 sebulan.
+  // Setahun: bruto 120.000.000, biaya jabatan 5% = 6.000.000 (batas 12 x 500.000), iuran pensiun 0, neto 114.000.000,
+  // PTKP TK/0 54.000.000, PKP 60.000.000 -> 60 jt x 5% = 3.000.000. Sudah dipotong 11 x 200.000 = 2.200.000 -> Desember 800.000
+  const g4 = hitungGajiBulanan({ ...dasar, bulanTerakhir: true, riwayat: { bruto: D(10_000_000 * 11), pph21: D(200_000 * 11), iuranPensiun: D(0), jumlahBulan: 11 } }, tabel);
+  pastikan(
+    sama(g4.tahunan!.biayaJabatan, 6_000_000) && sama(g4.tahunan!.neto, 114_000_000) && sama(g4.tahunan!.pkp, 60_000_000) && sama(g4.tahunan!.pphSetahun, 3_000_000) && sama(g4.pph21, 800_000) && sama(g4.diterima, 9_200_000) && g4.metodePph === "PASAL17_TAHUNAN",
+    "Desember tanpa BPJS: neto 114.000.000, PKP 60.000.000, PPh setahun 3.000.000, Desember 800.000, diterima 9.200.000",
+  );
   let ditolak = false;
   try {
-    hitungGajiBulanan({ ...dasar, alpa: 23 }, tabel, bpjs);
+    hitungGajiBulanan({ ...dasar, alpa: 23 }, tabel);
   } catch {
     ditolak = true;
   }
@@ -122,7 +114,7 @@ async function main() {
   const hi = hitungHonor({ upah: D(3_000_000), hari: 2, jenis: "INHOUSE", tanpaNpwp: false, kasbon: D(0) }, tabel);
   pastikan(sama(hi.pph21, 0) && hi.metodePph === "LEWAT_GAJI" && sama(hi.diterima, 3_000_000), "honor karyawan inhouse: PPh 0 di honor, dipajaki lewat gaji");
 
-  console.log("=== DONE, semua cek PPh 21 dan BPJS lulus ===");
+  console.log("=== DONE, semua cek PPh 21 lulus ===");
   await db.$disconnect();
 }
 

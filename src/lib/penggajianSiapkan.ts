@@ -1,6 +1,6 @@
 import type { PrismaClient, Prisma } from "@/prisma-klien/client";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
-import { akhirBulan, bacaTabelPph, bacaTarifBpjs } from "@/lib/penggajianTarif";
+import { akhirBulan, bacaTabelPph } from "@/lib/penggajianTarif";
 import { hitungGajiBulanan, hitungHonor, type HasilGajiBulanan, type HasilHonor, type RiwayatTahunIni } from "@/lib/penggajianHitung";
 
 type Klien = PrismaClient | Prisma.TransactionClient;
@@ -49,7 +49,7 @@ export async function riwayatTahunIni(klien: Klien, perusahaanId: string, karyaw
       karyawanId: { in: karyawanIds },
       penggajian: { jenis: "GAJI_BULANAN", perusahaanId, statusPersetujuan: "DISETUJUI", dibatalkanPada: null, bulan: { gte: `${tahun}-01`, lt: bulan } },
     },
-    select: { karyawanId: true, metodePph: true, brutoPajak: true, gajiPokok: true, tunjangan: true, pph21: true, bpjsJhtKaryawan: true, bpjsJpKaryawan: true, penggajian: { select: { bulan: true } } },
+    select: { karyawanId: true, metodePph: true, brutoPajak: true, gajiPokok: true, tunjangan: true, pph21: true, penggajian: { select: { bulan: true } } },
   });
   const peta = new Map<string, RiwayatTahunIni & { bulanSet: Set<string> }>();
   for (const id of karyawanIds) peta.set(id, { bruto: NOL, pph21: NOL, iuranPensiun: NOL, jumlahBulan: 0, bulanSet: new Set() });
@@ -58,7 +58,6 @@ export async function riwayatTahunIni(klien: Klien, perusahaanId: string, karyaw
     // baris lama tanpa rincian: bruto = gaji pokok + tunjangan
     r.bruto = r.bruto.plus(b.metodePph ? b.brutoPajak : D(b.gajiPokok).plus(b.tunjangan));
     r.pph21 = r.pph21.plus(b.pph21);
-    r.iuranPensiun = r.iuranPensiun.plus(b.bpjsJhtKaryawan).plus(b.bpjsJpKaryawan);
     r.bulanSet.add(b.penggajian.bulan);
     r.jumlahBulan = r.bulanSet.size;
   }
@@ -140,7 +139,7 @@ export type BarisGajiSiap = {
 export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bulan: string, isian?: IsianGaji[]) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)) throw new Error("Periode harus bulan dan tahun (YYYY-MM)");
   const acuan = akhirBulan(bulan);
-  const [tabel, tarif] = await Promise.all([bacaTabelPph(acuan, klien), bacaTarifBpjs(acuan, klien)]);
+  const tabel = await bacaTabelPph(acuan, klien);
   const kandidat = await klien.karyawan.findMany({
     where: { perusahaanId, status: "AKTIF", ...(isian ? { id: { in: isian.map((i) => i.karyawanId) } } : { jenis: "INHOUSE" }) },
     orderBy: { nama: "asc" },
@@ -187,15 +186,12 @@ export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bul
         bonus: D(i?.bonus ?? 0),
         kasbon: kasbonIsian,
         potonganLain: D(i?.potonganLain ?? 0),
-        ikutBpjsKesehatan: kg?.ikutBpjsKesehatan ?? false,
-        ikutBpjsTk: kg?.ikutBpjsTk ?? false,
         statusPtkp: k.statusPtkp,
         tanpaNpwp: !k.npwp && !k.nik,
         bulanTerakhir,
         riwayat: riwayat.get(k.id)!,
       },
       tabel,
-      tarif,
     );
     if (hasil.diterima.isNegative()) throw new Error(`${k.kode} - ${k.nama}: potongan melebihi penghasilan bulan ini`);
     if (bulanTerakhir && tertunda.length) throw new Error(`Masa pajak terakhir butuh gaji bulan sebelumnya yang sudah disetujui; ${tertunda.map((t) => `${t.nomor} (${t.bulan})`).join(", ")} belum disetujui`);

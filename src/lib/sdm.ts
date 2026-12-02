@@ -23,10 +23,12 @@ type Tx = Prisma.TransactionClient;
  * Siklus SDM: akun bawaan penggajian. Prioritas: Pemetaan tambahan (kunci di bawah), kalau belum diatur jatuh ke akun
  * standar Bagan Akun EO/WO (lihat BAGAN-AKUN.md):
  *   bebanGaji 5-2100 Gaji Pokok · bebanTunjangan 5-2500 BPJS & Tunjangan · bebanBonus 5-2400 THR & Bonus ·
- *   bebanBpjs 5-2500 (iuran BPJS bagian perusahaan) · bebanHonorEvent 5-1200 Biaya Langsung Event ·
- *   hutangPph21 2-1310 · hutangBpjs 2-1460 · hutangUpah 2-1450 Hutang Gaji dan Upah · piutangKasbon 1-1700 ·
+ *   bebanHonorEvent 5-1200 Biaya Langsung Event · hutangPph21 2-1310 · hutangUpah 2-1450 Hutang Gaji dan Upah ·
+ *   piutangKasbon 1-1700 ·
  *   pendapatanPotonganGaji 4-9000 Pendapatan Lain-lain (potongan lain, mis. denda) ·
  *   hutangPotongan 2-1310 (kunci lama "hutangPotonganGaji"): hanya untuk potongan baris lama tanpa rincian.
+ * D'Production tidak memotong BPJS (keputusan user 2 Des 2026): akun 2-1460 Hutang BPJS dan beban iuran BPJS tidak
+ * dipakai jurnal penggajian.
  */
 type AkunRingkas = { id: string; kode: string; nama: string };
 export type AkunGajiBawaan = {
@@ -34,10 +36,8 @@ export type AkunGajiBawaan = {
   bebanTunjangan: AkunRingkas | null;
   hutangPotongan: AkunRingkas | null;
   bebanBonus: AkunRingkas | null;
-  bebanBpjs: AkunRingkas | null;
   bebanHonorEvent: AkunRingkas | null;
   hutangPph21: AkunRingkas | null;
-  hutangBpjs: AkunRingkas | null;
   hutangUpah: AkunRingkas | null;
   piutangKasbon: AkunRingkas | null;
   pendapatanPotonganGaji: AkunRingkas | null;
@@ -48,10 +48,8 @@ const AKUN_GAJI: Record<keyof AkunGajiBawaan, { kunci: string; kode: string; lab
   bebanTunjangan: { kunci: "bebanTunjangan", kode: "5-2500", label: "Beban Tunjangan" },
   hutangPotongan: { kunci: "hutangPotonganGaji", kode: "2-1310", label: "Hutang Potongan Gaji" },
   bebanBonus: { kunci: "bebanBonus", kode: "5-2400", label: "Beban Bonus" },
-  bebanBpjs: { kunci: "bebanBpjs", kode: "5-2500", label: "Beban BPJS Perusahaan" },
   bebanHonorEvent: { kunci: "bebanHonorEvent", kode: "5-1200", label: "Biaya Langsung Event" },
   hutangPph21: { kunci: "hutangPph21", kode: "2-1310", label: "Hutang PPh 21" },
-  hutangBpjs: { kunci: "hutangBpjs", kode: "2-1460", label: "Hutang BPJS" },
   hutangUpah: { kunci: "hutangUpah", kode: "2-1450", label: "Hutang Gaji dan Upah" },
   piutangKasbon: { kunci: "piutangKasbon", kode: "1-1700", label: "Piutang Lain-lain (kasbon)" },
   pendapatanPotonganGaji: { kunci: "pendapatanPotonganGaji", kode: "4-9000", label: "Pendapatan Lain-lain" },
@@ -77,23 +75,12 @@ export function wajibAkunGaji(gaji: AkunGajiBawaan, k: keyof AkunGajiBawaan): Ak
 
 const NOL = D(0);
 
-/** Total BPJS satu baris: bagian karyawan dan bagian perusahaan. */
-export function bpjsBaris(b: {
-  bpjsKesKaryawan: Desimal | number | string; bpjsJhtKaryawan: Desimal | number | string; bpjsJpKaryawan: Desimal | number | string;
-  bpjsKesPerusahaan: Desimal | number | string; bpjsJhtPerusahaan: Desimal | number | string; bpjsJpPerusahaan: Desimal | number | string;
-  bpjsJkkPerusahaan: Desimal | number | string; bpjsJkmPerusahaan: Desimal | number | string;
-}) {
-  const karyawan = jumlahkan([b.bpjsKesKaryawan, b.bpjsJhtKaryawan, b.bpjsJpKaryawan]);
-  const perusahaan = jumlahkan([b.bpjsKesPerusahaan, b.bpjsJhtPerusahaan, b.bpjsJpPerusahaan, b.bpjsJkkPerusahaan, b.bpjsJkmPerusahaan]);
-  return { karyawan, perusahaan };
-}
-
 /**
  * Sisa potongan tanpa rincian (baris lama, atau baris yang dibuat aksi lama dengan potongan bebas): potongan dikurangi
- * PPh 21, BPJS karyawan, kasbon, dan potongan lain. Untuk baris berincian hasilnya 0.
+ * PPh 21, kasbon, dan potongan lain. Untuk baris berincian hasilnya 0.
  */
-export function sisaPotonganLama(b: Parameters<typeof bpjsBaris>[0] & { potongan: Desimal | number | string; pph21: Desimal | number | string; kasbon: Desimal | number | string; potonganLain: Desimal | number | string }) {
-  return D(b.potongan).minus(b.pph21).minus(bpjsBaris(b).karyawan).minus(b.kasbon).minus(b.potonganLain);
+export function sisaPotonganLama(b: { potongan: Desimal | number | string; pph21: Desimal | number | string; kasbon: Desimal | number | string; potonganLain: Desimal | number | string }) {
+  return D(b.potongan).minus(b.pph21).minus(b.kasbon).minus(b.potonganLain);
 }
 
 type BarisJ = { akunId: string; debit: Desimal; kredit: Desimal; keterangan: string };
@@ -108,9 +95,8 @@ function sisi(akunId: string, nilai: Desimal, kredit: boolean, keterangan: strin
  *
  * Gaji bulanan (GJ):
  *   Dr Beban Gaji Pokok per akun karyawan (gaji pokok - potongan absen) · Dr Beban Tunjangan · Dr Beban Bonus ·
- *   Dr Beban BPJS (bagian perusahaan) · Dr Hutang Gaji dan Upah (upah event karyawan inhouse yang sudah diakui
- *   Honor Event di bulan event)
- *   Cr Hutang PPh 21 · Cr Hutang BPJS (karyawan + perusahaan) · Cr 1-1700 (kasbon) · Cr Pendapatan Lain-lain
+ *   Dr Hutang Gaji dan Upah (upah event karyawan inhouse yang sudah diakui Honor Event di bulan event)
+ *   Cr Hutang PPh 21 · Cr 1-1700 (kasbon) · Cr Pendapatan Lain-lain
  *   (potongan lain) · Cr Hutang Potongan Gaji (hanya sisa potongan lama tanpa rincian) · Cr Kas-Bank (diterima).
  * Honor Event (GJ, bertanda proyek): Dr 5-1200 Biaya Langsung Event (bruto) / Cr Hutang PPh 21 / Cr 1-1700 (kasbon) /
  *   Cr Hutang Gaji dan Upah (yang diterima; crew lepas dilunasi lewat kas, karyawan inhouse lewat gaji bulanan).
@@ -139,26 +125,21 @@ export async function susunJurnalPenggajian(tx: Tx, penggajianId: string) {
   } else {
     const bebanGaji = wajibAkunGaji(gaji, "bebanGaji");
     const tunjangan = new Map<string, Desimal>();
-    let bpjsKaryawan = NOL, bpjsPerusahaan = NOL, sisaLama = NOL;
+    let sisaLama = NOL;
     for (const b of g.baris) {
       const akunKaryawan = b.karyawan.akunBebanId ?? bebanGaji.id;
       tambah(akunKaryawan, D(b.gajiPokok).minus(b.potonganAbsen));
       const akunTunj = gaji.bebanTunjangan?.id ?? akunKaryawan;
       if (!D(b.tunjangan).isZero()) tunjangan.set(akunTunj, (tunjangan.get(akunTunj) ?? NOL).plus(b.tunjangan));
-      const bp = bpjsBaris(b);
-      bpjsKaryawan = bpjsKaryawan.plus(bp.karyawan);
-      bpjsPerusahaan = bpjsPerusahaan.plus(bp.perusahaan);
       sisaLama = sisaLama.plus(sisaPotonganLama(b));
     }
     for (const [akunId, v] of peta) baris.push({ akunId, debit: v, kredit: NOL, keterangan: `Beban gaji pokok ${g.bulan}` });
     for (const [akunId, v] of tunjangan) baris.push({ akunId, debit: v, kredit: NOL, keterangan: `Beban tunjangan ${g.bulan}` });
     const bonus = total("bonus");
     if (!bonus.isZero()) baris.push({ akunId: wajibAkunGaji(gaji, "bebanBonus").id, debit: bonus, kredit: NOL, keterangan: `Bonus ${g.bulan}` });
-    if (!bpjsPerusahaan.isZero()) baris.push({ akunId: wajibAkunGaji(gaji, "bebanBpjs").id, debit: bpjsPerusahaan, kredit: NOL, keterangan: `Iuran BPJS perusahaan ${g.bulan}` });
     const upah = total("upahEvent");
     if (!upah.isZero()) baris.push({ akunId: wajibAkunGaji(gaji, "hutangUpah").id, debit: upah, kredit: NOL, keterangan: `Pelunasan honor event inhouse lewat gaji ${g.bulan}` });
     if (!pph.isZero()) baris.push(sisi(wajibAkunGaji(gaji, "hutangPph21").id, pph, true, `PPh 21 gaji ${g.bulan}`));
-    if (!bpjsKaryawan.plus(bpjsPerusahaan).isZero()) baris.push(sisi(wajibAkunGaji(gaji, "hutangBpjs").id, bpjsKaryawan.plus(bpjsPerusahaan), true, `Iuran BPJS ${g.bulan}`));
     if (!kasbon.isZero()) baris.push(sisi(wajibAkunGaji(gaji, "piutangKasbon").id, kasbon, true, `Potongan kasbon ${g.bulan}`));
     const potLain = total("potonganLain");
     if (!potLain.isZero()) baris.push(sisi(wajibAkunGaji(gaji, "pendapatanPotonganGaji").id, potLain, true, `Potongan lain gaji ${g.bulan}`));

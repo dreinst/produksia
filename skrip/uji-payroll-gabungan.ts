@@ -48,7 +48,7 @@ async function main() {
 
   try {
     // ---------- komponen gaji berversi ----------
-    const ajukan = formulir({ karyawanId: x.id, berlakuMulai: "2025-01", gajiPokok: 10_000_000, hariKerja: 22, ikutBpjsKesehatan: "on", ikutBpjsTk: "on", alasan: "Gaji awal uji" });
+    const ajukan = formulir({ karyawanId: x.id, berlakuMulai: "2025-01", gajiPokok: 10_000_000, hariKerja: 22, alasan: "Gaji awal uji" });
     await sebagai("superadmin", () => jalankan("ajukan komponen gaji X 10 jt berlaku 2025-01", () => ajukanKomponenGaji(ajukan)));
     const v = await db.komponenGaji.findFirstOrThrow({ where: { karyawanId: x.id } });
     pastikan(v.status === "MENUNGGU", "komponen baru berstatus MENUNGGU");
@@ -75,19 +75,20 @@ async function main() {
     }
     const jan = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: pt.id, bulan: "2025-01", jenis: "GAJI_BULANAN" }, include: { baris: true } });
     const bj = jan.baris[0];
-    // bruto pajak 10.454.000 x TER A 2,5% = 261.350; diterima 10 jt - 261.350 - 400.000 = 9.338.650
-    pastikan(n(bj.brutoPajak) === 10_454_000 && n(bj.pph21) === 261_350 && bj.metodePph === "TER_A" && n(bj.diterima) === 9_338_650, "Januari: bruto 10.454.000, PPh 261.350 (TER A 2,5%), diterima 9.338.650");
+    // tanpa BPJS: bruto pajak 10.000.000 x TER A 2% = 200.000; diterima 10 jt - 200.000 = 9.800.000
+    pastikan(n(bj.brutoPajak) === 10_000_000 && n(bj.pph21) === 200_000 && bj.metodePph === "TER_A" && n(bj.diterima) === 9_800_000, "Januari: bruto 10.000.000, PPh 200.000 (TER A 2%), diterima 9.800.000");
+    pastikan(n(bj.bpjsKesKaryawan) === 0 && n(bj.bpjsJhtPerusahaan) === 0 && n(jan.totalBpjsKaryawan) === 0 && n(jan.totalBpjsPerusahaan) === 0, "tanpa BPJS: semua kolom BPJS 0");
     const { per: perJan } = await barisJurnal(jan.jurnalId!);
-    pastikan(perJan("5-2100", "debit") === 10_000_000 && perJan("5-2500", "debit") === 1_024_000, "jurnal Januari: Dr 5-2100 10.000.000, Dr 5-2500 BPJS perusahaan 1.024.000");
-    pastikan(perJan("2-1310", "kredit") === 261_350 && perJan("2-1460", "kredit") === 1_424_000 && perJan("1-1100", "kredit") === 9_338_650, "jurnal Januari: Cr 2-1310 261.350, Cr 2-1460 1.424.000 (400.000 + 1.024.000), Cr Kas 9.338.650");
+    pastikan(perJan("5-2100", "debit") === 10_000_000 && perJan("5-2500", "debit") === 0, "jurnal Januari: Dr 5-2100 10.000.000, tanpa beban BPJS");
+    pastikan(perJan("2-1310", "kredit") === 200_000 && perJan("2-1460", "kredit") === 0 && perJan("1-1100", "kredit") === 9_800_000, "jurnal Januari: Cr 2-1310 200.000, tanpa Hutang BPJS, Cr Kas 9.800.000");
     const feb = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: pt.id, bulan: "2025-02", jenis: "GAJI_BULANAN" }, include: { baris: true } });
     const { per: perFeb } = await barisJurnal(feb.jurnalId!);
-    pastikan(n(feb.baris[0].kasbon) === 500_000 && n(feb.baris[0].diterima) === 8_838_650 && perFeb("1-1700", "kredit") === 500_000, "Februari: kasbon 500.000 dipotong ke Cr 1-1700, diterima 8.838.650");
+    pastikan(n(feb.baris[0].kasbon) === 500_000 && n(feb.baris[0].diterima) === 9_300_000 && perFeb("1-1700", "kredit") === 500_000, "Februari: kasbon 500.000 dipotong ke Cr 1-1700, diterima 9.300.000");
     await harusDitolak("bulan yang sama tidak bisa diproses dua kali", () => buatGajiBulananBerincian(formulir({ periode: "2025-03", tanggal: "2025-03-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id }] })), "sudah diproses");
     await jalankan("gaji Desember 2025 (masa terakhir)", () => buatGajiBulananBerincian(formulir({ periode: "2025-12", tanggal: "2025-12-24", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id, bulanTerakhir: true }] })));
     const des = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: pt.id, bulan: "2025-12" }, include: { baris: true } });
-    // PKP 61.848.000 -> PPh setahun 3.277.200 - 11 x 261.350 = 402.350
-    pastikan(des.baris[0].metodePph === "PASAL17_TAHUNAN" && n(des.baris[0].pph21) === 402_350, "Desember: Pasal 17 setahun, PPh 402.350");
+    // bruto setahun 120 jt - biaya jabatan 6 jt - PTKP 54 jt = PKP 60 jt -> PPh setahun 3.000.000 - 11 x 200.000 = 800.000
+    pastikan(des.baris[0].metodePph === "PASAL17_TAHUNAN" && n(des.baris[0].pph21) === 800_000, "Desember: Pasal 17 setahun, PPh 800.000");
 
     // ---------- API integrasi lewat rute ----------
     const kunci = process.env.INTEGRASI_ABSEN_KUNCI!, rahasia = process.env.INTEGRASI_ABSEN_RAHASIA!;
@@ -210,10 +211,10 @@ async function main() {
     // ---------- honor inhouse dilunasi gaji bulan event ----------
     await jalankan("gaji November 2026 X (dengan upah event)", () => buatGajiBulananBerincian(formulir({ periode: "2026-11", tanggal: "2026-11-25", akunKasId: kas.id, perusahaanId: pt.id, baris: [{ karyawanId: x.id }] })));
     const nov = await db.penggajian.findFirstOrThrow({ where: { perusahaanId: pt.id, bulan: "2026-11", jenis: "GAJI_BULANAN", batalKe: 0 }, include: { baris: true } });
-    // alpa 1 dari rekap -> potongan 10 jt / 22 = 454.545; bruto 10 jt - 454.545 + upah 500.000 + BPJS kena pajak 454.000 = 10.499.455
+    // alpa 1 dari rekap -> potongan 10 jt / 22 = 454.545; bruto 10 jt - 454.545 + upah 500.000 = 10.045.455
     const bn = nov.baris[0];
     pastikan(n(bn.upahEvent) === 500_000 && bn.alpa === 1 && n(bn.potonganAbsen) === 454_545, "November: upah event 500.000 dan alpa 1 dari rekap absen (potongan 454.545)");
-    pastikan(n(bn.brutoPajak) === 10_499_455 && n(bn.pph21) === 262_486, "November: bruto 10.499.455 x TER A 2,5% = 262.486");
+    pastikan(n(bn.brutoPajak) === 10_045_455 && n(bn.pph21) === 200_909, "November: bruto 10.045.455 x TER A 2% = 200.909");
     const { per: perNov } = await barisJurnal(nov.jurnalId!);
     pastikan(perNov("2-1450", "debit") === 500_000 && perNov("5-2100", "debit") === 9_545_455, "jurnal November: Dr 2-1450 500.000 (honor inhouse), Dr 5-2100 9.545.455 (pokok - potongan absen)");
     pastikan((await db.barisPenggajian.findUniqueOrThrow({ where: { id: bx.id } })).lunasLewatGajiId === nov.id, "baris honor X ditandai lunas lewat gaji November");
@@ -221,7 +222,8 @@ async function main() {
     const sub = await periksaSubledgerGaji(db, pt.id);
     pastikan(sub.every((s) => s.sinkron), `subledger cocok: ${sub.map((s) => `${s.kode} ${s.bukuBesar.toFixed(0)}`).join(", ")}`);
     const subPph = sub.find((s) => s.kunci === "pph21")!;
-    pastikan(n(subPph.bukuBesar) === 261_350 * 11 + 402_350 + 21_000 + 262_486, "saldo Hutang PPh 21 = 11 x 261.350 + 402.350 + 21.000 + 262.486");
+    pastikan(n(subPph.bukuBesar) === 200_000 * 11 + 800_000 + 21_000 + 200_909, "saldo Hutang PPh 21 = 11 x 200.000 + 800.000 + 21.000 + 200.909");
+    pastikan(!sub.some((s) => s.kunci === "bpjs"), "Integritas tidak lagi memeriksa Hutang BPJS");
     pastikan(n(sub.find((s) => s.kunci === "kasbon")!.bukuBesar) === 100_000 && n(sub.find((s) => s.kunci === "upah")!.bukuBesar) === 0, "saldo kasbon 100.000 (sisa B), Hutang Upah 0");
 
     // ---------- pembatalan berantai ----------
@@ -239,7 +241,7 @@ async function main() {
     pastikan(pembalikHonor.tanggal.toISOString().slice(0, 10) === jHonor.tanggal.toISOString().slice(0, 10), "jurnal pembalik honor bertanggal sama dengan jurnal asal (bulan event)");
     // setoran PPh 21 lewat Kas Keluar (Dr 2-1310) membuat gaji sebelumnya tidak bisa dibatalkan lagi
     const hutangPph = await db.akun.findUniqueOrThrow({ where: { kode: "2-1310" } });
-    await jalankan("setor PPh 21 lewat Kas Keluar", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: hutangPph.id, jumlah: 402_350, perusahaanId: pt.id, keterangan: "setor PPh 21 uji" })));
+    await jalankan("setor PPh 21 lewat Kas Keluar", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: hutangPph.id, jumlah: 800_000, perusahaanId: pt.id, keterangan: "setor PPh 21 uji" })));
     await harusDitolak("batal gaji yang PPh 21-nya sudah disetor ditolak", () => hapusDokumen("penggajian", des.id), "sudah disetor");
 
     const sinkron = await periksaSinkron(db);

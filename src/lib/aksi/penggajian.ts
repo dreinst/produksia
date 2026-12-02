@@ -19,7 +19,7 @@ import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma } from "@/prisma-klien/client";
 
 /*
- * Aksi payroll gabungan: gaji bulanan berincian (PPh 21, BPJS, kasbon, potongan absen, upah event inhouse), Honor
+ * Aksi payroll gabungan: gaji bulanan berincian (PPh 21 tanpa BPJS, kasbon, potongan absen, upah event inhouse), Honor
  * Event per proyek dari rekap absen, pelunasan honor lewat kas, dan komponen gaji berversi yang disetujui Owner.
  * Semua angka dihitung ulang di server (src/lib/penggajianSiapkan.ts); isian klien hanya alpa, bonus, kasbon,
  * potongan lain, bulan terakhir (gaji) serta hari kerja dan kasbon (honor).
@@ -79,14 +79,7 @@ function dataBarisGaji(b: BarisGajiSiap) {
     pph21: h.pph21,
     metodePph: h.metodePph,
     bulanTerakhir: h.metodePph === "PASAL17_TAHUNAN",
-    bpjsKesKaryawan: h.bpjs.kesKaryawan,
-    bpjsJhtKaryawan: h.bpjs.jhtKaryawan,
-    bpjsJpKaryawan: h.bpjs.jpKaryawan,
-    bpjsKesPerusahaan: h.bpjs.kesPerusahaan,
-    bpjsJhtPerusahaan: h.bpjs.jhtPerusahaan,
-    bpjsJpPerusahaan: h.bpjs.jpPerusahaan,
-    bpjsJkkPerusahaan: h.bpjs.jkkPerusahaan,
-    bpjsJkmPerusahaan: h.bpjs.jkmPerusahaan,
+    // kolom BPJS dibiarkan bawaan 0: D'Production tanpa BPJS
     kasbon: h.kasbon,
     potonganLain: h.potonganLain,
     komponenGajiId: b.komponenGajiId,
@@ -105,10 +98,6 @@ function totalDari(baris: DataBaris[]) {
     totalBonus: t((b) => b.bonus as Desimal),
     totalPph21: t((b) => b.pph21 as Desimal),
     totalKasbon: t((b) => b.kasbon as Desimal),
-    totalBpjsKaryawan: t((b) => jumlahkan([b.bpjsKesKaryawan, b.bpjsJhtKaryawan, b.bpjsJpKaryawan].map((x) => D((x ?? 0) as Desimal)))),
-    totalBpjsPerusahaan: t((b) =>
-      jumlahkan([b.bpjsKesPerusahaan, b.bpjsJhtPerusahaan, b.bpjsJpPerusahaan, b.bpjsJkkPerusahaan, b.bpjsJkmPerusahaan].map((x) => D((x ?? 0) as Desimal))),
-    ),
   };
 }
 
@@ -178,7 +167,7 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
       tx,
       pengguna,
       nomor,
-      `Gaji ${bulan}: ${dataBaris.length} karyawan, PPh 21 ${format(tot.totalPph21)}, BPJS ${format(tot.totalBpjsKaryawan.plus(tot.totalBpjsPerusahaan))}, kasbon ${format(tot.totalKasbon)}, dibayar ${format(totalDibayar)}${perluPersetujuan ? "; masih draf" : ""}`,
+      `Gaji ${bulan}: ${dataBaris.length} karyawan, PPh 21 ${format(tot.totalPph21)}, kasbon ${format(tot.totalKasbon)}, dibayar ${format(totalDibayar)}${perluPersetujuan ? "; masih draf" : ""}`,
     );
   });
 
@@ -224,8 +213,6 @@ function serialGaji(b: BarisGajiSiap) {
     brutoPajak: s(h.brutoPajak),
     pph21: s(h.pph21),
     metodePph: h.metodePph,
-    bpjsKaryawan: s(h.bpjs.kesKaryawan.plus(h.bpjs.jhtKaryawan).plus(h.bpjs.jpKaryawan)),
-    bpjsPerusahaan: s(jumlahkan([h.bpjs.kesPerusahaan, h.bpjs.jhtPerusahaan, h.bpjs.jpPerusahaan, h.bpjs.jkkPerusahaan, h.bpjs.jkmPerusahaan])),
     kasbon: s(h.kasbon),
     saldoKasbon: s(b.saldoKasbon),
     potonganLain: s(h.potonganLain),
@@ -419,8 +406,9 @@ export async function ajukanKomponenGaji(dataFormulir: FormData) {
       tunjKeluarga: angka("tunjKeluarga"),
       tunjLain: angka("tunjLain"),
       hariKerja,
-      ikutBpjsKesehatan: dataFormulir.get("ikutBpjsKesehatan") === "on",
-      ikutBpjsTk: dataFormulir.get("ikutBpjsTk") === "on",
+      // D'Production tanpa BPJS: kolom ikutBpjs* tidak dipakai lagi
+      ikutBpjsKesehatan: false,
+      ikutBpjsTk: false,
       alasan,
       diajukanOlehId: idPenggunaTersimpan(pengguna),
       diajukanOlehNama: pengguna.nama,

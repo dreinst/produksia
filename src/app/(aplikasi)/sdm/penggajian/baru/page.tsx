@@ -48,7 +48,7 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
       <KepalaHalaman
         jejak={[{ label: "SDM" }, { label: "Penggajian", href: "/sdm/penggajian" }]}
         judul="Proses Gaji Baru"
-        subjudul="Satu proses per bulan untuk karyawan inhouse dengan komponen gaji yang disetujui Owner. PPh 21 TER (bulan terakhir: Pasal 17 setahun), BPJS, kasbon, dan honor event inhouse dihitung otomatis."
+        subjudul="Satu proses per bulan untuk karyawan inhouse dengan komponen gaji yang disetujui Owner. PPh 21 TER (bulan terakhir: Pasal 17 setahun), kasbon, dan honor event inhouse dihitung otomatis."
       />
 
       {!gaji.bebanGaji && (
