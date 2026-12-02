@@ -1,7 +1,7 @@
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, PERAN_TERTINGGI } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
 import { buatPenawaranFormulir } from "@/lib/aksi/penjualan";
 import FormulirDokumenPenjualan, { PilihPerusahaanPenerbit, muatOpsiDokumenPenjualan } from "@/komponen/penjualan/FormulirDokumenPenjualan";
 
@@ -11,7 +11,7 @@ export default async function HalamanPenawaranBaru({ searchParams }: { searchPar
   // parameter berulang (?leadId=a&leadId=b) berupa larik dan diabaikan, supaya tidak masuk ke penyaring Prisma
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
   const leadId = typeof q.leadId === "string" ? q.leadId : undefined;
-  const [lingkup, perusahaanAktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
+  const [lingkup, perusahaanAktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses()]);
   // lingkup satu perusahaan aktif = perusahaan itu; gabungan dan lingkup arsip memilih perusahaan penerbit (D2 §7.1)
   const p = perusahaanFormulir(lingkup);
 
@@ -20,7 +20,7 @@ export default async function HalamanPenawaranBaru({ searchParams }: { searchPar
   const lead =
     leadId && punyaHak(pengguna, "lead.lihat")
       ? await db.lead.findFirst({
-          where: { id: leadId, dihapusPada: null, pelangganId: { not: null }, perusahaan: { aktif: true }, ...(p ? { perusahaanId: p } : {}) },
+          where: { id: leadId, dihapusPada: null, pelangganId: { not: null }, perusahaan: { aktif: true }, perusahaanId: p ?? { in: perusahaanAktif.map((x) => x.id) } },
           select: { id: true, nama: true, namaUsaha: true, pelangganId: true, perusahaanId: true },
         })
       : null;

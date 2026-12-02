@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
+import { daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
 import { daftarPenggunaCrm, pastikanBawaanCrm } from "@/lib/crm";
 import { buatLeadFormulir } from "@/lib/aksi/crm";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -19,7 +19,7 @@ export default async function HalamanLeadBaru({ searchParams }: { searchParams: 
   await wajibHak("lead.buat");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
-  const [lingkup, aktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
+  const [lingkup, aktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses()]);
   const p = q.pilih === "1" ? null : (aktif.find((x) => x.id === pilihan) ?? aktif.find((x) => x.id === perusahaanFormulir(lingkup)) ?? null);
 
   if (!p) {

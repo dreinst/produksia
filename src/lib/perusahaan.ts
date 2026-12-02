@@ -37,6 +37,16 @@ export const daftarPerusahaan = cache(async (termasukNonaktif = false, klien: Kl
 });
 
 /**
+ * daftarPerusahaan yang disaring ke perusahaan yang boleh diakses pengguna sesi. Dipakai halaman "baru" yang menerima
+ * ?perusahaan= atau prapengisian lain, supaya id perusahaan lain di URL tidak membuka daftar karyawan, akun, atau lead
+ * milik perusahaan itu (temuan tinjau T2 no. 11).
+ */
+export async function daftarPerusahaanTerakses(termasukNonaktif = false): Promise<RingkasPerusahaan[]> {
+  const [semua, ids] = await Promise.all([daftarPerusahaan(termasukNonaktif), idPerusahaanTerakses()]);
+  return ids ? semua.filter((x) => ids.includes(x.id)) : semua;
+}
+
+/**
  * Perusahaan yang boleh diakses pengguna (AksesPerusahaan, brief integrasi 7.3). null = semua perusahaan: pengguna
  * tanpa baris akses sama sekali (perilaku sebelum tabel ini ada) dan pengguna skrip. React cache per permintaan.
  */

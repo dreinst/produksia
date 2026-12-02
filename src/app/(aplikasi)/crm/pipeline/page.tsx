@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { daftarPerusahaanTerakses, lingkupPerusahaan } from "@/lib/perusahaan";
 import { daftarPenggunaCrm, pastikanBawaanCrm, ringkasRupiah, tautanLeadTahap, whereLead } from "@/lib/crm";
 import type { JenisTahapLead } from "@/prisma-klien/enums";
 import FilterLead from "@/komponen/crm/FilterLead";
@@ -22,7 +22,7 @@ const satu = (v: string | string[] | undefined) => (typeof v === "string" ? v.tr
 export default async function HalamanPipeline({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("lead.lihat");
   const sp = await searchParams;
-  const [lingkup, semua] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
+  const [lingkup, semua] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses()]);
   const gabungan = lingkup.perusahaanId === null;
   const p = gabungan ? (semua.find((x) => x.id === satu(sp.perusahaan)) ?? semua[0]) : lingkup.perusahaan!;
   const saringan = { q: satu(sp.q), sumber: satu(sp.sumber), pic: satu(sp.pic) };

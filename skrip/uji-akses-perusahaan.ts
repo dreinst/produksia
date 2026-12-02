@@ -18,6 +18,10 @@ import { tambahBarisAnggaran } from "../src/lib/aksi/anggaranProyek";
 import { aturAksesPerusahaan, aturUlangKataSandi } from "../src/lib/aksi/pengguna";
 import { ambilBerkasTerlihat } from "../src/lib/berkas";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
+import { kirimNotifikasi } from "../src/lib/notifikasi";
+import { daftarPerusahaanTerakses } from "../src/lib/perusahaan";
+import HalamanRekonsiliasiKasBank from "../src/app/(aplikasi)/rekonsiliasi/kas-bank/page";
+import HalamanTutupBuku from "../src/app/(aplikasi)/buku-besar/tutup-buku/page";
 import { GET as unduhBerkas } from "../src/app/api/berkas/[id]/route";
 import HalamanFakturPenjualanBaru from "../src/app/(aplikasi)/penjualan/faktur/baru/page";
 import HalamanUbahPengguna from "../src/app/(aplikasi)/pengaturan/pengguna/[id]/page";
@@ -118,6 +122,7 @@ async function bersihkan() {
   await db.dokumenKas.deleteMany({ where: { nomor: { startsWith: AWALAN } } });
   await db.proyek.deleteMany({ where: { kode: { startsWith: AWALAN } } });
   await db.berkas.deleteMany({ where: { namaBerkas: { startsWith: AWALAN } } });
+  await db.notifikasi.deleteMany({ where: { judul: { startsWith: AWALAN } } });
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { startsWith: AWALAN } }, { penggunaNama: "Uji Akses Bonanova" }] } });
   await db.pengguna.deleteMany({ where: { namaPengguna: { in: [NAMA_PENGGUNA, `${NAMA_PENGGUNA}-2`] } } });
 }
@@ -162,6 +167,9 @@ async function main() {
     const berkasBaru = (perusahaanId: string) =>
       db.berkas.create({ data: { namaBerkas: `${AWALAN}-${perusahaanId}.pdf`, tipeMime: "application/pdf", ukuran: 10, sha256: "0".repeat(64), diunggahOlehNama: "Skrip Uji", perusahaanId }, select: { id: true } });
     const [berkasDpro, berkasBonanova] = [await berkasBaru("utama"), await berkasBaru("bonanova")];
+    // jurnal DPRO di akun kas/bank bersama (dari seed), untuk uji penyamaran rekonsiliasi
+    const barisKasDpro = await db.barisJurnal.findFirstOrThrow({ where: { akun: { kasBank: true, perusahaanId: null }, jurnal: { perusahaanId: "utama" } }, select: { akunId: true, jurnal: { select: { nomor: true, tanggal: true } } }, orderBy: { jurnal: { tanggal: "desc" } } });
+    const tanggalKasDpro = barisKasDpro.jurnal.tanggal.toISOString().slice(0, 10);
     const proyekBonanova = await db.proyek.create({ data: { kode: `${AWALAN}-PRJ-BNV`, nama: "Proyek Uji Bonanova", perusahaanId: "bonanova" }, select: { id: true, kode: true, nama: true } });
 
     // ---------- helper pusat ----------
@@ -195,8 +203,26 @@ async function main() {
       const unduh = await unduhBerkas(new Request(`http://localhost/api/berkas/${berkasDpro.id}`), { params: Promise.resolve({ id: berkasDpro.id }) });
       pastikan(unduh.status === 404, `unduh berkas DPRO lewat API: 404 (${unduh.status})`);
       await harus404("halaman pengguna berakses semua (owner)", buka(HalamanUbahPengguna as unknown as Halaman, { id: owner.id }));
+
+      // ---------- kebocoran tahap 2 (keputusan user no. 5, temuan tinjau T2 no. 2, 7, 11) ----------
+      pastikan((await daftarPerusahaanTerakses()).map((x) => x.id).join() === "bonanova", "pilihan perusahaan halaman baru hanya Bonanova");
+      const rekon = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: tanggalKasDpro, sampai: tanggalKasDpro }) }));
+      pastikan(rekon.includes("Jurnal perusahaan lain") && !rekon.includes(barisKasDpro.jurnal.nomor), `rekonsiliasi akun bersama: jurnal DPRO ${barisKasDpro.jurnal.nomor} disamarkan`);
+      const tutup = teksPohon(await HalamanTutupBuku({ searchParams: Promise.resolve({ tahun: tanggalKasDpro.slice(0, 4) }) }));
+      pastikan(!tutup.includes("D'Production Event Organizer"), "tutup buku tidak memuat laba DPRO");
     });
     process.env.UJI_PERUSAHAAN = "utama";
+    const rekonSemua = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: tanggalKasDpro, sampai: tanggalKasDpro }) }));
+    pastikan(rekonSemua.includes(barisKasDpro.jurnal.nomor), "kontrol: skrip (akses semua) melihat nomor jurnal DPRO di rekonsiliasi");
+    const tutupSemua = teksPohon(await HalamanTutupBuku({ searchParams: Promise.resolve({ tahun: tanggalKasDpro.slice(0, 4) }) }));
+    pastikan(tutupSemua.includes("D'Production Event Organizer"), "kontrol: skrip (akses semua) melihat DPRO di tutup buku");
+    // notifikasi disaring per akses penerima
+    await kirimNotifikasi(db, { penggunaIds: [pengguna.id, owner.id], judul: `${AWALAN} notif DPRO`, jenis: "PERSETUJUAN", perusahaanId: "utama" });
+    await kirimNotifikasi(db, { penggunaIds: [pengguna.id, owner.id], judul: `${AWALAN} notif Bonanova`, jenis: "PERSETUJUAN", perusahaanId: "bonanova" });
+    const notif = await db.notifikasi.findMany({ where: { judul: { startsWith: AWALAN } }, select: { penggunaId: true, judul: true } });
+    pastikan(!notif.some((n) => n.penggunaId === pengguna.id && n.judul.includes("DPRO")), "notifikasi DPRO tidak sampai ke pengguna berakses Bonanova");
+    pastikan(notif.some((n) => n.penggunaId === owner.id && n.judul.includes("DPRO")), "notifikasi DPRO sampai ke owner (akses semua)");
+    pastikan(notif.some((n) => n.penggunaId === pengguna.id && n.judul.includes("Bonanova")), "notifikasi Bonanova sampai ke pengguna berakses Bonanova");
     pastikan(teksPohon(await HalamanFakturPenjualanBaru({ searchParams: Promise.resolve({ pesananId: pesananDpro.id }) })).includes(pesananDpro.nomor), "kontrol: skrip (akses semua) mendapat pesanan DPRO di faktur baru");
     await harusTampil("kontrol: skrip (akses semua) membuka detail faktur DPRO", buka(HalamanDetailFaktur as unknown as Halaman, { id: fakturDpro.id }));
     pastikan((await statusCetak("faktur", fakturDpro.id)) !== 404, "kontrol: skrip (akses semua) mencetak faktur DPRO");

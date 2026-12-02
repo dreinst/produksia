@@ -1,6 +1,6 @@
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, PERAN_TERTINGGI } from "@/lib/hakAkses";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
 import { buatPesananFormulir } from "@/lib/aksi/penjualan";
 import FormulirDokumenPenjualan, { PilihPerusahaanPenerbit, muatOpsiDokumenPenjualan } from "@/komponen/penjualan/FormulirDokumenPenjualan";
 
@@ -8,7 +8,7 @@ export default async function HalamanPesananPenjualanBaru({ searchParams }: { se
   const pengguna = await wajibHak("pesanan.buat");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
-  const [lingkup, perusahaanAktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
+  const [lingkup, perusahaanAktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses()]);
   // lingkup satu perusahaan aktif = perusahaan itu; gabungan dan lingkup arsip memilih perusahaan penerbit (D2 §7.1)
   const p = perusahaanFormulir(lingkup);
   const terpilih = perusahaanAktif.find((x) => x.id === (p ?? pilihan)) ?? null;

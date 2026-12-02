@@ -13,7 +13,7 @@ import { bulanIniWib, hariIniWib } from "@/lib/waktu";
 import KolomPerusahaan from "@/komponen/KolomPerusahaan";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { db } from "@/lib/db";
-import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
 
 export default async function HalamanPenggajianBaru({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await wajibHak("penggajian.buat");
@@ -21,7 +21,7 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
   // perusahaan lingkup (utama hanya isian tersembunyi, pola formulir halaman lama). Gabungan dan lingkup arsip:
   // pemilih perusahaan (GET ?perusahaan=) dulu, supaya daftar karyawan, akun kas, dan event yang terisi awal milik
   // perusahaan itu saja. Server tetap memvalidasi (pastikanKaryawanMilik, pastikanAkunMilik).
-  const [lingkup, semuaPerusahaan, sp] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(), searchParams]);
+  const [lingkup, semuaPerusahaan, sp] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses(), searchParams]);
   const p = perusahaanFormulir(lingkup);
   const mentah = Array.isArray(sp.perusahaan) ? sp.perusahaan[0] : sp.perusahaan;
   const dipilih = p ? null : (semuaPerusahaan.find((x) => x.id === mentah) ?? null);
