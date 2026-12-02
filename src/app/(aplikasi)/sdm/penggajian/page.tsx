@@ -61,7 +61,7 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / periode / keterangan…" />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[48rem]">
+          <table className="tabel min-w-[84rem]">
             <thead>
               <tr>
                 <th>No</th>
@@ -83,7 +83,7 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
             <tbody>
               {daftar.map((p) => (
                 <tr key={p.id} className={p.dibatalkanPada ? "opacity-60" : undefined}>
-                  <td>
+                  <td className="whitespace-nowrap">
                     <Link href={`/sdm/penggajian/${p.id}`} className="hover:underline">
                       <NomorDokumen nomor={p.nomor} />
                     </Link>
@@ -97,10 +97,10 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
                   <td className="text-right angka">{rp(p.jenis === "HONOR_EVENT" ? p.totalUpahEvent : p.totalGajiPokok)}</td>
                   <td className="text-right angka">{rp(p.totalTunjangan)}</td>
                   <td className="text-right angka">{rp(p.totalPotongan)}</td>
-                  <td className="text-right angka font-semibold">{rp(p.totalDibayar)}</td>
-                  <td className="text-slate-500">{p.akunKas.kode} - {p.akunKas.nama}</td>
+                  <td className="text-right angka font-semibold whitespace-nowrap">{rp(p.totalDibayar)}</td>
+                  <td className="text-slate-500 whitespace-nowrap">{p.akunKas.kode} - {p.akunKas.nama}</td>
                   <td className="text-slate-500">{p.proyek?.kode ?? "-"}</td>
-                  <td className="mono text-slate-500">{p.jurnal?.nomor ?? "-"}</td>
+                  <td className="mono text-slate-500 whitespace-nowrap">{p.jurnal?.nomor ?? "-"}</td>
                   <td>
                     {p.dibatalkanPada ? (
                       <span className="lencana lencana-rose whitespace-nowrap" title={`Dibatalkan ${formatTanggal(p.dibatalkanPada)} oleh ${p.dibatalkanOlehNama ?? "-"}${p.jurnalPembalik ? `, jurnal pembalik ${p.jurnalPembalik.nomor}` : ""}`}>

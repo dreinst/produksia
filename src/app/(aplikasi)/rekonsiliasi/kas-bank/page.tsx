@@ -72,7 +72,7 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
         jejak={[{ label: "Rekonsiliasi" }]}
         judul={`Rekonsiliasi Kas/Bank: ${akun.kode} ${akun.nama}`}
         subjudul="Mencocokkan mutasi rekening koran dengan catatan kas/bank di buku."
-        lencana={<span className={`lencana ${tuntas ? "lencana-emerald" : "lencana-amber"}`}>{tuntas ? "Semua cocok" : `${mutasiBelum.length} mutasi belum di buku, ${barisBelum.length} baris buku belum di rekening, ${perluPerhatian.length} perlu perhatian`}</span>}
+        lencana={<span className={`lencana whitespace-normal ${tuntas ? "lencana-emerald" : "lencana-amber"}`}>{tuntas ? "Semua cocok" : `${mutasiBelum.length} mutasi belum di buku, ${barisBelum.length} baris buku belum di rekening, ${perluPerhatian.length} perlu perhatian`}</span>}
         aksi={bolehTulis ? <Link href="/rekonsiliasi/mutasi" className="tombol tombol-utama"><Ikon nama="upload_file" className="!text-[18px]" /> Impor mutasi rekening</Link> : undefined}
       />
       <FilterPeriode

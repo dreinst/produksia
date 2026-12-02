@@ -97,7 +97,7 @@ export default async function HalamanTarifPph21() {
                     <textarea
                       id={`lapisan-${tabel}`}
                       name="lapisanTeks"
-                      className="isian mono text-sm"
+                      className="isian h-auto min-h-48 py-2 mono text-sm"
                       rows={8}
                       required
                       defaultValue={isiBerlaku.map((b) => `${b.batasAtas === null ? "-" : Number(b.batasAtas.toString())} ${Number(b.persen.toString())}`).join("\n")}
