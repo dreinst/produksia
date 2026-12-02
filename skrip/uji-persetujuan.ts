@@ -14,7 +14,7 @@ import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { buatLaporanKerusakan } from "../src/lib/aksi/kerusakan";
 import { buatPeminjamanBarang } from "../src/lib/aksi/peminjaman";
 import { buatAsetTetap } from "../src/lib/aksi/asetTetap";
-import { buatPenggajian } from "../src/lib/aksi/sdm";
+import { buatPenggajian } from "../src/lib/penggajianLama";
 import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/persetujuan";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { laporanPiutang } from "../src/lib/laporanRekanan";

@@ -4,7 +4,7 @@ process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { akunGajiBawaan } from "../src/lib/sdm";
-import { buatPenggajian } from "../src/lib/aksi/sdm";
+import { buatPenggajian } from "../src/lib/penggajianLama";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { hitungLabaRugi, bacaPeriode } from "../src/lib/laporan";
 import { hitungArusKas } from "../src/lib/arusKas";

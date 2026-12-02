@@ -21,7 +21,7 @@ import { hitungRevaluasi, jalankanRevaluasi } from "../src/lib/selisihKurs";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { buatAsetTetap, jalankanPenyusutanBulanan, lepasAset } from "../src/lib/aksi/asetTetap";
 import { jalankanPenilaianKurs } from "../src/lib/aksi/mataUang";
-import { buatPenggajian } from "../src/lib/aksi/sdm";
+import { buatPenggajian } from "../src/lib/penggajianLama";
 import { ubahStokBarang } from "../src/lib/aksi/dataInduk";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";

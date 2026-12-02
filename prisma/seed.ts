@@ -15,7 +15,7 @@ import { buatPrive } from "../src/lib/aksi/prive";
 import { buatAsetTetap, jalankanPenyusutanBulanan } from "../src/lib/aksi/asetTetap";
 import { buatPenyesuaianPersediaan, buatPindahBarang } from "../src/lib/aksi/persediaan";
 import { catatPphFinal } from "../src/lib/aksi/pajak";
-import { buatPenggajian } from "../src/lib/aksi/sdm";
+import { buatPenggajian } from "../src/lib/penggajianLama";
 
 /** Aksi server diakhiri redirect()/revalidatePath() yang melempar di luar Next — efek DB-nya sudah tersimpan. */
 async function jalankan(label: string, fn: () => Promise<void>) {

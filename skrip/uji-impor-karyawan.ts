@@ -21,6 +21,7 @@ const jalan = (fd: FormData, langkah: "pratinjau" | "simpan") => {
 };
 
 async function bersihkan() {
+  await db.komponenGaji.deleteMany({ where: { karyawan: { kode: { startsWith: AW } } } });
   await db.karyawan.deleteMany({ where: { kode: { startsWith: AW } } });
   await db.departemen.deleteMany({ where: { nama: `${AW} Keuangan` } });
   await db.logAktivitas.deleteMany({ where: { jenis: "Karyawan", aksi: "IMPOR" } });
@@ -79,13 +80,17 @@ async function main() {
     const s2 = await jalan(berkas("benar.xlsx", buatXlsx(isiBenar)), "simpan");
     pastikan(s2.tersimpan?.baru === 2 && s2.tersimpan.ubah === 0, `XLSX tersimpan 2 baru (${JSON.stringify(s2.tersimpan ?? s2.galat)})`);
     const budi = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-1` }, include: { departemen: true } });
-    pastikan(budi.perusahaanId === "utama" && budi.departemen?.nama === `${AW} Keuangan` && Number(budi.gajiPokok) === 5_000_000 && budi.telepon === "6281234567890" && budi.statusPtkp === "K/1", "isian Budi tersimpan dan dirapikan (gaji 5.000.000, HP 62..., departemen)");
+    pastikan(budi.perusahaanId === "utama" && budi.departemen?.nama === `${AW} Keuangan` && Number(budi.gajiPokok) === 0 && budi.telepon === "6281234567890" && budi.statusPtkp === "K/1", "isian Budi tersimpan dan dirapikan (gaji 5.000.000, HP 62..., departemen)");
     const sari = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-3` } });
     pastikan(sari.jenis === "FREELANCE" && sari.telepon === "6281200001111" && sari.tanggalBergabung?.getDate() === 15, "tanggal seri Excel dan HP +62 dengan tanda hubung dibaca");
+    const versiBudi = await db.komponenGaji.findMany({ where: { karyawanId: budi.id } });
+    pastikan(versiBudi.length === 1 && versiBudi[0].status === "MENUNGGU" && Number(versiBudi[0].gajiPokok) === 5_000_000 && versiBudi[0].alasan.startsWith("Gaji awal dari impor"), "gaji awal karyawan baru dicatat sebagai versi Komponen Gaji MENUNGGU Owner (gaji karyawan tetap 0)");
+    const ubahGaji = await jalan(berkas("ubah-gaji.csv", buatCsv([["kode", "nama", "gajiPokok"], [`${AW}-1`, "Budi Impor", "7000000"]])), "pratinjau");
+    pastikan(ubahGaji.baris?.[0]?.galat.some((x) => x.includes("Komponen Gaji")) === true, "gaji karyawan lama yang berbeda ditolak impor");
     const s3 = await jalan(berkas("ubah.csv", buatCsv([["kode", "nama", "jabatan"], [`${AW}-1`, "Budi Impor Baru", "Kepala Keuangan"]])), "simpan");
     const budi2 = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-1` } });
     pastikan(s3.tersimpan?.ubah === 1 && budi2.nama === "Budi Impor Baru" && budi2.jabatan === "Kepala Keuangan", "kode yang ada diperbarui (kepala kolom berupa kunci juga dikenali)");
-    pastikan(budi2.telepon === "6281234567890" && Number(budi2.gajiPokok) === 5_000_000 && budi2.statusPtkp === "K/1" && budi2.departemenId === budi.departemenId && budi2.perusahaanId === "utama", "kolom yang tidak ada di berkas tidak terhapus (HP, gaji, PTKP, departemen tetap)");
+    pastikan(budi2.telepon === "6281234567890" && Number(budi2.gajiPokok) === 0 && budi2.statusPtkp === "K/1" && budi2.departemenId === budi.departemenId && budi2.perusahaanId === "utama", "kolom yang tidak ada di berkas tidak terhapus (HP, gaji, PTKP, departemen tetap)");
     const s3b = await jalan(berkas("ubah-kosong.csv", buatCsv([["kode", "nama", "telepon", "statusPtkp"], [`${AW}-1`, "Budi Impor Baru", "", "TK/1"]])), "simpan");
     const budi3 = await db.karyawan.findUniqueOrThrow({ where: { kode: `${AW}-1` } });
     pastikan(s3b.tersimpan?.ubah === 1 && budi3.telepon === "6281234567890" && budi3.statusPtkp === "TK/1", "sel kosong tidak menghapus data lama; sel terisi memperbarui");

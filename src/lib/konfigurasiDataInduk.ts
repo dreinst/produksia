@@ -78,8 +78,8 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { nama: "bankNama", label: "Bank", jenis: "text" },
       { nama: "bankRekening", label: "Nomor rekening", jenis: "text" },
       { nama: "bankAtasNama", label: "Rekening atas nama", jenis: "text" },
-      { nama: "gajiPokok", label: "Gaji pokok/bulan", jenis: "number" },
-      { nama: "tunjangan", label: "Tunjangan/bulan", jenis: "number" },
+      // gaji pokok dan tunjangan tidak bisa diketik di sini: perubahan gaji wajib lewat Komponen Gaji berversi yang
+      // disetujui Owner (keputusan user sesudah tahap 2 no. 2); kolomnya hanya salinan versi berlaku
       {
         nama: "akunBebanId",
         label: "Akun beban khusus",

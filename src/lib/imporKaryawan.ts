@@ -9,6 +9,10 @@ import { uang, type Desimal } from "@/lib/uang";
  * Alurnya pratinjau dulu (galat per baris), lalu simpan sekaligus dalam satu transaksi; bila ada satu baris bergalat,
  * tidak ada yang disimpan. Kode yang sudah ada diperbarui, kode baru dibuat. Karyawan yang tertaut ke dproabsent
  * (absenUserId) tidak boleh diubah lewat impor karena nama, HP, dan rekeningnya milik dproabsent.
+ *
+ * Gaji (keputusan user sesudah tahap 2 no. 2): impor hanya boleh mengisi gaji AWAL karyawan baru, dan itu dicatat
+ * sebagai versi Komponen Gaji pertama yang menunggu persetujuan Owner (kolom Karyawan.gajiPokok baru terisi setelah
+ * disetujui). Gaji karyawan lama yang berbeda dari berkas ditolak; ubah lewat halaman Komponen Gaji.
  */
 
 type Klien = PrismaClient | Prisma.TransactionClient;
@@ -104,7 +108,7 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
   const [perusahaan, departemen, adaKaryawan] = await Promise.all([
     klien.perusahaan.findMany({ select: { id: true, kode: true, aktif: true, nama: true } }),
     klien.departemen.findMany({ select: { id: true, nama: true } }),
-    klien.karyawan.findMany({ where: { kode: { in: kodeFile } }, select: { id: true, kode: true, absenUserId: true, perusahaanId: true } }),
+    klien.karyawan.findMany({ where: { kode: { in: kodeFile } }, select: { id: true, kode: true, absenUserId: true, perusahaanId: true, gajiPokok: true, tunjangan: true } }),
   ]);
   // Perusahaan penggajian per karyawan lama: penjaga ganti pemilik sama dengan formulir data induk (temuan tinjau T1 no. 3)
   const perusahaanGaji = new Map<string, Set<string>>();
@@ -185,6 +189,9 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
     };
     const gajiPokok = angka("gajiPokok", "Gaji pokok");
     const tunjangan = angka("tunjangan", "Tunjangan");
+    if (lama && ((ambil(sel, "gajiPokok") && !gajiPokok.eq(lama.gajiPokok)) || (ambil(sel, "tunjangan") && !tunjangan.eq(lama.tunjangan)))) {
+      galat.push(`Gaji ${kode} tidak bisa diubah lewat impor; ajukan lewat Komponen Gaji (perlu persetujuan Owner)`);
+    }
 
     const data: DataBarisImpor = {
       kode,
@@ -211,6 +218,7 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
       ? (Object.fromEntries(
           Object.entries(data).filter(([k]) => {
             if (k === "kode" || k === "nama") return true;
+            if (k === "gajiPokok" || k === "tunjangan") return false; // gaji karyawan lama hanya lewat Komponen Gaji
             const kolom = Object.entries(KOLOM_KE_DATA).find(([, d]) => d.includes(k as keyof DataBarisImpor))?.[0] ?? k;
             return indeks.has(kolom as KunciKolom) && ambil(sel, kolom as KunciKolom) !== "";
           }),
@@ -221,21 +229,49 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
   return { galatBerkas: null, peringatan: tidakDikenal.length ? `Kolom tidak dikenal diabaikan: ${tidakDikenal.join(", ")}` : null, baris: hasil };
 }
 
-/** Menyimpan baris yang sudah lolos periksaImporKaryawan (dipanggil di dalam transaksi). Mengembalikan jumlah baru dan ubah. */
-export async function simpanImporKaryawan(tx: Prisma.TransactionClient, baris: HasilBarisImpor[]): Promise<{ baru: number; ubah: number }> {
-  let baru = 0, ubah = 0;
+/**
+ * Menyimpan baris yang sudah lolos periksaImporKaryawan (dipanggil di dalam transaksi). Karyawan baru bergaji dibuat
+ * dengan gaji 0 plus satu versi Komponen Gaji MENUNGGU ("Gaji awal dari impor"), berlaku mulai bulan bergabung (atau
+ * bulan ini). Mengembalikan jumlah baru, ubah, dan versi gaji yang diajukan.
+ */
+export async function simpanImporKaryawan(
+  tx: Prisma.TransactionClient,
+  baris: HasilBarisImpor[],
+  pengaju: { id: string; nama: string },
+  namaBerkas = "berkas impor",
+): Promise<{ baru: number; ubah: number; gajiDiajukan: number }> {
+  let baru = 0, ubah = 0, gajiDiajukan = 0;
+  const bulanIni = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
   for (const b of baris) {
     if (!b.data) throw new Error(`Baris ${b.nomor} masih bergalat`);
-    const { kode, ...isi } = b.data;
+    const { kode, gajiPokok, tunjangan, ...isi } = b.data;
     const lama = await tx.karyawan.findUnique({ where: { kode }, select: { id: true, absenUserId: true, perusahaanId: true } });
     if (lama?.absenUserId != null) throw new Error(`${kode} adalah crew dproabsent; ubah datanya di aplikasi absen`);
     if (lama) {
       await tx.karyawan.update({ where: { id: lama.id }, data: isi });
       ubah++;
     } else {
-      await tx.karyawan.create({ data: { kode, ...(isi as Omit<DataBarisImpor, "kode">) } });
+      const k = await tx.karyawan.create({ data: { kode, ...(isi as Omit<DataBarisImpor, "kode" | "gajiPokok" | "tunjangan">), gajiPokok: 0, tunjangan: 0 } });
       baru++;
+      if (gajiPokok?.gt(0) || tunjangan?.gt(0)) {
+        const gabung = isi.tanggalBergabung ? new Date(isi.tanggalBergabung.getTime() + 7 * 3600_000).toISOString().slice(0, 7) : null;
+        await tx.komponenGaji.create({
+          data: {
+            karyawanId: k.id,
+            berlakuMulai: gabung ?? bulanIni,
+            gajiPokok: gajiPokok ?? 0,
+            tunjLain: tunjangan ?? 0,
+            ikutBpjsKesehatan: false,
+            ikutBpjsTk: false,
+            alasan: `Gaji awal dari impor ${namaBerkas}`.slice(0, 200),
+            status: "MENUNGGU",
+            diajukanOlehId: pengaju.id,
+            diajukanOlehNama: pengaju.nama,
+          },
+        });
+        gajiDiajukan++;
+      }
     }
   }
-  return { baru, ubah };
+  return { baru, ubah, gajiDiajukan };
 }

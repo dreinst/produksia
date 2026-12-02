@@ -57,7 +57,7 @@ export default function ImporKaryawan() {
       )}
       {status.tersimpan && (
         <div role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          Tersimpan: {status.tersimpan.baru} karyawan baru, {status.tersimpan.ubah} diperbarui.
+          Tersimpan: {status.tersimpan.baru} karyawan baru, {status.tersimpan.ubah} diperbarui.{status.tersimpan.gajiDiajukan ? ` ${status.tersimpan.gajiDiajukan} gaji awal menunggu persetujuan Owner di Komponen Gaji.` : ""}
         </div>
       )}
 

@@ -15,7 +15,7 @@ export type StatusImporKaryawan = {
   peringatan?: string | null;
   namaBerkas?: string;
   baris?: BarisPratinjauImpor[];
-  tersimpan?: { baru: number; ubah: number } | null;
+  tersimpan?: { baru: number; ubah: number; gajiDiajukan?: number } | null;
 };
 
 /** revalidatePath di luar permintaan Next (skrip uji) melempar galat; data sudah tersimpan, jadi galat itu diabaikan. */
@@ -46,8 +46,8 @@ export async function imporKaryawanFormulir(_sebelumnya: StatusImporKaryawan, da
     if (dataFormulir.get("langkah") !== "simpan") return dasar;
     if (bergalat) return { ...dasar, galat: `${bergalat} baris masih bergalat; perbaiki berkasnya lalu pratinjau ulang. Tidak ada yang disimpan.` };
     const tersimpan = await db.$transaction(async (tx) => {
-      const n = await simpanImporKaryawan(tx, hasil.baris);
-      await catatAktivitas(tx, pengguna, { aksi: "IMPOR", jenis: "Karyawan", nomor: berkas.name.slice(0, 60), keterangan: `${n.baru} karyawan baru, ${n.ubah} diperbarui dari berkas ${berkas.name}`, modul: "sdm" });
+      const n = await simpanImporKaryawan(tx, hasil.baris, pengguna, berkas.name);
+      await catatAktivitas(tx, pengguna, { aksi: "IMPOR", jenis: "Karyawan", nomor: berkas.name.slice(0, 60), keterangan: `${n.baru} karyawan baru, ${n.ubah} diperbarui dari berkas ${berkas.name}${n.gajiDiajukan ? `; ${n.gajiDiajukan} gaji awal diajukan ke Komponen Gaji` : ""}`, modul: "sdm" });
       return n;
     }, { timeout: 30_000 });
     segarkanDaftar();

@@ -1,11 +1,15 @@
-"use server";
-
+/*
+ * Proses Gaji lama (gaji pokok, tunjangan, dan potongan diketik per baris). Keputusan user sesudah tahap 2 no. 2:
+ * semua perubahan gaji wajib lewat Komponen Gaji berversi yang disetujui Owner, jadi fungsi ini BUKAN lagi aksi server
+ * (berkas ini tanpa "use server", tidak diimpor halaman mana pun) dan menolak berjalan di produksi. Yang tersisa hanya
+ * pemakaian seed data contoh dan uji lama (aturan perusahaan, jurnal, persetujuan). Penggajian di aplikasi memakai
+ * buatGajiBulananBerincian (src/lib/aksi/penggajian.ts) yang membaca Komponen Gaji berlaku.
+ */
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
-import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
 import { kunciPeriodeGaji, lingkupPerusahaan, pastikanKaryawanMilik, perusahaanDokumenBaru } from "@/lib/perusahaan";
@@ -68,6 +72,7 @@ async function perusahaanPenggajian(dataFormulir: FormData, karyawanIds: string[
  * Koreksi = batalkan (dokumen disetujui dibalik dengan jurnal GJB, draf dihapus) lalu proses ulang periode itu.
  */
 export async function buatPenggajian(dataFormulir: FormData) {
+  if (process.env.NODE_ENV === "production") throw new Error("Proses Gaji lama sudah dihapus. Ubah gaji lewat Komponen Gaji, lalu pakai Proses Gaji");
   const pengguna = await wajibHakAksi("penggajian.buat");
   const periode = String(dataFormulir.get("periode") ?? "").trim();
   if (!/^\d{4}-\d{2}$/.test(periode)) throw new Error("Periode harus dipilih (bulan dan tahun)");
@@ -172,8 +177,4 @@ export async function buatPenggajian(dataFormulir: FormData) {
   revalidatePath("/buku-besar/jurnal");
   if (perluPersetujuan) revalidatePath("/persetujuan");
   redirect("/sdm/penggajian");
-}
-
-export async function buatPenggajianFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
-  return jalankanFormulir(() => buatPenggajian(dataFormulir));
 }

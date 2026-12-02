@@ -16,7 +16,7 @@ import { buatLaporanKerusakan, tautkanPenyesuaianKerusakan } from "../src/lib/ak
 import { buatJurnalManual, buatKasKeluar, buatKasMasuk } from "../src/lib/aksi/jurnal";
 import { buatPrive } from "../src/lib/aksi/prive";
 import { buatDataInduk, ubahDataInduk, ubahStokBarang } from "../src/lib/aksi/dataInduk";
-import { buatPenggajian } from "../src/lib/aksi/sdm";
+import { buatPenggajian } from "../src/lib/penggajianLama";
 import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 

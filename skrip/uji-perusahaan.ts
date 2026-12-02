@@ -29,7 +29,7 @@ import {
 import { adaAngkaPajak, ringkasanPajak, ringkasanPajakGabungan, type RingkasanPajak } from "../src/lib/pajak";
 import { muatMasukanKeuangan } from "../src/lib/keuanganProyek";
 import { periksaSinkron } from "../src/lib/sinkron";
-import { buatPenggajian } from "../src/lib/aksi/sdm";
+import { buatPenggajian } from "../src/lib/penggajianLama";
 import { catatPphFinal } from "../src/lib/aksi/pajak";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
