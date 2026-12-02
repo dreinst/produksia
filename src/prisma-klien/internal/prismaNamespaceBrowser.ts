@@ -167,7 +167,8 @@ export const ModelName = {
   MetrikIklan: 'MetrikIklan',
   PengaturanPemasaran: 'PengaturanPemasaran',
   LogRekeningKaryawan: 'LogRekeningKaryawan',
-  RekapKehadiranDitolak: 'RekapKehadiranDitolak'
+  RekapKehadiranDitolak: 'RekapKehadiranDitolak',
+  SetoranPph21: 'SetoranPph21'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2453,6 +2454,37 @@ export const RekapKehadiranDitolakScalarFieldEnum = {
 } as const
 
 export type RekapKehadiranDitolakScalarFieldEnum = (typeof RekapKehadiranDitolakScalarFieldEnum)[keyof typeof RekapKehadiranDitolakScalarFieldEnum]
+
+
+export const SetoranPph21ScalarFieldEnum = {
+  id: 'id',
+  nomor: 'nomor',
+  perusahaanId: 'perusahaanId',
+  masaPajak: 'masaPajak',
+  tanggal: 'tanggal',
+  akunKasId: 'akunKasId',
+  jumlah: 'jumlah',
+  ntpn: 'ntpn',
+  bukti: 'bukti',
+  keterangan: 'keterangan',
+  jurnalId: 'jurnalId',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  statusPersetujuan: 'statusPersetujuan',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan',
+  dibatalkanPada: 'dibatalkanPada',
+  dibatalkanOlehNama: 'dibatalkanOlehNama',
+  jurnalPembalikId: 'jurnalPembalikId'
+} as const
+
+export type SetoranPph21ScalarFieldEnum = (typeof SetoranPph21ScalarFieldEnum)[keyof typeof SetoranPph21ScalarFieldEnum]
 
 
 export const SortOrder = {

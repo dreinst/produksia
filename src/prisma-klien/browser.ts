@@ -680,3 +680,10 @@ export type LogRekeningKaryawan = Prisma.LogRekeningKaryawanModel
  * yang menunggu atau disetujui). Ditampilkan di halaman Penggajian supaya SDM tahu ada koreksi absen yang tertahan.
  */
 export type RekapKehadiranDitolak = Prisma.RekapKehadiranDitolakModel
+/**
+ * Model SetoranPph21
+ * Setoran PPh 21 per masa pajak (keputusan user sesudah tahap 2 no. 4), maker-checker: jurnal Dr Hutang PPh 21 (2-1310)
+ * / Cr Kas-Bank dicatat saat disetujui. Penggajian yang masa pajaknya sudah disetor tidak bisa dibatalkan; acuannya
+ * dokumen ini, bukan tebakan dari debit 2-1310. Pembatalan setoran yang sudah disetujui membalik jurnalnya.
+ */
+export type SetoranPph21 = Prisma.SetoranPph21Model

@@ -63,6 +63,7 @@ async function hitungMenungguLain(lp: string, bolehLihat: (kode: string) => bool
   const mitra = await Promise.all([
     bolehLihat("talangan-mitra") ? db.talanganMitra.count({ where }) : nol,
     bolehLihat("pembayaran-mitra") ? db.pembayaranMitra.count({ where }) : nol,
+    bolehLihat("penggajian") ? db.setoranPph21.count({ where }) : nol,
   ]);
   hitungan.push(...mitra);
   return hitungan.reduce((a, b) => a + b, 0);
@@ -92,9 +93,10 @@ export default async function HalamanPersetujuan() {
     db.penggajian.findMany({ where, include: { ...PERUSAHAAN, baris: true, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
   ]);
   // Promise.all kedua untuk dokumen mitra proyek (D5 §8 no. 15), supaya tuple sembilan elemen lama tidak berubah
-  const [talangan, bayarMitra] = await Promise.all([
+  const [talangan, bayarMitra, setoran] = await Promise.all([
     db.talanganMitra.findMany({ where, include: { ...PERUSAHAAN, mitra: { select: { nama: true } }, proyek: { select: { kode: true } }, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
     db.pembayaranMitra.findMany({ where, include: { ...PERUSAHAAN, mitra: { select: { nama: true } }, proyek: { select: { kode: true } }, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
+    db.setoranPph21.findMany({ where, include: { ...PERUSAHAAN, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
   ]);
 
   const daftar: Baris[] = [
@@ -152,6 +154,12 @@ export default async function HalamanPersetujuan() {
       keterangan: `${b.mitra.nama} · ${b.proyek.kode} · ${b.jenis === "MODAL" ? "Pengembalian modal" : "Bagi laba"}`, nilai: Number(b.jumlah), status: b.statusPersetujuan,
       diajukanOlehId: b.diajukanOlehId, diajukanOleh: nama(b.diajukanOleh), catatanPenolakan: b.catatanPenolakan, perusahaan: b.perusahaan,
       href: punyaHak(pengguna, "pembayaran-mitra.lihat") ? `/proyek/${b.proyekId}/keuangan/bayar/${b.id}` : undefined,
+    })),
+    ...setoran.map((d) => ({
+      jenis: "setoranPph21" as const, kode: "penggajian", label: "Setoran PPh 21", id: d.id, nomor: d.nomor, tanggal: d.tanggal,
+      keterangan: `Masa ${d.masaPajak}${d.ntpn ? ` · NTPN ${d.ntpn}` : d.bukti ? ` · ${d.bukti}` : ""}`, nilai: Number(d.jumlah), status: d.statusPersetujuan,
+      diajukanOlehId: d.diajukanOlehId, diajukanOleh: nama(d.diajukanOleh), catatanPenolakan: d.catatanPenolakan, perusahaan: d.perusahaan,
+      href: punyaHak(pengguna, "penggajian.lihat") ? "/sdm/setoran-pph21" : undefined,
     })),
   ]
     .filter((b) => bolehLihat(b.kode))

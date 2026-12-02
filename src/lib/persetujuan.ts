@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
+import { postingSetoranPph21 } from "@/lib/setoranPph21";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import { peranTertinggi, type Hak, type KodeDokumen, type PenggunaSesi } from "@/lib/hakAkses";
@@ -232,7 +233,8 @@ export type JenisPersetujuan =
   | "aset"
   | "penggajian"
   | "talanganMitra"
-  | "pembayaranMitra";
+  | "pembayaranMitra"
+  | "setoranPph21";
 
 const pilihPersetujuan = { id: true, nomor: true, tanggal: true, statusPersetujuan: true, diajukanOlehId: true, perusahaanId: true } as const;
 
@@ -575,6 +577,21 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     ringkas: async (tx, id) => {
       const d = await tx.pembayaranMitra.findUniqueOrThrow({ where: { id }, include: { mitra: { select: { nama: true } }, proyek: { select: { kode: true } } } });
       return `${d.jenis === "MODAL" ? "Pengembalian modal" : "Bagi laba"}, ${d.mitra.nama}, ${format(d.jumlah)}, proyek ${d.proyek.kode}`;
+    },
+  },
+
+  // Setoran PPh 21 per masa (keputusan user sesudah tahap 2 no. 4); hak memakai hak Penggajian
+  setoranPph21: {
+    label: "Setoran PPh 21",
+    kode: "penggajian",
+    jalur: ["/sdm/setoran-pph21", "/sdm/penggajian", "/buku-besar/jurnal"],
+    kunci: kunciBaris("SetoranPph21"),
+    baca: (tx, id) => tx.setoranPph21.findUnique({ where: { id }, select: pilihPersetujuan }),
+    simpan: async (tx, id, data) => void (await tx.setoranPph21.update({ where: { id }, data })),
+    posting: (tx, id) => postingSetoranPph21(tx, id),
+    ringkas: async (tx, id) => {
+      const d = await tx.setoranPph21.findUniqueOrThrow({ where: { id } });
+      return `masa ${d.masaPajak}, ${format(d.jumlah)}${d.ntpn ? `, NTPN ${d.ntpn}` : ""}`;
     },
   },
 };

@@ -120,7 +120,11 @@ function bacaFormulirKas(dataFormulir: FormData) {
  * akun itu.
  */
 async function periksaKasbon(akunLawanId: string, karyawanId: string | null, perusahaanId: string) {
-  const akunKasbon = (await akunGajiBawaan(db)).piutangKasbon;
+  const gaji = await akunGajiBawaan(db);
+  // setoran PPh 21 wajib lewat dokumen Setoran PPh 21 (keputusan user sesudah tahap 2 no. 4), supaya penjaga pembatalan
+  // penggajian membaca masa yang benar-benar disetor
+  if (gaji.hutangPph21?.id === akunLawanId) throw new Error(`Akun ${gaji.hutangPph21.kode} ${gaji.hutangPph21.nama} hanya disetor lewat SDM › Setoran PPh 21`);
+  const akunKasbon = gaji.piutangKasbon;
   const kasbon = akunKasbon?.id === akunLawanId;
   if (kasbon && !karyawanId) throw new Error(`Akun ${akunKasbon!.kode} ${akunKasbon!.nama} dipakai untuk kasbon; pilih karyawannya`);
   if (!kasbon && karyawanId) throw new Error(`Karyawan hanya diisi untuk kasbon (akun lawan ${akunKasbon?.kode ?? "1-1700"})`);

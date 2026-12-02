@@ -128,6 +128,7 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/data-induk/departemen", label: "Departemen", hak: "sdm.lihat" },
       { href: "/sdm/penggajian", label: "Penggajian", kode: "GJ", hak: "penggajian.lihat" },
       { href: "/sdm/komponen-gaji", label: "Komponen Gaji", hak: "penggajian.lihat" },
+      { href: "/sdm/setoran-pph21", label: "Setoran PPh 21", kode: "SPP", hak: "penggajian.lihat" },
     ],
   },
 ];

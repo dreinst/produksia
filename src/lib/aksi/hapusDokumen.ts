@@ -1,6 +1,7 @@
 "use server";
 
 import { pastikanHak, wajibHakAksi, wajibMasukAksi } from "@/lib/otentikasi";
+import { setoranDisetujui } from "@/lib/setoranPph21";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -10,7 +11,6 @@ import { pastikanTalanganBolehDihapus } from "@/lib/jurnalMitra";
 import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, ubahNilaiStok, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
 import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
 import { Prisma } from "@/prisma-klien/client";
-import { akunGajiBawaan } from "@/lib/sdm";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { catatJurnal } from "@/lib/akuntansi";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
@@ -54,7 +54,8 @@ export type JenisDokumen =
   | "penggajian"
   | "antarPerusahaan"
   | "talanganMitra"
-  | "pembayaranMitra";
+  | "pembayaranMitra"
+  | "setoranPph21";
 
 const LABEL: Record<JenisDokumen, string> = {
   penawaran: "Penawaran Penjualan",
@@ -84,6 +85,7 @@ const LABEL: Record<JenisDokumen, string> = {
   antarPerusahaan: "Transaksi Antar Perusahaan",
   talanganMitra: "Talangan Mitra",
   pembayaranMitra: "Pembayaran ke Mitra",
+  setoranPph21: "Setoran PPh 21",
 };
 
 const JALUR: Record<JenisDokumen, string[]> = {
@@ -114,6 +116,7 @@ const JALUR: Record<JenisDokumen, string[]> = {
   antarPerusahaan: ["/buku-besar/antar-perusahaan", "/buku-besar/jurnal"],
   talanganMitra: ["/proyek", "/proyek/keuangan", "/buku-besar/jurnal", "/persetujuan"],
   pembayaranMitra: ["/proyek", "/proyek/keuangan", "/buku-besar/jurnal", "/persetujuan"],
+  setoranPph21: ["/sdm/setoran-pph21", "/sdm/penggajian", "/buku-besar/jurnal", "/persetujuan"],
 };
 
 function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" | "SEBAGIAN" | "LUNAS" {
@@ -184,6 +187,7 @@ const HAK_HAPUS: Record<Exclude<JenisDokumen, "jurnal" | "dokumenKas">, Hak> = {
   antarPerusahaan: "antar-perusahaan.hapus",
   talanganMitra: "talangan-mitra.hapus",
   pembayaranMitra: "pembayaran-mitra.hapus",
+  setoranPph21: "penggajian.hapus",
 };
 
 const daftarNomor = (d: { nomor: string }[]) => d.map((x) => x.nomor).join(", ");
@@ -203,6 +207,7 @@ const HAPUS_BERPERSETUJUAN: Record<JenisPersetujuan, JenisDokumen> = {
   penggajian: "penggajian",
   talanganMitra: "talanganMitra",
   pembayaranMitra: "pembayaranMitra",
+  setoranPph21: "setoranPph21",
 };
 const PERSETUJUAN_DARI_HAPUS = new Map(Object.entries(HAPUS_BERPERSETUJUAN).map(([p, h]) => [h, p as JenisPersetujuan]));
 
@@ -256,6 +261,7 @@ async function pemilikDokumen(jenis: JenisDokumen, id: string): Promise<string[]
     }
     case "talanganMitra": return satu(await db.talanganMitra.findUnique(pilih));
     case "pembayaranMitra": return satu(await db.pembayaranMitra.findUnique(pilih));
+    case "setoranPph21": return satu(await db.setoranPph21.findUnique(pilih));
   }
 }
 
@@ -628,6 +634,28 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         });
         return;
       }
+      case "setoranPph21": {
+        // Draf, menunggu, atau ditolak: dihapus. Disetujui: dokumen tetap sebagai jejak, jurnalnya dibalik bertanggal sama
+        // (keputusan user sesudah tahap 2 no. 4), supaya masa itu kembali tercatat belum disetor.
+        const d = await tx.setoranPph21.findUniqueOrThrow({ where: { id }, include: { jurnal: { include: { baris: true } } } });
+        if (d.dibatalkanPada) throw new Error(`${d.nomor} sudah dibatalkan`);
+        if (d.statusPersetujuan !== "DISETUJUI" || !d.jurnal) {
+          await tx.setoranPph21.delete({ where: { id } });
+          await catatLog(tx, pengguna, jenis, d.nomor, `Draf setoran PPh 21 masa ${d.masaPajak} dihapus (status ${d.statusPersetujuan})`);
+          return;
+        }
+        const pembalik = await catatJurnal(
+          tx,
+          "SPB",
+          `Pembatalan ${d.nomor} (${d.jurnal.nomor}) setoran PPh 21 masa ${d.masaPajak}`,
+          "PENGGAJIAN",
+          d.jurnal.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? d.jurnal!.nomor}` })),
+          { tanggal: d.jurnal.tanggal, perusahaanId: d.perusahaanId },
+        );
+        await tx.setoranPph21.update({ where: { id }, data: { dibatalkanPada: new Date(), dibatalkanOlehNama: pengguna.nama, jurnalPembalikId: pembalik?.id ?? null } });
+        await catatLog(tx, pengguna, jenis, d.nomor, `Setoran PPh 21 masa ${d.masaPajak} ${format(d.jumlah)} dibatalkan; jurnal ${d.jurnal.nomor} dibalik oleh ${pembalik?.nomor ?? "-"}`);
+        return;
+      }
       case "jurnal": {
         const d = await tx.jurnal.findUniqueOrThrow({ where: { id } });
         pastikanHak(pengguna, d.sumber === "KAS_MASUK" ? "kas-masuk.hapus" : d.sumber === "KAS_KELUAR" ? "kas-keluar.hapus" : "jurnal.hapus");
@@ -763,7 +791,11 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
           // bulan itu diproses ulang. catatJurnal menolak bila tahun asal sudah ditutup. Dokumen tetap ada sebagai
           // jejak, bertanda dibatalkan, dan kuncinya dilepas supaya bulan (atau rekap absen proyek) bisa diproses ulang.
           const sekarang = new Date();
-          await pastikanBelumDisetor(tx, d.perusahaanId, d.jurnal);
+          // keputusan user sesudah tahap 2 no. 4: acuannya dokumen Setoran PPh 21 masa itu, bukan tebakan debit 2-1310
+          if (D(d.totalPph21).gt(0)) {
+            const setor = await setoranDisetujui(tx, d.perusahaanId, d.bulan);
+            if (setor) throw new Error(`PPh 21 masa ${d.bulan} sudah disetor (${setor.nomor}); ${d.nomor} tidak bisa dibatalkan. Batalkan setorannya dulu atau koreksi lewat masa berikutnya`);
+          }
           const balik = (j: NonNullable<typeof d.jurnal>, judul: string) =>
             catatJurnal(
               tx,
@@ -863,18 +895,3 @@ export async function hapusDokumenLaluKembaliFormulir(jenis: JenisDokumen, id: s
   return hasil;
 }
 
-/**
- * Pembatalan penggajian ditolak bila PPh 21 yang dicatatnya kemungkinan sudah disetor: ada jurnal
- * selain penggajian (kas keluar atau jurnal umum) yang mendebit Hutang PPh 21 di perusahaan yang sama
- * pada atau sesudah tanggal jurnal gaji. Koreksinya lewat proses gaji bulan berikutnya, bukan pembatalan.
- */
-async function pastikanBelumDisetor(tx: Prisma.TransactionClient, perusahaanId: string, jurnal: { tanggal: Date; baris: { akunId: string; kredit: unknown }[] }) {
-  const gaji = await akunGajiBawaan(tx);
-  const dipakai = [gaji.hutangPph21].filter((a): a is NonNullable<typeof a> => !!a && jurnal.baris.some((b) => b.akunId === a.id && D(b.kredit as string).gt(0)));
-  if (!dipakai.length) return;
-  const setor = await tx.barisJurnal.findFirst({
-    where: { akunId: { in: dipakai.map((a) => a.id) }, debit: { gt: 0 }, jurnal: { perusahaanId, sumber: { not: "PENGGAJIAN" }, tanggal: { gte: jurnal.tanggal } } },
-    select: { akun: { select: { kode: true, nama: true } }, jurnal: { select: { nomor: true } } },
-  });
-  if (setor) throw new Error(`${setor.akun.kode} ${setor.akun.nama} sudah disetor (jurnal ${setor.jurnal.nomor}); penggajian ini tidak bisa dibatalkan, koreksi lewat proses gaji berikutnya`);
-}

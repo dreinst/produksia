@@ -272,6 +272,9 @@ model Pengguna {
   // ---- keuangan proyek (D5) ----
   catatTalanganMitra     TalanganMitra[]   @relation("CatatTalanganMitra")
   ajukanTalanganMitra    TalanganMitra[]   @relation("AjukanTalanganMitra")
+  ajukanSetoranPph21     SetoranPph21[]    @relation("AjukanSetoranPph21")
+  setujuiSetoranPph21    SetoranPph21[]    @relation("SetujuiSetoranPph21")
+  tolakSetoranPph21      SetoranPph21[]    @relation("TolakSetoranPph21")
   setujuiTalanganMitra   TalanganMitra[]   @relation("SetujuiTalanganMitra")
   tolakTalanganMitra     TalanganMitra[]   @relation("TolakTalanganMitra")
   catatPembayaranMitra   PembayaranMitra[] @relation("CatatPembayaranMitra")
@@ -415,6 +418,7 @@ model Perusahaan {
   tindakLanjut TindakLanjut[]
 
   // ---- keuangan proyek (D5) ----
+  setoranPph21    SetoranPph21[]
   talanganMitra   TalanganMitra[]
   pembayaranMitra PembayaranMitra[]
 
@@ -1929,6 +1933,7 @@ model Akun {
   talanganMitraBeban TalanganMitra[]       @relation("AkunBebanTalanganMitra")
   pembayaranMitraKas PembayaranMitra[]     @relation("AkunKasPembayaranMitra")
   kategoriAnggaran   AkunKategoriAnggaran?
+  setoranPph21Kas    SetoranPph21[]        @relation("KasSetoranPph21")
 
   @@index([indukId])
   @@index([perusahaanId])
@@ -2040,8 +2045,10 @@ model Jurnal {
   antarSebagaiPenerima TransaksiAntarPerusahaan? @relation("JurnalPenerimaAntarPerusahaan")
 
   // ---- keuangan proyek (D5) ----
-  talanganMitra   TalanganMitra?   @relation("JurnalTalanganMitra")
-  pembayaranMitra PembayaranMitra? @relation("JurnalPembayaranMitra")
+  talanganMitra        TalanganMitra?   @relation("JurnalTalanganMitra")
+  setoranPph21         SetoranPph21?    @relation("JurnalSetoranPph21")
+  setoranPph21Pembalik SetoranPph21?    @relation("PembalikSetoranPph21")
+  pembayaranMitra      PembayaranMitra? @relation("JurnalPembayaranMitra")
 
   @@index([proyekId])
   @@index([tanggal])
@@ -4271,4 +4278,47 @@ model RekapKehadiranDitolak {
 
   @@unique([absenEventId, versi, hashIsi])
   @@index([terakhirPada])
+}
+
+/// Setoran PPh 21 per masa pajak (keputusan user sesudah tahap 2 no. 4), maker-checker: jurnal Dr Hutang PPh 21 (2-1310)
+/// / Cr Kas-Bank dicatat saat disetujui. Penggajian yang masa pajaknya sudah disetor tidak bisa dibatalkan; acuannya
+/// dokumen ini, bukan tebakan dari debit 2-1310. Pembatalan setoran yang sudah disetujui membalik jurnalnya.
+model SetoranPph21 {
+  id                 String            @id @default(cuid())
+  nomor              String            @unique
+  perusahaanId       String            @default("utama")
+  perusahaan         Perusahaan        @relation(fields: [perusahaanId], references: [id])
+  /// Masa pajak "YYYY-MM"
+  masaPajak          String
+  tanggal            DateTime
+  akunKasId          String
+  akunKas            Akun              @relation("KasSetoranPph21", fields: [akunKasId], references: [id], onDelete: Restrict)
+  jumlah             Decimal           @db.Decimal(18, 2)
+  /// Nomor Transaksi Penerimaan Negara (16 karakter) atau rujukan bukti lain; salah satu wajib
+  ntpn               String?
+  bukti              String?
+  keterangan         String?
+  jurnalId           String?           @unique
+  jurnal             Jurnal?           @relation("JurnalSetoranPph21", fields: [jurnalId], references: [id], onDelete: SetNull)
+  dibuatOlehId       String?
+  dibuatOlehNama     String
+  dibuatPada         DateTime          @default(now())
+  statusPersetujuan  StatusPersetujuan @default(DRAFT)
+  diajukanOlehId     String?
+  diajukanOleh       Pengguna?         @relation("AjukanSetoranPph21", fields: [diajukanOlehId], references: [id])
+  diajukanPada       DateTime?
+  disetujuiOlehId    String?
+  disetujuiOleh      Pengguna?         @relation("SetujuiSetoranPph21", fields: [disetujuiOlehId], references: [id])
+  disetujuiPada      DateTime?
+  ditolakOlehId      String?
+  ditolakOleh        Pengguna?         @relation("TolakSetoranPph21", fields: [ditolakOlehId], references: [id])
+  ditolakPada        DateTime?
+  catatanPenolakan   String?
+  dibatalkanPada     DateTime?
+  dibatalkanOlehNama String?
+  jurnalPembalikId   String?           @unique
+  jurnalPembalik     Jurnal?           @relation("PembalikSetoranPph21", fields: [jurnalPembalikId], references: [id], onDelete: SetNull)
+
+  @@index([perusahaanId, masaPajak])
+  @@index([statusPersetujuan])
 }

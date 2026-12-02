@@ -513,7 +513,8 @@ export const ModelName = {
   MetrikIklan: 'MetrikIklan',
   PengaturanPemasaran: 'PengaturanPemasaran',
   LogRekeningKaryawan: 'LogRekeningKaryawan',
-  RekapKehadiranDitolak: 'RekapKehadiranDitolak'
+  RekapKehadiranDitolak: 'RekapKehadiranDitolak',
+  SetoranPph21: 'SetoranPph21'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -529,7 +530,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak"
+    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -9191,6 +9192,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SetoranPph21: {
+      payload: Prisma.$SetoranPph21Payload<ExtArgs>
+      fields: Prisma.SetoranPph21FieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SetoranPph21FindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SetoranPph21FindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>
+        }
+        findFirst: {
+          args: Prisma.SetoranPph21FindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SetoranPph21FindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>
+        }
+        findMany: {
+          args: Prisma.SetoranPph21FindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>[]
+        }
+        create: {
+          args: Prisma.SetoranPph21CreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>
+        }
+        createMany: {
+          args: Prisma.SetoranPph21CreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SetoranPph21CreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>[]
+        }
+        delete: {
+          args: Prisma.SetoranPph21DeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>
+        }
+        update: {
+          args: Prisma.SetoranPph21UpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>
+        }
+        deleteMany: {
+          args: Prisma.SetoranPph21DeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SetoranPph21UpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SetoranPph21UpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>[]
+        }
+        upsert: {
+          args: Prisma.SetoranPph21UpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SetoranPph21Payload>
+        }
+        aggregate: {
+          args: Prisma.SetoranPph21AggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSetoranPph21>
+        }
+        groupBy: {
+          args: Prisma.SetoranPph21GroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SetoranPph21GroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SetoranPph21CountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SetoranPph21CountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -11499,6 +11574,37 @@ export const RekapKehadiranDitolakScalarFieldEnum = {
 export type RekapKehadiranDitolakScalarFieldEnum = (typeof RekapKehadiranDitolakScalarFieldEnum)[keyof typeof RekapKehadiranDitolakScalarFieldEnum]
 
 
+export const SetoranPph21ScalarFieldEnum = {
+  id: 'id',
+  nomor: 'nomor',
+  perusahaanId: 'perusahaanId',
+  masaPajak: 'masaPajak',
+  tanggal: 'tanggal',
+  akunKasId: 'akunKasId',
+  jumlah: 'jumlah',
+  ntpn: 'ntpn',
+  bukti: 'bukti',
+  keterangan: 'keterangan',
+  jurnalId: 'jurnalId',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  statusPersetujuan: 'statusPersetujuan',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan',
+  dibatalkanPada: 'dibatalkanPada',
+  dibatalkanOlehNama: 'dibatalkanOlehNama',
+  jurnalPembalikId: 'jurnalPembalikId'
+} as const
+
+export type SetoranPph21ScalarFieldEnum = (typeof SetoranPph21ScalarFieldEnum)[keyof typeof SetoranPph21ScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -12513,6 +12619,7 @@ export type GlobalOmitConfig = {
   pengaturanPemasaran?: Prisma.PengaturanPemasaranOmit
   logRekeningKaryawan?: Prisma.LogRekeningKaryawanOmit
   rekapKehadiranDitolak?: Prisma.RekapKehadiranDitolakOmit
+  setoranPph21?: Prisma.SetoranPph21Omit
 }
 
 /* Types for Logging */

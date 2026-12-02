@@ -265,6 +265,7 @@ export type AkunWhereInput = {
   talanganMitraBeban?: Prisma.TalanganMitraListRelationFilter
   pembayaranMitraKas?: Prisma.PembayaranMitraListRelationFilter
   kategoriAnggaran?: Prisma.XOR<Prisma.AkunKategoriAnggaranNullableScalarRelationFilter, Prisma.AkunKategoriAnggaranWhereInput> | null
+  setoranPph21Kas?: Prisma.SetoranPph21ListRelationFilter
 }
 
 export type AkunOrderByWithRelationInput = {
@@ -328,6 +329,7 @@ export type AkunOrderByWithRelationInput = {
   talanganMitraBeban?: Prisma.TalanganMitraOrderByRelationAggregateInput
   pembayaranMitraKas?: Prisma.PembayaranMitraOrderByRelationAggregateInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranOrderByWithRelationInput
+  setoranPph21Kas?: Prisma.SetoranPph21OrderByRelationAggregateInput
 }
 
 export type AkunWhereUniqueInput = Prisma.AtLeast<{
@@ -394,6 +396,7 @@ export type AkunWhereUniqueInput = Prisma.AtLeast<{
   talanganMitraBeban?: Prisma.TalanganMitraListRelationFilter
   pembayaranMitraKas?: Prisma.PembayaranMitraListRelationFilter
   kategoriAnggaran?: Prisma.XOR<Prisma.AkunKategoriAnggaranNullableScalarRelationFilter, Prisma.AkunKategoriAnggaranWhereInput> | null
+  setoranPph21Kas?: Prisma.SetoranPph21ListRelationFilter
 }, "id" | "kode">
 
 export type AkunOrderByWithAggregationInput = {
@@ -485,6 +488,7 @@ export type AkunCreateInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateInput = {
@@ -546,6 +550,7 @@ export type AkunUncheckedCreateInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUpdateInput = {
@@ -607,6 +612,7 @@ export type AkunUpdateInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateInput = {
@@ -668,6 +674,7 @@ export type AkunUncheckedUpdateInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateManyInput = {
@@ -1580,6 +1587,20 @@ export type AkunUpdateOneRequiredWithoutPembayaranMitraKasNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AkunUpdateToOneWithWhereWithoutPembayaranMitraKasInput, Prisma.AkunUpdateWithoutPembayaranMitraKasInput>, Prisma.AkunUncheckedUpdateWithoutPembayaranMitraKasInput>
 }
 
+export type AkunCreateNestedOneWithoutSetoranPph21KasInput = {
+  create?: Prisma.XOR<Prisma.AkunCreateWithoutSetoranPph21KasInput, Prisma.AkunUncheckedCreateWithoutSetoranPph21KasInput>
+  connectOrCreate?: Prisma.AkunCreateOrConnectWithoutSetoranPph21KasInput
+  connect?: Prisma.AkunWhereUniqueInput
+}
+
+export type AkunUpdateOneRequiredWithoutSetoranPph21KasNestedInput = {
+  create?: Prisma.XOR<Prisma.AkunCreateWithoutSetoranPph21KasInput, Prisma.AkunUncheckedCreateWithoutSetoranPph21KasInput>
+  connectOrCreate?: Prisma.AkunCreateOrConnectWithoutSetoranPph21KasInput
+  upsert?: Prisma.AkunUpsertWithoutSetoranPph21KasInput
+  connect?: Prisma.AkunWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AkunUpdateToOneWithWhereWithoutSetoranPph21KasInput, Prisma.AkunUpdateWithoutSetoranPph21KasInput>, Prisma.AkunUncheckedUpdateWithoutSetoranPph21KasInput>
+}
+
 export type AkunCreateWithoutPerusahaanInput = {
   id?: string
   kode: string
@@ -1638,6 +1659,7 @@ export type AkunCreateWithoutPerusahaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPerusahaanInput = {
@@ -1698,6 +1720,7 @@ export type AkunUncheckedCreateWithoutPerusahaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPerusahaanInput = {
@@ -1799,6 +1822,7 @@ export type AkunCreateWithoutAntarSebagaiAkunPemberiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAntarSebagaiAkunPemberiInput = {
@@ -1859,6 +1883,7 @@ export type AkunUncheckedCreateWithoutAntarSebagaiAkunPemberiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAntarSebagaiAkunPemberiInput = {
@@ -1924,6 +1949,7 @@ export type AkunCreateWithoutAntarSebagaiAkunPenerimaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAntarSebagaiAkunPenerimaInput = {
@@ -1984,6 +2010,7 @@ export type AkunUncheckedCreateWithoutAntarSebagaiAkunPenerimaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAntarSebagaiAkunPenerimaInput = {
@@ -2060,6 +2087,7 @@ export type AkunUpdateWithoutAntarSebagaiAkunPemberiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAntarSebagaiAkunPemberiInput = {
@@ -2120,6 +2148,7 @@ export type AkunUncheckedUpdateWithoutAntarSebagaiAkunPemberiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutAntarSebagaiAkunPenerimaInput = {
@@ -2191,6 +2220,7 @@ export type AkunUpdateWithoutAntarSebagaiAkunPenerimaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAntarSebagaiAkunPenerimaInput = {
@@ -2251,6 +2281,7 @@ export type AkunUncheckedUpdateWithoutAntarSebagaiAkunPenerimaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutKaryawanBebanInput = {
@@ -2311,6 +2342,7 @@ export type AkunCreateWithoutKaryawanBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutKaryawanBebanInput = {
@@ -2371,6 +2403,7 @@ export type AkunUncheckedCreateWithoutKaryawanBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutKaryawanBebanInput = {
@@ -2447,6 +2480,7 @@ export type AkunUpdateWithoutKaryawanBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutKaryawanBebanInput = {
@@ -2507,6 +2541,7 @@ export type AkunUncheckedUpdateWithoutKaryawanBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutBarangPendapatanInput = {
@@ -2567,6 +2602,7 @@ export type AkunCreateWithoutBarangPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutBarangPendapatanInput = {
@@ -2627,6 +2663,7 @@ export type AkunUncheckedCreateWithoutBarangPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutBarangPendapatanInput = {
@@ -2692,6 +2729,7 @@ export type AkunCreateWithoutBarangHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutBarangHppInput = {
@@ -2752,6 +2790,7 @@ export type AkunUncheckedCreateWithoutBarangHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutBarangHppInput = {
@@ -2817,6 +2856,7 @@ export type AkunCreateWithoutBarangPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutBarangPersediaanInput = {
@@ -2877,6 +2917,7 @@ export type AkunUncheckedCreateWithoutBarangPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutBarangPersediaanInput = {
@@ -2942,6 +2983,7 @@ export type AkunCreateWithoutBarangBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutBarangBebanInput = {
@@ -3002,6 +3044,7 @@ export type AkunUncheckedCreateWithoutBarangBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutBarangBebanInput = {
@@ -3078,6 +3121,7 @@ export type AkunUpdateWithoutBarangPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutBarangPendapatanInput = {
@@ -3138,6 +3182,7 @@ export type AkunUncheckedUpdateWithoutBarangPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutBarangHppInput = {
@@ -3209,6 +3254,7 @@ export type AkunUpdateWithoutBarangHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutBarangHppInput = {
@@ -3269,6 +3315,7 @@ export type AkunUncheckedUpdateWithoutBarangHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutBarangPersediaanInput = {
@@ -3340,6 +3387,7 @@ export type AkunUpdateWithoutBarangPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutBarangPersediaanInput = {
@@ -3400,6 +3448,7 @@ export type AkunUncheckedUpdateWithoutBarangPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutBarangBebanInput = {
@@ -3471,6 +3520,7 @@ export type AkunUpdateWithoutBarangBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutBarangBebanInput = {
@@ -3531,6 +3581,7 @@ export type AkunUncheckedUpdateWithoutBarangBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutUangMukaPelangganInput = {
@@ -3591,6 +3642,7 @@ export type AkunCreateWithoutUangMukaPelangganInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutUangMukaPelangganInput = {
@@ -3651,6 +3703,7 @@ export type AkunUncheckedCreateWithoutUangMukaPelangganInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutUangMukaPelangganInput = {
@@ -3727,6 +3780,7 @@ export type AkunUpdateWithoutUangMukaPelangganInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutUangMukaPelangganInput = {
@@ -3787,6 +3841,7 @@ export type AkunUncheckedUpdateWithoutUangMukaPelangganInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPenerimaanPenjualanInput = {
@@ -3847,6 +3902,7 @@ export type AkunCreateWithoutPenerimaanPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPenerimaanPenjualanInput = {
@@ -3907,6 +3963,7 @@ export type AkunUncheckedCreateWithoutPenerimaanPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPenerimaanPenjualanInput = {
@@ -3983,6 +4040,7 @@ export type AkunUpdateWithoutPenerimaanPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPenerimaanPenjualanInput = {
@@ -4043,6 +4101,7 @@ export type AkunUncheckedUpdateWithoutPenerimaanPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPembayaranPembelianInput = {
@@ -4103,6 +4162,7 @@ export type AkunCreateWithoutPembayaranPembelianInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPembayaranPembelianInput = {
@@ -4163,6 +4223,7 @@ export type AkunUncheckedCreateWithoutPembayaranPembelianInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPembayaranPembelianInput = {
@@ -4239,6 +4300,7 @@ export type AkunUpdateWithoutPembayaranPembelianInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPembayaranPembelianInput = {
@@ -4299,6 +4361,7 @@ export type AkunUncheckedUpdateWithoutPembayaranPembelianInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutAnakInput = {
@@ -4359,6 +4422,7 @@ export type AkunCreateWithoutAnakInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAnakInput = {
@@ -4419,6 +4483,7 @@ export type AkunUncheckedCreateWithoutAnakInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAnakInput = {
@@ -4484,6 +4549,7 @@ export type AkunCreateWithoutIndukInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutIndukInput = {
@@ -4544,6 +4610,7 @@ export type AkunUncheckedCreateWithoutIndukInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutIndukInput = {
@@ -4625,6 +4692,7 @@ export type AkunUpdateWithoutAnakInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAnakInput = {
@@ -4685,6 +4753,7 @@ export type AkunUncheckedUpdateWithoutAnakInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithWhereUniqueWithoutIndukInput = {
@@ -4761,6 +4830,7 @@ export type AkunCreateWithoutPemetaanPiutangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanPiutangInput = {
@@ -4821,6 +4891,7 @@ export type AkunUncheckedCreateWithoutPemetaanPiutangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanPiutangInput = {
@@ -4886,6 +4957,7 @@ export type AkunCreateWithoutPemetaanPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanPersediaanInput = {
@@ -4946,6 +5018,7 @@ export type AkunUncheckedCreateWithoutPemetaanPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanPersediaanInput = {
@@ -5011,6 +5084,7 @@ export type AkunCreateWithoutPemetaanHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanHppInput = {
@@ -5071,6 +5145,7 @@ export type AkunUncheckedCreateWithoutPemetaanHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanHppInput = {
@@ -5136,6 +5211,7 @@ export type AkunCreateWithoutPemetaanPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanPendapatanInput = {
@@ -5196,6 +5272,7 @@ export type AkunUncheckedCreateWithoutPemetaanPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanPendapatanInput = {
@@ -5261,6 +5338,7 @@ export type AkunCreateWithoutPemetaanUtangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanUtangInput = {
@@ -5321,6 +5399,7 @@ export type AkunUncheckedCreateWithoutPemetaanUtangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanUtangInput = {
@@ -5386,6 +5465,7 @@ export type AkunCreateWithoutPemetaanBebanJasaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanBebanJasaInput = {
@@ -5446,6 +5526,7 @@ export type AkunUncheckedCreateWithoutPemetaanBebanJasaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanBebanJasaInput = {
@@ -5511,6 +5592,7 @@ export type AkunCreateWithoutPemetaanBarangBelumDitagihInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanBarangBelumDitagihInput = {
@@ -5571,6 +5653,7 @@ export type AkunUncheckedCreateWithoutPemetaanBarangBelumDitagihInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanBarangBelumDitagihInput = {
@@ -5636,6 +5719,7 @@ export type AkunCreateWithoutPemetaanSelisihPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanSelisihPersediaanInput = {
@@ -5696,6 +5780,7 @@ export type AkunUncheckedCreateWithoutPemetaanSelisihPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanSelisihPersediaanInput = {
@@ -5761,6 +5846,7 @@ export type AkunCreateWithoutPemetaanBarangTerkirimInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanBarangTerkirimInput = {
@@ -5821,6 +5907,7 @@ export type AkunUncheckedCreateWithoutPemetaanBarangTerkirimInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanBarangTerkirimInput = {
@@ -5886,6 +5973,7 @@ export type AkunCreateWithoutPemetaanUangMukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanUangMukaInput = {
@@ -5946,6 +6034,7 @@ export type AkunUncheckedCreateWithoutPemetaanUangMukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanUangMukaInput = {
@@ -6011,6 +6100,7 @@ export type AkunCreateWithoutPemetaanLabaDitahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanLabaDitahanInput = {
@@ -6071,6 +6161,7 @@ export type AkunUncheckedCreateWithoutPemetaanLabaDitahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanLabaDitahanInput = {
@@ -6136,6 +6227,7 @@ export type AkunCreateWithoutPemetaanDiskonPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanDiskonPenjualanInput = {
@@ -6196,6 +6288,7 @@ export type AkunUncheckedCreateWithoutPemetaanDiskonPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanDiskonPenjualanInput = {
@@ -6261,6 +6354,7 @@ export type AkunCreateWithoutPemetaanPendapatanLainInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanPendapatanLainInput = {
@@ -6321,6 +6415,7 @@ export type AkunUncheckedCreateWithoutPemetaanPendapatanLainInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanPendapatanLainInput = {
@@ -6386,6 +6481,7 @@ export type AkunCreateWithoutPemetaanSelisihKursInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanSelisihKursInput = {
@@ -6446,6 +6542,7 @@ export type AkunUncheckedCreateWithoutPemetaanSelisihKursInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanSelisihKursInput = {
@@ -6522,6 +6619,7 @@ export type AkunUpdateWithoutPemetaanPiutangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanPiutangInput = {
@@ -6582,6 +6680,7 @@ export type AkunUncheckedUpdateWithoutPemetaanPiutangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanPersediaanInput = {
@@ -6653,6 +6752,7 @@ export type AkunUpdateWithoutPemetaanPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanPersediaanInput = {
@@ -6713,6 +6813,7 @@ export type AkunUncheckedUpdateWithoutPemetaanPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanHppInput = {
@@ -6784,6 +6885,7 @@ export type AkunUpdateWithoutPemetaanHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanHppInput = {
@@ -6844,6 +6946,7 @@ export type AkunUncheckedUpdateWithoutPemetaanHppInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanPendapatanInput = {
@@ -6915,6 +7018,7 @@ export type AkunUpdateWithoutPemetaanPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanPendapatanInput = {
@@ -6975,6 +7079,7 @@ export type AkunUncheckedUpdateWithoutPemetaanPendapatanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanUtangInput = {
@@ -7046,6 +7151,7 @@ export type AkunUpdateWithoutPemetaanUtangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanUtangInput = {
@@ -7106,6 +7212,7 @@ export type AkunUncheckedUpdateWithoutPemetaanUtangInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanBebanJasaInput = {
@@ -7177,6 +7284,7 @@ export type AkunUpdateWithoutPemetaanBebanJasaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanBebanJasaInput = {
@@ -7237,6 +7345,7 @@ export type AkunUncheckedUpdateWithoutPemetaanBebanJasaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanBarangBelumDitagihInput = {
@@ -7308,6 +7417,7 @@ export type AkunUpdateWithoutPemetaanBarangBelumDitagihInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanBarangBelumDitagihInput = {
@@ -7368,6 +7478,7 @@ export type AkunUncheckedUpdateWithoutPemetaanBarangBelumDitagihInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanSelisihPersediaanInput = {
@@ -7439,6 +7550,7 @@ export type AkunUpdateWithoutPemetaanSelisihPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanSelisihPersediaanInput = {
@@ -7499,6 +7611,7 @@ export type AkunUncheckedUpdateWithoutPemetaanSelisihPersediaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanBarangTerkirimInput = {
@@ -7570,6 +7683,7 @@ export type AkunUpdateWithoutPemetaanBarangTerkirimInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanBarangTerkirimInput = {
@@ -7630,6 +7744,7 @@ export type AkunUncheckedUpdateWithoutPemetaanBarangTerkirimInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanUangMukaInput = {
@@ -7701,6 +7816,7 @@ export type AkunUpdateWithoutPemetaanUangMukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanUangMukaInput = {
@@ -7761,6 +7877,7 @@ export type AkunUncheckedUpdateWithoutPemetaanUangMukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanLabaDitahanInput = {
@@ -7832,6 +7949,7 @@ export type AkunUpdateWithoutPemetaanLabaDitahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanLabaDitahanInput = {
@@ -7892,6 +8010,7 @@ export type AkunUncheckedUpdateWithoutPemetaanLabaDitahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanDiskonPenjualanInput = {
@@ -7963,6 +8082,7 @@ export type AkunUpdateWithoutPemetaanDiskonPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanDiskonPenjualanInput = {
@@ -8023,6 +8143,7 @@ export type AkunUncheckedUpdateWithoutPemetaanDiskonPenjualanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanPendapatanLainInput = {
@@ -8094,6 +8215,7 @@ export type AkunUpdateWithoutPemetaanPendapatanLainInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanPendapatanLainInput = {
@@ -8154,6 +8276,7 @@ export type AkunUncheckedUpdateWithoutPemetaanPendapatanLainInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPemetaanSelisihKursInput = {
@@ -8225,6 +8348,7 @@ export type AkunUpdateWithoutPemetaanSelisihKursInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanSelisihKursInput = {
@@ -8285,6 +8409,7 @@ export type AkunUncheckedUpdateWithoutPemetaanSelisihKursInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutBarisJurnalInput = {
@@ -8345,6 +8470,7 @@ export type AkunCreateWithoutBarisJurnalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutBarisJurnalInput = {
@@ -8405,6 +8531,7 @@ export type AkunUncheckedCreateWithoutBarisJurnalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutBarisJurnalInput = {
@@ -8481,6 +8608,7 @@ export type AkunUpdateWithoutBarisJurnalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutBarisJurnalInput = {
@@ -8541,6 +8669,7 @@ export type AkunUncheckedUpdateWithoutBarisJurnalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutDokumenKasSebagaiKasInput = {
@@ -8601,6 +8730,7 @@ export type AkunCreateWithoutDokumenKasSebagaiKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutDokumenKasSebagaiKasInput = {
@@ -8661,6 +8791,7 @@ export type AkunUncheckedCreateWithoutDokumenKasSebagaiKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutDokumenKasSebagaiKasInput = {
@@ -8726,6 +8857,7 @@ export type AkunCreateWithoutDokumenKasSebagaiLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutDokumenKasSebagaiLawanInput = {
@@ -8786,6 +8918,7 @@ export type AkunUncheckedCreateWithoutDokumenKasSebagaiLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutDokumenKasSebagaiLawanInput = {
@@ -8862,6 +8995,7 @@ export type AkunUpdateWithoutDokumenKasSebagaiKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutDokumenKasSebagaiKasInput = {
@@ -8922,6 +9056,7 @@ export type AkunUncheckedUpdateWithoutDokumenKasSebagaiKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutDokumenKasSebagaiLawanInput = {
@@ -8993,6 +9128,7 @@ export type AkunUpdateWithoutDokumenKasSebagaiLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutDokumenKasSebagaiLawanInput = {
@@ -9053,6 +9189,7 @@ export type AkunUncheckedUpdateWithoutDokumenKasSebagaiLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutAsetSebagaiAkunAsetInput = {
@@ -9113,6 +9250,7 @@ export type AkunCreateWithoutAsetSebagaiAkunAsetInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAsetSebagaiAkunAsetInput = {
@@ -9173,6 +9311,7 @@ export type AkunUncheckedCreateWithoutAsetSebagaiAkunAsetInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAsetSebagaiAkunAsetInput = {
@@ -9238,6 +9377,7 @@ export type AkunCreateWithoutAsetSebagaiAkunBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAsetSebagaiAkunBebanInput = {
@@ -9298,6 +9438,7 @@ export type AkunUncheckedCreateWithoutAsetSebagaiAkunBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAsetSebagaiAkunBebanInput = {
@@ -9363,6 +9504,7 @@ export type AkunCreateWithoutAsetSebagaiAkunAkumulasiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAsetSebagaiAkunAkumulasiInput = {
@@ -9423,6 +9565,7 @@ export type AkunUncheckedCreateWithoutAsetSebagaiAkunAkumulasiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAsetSebagaiAkunAkumulasiInput = {
@@ -9488,6 +9631,7 @@ export type AkunCreateWithoutAsetSebagaiAkunPembayaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutAsetSebagaiAkunPembayaranInput = {
@@ -9548,6 +9692,7 @@ export type AkunUncheckedCreateWithoutAsetSebagaiAkunPembayaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutAsetSebagaiAkunPembayaranInput = {
@@ -9624,6 +9769,7 @@ export type AkunUpdateWithoutAsetSebagaiAkunAsetInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAsetSebagaiAkunAsetInput = {
@@ -9684,6 +9830,7 @@ export type AkunUncheckedUpdateWithoutAsetSebagaiAkunAsetInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutAsetSebagaiAkunBebanInput = {
@@ -9755,6 +9902,7 @@ export type AkunUpdateWithoutAsetSebagaiAkunBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAsetSebagaiAkunBebanInput = {
@@ -9815,6 +9963,7 @@ export type AkunUncheckedUpdateWithoutAsetSebagaiAkunBebanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutAsetSebagaiAkunAkumulasiInput = {
@@ -9886,6 +10035,7 @@ export type AkunUpdateWithoutAsetSebagaiAkunAkumulasiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAsetSebagaiAkunAkumulasiInput = {
@@ -9946,6 +10096,7 @@ export type AkunUncheckedUpdateWithoutAsetSebagaiAkunAkumulasiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutAsetSebagaiAkunPembayaranInput = {
@@ -10017,6 +10168,7 @@ export type AkunUpdateWithoutAsetSebagaiAkunPembayaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutAsetSebagaiAkunPembayaranInput = {
@@ -10077,6 +10229,7 @@ export type AkunUncheckedUpdateWithoutAsetSebagaiAkunPembayaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPelepasanPenerimaanInput = {
@@ -10137,6 +10290,7 @@ export type AkunCreateWithoutPelepasanPenerimaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPelepasanPenerimaanInput = {
@@ -10197,6 +10351,7 @@ export type AkunUncheckedCreateWithoutPelepasanPenerimaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPelepasanPenerimaanInput = {
@@ -10262,6 +10417,7 @@ export type AkunCreateWithoutPelepasanLabaRugiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPelepasanLabaRugiInput = {
@@ -10322,6 +10478,7 @@ export type AkunUncheckedCreateWithoutPelepasanLabaRugiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPelepasanLabaRugiInput = {
@@ -10398,6 +10555,7 @@ export type AkunUpdateWithoutPelepasanPenerimaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPelepasanPenerimaanInput = {
@@ -10458,6 +10616,7 @@ export type AkunUncheckedUpdateWithoutPelepasanPenerimaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPelepasanLabaRugiInput = {
@@ -10529,6 +10688,7 @@ export type AkunUpdateWithoutPelepasanLabaRugiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPelepasanLabaRugiInput = {
@@ -10589,6 +10749,7 @@ export type AkunUncheckedUpdateWithoutPelepasanLabaRugiInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPenyesuaianLawanInput = {
@@ -10649,6 +10810,7 @@ export type AkunCreateWithoutPenyesuaianLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPenyesuaianLawanInput = {
@@ -10709,6 +10871,7 @@ export type AkunUncheckedCreateWithoutPenyesuaianLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPenyesuaianLawanInput = {
@@ -10785,6 +10948,7 @@ export type AkunUpdateWithoutPenyesuaianLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPenyesuaianLawanInput = {
@@ -10845,6 +11009,7 @@ export type AkunUncheckedUpdateWithoutPenyesuaianLawanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPengaturanPpnKeluaranInput = {
@@ -10905,6 +11070,7 @@ export type AkunCreateWithoutPengaturanPpnKeluaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPengaturanPpnKeluaranInput = {
@@ -10965,6 +11131,7 @@ export type AkunUncheckedCreateWithoutPengaturanPpnKeluaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPengaturanPpnKeluaranInput = {
@@ -11030,6 +11197,7 @@ export type AkunCreateWithoutPengaturanPpnMasukanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPengaturanPpnMasukanInput = {
@@ -11090,6 +11258,7 @@ export type AkunUncheckedCreateWithoutPengaturanPpnMasukanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPengaturanPpnMasukanInput = {
@@ -11155,6 +11324,7 @@ export type AkunCreateWithoutPengaturanPph23DimukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPengaturanPph23DimukaInput = {
@@ -11215,6 +11385,7 @@ export type AkunUncheckedCreateWithoutPengaturanPph23DimukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPengaturanPph23DimukaInput = {
@@ -11280,6 +11451,7 @@ export type AkunCreateWithoutPengaturanPph23DipotongInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPengaturanPph23DipotongInput = {
@@ -11340,6 +11512,7 @@ export type AkunUncheckedCreateWithoutPengaturanPph23DipotongInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPengaturanPph23DipotongInput = {
@@ -11405,6 +11578,7 @@ export type AkunCreateWithoutPengaturanBebanPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPengaturanBebanPphFinalInput = {
@@ -11465,6 +11639,7 @@ export type AkunUncheckedCreateWithoutPengaturanBebanPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPengaturanBebanPphFinalInput = {
@@ -11530,6 +11705,7 @@ export type AkunCreateWithoutPengaturanHutangPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPengaturanHutangPphFinalInput = {
@@ -11590,6 +11766,7 @@ export type AkunUncheckedCreateWithoutPengaturanHutangPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPengaturanHutangPphFinalInput = {
@@ -11666,6 +11843,7 @@ export type AkunUpdateWithoutPengaturanPpnKeluaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPengaturanPpnKeluaranInput = {
@@ -11726,6 +11904,7 @@ export type AkunUncheckedUpdateWithoutPengaturanPpnKeluaranInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPengaturanPpnMasukanInput = {
@@ -11797,6 +11976,7 @@ export type AkunUpdateWithoutPengaturanPpnMasukanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPengaturanPpnMasukanInput = {
@@ -11857,6 +12037,7 @@ export type AkunUncheckedUpdateWithoutPengaturanPpnMasukanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPengaturanPph23DimukaInput = {
@@ -11928,6 +12109,7 @@ export type AkunUpdateWithoutPengaturanPph23DimukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPengaturanPph23DimukaInput = {
@@ -11988,6 +12170,7 @@ export type AkunUncheckedUpdateWithoutPengaturanPph23DimukaInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPengaturanPph23DipotongInput = {
@@ -12059,6 +12242,7 @@ export type AkunUpdateWithoutPengaturanPph23DipotongInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPengaturanPph23DipotongInput = {
@@ -12119,6 +12303,7 @@ export type AkunUncheckedUpdateWithoutPengaturanPph23DipotongInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPengaturanBebanPphFinalInput = {
@@ -12190,6 +12375,7 @@ export type AkunUpdateWithoutPengaturanBebanPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPengaturanBebanPphFinalInput = {
@@ -12250,6 +12436,7 @@ export type AkunUncheckedUpdateWithoutPengaturanBebanPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPengaturanHutangPphFinalInput = {
@@ -12321,6 +12508,7 @@ export type AkunUpdateWithoutPengaturanHutangPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPengaturanHutangPphFinalInput = {
@@ -12381,6 +12569,7 @@ export type AkunUncheckedUpdateWithoutPengaturanHutangPphFinalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutMutasiBankInput = {
@@ -12441,6 +12630,7 @@ export type AkunCreateWithoutMutasiBankInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutMutasiBankInput = {
@@ -12501,6 +12691,7 @@ export type AkunUncheckedCreateWithoutMutasiBankInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutMutasiBankInput = {
@@ -12577,6 +12768,7 @@ export type AkunUpdateWithoutMutasiBankInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutMutasiBankInput = {
@@ -12637,6 +12829,7 @@ export type AkunUncheckedUpdateWithoutMutasiBankInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPriveKasInput = {
@@ -12697,6 +12890,7 @@ export type AkunCreateWithoutPriveKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPriveKasInput = {
@@ -12757,6 +12951,7 @@ export type AkunUncheckedCreateWithoutPriveKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPriveKasInput = {
@@ -12822,6 +13017,7 @@ export type AkunCreateWithoutPriveModalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPriveModalInput = {
@@ -12882,6 +13078,7 @@ export type AkunUncheckedCreateWithoutPriveModalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPriveModalInput = {
@@ -12958,6 +13155,7 @@ export type AkunUpdateWithoutPriveKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPriveKasInput = {
@@ -13018,6 +13216,7 @@ export type AkunUncheckedUpdateWithoutPriveKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUpsertWithoutPriveModalInput = {
@@ -13089,6 +13288,7 @@ export type AkunUpdateWithoutPriveModalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPriveModalInput = {
@@ -13149,6 +13349,7 @@ export type AkunUncheckedUpdateWithoutPriveModalInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPenggajianKasInput = {
@@ -13209,6 +13410,7 @@ export type AkunCreateWithoutPenggajianKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPenggajianKasInput = {
@@ -13269,6 +13471,7 @@ export type AkunUncheckedCreateWithoutPenggajianKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPenggajianKasInput = {
@@ -13345,6 +13548,7 @@ export type AkunUpdateWithoutPenggajianKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPenggajianKasInput = {
@@ -13405,6 +13609,7 @@ export type AkunUncheckedUpdateWithoutPenggajianKasInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPemetaanTambahanInput = {
@@ -13465,6 +13670,7 @@ export type AkunCreateWithoutPemetaanTambahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPemetaanTambahanInput = {
@@ -13525,6 +13731,7 @@ export type AkunUncheckedCreateWithoutPemetaanTambahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPemetaanTambahanInput = {
@@ -13601,6 +13808,7 @@ export type AkunUpdateWithoutPemetaanTambahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPemetaanTambahanInput = {
@@ -13661,6 +13869,7 @@ export type AkunUncheckedUpdateWithoutPemetaanTambahanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutKategoriAnggaranInput = {
@@ -13721,6 +13930,7 @@ export type AkunCreateWithoutKategoriAnggaranInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutAkunPenerimaInput
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutKategoriAnggaranInput = {
@@ -13781,6 +13991,7 @@ export type AkunUncheckedCreateWithoutKategoriAnggaranInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutAkunPenerimaInput
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutKategoriAnggaranInput = {
@@ -13857,6 +14068,7 @@ export type AkunUpdateWithoutKategoriAnggaranInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutAkunPenerimaNestedInput
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutKategoriAnggaranInput = {
@@ -13917,6 +14129,7 @@ export type AkunUncheckedUpdateWithoutKategoriAnggaranInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutAkunPenerimaNestedInput
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutTalanganMitraBebanInput = {
@@ -13977,6 +14190,7 @@ export type AkunCreateWithoutTalanganMitraBebanInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutAkunPenerimaInput
   pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutTalanganMitraBebanInput = {
@@ -14037,6 +14251,7 @@ export type AkunUncheckedCreateWithoutTalanganMitraBebanInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutAkunPenerimaInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutTalanganMitraBebanInput = {
@@ -14113,6 +14328,7 @@ export type AkunUpdateWithoutTalanganMitraBebanInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutAkunPenerimaNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutTalanganMitraBebanInput = {
@@ -14173,6 +14389,7 @@ export type AkunUncheckedUpdateWithoutTalanganMitraBebanInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutAkunPenerimaNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunCreateWithoutPembayaranMitraKasInput = {
@@ -14233,6 +14450,7 @@ export type AkunCreateWithoutPembayaranMitraKasInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutAkunPenerimaInput
   talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21CreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunUncheckedCreateWithoutPembayaranMitraKasInput = {
@@ -14293,6 +14511,7 @@ export type AkunUncheckedCreateWithoutPembayaranMitraKasInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutAkunPenerimaInput
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutAkunKasInput
 }
 
 export type AkunCreateOrConnectWithoutPembayaranMitraKasInput = {
@@ -14369,6 +14588,7 @@ export type AkunUpdateWithoutPembayaranMitraKasInput = {
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutAkunPenerimaNestedInput
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPembayaranMitraKasInput = {
@@ -14428,6 +14648,267 @@ export type AkunUncheckedUpdateWithoutPembayaranMitraKasInput = {
   antarSebagaiAkunPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutAkunPemberiNestedInput
   antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutAkunPenerimaNestedInput
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
+  kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
+}
+
+export type AkunCreateWithoutSetoranPph21KasInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis: $Enums.JenisAkun
+  kelompok?: boolean
+  kasBank?: boolean
+  keterangan?: string | null
+  induk?: Prisma.AkunCreateNestedOneWithoutAnakInput
+  anak?: Prisma.AkunCreateNestedManyWithoutIndukInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutAkunInput
+  barisJurnal?: Prisma.BarisJurnalCreateNestedManyWithoutAkunInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutAkunInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutAkunInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutAkunInput
+  pemetaanPiutang?: Prisma.PemetaanAkunCreateNestedOneWithoutPiutangUsahaInput
+  pemetaanPersediaan?: Prisma.PemetaanAkunCreateNestedOneWithoutPersediaanInput
+  pemetaanHpp?: Prisma.PemetaanAkunCreateNestedOneWithoutHppInput
+  pemetaanPendapatan?: Prisma.PemetaanAkunCreateNestedOneWithoutPendapatanPenjualanInput
+  pemetaanUtang?: Prisma.PemetaanAkunCreateNestedOneWithoutUtangUsahaInput
+  asetSebagaiAkunAset?: Prisma.AsetTetapCreateNestedManyWithoutAkunAsetInput
+  asetSebagaiAkunBeban?: Prisma.AsetTetapCreateNestedManyWithoutAkunBebanPenyusutanInput
+  asetSebagaiAkunAkumulasi?: Prisma.AsetTetapCreateNestedManyWithoutAkunAkumulasiPenyusutanInput
+  barangPendapatan?: Prisma.BarangCreateNestedManyWithoutAkunPendapatanInput
+  barangHpp?: Prisma.BarangCreateNestedManyWithoutAkunHppInput
+  barangPersediaan?: Prisma.BarangCreateNestedManyWithoutAkunPersediaanInput
+  barangBeban?: Prisma.BarangCreateNestedManyWithoutAkunBebanInput
+  pemetaanBebanJasa?: Prisma.PemetaanAkunCreateNestedOneWithoutBebanJasaInput
+  pemetaanBarangBelumDitagih?: Prisma.PemetaanAkunCreateNestedOneWithoutBarangBelumDitagihInput
+  pemetaanSelisihPersediaan?: Prisma.PemetaanAkunCreateNestedOneWithoutSelisihPersediaanInput
+  pemetaanBarangTerkirim?: Prisma.PemetaanAkunCreateNestedOneWithoutBarangTerkirimInput
+  pemetaanUangMuka?: Prisma.PemetaanAkunCreateNestedOneWithoutUangMukaPelangganInput
+  pemetaanLabaDitahan?: Prisma.PemetaanAkunCreateNestedOneWithoutLabaDitahanInput
+  pemetaanDiskonPenjualan?: Prisma.PemetaanAkunCreateNestedOneWithoutDiskonPenjualanInput
+  pemetaanPendapatanLain?: Prisma.PemetaanAkunCreateNestedOneWithoutPendapatanLainInput
+  pemetaanSelisihKurs?: Prisma.PemetaanAkunCreateNestedOneWithoutSelisihKursInput
+  dokumenKasSebagaiKas?: Prisma.DokumenKasCreateNestedManyWithoutAkunKasInput
+  dokumenKasSebagaiLawan?: Prisma.DokumenKasCreateNestedManyWithoutAkunLawanInput
+  asetSebagaiAkunPembayaran?: Prisma.AsetTetapCreateNestedManyWithoutAkunPembayaranInput
+  pelepasanPenerimaan?: Prisma.PelepasanAsetCreateNestedManyWithoutAkunPenerimaanInput
+  pelepasanLabaRugi?: Prisma.PelepasanAsetCreateNestedManyWithoutAkunLabaRugiInput
+  mutasiBank?: Prisma.MutasiBankCreateNestedManyWithoutAkunInput
+  priveKas?: Prisma.PriveCreateNestedManyWithoutAkunKasInput
+  priveModal?: Prisma.PriveCreateNestedManyWithoutAkunPriveInput
+  karyawanBeban?: Prisma.KaryawanCreateNestedManyWithoutAkunBebanInput
+  penggajianKas?: Prisma.PenggajianCreateNestedManyWithoutAkunKasInput
+  pemetaanTambahan?: Prisma.PemetaanAkunTambahanCreateNestedManyWithoutAkunInput
+  penyesuaianLawan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutAkunLawanInput
+  pengaturanPpnKeluaran?: Prisma.PengaturanPerusahaanCreateNestedManyWithoutAkunPpnKeluaranInput
+  pengaturanPpnMasukan?: Prisma.PengaturanPerusahaanCreateNestedManyWithoutAkunPpnMasukanInput
+  pengaturanPph23Dimuka?: Prisma.PengaturanPerusahaanCreateNestedManyWithoutAkunPph23DimukaInput
+  pengaturanPph23Dipotong?: Prisma.PengaturanPerusahaanCreateNestedManyWithoutAkunPph23DipotongInput
+  pengaturanBebanPphFinal?: Prisma.PengaturanPerusahaanCreateNestedManyWithoutAkunBebanPphFinalInput
+  pengaturanHutangPphFinal?: Prisma.PengaturanPerusahaanCreateNestedManyWithoutAkunHutangPphFinalInput
+  antarSebagaiAkunPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutAkunPemberiInput
+  antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutAkunPenerimaInput
+  talanganMitraBeban?: Prisma.TalanganMitraCreateNestedManyWithoutAkunBebanInput
+  pembayaranMitraKas?: Prisma.PembayaranMitraCreateNestedManyWithoutAkunKasInput
+  kategoriAnggaran?: Prisma.AkunKategoriAnggaranCreateNestedOneWithoutAkunInput
+}
+
+export type AkunUncheckedCreateWithoutSetoranPph21KasInput = {
+  id?: string
+  kode: string
+  nama: string
+  jenis: $Enums.JenisAkun
+  kelompok?: boolean
+  kasBank?: boolean
+  keterangan?: string | null
+  indukId?: string | null
+  perusahaanId?: string | null
+  anak?: Prisma.AkunUncheckedCreateNestedManyWithoutIndukInput
+  barisJurnal?: Prisma.BarisJurnalUncheckedCreateNestedManyWithoutAkunInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutAkunInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutAkunInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutAkunInput
+  pemetaanPiutang?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutPiutangUsahaInput
+  pemetaanPersediaan?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutPersediaanInput
+  pemetaanHpp?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutHppInput
+  pemetaanPendapatan?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutPendapatanPenjualanInput
+  pemetaanUtang?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutUtangUsahaInput
+  asetSebagaiAkunAset?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutAkunAsetInput
+  asetSebagaiAkunBeban?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutAkunBebanPenyusutanInput
+  asetSebagaiAkunAkumulasi?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutAkunAkumulasiPenyusutanInput
+  barangPendapatan?: Prisma.BarangUncheckedCreateNestedManyWithoutAkunPendapatanInput
+  barangHpp?: Prisma.BarangUncheckedCreateNestedManyWithoutAkunHppInput
+  barangPersediaan?: Prisma.BarangUncheckedCreateNestedManyWithoutAkunPersediaanInput
+  barangBeban?: Prisma.BarangUncheckedCreateNestedManyWithoutAkunBebanInput
+  pemetaanBebanJasa?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutBebanJasaInput
+  pemetaanBarangBelumDitagih?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutBarangBelumDitagihInput
+  pemetaanSelisihPersediaan?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutSelisihPersediaanInput
+  pemetaanBarangTerkirim?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutBarangTerkirimInput
+  pemetaanUangMuka?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutUangMukaPelangganInput
+  pemetaanLabaDitahan?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutLabaDitahanInput
+  pemetaanDiskonPenjualan?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutDiskonPenjualanInput
+  pemetaanPendapatanLain?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutPendapatanLainInput
+  pemetaanSelisihKurs?: Prisma.PemetaanAkunUncheckedCreateNestedOneWithoutSelisihKursInput
+  dokumenKasSebagaiKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutAkunKasInput
+  dokumenKasSebagaiLawan?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutAkunLawanInput
+  asetSebagaiAkunPembayaran?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutAkunPembayaranInput
+  pelepasanPenerimaan?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutAkunPenerimaanInput
+  pelepasanLabaRugi?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutAkunLabaRugiInput
+  mutasiBank?: Prisma.MutasiBankUncheckedCreateNestedManyWithoutAkunInput
+  priveKas?: Prisma.PriveUncheckedCreateNestedManyWithoutAkunKasInput
+  priveModal?: Prisma.PriveUncheckedCreateNestedManyWithoutAkunPriveInput
+  karyawanBeban?: Prisma.KaryawanUncheckedCreateNestedManyWithoutAkunBebanInput
+  penggajianKas?: Prisma.PenggajianUncheckedCreateNestedManyWithoutAkunKasInput
+  pemetaanTambahan?: Prisma.PemetaanAkunTambahanUncheckedCreateNestedManyWithoutAkunInput
+  penyesuaianLawan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutAkunLawanInput
+  pengaturanPpnKeluaran?: Prisma.PengaturanPerusahaanUncheckedCreateNestedManyWithoutAkunPpnKeluaranInput
+  pengaturanPpnMasukan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedManyWithoutAkunPpnMasukanInput
+  pengaturanPph23Dimuka?: Prisma.PengaturanPerusahaanUncheckedCreateNestedManyWithoutAkunPph23DimukaInput
+  pengaturanPph23Dipotong?: Prisma.PengaturanPerusahaanUncheckedCreateNestedManyWithoutAkunPph23DipotongInput
+  pengaturanBebanPphFinal?: Prisma.PengaturanPerusahaanUncheckedCreateNestedManyWithoutAkunBebanPphFinalInput
+  pengaturanHutangPphFinal?: Prisma.PengaturanPerusahaanUncheckedCreateNestedManyWithoutAkunHutangPphFinalInput
+  antarSebagaiAkunPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutAkunPemberiInput
+  antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutAkunPenerimaInput
+  talanganMitraBeban?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutAkunBebanInput
+  pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutAkunKasInput
+  kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedOneWithoutAkunInput
+}
+
+export type AkunCreateOrConnectWithoutSetoranPph21KasInput = {
+  where: Prisma.AkunWhereUniqueInput
+  create: Prisma.XOR<Prisma.AkunCreateWithoutSetoranPph21KasInput, Prisma.AkunUncheckedCreateWithoutSetoranPph21KasInput>
+}
+
+export type AkunUpsertWithoutSetoranPph21KasInput = {
+  update: Prisma.XOR<Prisma.AkunUpdateWithoutSetoranPph21KasInput, Prisma.AkunUncheckedUpdateWithoutSetoranPph21KasInput>
+  create: Prisma.XOR<Prisma.AkunCreateWithoutSetoranPph21KasInput, Prisma.AkunUncheckedCreateWithoutSetoranPph21KasInput>
+  where?: Prisma.AkunWhereInput
+}
+
+export type AkunUpdateToOneWithWhereWithoutSetoranPph21KasInput = {
+  where?: Prisma.AkunWhereInput
+  data: Prisma.XOR<Prisma.AkunUpdateWithoutSetoranPph21KasInput, Prisma.AkunUncheckedUpdateWithoutSetoranPph21KasInput>
+}
+
+export type AkunUpdateWithoutSetoranPph21KasInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisAkunFieldUpdateOperationsInput | $Enums.JenisAkun
+  kelompok?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kasBank?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  induk?: Prisma.AkunUpdateOneWithoutAnakNestedInput
+  anak?: Prisma.AkunUpdateManyWithoutIndukNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneWithoutAkunNestedInput
+  barisJurnal?: Prisma.BarisJurnalUpdateManyWithoutAkunNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutAkunNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutAkunNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutAkunNestedInput
+  pemetaanPiutang?: Prisma.PemetaanAkunUpdateOneWithoutPiutangUsahaNestedInput
+  pemetaanPersediaan?: Prisma.PemetaanAkunUpdateOneWithoutPersediaanNestedInput
+  pemetaanHpp?: Prisma.PemetaanAkunUpdateOneWithoutHppNestedInput
+  pemetaanPendapatan?: Prisma.PemetaanAkunUpdateOneWithoutPendapatanPenjualanNestedInput
+  pemetaanUtang?: Prisma.PemetaanAkunUpdateOneWithoutUtangUsahaNestedInput
+  asetSebagaiAkunAset?: Prisma.AsetTetapUpdateManyWithoutAkunAsetNestedInput
+  asetSebagaiAkunBeban?: Prisma.AsetTetapUpdateManyWithoutAkunBebanPenyusutanNestedInput
+  asetSebagaiAkunAkumulasi?: Prisma.AsetTetapUpdateManyWithoutAkunAkumulasiPenyusutanNestedInput
+  barangPendapatan?: Prisma.BarangUpdateManyWithoutAkunPendapatanNestedInput
+  barangHpp?: Prisma.BarangUpdateManyWithoutAkunHppNestedInput
+  barangPersediaan?: Prisma.BarangUpdateManyWithoutAkunPersediaanNestedInput
+  barangBeban?: Prisma.BarangUpdateManyWithoutAkunBebanNestedInput
+  pemetaanBebanJasa?: Prisma.PemetaanAkunUpdateOneWithoutBebanJasaNestedInput
+  pemetaanBarangBelumDitagih?: Prisma.PemetaanAkunUpdateOneWithoutBarangBelumDitagihNestedInput
+  pemetaanSelisihPersediaan?: Prisma.PemetaanAkunUpdateOneWithoutSelisihPersediaanNestedInput
+  pemetaanBarangTerkirim?: Prisma.PemetaanAkunUpdateOneWithoutBarangTerkirimNestedInput
+  pemetaanUangMuka?: Prisma.PemetaanAkunUpdateOneWithoutUangMukaPelangganNestedInput
+  pemetaanLabaDitahan?: Prisma.PemetaanAkunUpdateOneWithoutLabaDitahanNestedInput
+  pemetaanDiskonPenjualan?: Prisma.PemetaanAkunUpdateOneWithoutDiskonPenjualanNestedInput
+  pemetaanPendapatanLain?: Prisma.PemetaanAkunUpdateOneWithoutPendapatanLainNestedInput
+  pemetaanSelisihKurs?: Prisma.PemetaanAkunUpdateOneWithoutSelisihKursNestedInput
+  dokumenKasSebagaiKas?: Prisma.DokumenKasUpdateManyWithoutAkunKasNestedInput
+  dokumenKasSebagaiLawan?: Prisma.DokumenKasUpdateManyWithoutAkunLawanNestedInput
+  asetSebagaiAkunPembayaran?: Prisma.AsetTetapUpdateManyWithoutAkunPembayaranNestedInput
+  pelepasanPenerimaan?: Prisma.PelepasanAsetUpdateManyWithoutAkunPenerimaanNestedInput
+  pelepasanLabaRugi?: Prisma.PelepasanAsetUpdateManyWithoutAkunLabaRugiNestedInput
+  mutasiBank?: Prisma.MutasiBankUpdateManyWithoutAkunNestedInput
+  priveKas?: Prisma.PriveUpdateManyWithoutAkunKasNestedInput
+  priveModal?: Prisma.PriveUpdateManyWithoutAkunPriveNestedInput
+  karyawanBeban?: Prisma.KaryawanUpdateManyWithoutAkunBebanNestedInput
+  penggajianKas?: Prisma.PenggajianUpdateManyWithoutAkunKasNestedInput
+  pemetaanTambahan?: Prisma.PemetaanAkunTambahanUpdateManyWithoutAkunNestedInput
+  penyesuaianLawan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutAkunLawanNestedInput
+  pengaturanPpnKeluaran?: Prisma.PengaturanPerusahaanUpdateManyWithoutAkunPpnKeluaranNestedInput
+  pengaturanPpnMasukan?: Prisma.PengaturanPerusahaanUpdateManyWithoutAkunPpnMasukanNestedInput
+  pengaturanPph23Dimuka?: Prisma.PengaturanPerusahaanUpdateManyWithoutAkunPph23DimukaNestedInput
+  pengaturanPph23Dipotong?: Prisma.PengaturanPerusahaanUpdateManyWithoutAkunPph23DipotongNestedInput
+  pengaturanBebanPphFinal?: Prisma.PengaturanPerusahaanUpdateManyWithoutAkunBebanPphFinalNestedInput
+  pengaturanHutangPphFinal?: Prisma.PengaturanPerusahaanUpdateManyWithoutAkunHutangPphFinalNestedInput
+  antarSebagaiAkunPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutAkunPemberiNestedInput
+  antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutAkunPenerimaNestedInput
+  talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
+  pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
+  kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+}
+
+export type AkunUncheckedUpdateWithoutSetoranPph21KasInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisAkunFieldUpdateOperationsInput | $Enums.JenisAkun
+  kelompok?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kasBank?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  indukId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perusahaanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anak?: Prisma.AkunUncheckedUpdateManyWithoutIndukNestedInput
+  barisJurnal?: Prisma.BarisJurnalUncheckedUpdateManyWithoutAkunNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutAkunNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutAkunNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutAkunNestedInput
+  pemetaanPiutang?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutPiutangUsahaNestedInput
+  pemetaanPersediaan?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutPersediaanNestedInput
+  pemetaanHpp?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutHppNestedInput
+  pemetaanPendapatan?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutPendapatanPenjualanNestedInput
+  pemetaanUtang?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutUtangUsahaNestedInput
+  asetSebagaiAkunAset?: Prisma.AsetTetapUncheckedUpdateManyWithoutAkunAsetNestedInput
+  asetSebagaiAkunBeban?: Prisma.AsetTetapUncheckedUpdateManyWithoutAkunBebanPenyusutanNestedInput
+  asetSebagaiAkunAkumulasi?: Prisma.AsetTetapUncheckedUpdateManyWithoutAkunAkumulasiPenyusutanNestedInput
+  barangPendapatan?: Prisma.BarangUncheckedUpdateManyWithoutAkunPendapatanNestedInput
+  barangHpp?: Prisma.BarangUncheckedUpdateManyWithoutAkunHppNestedInput
+  barangPersediaan?: Prisma.BarangUncheckedUpdateManyWithoutAkunPersediaanNestedInput
+  barangBeban?: Prisma.BarangUncheckedUpdateManyWithoutAkunBebanNestedInput
+  pemetaanBebanJasa?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutBebanJasaNestedInput
+  pemetaanBarangBelumDitagih?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutBarangBelumDitagihNestedInput
+  pemetaanSelisihPersediaan?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutSelisihPersediaanNestedInput
+  pemetaanBarangTerkirim?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutBarangTerkirimNestedInput
+  pemetaanUangMuka?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutUangMukaPelangganNestedInput
+  pemetaanLabaDitahan?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutLabaDitahanNestedInput
+  pemetaanDiskonPenjualan?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutDiskonPenjualanNestedInput
+  pemetaanPendapatanLain?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutPendapatanLainNestedInput
+  pemetaanSelisihKurs?: Prisma.PemetaanAkunUncheckedUpdateOneWithoutSelisihKursNestedInput
+  dokumenKasSebagaiKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutAkunKasNestedInput
+  dokumenKasSebagaiLawan?: Prisma.DokumenKasUncheckedUpdateManyWithoutAkunLawanNestedInput
+  asetSebagaiAkunPembayaran?: Prisma.AsetTetapUncheckedUpdateManyWithoutAkunPembayaranNestedInput
+  pelepasanPenerimaan?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutAkunPenerimaanNestedInput
+  pelepasanLabaRugi?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutAkunLabaRugiNestedInput
+  mutasiBank?: Prisma.MutasiBankUncheckedUpdateManyWithoutAkunNestedInput
+  priveKas?: Prisma.PriveUncheckedUpdateManyWithoutAkunKasNestedInput
+  priveModal?: Prisma.PriveUncheckedUpdateManyWithoutAkunPriveNestedInput
+  karyawanBeban?: Prisma.KaryawanUncheckedUpdateManyWithoutAkunBebanNestedInput
+  penggajianKas?: Prisma.PenggajianUncheckedUpdateManyWithoutAkunKasNestedInput
+  pemetaanTambahan?: Prisma.PemetaanAkunTambahanUncheckedUpdateManyWithoutAkunNestedInput
+  penyesuaianLawan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutAkunLawanNestedInput
+  pengaturanPpnKeluaran?: Prisma.PengaturanPerusahaanUncheckedUpdateManyWithoutAkunPpnKeluaranNestedInput
+  pengaturanPpnMasukan?: Prisma.PengaturanPerusahaanUncheckedUpdateManyWithoutAkunPpnMasukanNestedInput
+  pengaturanPph23Dimuka?: Prisma.PengaturanPerusahaanUncheckedUpdateManyWithoutAkunPph23DimukaNestedInput
+  pengaturanPph23Dipotong?: Prisma.PengaturanPerusahaanUncheckedUpdateManyWithoutAkunPph23DipotongNestedInput
+  pengaturanBebanPphFinal?: Prisma.PengaturanPerusahaanUncheckedUpdateManyWithoutAkunBebanPphFinalNestedInput
+  pengaturanHutangPphFinal?: Prisma.PengaturanPerusahaanUncheckedUpdateManyWithoutAkunHutangPphFinalNestedInput
+  antarSebagaiAkunPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutAkunPemberiNestedInput
+  antarSebagaiAkunPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutAkunPenerimaNestedInput
+  talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
+  pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
 }
 
@@ -14500,6 +14981,7 @@ export type AkunUpdateWithoutPerusahaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutPerusahaanInput = {
@@ -14560,6 +15042,7 @@ export type AkunUncheckedUpdateWithoutPerusahaanInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateManyWithoutPerusahaanInput = {
@@ -14642,6 +15125,7 @@ export type AkunUpdateWithoutIndukInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateWithoutIndukInput = {
@@ -14702,6 +15186,7 @@ export type AkunUncheckedUpdateWithoutIndukInput = {
   talanganMitraBeban?: Prisma.TalanganMitraUncheckedUpdateManyWithoutAkunBebanNestedInput
   pembayaranMitraKas?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutAkunKasNestedInput
   kategoriAnggaran?: Prisma.AkunKategoriAnggaranUncheckedUpdateOneWithoutAkunNestedInput
+  setoranPph21Kas?: Prisma.SetoranPph21UncheckedUpdateManyWithoutAkunKasNestedInput
 }
 
 export type AkunUncheckedUpdateManyWithoutIndukInput = {
@@ -14755,6 +15240,7 @@ export type AkunCountOutputType = {
   antarSebagaiAkunPenerima: number
   talanganMitraBeban: number
   pembayaranMitraKas: number
+  setoranPph21Kas: number
 }
 
 export type AkunCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -14792,6 +15278,7 @@ export type AkunCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   antarSebagaiAkunPenerima?: boolean | AkunCountOutputTypeCountAntarSebagaiAkunPenerimaArgs
   talanganMitraBeban?: boolean | AkunCountOutputTypeCountTalanganMitraBebanArgs
   pembayaranMitraKas?: boolean | AkunCountOutputTypeCountPembayaranMitraKasArgs
+  setoranPph21Kas?: boolean | AkunCountOutputTypeCountSetoranPph21KasArgs
 }
 
 /**
@@ -15042,6 +15529,13 @@ export type AkunCountOutputTypeCountPembayaranMitraKasArgs<ExtArgs extends runti
   where?: Prisma.PembayaranMitraWhereInput
 }
 
+/**
+ * AkunCountOutputType without action
+ */
+export type AkunCountOutputTypeCountSetoranPph21KasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SetoranPph21WhereInput
+}
+
 
 export type AkunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -15104,6 +15598,7 @@ export type AkunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   talanganMitraBeban?: boolean | Prisma.Akun$talanganMitraBebanArgs<ExtArgs>
   pembayaranMitraKas?: boolean | Prisma.Akun$pembayaranMitraKasArgs<ExtArgs>
   kategoriAnggaran?: boolean | Prisma.Akun$kategoriAnggaranArgs<ExtArgs>
+  setoranPph21Kas?: boolean | Prisma.Akun$setoranPph21KasArgs<ExtArgs>
   _count?: boolean | Prisma.AkunCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["akun"]>
 
@@ -15200,6 +15695,7 @@ export type AkunInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   talanganMitraBeban?: boolean | Prisma.Akun$talanganMitraBebanArgs<ExtArgs>
   pembayaranMitraKas?: boolean | Prisma.Akun$pembayaranMitraKasArgs<ExtArgs>
   kategoriAnggaran?: boolean | Prisma.Akun$kategoriAnggaranArgs<ExtArgs>
+  setoranPph21Kas?: boolean | Prisma.Akun$setoranPph21KasArgs<ExtArgs>
   _count?: boolean | Prisma.AkunCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AkunIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -15265,6 +15761,7 @@ export type $AkunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     talanganMitraBeban: Prisma.$TalanganMitraPayload<ExtArgs>[]
     pembayaranMitraKas: Prisma.$PembayaranMitraPayload<ExtArgs>[]
     kategoriAnggaran: Prisma.$AkunKategoriAnggaranPayload<ExtArgs> | null
+    setoranPph21Kas: Prisma.$SetoranPph21Payload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -15731,6 +16228,7 @@ export interface Prisma__AkunClient<T, Null = never, ExtArgs extends runtime.Typ
   talanganMitraBeban<T extends Prisma.Akun$talanganMitraBebanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Akun$talanganMitraBebanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalanganMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pembayaranMitraKas<T extends Prisma.Akun$pembayaranMitraKasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Akun$pembayaranMitraKasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PembayaranMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   kategoriAnggaran<T extends Prisma.Akun$kategoriAnggaranArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Akun$kategoriAnggaranArgs<ExtArgs>>): Prisma.Prisma__AkunKategoriAnggaranClient<runtime.Types.Result.GetResult<Prisma.$AkunKategoriAnggaranPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  setoranPph21Kas<T extends Prisma.Akun$setoranPph21KasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Akun$setoranPph21KasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetoranPph21Payload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17306,6 +17804,30 @@ export type Akun$kategoriAnggaranArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.AkunKategoriAnggaranInclude<ExtArgs> | null
   where?: Prisma.AkunKategoriAnggaranWhereInput
+}
+
+/**
+ * Akun.setoranPph21Kas
+ */
+export type Akun$setoranPph21KasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SetoranPph21
+   */
+  select?: Prisma.SetoranPph21Select<ExtArgs> | null
+  /**
+   * Omit specific fields from the SetoranPph21
+   */
+  omit?: Prisma.SetoranPph21Omit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SetoranPph21Include<ExtArgs> | null
+  where?: Prisma.SetoranPph21WhereInput
+  orderBy?: Prisma.SetoranPph21OrderByWithRelationInput | Prisma.SetoranPph21OrderByWithRelationInput[]
+  cursor?: Prisma.SetoranPph21WhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SetoranPph21ScalarFieldEnum | Prisma.SetoranPph21ScalarFieldEnum[]
 }
 
 /**

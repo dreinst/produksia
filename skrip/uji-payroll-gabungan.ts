@@ -14,6 +14,7 @@ import { ajukanKomponenGaji, buatGajiBulananBerincian, buatHonorEvent, lunasiHon
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { verifikasiRekening } from "../src/lib/aksi/rekening";
+import { buatSetoranPph21 } from "../src/lib/aksi/setoranPph21";
 import { terapkanAcaraAbsen, terapkanKaryawanAbsen, terimaRekap } from "../src/lib/integrasi/layanan";
 import { headerTanda, jawabanSah, sha256Hex } from "../src/lib/integrasi/tanda";
 import * as ruteProyek from "../src/app/api/integrasi/v1/proyek/route";
@@ -296,10 +297,34 @@ async function main() {
     const sub2 = await periksaSubledgerGaji(db, PERUSAHAAN_UTAMA);
     pastikan(sub2.every((s) => s.sinkron), "setelah pembatalan subledger DPRO tetap cocok");
     process.env.UJI_PERUSAHAAN = pt.id;
-    // setoran PPh 21 lewat Kas Keluar (Dr 2-1310) membuat gaji sebelumnya tidak bisa dibatalkan lagi
+    // ---------- Setoran PPh 21 (keputusan 4): dokumen maker-checker per masa, acuan penjaga pembatalan ----------
     const hutangPph = await db.akun.findUniqueOrThrow({ where: { kode: "2-1310" } });
-    await jalankan("setor PPh 21 lewat Kas Keluar", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: hutangPph.id, jumlah: 800_000, perusahaanId: pt.id, keterangan: "setor PPh 21 uji" })));
-    await harusDitolak("batal gaji yang PPh 21-nya sudah disetor ditolak", () => hapusDokumen("penggajian", des.id), "sudah disetor");
+    await harusDitolak("kas keluar langsung ke 2-1310 ditolak", () => buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: hutangPph.id, jumlah: 800_000, perusahaanId: pt.id, keterangan: "setor PPh 21 uji" })), "Setoran PPh 21");
+    const isiSetor = { masaPajak: "2025-12", tanggal: "2026-01-10", akunKasId: kas.id, perusahaanId: pt.id };
+    await harusDitolak("setoran tanpa NTPN maupun bukti ditolak", () => buatSetoranPph21(formulir({ ...isiSetor, jumlah: 800_000 })), "NTPN atau rujukan bukti");
+    await harusDitolak("NTPN bukan 16 karakter ditolak", () => buatSetoranPph21(formulir({ ...isiSetor, jumlah: 800_000, ntpn: "12345" })), "16 huruf");
+    await harusDitolak("setoran melebihi PPh 21 terutang masa ditolak", () => buatSetoranPph21(formulir({ ...isiSetor, jumlah: 800_001, ntpn: "0123456789ABCDEF" })), "melebihi");
+    aturPersetujuan(true);
+    await sebagai("superadmin", () => jalankan("buat Setoran PPh 21 masa 2025-12 (draf)", () => buatSetoranPph21(formulir({ ...isiSetor, jumlah: 800_000, ntpn: "0123456789abcdef" }))));
+    const sp = await db.setoranPph21.findFirstOrThrow({ where: { perusahaanId: pt.id, masaPajak: "2025-12" } });
+    pastikan(sp.statusPersetujuan === "DRAFT" && !sp.jurnalId && sp.ntpn === "0123456789ABCDEF", "setoran draf tanpa jurnal, NTPN dirapikan huruf besar");
+    await harusDitolak("setoran kedua yang melampaui sisa masa ditolak", () => buatSetoranPph21(formulir({ ...isiSetor, jumlah: 1, bukti: "BPN uji" })), "melebihi");
+    await jalankan("batal gaji Desember masih boleh selama setoran belum disetujui (cek tanpa menyimpan)", async () => {
+      pastikan(!(await db.setoranPph21.findFirst({ where: { perusahaanId: pt.id, masaPajak: "2025-12", statusPersetujuan: "DISETUJUI" } })), "belum ada setoran disetujui");
+    });
+    await sebagai("superadmin", () => jalankan("ajukan setoran", () => ajukanDokumen("setoranPph21", sp.id)));
+    await sebagai("superadmin", () => harusDitolak("pengaju tidak boleh menyetujui setorannya sendiri", () => setujuiDokumen("setoranPph21", sp.id), ""));
+    await sebagai("owner", () => jalankan("Owner menyetujui setoran", () => setujuiDokumen("setoranPph21", sp.id)));
+    const spSetuju = await db.setoranPph21.findUniqueOrThrow({ where: { id: sp.id } });
+    const { per: perSetor } = await barisJurnal(spSetuju.jurnalId!);
+    pastikan(perSetor("2-1310", "debit") === 800_000 && perSetor("1-1100", "kredit") === 800_000, "jurnal setoran: Dr 2-1310 800.000 / Cr Kas 800.000");
+    aturPersetujuan(false);
+    await harusDitolak("batal gaji Desember yang PPh 21-nya sudah disetor ditolak", () => hapusDokumen("penggajian", des.id), "sudah disetor");
+    await jalankan("batalkan setoran yang sudah disetujui", () => hapusDokumen("setoranPph21", sp.id));
+    const spBatal = await db.setoranPph21.findUniqueOrThrow({ where: { id: sp.id } });
+    const { per: perBalik } = await barisJurnal(spBatal.jurnalPembalikId!);
+    pastikan(spBatal.dibatalkanPada !== null && perBalik("2-1310", "kredit") === 800_000, "setoran dibatalkan, jurnal dibalik (Cr 2-1310 800.000)");
+    await jalankan("sesudah setoran dibatalkan, gaji Desember boleh dibatalkan", () => hapusDokumen("penggajian", des.id));
 
     const sinkron = await periksaSinkron(db);
     pastikan(sinkron.seimbang, "buku besar tetap seimbang");
@@ -322,6 +347,8 @@ async function bersihkan(perusahaanId: string) {
   await db.barisPenggajian.updateMany({ where: { penggajianId: { in: gaji.map((g) => g.id) } }, data: { lunasLewatGajiId: null } });
   await db.barisPenggajian.deleteMany({ where: { penggajianId: { in: gaji.map((g) => g.id) } } });
   await db.penggajian.deleteMany({ where: { perusahaanId } });
+  const setoran = await db.setoranPph21.findMany({ where: { perusahaanId }, select: { id: true } });
+  await db.setoranPph21.deleteMany({ where: { id: { in: setoran.map((x) => x.id) } } });
   await db.dokumenKas.deleteMany({ where: { perusahaanId } });
   const jurnal = await db.jurnal.findMany({ where: { perusahaanId }, select: { id: true } });
   await db.barisJurnal.deleteMany({ where: { jurnalId: { in: jurnal.map((j) => j.id) } } });
