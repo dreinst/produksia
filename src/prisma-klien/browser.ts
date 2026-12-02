@@ -705,3 +705,16 @@ export type RiwayatHargaBarang = Prisma.RiwayatHargaBarangModel
  * cocok dengan satu mutasi bank di rekonsiliasi. Total rincian = DokumenKas.jumlah, dijaga di src/lib/aksi/jurnal.ts.
  */
 export type RincianProyekDokumenKas = Prisma.RincianProyekDokumenKasModel
+/**
+ * Model AlokasiBiayaProyek
+ * Alokasi Biaya Proyek (tahap 3, maker-checker): satu jurnal memindahkan biaya yang tercatat tanpa proyek ke beberapa
+ * proyek dengan nominal per proyek. Jurnal saat disetujui (JU-ALB): Dr akun beban dengan proyek tiap baris, Cr akun
+ * beban yang sama tanpa proyek. Laba rugi perusahaan tidak berubah, hanya dimensi proyeknya. Jumlah dibatasi saldo
+ * akun itu yang belum berproyek di tahun yang sama (src/lib/alokasiBiaya.ts). Hak memakai hak Jurnal Umum.
+ */
+export type AlokasiBiayaProyek = Prisma.AlokasiBiayaProyekModel
+/**
+ * Model BarisAlokasiBiayaProyek
+ * Satu proyek tujuan di Alokasi Biaya Proyek. Proyek wajib milik perusahaan dokumen dan tidak berulang.
+ */
+export type BarisAlokasiBiayaProyek = Prisma.BarisAlokasiBiayaProyekModel

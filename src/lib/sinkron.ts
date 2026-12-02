@@ -229,7 +229,7 @@ const bedaInduk = (t: string, fk: string, ti: string, kp = "perusahaanId", kpAna
 const DOKUMEN_BERJURNAL = [
   "PengirimanPesanan", "FakturPenjualan", "UangMukaPelanggan", "PenerimaanPenjualan", "ReturPenjualan", "PenerimaanBarang", "FakturPembelian",
   "PembayaranPembelian", "ReturPembelian", "DokumenKas", "PenyesuaianPersediaan", "Prive", "Penggajian", "PphFinalBulanan", "TutupBukuPerusahaan",
-  "TalanganMitra", "PembayaranMitra",
+  "TalanganMitra", "PembayaranMitra", "AlokasiBiayaProyek",
 ];
 
 /** Dokumen turunan [tabel, kolom induk, tabel induk]. PJ dan BR dibandingkan dengan penyesuaian yang ditautkan. */
@@ -391,6 +391,7 @@ function aturanKonsistensi(): { kode: KodeKonsistensi; label: string; hitung: Pr
         // dimensi proyek per baris jurnal (tahap 3): proyek baris wajib milik perusahaan jurnalnya
         Prisma.sql`SELECT COUNT(*) FROM "BarisJurnal" b JOIN "Jurnal" j ON j."id" = b."jurnalId" JOIN "Proyek" p ON p."id" = b."proyekId" WHERE p."perusahaanId" <> j."perusahaanId"`,
         Prisma.sql`SELECT COUNT(*) FROM "RincianProyekDokumenKas" r JOIN "DokumenKas" d ON d."id" = r."dokumenKasId" JOIN "Proyek" p ON p."id" = r."proyekId" WHERE p."perusahaanId" <> d."perusahaanId"`,
+        Prisma.sql`SELECT COUNT(*) FROM "BarisAlokasiBiayaProyek" r JOIN "AlokasiBiayaProyek" d ON d."id" = r."alokasiId" JOIN "Proyek" p ON p."id" = r."proyekId" WHERE p."perusahaanId" <> d."perusahaanId"`,
         bedaInduk("TransaksiAntarPerusahaan", "proyekPemberiId", "Proyek", "perusahaanId", "pemberiId"),
         bedaInduk("TransaksiAntarPerusahaan", "proyekPenerimaId", "Proyek", "perusahaanId", "penerimaId"),
       ],

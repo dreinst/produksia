@@ -270,6 +270,7 @@ async function pastikanGantiPemilikAman(slug: string, id: string, lama: DataLama
       db.tugasDesain.findMany({ where: lain, ...pilih }),
       db.kampanye.findMany({ where: lain, ...pilih }),
       db.berkas.findMany({ where: lain, ...pilih }),
+      db.alokasiBiayaProyek.findMany({ where: { perusahaanId: { not: baru }, baris: { some: { proyekId: id } } }, ...pilih }),
     ]);
     const pemakai = [...ap.map((t) => (t.proyekPemberiId === id ? t.pemberiId : t.penerimaId)), ...dokumen.flat().map((d) => d.perusahaanId)];
     if (pemakai.length > 0) throw new Error(`Proyek ${lama.kode} sudah punya jurnal atau dokumen ${await daftarKodePerusahaan(pemakai)}; perusahaan pemilik event tidak bisa diganti ke ${await namaPerusahaan(db, baru)}`);
@@ -557,6 +558,7 @@ async function hapusProyek(id: string) {
         ["talangan mitra", await tx.talanganMitra.count({ where: { proyekId: id } })],
         ["pembayaran ke mitra", await tx.pembayaranMitra.count({ where: { proyekId: id } })],
         ["berkas", await tx.berkas.count({ where: { proyekId: id } })],
+        ["alokasi biaya proyek", await tx.barisAlokasiBiayaProyek.count({ where: { proyekId: id } })],
       ];
       const ada = anak.filter(([, n]) => n > 0);
       if (ada.length) throw new Error(`Proyek ${p.kode} masih punya ${ada.map(([nama, n]) => `${n} ${nama}`).join(", ")}; hapus atau pindahkan data itu dulu`);

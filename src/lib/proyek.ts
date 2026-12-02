@@ -67,9 +67,10 @@ export type RingkasanProyek = {
 
 /**
  * Sumber jurnal yang bebannya tampil sebagai "beban lain" di LPJ: jurnal manual dan kas, ditambah biaya event yang
- * ditagihkan perusahaan lain (ANTAR_PERUSAHAAN, D1 §8.2) dan jurnal dokumen mitra (MITRA_PROYEK, D5 §8 no. 9).
+ * ditagihkan perusahaan lain (ANTAR_PERUSAHAAN, D1 §8.2), jurnal dokumen mitra (MITRA_PROYEK, D5 §8 no. 9), dan
+ * Alokasi Biaya Proyek (ALOKASI_PROYEK, tahap 3).
  */
-const SUMBER_BEBAN_LAIN: readonly string[] = ["MANUAL", "KAS_KELUAR", "KAS_MASUK", "ANTAR_PERUSAHAAN", "MITRA_PROYEK"];
+const SUMBER_BEBAN_LAIN: readonly string[] = ["MANUAL", "KAS_KELUAR", "KAS_MASUK", "ANTAR_PERUSAHAAN", "MITRA_PROYEK", "ALOKASI_PROYEK"];
 
 /** Semua angka LPJ satu proyek, langsung dari dokumen & jurnal yang bertanda proyek itu. */
 export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<RingkasanProyek | null> {

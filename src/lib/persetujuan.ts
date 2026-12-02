@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
 import { postingSetoranPph21 } from "@/lib/setoranPph21";
+import { postingAlokasiBiayaProyek } from "@/lib/alokasiBiaya";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import { peranTertinggi, type Hak, type KodeDokumen, type PenggunaSesi } from "@/lib/hakAkses";
@@ -245,7 +246,8 @@ export type JenisPersetujuan =
   | "penggajian"
   | "talanganMitra"
   | "pembayaranMitra"
-  | "setoranPph21";
+  | "setoranPph21"
+  | "alokasiBiaya";
 
 const pilihPersetujuan = { id: true, nomor: true, tanggal: true, statusPersetujuan: true, diajukanOlehId: true, dibuatOlehId: true, perusahaanId: true } as const;
 
@@ -611,6 +613,21 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     ringkas: async (tx, id) => {
       const d = await tx.setoranPph21.findUniqueOrThrow({ where: { id } });
       return `masa ${d.masaPajak}, ${format(d.jumlah)}${d.ntpn ? `, NTPN ${d.ntpn}` : ""}`;
+    },
+  },
+
+  // Alokasi Biaya Proyek (tahap 3): hak memakai hak Jurnal Umum
+  alokasiBiaya: {
+    label: "Alokasi Biaya Proyek",
+    kode: "jurnal",
+    jalur: ["/buku-besar/alokasi-proyek", "/buku-besar/jurnal", "/proyek", "/proyek/keuangan"],
+    kunci: kunciBaris("AlokasiBiayaProyek"),
+    baca: (tx, id) => tx.alokasiBiayaProyek.findUnique({ where: { id }, select: pilihPersetujuan }),
+    simpan: async (tx, id, data) => void (await tx.alokasiBiayaProyek.update({ where: { id }, data })),
+    posting: (tx, id) => postingAlokasiBiayaProyek(tx, id),
+    ringkas: async (tx, id) => {
+      const d = await tx.alokasiBiayaProyek.findUniqueOrThrow({ where: { id }, include: { akunBeban: { select: { kode: true } }, _count: { select: { baris: true } } } });
+      return `akun ${d.akunBeban.kode}, ${format(d.jumlah)} ke ${d._count.baris} proyek`;
     },
   },
 };

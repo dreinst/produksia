@@ -82,6 +82,7 @@ const LABEL_SUMBER: Record<string, string> = {
   SELISIH_KURS: "Selisih kurs",
   ANTAR_PERUSAHAAN: "Antar perusahaan",
   MITRA_PROYEK: "Mitra proyek",
+  ALOKASI_PROYEK: "Alokasi proyek",
 };
 export function labelSumberJurnal(v: string) {
   return LABEL_SUMBER[v] ?? v;

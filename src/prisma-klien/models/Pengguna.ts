@@ -316,6 +316,9 @@ export type PenggunaWhereInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21ListRelationFilter
   setujuiSetoranPph21?: Prisma.SetoranPph21ListRelationFilter
   tolakSetoranPph21?: Prisma.SetoranPph21ListRelationFilter
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekListRelationFilter
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekListRelationFilter
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekListRelationFilter
   setujuiTalanganMitra?: Prisma.TalanganMitraListRelationFilter
   tolakTalanganMitra?: Prisma.TalanganMitraListRelationFilter
   catatPembayaranMitra?: Prisma.PembayaranMitraListRelationFilter
@@ -437,6 +440,9 @@ export type PenggunaOrderByWithRelationInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21OrderByRelationAggregateInput
   setujuiSetoranPph21?: Prisma.SetoranPph21OrderByRelationAggregateInput
   tolakSetoranPph21?: Prisma.SetoranPph21OrderByRelationAggregateInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekOrderByRelationAggregateInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekOrderByRelationAggregateInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekOrderByRelationAggregateInput
   setujuiTalanganMitra?: Prisma.TalanganMitraOrderByRelationAggregateInput
   tolakTalanganMitra?: Prisma.TalanganMitraOrderByRelationAggregateInput
   catatPembayaranMitra?: Prisma.PembayaranMitraOrderByRelationAggregateInput
@@ -561,6 +567,9 @@ export type PenggunaWhereUniqueInput = Prisma.AtLeast<{
   ajukanSetoranPph21?: Prisma.SetoranPph21ListRelationFilter
   setujuiSetoranPph21?: Prisma.SetoranPph21ListRelationFilter
   tolakSetoranPph21?: Prisma.SetoranPph21ListRelationFilter
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekListRelationFilter
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekListRelationFilter
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekListRelationFilter
   setujuiTalanganMitra?: Prisma.TalanganMitraListRelationFilter
   tolakTalanganMitra?: Prisma.TalanganMitraListRelationFilter
   catatPembayaranMitra?: Prisma.PembayaranMitraListRelationFilter
@@ -714,6 +723,9 @@ export type PenggunaCreateInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -835,6 +847,9 @@ export type PenggunaUncheckedCreateInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -956,6 +971,9 @@ export type PenggunaUpdateInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -1077,6 +1095,9 @@ export type PenggunaUncheckedUpdateInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -2930,6 +2951,54 @@ export type PenggunaUpdateOneWithoutTolakSetoranPph21NestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutTolakSetoranPph21Input, Prisma.PenggunaUpdateWithoutTolakSetoranPph21Input>, Prisma.PenggunaUncheckedUpdateWithoutTolakSetoranPph21Input>
 }
 
+export type PenggunaCreateNestedOneWithoutAjukanAlokasiBiayaInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutAjukanAlokasiBiayaInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutAjukanAlokasiBiayaInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaCreateNestedOneWithoutSetujuiAlokasiBiayaInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiAlokasiBiayaInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutSetujuiAlokasiBiayaInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaCreateNestedOneWithoutTolakAlokasiBiayaInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutTolakAlokasiBiayaInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutTolakAlokasiBiayaInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaUpdateOneWithoutAjukanAlokasiBiayaNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutAjukanAlokasiBiayaInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutAjukanAlokasiBiayaInput
+  upsert?: Prisma.PenggunaUpsertWithoutAjukanAlokasiBiayaInput
+  disconnect?: Prisma.PenggunaWhereInput | boolean
+  delete?: Prisma.PenggunaWhereInput | boolean
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUpdateWithoutAjukanAlokasiBiayaInput>, Prisma.PenggunaUncheckedUpdateWithoutAjukanAlokasiBiayaInput>
+}
+
+export type PenggunaUpdateOneWithoutSetujuiAlokasiBiayaNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiAlokasiBiayaInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutSetujuiAlokasiBiayaInput
+  upsert?: Prisma.PenggunaUpsertWithoutSetujuiAlokasiBiayaInput
+  disconnect?: Prisma.PenggunaWhereInput | boolean
+  delete?: Prisma.PenggunaWhereInput | boolean
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUpdateWithoutSetujuiAlokasiBiayaInput>, Prisma.PenggunaUncheckedUpdateWithoutSetujuiAlokasiBiayaInput>
+}
+
+export type PenggunaUpdateOneWithoutTolakAlokasiBiayaNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutTolakAlokasiBiayaInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutTolakAlokasiBiayaInput
+  upsert?: Prisma.PenggunaUpsertWithoutTolakAlokasiBiayaInput
+  disconnect?: Prisma.PenggunaWhereInput | boolean
+  delete?: Prisma.PenggunaWhereInput | boolean
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUpdateWithoutTolakAlokasiBiayaInput>, Prisma.PenggunaUncheckedUpdateWithoutTolakAlokasiBiayaInput>
+}
+
 export type PenggunaCreateWithoutSesiInput = {
   id?: string
   namaPengguna: string
@@ -3038,6 +3107,9 @@ export type PenggunaCreateWithoutSesiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -3158,6 +3230,9 @@ export type PenggunaUncheckedCreateWithoutSesiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -3294,6 +3369,9 @@ export type PenggunaUpdateWithoutSesiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -3414,6 +3492,9 @@ export type PenggunaUncheckedUpdateWithoutSesiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -3534,6 +3615,9 @@ export type PenggunaCreateWithoutCatatAntarPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -3654,6 +3738,9 @@ export type PenggunaUncheckedCreateWithoutCatatAntarPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -3790,6 +3877,9 @@ export type PenggunaUpdateWithoutCatatAntarPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -3910,6 +4000,9 @@ export type PenggunaUncheckedUpdateWithoutCatatAntarPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -4030,6 +4123,9 @@ export type PenggunaCreateWithoutKaryawanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -4150,6 +4246,9 @@ export type PenggunaUncheckedCreateWithoutKaryawanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -4286,6 +4385,9 @@ export type PenggunaUpdateWithoutKaryawanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -4406,6 +4508,9 @@ export type PenggunaUncheckedUpdateWithoutKaryawanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -4526,6 +4631,9 @@ export type PenggunaCreateWithoutAksesPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -4646,6 +4754,9 @@ export type PenggunaUncheckedCreateWithoutAksesPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -4782,6 +4893,9 @@ export type PenggunaUpdateWithoutAksesPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -4902,6 +5016,9 @@ export type PenggunaUncheckedUpdateWithoutAksesPerusahaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -5022,6 +5139,9 @@ export type PenggunaCreateWithoutAjukanPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -5142,6 +5262,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -5267,6 +5390,9 @@ export type PenggunaCreateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -5387,6 +5513,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -5512,6 +5641,9 @@ export type PenggunaCreateWithoutTolakPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -5632,6 +5764,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -5768,6 +5903,9 @@ export type PenggunaUpdateWithoutAjukanPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -5888,6 +6026,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -6019,6 +6160,9 @@ export type PenggunaUpdateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -6139,6 +6283,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -6270,6 +6417,9 @@ export type PenggunaUpdateWithoutTolakPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -6390,6 +6540,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenawaranPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -6510,6 +6663,9 @@ export type PenggunaCreateWithoutAjukanPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -6630,6 +6786,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -6755,6 +6914,9 @@ export type PenggunaCreateWithoutSetujuiPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -6875,6 +7037,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -7000,6 +7165,9 @@ export type PenggunaCreateWithoutTolakPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -7120,6 +7288,9 @@ export type PenggunaUncheckedCreateWithoutTolakPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -7256,6 +7427,9 @@ export type PenggunaUpdateWithoutAjukanPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -7376,6 +7550,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -7507,6 +7684,9 @@ export type PenggunaUpdateWithoutSetujuiPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -7627,6 +7807,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -7758,6 +7941,9 @@ export type PenggunaUpdateWithoutTolakPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -7878,6 +8064,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPesananPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -7998,6 +8187,9 @@ export type PenggunaCreateWithoutAjukanPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -8118,6 +8310,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -8243,6 +8438,9 @@ export type PenggunaCreateWithoutSetujuiPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -8363,6 +8561,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -8488,6 +8689,9 @@ export type PenggunaCreateWithoutTolakPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -8608,6 +8812,9 @@ export type PenggunaUncheckedCreateWithoutTolakPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -8744,6 +8951,9 @@ export type PenggunaUpdateWithoutAjukanPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -8864,6 +9074,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -8995,6 +9208,9 @@ export type PenggunaUpdateWithoutSetujuiPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -9115,6 +9331,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -9246,6 +9465,9 @@ export type PenggunaUpdateWithoutTolakPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -9366,6 +9588,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPengirimanPesananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -9486,6 +9711,9 @@ export type PenggunaCreateWithoutAjukanFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -9606,6 +9834,9 @@ export type PenggunaUncheckedCreateWithoutAjukanFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -9731,6 +9962,9 @@ export type PenggunaCreateWithoutSetujuiFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -9851,6 +10085,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -9976,6 +10213,9 @@ export type PenggunaCreateWithoutTolakFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -10096,6 +10336,9 @@ export type PenggunaUncheckedCreateWithoutTolakFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -10232,6 +10475,9 @@ export type PenggunaUpdateWithoutAjukanFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -10352,6 +10598,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -10483,6 +10732,9 @@ export type PenggunaUpdateWithoutSetujuiFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -10603,6 +10855,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -10734,6 +10989,9 @@ export type PenggunaUpdateWithoutTolakFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -10854,6 +11112,9 @@ export type PenggunaUncheckedUpdateWithoutTolakFakturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -10974,6 +11235,9 @@ export type PenggunaCreateWithoutAjukanUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -11094,6 +11358,9 @@ export type PenggunaUncheckedCreateWithoutAjukanUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -11219,6 +11486,9 @@ export type PenggunaCreateWithoutSetujuiUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -11339,6 +11609,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -11464,6 +11737,9 @@ export type PenggunaCreateWithoutTolakUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -11584,6 +11860,9 @@ export type PenggunaUncheckedCreateWithoutTolakUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -11720,6 +11999,9 @@ export type PenggunaUpdateWithoutAjukanUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -11840,6 +12122,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -11971,6 +12256,9 @@ export type PenggunaUpdateWithoutSetujuiUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -12091,6 +12379,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -12222,6 +12513,9 @@ export type PenggunaUpdateWithoutTolakUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -12342,6 +12636,9 @@ export type PenggunaUncheckedUpdateWithoutTolakUangMukaPelangganInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -12462,6 +12759,9 @@ export type PenggunaCreateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -12582,6 +12882,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -12707,6 +13010,9 @@ export type PenggunaCreateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -12827,6 +13133,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -12952,6 +13261,9 @@ export type PenggunaCreateWithoutTolakPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -13072,6 +13384,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -13208,6 +13523,9 @@ export type PenggunaUpdateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -13328,6 +13646,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -13459,6 +13780,9 @@ export type PenggunaUpdateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -13579,6 +13903,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -13710,6 +14037,9 @@ export type PenggunaUpdateWithoutTolakPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -13830,6 +14160,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenerimaanPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -13950,6 +14283,9 @@ export type PenggunaCreateWithoutAjukanReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -14070,6 +14406,9 @@ export type PenggunaUncheckedCreateWithoutAjukanReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -14195,6 +14534,9 @@ export type PenggunaCreateWithoutSetujuiReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -14315,6 +14657,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -14440,6 +14785,9 @@ export type PenggunaCreateWithoutTolakReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -14560,6 +14908,9 @@ export type PenggunaUncheckedCreateWithoutTolakReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -14696,6 +15047,9 @@ export type PenggunaUpdateWithoutAjukanReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -14816,6 +15170,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -14947,6 +15304,9 @@ export type PenggunaUpdateWithoutSetujuiReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -15067,6 +15427,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -15198,6 +15561,9 @@ export type PenggunaUpdateWithoutTolakReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -15318,6 +15684,9 @@ export type PenggunaUncheckedUpdateWithoutTolakReturPenjualanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -15438,6 +15807,9 @@ export type PenggunaCreateWithoutAjukanPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -15558,6 +15930,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -15683,6 +16058,9 @@ export type PenggunaCreateWithoutSetujuiPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -15803,6 +16181,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -15928,6 +16309,9 @@ export type PenggunaCreateWithoutTolakPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -16048,6 +16432,9 @@ export type PenggunaUncheckedCreateWithoutTolakPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -16184,6 +16571,9 @@ export type PenggunaUpdateWithoutAjukanPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -16304,6 +16694,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -16435,6 +16828,9 @@ export type PenggunaUpdateWithoutSetujuiPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -16555,6 +16951,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -16686,6 +17085,9 @@ export type PenggunaUpdateWithoutTolakPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -16806,6 +17208,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPesananPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -16926,6 +17331,9 @@ export type PenggunaCreateWithoutAjukanPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -17046,6 +17454,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -17171,6 +17582,9 @@ export type PenggunaCreateWithoutSetujuiPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -17291,6 +17705,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -17416,6 +17833,9 @@ export type PenggunaCreateWithoutTolakPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -17536,6 +17956,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -17672,6 +18095,9 @@ export type PenggunaUpdateWithoutAjukanPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -17792,6 +18218,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -17923,6 +18352,9 @@ export type PenggunaUpdateWithoutSetujuiPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -18043,6 +18475,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -18174,6 +18609,9 @@ export type PenggunaUpdateWithoutTolakPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -18294,6 +18732,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenerimaanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -18414,6 +18855,9 @@ export type PenggunaCreateWithoutAjukanFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -18534,6 +18978,9 @@ export type PenggunaUncheckedCreateWithoutAjukanFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -18659,6 +19106,9 @@ export type PenggunaCreateWithoutSetujuiFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -18779,6 +19229,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -18904,6 +19357,9 @@ export type PenggunaCreateWithoutTolakFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -19024,6 +19480,9 @@ export type PenggunaUncheckedCreateWithoutTolakFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -19160,6 +19619,9 @@ export type PenggunaUpdateWithoutAjukanFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -19280,6 +19742,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -19411,6 +19876,9 @@ export type PenggunaUpdateWithoutSetujuiFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -19531,6 +19999,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -19662,6 +20133,9 @@ export type PenggunaUpdateWithoutTolakFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -19782,6 +20256,9 @@ export type PenggunaUncheckedUpdateWithoutTolakFakturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -19902,6 +20379,9 @@ export type PenggunaCreateWithoutAjukanPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -20022,6 +20502,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -20147,6 +20630,9 @@ export type PenggunaCreateWithoutSetujuiPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -20267,6 +20753,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -20392,6 +20881,9 @@ export type PenggunaCreateWithoutTolakPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -20512,6 +21004,9 @@ export type PenggunaUncheckedCreateWithoutTolakPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -20648,6 +21143,9 @@ export type PenggunaUpdateWithoutAjukanPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -20768,6 +21266,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -20899,6 +21400,9 @@ export type PenggunaUpdateWithoutSetujuiPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -21019,6 +21523,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -21150,6 +21657,9 @@ export type PenggunaUpdateWithoutTolakPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -21270,6 +21780,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPembayaranPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -21390,6 +21903,9 @@ export type PenggunaCreateWithoutAjukanReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -21510,6 +22026,9 @@ export type PenggunaUncheckedCreateWithoutAjukanReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -21635,6 +22154,9 @@ export type PenggunaCreateWithoutSetujuiReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -21755,6 +22277,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -21880,6 +22405,9 @@ export type PenggunaCreateWithoutTolakReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -22000,6 +22528,9 @@ export type PenggunaUncheckedCreateWithoutTolakReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -22136,6 +22667,9 @@ export type PenggunaUpdateWithoutAjukanReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -22256,6 +22790,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -22387,6 +22924,9 @@ export type PenggunaUpdateWithoutSetujuiReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -22507,6 +23047,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -22638,6 +23181,9 @@ export type PenggunaUpdateWithoutTolakReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -22758,6 +23304,9 @@ export type PenggunaUncheckedUpdateWithoutTolakReturPembelianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -22878,6 +23427,9 @@ export type PenggunaCreateWithoutAjukanJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -22998,6 +23550,9 @@ export type PenggunaUncheckedCreateWithoutAjukanJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -23123,6 +23678,9 @@ export type PenggunaCreateWithoutSetujuiJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -23243,6 +23801,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -23368,6 +23929,9 @@ export type PenggunaCreateWithoutTolakJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -23488,6 +24052,9 @@ export type PenggunaUncheckedCreateWithoutTolakJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -23624,6 +24191,9 @@ export type PenggunaUpdateWithoutAjukanJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -23744,6 +24314,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -23875,6 +24448,9 @@ export type PenggunaUpdateWithoutSetujuiJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -23995,6 +24571,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -24126,6 +24705,9 @@ export type PenggunaUpdateWithoutTolakJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -24246,6 +24828,9 @@ export type PenggunaUncheckedUpdateWithoutTolakJurnalInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -24366,6 +24951,9 @@ export type PenggunaCreateWithoutAjukanDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -24486,6 +25074,9 @@ export type PenggunaUncheckedCreateWithoutAjukanDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -24611,6 +25202,9 @@ export type PenggunaCreateWithoutSetujuiDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -24731,6 +25325,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -24856,6 +25453,9 @@ export type PenggunaCreateWithoutTolakDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -24976,6 +25576,9 @@ export type PenggunaUncheckedCreateWithoutTolakDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -25112,6 +25715,9 @@ export type PenggunaUpdateWithoutAjukanDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -25232,6 +25838,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -25363,6 +25972,9 @@ export type PenggunaUpdateWithoutSetujuiDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -25483,6 +26095,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -25614,6 +26229,9 @@ export type PenggunaUpdateWithoutTolakDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -25734,6 +26352,9 @@ export type PenggunaUncheckedUpdateWithoutTolakDokumenKasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -25854,6 +26475,9 @@ export type PenggunaCreateWithoutAjukanAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -25974,6 +26598,9 @@ export type PenggunaUncheckedCreateWithoutAjukanAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -26099,6 +26726,9 @@ export type PenggunaCreateWithoutSetujuiAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -26219,6 +26849,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -26344,6 +26977,9 @@ export type PenggunaCreateWithoutTolakAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -26464,6 +27100,9 @@ export type PenggunaUncheckedCreateWithoutTolakAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -26600,6 +27239,9 @@ export type PenggunaUpdateWithoutAjukanAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -26720,6 +27362,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -26851,6 +27496,9 @@ export type PenggunaUpdateWithoutSetujuiAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -26971,6 +27619,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -27102,6 +27753,9 @@ export type PenggunaUpdateWithoutTolakAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -27222,6 +27876,9 @@ export type PenggunaUncheckedUpdateWithoutTolakAsetTetapInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -27342,6 +27999,9 @@ export type PenggunaCreateWithoutAjukanPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -27462,6 +28122,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -27587,6 +28250,9 @@ export type PenggunaCreateWithoutSetujuiPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -27707,6 +28373,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -27832,6 +28501,9 @@ export type PenggunaCreateWithoutTolakPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -27952,6 +28624,9 @@ export type PenggunaUncheckedCreateWithoutTolakPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -28088,6 +28763,9 @@ export type PenggunaUpdateWithoutAjukanPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -28208,6 +28886,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -28339,6 +29020,9 @@ export type PenggunaUpdateWithoutSetujuiPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -28459,6 +29143,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -28590,6 +29277,9 @@ export type PenggunaUpdateWithoutTolakPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -28710,6 +29400,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPelepasanAsetInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -28830,6 +29523,9 @@ export type PenggunaCreateWithoutAjukanPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -28950,6 +29646,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -29075,6 +29774,9 @@ export type PenggunaCreateWithoutSetujuiPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -29195,6 +29897,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -29320,6 +30025,9 @@ export type PenggunaCreateWithoutTolakPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -29440,6 +30148,9 @@ export type PenggunaUncheckedCreateWithoutTolakPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -29576,6 +30287,9 @@ export type PenggunaUpdateWithoutAjukanPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -29696,6 +30410,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -29827,6 +30544,9 @@ export type PenggunaUpdateWithoutSetujuiPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -29947,6 +30667,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -30078,6 +30801,9 @@ export type PenggunaUpdateWithoutTolakPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -30198,6 +30924,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPindahBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -30318,6 +31047,9 @@ export type PenggunaCreateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -30438,6 +31170,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -30563,6 +31298,9 @@ export type PenggunaCreateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -30683,6 +31421,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -30808,6 +31549,9 @@ export type PenggunaCreateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -30928,6 +31672,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -31064,6 +31811,9 @@ export type PenggunaUpdateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -31184,6 +31934,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -31315,6 +32068,9 @@ export type PenggunaUpdateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -31435,6 +32191,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -31566,6 +32325,9 @@ export type PenggunaUpdateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -31686,6 +32448,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -31806,6 +32571,9 @@ export type PenggunaCreateWithoutFotoProfilInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -31926,6 +32694,9 @@ export type PenggunaUncheckedCreateWithoutFotoProfilInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -32062,6 +32833,9 @@ export type PenggunaUpdateWithoutFotoProfilInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -32182,6 +32956,9 @@ export type PenggunaUncheckedUpdateWithoutFotoProfilInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -32302,6 +33079,9 @@ export type PenggunaCreateWithoutCatatPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -32422,6 +33202,9 @@ export type PenggunaUncheckedCreateWithoutCatatPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -32547,6 +33330,9 @@ export type PenggunaCreateWithoutAjukanPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -32667,6 +33453,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -32792,6 +33581,9 @@ export type PenggunaCreateWithoutSetujuiPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -32912,6 +33704,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -33037,6 +33832,9 @@ export type PenggunaCreateWithoutTolakPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -33157,6 +33955,9 @@ export type PenggunaUncheckedCreateWithoutTolakPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -33293,6 +34094,9 @@ export type PenggunaUpdateWithoutCatatPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -33413,6 +34217,9 @@ export type PenggunaUncheckedUpdateWithoutCatatPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -33544,6 +34351,9 @@ export type PenggunaUpdateWithoutAjukanPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -33664,6 +34474,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -33795,6 +34608,9 @@ export type PenggunaUpdateWithoutSetujuiPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -33915,6 +34731,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -34046,6 +34865,9 @@ export type PenggunaUpdateWithoutTolakPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -34166,6 +34988,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPeminjamanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -34286,6 +35111,9 @@ export type PenggunaCreateWithoutCatatKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -34406,6 +35234,9 @@ export type PenggunaUncheckedCreateWithoutCatatKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -34531,6 +35362,9 @@ export type PenggunaCreateWithoutAjukanKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -34651,6 +35485,9 @@ export type PenggunaUncheckedCreateWithoutAjukanKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -34776,6 +35613,9 @@ export type PenggunaCreateWithoutSetujuiKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -34896,6 +35736,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -35021,6 +35864,9 @@ export type PenggunaCreateWithoutTolakKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -35141,6 +35987,9 @@ export type PenggunaUncheckedCreateWithoutTolakKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -35277,6 +36126,9 @@ export type PenggunaUpdateWithoutCatatKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -35397,6 +36249,9 @@ export type PenggunaUncheckedUpdateWithoutCatatKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -35528,6 +36383,9 @@ export type PenggunaUpdateWithoutAjukanKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -35648,6 +36506,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -35779,6 +36640,9 @@ export type PenggunaUpdateWithoutSetujuiKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -35899,6 +36763,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -36030,6 +36897,9 @@ export type PenggunaUpdateWithoutTolakKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -36150,6 +37020,9 @@ export type PenggunaUncheckedUpdateWithoutTolakKerusakanBarangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -36270,6 +37143,9 @@ export type PenggunaCreateWithoutAjukanTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -36390,6 +37266,9 @@ export type PenggunaUncheckedCreateWithoutAjukanTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -36515,6 +37394,9 @@ export type PenggunaCreateWithoutSetujuiTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -36635,6 +37517,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -36760,6 +37645,9 @@ export type PenggunaCreateWithoutTolakTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -36880,6 +37768,9 @@ export type PenggunaUncheckedCreateWithoutTolakTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -37016,6 +37907,9 @@ export type PenggunaUpdateWithoutAjukanTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -37136,6 +38030,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -37267,6 +38164,9 @@ export type PenggunaUpdateWithoutSetujuiTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -37387,6 +38287,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -37518,6 +38421,9 @@ export type PenggunaUpdateWithoutTolakTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -37638,6 +38544,9 @@ export type PenggunaUncheckedUpdateWithoutTolakTutupBukuInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -37758,6 +38667,9 @@ export type PenggunaCreateWithoutAjukanPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -37878,6 +38790,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -38003,6 +38918,9 @@ export type PenggunaCreateWithoutSetujuiPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -38123,6 +39041,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -38248,6 +39169,9 @@ export type PenggunaCreateWithoutTolakPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -38368,6 +39292,9 @@ export type PenggunaUncheckedCreateWithoutTolakPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -38504,6 +39431,9 @@ export type PenggunaUpdateWithoutAjukanPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -38624,6 +39554,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -38755,6 +39688,9 @@ export type PenggunaUpdateWithoutSetujuiPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -38875,6 +39811,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -39006,6 +39945,9 @@ export type PenggunaUpdateWithoutTolakPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -39126,6 +40068,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPphFinalBulananInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -39246,6 +40191,9 @@ export type PenggunaCreateWithoutPermintaanAturUlangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -39366,6 +40314,9 @@ export type PenggunaUncheckedCreateWithoutPermintaanAturUlangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -39502,6 +40453,9 @@ export type PenggunaUpdateWithoutPermintaanAturUlangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -39622,6 +40576,9 @@ export type PenggunaUncheckedUpdateWithoutPermintaanAturUlangInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -39742,6 +40699,9 @@ export type PenggunaCreateWithoutAjukanPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -39862,6 +40822,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -39987,6 +40950,9 @@ export type PenggunaCreateWithoutSetujuiPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -40107,6 +41073,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -40232,6 +41201,9 @@ export type PenggunaCreateWithoutTolakPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -40352,6 +41324,9 @@ export type PenggunaUncheckedCreateWithoutTolakPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -40488,6 +41463,9 @@ export type PenggunaUpdateWithoutAjukanPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -40608,6 +41586,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -40739,6 +41720,9 @@ export type PenggunaUpdateWithoutSetujuiPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -40859,6 +41843,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -40990,6 +41977,9 @@ export type PenggunaUpdateWithoutTolakPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -41110,6 +42100,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPriveInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -41230,6 +42223,9 @@ export type PenggunaCreateWithoutAjukanPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -41350,6 +42346,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -41475,6 +42474,9 @@ export type PenggunaCreateWithoutSetujuiPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -41595,6 +42597,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -41720,6 +42725,9 @@ export type PenggunaCreateWithoutTolakPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -41840,6 +42848,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -41976,6 +42987,9 @@ export type PenggunaUpdateWithoutAjukanPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -42096,6 +43110,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -42227,6 +43244,9 @@ export type PenggunaUpdateWithoutSetujuiPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -42347,6 +43367,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -42478,6 +43501,9 @@ export type PenggunaUpdateWithoutTolakPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -42598,6 +43624,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenggajianInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -42718,6 +43747,9 @@ export type PenggunaCreateWithoutUnggahBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -42838,6 +43870,9 @@ export type PenggunaUncheckedCreateWithoutUnggahBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -42963,6 +43998,9 @@ export type PenggunaCreateWithoutBuangBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -43083,6 +44121,9 @@ export type PenggunaUncheckedCreateWithoutBuangBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -43219,6 +44260,9 @@ export type PenggunaUpdateWithoutUnggahBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -43339,6 +44383,9 @@ export type PenggunaUncheckedUpdateWithoutUnggahBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -43470,6 +44517,9 @@ export type PenggunaUpdateWithoutBuangBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -43590,6 +44640,9 @@ export type PenggunaUncheckedUpdateWithoutBuangBerkasInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -43710,6 +44763,9 @@ export type PenggunaCreateWithoutBuatTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -43830,6 +44886,9 @@ export type PenggunaUncheckedCreateWithoutBuatTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -43955,6 +45014,9 @@ export type PenggunaCreateWithoutCabutTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -44075,6 +45137,9 @@ export type PenggunaUncheckedCreateWithoutCabutTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -44211,6 +45276,9 @@ export type PenggunaUpdateWithoutBuatTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -44331,6 +45399,9 @@ export type PenggunaUncheckedUpdateWithoutBuatTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -44462,6 +45533,9 @@ export type PenggunaUpdateWithoutCabutTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -44582,6 +45656,9 @@ export type PenggunaUncheckedUpdateWithoutCabutTautanBagiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -44702,6 +45779,9 @@ export type PenggunaCreateWithoutUbahAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -44822,6 +45902,9 @@ export type PenggunaUncheckedCreateWithoutUbahAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -44958,6 +46041,9 @@ export type PenggunaUpdateWithoutUbahAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -45078,6 +46164,9 @@ export type PenggunaUncheckedUpdateWithoutUbahAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -45198,6 +46287,9 @@ export type PenggunaCreateWithoutAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -45318,6 +46410,9 @@ export type PenggunaUncheckedCreateWithoutAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -45454,6 +46549,9 @@ export type PenggunaUpdateWithoutAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -45574,6 +46672,9 @@ export type PenggunaUncheckedUpdateWithoutAksesBerkasProyekInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -45694,6 +46795,9 @@ export type PenggunaCreateWithoutNotifikasiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -45814,6 +46918,9 @@ export type PenggunaUncheckedCreateWithoutNotifikasiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -45950,6 +47057,9 @@ export type PenggunaUpdateWithoutNotifikasiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -46070,6 +47180,9 @@ export type PenggunaUncheckedUpdateWithoutNotifikasiInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -46190,6 +47303,9 @@ export type PenggunaCreateWithoutPicLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -46310,6 +47426,9 @@ export type PenggunaUncheckedCreateWithoutPicLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -46435,6 +47554,9 @@ export type PenggunaCreateWithoutBuatLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -46555,6 +47677,9 @@ export type PenggunaUncheckedCreateWithoutBuatLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -46680,6 +47805,9 @@ export type PenggunaCreateWithoutArsipkanLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -46800,6 +47928,9 @@ export type PenggunaUncheckedCreateWithoutArsipkanLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -46936,6 +48067,9 @@ export type PenggunaUpdateWithoutPicLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -47056,6 +48190,9 @@ export type PenggunaUncheckedUpdateWithoutPicLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -47187,6 +48324,9 @@ export type PenggunaUpdateWithoutBuatLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -47307,6 +48447,9 @@ export type PenggunaUncheckedUpdateWithoutBuatLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -47438,6 +48581,9 @@ export type PenggunaUpdateWithoutArsipkanLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -47558,6 +48704,9 @@ export type PenggunaUncheckedUpdateWithoutArsipkanLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -47678,6 +48827,9 @@ export type PenggunaCreateWithoutAktivitasLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -47798,6 +48950,9 @@ export type PenggunaUncheckedCreateWithoutAktivitasLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -47934,6 +49089,9 @@ export type PenggunaUpdateWithoutAktivitasLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -48054,6 +49212,9 @@ export type PenggunaUncheckedUpdateWithoutAktivitasLeadInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -48174,6 +49335,9 @@ export type PenggunaCreateWithoutTindakLanjutDitugaskanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -48294,6 +49458,9 @@ export type PenggunaUncheckedCreateWithoutTindakLanjutDitugaskanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -48419,6 +49586,9 @@ export type PenggunaCreateWithoutBuatTindakLanjutInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -48539,6 +49709,9 @@ export type PenggunaUncheckedCreateWithoutBuatTindakLanjutInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -48675,6 +49848,9 @@ export type PenggunaUpdateWithoutTindakLanjutDitugaskanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -48795,6 +49971,9 @@ export type PenggunaUncheckedUpdateWithoutTindakLanjutDitugaskanInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -48926,6 +50105,9 @@ export type PenggunaUpdateWithoutBuatTindakLanjutInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -49046,6 +50228,9 @@ export type PenggunaUncheckedUpdateWithoutBuatTindakLanjutInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -49166,6 +50351,9 @@ export type PenggunaCreateWithoutCatatTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -49286,6 +50474,9 @@ export type PenggunaUncheckedCreateWithoutCatatTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -49411,6 +50602,9 @@ export type PenggunaCreateWithoutAjukanTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -49531,6 +50725,9 @@ export type PenggunaUncheckedCreateWithoutAjukanTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -49657,6 +50854,9 @@ export type PenggunaCreateWithoutSetujuiTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
@@ -49777,6 +50977,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -49902,6 +51105,9 @@ export type PenggunaCreateWithoutTolakTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
@@ -50022,6 +51228,9 @@ export type PenggunaUncheckedCreateWithoutTolakTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -50157,6 +51366,9 @@ export type PenggunaUpdateWithoutCatatTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -50277,6 +51489,9 @@ export type PenggunaUncheckedUpdateWithoutCatatTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -50408,6 +51623,9 @@ export type PenggunaUpdateWithoutAjukanTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -50528,6 +51746,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -50660,6 +51881,9 @@ export type PenggunaUpdateWithoutSetujuiTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
@@ -50780,6 +52004,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -50911,6 +52138,9 @@ export type PenggunaUpdateWithoutTolakTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
@@ -51031,6 +52261,9 @@ export type PenggunaUncheckedUpdateWithoutTolakTalanganMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -51151,6 +52384,9 @@ export type PenggunaCreateWithoutCatatPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
@@ -51271,6 +52507,9 @@ export type PenggunaUncheckedCreateWithoutCatatPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -51396,6 +52635,9 @@ export type PenggunaCreateWithoutAjukanPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -51516,6 +52758,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -51641,6 +52886,9 @@ export type PenggunaCreateWithoutSetujuiPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -51761,6 +53009,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -51886,6 +53137,9 @@ export type PenggunaCreateWithoutTolakPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -52006,6 +53260,9 @@ export type PenggunaUncheckedCreateWithoutTolakPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -52142,6 +53399,9 @@ export type PenggunaUpdateWithoutCatatPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
@@ -52262,6 +53522,9 @@ export type PenggunaUncheckedUpdateWithoutCatatPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -52393,6 +53656,9 @@ export type PenggunaUpdateWithoutAjukanPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -52513,6 +53779,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -52644,6 +53913,9 @@ export type PenggunaUpdateWithoutSetujuiPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -52764,6 +54036,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -52895,6 +54170,9 @@ export type PenggunaUpdateWithoutTolakPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -53015,6 +54293,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPembayaranMitraInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -53135,6 +54416,9 @@ export type PenggunaCreateWithoutKontenSmmInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -53255,6 +54539,9 @@ export type PenggunaUncheckedCreateWithoutKontenSmmInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -53380,6 +54667,9 @@ export type PenggunaCreateWithoutKontenDesainerInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -53500,6 +54790,9 @@ export type PenggunaUncheckedCreateWithoutKontenDesainerInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -53625,6 +54918,9 @@ export type PenggunaCreateWithoutKontenDibuatInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -53745,6 +55041,9 @@ export type PenggunaUncheckedCreateWithoutKontenDibuatInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -53881,6 +55180,9 @@ export type PenggunaUpdateWithoutKontenSmmInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -54001,6 +55303,9 @@ export type PenggunaUncheckedUpdateWithoutKontenSmmInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -54132,6 +55437,9 @@ export type PenggunaUpdateWithoutKontenDesainerInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -54252,6 +55560,9 @@ export type PenggunaUncheckedUpdateWithoutKontenDesainerInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -54383,6 +55694,9 @@ export type PenggunaUpdateWithoutKontenDibuatInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -54503,6 +55817,9 @@ export type PenggunaUncheckedUpdateWithoutKontenDibuatInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -54623,6 +55940,9 @@ export type PenggunaCreateWithoutTugasDesainSayaInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -54743,6 +56063,9 @@ export type PenggunaUncheckedCreateWithoutTugasDesainSayaInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -54879,6 +56202,9 @@ export type PenggunaUpdateWithoutTugasDesainSayaInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -54999,6 +56325,9 @@ export type PenggunaUncheckedUpdateWithoutTugasDesainSayaInput = {
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -55118,6 +56447,9 @@ export type PenggunaCreateWithoutAjukanSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -55238,6 +56570,9 @@ export type PenggunaUncheckedCreateWithoutAjukanSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -55363,6 +56698,9 @@ export type PenggunaCreateWithoutSetujuiSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -55483,6 +56821,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -55608,6 +56949,9 @@ export type PenggunaCreateWithoutTolakSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
   ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
@@ -55728,6 +57072,9 @@ export type PenggunaUncheckedCreateWithoutTolakSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
@@ -55864,6 +57211,9 @@ export type PenggunaUpdateWithoutAjukanSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -55984,6 +57334,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -56115,6 +57468,9 @@ export type PenggunaUpdateWithoutSetujuiSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -56235,6 +57591,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -56366,6 +57725,9 @@ export type PenggunaUpdateWithoutTolakSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
@@ -56486,6 +57848,1533 @@ export type PenggunaUncheckedUpdateWithoutTolakSetoranPph21Input = {
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaCreateWithoutAjukanAlokasiBiayaInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutAjukanAlokasiBiayaInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutAjukanAlokasiBiayaInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutAjukanAlokasiBiayaInput>
+}
+
+export type PenggunaCreateWithoutSetujuiAlokasiBiayaInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutSetujuiAlokasiBiayaInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutSetujuiAlokasiBiayaInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiAlokasiBiayaInput>
+}
+
+export type PenggunaCreateWithoutTolakAlokasiBiayaInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutTolakAlokasiBiayaInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutTolakAlokasiBiayaInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutTolakAlokasiBiayaInput>
+}
+
+export type PenggunaUpsertWithoutAjukanAlokasiBiayaInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUncheckedUpdateWithoutAjukanAlokasiBiayaInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutAjukanAlokasiBiayaInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutAjukanAlokasiBiayaInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutAjukanAlokasiBiayaInput, Prisma.PenggunaUncheckedUpdateWithoutAjukanAlokasiBiayaInput>
+}
+
+export type PenggunaUpdateWithoutAjukanAlokasiBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutAjukanAlokasiBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUpsertWithoutSetujuiAlokasiBiayaInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUncheckedUpdateWithoutSetujuiAlokasiBiayaInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiAlokasiBiayaInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutSetujuiAlokasiBiayaInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutSetujuiAlokasiBiayaInput, Prisma.PenggunaUncheckedUpdateWithoutSetujuiAlokasiBiayaInput>
+}
+
+export type PenggunaUpdateWithoutSetujuiAlokasiBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutSetujuiAlokasiBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUpsertWithoutTolakAlokasiBiayaInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUncheckedUpdateWithoutTolakAlokasiBiayaInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUncheckedCreateWithoutTolakAlokasiBiayaInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutTolakAlokasiBiayaInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutTolakAlokasiBiayaInput, Prisma.PenggunaUncheckedUpdateWithoutTolakAlokasiBiayaInput>
+}
+
+export type PenggunaUpdateWithoutTolakAlokasiBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutTolakAlokasiBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
   catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
@@ -56601,6 +59490,9 @@ export type PenggunaCountOutputType = {
   ajukanSetoranPph21: number
   setujuiSetoranPph21: number
   tolakSetoranPph21: number
+  ajukanAlokasiBiaya: number
+  setujuiAlokasiBiaya: number
+  tolakAlokasiBiaya: number
   setujuiTalanganMitra: number
   tolakTalanganMitra: number
   catatPembayaranMitra: number
@@ -56711,6 +59603,9 @@ export type PenggunaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   ajukanSetoranPph21?: boolean | PenggunaCountOutputTypeCountAjukanSetoranPph21Args
   setujuiSetoranPph21?: boolean | PenggunaCountOutputTypeCountSetujuiSetoranPph21Args
   tolakSetoranPph21?: boolean | PenggunaCountOutputTypeCountTolakSetoranPph21Args
+  ajukanAlokasiBiaya?: boolean | PenggunaCountOutputTypeCountAjukanAlokasiBiayaArgs
+  setujuiAlokasiBiaya?: boolean | PenggunaCountOutputTypeCountSetujuiAlokasiBiayaArgs
+  tolakAlokasiBiaya?: boolean | PenggunaCountOutputTypeCountTolakAlokasiBiayaArgs
   setujuiTalanganMitra?: boolean | PenggunaCountOutputTypeCountSetujuiTalanganMitraArgs
   tolakTalanganMitra?: boolean | PenggunaCountOutputTypeCountTolakTalanganMitraArgs
   catatPembayaranMitra?: boolean | PenggunaCountOutputTypeCountCatatPembayaranMitraArgs
@@ -57415,6 +60310,27 @@ export type PenggunaCountOutputTypeCountTolakSetoranPph21Args<ExtArgs extends ru
 /**
  * PenggunaCountOutputType without action
  */
+export type PenggunaCountOutputTypeCountAjukanAlokasiBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AlokasiBiayaProyekWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
+export type PenggunaCountOutputTypeCountSetujuiAlokasiBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AlokasiBiayaProyekWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
+export type PenggunaCountOutputTypeCountTolakAlokasiBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AlokasiBiayaProyekWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
 export type PenggunaCountOutputTypeCountSetujuiTalanganMitraArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TalanganMitraWhereInput
 }
@@ -57592,6 +60508,9 @@ export type PenggunaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   ajukanSetoranPph21?: boolean | Prisma.Pengguna$ajukanSetoranPph21Args<ExtArgs>
   setujuiSetoranPph21?: boolean | Prisma.Pengguna$setujuiSetoranPph21Args<ExtArgs>
   tolakSetoranPph21?: boolean | Prisma.Pengguna$tolakSetoranPph21Args<ExtArgs>
+  ajukanAlokasiBiaya?: boolean | Prisma.Pengguna$ajukanAlokasiBiayaArgs<ExtArgs>
+  setujuiAlokasiBiaya?: boolean | Prisma.Pengguna$setujuiAlokasiBiayaArgs<ExtArgs>
+  tolakAlokasiBiaya?: boolean | Prisma.Pengguna$tolakAlokasiBiayaArgs<ExtArgs>
   setujuiTalanganMitra?: boolean | Prisma.Pengguna$setujuiTalanganMitraArgs<ExtArgs>
   tolakTalanganMitra?: boolean | Prisma.Pengguna$tolakTalanganMitraArgs<ExtArgs>
   catatPembayaranMitra?: boolean | Prisma.Pengguna$catatPembayaranMitraArgs<ExtArgs>
@@ -57744,6 +60663,9 @@ export type PenggunaInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   ajukanSetoranPph21?: boolean | Prisma.Pengguna$ajukanSetoranPph21Args<ExtArgs>
   setujuiSetoranPph21?: boolean | Prisma.Pengguna$setujuiSetoranPph21Args<ExtArgs>
   tolakSetoranPph21?: boolean | Prisma.Pengguna$tolakSetoranPph21Args<ExtArgs>
+  ajukanAlokasiBiaya?: boolean | Prisma.Pengguna$ajukanAlokasiBiayaArgs<ExtArgs>
+  setujuiAlokasiBiaya?: boolean | Prisma.Pengguna$setujuiAlokasiBiayaArgs<ExtArgs>
+  tolakAlokasiBiaya?: boolean | Prisma.Pengguna$tolakAlokasiBiayaArgs<ExtArgs>
   setujuiTalanganMitra?: boolean | Prisma.Pengguna$setujuiTalanganMitraArgs<ExtArgs>
   tolakTalanganMitra?: boolean | Prisma.Pengguna$tolakTalanganMitraArgs<ExtArgs>
   catatPembayaranMitra?: boolean | Prisma.Pengguna$catatPembayaranMitraArgs<ExtArgs>
@@ -57866,6 +60788,9 @@ export type $PenggunaPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     ajukanSetoranPph21: Prisma.$SetoranPph21Payload<ExtArgs>[]
     setujuiSetoranPph21: Prisma.$SetoranPph21Payload<ExtArgs>[]
     tolakSetoranPph21: Prisma.$SetoranPph21Payload<ExtArgs>[]
+    ajukanAlokasiBiaya: Prisma.$AlokasiBiayaProyekPayload<ExtArgs>[]
+    setujuiAlokasiBiaya: Prisma.$AlokasiBiayaProyekPayload<ExtArgs>[]
+    tolakAlokasiBiaya: Prisma.$AlokasiBiayaProyekPayload<ExtArgs>[]
     setujuiTalanganMitra: Prisma.$TalanganMitraPayload<ExtArgs>[]
     tolakTalanganMitra: Prisma.$TalanganMitraPayload<ExtArgs>[]
     catatPembayaranMitra: Prisma.$PembayaranMitraPayload<ExtArgs>[]
@@ -58391,6 +61316,9 @@ export interface Prisma__PenggunaClient<T, Null = never, ExtArgs extends runtime
   ajukanSetoranPph21<T extends Prisma.Pengguna$ajukanSetoranPph21Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$ajukanSetoranPph21Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetoranPph21Payload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   setujuiSetoranPph21<T extends Prisma.Pengguna$setujuiSetoranPph21Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$setujuiSetoranPph21Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetoranPph21Payload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tolakSetoranPph21<T extends Prisma.Pengguna$tolakSetoranPph21Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$tolakSetoranPph21Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetoranPph21Payload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ajukanAlokasiBiaya<T extends Prisma.Pengguna$ajukanAlokasiBiayaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$ajukanAlokasiBiayaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlokasiBiayaProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  setujuiAlokasiBiaya<T extends Prisma.Pengguna$setujuiAlokasiBiayaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$setujuiAlokasiBiayaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlokasiBiayaProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tolakAlokasiBiaya<T extends Prisma.Pengguna$tolakAlokasiBiayaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$tolakAlokasiBiayaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlokasiBiayaProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   setujuiTalanganMitra<T extends Prisma.Pengguna$setujuiTalanganMitraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$setujuiTalanganMitraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalanganMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tolakTalanganMitra<T extends Prisma.Pengguna$tolakTalanganMitraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$tolakTalanganMitraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TalanganMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   catatPembayaranMitra<T extends Prisma.Pengguna$catatPembayaranMitraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$catatPembayaranMitraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PembayaranMitraPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -61177,6 +64105,78 @@ export type Pengguna$tolakSetoranPph21Args<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.SetoranPph21ScalarFieldEnum | Prisma.SetoranPph21ScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.ajukanAlokasiBiaya
+ */
+export type Pengguna$ajukanAlokasiBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AlokasiBiayaProyek
+   */
+  select?: Prisma.AlokasiBiayaProyekSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AlokasiBiayaProyek
+   */
+  omit?: Prisma.AlokasiBiayaProyekOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AlokasiBiayaProyekInclude<ExtArgs> | null
+  where?: Prisma.AlokasiBiayaProyekWhereInput
+  orderBy?: Prisma.AlokasiBiayaProyekOrderByWithRelationInput | Prisma.AlokasiBiayaProyekOrderByWithRelationInput[]
+  cursor?: Prisma.AlokasiBiayaProyekWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AlokasiBiayaProyekScalarFieldEnum | Prisma.AlokasiBiayaProyekScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.setujuiAlokasiBiaya
+ */
+export type Pengguna$setujuiAlokasiBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AlokasiBiayaProyek
+   */
+  select?: Prisma.AlokasiBiayaProyekSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AlokasiBiayaProyek
+   */
+  omit?: Prisma.AlokasiBiayaProyekOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AlokasiBiayaProyekInclude<ExtArgs> | null
+  where?: Prisma.AlokasiBiayaProyekWhereInput
+  orderBy?: Prisma.AlokasiBiayaProyekOrderByWithRelationInput | Prisma.AlokasiBiayaProyekOrderByWithRelationInput[]
+  cursor?: Prisma.AlokasiBiayaProyekWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AlokasiBiayaProyekScalarFieldEnum | Prisma.AlokasiBiayaProyekScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.tolakAlokasiBiaya
+ */
+export type Pengguna$tolakAlokasiBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AlokasiBiayaProyek
+   */
+  select?: Prisma.AlokasiBiayaProyekSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AlokasiBiayaProyek
+   */
+  omit?: Prisma.AlokasiBiayaProyekOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AlokasiBiayaProyekInclude<ExtArgs> | null
+  where?: Prisma.AlokasiBiayaProyekWhereInput
+  orderBy?: Prisma.AlokasiBiayaProyekOrderByWithRelationInput | Prisma.AlokasiBiayaProyekOrderByWithRelationInput[]
+  cursor?: Prisma.AlokasiBiayaProyekWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AlokasiBiayaProyekScalarFieldEnum | Prisma.AlokasiBiayaProyekScalarFieldEnum[]
 }
 
 /**

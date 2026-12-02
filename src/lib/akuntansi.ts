@@ -40,7 +40,8 @@ export type SumberOtomatis =
   | "KAS_KELUAR"
   | "SELISIH_KURS"
   | "ANTAR_PERUSAHAAN"
-  | "MITRA_PROYEK";
+  | "MITRA_PROYEK"
+  | "ALOKASI_PROYEK";
 
 /** Nilai dokumen dalam mata uang transaksinya, disalin ke setiap baris jurnal sebagai jejak (buku besar tetap IDR). */
 export type AsliMataUang = { mataUangId: string; kurs: Desimal };

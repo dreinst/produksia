@@ -71,7 +71,8 @@ export const SumberJurnal = {
   ASET_TETAP: 'ASET_TETAP',
   PENGGAJIAN: 'PENGGAJIAN',
   ANTAR_PERUSAHAAN: 'ANTAR_PERUSAHAAN',
-  MITRA_PROYEK: 'MITRA_PROYEK'
+  MITRA_PROYEK: 'MITRA_PROYEK',
+  ALOKASI_PROYEK: 'ALOKASI_PROYEK'
 } as const
 
 export type SumberJurnal = (typeof SumberJurnal)[keyof typeof SumberJurnal]

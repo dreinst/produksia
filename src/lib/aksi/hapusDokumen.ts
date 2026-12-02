@@ -55,7 +55,8 @@ export type JenisDokumen =
   | "antarPerusahaan"
   | "talanganMitra"
   | "pembayaranMitra"
-  | "setoranPph21";
+  | "setoranPph21"
+  | "alokasiBiaya";
 
 const LABEL: Record<JenisDokumen, string> = {
   penawaran: "Penawaran Penjualan",
@@ -86,6 +87,7 @@ const LABEL: Record<JenisDokumen, string> = {
   talanganMitra: "Talangan Mitra",
   pembayaranMitra: "Pembayaran ke Mitra",
   setoranPph21: "Setoran PPh 21",
+  alokasiBiaya: "Alokasi Biaya Proyek",
 };
 
 const JALUR: Record<JenisDokumen, string[]> = {
@@ -117,6 +119,7 @@ const JALUR: Record<JenisDokumen, string[]> = {
   talanganMitra: ["/proyek", "/proyek/keuangan", "/buku-besar/jurnal", "/persetujuan"],
   pembayaranMitra: ["/proyek", "/proyek/keuangan", "/buku-besar/jurnal", "/persetujuan"],
   setoranPph21: ["/sdm/setoran-pph21", "/sdm/penggajian", "/buku-besar/jurnal", "/persetujuan"],
+  alokasiBiaya: ["/buku-besar/alokasi-proyek", "/buku-besar/jurnal", "/proyek", "/proyek/keuangan", "/persetujuan"],
 };
 
 function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" | "SEBAGIAN" | "LUNAS" {
@@ -188,6 +191,7 @@ const HAK_HAPUS: Record<Exclude<JenisDokumen, "jurnal" | "dokumenKas">, Hak> = {
   talanganMitra: "talangan-mitra.hapus",
   pembayaranMitra: "pembayaran-mitra.hapus",
   setoranPph21: "penggajian.hapus",
+  alokasiBiaya: "jurnal.hapus",
 };
 
 const daftarNomor = (d: { nomor: string }[]) => d.map((x) => x.nomor).join(", ");
@@ -208,6 +212,7 @@ const HAPUS_BERPERSETUJUAN: Record<JenisPersetujuan, JenisDokumen> = {
   talanganMitra: "talanganMitra",
   pembayaranMitra: "pembayaranMitra",
   setoranPph21: "setoranPph21",
+  alokasiBiaya: "alokasiBiaya",
 };
 const PERSETUJUAN_DARI_HAPUS = new Map(Object.entries(HAPUS_BERPERSETUJUAN).map(([p, h]) => [h, p as JenisPersetujuan]));
 
@@ -262,6 +267,7 @@ async function pemilikDokumen(jenis: JenisDokumen, id: string): Promise<string[]
     case "talanganMitra": return satu(await db.talanganMitra.findUnique(pilih));
     case "pembayaranMitra": return satu(await db.pembayaranMitra.findUnique(pilih));
     case "setoranPph21": return satu(await db.setoranPph21.findUnique(pilih));
+    case "alokasiBiaya": return satu(await db.alokasiBiayaProyek.findUnique(pilih));
   }
 }
 
@@ -655,6 +661,28 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         );
         await tx.setoranPph21.update({ where: { id }, data: { dibatalkanPada: new Date(), dibatalkanOlehNama: pengguna.nama, jurnalPembalikId: pembalik?.id ?? null } });
         await catatLog(tx, pengguna, jenis, d.nomor, `Setoran PPh 21 masa ${d.masaPajak} ${format(d.jumlah)} dibatalkan; jurnal ${d.jurnal.nomor} dibalik oleh ${pembalik?.nomor ?? "-"}`);
+        return;
+      }
+      case "alokasiBiaya": {
+        // draf dihapus fisik; yang sudah disetujui dibatalkan lewat jurnal pembalik bertanggal sama (proyek per baris
+        // ikut disalin), dokumen tetap ada sebagai jejak
+        const d = await tx.alokasiBiayaProyek.findUniqueOrThrow({ where: { id }, include: { jurnal: { include: { baris: true } } } });
+        if (d.dibatalkanPada) throw new Error(`${d.nomor} sudah dibatalkan`);
+        if (d.statusPersetujuan !== "DISETUJUI" || !d.jurnal) {
+          await tx.alokasiBiayaProyek.delete({ where: { id } });
+          await catatLog(tx, pengguna, jenis, d.nomor, `Draf alokasi biaya proyek dihapus (status ${d.statusPersetujuan})`);
+          return;
+        }
+        const pembalik = await catatJurnal(
+          tx,
+          "JU-ALBB",
+          `Pembatalan ${d.nomor} (${d.jurnal.nomor}) alokasi biaya proyek`,
+          "ALOKASI_PROYEK",
+          d.jurnal.baris.map((b) => ({ akunId: b.akunId, debit: D(b.kredit), kredit: D(b.debit), keterangan: `Pembalik: ${b.keterangan ?? d.jurnal!.nomor}`, proyekId: b.proyekId })),
+          { tanggal: d.jurnal.tanggal, perusahaanId: d.perusahaanId },
+        );
+        await tx.alokasiBiayaProyek.update({ where: { id }, data: { dibatalkanPada: new Date(), dibatalkanOlehNama: pengguna.nama, jurnalPembalikId: pembalik?.id ?? null } });
+        await catatLog(tx, pengguna, jenis, d.nomor, `Alokasi biaya proyek ${format(d.jumlah)} dibatalkan; jurnal ${d.jurnal.nomor} dibalik oleh ${pembalik?.nomor ?? "-"}`);
         return;
       }
       case "jurnal": {

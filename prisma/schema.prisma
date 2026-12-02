@@ -71,6 +71,8 @@ enum SumberJurnal {
   ANTAR_PERUSAHAAN
   /// Jurnal dokumen mitra proyek: Talangan Mitra (JU-TLM) dan Pembayaran ke Mitra (JU-BYM), lihat src/lib/keuanganProyek.ts
   MITRA_PROYEK
+  /// Jurnal dokumen Alokasi Biaya Proyek (JU-ALB, tahap 3); dihapus atau dibatalkan lewat dokumennya
+  ALOKASI_PROYEK
 }
 
 enum JenisKaryawan {
@@ -270,17 +272,20 @@ model Pengguna {
   buatTindakLanjut       TindakLanjut[]  @relation("BuatTindakLanjut")
 
   // ---- keuangan proyek (D5) ----
-  catatTalanganMitra     TalanganMitra[]   @relation("CatatTalanganMitra")
-  ajukanTalanganMitra    TalanganMitra[]   @relation("AjukanTalanganMitra")
-  ajukanSetoranPph21     SetoranPph21[]    @relation("AjukanSetoranPph21")
-  setujuiSetoranPph21    SetoranPph21[]    @relation("SetujuiSetoranPph21")
-  tolakSetoranPph21      SetoranPph21[]    @relation("TolakSetoranPph21")
-  setujuiTalanganMitra   TalanganMitra[]   @relation("SetujuiTalanganMitra")
-  tolakTalanganMitra     TalanganMitra[]   @relation("TolakTalanganMitra")
-  catatPembayaranMitra   PembayaranMitra[] @relation("CatatPembayaranMitra")
-  ajukanPembayaranMitra  PembayaranMitra[] @relation("AjukanPembayaranMitra")
-  setujuiPembayaranMitra PembayaranMitra[] @relation("SetujuiPembayaranMitra")
-  tolakPembayaranMitra   PembayaranMitra[] @relation("TolakPembayaranMitra")
+  catatTalanganMitra     TalanganMitra[]      @relation("CatatTalanganMitra")
+  ajukanTalanganMitra    TalanganMitra[]      @relation("AjukanTalanganMitra")
+  ajukanSetoranPph21     SetoranPph21[]       @relation("AjukanSetoranPph21")
+  setujuiSetoranPph21    SetoranPph21[]       @relation("SetujuiSetoranPph21")
+  tolakSetoranPph21      SetoranPph21[]       @relation("TolakSetoranPph21")
+  ajukanAlokasiBiaya     AlokasiBiayaProyek[] @relation("AjukanAlokasiBiaya")
+  setujuiAlokasiBiaya    AlokasiBiayaProyek[] @relation("SetujuiAlokasiBiaya")
+  tolakAlokasiBiaya      AlokasiBiayaProyek[] @relation("TolakAlokasiBiaya")
+  setujuiTalanganMitra   TalanganMitra[]      @relation("SetujuiTalanganMitra")
+  tolakTalanganMitra     TalanganMitra[]      @relation("TolakTalanganMitra")
+  catatPembayaranMitra   PembayaranMitra[]    @relation("CatatPembayaranMitra")
+  ajukanPembayaranMitra  PembayaranMitra[]    @relation("AjukanPembayaranMitra")
+  setujuiPembayaranMitra PembayaranMitra[]    @relation("SetujuiPembayaranMitra")
+  tolakPembayaranMitra   PembayaranMitra[]    @relation("TolakPembayaranMitra")
 
   // ---- modul Pemasaran (D6) ----
   kontenSmm       Konten[]      @relation("SmmKonten")
@@ -419,6 +424,7 @@ model Perusahaan {
 
   // ---- keuangan proyek (D5) ----
   setoranPph21    SetoranPph21[]
+  alokasiBiaya    AlokasiBiayaProyek[]
   talanganMitra   TalanganMitra[]
   pembayaranMitra PembayaranMitra[]
 
@@ -786,6 +792,7 @@ model Proyek {
   jurnal           Jurnal[]
   barisJurnal      BarisJurnal[]
   rincianKas       RincianProyekDokumenKas[]
+  alokasiBiaya     BarisAlokasiBiayaProyek[]
   penggajian       Penggajian[]
   dokumenKas       DokumenKas[]
   peminjaman       PeminjamanBarang[]
@@ -1962,6 +1969,7 @@ model Akun {
   pembayaranMitraKas PembayaranMitra[]     @relation("AkunKasPembayaranMitra")
   kategoriAnggaran   AkunKategoriAnggaran?
   setoranPph21Kas    SetoranPph21[]        @relation("KasSetoranPph21")
+  alokasiBiayaProyek AlokasiBiayaProyek[]  @relation("AkunAlokasiBiayaProyek")
 
   @@index([indukId])
   @@index([perusahaanId])
@@ -2075,10 +2083,12 @@ model Jurnal {
   antarSebagaiPenerima TransaksiAntarPerusahaan? @relation("JurnalPenerimaAntarPerusahaan")
 
   // ---- keuangan proyek (D5) ----
-  talanganMitra        TalanganMitra?   @relation("JurnalTalanganMitra")
-  setoranPph21         SetoranPph21?    @relation("JurnalSetoranPph21")
-  setoranPph21Pembalik SetoranPph21?    @relation("PembalikSetoranPph21")
-  pembayaranMitra      PembayaranMitra? @relation("JurnalPembayaranMitra")
+  talanganMitra        TalanganMitra?      @relation("JurnalTalanganMitra")
+  setoranPph21         SetoranPph21?       @relation("JurnalSetoranPph21")
+  setoranPph21Pembalik SetoranPph21?       @relation("PembalikSetoranPph21")
+  alokasiBiaya         AlokasiBiayaProyek? @relation("JurnalAlokasiBiayaProyek")
+  alokasiBiayaPembalik AlokasiBiayaProyek? @relation("PembalikAlokasiBiayaProyek")
+  pembayaranMitra      PembayaranMitra?    @relation("JurnalPembayaranMitra")
 
   @@index([proyekId])
   @@index([tanggal])
@@ -4425,5 +4435,63 @@ model RincianProyekDokumenKas {
   urutan       Int        @default(0)
 
   @@index([dokumenKasId])
+  @@index([proyekId])
+}
+
+/// Alokasi Biaya Proyek (tahap 3, maker-checker): satu jurnal memindahkan biaya yang tercatat tanpa proyek ke beberapa
+/// proyek dengan nominal per proyek. Jurnal saat disetujui (JU-ALB): Dr akun beban dengan proyek tiap baris, Cr akun
+/// beban yang sama tanpa proyek. Laba rugi perusahaan tidak berubah, hanya dimensi proyeknya. Jumlah dibatasi saldo
+/// akun itu yang belum berproyek di tahun yang sama (src/lib/alokasiBiaya.ts). Hak memakai hak Jurnal Umum.
+model AlokasiBiayaProyek {
+  id                 String                    @id @default(cuid())
+  nomor              String                    @unique
+  perusahaanId       String                    @default("utama")
+  perusahaan         Perusahaan                @relation(fields: [perusahaanId], references: [id])
+  tanggal            DateTime
+  akunBebanId        String
+  akunBeban          Akun                      @relation("AkunAlokasiBiayaProyek", fields: [akunBebanId], references: [id], onDelete: Restrict)
+  /// Total semua baris
+  jumlah             Decimal                   @db.Decimal(18, 2)
+  keterangan         String?
+  baris              BarisAlokasiBiayaProyek[]
+  jurnalId           String?                   @unique
+  jurnal             Jurnal?                   @relation("JurnalAlokasiBiayaProyek", fields: [jurnalId], references: [id], onDelete: SetNull)
+  dibuatOlehId       String?
+  dibuatOlehNama     String
+  dibuatPada         DateTime                  @default(now())
+  statusPersetujuan  StatusPersetujuan         @default(DRAFT)
+  diajukanOlehId     String?
+  diajukanOleh       Pengguna?                 @relation("AjukanAlokasiBiaya", fields: [diajukanOlehId], references: [id])
+  diajukanPada       DateTime?
+  disetujuiOlehId    String?
+  disetujuiOleh      Pengguna?                 @relation("SetujuiAlokasiBiaya", fields: [disetujuiOlehId], references: [id])
+  disetujuiPada      DateTime?
+  ditolakOlehId      String?
+  ditolakOleh        Pengguna?                 @relation("TolakAlokasiBiaya", fields: [ditolakOlehId], references: [id])
+  ditolakPada        DateTime?
+  catatanPenolakan   String?
+  /// Pembatalan dokumen yang sudah disetujui: jurnal pembalik bertanggal sama, dokumen tetap sebagai jejak
+  dibatalkanPada     DateTime?
+  dibatalkanOlehNama String?
+  jurnalPembalikId   String?                   @unique
+  jurnalPembalik     Jurnal?                   @relation("PembalikAlokasiBiayaProyek", fields: [jurnalPembalikId], references: [id], onDelete: SetNull)
+
+  @@index([perusahaanId, tanggal])
+  @@index([statusPersetujuan])
+  @@index([akunBebanId])
+}
+
+/// Satu proyek tujuan di Alokasi Biaya Proyek. Proyek wajib milik perusahaan dokumen dan tidak berulang.
+model BarisAlokasiBiayaProyek {
+  id         String             @id @default(cuid())
+  alokasiId  String
+  alokasi    AlokasiBiayaProyek @relation(fields: [alokasiId], references: [id], onDelete: Cascade)
+  proyekId   String
+  proyek     Proyek             @relation(fields: [proyekId], references: [id], onDelete: Restrict)
+  jumlah     Decimal            @db.Decimal(18, 2)
+  keterangan String?
+  urutan     Int                @default(0)
+
+  @@unique([alokasiId, proyekId])
   @@index([proyekId])
 }

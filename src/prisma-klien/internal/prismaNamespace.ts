@@ -517,7 +517,9 @@ export const ModelName = {
   SetoranPph21: 'SetoranPph21',
   KomponenPaketBarang: 'KomponenPaketBarang',
   RiwayatHargaBarang: 'RiwayatHargaBarang',
-  RincianProyekDokumenKas: 'RincianProyekDokumenKas'
+  RincianProyekDokumenKas: 'RincianProyekDokumenKas',
+  AlokasiBiayaProyek: 'AlokasiBiayaProyek',
+  BarisAlokasiBiayaProyek: 'BarisAlokasiBiayaProyek'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -533,7 +535,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas"
+    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -9491,6 +9493,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AlokasiBiayaProyek: {
+      payload: Prisma.$AlokasiBiayaProyekPayload<ExtArgs>
+      fields: Prisma.AlokasiBiayaProyekFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AlokasiBiayaProyekFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AlokasiBiayaProyekFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>
+        }
+        findFirst: {
+          args: Prisma.AlokasiBiayaProyekFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AlokasiBiayaProyekFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>
+        }
+        findMany: {
+          args: Prisma.AlokasiBiayaProyekFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>[]
+        }
+        create: {
+          args: Prisma.AlokasiBiayaProyekCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>
+        }
+        createMany: {
+          args: Prisma.AlokasiBiayaProyekCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AlokasiBiayaProyekCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>[]
+        }
+        delete: {
+          args: Prisma.AlokasiBiayaProyekDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>
+        }
+        update: {
+          args: Prisma.AlokasiBiayaProyekUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>
+        }
+        deleteMany: {
+          args: Prisma.AlokasiBiayaProyekDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AlokasiBiayaProyekUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AlokasiBiayaProyekUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>[]
+        }
+        upsert: {
+          args: Prisma.AlokasiBiayaProyekUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlokasiBiayaProyekPayload>
+        }
+        aggregate: {
+          args: Prisma.AlokasiBiayaProyekAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAlokasiBiayaProyek>
+        }
+        groupBy: {
+          args: Prisma.AlokasiBiayaProyekGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlokasiBiayaProyekGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AlokasiBiayaProyekCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlokasiBiayaProyekCountAggregateOutputType> | number
+        }
+      }
+    }
+    BarisAlokasiBiayaProyek: {
+      payload: Prisma.$BarisAlokasiBiayaProyekPayload<ExtArgs>
+      fields: Prisma.BarisAlokasiBiayaProyekFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BarisAlokasiBiayaProyekFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BarisAlokasiBiayaProyekFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>
+        }
+        findFirst: {
+          args: Prisma.BarisAlokasiBiayaProyekFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BarisAlokasiBiayaProyekFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>
+        }
+        findMany: {
+          args: Prisma.BarisAlokasiBiayaProyekFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>[]
+        }
+        create: {
+          args: Prisma.BarisAlokasiBiayaProyekCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>
+        }
+        createMany: {
+          args: Prisma.BarisAlokasiBiayaProyekCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BarisAlokasiBiayaProyekCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>[]
+        }
+        delete: {
+          args: Prisma.BarisAlokasiBiayaProyekDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>
+        }
+        update: {
+          args: Prisma.BarisAlokasiBiayaProyekUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>
+        }
+        deleteMany: {
+          args: Prisma.BarisAlokasiBiayaProyekDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BarisAlokasiBiayaProyekUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BarisAlokasiBiayaProyekUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>[]
+        }
+        upsert: {
+          args: Prisma.BarisAlokasiBiayaProyekUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarisAlokasiBiayaProyekPayload>
+        }
+        aggregate: {
+          args: Prisma.BarisAlokasiBiayaProyekAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBarisAlokasiBiayaProyek>
+        }
+        groupBy: {
+          args: Prisma.BarisAlokasiBiayaProyekGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BarisAlokasiBiayaProyekGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BarisAlokasiBiayaProyekCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BarisAlokasiBiayaProyekCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -11887,6 +12037,46 @@ export const RincianProyekDokumenKasScalarFieldEnum = {
 export type RincianProyekDokumenKasScalarFieldEnum = (typeof RincianProyekDokumenKasScalarFieldEnum)[keyof typeof RincianProyekDokumenKasScalarFieldEnum]
 
 
+export const AlokasiBiayaProyekScalarFieldEnum = {
+  id: 'id',
+  nomor: 'nomor',
+  perusahaanId: 'perusahaanId',
+  tanggal: 'tanggal',
+  akunBebanId: 'akunBebanId',
+  jumlah: 'jumlah',
+  keterangan: 'keterangan',
+  jurnalId: 'jurnalId',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  statusPersetujuan: 'statusPersetujuan',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan',
+  dibatalkanPada: 'dibatalkanPada',
+  dibatalkanOlehNama: 'dibatalkanOlehNama',
+  jurnalPembalikId: 'jurnalPembalikId'
+} as const
+
+export type AlokasiBiayaProyekScalarFieldEnum = (typeof AlokasiBiayaProyekScalarFieldEnum)[keyof typeof AlokasiBiayaProyekScalarFieldEnum]
+
+
+export const BarisAlokasiBiayaProyekScalarFieldEnum = {
+  id: 'id',
+  alokasiId: 'alokasiId',
+  proyekId: 'proyekId',
+  jumlah: 'jumlah',
+  keterangan: 'keterangan',
+  urutan: 'urutan'
+} as const
+
+export type BarisAlokasiBiayaProyekScalarFieldEnum = (typeof BarisAlokasiBiayaProyekScalarFieldEnum)[keyof typeof BarisAlokasiBiayaProyekScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -12905,6 +13095,8 @@ export type GlobalOmitConfig = {
   komponenPaketBarang?: Prisma.KomponenPaketBarangOmit
   riwayatHargaBarang?: Prisma.RiwayatHargaBarangOmit
   rincianProyekDokumenKas?: Prisma.RincianProyekDokumenKasOmit
+  alokasiBiayaProyek?: Prisma.AlokasiBiayaProyekOmit
+  barisAlokasiBiayaProyek?: Prisma.BarisAlokasiBiayaProyekOmit
 }
 
 /* Types for Logging */

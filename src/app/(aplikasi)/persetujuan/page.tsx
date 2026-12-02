@@ -64,6 +64,7 @@ async function hitungMenungguLain(lp: string, bolehLihat: (kode: string) => bool
     bolehLihat("talangan-mitra") ? db.talanganMitra.count({ where }) : nol,
     bolehLihat("pembayaran-mitra") ? db.pembayaranMitra.count({ where }) : nol,
     bolehLihat("penggajian") ? db.setoranPph21.count({ where }) : nol,
+    bolehLihat("jurnal") ? db.alokasiBiayaProyek.count({ where }) : nol,
   ]);
   hitungan.push(...mitra);
   return hitungan.reduce((a, b) => a + b, 0);
@@ -93,10 +94,11 @@ export default async function HalamanPersetujuan() {
     db.penggajian.findMany({ where, include: { ...PERUSAHAAN, baris: true, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
   ]);
   // Promise.all kedua untuk dokumen mitra proyek (D5 §8 no. 15), supaya tuple sembilan elemen lama tidak berubah
-  const [talangan, bayarMitra, setoran] = await Promise.all([
+  const [talangan, bayarMitra, setoran, alokasi] = await Promise.all([
     db.talanganMitra.findMany({ where, include: { ...PERUSAHAAN, mitra: { select: { nama: true } }, proyek: { select: { kode: true } }, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
     db.pembayaranMitra.findMany({ where, include: { ...PERUSAHAAN, mitra: { select: { nama: true } }, proyek: { select: { kode: true } }, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
     db.setoranPph21.findMany({ where, include: { ...PERUSAHAAN, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
+    db.alokasiBiayaProyek.findMany({ where, include: { ...PERUSAHAAN, diajukanOleh: true, akunBeban: { select: { kode: true } }, _count: { select: { baris: true } } }, orderBy: { tanggal: "desc" } }),
   ]);
 
   const daftar: Baris[] = [
@@ -160,6 +162,12 @@ export default async function HalamanPersetujuan() {
       keterangan: `Masa ${d.masaPajak}${d.ntpn ? ` · NTPN ${d.ntpn}` : d.bukti ? ` · ${d.bukti}` : ""}`, nilai: Number(d.jumlah), status: d.statusPersetujuan,
       diajukanOlehId: d.diajukanOlehId, diajukanOleh: nama(d.diajukanOleh), catatanPenolakan: d.catatanPenolakan, perusahaan: d.perusahaan,
       href: punyaHak(pengguna, "penggajian.lihat") ? "/sdm/setoran-pph21" : undefined,
+    })),
+    ...alokasi.map((d) => ({
+      jenis: "alokasiBiaya" as const, kode: "jurnal", label: "Alokasi Biaya Proyek", id: d.id, nomor: d.nomor, tanggal: d.tanggal,
+      keterangan: `Akun ${d.akunBeban.kode} ke ${d._count.baris} proyek${d.keterangan ? ` · ${d.keterangan}` : ""}`, nilai: Number(d.jumlah), status: d.statusPersetujuan,
+      diajukanOlehId: d.diajukanOlehId, diajukanOleh: nama(d.diajukanOleh), catatanPenolakan: d.catatanPenolakan, perusahaan: d.perusahaan,
+      href: punyaHak(pengguna, "jurnal.lihat") ? "/buku-besar/alokasi-proyek" : undefined,
     })),
   ]
     .filter((b) => bolehLihat(b.kode))

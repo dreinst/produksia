@@ -52,6 +52,7 @@ const TABEL: Record<JenisPersetujuan, string> = {
   talanganMitra: "TalanganMitra",
   pembayaranMitra: "PembayaranMitra",
   setoranPph21: "SetoranPph21",
+  alokasiBiaya: "AlokasiBiayaProyek",
 };
 
 async function bersihkan() {
@@ -75,6 +76,7 @@ async function bersihkan() {
   await db.talanganMitra.deleteMany({ where: { nomor: { startsWith: AWALAN } } });
   await db.pembayaranMitra.deleteMany({ where: { nomor: { startsWith: AWALAN } } });
   await db.setoranPph21.deleteMany({ where: { nomor: { startsWith: AWALAN } } });
+  await db.alokasiBiayaProyek.deleteMany({ where: { nomor: { startsWith: AWALAN } } });
   await db.proyek.deleteMany({ where: { kode: { startsWith: AWALAN } } });
   await db.stokBarang.deleteMany({ where: { barang: { kode: { startsWith: AWALAN } } } });
   await db.barang.deleteMany({ where: { kode: { startsWith: AWALAN } } });
@@ -203,6 +205,7 @@ async function main() {
       talanganMitra: (await db.talanganMitra.create({ data: { nomor: `${AWALAN}-TLM1`, tanggal: new Date(), proyekId: proyek.id, mitraId: mitra.id, akunBebanId: akunBeban.id, jumlah: 1000, deskripsi: "Uji", dicatatOlehNama: "Uji" } })).id,
       pembayaranMitra: (await db.pembayaranMitra.create({ data: { nomor: `${AWALAN}-BYM1`, tanggal: new Date(), proyekId: proyek.id, mitraId: mitra.id, akunKasId: kKas, jumlah: 1000, dicatatOlehNama: "Uji" } })).id,
       setoranPph21: (await db.setoranPph21.create({ data: { nomor: `${AWALAN}-SPP1`, masaPajak: "2026-01", tanggal: new Date(), akunKasId: kKas, jumlah: 1000, ntpn: "ABCDEFGH12345678", dibuatOlehNama: "Uji" } })).id,
+      alokasiBiaya: (await db.alokasiBiayaProyek.create({ data: { nomor: `${AWALAN}-ALB1`, tanggal: new Date(), akunBebanId: akunBeban.id, jumlah: 1000, dibuatOlehNama: "Uji", baris: { create: [{ proyekId: proyek.id, jumlah: 1000 }] } } })).id,
     };
     pastikan(Object.keys(TABEL).length === Object.keys(BERKAS).length && (Object.keys(BERKAS) as JenisPersetujuan[]).every((j) => j in TABEL), "daftar tabel uji memuat setiap jenis di BERKAS");
     for (const jenis of Object.keys(BERKAS) as JenisPersetujuan[]) {

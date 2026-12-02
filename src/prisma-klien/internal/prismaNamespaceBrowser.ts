@@ -171,7 +171,9 @@ export const ModelName = {
   SetoranPph21: 'SetoranPph21',
   KomponenPaketBarang: 'KomponenPaketBarang',
   RiwayatHargaBarang: 'RiwayatHargaBarang',
-  RincianProyekDokumenKas: 'RincianProyekDokumenKas'
+  RincianProyekDokumenKas: 'RincianProyekDokumenKas',
+  AlokasiBiayaProyek: 'AlokasiBiayaProyek',
+  BarisAlokasiBiayaProyek: 'BarisAlokasiBiayaProyek'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2545,6 +2547,46 @@ export const RincianProyekDokumenKasScalarFieldEnum = {
 } as const
 
 export type RincianProyekDokumenKasScalarFieldEnum = (typeof RincianProyekDokumenKasScalarFieldEnum)[keyof typeof RincianProyekDokumenKasScalarFieldEnum]
+
+
+export const AlokasiBiayaProyekScalarFieldEnum = {
+  id: 'id',
+  nomor: 'nomor',
+  perusahaanId: 'perusahaanId',
+  tanggal: 'tanggal',
+  akunBebanId: 'akunBebanId',
+  jumlah: 'jumlah',
+  keterangan: 'keterangan',
+  jurnalId: 'jurnalId',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  statusPersetujuan: 'statusPersetujuan',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan',
+  dibatalkanPada: 'dibatalkanPada',
+  dibatalkanOlehNama: 'dibatalkanOlehNama',
+  jurnalPembalikId: 'jurnalPembalikId'
+} as const
+
+export type AlokasiBiayaProyekScalarFieldEnum = (typeof AlokasiBiayaProyekScalarFieldEnum)[keyof typeof AlokasiBiayaProyekScalarFieldEnum]
+
+
+export const BarisAlokasiBiayaProyekScalarFieldEnum = {
+  id: 'id',
+  alokasiId: 'alokasiId',
+  proyekId: 'proyekId',
+  jumlah: 'jumlah',
+  keterangan: 'keterangan',
+  urutan: 'urutan'
+} as const
+
+export type BarisAlokasiBiayaProyekScalarFieldEnum = (typeof BarisAlokasiBiayaProyekScalarFieldEnum)[keyof typeof BarisAlokasiBiayaProyekScalarFieldEnum]
 
 
 export const SortOrder = {
