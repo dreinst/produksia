@@ -2,6 +2,7 @@ import "dotenv/config";
 // Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
 import { datarkanKategori } from "../src/lib/katalog";
@@ -307,6 +308,12 @@ async function main() {
     console.log(`[ok] impor dilewati: basis data uji sudah memuat ${sudahAda} item ${data.sumber}`);
   } else {
     const sebelum = { barang: await db.barang.count(), kategori: await db.kelompokBarang.count() };
+    // skrip tanpa --terapkan = uji kering: menghitung lewat transaksi yang dibatalkan, tidak menulis (tinjauan akhir no. 9)
+    const keluaran = execFileSync("npx", ["tsx", "skrip/impor-katalog.ts"], { encoding: "utf8", env: process.env });
+    pastikan(
+      keluaran.includes("UJI KERING") && keluaran.includes("item baru 95") && (await db.barang.count()) === sebelum.barang && (await db.kelompokBarang.count()) === sebelum.kategori,
+      "skrip impor tanpa --terapkan hanya uji kering (95 item terhitung, tidak ada yang tersimpan)",
+    );
     const impor = () => db.$transaction((tx) => imporKatalog(tx, data, { id: "skrip-uji", nama: "Skrip Uji" }), { timeout: 60_000 });
     const kategoriLamaUji = (await db.kelompokBarang.findFirst({ where: { nama: "Seminar & Gala Dinner", indukId: null } })) ? null : "Seminar & Gala Dinner";
     try {

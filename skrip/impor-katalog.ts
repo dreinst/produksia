@@ -5,10 +5,13 @@ import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "../
 
 /*
  * Impor katalog harga dari berkas JSON hasil ekstrak proposal.
- *   npx tsx skrip/impor-katalog.ts [berkas.json] [--periksa]
- * Bawaan berkas: skrip/data/katalog-pertukin-089.json (proposal 089/DPRO/P7/XII/2026). --periksa hanya mencocokkan
- * total dengan PDF dan menampilkan rencana tanpa menulis. Tanpa --periksa, kategori dan item ditulis ke perusahaan di
- * berkas (idempoten: aman dijalankan ulang; item hasil impor versi pertama dikurasi sekali, sesudahnya tidak diubah lagi).
+ *   npx tsx skrip/impor-katalog.ts [berkas.json] [--periksa | --terapkan]
+ * Bawaan berkas: skrip/data/katalog-pertukin-089.json (proposal 089/DPRO/P7/XII/2026).
+ *   --periksa   hanya mencocokkan total dengan PDF dan menampilkan rencana, tanpa membuka basis data.
+ *   (bawaan)    uji kering: impor dijalankan penuh di satu transaksi lalu DIBATALKAN, jadi hitungan dan galatnya
+ *               sama dengan impor sungguhan tetapi tidak ada yang tersimpan (tinjauan akhir no. 9).
+ *   --terapkan  menulis kategori dan item ke perusahaan di berkas (idempoten: aman dijalankan ulang; item hasil impor
+ *               versi pertama dikurasi sekali, sesudahnya tidak diubah lagi).
  * Basis data dari DATABASE_URL.
  */
 
@@ -17,6 +20,8 @@ const rp = (x: number) => `Rp ${x.toLocaleString("id-ID")}`;
 async function main() {
   const argumen = process.argv.slice(2);
   const hanyaPeriksa = argumen.includes("--periksa");
+  const terapkan = argumen.includes("--terapkan");
+  if (hanyaPeriksa && terapkan) throw new Error("Pilih salah satu: --periksa atau --terapkan");
   const berkas = argumen.find((a) => !a.startsWith("--")) ?? "skrip/data/katalog-pertukin-089.json";
   const data = bacaKatalogJson(readFileSync(berkas, "utf8"));
   const cek = periksaTotal(data);
@@ -54,9 +59,24 @@ async function main() {
   console.log(`Harga belum ditetapkan: ${belum.map((i) => i.nama).join("; ") || "-"}`);
   if (hanyaPeriksa) return;
 
-  const hasil = await db.$transaction((tx) => imporKatalog(tx, data, { id: "skrip-uji", nama: "Skrip impor katalog" }), { timeout: 60_000 });
+  // uji kering: galat penanda di akhir transaksi membatalkan semua penulisan
+  const BATAL = Symbol("uji-kering");
+  let hasil: Awaited<ReturnType<typeof imporKatalog>> | undefined;
+  try {
+    await db.$transaction(
+      async (tx) => {
+        hasil = await imporKatalog(tx, data, { id: "skrip-uji", nama: "Skrip impor katalog" });
+        if (!terapkan) throw BATAL;
+      },
+      { timeout: 60_000 },
+    );
+  } catch (e) {
+    if (e !== BATAL) throw e;
+  }
+  if (!hasil) throw new Error("Impor tidak menghasilkan ringkasan");
+  console.log(terapkan ? "\nDITERAPKAN (tersimpan)." : "\nUJI KERING: tidak ada yang tersimpan. Jalankan ulang dengan --terapkan untuk menulis.");
   console.log(
-    `\nImpor ke perusahaan ${data.perusahaan}: kategori baru ${hasil.kategoriBaru}, item baru ${hasil.itemBaru}, dikurasi dari impor lama ${hasil.itemDikurasi}, digabung ${hasil.itemDigabung}, sudah ada ${hasil.itemSudahAda}, komponen paket baru ${hasil.komponenBaru}, kategori lama dihapus ${hasil.kategoriLamaDihapus}`,
+    `Impor ke perusahaan ${data.perusahaan}: kategori baru ${hasil.kategoriBaru}, item baru ${hasil.itemBaru}, dikurasi dari impor lama ${hasil.itemDikurasi}, digabung ${hasil.itemDigabung}, sudah ada ${hasil.itemSudahAda}, komponen paket baru ${hasil.komponenBaru}, kategori lama dihapus ${hasil.kategoriLamaDihapus}`,
   );
   for (const k of hasil.perKategori) console.log(`  ${k.kategori}: ${k.item} item`);
 }
