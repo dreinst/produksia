@@ -109,6 +109,29 @@ export async function kodeKatalogBerikutnya(tx: Klien): Promise<string> {
   return `${AWALAN_KODE_KATALOG}${String((Number.isSafeInteger(n) ? n : 0) + 1).padStart(5, "0")}`;
 }
 
+/**
+ * Paket aktif (bukan titipan) tidak boleh memuat komponen titipan klien atau nonaktif, karena paketnya tetap dijual
+ * dan harganya ikut menghitung komponen itu (tinjauan akhir no. 4). Dipanggil SESUDAH penulisan, di transaksi yang
+ * memegang kunciKatalog, dengan saringan paket atau komponen yang baru diubah; galat membatalkan transaksinya.
+ * `itemId` = item yang sedang diubah, supaya pesannya menyebut sisi yang benar.
+ */
+export async function pastikanPaketAktifBersih(tx: Klien, itemId: string): Promise<void> {
+  const r = await tx.komponenPaketBarang.findFirst({
+    where: {
+      OR: [{ paketId: itemId }, { komponenId: itemId }],
+      paket: { aktif: true, titipanKlien: false },
+      komponen: { OR: [{ titipanKlien: true }, { aktif: false }] },
+    },
+    orderBy: { urutan: "asc" },
+    select: { paketId: true, paket: { select: { nama: true } }, komponen: { select: { nama: true, titipanKlien: true } } },
+  });
+  if (!r) return;
+  if (r.paketId === itemId) {
+    throw new Error(`${r.komponen.nama} ${r.komponen.titipanKlien ? "adalah titipan klien" : "sudah nonaktif"}, jadi tidak bisa menjadi komponen paket aktif ${r.paket.nama}. Keluarkan dari komponen atau nonaktifkan paketnya.`);
+  }
+  throw new Error(`${r.komponen.nama} masih menjadi komponen paket aktif ${r.paket.nama}, jadi tidak bisa ${r.komponen.titipanKlien ? "ditandai titipan klien" : "dinonaktifkan"}. Keluarkan dulu dari paket itu atau nonaktifkan paketnya.`);
+}
+
 /** Kunci advisory transaksi untuk penulisan katalog (kode baru, urutan, komponen paket) supaya tidak saling balap. */
 export async function kunciKatalog(tx: Prisma.TransactionClient): Promise<void> {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('katalog-harga'))`;

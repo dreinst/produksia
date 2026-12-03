@@ -251,6 +251,8 @@ export function rencanaKatalog(data: KatalogJson): Rencana {
       const k = perKode.get(c.kode);
       if (!k) throw new Error(`Komponen ${c.kode} paket ${x.nama} tidak ada`);
       if (k.komponen.length) throw new Error(`Komponen ${k.nama} di paket ${x.nama} adalah paket`);
+      // paket yang ditawarkan tidak boleh memuat titipan klien (tinjauan akhir no. 4)
+      if (!x.titipan && k.titipan) throw new Error(`Komponen ${k.nama} di paket ${x.nama} adalah titipan klien`);
       return k;
     });
     x.harga = n(jumlahkan(x.komponen.map((c, j) => kali(ks[j].harga, c.jumlah))));
@@ -421,6 +423,15 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
     });
     hasil.itemDigabung++;
   }
+
+  // paket aktif hasil impor (termasuk komponen lama yang kini digabung dan dinonaktifkan) tidak boleh memuat komponen
+  // titipan atau nonaktif; impor dibatalkan supaya datanya dibetulkan dulu (tinjauan akhir no. 4)
+  const kotor = await tx.komponenPaketBarang.findMany({
+    where: { paket: { sumber: data.sumber, aktif: true, titipanKlien: false }, komponen: { OR: [{ titipanKlien: true }, { aktif: false }] } },
+    select: { paket: { select: { kode: true } }, komponen: { select: { kode: true } } },
+    orderBy: [{ paketId: "asc" }, { urutan: "asc" }],
+  });
+  if (kotor.length) throw new Error(`Paket aktif berisi komponen titipan atau nonaktif: ${kotor.map((x) => `${x.paket.kode} memuat ${x.komponen.kode}`).join(", ")}`);
 
   // kategori susunan proposal dari impor versi pertama yang sudah kosong dihapus (subkategori dulu)
   if (adaImporLama) {

@@ -21,6 +21,7 @@ import {
   hargaPaket,
   kodeKatalogBerikutnya,
   kunciKatalog,
+  pastikanPaketAktifBersih,
   perbaruiPaketPemakai,
   teksKatalog,
 } from "@/lib/katalog";
@@ -295,6 +296,8 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
     if (komponen.length) {
       await tx.komponenPaketBarang.createMany({ data: komponen.map((k, i) => ({ paketId: barang.id, komponenId: k.komponenId, jumlah: k.jumlah, urutan: i + 1 })) });
     }
+    // paket aktif tanpa komponen titipan atau nonaktif, dan item yang jadi titipan tidak boleh tetap di paket aktif
+    await pastikanPaketAktifBersih(tx, barang.id);
     if (lama) await perbaruiPaketPemakai(tx, pengguna, barang.id, nama);
     return barang.id;
   });
@@ -327,6 +330,7 @@ export async function simpanItemKatalogFormulir(id: string | null, _sebelumnya: 
 export async function aturAktifItemKatalog(id: string, aktif: boolean) {
   const pengguna = await wajibHakAksi(HAK);
   await db.$transaction(async (tx) => {
+    await kunciKatalog(tx);
     const b = await pastikanTerakses(
       await tx.barang.findUnique({ where: { id: String(id ?? "") }, select: { id: true, kode: true, nama: true, aktif: true, perusahaanId: true, titipanKlien: true } }),
       PESAN_DATA_TIDAK_ADA,
@@ -335,6 +339,8 @@ export async function aturAktifItemKatalog(id: string, aktif: boolean) {
     if (b.aktif === aktif) return;
     if (aktif && b.titipanKlien) throw new Error(`${b.nama} ditandai titipan klien, jadi tidak ditawarkan. Hilangkan tanda titipan di formulir item bila memang produk DPRO.`);
     await tx.barang.update({ where: { id: b.id }, data: { aktif } });
+    // komponen paket aktif tidak boleh dinonaktifkan; paket berkomponen titipan atau nonaktif tidak boleh diaktifkan
+    await pastikanPaketAktifBersih(tx, b.id);
     await catatAktivitas(tx, pengguna, {
       aksi: aktif ? "AKTIFKAN" : "NONAKTIFKAN",
       jenis: "Katalog Harga",

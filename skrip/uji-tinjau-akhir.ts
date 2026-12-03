@@ -11,6 +11,7 @@ import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { buatPenawaran, buatPesanan } from "../src/lib/aksi/penjualan";
 import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
+import { aturAktifItemKatalog, simpanItemKatalog } from "../src/lib/aksi/katalog";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
 /*
@@ -21,6 +22,8 @@ import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } 
  *     menangkap beban tanpa proyek yang negatif.
  *  3. Barang titipan klien atau nonaktif ditolak server di baris BARU penawaran dan pesanan (permintaan langsung);
  *     baris lama di penawaran yang diubah tetap boleh.
+ *  4. Paket aktif tidak boleh memuat komponen titipan atau nonaktif, dari dua arah: mengisi komponen paket aktif, dan
+ *     menandai titipan atau menonaktifkan item yang jadi komponen paket aktif; mengaktifkan paket berkomponen kotor.
  * Data uji berawalan TTA dan dibuang di awal dan akhir.
  */
 
@@ -175,6 +178,30 @@ async function main() {
     pastikan((await db.barisPenawaranPenjualan.count({ where: { penawaranId: pnw.id } })) === 2, "penawaran kini dua baris (lama + biasa)");
     await harusDitolak("ubah penawaran: menambah barang nonaktif lain", () => ubahPenawaran(pnw.id, isian([lamaAktif, mati])), "sudah nonaktif");
     await harusDitolak("ubah penawaran: menambah barang titipan", () => ubahPenawaran(pnw.id, isian([lamaAktif, titipan])), "titipan klien");
+
+    console.log("=== 4. Paket aktif dan komponen titipan atau nonaktif ===");
+    const paket = await jasa("PKT", "Paket Uji");
+    const k1 = await jasa("K1", "Komponen Satu");
+    const k2 = await jasa("K2", "Komponen Dua");
+    const formItem = (b: { nama: string }, extra: Record<string, string | object> = {}) => formulir({ nama: b.nama, satuan: "Paket", hargaJual: 100_000, ...extra });
+    const formPaket = (komp: { id: string }[]) => formItem(paket, { komponen: komp.map((k) => ({ komponenId: k.id, jumlah: 1 })) });
+    const jumlahKomp = () => db.komponenPaketBarang.count({ where: { paketId: paket.id } });
+    await harusDitolak("paket aktif diisi komponen titipan", () => simpanItemKatalog(paket.id, formPaket([k1, titipan])), "adalah titipan klien");
+    await harusDitolak("paket aktif diisi komponen nonaktif", () => simpanItemKatalog(paket.id, formPaket([k1, mati])), "sudah nonaktif");
+    pastikan((await jumlahKomp()) === 0, "komponen paket tidak tersimpan sesudah ditolak");
+    await jalankan("paket aktif diisi dua komponen aktif", () => simpanItemKatalog(paket.id, formPaket([k1, k2])));
+    pastikan((await jumlahKomp()) === 2, "paket kini dua komponen");
+    await harusDitolak("tandai titipan item yang jadi komponen paket aktif", () => simpanItemKatalog(k1.id, formItem(k1, { titipanKlien: "on" })), "masih menjadi komponen paket aktif");
+    await harusDitolak("nonaktifkan item yang jadi komponen paket aktif", () => aturAktifItemKatalog(k1.id, false), "masih menjadi komponen paket aktif");
+    pastikan((await db.barang.findUniqueOrThrow({ where: { id: k1.id } })).aktif && !(await db.barang.findUniqueOrThrow({ where: { id: k1.id } })).titipanKlien, "komponen satu tetap aktif dan bukan titipan");
+    await jalankan("ubah item komponen tanpa menandai titipan tetap boleh", () => simpanItemKatalog(k1.id, formItem(k1, { deskripsi: "ubah biasa" })));
+    await jalankan("nonaktifkan paketnya", () => aturAktifItemKatalog(paket.id, false));
+    await jalankan("sesudah paket nonaktif, komponen dua boleh dinonaktifkan", () => aturAktifItemKatalog(k2.id, false));
+    await jalankan("paket nonaktif boleh memuat komponen titipan", () => simpanItemKatalog(paket.id, formPaket([k1, k2, titipan])));
+    await harusDitolak("aktifkan paket berkomponen titipan atau nonaktif", () => aturAktifItemKatalog(paket.id, true), "tidak bisa menjadi komponen paket aktif");
+    await jalankan("keluarkan titipan dan komponen nonaktif dari paket nonaktif", () => simpanItemKatalog(paket.id, formPaket([k1])));
+    await jalankan("aktifkan paket berkomponen bersih", () => aturAktifItemKatalog(paket.id, true));
+    pastikan((await db.barang.findUniqueOrThrow({ where: { id: paket.id } })).aktif, "paket aktif lagi");
   } finally {
     aturPersetujuan(false);
     await bersihkan();

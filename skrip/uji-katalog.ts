@@ -221,17 +221,21 @@ async function main() {
   );
   const opsiPaket = opsi.daftarBarang.find((b) => b.id === idPaket);
   pastikan(opsiPaket?.komponen?.map((k) => k.id).join(",") === `${idGreen},${idBola}`, "opsi paket membawa daftar komponen berurutan");
+  // Bola komponen paket aktif: paketnya dinonaktifkan dulu (tinjauan akhir no. 4)
+  await harusDitolak("nonaktifkan Bola selagi jadi komponen paket aktif", () => aturAktifItemKatalog(idBola, false), "masih menjadi komponen paket aktif");
+  // satu aksi per jalankan: revalidatePath di luar permintaan HTTP melempar galat yang ditelan jalankan
+  await jalankan("nonaktifkan paket", () => aturAktifItemKatalog(idPaket, false));
   await jalankan("nonaktifkan Bola", () => aturAktifItemKatalog(idBola, false));
   opsi = await muatOpsiDokumenPenjualan("utama", "penawaran");
   pastikan(!opsi.daftarBarang.some((b) => b.id === idBola) && opsi.daftarBarang.some((b) => b.id === idGreen), "item nonaktif tidak ditawarkan");
   await jalankan("nonaktifkan subkategori", () => aturAktifKategoriKatalog(sub.id, false));
   opsi = await muatOpsiDokumenPenjualan("utama", "penawaran");
   pastikan(!opsi.daftarBarang.some((b) => b.id === idGreen) && !opsi.daftarKategori.some((k) => k.id === sub.id), "item di kategori nonaktif tidak ditawarkan, kategorinya hilang dari pemilih");
-  await jalankan("aktifkan lagi", async () => {
-    await aturAktifKategoriKatalog(sub.id, true);
-    await aturAktifItemKatalog(idBola, true);
-  });
+  await jalankan("aktifkan lagi subkategori", () => aturAktifKategoriKatalog(sub.id, true));
+  await jalankan("aktifkan lagi Bola", () => aturAktifItemKatalog(idBola, true));
+  await jalankan("aktifkan lagi paket", () => aturAktifItemKatalog(idPaket, true));
   await denganPeran("KASIR", () => harusDitolak("KASIR menonaktifkan item", () => aturAktifItemKatalog(idBola, false), "tidak punya hak"));
+  await jalankan("nonaktifkan paket sebelum Bola ditandai titipan", () => aturAktifItemKatalog(idPaket, false));
   await jalankan("tandai Bola titipan klien lewat formulir", () =>
     simpanItemKatalog(idBola, formulir({ nama: `${K} Bola`, satuan: "Sleeve", hargaJual: "312250", kelompokId: sub.id, titipanKlien: "on", keteranganSumber: "Uji titipan" })),
   );
@@ -243,7 +247,8 @@ async function main() {
   );
   await harusDitolak("mengaktifkan item titipan", () => aturAktifItemKatalog(idBola, true), "titipan klien");
   await jalankan("hilangkan tanda titipan", () => simpanItemKatalog(idBola, formulir({ nama: `${K} Bola`, satuan: "Sleeve", hargaJual: "312250", kelompokId: sub.id })));
-  await jalankan("aktifkan lagi", () => aturAktifItemKatalog(idBola, true));
+  await jalankan("aktifkan lagi Bola", () => aturAktifItemKatalog(idBola, true));
+  await jalankan("aktifkan lagi paketnya", () => aturAktifItemKatalog(idPaket, true));
   itemBola = await db.barang.findUniqueOrThrow({ where: { id: idBola } });
   pastikan(!itemBola.titipanKlien && itemBola.aktif, "item bisa diaktifkan lagi sesudah tanda titipan dihapus");
 
