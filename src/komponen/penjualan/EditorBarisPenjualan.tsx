@@ -137,8 +137,13 @@ export default function EditorBarisPenjualan({
           ))}
         </datalist>
       )}
+      {/* tabel baris tetap tabel di HP; petunjuk dan bayangan tepi menandakan kolom lain bisa digeser (tinjauan akhir no. 10) */}
+      <p className="petunjuk flex items-center gap-1 md:hidden">
+        <Ikon nama="swap_horiz" className="!text-[16px] shrink-0" />
+        Geser tabel ke samping untuk Harga, Keterangan, Jumlah, dan tombol hapus baris.
+      </p>
       <div className="kartu kartu-tabel">
-        <div className="bungkus-tabel">
+        <div className="bungkus-tabel bayangan-geser">
           <table className={`tabel-polos ${event ? "min-w-[72rem]" : "min-w-[56rem]"}`}>
             <thead>
               <tr>

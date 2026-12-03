@@ -74,7 +74,7 @@ export default async function HalamanLpjEvent({ params }: { params: Promise<{ id
           </span>
         }
         aksi={
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             {punyaHak(pengguna, "anggaran-proyek.lihat") && <Link href={`/proyek/${p.id}/keuangan`} className="tombol tombol-garis">Keuangan proyek</Link>}
             <Link href={`/buku-besar/laba-rugi?proyek=${p.id}&dari=2000-01-01&sampai=${hariIniIso()}`} className="tombol tombol-garis">Laba Rugi event</Link>
             <Link href={`/data-induk/proyek/${p.id}`} className="tombol tombol-garis">Ubah data event</Link>

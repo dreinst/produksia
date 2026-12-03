@@ -142,28 +142,29 @@ export default function PenyusunDokumenPenjualan({
             <span>Subtotal</span>
             <span className="angka">{rupiah(r.subtotal)}</span>
           </div>
-          <div className="flex items-center justify-between gap-2">
+          {/* di layar sempit isian turun ke baris sendiri supaya tidak melewati kartu (tinjauan akhir no. 10) */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <label htmlFor="nilaiDiskon">Diskon</label>
-            <span className="flex items-center gap-2">
+            <span className="flex min-w-0 basis-full items-center justify-end gap-2 sm:basis-auto">
               <label htmlFor="jenisDiskon" className="sr-only">Jenis diskon</label>
-              <select id="jenisDiskon" name="jenisDiskon" value={jenisDiskon} onChange={(e) => setJenisDiskon(e.target.value as JenisNilaiKlien)} className="isian isian-kecil w-auto" aria-label="Jenis diskon">
+              <select id="jenisDiskon" name="jenisDiskon" value={jenisDiskon} onChange={(e) => setJenisDiskon(e.target.value as JenisNilaiKlien)} className="isian isian-kecil w-auto shrink-0" aria-label="Jenis diskon">
                 <option value="NOMINAL">Rp</option>
                 <option value="PERSEN">%</option>
               </select>
-              <input id="nilaiDiskon" name="nilaiDiskon" type="number" min={0} step="0.01" value={nilaiDiskon} onChange={(e) => setNilaiDiskon(e.target.value)} className="isian isian-kecil w-32 text-right" />
-              <span className="angka w-28 text-right">{r.diskon ? `- ${rupiah(r.diskon)}` : "-"}</span>
+              <input id="nilaiDiskon" name="nilaiDiskon" type="number" min={0} step="0.01" value={nilaiDiskon} onChange={(e) => setNilaiDiskon(e.target.value)} className="isian isian-kecil min-w-0 flex-1 text-right sm:w-32 sm:flex-none" />
+              <span className="angka w-24 shrink-0 text-right sm:w-28">{r.diskon ? `- ${rupiah(r.diskon)}` : "-"}</span>
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <label htmlFor="nilaiFee">Management fee</label>
-            <span className="flex items-center gap-2">
+            <span className="flex min-w-0 basis-full items-center justify-end gap-2 sm:basis-auto">
               <label htmlFor="jenisFee" className="sr-only">Jenis management fee</label>
-              <select id="jenisFee" name="jenisFee" value={jenisFee} onChange={(e) => setJenisFee(e.target.value as JenisNilaiKlien)} className="isian isian-kecil w-auto" aria-label="Jenis management fee">
+              <select id="jenisFee" name="jenisFee" value={jenisFee} onChange={(e) => setJenisFee(e.target.value as JenisNilaiKlien)} className="isian isian-kecil w-auto shrink-0" aria-label="Jenis management fee">
                 <option value="PERSEN">%</option>
                 <option value="NOMINAL">Rp</option>
               </select>
-              <input id="nilaiFee" name="nilaiFee" type="number" min={0} step="0.01" value={nilaiFee} onChange={(e) => setNilaiFee(e.target.value)} className="isian isian-kecil w-32 text-right" />
-              <span className="angka w-28 text-right">{r.fee ? rupiah(r.fee) : "-"}</span>
+              <input id="nilaiFee" name="nilaiFee" type="number" min={0} step="0.01" value={nilaiFee} onChange={(e) => setNilaiFee(e.target.value)} className="isian isian-kecil min-w-0 flex-1 text-right sm:w-32 sm:flex-none" />
+              <span className="angka w-24 shrink-0 text-right sm:w-28">{r.fee ? rupiah(r.fee) : "-"}</span>
             </span>
           </div>
           <p className="petunjuk">Management fee masuk DPP, dihitung dari subtotal setelah diskon.</p>
