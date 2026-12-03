@@ -242,13 +242,75 @@ Migrasi baru (aditif, jalan lewat `migrate deploy` biasa):
 - Faktur lama (sebelum migrasi `20261112090000`) dibalik dengan aturan lama bila dihapus. Bila pesanannya punya faktur lain, koreksi lewat retur lebih aman; periksa kartu Barang Terkirim di Integritas sebelum dan sesudahnya.
 
 
-## 11. Rilis integrasi absen dan payroll gabungan (Coolify)
+## 11. Rilis integrasi absen, payroll gabungan, dan katalog harga (Coolify)
 
-Berlaku untuk cabang `fitur/integrasi-absen` (tahap 1 dan 2). Migrasinya aditif, tetapi beberapa berkas mengisi data dan mengganti kunci unik (`20261125090000` sampai `20261126090000`), dan aplikasi lama tidak mengenal kolom serta aturannya (temuan tinjau T1 no. 9). Karena itu jendela "aplikasi lama tetap melayani sesudah migrasi" di bagian 9 TIDAK berlaku untuk rilis ini.
+Berlaku untuk rilis cabang `fitur/integrasi-absen` (tahap 1 sampai 3 plus perbaikan tinjauan akhir) bersama dproabsent cabang `fitur/integrasi-produksia` (sudah digabung dengan main dproabsent). Coolify membangun kedua aplikasi dari branch `main` di GitHub (`dreinst/produksia`, `dreinst/dproabsent`), jadi kedua cabang harus sudah digabung ke `main` dan di-push sebelum langkah 8 dan 9. Sebut commit Produksia yang dirilis `<commit>`.
 
-1. Cadangkan basis data (bagian 3) dan catat jumlah baris serta saldo neraca (`skrip/verifikasi-cadangan.sh` atau kueri yang sama dengan uji replika).
-2. Hentikan container aplikasi di Coolify (Stop), supaya tidak ada permintaan yang ditulis aplikasi lama ke skema baru.
-3. Jalankan migrasi (`prisma migrate deploy`) dari image baru, lalu cocokkan jumlah baris dan saldo neraca dengan langkah 1 (yang boleh berubah: Akun bertambah 2-1450 dan 2-1460).
-4. Isi env baru di Coolify: Produksia `INTEGRASI_ABSEN_KUNCI`, `INTEGRASI_ABSEN_RAHASIA`, `ABSEN_URL_INTERNAL=http://dproabsent-app:3000`; dproabsent `PRODUKSIA_URL_INTERNAL=http://produksia-app:3000`, `PRODUKSIA_KUNCI`, `PRODUKSIA_RAHASIA` (pasangan kunci dan rahasia yang sama di kedua sisi). Pasang alias jaringan `produksia-app` dan `dproabsent-app` (Configuration, General, Network aliases).
-5. Nyalakan aplikasi baru, buka `/api/sehat`, lalu buka Pengaturan, Perusahaan & Pajak, Integritas: semua kartu (termasuk Subledger penggajian) harus cocok sebelum pengguna dipersilakan masuk.
-6. Dari dalam jaringan `coolify`, uji satu permintaan bertanda tangan ke `/api/integrasi/v1/proyek`; dari domain publik jalur yang sama harus dijawab 403.
+Aplikasi lama tidak mengenal kolom dan aturan baru, dan beberapa migrasi mengisi data serta mengganti kunci unik (temuan tinjau T1 no. 9). Jadi jendela "aplikasi lama tetap melayani sesudah migrasi" di bagian 9 TIDAK berlaku: Produksia berhenti dari langkah 5 sampai langkah 8.
+
+Migrasi Produksia (17 folder, sesudah `20261115090000_berkas_slot_kop` yang sudah ada di produksi): `20261125090000_pembatalan_penggajian`, `20261125100000_peminjaman_tidak_mengurangi_stok`, `20261125110000_relasi_penugasan_mitra_akses`, `20261125120000_karyawan_identitas_rekening`, `20261125130000_tautan_acara_arsip_honor`, `20261126090000_payroll_gabungan`, `20261202090000_alpa_gaji_manual`, `20261202100000_log_rekening_karyawan`, `20261202110000_rekap_kehadiran_ditolak`, `20261202120000_setoran_pph21`, `20261202130000_pembuat_draf`, `20261202140000_katalog_harga`, `20261202150000_katalog_titipan`, `20261202160000_baris_jurnal_proyek`, `20261202170000_rincian_proyek_kas`, `20261202180000_alokasi_biaya_proyek`, `20261203100000_jurnal_proyek_ke_baris_tanpa_kosong`. Akun baru hanya 2-1450 Hutang Gaji dan Upah (2-1460 Hutang BPJS sengaja tidak dibuat).
+
+Migrasi dproabsent: `0004_permintaan_akun` (dari main) dan `0005_integrasi_produksia`. Di produksi `_prisma_migrations` hanya berisi `0001_init`; isi 0002 dan 0003 sudah terpasang manual. Keempat berkas sesudah 0001 aman dijalankan ulang (IF NOT EXISTS, ON CONFLICT DO NOTHING), dan diuji lokal dua kali berturut-turut di salinan skema produksi tanpa beda dengan `schema.prisma`.
+
+Semua perintah di bawah dijalankan di VPS sebagai root, kecuali yang ditandai "di Mac". Berkas rilis ditaruh di `/root/rilis` (izin 700). Jangan mencetak isi berkas env.
+
+1. Jalur mundur. Catat image yang sedang jalan: `docker ps --format '{{.Names}} {{.Image}}' | grep -E 'xoiobns1wwl81rtsjmcpulw1|osezvsqzccciht6hzp3vjboe'` (per 3 Des 2026: Produksia `d4702bf`, dproabsent `db30608`). Di Coolify, commit itulah yang di-deploy ulang bila mundur.
+2. Cadangan Produksia dan dproabsent, lalu uji pulihkan:
+   ```bash
+   install -d -m 700 /root/rilis && cd /root/rilis
+   docker exec produksia-db-1 sh -c 'pg_dump -U "$POSTGRES_USER" -Fc produksia' > produksia-sebelum.dump
+   docker exec uvx3zbwvek7pig9oiwyzgivg sh -c 'pg_dump -U "$POSTGRES_USER" -Fc dproabsent' > dproabsent-sebelum.dump
+   docker exec produksia-db-1 sh -c 'createdb -U "$POSTGRES_USER" uji_pulih' && docker exec -i produksia-db-1 sh -c 'pg_restore -U "$POSTGRES_USER" -d uji_pulih --no-owner' < produksia-sebelum.dump && docker exec produksia-db-1 sh -c 'dropdb -U "$POSTGRES_USER" uji_pulih'
+   ```
+   Simpan saldo per akun dan jumlah baris tabel sebagai pembanding langkah 6:
+   ```bash
+   docker exec -i produksia-db-1 sh -c 'psql -X -U "$POSTGRES_USER" -d produksia -At -F"|"' <<'SQL' > saldo-sebelum.txt
+   select a.kode, coalesce(sum(b.debit),0), coalesce(sum(b.kredit),0) from "Akun" a left join "BarisJurnal" b on b."akunId" = a.id group by a.kode order by a.kode;
+   SQL
+   ```
+3. Siapkan image alat rilis dari commit yang sama. Di Mac: `git archive <commit> | ssh root@187.53.129.205 'rm -rf /root/rilis/src && mkdir -p /root/rilis/src && tar -x -C /root/rilis/src'` (folder baru supaya berkas yang sudah dihapus di git tidak tertinggal). Di VPS:
+   ```bash
+   cd /root/rilis/src && docker build --target migrasi -t produksia-migrasi:<commit> .
+   docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $(docker ps -q -f name=xoiobns1wwl81rtsjmcpulw1) | grep -E '^(DATABASE_URL|ZONA_WAKTU)=' > /root/rilis/db.env && chmod 600 /root/rilis/db.env
+   ```
+   Tahap `migrasi` berisi Prisma CLI, `prisma/migrations`, `skrip/` (termasuk `skrip/data`), dan tsx; perintah bawaannya `prisma migrate deploy`. Image runtime yang dibangun Coolify tidak berisi semua itu.
+4. Sumber impor absen. Di Mac: `/Users/mcdonny/ndru/produksia-integrasi/ekspor-sumber.sh <folder>` (hanya SELECT dengan transaksi baca saja), lalu `scp -r <folder> root@187.53.129.205:/root/rilis/sumber` dan `chmod 700 /root/rilis/sumber`. Berkasnya berisi nomor HP dan rekening. Tabel `KEPUTUSAN` di `skrip/impor-integrasi-absen.ts` memuat 51 acara sampai id 346 (cocok dengan produksi per 3 Des 2026). Acara baru membuat impor berhenti dengan "Acara absen tanpa keputusan"; tambahkan keputusannya, commit, dan ulangi dari langkah 3.
+5. Stop aplikasi Produksia di Coolify (Stop) supaya tidak ada tulisan aplikasi lama ke skema baru. dproabsent lama boleh tetap jalan; ia belum mengirim apa pun ke Produksia.
+6. Migrasi lewat jaringan `coolify` (alias basis data `produksia-db`):
+   ```bash
+   docker run --rm --network coolify --env-file /root/rilis/db.env produksia-migrasi:<commit>
+   docker run --rm --network coolify --env-file /root/rilis/db.env produksia-migrasi:<commit> npx prisma migrate status --config prisma7.config.ts
+   ```
+   Ulangi kueri saldo langkah 2 ke `saldo-sesudah.txt` lalu `diff saldo-sebelum.txt saldo-sesudah.txt`: satu-satunya beda yang boleh adalah baris baru `2-1450|0|0`. Beda lain berarti berhenti dan mundur (langkah 10).
+7. Impor berurutan, uji kering dulu, baca ringkasannya, baru terapkan:
+   ```bash
+   R="docker run --rm --network coolify --env-file /root/rilis/db.env -v /root/rilis/sumber:/sumber:ro -v /root/rilis:/keluar produksia-migrasi:<commit>"
+   $R npx tsx skrip/impor-integrasi-absen.ts --sumber /sumber --laporan /keluar/impor-absen-kering.json
+   $R npx tsx skrip/impor-integrasi-absen.ts --sumber /sumber --terapkan --laporan /keluar/impor-absen.json
+   $R npx tsx skrip/impor-katalog.ts
+   $R npx tsx skrip/impor-katalog.ts --terapkan
+   rm -rf /root/rilis/sumber
+   ```
+   Impor absen membuat crew menjadi Karyawan, menautkan acara ke Proyek, dan menyalin honor lama sebagai arsip tanpa jurnal. Impor katalog tanpa bendera hanya uji kering (transaksi dibatalkan dan mencetak "UJI KERING"). Keduanya aman dijalankan ulang. Hapus juga folder sumber di Mac.
+8. Produksia. Isi env di Coolify: `INTEGRASI_ABSEN_KUNCI`, `INTEGRASI_ABSEN_RAHASIA` (string acak, pasangan yang sama dipakai dproabsent), `ABSEN_URL_INTERNAL=http://dproabsent-app:3000`. Pasang alias jaringan `produksia-app` (Configuration, General, Network aliases). Deploy, lalu:
+   - `/api/sehat` menjawab ok, dan semua kartu Pengaturan › Perusahaan & Pajak › Integritas (termasuk Subledger penggajian dan Beban tanpa proyek negatif) cocok sebelum pengguna dipersilakan masuk.
+   - Dari domain publik, `curl -s -o /dev/null -w '%{http_code}' https://<domain>/api/integrasi/v1/proyek` = 403 (permintaan lewat Traefik ditolak, `src/lib/integrasi/masuk.ts`).
+9. dproabsent. Pasang migrasinya sebelum deploy (aditif, aplikasi lama tetap jalan di atasnya). Di Mac, dari checkout `main` dproabsent yang akan dirilis:
+   ```bash
+   for m in 0004_permintaan_akun 0005_integrasi_produksia; do ssh root@187.53.129.205 'docker exec -i uvx3zbwvek7pig9oiwyzgivg sh -c "psql -X -U \"\$POSTGRES_USER\" -d dproabsent -1 -v ON_ERROR_STOP=1"' < prisma/migrations/$m/migration.sql || break; done
+   ```
+   Isi env dproabsent `PRODUKSIA_URL_INTERNAL=http://produksia-app:3000`, `PRODUKSIA_KUNCI`, `PRODUKSIA_RAHASIA` (sama dengan langkah 8), pasang alias `dproabsent-app`, lalu deploy. Periksa: form Acara baru di admin absen menampilkan pilihan proyek Produksia (permintaan bertanda tangan berhasil dua arah), lalu jalankan rekonsiliasi sekali dari image alat rilis dengan env integrasi yang sama:
+   ```bash
+   (cat /root/rilis/db.env; echo INTEGRASI_ABSEN_KUNCI=...; echo INTEGRASI_ABSEN_RAHASIA=...; echo ABSEN_URL_INTERNAL=http://dproabsent-app:3000) > /root/rilis/rekon.env && chmod 600 /root/rilis/rekon.env
+   docker run --rm --network coolify --env-file /root/rilis/rekon.env produksia-migrasi:<commit> npx tsx skrip/rekonsiliasi-absen.ts
+   rm /root/rilis/rekon.env
+   ```
+   Hasilnya JSON dengan `galat` 0.
+10. Mundur. Produksia: Stop di Coolify, buat ulang basis datanya dari cadangan (pg_restore `--clean` saja akan meninggalkan tabel baru dari migrasi, dan rilis ulang berikutnya gagal karena tabelnya sudah ada):
+    ```bash
+    docker exec produksia-db-1 sh -c 'dropdb -U "$POSTGRES_USER" --force produksia && createdb -U "$POSTGRES_USER" produksia'
+    docker exec -i produksia-db-1 sh -c 'pg_restore -U "$POSTGRES_USER" -d produksia --no-owner' < /root/rilis/produksia-sebelum.dump
+    ```
+    Lalu deploy ulang commit `d4702bf`. Data yang dicatat sesudah langkah 5 ikut hilang. dproabsent: deploy ulang commit `db30608`; tabel dan kolom dari 0004 dan 0005 boleh dibiarkan karena aplikasi lama tidak memakainya. Kosongkan env `PRODUKSIA_*` supaya tidak ada kiriman ke Produksia lama.
+
+Sesudah rilis stabil: hapus `/root/rilis/db.env`, dan pindahkan atau hapus dump di `/root/rilis` sesuai kebijakan cadangan.

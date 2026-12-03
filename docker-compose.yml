@@ -40,7 +40,7 @@ services:
   migrasi:
     build:
       context: .
-      target: build
+      target: migrasi
     command: npx prisma migrate deploy --config prisma7.config.ts
     environment:
       DATABASE_URL: postgresql://produksia:${DB_PASSWORD}@db:5432/produksia?schema=public
