@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir } from "@/lib/statusFormulir";
 import { BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { hakDataInduk, type PenggunaSesi } from "@/lib/hakAkses";
+import { hakDataInduk, labelHak, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { D, bacaUang, uang, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
@@ -431,9 +431,32 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
   return true;
 }
 
+/**
+ * Bidang ber-hakUbah (harga jual dan harga minimum Barang wajib `katalog.kelola`, tinjauan akhir no. 5) bagi pengguna
+ * tanpa hak itu: isian yang tidak terkirim (formulir menguncinya) dibiarkan bernilai lama atau bawaan, isian yang
+ * terkirim harus sama dengan nilai lama (ubah) atau bawaan (buat). Jadi Gudang tetap bisa mengubah kolom lain.
+ */
+async function jagaBidangBerhak(config: KonfigurasiEntitas, pengguna: PenggunaSesi, dataFormulir: FormData, data: Record<string, unknown>, id: string | null) {
+  const terkunci = config.bidang.filter((b) => b.hakUbah && !punyaHak(pengguna, b.hakUbah));
+  if (terkunci.length === 0) return;
+  const lama = id ? ((await delegasiBacaSatu(config.model).findUnique({ where: { id } })) as Record<string, unknown> | null) : null;
+  for (const b of terkunci) {
+    if (!dataFormulir.has(b.nama) || data[b.nama] === undefined) {
+      delete data[b.nama];
+      continue;
+    }
+    const asal = id ? lama?.[b.nama] : (b.nilaiBawaan ?? null);
+    const baru = data[b.nama];
+    const sama = b.jenis === "number" ? D((baru ?? 0) as Desimal).eq(D((asal ?? 0) as Desimal)) : String(baru ?? "") === String(asal ?? "");
+    if (!sama) throw new Error(`${b.label} hanya bisa diisi pengguna dengan hak "${labelHak(b.hakUbah!)}"`);
+    delete data[b.nama];
+  }
+}
+
 export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
   const data = await bacaData(config, dataFormulir, false);
+  await jagaBidangBerhak(config, pengguna, dataFormulir, data, null);
   validasiKhusus(slug, data);
   await periksaPemilik(slug, null, data, null);
   if (slug === "karyawan") {
@@ -456,6 +479,7 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
   // data milik perusahaan lain diperlakukan seperti data yang tidak ada (temuan tinjau T1 no. 1)
   if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses(lama, PESAN_DATA_TIDAK_ADA);
   const data = await bacaData(config, dataFormulir, true);
+  await jagaBidangBerhak(config, pengguna, dataFormulir, data, id);
   if ("indukId" in data && data.indukId === id) throw new Error("Data tidak bisa menjadi induk dirinya sendiri");
   validasiKhusus(slug, data);
   await periksaPemilik(slug, id, data, lama);

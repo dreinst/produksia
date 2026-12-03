@@ -73,6 +73,7 @@ export default async function HalamanDataInduk({
           aksi={buatDataIndukFormulir.bind(null, entitas)}
           perusahaanBawaan={lingkup.perusahaan?.aktif ? lingkup.perusahaanId : null}
           labelTombol={`Tambah ${config.label}`}
+          bidangTerkunci={config.bidang.flatMap((b) => (b.hakUbah && !punyaHak(pengguna, b.hakUbah) ? [b.nama] : []))}
         />
       )}
 

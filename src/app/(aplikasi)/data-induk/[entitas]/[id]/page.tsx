@@ -77,6 +77,7 @@ export default async function HalamanUbahDataInduk({
         kecualiId={id}
         aksi={ubahDataIndukFormulir.bind(null, entitas, id)}
         labelTombol="Simpan perubahan"
+        bidangTerkunci={config.bidang.flatMap((b) => (b.hakUbah && !punyaHak(pengguna, b.hakUbah) ? [b.nama] : []))}
       >
         <span className="text-xs text-slate-500">Bidang yang dikosongkan akan dihapus nilainya.</span>
       </FormulirDataInduk>

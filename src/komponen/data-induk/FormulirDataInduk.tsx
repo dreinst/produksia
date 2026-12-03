@@ -21,6 +21,7 @@ export default function FormulirDataInduk({
   labelTombol,
   className,
   children,
+  bidangTerkunci = [],
 }: {
   config: KonfigurasiEntitas;
   daftarOpsi: DaftarOpsi;
@@ -31,6 +32,8 @@ export default function FormulirDataInduk({
   labelTombol: string;
   className?: string;
   children?: React.ReactNode;
+  /** Bidang ber-hakUbah yang tidak boleh diisi pengguna ini: tampil tanpa bisa diubah dan tidak ikut terkirim. */
+  bidangTerkunci?: readonly string[];
 }) {
   const bacaAwal = (nama: string, bawaan?: string, bersama?: boolean) => {
     if (!nilai) return bawaan ?? "";
@@ -47,6 +50,7 @@ export default function FormulirDataInduk({
     <FormulirAksi aksi={aksi} className={className ?? "kartu grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl"}>
       {config.bidang.filter((bidang) => !(bidang.hanyaTambah && nilai)).map((bidang) => {
         const id = `${awalanId}-${bidang.nama}`;
+        const terkunci = bidangTerkunci.includes(bidang.nama);
         return (
           <div key={bidang.nama} className="bidang">
             <label className="label" htmlFor={id}>
@@ -84,12 +88,14 @@ export default function FormulirDataInduk({
                 type={bidang.jenis === "number" ? "number" : bidang.jenis === "date" ? "date" : "text"}
                 step={bidang.jenis === "number" ? "0.01" : undefined}
                 name={bidang.nama}
-                required={bidang.wajib}
+                required={bidang.wajib && !terkunci}
                 defaultValue={bacaAwal(bidang.nama, bidang.nilaiBawaan)}
+                disabled={terkunci}
                 className="isian"
               />
             )}
             {bidang.petunjuk && <span className="petunjuk">{bidang.petunjuk}</span>}
+            {terkunci && <span className="petunjuk">Hanya bisa diubah lewat Katalog Harga oleh pemegang haknya.</span>}
           </div>
         );
       })}

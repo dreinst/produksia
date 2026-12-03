@@ -1,4 +1,5 @@
 import { DAFTAR_PTKP } from "@/lib/karyawan";
+import type { Hak } from "@/lib/hakAkses";
 
 export type KonfigurasiBidang = {
   nama: string;
@@ -18,6 +19,11 @@ export type KonfigurasiBidang = {
   bawaanLingkup?: boolean;
   /** Teks petunjuk kecil di bawah isian. */
   petunjuk?: string;
+  /**
+   * Hak tambahan untuk mengisi atau mengubah bidang ini (di atas hak tulis entitas). Tanpa hak itu isiannya terkunci di
+   * formulir dan aksi server menolak nilai yang berbeda dari nilai lama atau bawaan (tinjauan akhir no. 5).
+   */
+  hakUbah?: Hak;
 };
 
 /**
@@ -257,8 +263,8 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { nama: "satuan", label: "Satuan", jenis: "text", nilaiBawaan: "pcs" },
       { nama: "warna", label: "Warna", jenis: "text" },
       { nama: "hargaBeli", label: "Harga Beli", jenis: "number", nilaiBawaan: "0" },
-      { nama: "hargaJual", label: "Harga Jual", jenis: "number", nilaiBawaan: "0" },
-      { nama: "hargaMinimum", label: "Harga Minimum (batas nego, 0 = tanpa batas)", jenis: "number", nilaiBawaan: "0" },
+      { nama: "hargaJual", label: "Harga Jual", jenis: "number", nilaiBawaan: "0", hakUbah: "katalog.kelola" },
+      { nama: "hargaMinimum", label: "Harga Minimum (batas nego, 0 = tanpa batas)", jenis: "number", nilaiBawaan: "0", hakUbah: "katalog.kelola" },
       { nama: "stokMinimum", label: "Stok Minimum", jenis: "number", nilaiBawaan: "0" },
       {
         nama: "akunPendapatanId",
