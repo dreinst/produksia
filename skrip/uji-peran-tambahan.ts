@@ -84,9 +84,13 @@ async function main() {
     const pemilikId = (await db.pengguna.create({ data: { nama: "Pemilik Uji PT", namaPengguna: `${PREFIKS}pemilik`, nomorTelepon: "+6281200000098", kataSandiHash: await hashKataSandi("rahasia123"), peran: "PEMILIK" } })).id;
 
     console.log("=== 1. Buat pengguna dengan peran tambahan ===");
-    await jalankan("buat KASIR + SOSMED + DESAINER (penanda)", () =>
-      buatPengguna(formulirPengguna({ nama: "Kasir Uji PT", namaPengguna: `${PREFIKS}kasir`, peran: "KASIR", tambahan: ["SOSMED", "DESAINER", "SOSMED"], penanda: true })),
+    // peran Kasir tidak bisa diberikan lagi (keputusan user 2 Des 2026); pengguna KASIR lama ditiru lewat basis data
+    await harusDitolak("buat pengguna berperan KASIR", () =>
+      buatPengguna(formulirPengguna({ nama: "Kasir Uji PT", namaPengguna: `${PREFIKS}kasir`, peran: "KASIR", tambahan: ["SOSMED"], penanda: true })), "Peran Kasir sudah tidak dipakai");
+    await jalankan("buat GUDANG + SOSMED + DESAINER (penanda)", () =>
+      buatPengguna(formulirPengguna({ nama: "Kasir Uji PT", namaPengguna: `${PREFIKS}kasir`, peran: "GUDANG", tambahan: ["SOSMED", "DESAINER", "SOSMED"], penanda: true })),
     );
+    await db.pengguna.update({ where: { namaPengguna: `${PREFIKS}kasir` }, data: { peran: "KASIR" } });
     const kasir = await ambil(`${PREFIKS}kasir`);
     pastikan(sama(kasir.peranTambahan, ["DESAINER", "SOSMED"]), `tambahan tersimpan terurut tanpa duplikat: ${kasir.peranTambahan.join(",")}`);
 
@@ -106,6 +110,9 @@ async function main() {
     pastikan(admin.peranTambahan.length === 0, "tanpa penanda: tambahan kosong");
 
     console.log("=== 2. Ubah pengguna ===");
+    await harusDitolak("ubah ADMIN menjadi KASIR", () =>
+      ubahPengguna(admin.id, formulirPengguna({ nama: "Admin Uji PT", namaPengguna: `${PREFIKS}admin`, peran: "KASIR" })), "Peran Kasir sudah tidak dipakai");
+    pastikan((await ambil(`${PREFIKS}admin`)).peran === "ADMIN", "peran ADMIN tidak berubah");
     // Sesi Pemilik uji menjadi pembanding: perubahan tambahan pengguna lain tidak boleh ikut mencabutnya.
     await buatSesi(admin.id);
     await buatSesi(pemilikId);

@@ -186,7 +186,7 @@ async function main() {
 
   console.log("=== 5. Peran lama lain ===");
   const baruDari = (p: PeranPengguna) => (HAK_BAWAAN[p] as readonly string[]).filter((h) => !kunciSebelumPeleburan(h));
-  pastikan(samaHimpunan(baruDari("KASIR"), ["beranda-keuangan.lihat", "proyek.lihat", "penawaran.ubah", "pesanan.ubah", "uang-muka.ubah", "faktur.ubah", "penerimaan.ubah"]) && HAK_BAWAAN.KASIR.length === 38, "KASIR: tujuh kunci baru, total 38");
+  pastikan(samaHimpunan(baruDari("KASIR"), ["beranda-keuangan.lihat", "proyek.lihat", "penawaran.ubah", "pesanan.ubah", "uang-muka.ubah", "faktur.ubah", "penerimaan.ubah"]) && HAK_BAWAAN.KASIR.length === 37 && !punyaHak("KASIR", "harga.nego"), "KASIR: tujuh kunci baru, total 37 (harga.nego dicabut 2 Des 2026)");
   pastikan(samaUrut(baruDari("GUDANG"), ["perusahaan-gabungan.lihat"]) && HAK_BAWAAN.GUDANG.length === 18, "GUDANG: hanya perusahaan-gabungan.lihat, total 18");
   pastikan(baruDari("KRU").length === 0 && baruDari("GUEST").length === 0 && HAK_BAWAAN.KRU.length === 2 && HAK_BAWAAN.GUEST.length === 2, "KRU dan GUEST tanpa kunci baru, masing-masing 2");
   pastikan(!punyaHak("KASIR", "perusahaan-gabungan.lihat") && !punyaHak("KASIR", "lead.lihat") && !punyaHak("KASIR", "berkas.lihat") && !punyaHak("KASIR", "faktur.setujui"), "KASIR tanpa gabungan, lead, berkas umum, dan setujui faktur");
@@ -207,6 +207,13 @@ async function main() {
   pastikan(punyaHak("PEMILIK", "berkas.akses-penuh") && punyaHak("SUPERADMIN", "berkas.akses-penuh"), "Pemilik dan Superadmin punya berkas.akses-penuh");
   await jalankan("simpan matriks dengan ADMIN|berkas.akses-penuh dicentang", async () => simpanHakAkses(await formulirHalaman(["ADMIN"], (m) => m.set("ADMIN|berkas.akses-penuh", true))));
   pastikan((await db.hakAksesPeran.count()) === 0, "berkas.akses-penuh tidak bisa diberikan ke ADMIN lewat formulir");
+  // harga.nego hanya ADMIN (keputusan user 2 Des 2026): penyesuaian peran lain diabaikan, centangnya tidak disimpan
+  pastikan(PERAN_DAPAT_DIATUR.every((p) => (p === "ADMIN") === punyaHak(p, "harga.nego")), "bawaan harga.nego hanya ADMIN di antara peran yang bisa diatur");
+  pastikan(!hitungHak("GUDANG", [{ hak: "harga.nego", boleh: true }]).includes("harga.nego") && !hitungHak("KASIR", [{ hak: "harga.nego", boleh: true }]).includes("harga.nego"), "penyesuaian harga.nego untuk GUDANG dan KASIR diabaikan");
+  pastikan(!hitungHak("ADMIN", [{ hak: "harga.nego", boleh: false }]).includes("harga.nego"), "ADMIN tetap bisa dicabut harga.nego-nya");
+  await jalankan("simpan matriks dengan KASIR|harga.nego dan GUDANG|harga.nego dicentang", async () =>
+    simpanHakAkses(await formulirHalaman(["KASIR", "GUDANG"], (m) => { m.set("KASIR|harga.nego", true); m.set("GUDANG|harga.nego", true); })));
+  pastikan((await db.hakAksesPeran.count()) === 0, "harga.nego tidak bisa diberikan ke KASIR atau GUDANG lewat formulir");
   await harusDitolak("simpan matriks oleh ADMIN", () => denganEnv({ UJI_PERAN: "ADMIN" }, async () => simpanHakAkses(await formulirHalaman(["ADMIN"]))), "tidak punya hak");
   await harusDitolak("kembalikan bawaan oleh KASIR", () => denganEnv({ UJI_PERAN: "KASIR" }, () => pulihkanHakBawaan()), "tidak punya hak");
 

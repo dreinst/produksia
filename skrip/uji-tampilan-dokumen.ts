@@ -170,8 +170,10 @@ async function uji(mulaiUji: Date) {
   const [bKatalog2, bBebas2] = await db.barisPesananPenjualan.findMany({ where: { pesananId: psjBebas.id }, orderBy: { urutan: "asc" } });
   pastikan(bf2.nama === "Paket Dokumentasi" && bf2.deskripsi === "oleh kasir", `nama yang tidak berubah tidak diperiksa; deskripsi tersimpan (${bf2.nama})`);
   pastikan(bKatalog2.nama === "Jasa Uji Tampilan" && bBebas2.nama === "Transport kru" && bBebas2.keterangan === "oleh kasir", "nama katalog dan nama baris bebas yang sama diterima");
-  await sebagaiPeran("KASIR", () => jalankan("KASIR dengan nego bawaan mengganti nama baris bebas", () => ubahTampilanDokumen("pesanan", psjBebas.id, formulir({ baris: [{ id: bBebas.id, nama: "Transport kru dan alat" }] }))));
-  pastikan((await db.barisPesananPenjualan.findUniqueOrThrow({ where: { id: bBebas.id } })).nama === "Transport kru dan alat", "pemegang harga.nego tetap boleh mengganti nama");
+  // keputusan user 2 Des 2026: harga.nego hanya Admin; KASIR tanpa penyesuaian pun ditolak
+  await sebagaiPeran("KASIR", () => harusDitolak("KASIR (tanpa nego bawaan) mengganti nama baris bebas", () => ubahTampilanDokumen("pesanan", psjBebas.id, formulir({ baris: [{ id: bBebas.id, nama: "Transport kru dan alat" }] })), "Baris bebas (tanpa barang katalog) butuh hak"));
+  await sebagaiPeran("ADMIN", () => jalankan("ADMIN dengan nego bawaan mengganti nama baris bebas", () => ubahTampilanDokumen("pesanan", psjBebas.id, formulir({ baris: [{ id: bBebas.id, nama: "Transport kru dan alat" }] }))));
+  pastikan((await db.barisPesananPenjualan.findUniqueOrThrow({ where: { id: bBebas.id } })).nama === "Transport kru dan alat", "pemegang harga.nego (Admin) tetap boleh mengganti nama");
 
   console.log("=== 4. Nomor cetak faktur yang sudah disetujui ===");
   await sebagaiPeran("KASIR", () => harusDitolak("KASIR mengubah nomor cetak faktur disetujui", () => ubahTampilanDokumen("faktur", fj.id, formulir({ nomorCetak: `${K}/INV/1` })), "hanya bisa diubah pemegang hak setujui faktur"));

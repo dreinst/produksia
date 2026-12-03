@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { wajibHak, PANJANG_KATA_SANDI_MINIMUM } from "@/lib/otentikasi";
-import { DAFTAR_PERAN, KETERANGAN_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, labelPeranPengguna, peranTertinggi } from "@/lib/hakAkses";
+import { DAFTAR_PERAN, KETERANGAN_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, labelPeranPengguna, peranTertinggi, peranUsang } from "@/lib/hakAkses";
 import { buatPenggunaFormulir, buatTautanAturUlangFormulir, tolakPermintaanAturUlangFormulir } from "@/lib/aksi/pengguna";
 import { penggunaTercakup } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -14,7 +14,8 @@ export default async function HalamanPengguna() {
     select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, _count: { select: { sesi: true } } },
     orderBy: [{ peran: "asc" }, { nama: "asc" }],
   });
-  const peranBolehDibuat = DAFTAR_PERAN.filter((p) => !peranTertinggi(p) || peranTertinggi(saya.peran));
+  // peran usang (Kasir) tidak ditawarkan; dokumen penjualan dan nego harga cukup Admin
+  const peranBolehDibuat = DAFTAR_PERAN.filter((p) => !peranUsang(p) && (!peranTertinggi(p) || peranTertinggi(saya.peran)));
   const semuaPermintaan = await db.permintaanAturUlang.findMany({
     where: { status: { in: ["MENUNGGU", "TAUTAN"] } },
     include: { pengguna: { select: { nama: true, namaPengguna: true, peran: true } } },
@@ -181,7 +182,7 @@ export default async function HalamanPengguna() {
             <h2 className="judul-kartu">Arti tiap peran</h2>
             <p className="subjudul-kartu">Superadmin dan Pemilik setara. Admin tidak bisa mengubah akun keduanya.</p>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              {DAFTAR_PERAN.map((p) => (
+              {DAFTAR_PERAN.filter((p) => !peranUsang(p) || semuaPengguna.some((x) => x.peran === p)).map((p) => (
                 <div key={p} className="ubin">
                   <dt className="font-semibold text-slate-900">{LABEL_PERAN[p]}</dt>
                   <dd className="text-xs text-slate-500 mt-0.5">{KETERANGAN_PERAN[p]}</dd>

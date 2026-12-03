@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { wajibAksesPenuh } from "@/lib/perusahaan";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { HAK_BAWAAN, LABEL_PERAN, type Hak } from "@/lib/hakAkses";
+import { HAK_BAWAAN, LABEL_PERAN, hakBolehUntukPeran, type Hak } from "@/lib/hakAkses";
 import { bacaMatriksFormulir, kotakMatriks } from "@/lib/matriksHakAkses";
 
 const HALAMAN = "/pengaturan/hak-akses";
@@ -38,7 +38,8 @@ export async function simpanHakAkses(dataFormulir: FormData) {
       const bawaan = new Set<Hak>(HAK_BAWAAN[peran]);
       for (const hak of kotak) {
         const kunci = `${peran}|${hak}`;
-        const boleh = tercentang.has(kunci);
+        // harga.nego hanya untuk ADMIN: centang di peran lain diabaikan dan penyesuaian lamanya dihapus
+        const boleh = tercentang.has(kunci) && hakBolehUntukPeran(peran, hak);
         const baris = ada.get(kunci);
         if (boleh === bawaan.has(hak)) {
           if (baris) {

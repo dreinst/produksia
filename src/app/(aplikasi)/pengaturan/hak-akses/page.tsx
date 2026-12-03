@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { HAK_BAWAAN, LABEL_PERAN, PERAN_DAPAT_DIATUR, PERAN_TERTINGGI, hitungHak, type Hak } from "@/lib/hakAkses";
+import { HAK_BAWAAN, LABEL_PERAN, PERAN_DAPAT_DIATUR, PERAN_TERTINGGI, hakBolehUntukPeran, hitungHak, type Hak } from "@/lib/hakAkses";
 import { AKSI_MATRIKS, SINGKATAN_AKSI, barisHakLain, barisMatriks, type SelMatriks } from "@/lib/matriksHakAkses";
 import { pulihkanHakBawaanFormulir, simpanHakAksesFormulir } from "@/lib/aksi/hakAkses";
 import type { PeranPengguna } from "@/prisma-klien/enums";
@@ -10,6 +10,7 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 
 const TEKS_TERKUNCI = "Hanya Superadmin/Pemilik, tidak bisa diberikan ke peran lain";
+const TEKS_ADMIN_SAJA = "Hanya Admin (serta Superadmin/Pemilik), tidak bisa diberikan ke peran lain";
 
 export default async function HalamanHakAkses() {
   await wajibHak("hak-akses.kelola");
@@ -20,10 +21,10 @@ export default async function HalamanHakAkses() {
   const hakLain = barisHakLain();
   const lebarBaris = 1 + PERAN_DAPAT_DIATUR.length;
 
-  const Terkunci = () => (
-    <span title={TEKS_TERKUNCI} className="inline-flex">
+  const Terkunci = ({ teks = TEKS_TERKUNCI }: { teks?: string }) => (
+    <span title={teks} className="inline-flex">
       <Ikon nama="lock" className="!text-[14px] text-slate-300" />
-      <span className="sr-only">{TEKS_TERKUNCI}</span>
+      <span className="sr-only">{teks}</span>
     </span>
   );
 
@@ -106,7 +107,7 @@ export default async function HalamanHakAkses() {
                     <td>{b.label} <span className="mono text-xs text-slate-400">{b.hak}</span></td>
                     {PERAN_DAPAT_DIATUR.map((p) => (
                       <td key={p} className="text-center border-l border-slate-200">
-                        {b.terkunci ? <Terkunci /> : <Kotak peran={p} hak={b.hak} label={b.label} />}
+                        {b.terkunci ? <Terkunci /> : !hakBolehUntukPeran(p, b.hak) ? <Terkunci teks={TEKS_ADMIN_SAJA} /> : <Kotak peran={p} hak={b.hak} label={b.label} />}
                       </td>
                     ))}
                   </tr>

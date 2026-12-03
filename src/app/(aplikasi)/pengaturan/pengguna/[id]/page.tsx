@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak, PANJANG_KATA_SANDI_MINIMUM } from "@/lib/otentikasi";
-import { DAFTAR_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, peranTertinggi } from "@/lib/hakAkses";
+import { DAFTAR_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, peranTertinggi, peranUsang } from "@/lib/hakAkses";
 import { aturAksesPerusahaanFormulir, aturUlangKataSandiFormulir, hapusPenggunaFormulir, ubahPenggunaFormulir } from "@/lib/aksi/pengguna";
 import { daftarPerusahaan, idPerusahaanTerakses, penggunaTercakup } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -28,7 +28,8 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
 
   const diriSendiri = pengguna.id === saya.id;
   const bolehSentuh = !peranTertinggi(pengguna.peran) || peranTertinggi(saya.peran);
-  const peranTersedia = DAFTAR_PERAN.filter((p) => !peranTertinggi(p) || peranTertinggi(saya.peran) || p === pengguna.peran);
+  // peran usang (Kasir) hanya tampil untuk pengguna yang memang masih berperan itu
+  const peranTersedia = DAFTAR_PERAN.filter((p) => p === pengguna.peran || (!peranUsang(p) && (!peranTertinggi(p) || peranTertinggi(saya.peran))));
 
   return (
     <div className="space-y-6">

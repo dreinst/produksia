@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
-import { DAFTAR_PERAN, PERAN_TAMBAHAN_BOLEH, PERAN_TERTINGGI, peranTertinggi, type PenggunaSesi } from "@/lib/hakAkses";
+import { DAFTAR_PERAN, LABEL_PERAN, PERAN_TAMBAHAN_BOLEH, PERAN_TERTINGGI, peranTertinggi, peranUsang, type PenggunaSesi } from "@/lib/hakAkses";
 import { bacaEmailOpsional, bacaNamaPengguna, bacaNomorTelepon } from "@/lib/identitasPengguna";
 import { hapusSemuaSesiPengguna, hashKataSandi, periksaKekuatanKataSandi, wajibHakAksi } from "@/lib/otentikasi";
 import type { PeranPengguna } from "@/prisma-klien/enums";
@@ -17,9 +17,11 @@ function bacaTeks(dataFormulir: FormData, nama: string): string {
   return typeof nilai === "string" ? nilai.trim() : "";
 }
 
-function bacaPeran(dataFormulir: FormData): PeranPengguna {
+/** `peranLama` = peran pengguna yang diubah; peran usang (Kasir) hanya boleh dipertahankan, tidak diberikan baru. */
+function bacaPeran(dataFormulir: FormData, peranLama?: PeranPengguna): PeranPengguna {
   const nilai = bacaTeks(dataFormulir, "peran") as PeranPengguna;
   if (!DAFTAR_PERAN.includes(nilai)) throw new Error("Peran tidak dikenal");
+  if (peranUsang(nilai) && nilai !== peranLama) throw new Error(`Peran ${LABEL_PERAN[nilai]} sudah tidak dipakai; pilih Admin untuk dokumen penjualan dan nego harga`);
   return nilai;
 }
 
@@ -92,7 +94,7 @@ export async function ubahPengguna(id: string, dataFormulir: FormData) {
   const nama = bacaTeks(dataFormulir, "nama");
   const namaPengguna = bacaNamaPengguna(bacaTeks(dataFormulir, "namaPengguna"));
   const email = bacaEmailOpsional(bacaTeks(dataFormulir, "email"));
-  const peran = bacaPeran(dataFormulir);
+  const peran = bacaPeran(dataFormulir, sasaran.peran);
   const nomorTelepon = bacaNomorTelepon(bacaTeks(dataFormulir, "nomorTelepon"), peran !== "GUEST");
   const aktif = dataFormulir.get("aktif") === "on";
   const tambahan = bacaPeranTambahan(dataFormulir, peran);

@@ -486,8 +486,10 @@ async function main() {
     await harusDitolak("baris bebas tanpa harga.nego (GUDANG)", async () => pastikanHakBarisBebas(gudang, [{ barangId: "b" }, { barangId: null }]), 'Baris bebas (tanpa barang katalog) butuh hak "Harga jual · boleh nego"');
     pastikanHakBarisBebas(gudang, [{ barangId: "b" }]);
     process.env.UJI_PERAN = "KASIR";
+    await harusDitolak("baris bebas tanpa harga.nego (KASIR, dicabut 2 Des 2026)", async () => pastikanHakBarisBebas((await penggunaSaatIni())!, [{ barangId: null }]), "Baris bebas (tanpa barang katalog) butuh hak");
+    process.env.UJI_PERAN = "ADMIN";
     pastikanHakBarisBebas((await penggunaSaatIni())!, [{ barangId: null }]);
-    console.log("[ok] baris berbarang tanpa harga.nego lolos; KASIR (punya harga.nego) boleh baris bebas");
+    console.log("[ok] baris berbarang tanpa harga.nego lolos; ADMIN (punya harga.nego) boleh baris bebas");
   } finally {
     if (lamaPeran === undefined) delete process.env.UJI_PERAN;
     else process.env.UJI_PERAN = lamaPeran;

@@ -251,7 +251,7 @@ export const HAK_BAWAAN: Record<PeranPengguna, readonly Hak[]> = {
     "data-induk.lihat",
     "data-induk.tulis",
     "persediaan.lihat",
-    "harga.nego",
+    // harga.nego dicabut (keputusan user 2 Des 2026: nego harga cukup Admin)
     // ---- sesudah peleburan HKA (HAK.md §2.1) ----
     "beranda-keuangan.lihat",
     "proyek.lihat",
@@ -315,6 +315,22 @@ export const HAK_BAWAAN: Record<PeranPengguna, readonly Hak[]> = {
 
 export const DAFTAR_PERAN: readonly PeranPengguna[] = ["SUPERADMIN", "PEMILIK", "ADMIN", "KASIR", "GUDANG", "KRU", "GUEST", "SOSMED", "IKLAN", "DESAINER"];
 
+/**
+ * Peran lama yang tidak ditawarkan lagi saat membuat atau mengubah pengguna (keputusan user 2 Des 2026: "untuk itu
+ * cukup admin saja"). Enum, hak bawaan, dan pengguna lama berperan ini tetap ada; pengguna itu boleh tetap berperan
+ * sama, tetapi pengguna lain tidak bisa diberi peran ini.
+ */
+export const PERAN_USANG: readonly PeranPengguna[] = ["KASIR"];
+export function peranUsang(peran: PeranPengguna): boolean {
+  return PERAN_USANG.includes(peran);
+}
+
+/** Hak yang hanya boleh dipegang ADMIN (Superadmin dan Pemilik selalu penuh); penyesuaian untuk peran lain diabaikan. */
+export const HAK_ADMIN_SAJA: readonly Hak[] = ["harga.nego"];
+export function hakBolehUntukPeran(peran: PeranPengguna, hak: string): boolean {
+  return !(HAK_ADMIN_SAJA as readonly string[]).includes(hak) || peran === "ADMIN" || peranTertinggi(peran);
+}
+
 /** Tingkat tertinggi: Superadmin dan Pemilik setara, hanya mereka yang boleh menyentuh akun setingkat ini & hak akses. */
 export const PERAN_TERTINGGI: readonly PeranPengguna[] = ["SUPERADMIN", "PEMILIK"];
 export function peranTertinggi(peran: PeranPengguna): boolean {
@@ -340,7 +356,7 @@ export const KETERANGAN_PERAN: Record<PeranPengguna, string> = {
   SUPERADMIN: "Admin IT. Akses penuh, sama dengan Pemilik, termasuk membalap (bypass) aturan yang membatasi peran lain.",
   PEMILIK: "Akses penuh.",
   ADMIN: "Semua dokumen, laporan, dan rekonsiliasi untuk semua perusahaan, termasuk transaksi antar perusahaan. Di modul baru: lead CRM penuh, anggaran proyek, talangan mitra, pengajuan pembayaran ke mitra, tugas desain (buat dan kerjakan), dan berkas tanpa hapus; konten, iklan, dan bagi hasil hanya dilihat. Tanpa pengaturan, pengguna, hak akses, ketentuan bagi hasil, dan persetujuan pembayaran ke mitra.",
-  KASIR: "Dokumen penjualan, pembelian, kas, dan data induk (tanpa SDM), termasuk membetulkan teks cetak dokumen penjualan dan melihat daftar proyek. Bekerja satu perusahaan sekali waktu: pilih perusahaan di bilah samping. Tanpa laporan dan tanpa hapus.",
+  KASIR: "Dokumen penjualan, pembelian, kas, dan data induk (tanpa SDM), termasuk membetulkan teks cetak dokumen penjualan dan melihat daftar proyek. Bekerja satu perusahaan sekali waktu: pilih perusahaan di bilah samping. Tanpa laporan, tanpa hapus, dan tanpa nego harga. Peran lama: tidak bisa dipilih untuk pengguna lain.",
   GUDANG: "Hanya input/edit stok gudang: surat jalan, terima barang, pindah & penyesuaian stok, peminjaman barang (loading out/in), plus lapor & setujui barang rusak dan kelola Barang/Kategori Barang/Gudang sendiri. Kalau Gudang sendiri yang mau pinjam barang keluar, yang menyetujui hanya Pemilik/Superadmin (lihat pastikanBolehSetujuiPeminjaman di src/lib/persetujuan.ts). Tanpa dokumen penjualan/pembelian lain, tanpa Pelanggan/Pemasok/Bagan Akun/Proyek, tanpa SDM. Bisa melihat stok semua perusahaan sekaligus.",
   KRU: "Hanya Peminjaman Barang (ajukan pinjam & ajukan kembali), menunggu persetujuan Gudang (atau Pemilik/Superadmin). Tidak bisa mengakses halaman lain sama sekali.",
   GUEST: "Tamu/pihak luar. Sama seperti Kru: hanya Peminjaman Barang, menunggu persetujuan Gudang. Tidak wajib nomor WhatsApp saat didaftarkan.",
@@ -357,6 +373,7 @@ export function hitungHak(peran: PeranPengguna, penyesuaian: readonly Penyesuaia
   const hasil = new Set<Hak>(HAK_BAWAAN[peran]);
   for (const p of penyesuaian) {
     if (!(SEMUA_HAK as readonly string[]).includes(p.hak) || p.hak === "hak-akses.kelola") continue;
+    if (p.boleh && !hakBolehUntukPeran(peran, p.hak)) continue;
     if (p.boleh) hasil.add(p.hak as Hak);
     else hasil.delete(p.hak as Hak);
   }

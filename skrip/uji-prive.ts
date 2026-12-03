@@ -70,7 +70,7 @@ async function main() {
   pastikan((await akunPemetaanTambahan(db, "prive-uji")) === null, "pemetaan tambahan terhapus");
 
   console.log("=== 5. Nego harga: harga jual, harga minimum, hak ===");
-  await db.hakAksesPeran.deleteMany({ where: { peran: "KASIR", hak: "harga.nego" } });
+  await db.hakAksesPeran.deleteMany({ where: { peran: { in: ["KASIR", "ADMIN"] }, hak: "harga.nego" } });
   const sisaBarang = await db.barang.findUnique({ where: { kode: "UJI-NEGO" } });
   if (sisaBarang) {
     for (const p of await db.penawaranPenjualan.findMany({ where: { baris: { some: { barangId: sisaBarang.id } } } })) await hapusDokumen("penawaran", p.id).catch(() => undefined);
@@ -84,20 +84,26 @@ async function main() {
   await jalankan("Pemilik: harga 7.000 (di bawah minimum) boleh", () => penawaran(7000));
   pastikan((await jumlahPenawaran()) === 1, "penawaran Pemilik tersimpan");
 
+  // keputusan user 2 Des 2026: harga.nego hanya Admin (Pemilik/Superadmin selalu penuh)
+  process.env.UJI_PERAN = "ADMIN";
+  await jalankan("Admin: nego 9.000 (di atas minimum) boleh", () => penawaran(9000));
+  pastikan((await jumlahPenawaran()) === 2, "penawaran Admin tersimpan");
+  await harusDitolak("Admin: 7.000 di bawah harga minimum", () => penawaran(7000), "harga minimum");
+  await db.hakAksesPeran.create({ data: { peran: "ADMIN", hak: "harga.nego", boleh: false } });
+  await harusDitolak("Admin yang hak negonya dicabut: 9.000 di bawah harga jual", () => penawaran(9000), "harga jual");
+  await db.hakAksesPeran.deleteMany({ where: { peran: "ADMIN", hak: "harga.nego" } });
   process.env.UJI_PERAN = "KASIR";
-  await jalankan("Kasir: nego 9.000 (di atas minimum) boleh", () => penawaran(9000));
-  pastikan((await jumlahPenawaran()) === 2, "penawaran Kasir tersimpan");
-  await harusDitolak("Kasir: 7.000 di bawah harga minimum", () => penawaran(7000), "harga minimum");
-  await db.hakAksesPeran.create({ data: { peran: "KASIR", hak: "harga.nego", boleh: false } });
-  await harusDitolak("Kasir tanpa hak nego: 9.000 di bawah harga jual", () => penawaran(9000), "harga jual");
-  await jalankan("Kasir tanpa hak nego: harga jual 10.000 boleh", () => penawaran(10000));
+  await harusDitolak("Kasir (tanpa harga.nego bawaan): 9.000 di bawah harga jual", () => penawaran(9000), "harga jual");
+  await db.hakAksesPeran.create({ data: { peran: "KASIR", hak: "harga.nego", boleh: true } });
+  await harusDitolak("Kasir dengan penyesuaian harga.nego (diabaikan): 9.000 tetap ditolak", () => penawaran(9000), "harga jual");
+  await jalankan("Kasir: harga jual 10.000 boleh", () => penawaran(10000));
   pastikan((await jumlahPenawaran()) === 3, "penawaran harga jual tersimpan");
   process.env.UJI_PERAN = "GUDANG";
   await harusDitolak("Gudang tidak punya hak penawaran", () => penawaran(10000), "tidak punya hak");
   delete process.env.UJI_PERAN;
 
   console.log("=== Bersih-bersih ===");
-  await db.hakAksesPeran.deleteMany({ where: { peran: "KASIR", hak: "harga.nego" } });
+  await db.hakAksesPeran.deleteMany({ where: { peran: { in: ["KASIR", "ADMIN"] }, hak: "harga.nego" } });
   for (const p of await db.penawaranPenjualan.findMany({ where: { baris: { some: { barangId: barang.id } } } })) await jalankan(`hapus ${p.nomor}`, () => hapusDokumen("penawaran", p.id));
   await db.barang.delete({ where: { id: barang.id } });
   pastikan((await db.barang.count({ where: { kode: "UJI-NEGO" } })) === 0 && (await db.prive.count()) === jumlahPriveAwal, "data uji bersih");

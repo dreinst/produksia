@@ -429,8 +429,10 @@ async function uji(mulaiUji: Date, tahun: number) {
   });
   await db.hakAksesPeran.delete({ where: { peran_hak: { peran: "KASIR", hak: "harga.nego" } } });
   pastikan((await jumlahPenawaran()) === sebelumKasir + 2, "hanya penawaran dengan nama katalog yang sama yang tersimpan");
-  await sebagaiPeran("KASIR", () => jalankan("KASIR dengan harga.nego bawaan mengganti nama barang katalog", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: kamar.id, nama: "Kamar Twin Deluxe", jumlah: 1, harga: 650_000 }] }))));
-  pastikan((await jumlahPenawaran()) === sebelumKasir + 3, "pemegang harga.nego boleh mengganti nama barang katalog");
+  // keputusan user 2 Des 2026: harga.nego hanya Admin, KASIR tidak lagi memegangnya secara bawaan
+  await sebagaiPeran("KASIR", () => harusDitolak("KASIR (tanpa harga.nego bawaan) mengganti nama barang katalog", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: kamar.id, nama: "Kamar Twin Deluxe", jumlah: 1, harga: 650_000 }] })), "Mengganti nama barang Kamar Twin Uji butuh hak"));
+  await sebagaiPeran("ADMIN", () => jalankan("ADMIN dengan harga.nego bawaan mengganti nama barang katalog", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: kamar.id, nama: "Kamar Twin Deluxe", jumlah: 1, harga: 650_000 }] }))));
+  pastikan((await jumlahPenawaran()) === sebelumKasir + 3, "pemegang harga.nego (Admin) boleh mengganti nama barang katalog");
   pastikan(hitungHak("KASIR").includes("faktur.ubah") && !hitungHak("GUDANG").includes("pesanan.ubah") && !hitungHak("KRU").includes("penawaran.lihat"), "KASIR punya faktur.ubah; GUDANG tanpa pesanan.ubah; KRU tanpa penawaran.lihat");
   const dokJual = /^(penawaran|pesanan|faktur|penerimaan|uang-muka)\./;
   pastikan((["SOSMED", "IKLAN", "DESAINER"] as const).every((p) => !hitungHak(p).some((h) => dokJual.test(h))), "SOSMED, IKLAN, DESAINER tanpa kunci dokumen penjualan");
