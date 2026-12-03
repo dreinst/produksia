@@ -261,15 +261,18 @@ export async function catatJurnal(
 
 /**
  * Menandai jurnal dengan proyek/event asal dokumennya (dimensi Laba Rugi per event & LPJ). Baris yang belum berproyek
- * diberi proyek ini; baris yang sudah berproyek tidak diubah. Kepala jurnal mengikuti aturan proyekSeragam.
+ * diberi proyek ini; baris yang sudah berproyek tidak diubah. Kepala jurnal mengikuti aturan proyekSeragam atas proyek
+ * SEMUA baris (tinjauan akhir no. 8: jurnal berproyek X yang ditandai Y tetap X, bukan dikosongkan). Trigger
+ * jurnal_proyek_ke_baris tidak menyalin kepala kosong ke baris.
  */
 export async function tandaiProyek(tx: Tx, jurnal: { id: string } | null | undefined, proyekId: string | null | undefined) {
   if (!jurnal || !proyekId) return;
-  const j = await tx.jurnal.findUniqueOrThrow({ where: { id: jurnal.id }, select: { perusahaanId: true } });
+  const j = await tx.jurnal.findUniqueOrThrow({ where: { id: jurnal.id }, select: { perusahaanId: true, proyekId: true } });
   await pastikanProyekMilik(tx, [proyekId], j.perusahaanId);
   await tx.barisJurnal.updateMany({ where: { jurnalId: jurnal.id, proyekId: null }, data: { proyekId } });
-  const lain = await tx.barisJurnal.count({ where: { jurnalId: jurnal.id, NOT: { proyekId } } });
-  await tx.jurnal.update({ where: { id: jurnal.id }, data: { proyekId: lain === 0 ? proyekId : null } });
+  const baris = await tx.barisJurnal.findMany({ where: { jurnalId: jurnal.id }, select: { proyekId: true } });
+  const kepala = proyekSeragam(baris.map((b) => b.proyekId));
+  if (kepala !== j.proyekId) await tx.jurnal.update({ where: { id: jurnal.id }, data: { proyekId: kepala } });
 }
 
 /** Nilai pokok satu baris: hanya BARANG (jasa tidak punya persediaan). */

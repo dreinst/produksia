@@ -3,7 +3,7 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
-import { catatJurnal } from "../src/lib/akuntansi";
+import { catatJurnal, tandaiProyek } from "../src/lib/akuntansi";
 import { periksaTanpaProyekNegatif, saldoBebanTanpaProyek } from "../src/lib/alokasiBiaya";
 import { buatJurnalManual, buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { buatAlokasiBiayaProyek } from "../src/lib/aksi/alokasiBiaya";
@@ -26,6 +26,7 @@ import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } 
  *  4. Paket aktif tidak boleh memuat komponen titipan atau nonaktif, dari dua arah: mengisi komponen paket aktif, dan
  *     menandai titipan atau menonaktifkan item yang jadi komponen paket aktif; mengaktifkan paket berkomponen kotor.
  *  5. Harga jual dan harga minimum Barang lewat data induk wajib `katalog.kelola`; Gudang tetap bisa mengubah kolom lain.
+ *  6. Jurnal berproyek X yang ditandai proyek Y tidak mengosongkan baris X (tandaiProyek dan trigger jurnal_proyek_ke_baris).
  * Data uji berawalan TTA dan dibuang di awal dan akhir.
  */
 
@@ -240,6 +241,34 @@ async function main() {
     await denganPeran("ADMIN", () => jalankan("Admin (katalog.kelola) mengubah harga", () => ubahDataInduk("barang", gdg.id, isiBarang({ satuan: "roll", hargaJual: 125_000, hargaMinimum: 90_000 }))));
     g = await bacaGdg();
     pastikan(sama(g.hargaJual, 125_000) && sama(g.hargaMinimum, 90_000), "Admin berhasil mengubah harga");
+
+    console.log("=== 6. Jurnal berproyek X ditandai proyek Y ===");
+    const b6 = await db.akun.create({ data: { kode: `${K}-B6`, nama: "Beban Uji Tinjau 6", jenis: "BEBAN" } });
+    const jurnalUji = (ket: string, baris: { proyekId?: string | null }[], proyekId?: string) =>
+      db.$transaction((tx) =>
+        catatJurnal(tx, "JU", `${K} ${ket}`, "KAS_KELUAR", [
+          { akunId: b6.id, debit: D(10_000), kredit: D(0), keterangan: ket, ...baris[0] },
+          { akunId: kas.id, debit: D(0), kredit: D(10_000), keterangan: ket, ...baris[1] },
+        ], { tanggal: new Date(`${tgl("05-10")}T12:00:00`), perusahaanId: "utama", proyekId }),
+      );
+    const prosesBaris = async (id: string) => {
+      const j = await db.jurnal.findUniqueOrThrow({ where: { id }, select: { proyekId: true, baris: { select: { proyekId: true }, orderBy: { debit: "desc" } } } });
+      return { kepala: j.proyekId, baris: j.baris.map((b) => b.proyekId) };
+    };
+    const j6a = (await jurnalUji("seragam A", [{}, {}], prA.id))!;
+    await db.$transaction((tx) => tandaiProyek(tx, j6a, prB.id));
+    let h = await prosesBaris(j6a.id);
+    pastikan(h.kepala === prA.id && h.baris.every((x) => x === prA.id), "kepala A dan semua baris A tetap A sesudah ditandai B");
+    const j6b = (await jurnalUji("A dan kosong", [{ proyekId: prA.id }, { proyekId: null }]))!;
+    // tiru data lama: kepala A padahal satu baris kosong
+    await db.$executeRaw`UPDATE "Jurnal" SET "proyekId" = ${prA.id} WHERE "id" = ${j6b.id}`;
+    await db.$executeRaw`UPDATE "BarisJurnal" SET "proyekId" = NULL WHERE "jurnalId" = ${j6b.id} AND "kredit" > 0`;
+    await db.$transaction((tx) => tandaiProyek(tx, j6b, prB.id));
+    h = await prosesBaris(j6b.id);
+    pastikan(h.kepala === null && h.baris[0] === prA.id && h.baris[1] === prB.id, "baris A tetap A, baris kosong menjadi B, kepala kosong (campuran)");
+    await db.jurnal.update({ where: { id: j6a.id }, data: { proyekId: null } });
+    h = await prosesBaris(j6a.id);
+    pastikan(h.kepala === null && h.baris.every((x) => x === prA.id), "trigger: kepala dikosongkan langsung tidak mengosongkan baris");
   } finally {
     aturPersetujuan(false);
     await bersihkan();
