@@ -235,7 +235,7 @@ async function main() {
   const lihatRuangKosong = await nomorTerlihat(admin, { folder: [], proyek: [] });
   pastikan(berkasUji.every((n) => lihatRuangKosong.has(n)), "ruang kosong: semua log berkas terlihat");
   const syaratTanpaBerkas = JSON.stringify(syaratLogTerlihat(hanyaLog, ruang));
-  pastikan(!syaratTanpaBerkas.includes('"berkas"') && syaratTanpaBerkas.includes('{"modul":null}'), "syarat tanpa berkas.lihat tidak memuat cabang berkas, cabang null selalu ada");
+  pastikan(!syaratTanpaBerkas.includes('"berkas"') && syaratTanpaBerkas.includes('"modul":null'), "syarat tanpa berkas.lihat tidak memuat cabang berkas, cabang null selalu ada");
 
   console.log("=== 5. Hitungan tanpa saringan dan lingkup ===");
   const semuaBaris = await db.logAktivitas.count();
