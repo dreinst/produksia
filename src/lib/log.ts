@@ -8,7 +8,8 @@ import { jenisLampiranTanpaHakLihat } from "@/lib/berkas";
 /*
  * Log aktivitas diperluas (D7 §3.7). Berkas ini TIDAK "use server" dan tidak memakai db langsung: klien basis data
  * selalu dikirim pemanggil (db atau tx), jadi pencatatan ikut transaksi perubahannya.
- * Pencatat lama (logAktivitas.create langsung di aksi lama) tidak diubah dan tetap menulis modul null.
+ * Pencatat lama (logAktivitas.create langsung di aksi lama) tetap menulis modul null, kecuali pencatat SDM yang sejak
+ * perbaikan hak Admin menulis modul "sdm" (lihat JENIS_LOG_SDM).
  */
 
 export type KlienDb = PrismaClient | Prisma.TransactionClient;
@@ -59,6 +60,19 @@ export const DAFTAR_MODUL_LOG = Object.keys(MODUL_LOG) as ModulLog[];
 
 /** Label catatan tanpa modul (catatan lama, akuntansi dan umum). */
 export const LABEL_LOG_TANPA_MODUL = "Akuntansi & umum";
+
+/**
+ * Jenis catatan yang memuat data SDM (gaji, honor, komponen gaji, PPh 21 karyawan, rekening). Pencatat lama menulisnya
+ * tanpa modul, sehingga nilai gaji terlihat bagi semua pemegang log-aktivitas.lihat, termasuk Admin yang tidak punya
+ * hak SDM. Pencatatnya sekarang menulis modul "sdm" dan migrasi 20261208090000_log_sdm memindahkan catatan lama ke
+ * modul itu. syaratLogTerlihat tetap menyaring jenis ini pada catatan tanpa modul sebagai pengaman kedua.
+ */
+export const JENIS_LOG_SDM = ["Penggajian", "KomponenGaji", "Setoran PPh 21", "Karyawan", "Rekening Karyawan"] as const;
+
+/** Syarat catatan tanpa modul yang boleh dilihat: tanpa jenis SDM bila pengguna tidak memegang hak lihat modul sdm. */
+export function syaratLogTanpaModul(bolehSdm: boolean): Prisma.LogAktivitasWhereInput {
+  return bolehSdm ? { modul: null } : { modul: null, jenis: { notIn: [...JENIS_LOG_SDM] } };
+}
 
 export function modulLogSah(nilai: string): nilai is ModulLog {
   return (DAFTAR_MODUL_LOG as readonly string[]).includes(nilai);
@@ -129,7 +143,8 @@ export type RuangTersembunyi = {
 
 /**
  * Syarat Prisma catatan log yang boleh dilihat pengguna (D7 §3.7.4). Cabang { modul: null } wajib ada: tanpa itu
- * "modul" IN (...) membuang semua catatan lama. Baris berkas selalu punya meta.folder dan meta.proyekId, jadi
+ * "modul" IN (...) membuang semua catatan lama. Catatan lama berjenis SDM (JENIS_LOG_SDM) hanya lolos bagi pemegang
+ * sdm.lihat. Baris berkas selalu punya meta.folder dan meta.proyekId, jadi
  * perbandingan path JSON keduanya tidak pernah bernilai NULL.
  * Selain folder dan proyek tersembunyi, catatan berkas juga disaring menurut folder kunci jenis lampirannya (lampiran
  * faktur yang dipindah ke folder lain tetap tersembunyi bila folder FAKTUR tersembunyi) dan menurut hak lihat jenis
@@ -150,7 +165,7 @@ export function syaratLogTerlihat(pengguna: PenggunaSesi, ruang: RuangTersembuny
   ];
   return {
     OR: [
-      { modul: null },
+      syaratLogTanpaModul(boleh.includes("sdm")),
       { modul: { in: boleh.filter((m) => m !== "berkas") } },
       ...(boleh.includes("berkas") ? [{ AND: [{ modul: "berkas" }, ...syaratBerkas] }] : []),
     ],

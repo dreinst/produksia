@@ -105,7 +105,7 @@ function totalDari(baris: DataBaris[]) {
 
 async function catatLogBuat(tx: Prisma.TransactionClient, pengguna: PenggunaSesi, nomor: string, keterangan: string) {
   await tx.logAktivitas.create({
-    data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: "BUAT", jenis: "Penggajian", nomor, keterangan },
+    data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: "BUAT", jenis: "Penggajian", nomor, keterangan, modul: "sdm" },
   });
 }
 
@@ -393,7 +393,7 @@ export async function lunasiHonorEvent(dataFormulir: FormData) {
     const jurnal = await catatJurnalPelunasanHonor(tx, id, akunKasId, tanggal);
     if (!jurnal) throw new Error(`${g.nomor} tidak punya honor crew lepas yang perlu dibayar lewat kas`);
     await tx.penggajian.update({ where: { id }, data: { jurnalPelunasanId: jurnal.id, dilunasiPada: tanggal, dilunasiOlehNama: pengguna.nama, akunKasId } });
-    await tx.logAktivitas.create({ data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: "LUNASI", jenis: "Penggajian", nomor: g.nomor, keterangan: `Honor dilunasi lewat jurnal ${jurnal.nomor}` } });
+    await tx.logAktivitas.create({ data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: "LUNASI", jenis: "Penggajian", nomor: g.nomor, keterangan: `Honor dilunasi lewat jurnal ${jurnal.nomor}`, modul: "sdm" } });
   });
   revalidatePath("/sdm/penggajian");
   revalidatePath(`/sdm/penggajian/${id}`);
@@ -440,7 +440,7 @@ export async function ajukanKomponenGaji(dataFormulir: FormData) {
       diajukanOlehNama: pengguna.nama,
     },
   });
-  await db.logAktivitas.create({ data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: "AJUKAN", jenis: "KomponenGaji", nomor: k.kode, keterangan: `Komponen gaji berlaku ${berlakuMulai}: ${alasan}` } });
+  await db.logAktivitas.create({ data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: "AJUKAN", jenis: "KomponenGaji", nomor: k.kode, keterangan: `Komponen gaji berlaku ${berlakuMulai}: ${alasan}`, modul: "sdm" } });
   revalidatePath("/sdm/komponen-gaji");
   redirect("/sdm/komponen-gaji");
 }
@@ -468,7 +468,7 @@ export async function putuskanKomponenGaji(dataFormulir: FormData) {
       data: { status: setuju ? "DISETUJUI" : "DITOLAK", diputuskanOlehId: idPenggunaTersimpan(pengguna), diputuskanOlehNama: pengguna.nama, diputuskanPada: new Date(), catatanPenolakan: setuju ? null : catatan },
     });
     if (setuju) await segarkanGajiKaryawan(tx, v.karyawanId);
-    await tx.logAktivitas.create({ data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: setuju ? "SETUJUI" : "TOLAK", jenis: "KomponenGaji", nomor: v.karyawan.kode, keterangan: `Komponen gaji berlaku ${v.berlakuMulai}${setuju ? "" : `: ${catatan}`}` } });
+    await tx.logAktivitas.create({ data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi: setuju ? "SETUJUI" : "TOLAK", jenis: "KomponenGaji", nomor: v.karyawan.kode, keterangan: `Komponen gaji berlaku ${v.berlakuMulai}${setuju ? "" : `: ${catatan}`}`, modul: "sdm" } });
   });
   revalidatePath("/sdm/komponen-gaji");
   redirect("/sdm/komponen-gaji");

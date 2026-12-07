@@ -143,9 +143,20 @@ async function hapusJurnal(tx: Tx, jurnalId: string | null | undefined) {
   if (periksa) await periksa();
 }
 
+/** Dokumen SDM yang log hapusnya memuat nilai gaji; ditulis bermodul "sdm" supaya hanya terlihat pemegang sdm.lihat. */
+const JENIS_LOG_SDM_HAPUS: ReadonlySet<JenisDokumen> = new Set(["penggajian", "setoranPph21"]);
+
 async function catatLog(tx: Tx, pengguna: PenggunaSesi, jenis: JenisDokumen, nomor: string, keterangan: string) {
   await tx.logAktivitas.create({
-    data: { penggunaId: pengguna.id === "skrip-uji" ? null : pengguna.id, penggunaNama: pengguna.nama, aksi: "HAPUS", jenis: LABEL[jenis], nomor, keterangan },
+    data: {
+      penggunaId: pengguna.id === "skrip-uji" ? null : pengguna.id,
+      penggunaNama: pengguna.nama,
+      aksi: "HAPUS",
+      jenis: LABEL[jenis],
+      nomor,
+      keterangan,
+      modul: JENIS_LOG_SDM_HAPUS.has(jenis) ? "sdm" : null,
+    },
   });
 }
 

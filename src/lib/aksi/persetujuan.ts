@@ -51,7 +51,7 @@ export async function ajukanDokumen(jenis: JenisPersetujuan, id: string) {
     pastikanTransisi(dok, "MENUNGGU", berkas.label);
     await berkas.simpan(tx, id, dataAjukan(pengguna));
     const rinci = berkas.ringkas ? await berkas.ringkas(tx, id) : "";
-    await catatLogPersetujuan(tx, pengguna, "AJUKAN", berkas.label, dok.nomor, `Diajukan untuk persetujuan${rinci ? `; ${rinci}` : ""}`);
+    await catatLogPersetujuan(tx, pengguna, "AJUKAN", berkas.label, dok.nomor, `Diajukan untuk persetujuan${rinci ? `; ${rinci}` : ""}`, berkas.modulLog ?? null);
     await beritahuPersetujuan(tx, { aksi: "AJUKAN", jenis, id, pelaku: pengguna, nomor: dok.nomor, pengajuId: dok.diajukanOlehId });
   }, { timeout: BATAS_WAKTU_PERSETUJUAN });
 
@@ -78,7 +78,7 @@ export async function setujuiDokumen(jenis: JenisPersetujuan, id: string) {
     await berkas.posting(tx, id);
     await berkas.simpan(tx, id, dataSetujui(pengguna));
     const rinci = berkas.ringkas ? await berkas.ringkas(tx, id) : "";
-    await catatLogPersetujuan(tx, pengguna, "SETUJUI", berkas.label, dok.nomor, `Disetujui, jurnal dicatat${rinci ? `; ${rinci}` : ""}`);
+    await catatLogPersetujuan(tx, pengguna, "SETUJUI", berkas.label, dok.nomor, `Disetujui, jurnal dicatat${rinci ? `; ${rinci}` : ""}`, berkas.modulLog ?? null);
     await beritahuPersetujuan(tx, { aksi: "SETUJUI", jenis, id, pelaku: pengguna, nomor: dok.nomor, pengajuId: dok.diajukanOlehId });
   }, { timeout: BATAS_WAKTU_PERSETUJUAN });
 
@@ -100,7 +100,7 @@ export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan:
     pastikanTransisi(dok, "DITOLAK", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     await berkas.simpan(tx, id, dataTolak(pengguna, alasan));
-    await catatLogPersetujuan(tx, pengguna, "TOLAK", berkas.label, dok.nomor, `Ditolak: ${alasan}`);
+    await catatLogPersetujuan(tx, pengguna, "TOLAK", berkas.label, dok.nomor, `Ditolak: ${alasan}`, berkas.modulLog ?? null);
     await beritahuPersetujuan(tx, { aksi: "TOLAK", jenis, id, pelaku: pengguna, nomor: dok.nomor, pengajuId: dok.diajukanOlehId, catatan: alasan });
   }, { timeout: BATAS_WAKTU_PERSETUJUAN });
 

@@ -169,6 +169,7 @@ export async function buatPenggajian(dataFormulir: FormData) {
         jenis: "Penggajian",
         nomor,
         keterangan: `${ringkasanPenggajian({ periode, totalGajiPokok, totalTunjangan, totalPotongan, totalDibayar, baris: barisTersimpan })}${perluPersetujuan ? "; masih draf, jurnal dicatat setelah disetujui" : ""}`,
+        modul: "sdm",
       },
     });
   });

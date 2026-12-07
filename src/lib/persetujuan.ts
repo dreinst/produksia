@@ -8,6 +8,7 @@ import { D, format, type Desimal } from "@/lib/uang";
 import { pastikanPeminjamanSendiri } from "@/lib/peminjaman";
 import { bandingId, kunciStokUrut, kurangiStok, labelBarang, pastikanStokTersedia, perbaruiHargaRata } from "@/lib/stok";
 import { catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
+import type { ModulLog } from "@/lib/log";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { alokasiNomorCetak, simpanNomorCetak } from "@/lib/nomorCetak";
 import { postingPembayaranMitra, postingTalanganMitra } from "@/lib/jurnalMitra";
@@ -174,9 +175,11 @@ export async function catatLogPersetujuan(
   label: string,
   nomor: string,
   keterangan: string,
+  /** Modul log; null = catatan akuntansi umum (perilaku lama). Dokumen SDM wajib "sdm" supaya nilai gaji tidak terlihat Admin. */
+  modul: ModulLog | null = null,
 ) {
   await tx.logAktivitas.create({
-    data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi, jenis: label, nomor, keterangan },
+    data: { penggunaId: idPenggunaTersimpan(pengguna), penggunaNama: pengguna.nama, aksi, jenis: label, nomor, keterangan, modul },
   });
 }
 
@@ -211,6 +214,8 @@ type Berkas = {
   posting: (tx: Tx, id: string) => Promise<void>;
   /** Keterangan tambahan untuk log aktivitas. */
   ringkas?: (tx: Tx, id: string) => Promise<string>;
+  /** Modul log aktivitas (lihat catatLogPersetujuan); tidak diisi = catatan tanpa modul. */
+  modulLog?: ModulLog;
   /**
    * Penjaga tambahan di luar hak `${kode}.setujui` biasa, dijalankan sebelum posting. Dipakai
    * Peminjaman Barang: kalau pengaju berperan GUDANG, yang boleh menyetujui HANYA Pemilik/Superadmin
@@ -555,6 +560,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
   penggajian: {
     label: "Penggajian",
     kode: "penggajian",
+    modulLog: "sdm",
     jalur: ["/sdm/penggajian", "/buku-besar/jurnal"],
     kunci: kunciBaris("Penggajian"),
     baca: (tx, id) => tx.penggajian.findUnique({ where: { id }, select: pilihPersetujuan }),
@@ -605,6 +611,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
   setoranPph21: {
     label: "Setoran PPh 21",
     kode: "penggajian",
+    modulLog: "sdm",
     jalur: ["/sdm/setoran-pph21", "/sdm/penggajian", "/buku-besar/jurnal"],
     kunci: kunciBaris("SetoranPph21"),
     baca: (tx, id) => tx.setoranPph21.findUnique({ where: { id }, select: pilihPersetujuan }),

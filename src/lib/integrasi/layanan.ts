@@ -222,7 +222,7 @@ export async function terimaRekap(data: unknown): Promise<Jawaban> {
         await tx.barisPenggajian.deleteMany({ where: { penggajianId: g.id } });
         await tx.penggajian.delete({ where: { id: g.id } });
         await tx.logAktivitas.create({
-          data: { penggunaNama: "Integrasi absen", aksi: "HAPUS", jenis: "Penggajian", nomor: g.nomor, keterangan: `Draf Honor Event dihapus otomatis karena rekap acara #${absenEventId} diganti versi ${versi}` },
+          data: { penggunaNama: "Integrasi absen", aksi: "HAPUS", jenis: "Penggajian", nomor: g.nomor, keterangan: `Draf Honor Event dihapus otomatis karena rekap acara #${absenEventId} diganti versi ${versi}`, modul: "sdm" },
         });
       }
     }
