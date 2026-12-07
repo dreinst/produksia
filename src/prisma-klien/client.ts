@@ -742,3 +742,13 @@ export type AlokasiBiayaProyek = Prisma.AlokasiBiayaProyekModel
  * Satu proyek tujuan di Alokasi Biaya Proyek. Proyek wajib milik perusahaan dokumen dan tidak berulang.
  */
 export type BarisAlokasiBiayaProyek = Prisma.BarisAlokasiBiayaProyekModel
+/**
+ * Model PengajuanPerubahan
+ * Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
+ * dan tutup atau buka kembali tahun buku yang dilakukan selain Pemilik/Superadmin baru berlaku setelah disetujui.
+ * Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
+ * DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
+ * berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
+ * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan.
+ */
+export type PengajuanPerubahan = Prisma.PengajuanPerubahanModel

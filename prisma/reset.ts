@@ -97,6 +97,7 @@ async function main() {
   await db.pengaturanDokumenPenjualan.deleteMany();
   await db.kopSurat.deleteMany();
   await db.tutupBuku.deleteMany();
+  await db.pengajuanPerubahan.deleteMany();
   await db.barisJurnal.deleteMany();
   await db.jurnal.deleteMany();
   await db.pemetaanAkun.deleteMany();

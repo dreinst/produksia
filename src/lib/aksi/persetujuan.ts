@@ -74,13 +74,13 @@ export async function setujuiDokumen(jenis: JenisPersetujuan, id: string) {
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     if (berkas.pastikanBolehSetujui) await berkas.pastikanBolehSetujui(tx, id, pengguna);
     // Dokumen bertanggal tahun yang sudah ditutup tidak boleh dibukukan; menolaknya tetap boleh (pembersihan)
-    await pastikanTahunTerbuka(tx, dok.tanggal);
-    await berkas.posting(tx, id);
+    if (berkas.periksaTahunBuku !== false) await pastikanTahunTerbuka(tx, dok.tanggal);
+    await berkas.posting(tx, id, pengguna);
     await berkas.simpan(tx, id, dataSetujui(pengguna));
     const rinci = berkas.ringkas ? await berkas.ringkas(tx, id) : "";
-    await catatLogPersetujuan(tx, pengguna, "SETUJUI", berkas.label, dok.nomor, `Disetujui, jurnal dicatat${rinci ? `; ${rinci}` : ""}`, berkas.modulLog ?? null);
+    await catatLogPersetujuan(tx, pengguna, "SETUJUI", berkas.label, dok.nomor, `${berkas.pesanSetujui ?? "Disetujui, jurnal dicatat"}${rinci ? `; ${rinci}` : ""}`, berkas.modulLog ?? null);
     await beritahuPersetujuan(tx, { aksi: "SETUJUI", jenis, id, pelaku: pengguna, nomor: dok.nomor, pengajuId: dok.diajukanOlehId });
-  }, { timeout: BATAS_WAKTU_PERSETUJUAN });
+  }, { timeout: BATAS_WAKTU_PERSETUJUAN, ...berkas.opsiTransaksi });
 
   await segarkan(jenis);
 }

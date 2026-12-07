@@ -418,6 +418,7 @@ export type PerusahaanWhereInput = {
   penggajian?: Prisma.PenggajianListRelationFilter
   pphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
   tutupBuku?: Prisma.TutupBukuPerusahaanListRelationFilter
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanListRelationFilter
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanListRelationFilter
   berkas?: Prisma.BerkasListRelationFilter
@@ -499,6 +500,7 @@ export type PerusahaanOrderByWithRelationInput = {
   penggajian?: Prisma.PenggajianOrderByRelationAggregateInput
   pphFinalBulanan?: Prisma.PphFinalBulananOrderByRelationAggregateInput
   tutupBuku?: Prisma.TutupBukuPerusahaanOrderByRelationAggregateInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanOrderByRelationAggregateInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanOrderByRelationAggregateInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanOrderByRelationAggregateInput
   berkas?: Prisma.BerkasOrderByRelationAggregateInput
@@ -583,6 +585,7 @@ export type PerusahaanWhereUniqueInput = Prisma.AtLeast<{
   penggajian?: Prisma.PenggajianListRelationFilter
   pphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
   tutupBuku?: Prisma.TutupBukuPerusahaanListRelationFilter
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanListRelationFilter
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanListRelationFilter
   berkas?: Prisma.BerkasListRelationFilter
@@ -730,6 +733,7 @@ export type PerusahaanCreateInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -811,6 +815,7 @@ export type PerusahaanUncheckedCreateInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -892,6 +897,7 @@ export type PerusahaanUpdateInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -973,6 +979,7 @@ export type PerusahaanUncheckedUpdateInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -1938,6 +1945,20 @@ export type PerusahaanUpdateOneRequiredWithoutAlokasiBiayaNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PerusahaanUpdateToOneWithWhereWithoutAlokasiBiayaInput, Prisma.PerusahaanUpdateWithoutAlokasiBiayaInput>, Prisma.PerusahaanUncheckedUpdateWithoutAlokasiBiayaInput>
 }
 
+export type PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput = {
+  create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutPengajuanPerubahanInput, Prisma.PerusahaanUncheckedCreateWithoutPengajuanPerubahanInput>
+  connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutPengajuanPerubahanInput
+  connect?: Prisma.PerusahaanWhereUniqueInput
+}
+
+export type PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput = {
+  create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutPengajuanPerubahanInput, Prisma.PerusahaanUncheckedCreateWithoutPengajuanPerubahanInput>
+  connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutPengajuanPerubahanInput
+  upsert?: Prisma.PerusahaanUpsertWithoutPengajuanPerubahanInput
+  connect?: Prisma.PerusahaanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerusahaanUpdateToOneWithWhereWithoutPengajuanPerubahanInput, Prisma.PerusahaanUpdateWithoutPengajuanPerubahanInput>, Prisma.PerusahaanUncheckedUpdateWithoutPengajuanPerubahanInput>
+}
+
 export type PerusahaanCreateWithoutSesiAktifInput = {
   id?: string
   kode: string
@@ -1995,6 +2016,7 @@ export type PerusahaanCreateWithoutSesiAktifInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -2075,6 +2097,7 @@ export type PerusahaanUncheckedCreateWithoutSesiAktifInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2171,6 +2194,7 @@ export type PerusahaanUpdateWithoutSesiAktifInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -2251,6 +2275,7 @@ export type PerusahaanUncheckedUpdateWithoutSesiAktifInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -2331,6 +2356,7 @@ export type PerusahaanCreateWithoutTutupBukuInput = {
   prive?: Prisma.PriveCreateNestedManyWithoutPerusahaanInput
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -2411,6 +2437,7 @@ export type PerusahaanUncheckedCreateWithoutTutupBukuInput = {
   prive?: Prisma.PriveUncheckedCreateNestedManyWithoutPerusahaanInput
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2507,6 +2534,7 @@ export type PerusahaanUpdateWithoutTutupBukuInput = {
   prive?: Prisma.PriveUpdateManyWithoutPerusahaanNestedInput
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -2587,6 +2615,7 @@ export type PerusahaanUncheckedUpdateWithoutTutupBukuInput = {
   prive?: Prisma.PriveUncheckedUpdateManyWithoutPerusahaanNestedInput
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -2668,6 +2697,7 @@ export type PerusahaanCreateWithoutAntarSebagaiPemberiInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
   notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPerusahaanInput
@@ -2748,6 +2778,7 @@ export type PerusahaanUncheckedCreateWithoutAntarSebagaiPemberiInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
   notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2833,6 +2864,7 @@ export type PerusahaanCreateWithoutAntarSebagaiPenerimaInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
   notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPerusahaanInput
@@ -2913,6 +2945,7 @@ export type PerusahaanUncheckedCreateWithoutAntarSebagaiPenerimaInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
   notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3009,6 +3042,7 @@ export type PerusahaanUpdateWithoutAntarSebagaiPemberiInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
   notifikasi?: Prisma.NotifikasiUpdateManyWithoutPerusahaanNestedInput
@@ -3089,6 +3123,7 @@ export type PerusahaanUncheckedUpdateWithoutAntarSebagaiPemberiInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
   notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3180,6 +3215,7 @@ export type PerusahaanUpdateWithoutAntarSebagaiPenerimaInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
   notifikasi?: Prisma.NotifikasiUpdateManyWithoutPerusahaanNestedInput
@@ -3260,6 +3296,7 @@ export type PerusahaanUncheckedUpdateWithoutAntarSebagaiPenerimaInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
   notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3339,6 +3376,7 @@ export type PerusahaanCreateWithoutKaryawanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -3419,6 +3457,7 @@ export type PerusahaanUncheckedCreateWithoutKaryawanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3515,6 +3554,7 @@ export type PerusahaanUpdateWithoutKaryawanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -3595,6 +3635,7 @@ export type PerusahaanUncheckedUpdateWithoutKaryawanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3675,6 +3716,7 @@ export type PerusahaanCreateWithoutAksesPenggunaInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -3755,6 +3797,7 @@ export type PerusahaanUncheckedCreateWithoutAksesPenggunaInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3851,6 +3894,7 @@ export type PerusahaanUpdateWithoutAksesPenggunaInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -3931,6 +3975,7 @@ export type PerusahaanUncheckedUpdateWithoutAksesPenggunaInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4011,6 +4056,7 @@ export type PerusahaanCreateWithoutProyekInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -4091,6 +4137,7 @@ export type PerusahaanUncheckedCreateWithoutProyekInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4187,6 +4234,7 @@ export type PerusahaanUpdateWithoutProyekInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -4267,6 +4315,7 @@ export type PerusahaanUncheckedUpdateWithoutProyekInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4347,6 +4396,7 @@ export type PerusahaanCreateWithoutGudangInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -4427,6 +4477,7 @@ export type PerusahaanUncheckedCreateWithoutGudangInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4523,6 +4574,7 @@ export type PerusahaanUpdateWithoutGudangInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -4603,6 +4655,7 @@ export type PerusahaanUncheckedUpdateWithoutGudangInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4683,6 +4736,7 @@ export type PerusahaanCreateWithoutBarangInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -4763,6 +4817,7 @@ export type PerusahaanUncheckedCreateWithoutBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4859,6 +4914,7 @@ export type PerusahaanUpdateWithoutBarangInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -4939,6 +4995,7 @@ export type PerusahaanUncheckedUpdateWithoutBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5019,6 +5076,7 @@ export type PerusahaanCreateWithoutPenawaranPenjualanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -5099,6 +5157,7 @@ export type PerusahaanUncheckedCreateWithoutPenawaranPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5195,6 +5254,7 @@ export type PerusahaanUpdateWithoutPenawaranPenjualanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -5275,6 +5335,7 @@ export type PerusahaanUncheckedUpdateWithoutPenawaranPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5355,6 +5416,7 @@ export type PerusahaanCreateWithoutPesananPenjualanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -5435,6 +5497,7 @@ export type PerusahaanUncheckedCreateWithoutPesananPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5531,6 +5594,7 @@ export type PerusahaanUpdateWithoutPesananPenjualanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -5611,6 +5675,7 @@ export type PerusahaanUncheckedUpdateWithoutPesananPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5691,6 +5756,7 @@ export type PerusahaanCreateWithoutPengirimanPesananInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -5771,6 +5837,7 @@ export type PerusahaanUncheckedCreateWithoutPengirimanPesananInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5867,6 +5934,7 @@ export type PerusahaanUpdateWithoutPengirimanPesananInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -5947,6 +6015,7 @@ export type PerusahaanUncheckedUpdateWithoutPengirimanPesananInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6027,6 +6096,7 @@ export type PerusahaanCreateWithoutFakturPenjualanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -6107,6 +6177,7 @@ export type PerusahaanUncheckedCreateWithoutFakturPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6203,6 +6274,7 @@ export type PerusahaanUpdateWithoutFakturPenjualanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -6283,6 +6355,7 @@ export type PerusahaanUncheckedUpdateWithoutFakturPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6363,6 +6436,7 @@ export type PerusahaanCreateWithoutUangMukaPelangganInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -6443,6 +6517,7 @@ export type PerusahaanUncheckedCreateWithoutUangMukaPelangganInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6539,6 +6614,7 @@ export type PerusahaanUpdateWithoutUangMukaPelangganInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -6619,6 +6695,7 @@ export type PerusahaanUncheckedUpdateWithoutUangMukaPelangganInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6699,6 +6776,7 @@ export type PerusahaanCreateWithoutPenerimaanPenjualanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -6779,6 +6857,7 @@ export type PerusahaanUncheckedCreateWithoutPenerimaanPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6875,6 +6954,7 @@ export type PerusahaanUpdateWithoutPenerimaanPenjualanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -6955,6 +7035,7 @@ export type PerusahaanUncheckedUpdateWithoutPenerimaanPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7035,6 +7116,7 @@ export type PerusahaanCreateWithoutReturPenjualanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -7115,6 +7197,7 @@ export type PerusahaanUncheckedCreateWithoutReturPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7211,6 +7294,7 @@ export type PerusahaanUpdateWithoutReturPenjualanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -7291,6 +7375,7 @@ export type PerusahaanUncheckedUpdateWithoutReturPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7371,6 +7456,7 @@ export type PerusahaanCreateWithoutPesananPembelianInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -7451,6 +7537,7 @@ export type PerusahaanUncheckedCreateWithoutPesananPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7547,6 +7634,7 @@ export type PerusahaanUpdateWithoutPesananPembelianInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -7627,6 +7715,7 @@ export type PerusahaanUncheckedUpdateWithoutPesananPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7707,6 +7796,7 @@ export type PerusahaanCreateWithoutPenerimaanBarangInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -7787,6 +7877,7 @@ export type PerusahaanUncheckedCreateWithoutPenerimaanBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7883,6 +7974,7 @@ export type PerusahaanUpdateWithoutPenerimaanBarangInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -7963,6 +8055,7 @@ export type PerusahaanUncheckedUpdateWithoutPenerimaanBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8043,6 +8136,7 @@ export type PerusahaanCreateWithoutFakturPembelianInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -8123,6 +8217,7 @@ export type PerusahaanUncheckedCreateWithoutFakturPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8219,6 +8314,7 @@ export type PerusahaanUpdateWithoutFakturPembelianInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -8299,6 +8395,7 @@ export type PerusahaanUncheckedUpdateWithoutFakturPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8379,6 +8476,7 @@ export type PerusahaanCreateWithoutPembayaranPembelianInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -8459,6 +8557,7 @@ export type PerusahaanUncheckedCreateWithoutPembayaranPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8555,6 +8654,7 @@ export type PerusahaanUpdateWithoutPembayaranPembelianInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -8635,6 +8735,7 @@ export type PerusahaanUncheckedUpdateWithoutPembayaranPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8715,6 +8816,7 @@ export type PerusahaanCreateWithoutReturPembelianInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -8795,6 +8897,7 @@ export type PerusahaanUncheckedCreateWithoutReturPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8891,6 +8994,7 @@ export type PerusahaanUpdateWithoutReturPembelianInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -8971,6 +9075,7 @@ export type PerusahaanUncheckedUpdateWithoutReturPembelianInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9051,6 +9156,7 @@ export type PerusahaanCreateWithoutAkunInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -9131,6 +9237,7 @@ export type PerusahaanUncheckedCreateWithoutAkunInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9227,6 +9334,7 @@ export type PerusahaanUpdateWithoutAkunInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -9307,6 +9415,7 @@ export type PerusahaanUncheckedUpdateWithoutAkunInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9387,6 +9496,7 @@ export type PerusahaanCreateWithoutJurnalInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -9467,6 +9577,7 @@ export type PerusahaanUncheckedCreateWithoutJurnalInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9563,6 +9674,7 @@ export type PerusahaanUpdateWithoutJurnalInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -9643,6 +9755,7 @@ export type PerusahaanUncheckedUpdateWithoutJurnalInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9723,6 +9836,7 @@ export type PerusahaanCreateWithoutDokumenKasInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -9803,6 +9917,7 @@ export type PerusahaanUncheckedCreateWithoutDokumenKasInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9899,6 +10014,7 @@ export type PerusahaanUpdateWithoutDokumenKasInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -9979,6 +10095,7 @@ export type PerusahaanUncheckedUpdateWithoutDokumenKasInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10059,6 +10176,7 @@ export type PerusahaanCreateWithoutAsetTetapInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -10139,6 +10257,7 @@ export type PerusahaanUncheckedCreateWithoutAsetTetapInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10235,6 +10354,7 @@ export type PerusahaanUpdateWithoutAsetTetapInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -10315,6 +10435,7 @@ export type PerusahaanUncheckedUpdateWithoutAsetTetapInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10395,6 +10516,7 @@ export type PerusahaanCreateWithoutPindahBarangInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -10475,6 +10597,7 @@ export type PerusahaanUncheckedCreateWithoutPindahBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10571,6 +10694,7 @@ export type PerusahaanUpdateWithoutPindahBarangInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -10651,6 +10775,7 @@ export type PerusahaanUncheckedUpdateWithoutPindahBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10731,6 +10856,7 @@ export type PerusahaanCreateWithoutPenyesuaianPersediaanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -10811,6 +10937,7 @@ export type PerusahaanUncheckedCreateWithoutPenyesuaianPersediaanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10907,6 +11034,7 @@ export type PerusahaanUpdateWithoutPenyesuaianPersediaanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -10987,6 +11115,7 @@ export type PerusahaanUncheckedUpdateWithoutPenyesuaianPersediaanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11067,6 +11196,7 @@ export type PerusahaanCreateWithoutPeminjamanBarangInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -11147,6 +11277,7 @@ export type PerusahaanUncheckedCreateWithoutPeminjamanBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11243,6 +11374,7 @@ export type PerusahaanUpdateWithoutPeminjamanBarangInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -11323,6 +11455,7 @@ export type PerusahaanUncheckedUpdateWithoutPeminjamanBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11403,6 +11536,7 @@ export type PerusahaanCreateWithoutLaporanKerusakanBarangInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -11483,6 +11617,7 @@ export type PerusahaanUncheckedCreateWithoutLaporanKerusakanBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11579,6 +11714,7 @@ export type PerusahaanUpdateWithoutLaporanKerusakanBarangInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -11659,6 +11795,7 @@ export type PerusahaanUncheckedUpdateWithoutLaporanKerusakanBarangInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11739,6 +11876,7 @@ export type PerusahaanCreateWithoutPengaturanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -11819,6 +11957,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11915,6 +12054,7 @@ export type PerusahaanUpdateWithoutPengaturanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -11995,6 +12135,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12075,6 +12216,7 @@ export type PerusahaanCreateWithoutPphFinalBulananInput = {
   prive?: Prisma.PriveCreateNestedManyWithoutPerusahaanInput
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -12155,6 +12297,7 @@ export type PerusahaanUncheckedCreateWithoutPphFinalBulananInput = {
   prive?: Prisma.PriveUncheckedCreateNestedManyWithoutPerusahaanInput
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12251,6 +12394,7 @@ export type PerusahaanUpdateWithoutPphFinalBulananInput = {
   prive?: Prisma.PriveUpdateManyWithoutPerusahaanNestedInput
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -12331,6 +12475,7 @@ export type PerusahaanUncheckedUpdateWithoutPphFinalBulananInput = {
   prive?: Prisma.PriveUncheckedUpdateManyWithoutPerusahaanNestedInput
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12411,6 +12556,7 @@ export type PerusahaanCreateWithoutPriveInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -12491,6 +12637,7 @@ export type PerusahaanUncheckedCreateWithoutPriveInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12587,6 +12734,7 @@ export type PerusahaanUpdateWithoutPriveInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -12667,6 +12815,7 @@ export type PerusahaanUncheckedUpdateWithoutPriveInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12747,6 +12896,7 @@ export type PerusahaanCreateWithoutPenggajianInput = {
   prive?: Prisma.PriveCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -12827,6 +12977,7 @@ export type PerusahaanUncheckedCreateWithoutPenggajianInput = {
   prive?: Prisma.PriveUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12923,6 +13074,7 @@ export type PerusahaanUpdateWithoutPenggajianInput = {
   prive?: Prisma.PriveUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -13003,6 +13155,7 @@ export type PerusahaanUncheckedUpdateWithoutPenggajianInput = {
   prive?: Prisma.PriveUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13084,6 +13237,7 @@ export type PerusahaanCreateWithoutBerkasInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPerusahaanInput
@@ -13164,6 +13318,7 @@ export type PerusahaanUncheckedCreateWithoutBerkasInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13260,6 +13415,7 @@ export type PerusahaanUpdateWithoutBerkasInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   notifikasi?: Prisma.NotifikasiUpdateManyWithoutPerusahaanNestedInput
@@ -13340,6 +13496,7 @@ export type PerusahaanUncheckedUpdateWithoutBerkasInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13420,6 +13577,7 @@ export type PerusahaanCreateWithoutNotifikasiInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -13500,6 +13658,7 @@ export type PerusahaanUncheckedCreateWithoutNotifikasiInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13596,6 +13755,7 @@ export type PerusahaanUpdateWithoutNotifikasiInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -13676,6 +13836,7 @@ export type PerusahaanUncheckedUpdateWithoutNotifikasiInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13756,6 +13917,7 @@ export type PerusahaanCreateWithoutRencanaTerminInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -13836,6 +13998,7 @@ export type PerusahaanUncheckedCreateWithoutRencanaTerminInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13932,6 +14095,7 @@ export type PerusahaanUpdateWithoutRencanaTerminInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -14012,6 +14176,7 @@ export type PerusahaanUncheckedUpdateWithoutRencanaTerminInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14092,6 +14257,7 @@ export type PerusahaanCreateWithoutFormatNomorInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -14172,6 +14338,7 @@ export type PerusahaanUncheckedCreateWithoutFormatNomorInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14268,6 +14435,7 @@ export type PerusahaanUpdateWithoutFormatNomorInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -14348,6 +14516,7 @@ export type PerusahaanUncheckedUpdateWithoutFormatNomorInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14428,6 +14597,7 @@ export type PerusahaanCreateWithoutPenghitungNomorInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -14508,6 +14678,7 @@ export type PerusahaanUncheckedCreateWithoutPenghitungNomorInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14604,6 +14775,7 @@ export type PerusahaanUpdateWithoutPenghitungNomorInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -14684,6 +14856,7 @@ export type PerusahaanUncheckedUpdateWithoutPenghitungNomorInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14764,6 +14937,7 @@ export type PerusahaanCreateWithoutPengaturanDokumenPenjualanInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -14844,6 +15018,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanDokumenPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14940,6 +15115,7 @@ export type PerusahaanUpdateWithoutPengaturanDokumenPenjualanInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -15020,6 +15196,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanDokumenPenjualanInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15100,6 +15277,7 @@ export type PerusahaanCreateWithoutKopSuratInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -15180,6 +15358,7 @@ export type PerusahaanUncheckedCreateWithoutKopSuratInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15276,6 +15455,7 @@ export type PerusahaanUpdateWithoutKopSuratInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -15356,6 +15536,7 @@ export type PerusahaanUncheckedUpdateWithoutKopSuratInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15436,6 +15617,7 @@ export type PerusahaanCreateWithoutTahapLeadInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -15516,6 +15698,7 @@ export type PerusahaanUncheckedCreateWithoutTahapLeadInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15612,6 +15795,7 @@ export type PerusahaanUpdateWithoutTahapLeadInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -15692,6 +15876,7 @@ export type PerusahaanUncheckedUpdateWithoutTahapLeadInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15772,6 +15957,7 @@ export type PerusahaanCreateWithoutSumberLeadInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -15852,6 +16038,7 @@ export type PerusahaanUncheckedCreateWithoutSumberLeadInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15948,6 +16135,7 @@ export type PerusahaanUpdateWithoutSumberLeadInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -16028,6 +16216,7 @@ export type PerusahaanUncheckedUpdateWithoutSumberLeadInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16108,6 +16297,7 @@ export type PerusahaanCreateWithoutLeadInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -16188,6 +16378,7 @@ export type PerusahaanUncheckedCreateWithoutLeadInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16284,6 +16475,7 @@ export type PerusahaanUpdateWithoutLeadInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -16364,6 +16556,7 @@ export type PerusahaanUncheckedUpdateWithoutLeadInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16444,6 +16637,7 @@ export type PerusahaanCreateWithoutTindakLanjutInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -16524,6 +16718,7 @@ export type PerusahaanUncheckedCreateWithoutTindakLanjutInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16620,6 +16815,7 @@ export type PerusahaanUpdateWithoutTindakLanjutInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -16700,6 +16896,7 @@ export type PerusahaanUncheckedUpdateWithoutTindakLanjutInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16780,6 +16977,7 @@ export type PerusahaanCreateWithoutTalanganMitraInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -16860,6 +17058,7 @@ export type PerusahaanUncheckedCreateWithoutTalanganMitraInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16956,6 +17155,7 @@ export type PerusahaanUpdateWithoutTalanganMitraInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -17036,6 +17236,7 @@ export type PerusahaanUncheckedUpdateWithoutTalanganMitraInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17116,6 +17317,7 @@ export type PerusahaanCreateWithoutPembayaranMitraInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -17196,6 +17398,7 @@ export type PerusahaanUncheckedCreateWithoutPembayaranMitraInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17292,6 +17495,7 @@ export type PerusahaanUpdateWithoutPembayaranMitraInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -17372,6 +17576,7 @@ export type PerusahaanUncheckedUpdateWithoutPembayaranMitraInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17452,6 +17657,7 @@ export type PerusahaanCreateWithoutKontenInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -17532,6 +17738,7 @@ export type PerusahaanUncheckedCreateWithoutKontenInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17628,6 +17835,7 @@ export type PerusahaanUpdateWithoutKontenInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -17708,6 +17916,7 @@ export type PerusahaanUncheckedUpdateWithoutKontenInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17788,6 +17997,7 @@ export type PerusahaanCreateWithoutTugasDesainInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -17868,6 +18078,7 @@ export type PerusahaanUncheckedCreateWithoutTugasDesainInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17964,6 +18175,7 @@ export type PerusahaanUpdateWithoutTugasDesainInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -18044,6 +18256,7 @@ export type PerusahaanUncheckedUpdateWithoutTugasDesainInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -18124,6 +18337,7 @@ export type PerusahaanCreateWithoutKampanyeInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -18204,6 +18418,7 @@ export type PerusahaanUncheckedCreateWithoutKampanyeInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -18300,6 +18515,7 @@ export type PerusahaanUpdateWithoutKampanyeInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -18380,6 +18596,7 @@ export type PerusahaanUncheckedUpdateWithoutKampanyeInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -18460,6 +18677,7 @@ export type PerusahaanCreateWithoutPengaturanPemasaranInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -18540,6 +18758,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanPemasaranInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -18636,6 +18855,7 @@ export type PerusahaanUpdateWithoutPengaturanPemasaranInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -18716,6 +18936,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanPemasaranInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -18796,6 +19017,7 @@ export type PerusahaanCreateWithoutSetoranPph21Input = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -18876,6 +19098,7 @@ export type PerusahaanUncheckedCreateWithoutSetoranPph21Input = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -18972,6 +19195,7 @@ export type PerusahaanUpdateWithoutSetoranPph21Input = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -19052,6 +19276,7 @@ export type PerusahaanUncheckedUpdateWithoutSetoranPph21Input = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -19132,6 +19357,7 @@ export type PerusahaanCreateWithoutAlokasiBiayaInput = {
   penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
@@ -19212,6 +19438,7 @@ export type PerusahaanUncheckedCreateWithoutAlokasiBiayaInput = {
   penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
   berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -19308,6 +19535,7 @@ export type PerusahaanUpdateWithoutAlokasiBiayaInput = {
   penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
@@ -19388,6 +19616,7 @@ export type PerusahaanUncheckedUpdateWithoutAlokasiBiayaInput = {
   penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
   pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
   tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
   antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
   antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
   berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -19402,6 +19631,346 @@ export type PerusahaanUncheckedUpdateWithoutAlokasiBiayaInput = {
   sumberLead?: Prisma.SumberLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
   tindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutPerusahaanNestedInput
   setoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutPerusahaanNestedInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
+  konten?: Prisma.KontenUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutPerusahaanNestedInput
+  kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedUpdateOneWithoutPerusahaanNestedInput
+}
+
+export type PerusahaanCreateWithoutPengajuanPerubahanInput = {
+  id?: string
+  kode: string
+  nama: string
+  namaLegal?: string | null
+  jenis?: $Enums.JenisPerusahaan
+  industri?: string | null
+  alamat?: string | null
+  kota?: string | null
+  telepon?: string | null
+  email?: string | null
+  website?: string | null
+  instagram?: string | null
+  npwp?: string | null
+  infoPajak?: string | null
+  namaBank?: string | null
+  cabangBank?: string | null
+  nomorRekening?: string | null
+  atasNamaRekening?: string | null
+  penandaTangan?: string | null
+  jabatanPenandaTangan?: string | null
+  warna?: string | null
+  catatan?: string | null
+  aktif?: boolean
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
+  sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
+  akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
+  gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
+  barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
+  jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutPerusahaanInput
+  pesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutPerusahaanInput
+  pengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutPerusahaanInput
+  fakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutPerusahaanInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutPerusahaanInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutPerusahaanInput
+  returPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutPerusahaanInput
+  pesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutPerusahaanInput
+  penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutPerusahaanInput
+  fakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutPerusahaanInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutPerusahaanInput
+  returPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutPerusahaanInput
+  dokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutPerusahaanInput
+  asetTetap?: Prisma.AsetTetapCreateNestedManyWithoutPerusahaanInput
+  pindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutPerusahaanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutPerusahaanInput
+  peminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutPerusahaanInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutPerusahaanInput
+  prive?: Prisma.PriveCreateNestedManyWithoutPerusahaanInput
+  penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
+  pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
+  berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPerusahaanInput
+  rencanaTermin?: Prisma.RencanaTerminCreateNestedManyWithoutPerusahaanInput
+  formatNomor?: Prisma.FormatNomorCreateNestedManyWithoutPerusahaanInput
+  penghitungNomor?: Prisma.PenghitungNomorCreateNestedManyWithoutPerusahaanInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanCreateNestedOneWithoutPerusahaanInput
+  kopSurat?: Prisma.KopSuratCreateNestedManyWithoutPerusahaanInput
+  lead?: Prisma.LeadCreateNestedManyWithoutPerusahaanInput
+  tahapLead?: Prisma.TahapLeadCreateNestedManyWithoutPerusahaanInput
+  sumberLead?: Prisma.SumberLeadCreateNestedManyWithoutPerusahaanInput
+  tindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutPerusahaanInput
+  setoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutPerusahaanInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutPerusahaanInput
+  talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutPerusahaanInput
+  pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutPerusahaanInput
+  konten?: Prisma.KontenCreateNestedManyWithoutPerusahaanInput
+  tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutPerusahaanInput
+  kampanye?: Prisma.KampanyeCreateNestedManyWithoutPerusahaanInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranCreateNestedOneWithoutPerusahaanInput
+}
+
+export type PerusahaanUncheckedCreateWithoutPengajuanPerubahanInput = {
+  id?: string
+  kode: string
+  nama: string
+  namaLegal?: string | null
+  jenis?: $Enums.JenisPerusahaan
+  industri?: string | null
+  alamat?: string | null
+  kota?: string | null
+  telepon?: string | null
+  email?: string | null
+  website?: string | null
+  instagram?: string | null
+  npwp?: string | null
+  infoPajak?: string | null
+  namaBank?: string | null
+  cabangBank?: string | null
+  nomorRekening?: string | null
+  atasNamaRekening?: string | null
+  penandaTangan?: string | null
+  jabatanPenandaTangan?: string | null
+  warna?: string | null
+  catatan?: string | null
+  aktif?: boolean
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
+  sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
+  akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
+  gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
+  barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
+  jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutPerusahaanInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutPerusahaanInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  returPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  dokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutPerusahaanInput
+  asetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutPerusahaanInput
+  pindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  prive?: Prisma.PriveUncheckedCreateNestedManyWithoutPerusahaanInput
+  penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
+  berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPerusahaanInput
+  rencanaTermin?: Prisma.RencanaTerminUncheckedCreateNestedManyWithoutPerusahaanInput
+  formatNomor?: Prisma.FormatNomorUncheckedCreateNestedManyWithoutPerusahaanInput
+  penghitungNomor?: Prisma.PenghitungNomorUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUncheckedCreateNestedOneWithoutPerusahaanInput
+  kopSurat?: Prisma.KopSuratUncheckedCreateNestedManyWithoutPerusahaanInput
+  lead?: Prisma.LeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  tahapLead?: Prisma.TahapLeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  sumberLead?: Prisma.SumberLeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  tindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutPerusahaanInput
+  setoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutPerusahaanInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutPerusahaanInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutPerusahaanInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutPerusahaanInput
+  konten?: Prisma.KontenUncheckedCreateNestedManyWithoutPerusahaanInput
+  tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutPerusahaanInput
+  kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedCreateNestedOneWithoutPerusahaanInput
+}
+
+export type PerusahaanCreateOrConnectWithoutPengajuanPerubahanInput = {
+  where: Prisma.PerusahaanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerusahaanCreateWithoutPengajuanPerubahanInput, Prisma.PerusahaanUncheckedCreateWithoutPengajuanPerubahanInput>
+}
+
+export type PerusahaanUpsertWithoutPengajuanPerubahanInput = {
+  update: Prisma.XOR<Prisma.PerusahaanUpdateWithoutPengajuanPerubahanInput, Prisma.PerusahaanUncheckedUpdateWithoutPengajuanPerubahanInput>
+  create: Prisma.XOR<Prisma.PerusahaanCreateWithoutPengajuanPerubahanInput, Prisma.PerusahaanUncheckedCreateWithoutPengajuanPerubahanInput>
+  where?: Prisma.PerusahaanWhereInput
+}
+
+export type PerusahaanUpdateToOneWithWhereWithoutPengajuanPerubahanInput = {
+  where?: Prisma.PerusahaanWhereInput
+  data: Prisma.XOR<Prisma.PerusahaanUpdateWithoutPengajuanPerubahanInput, Prisma.PerusahaanUncheckedUpdateWithoutPengajuanPerubahanInput>
+}
+
+export type PerusahaanUpdateWithoutPengajuanPerubahanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jenis?: Prisma.EnumJenisPerusahaanFieldUpdateOperationsInput | $Enums.JenisPerusahaan
+  industri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kota?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  infoPajak?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  atasNamaRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatanPenandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
+  sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
+  akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
+  gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
+  barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
+  jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutPerusahaanNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutPerusahaanNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutPerusahaanNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutPerusahaanNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutPerusahaanNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutPerusahaanNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutPerusahaanNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutPerusahaanNestedInput
+  returPembelian?: Prisma.ReturPembelianUpdateManyWithoutPerusahaanNestedInput
+  dokumenKas?: Prisma.DokumenKasUpdateManyWithoutPerusahaanNestedInput
+  asetTetap?: Prisma.AsetTetapUpdateManyWithoutPerusahaanNestedInput
+  pindahBarang?: Prisma.PindahBarangUpdateManyWithoutPerusahaanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutPerusahaanNestedInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutPerusahaanNestedInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutPerusahaanNestedInput
+  prive?: Prisma.PriveUpdateManyWithoutPerusahaanNestedInput
+  penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
+  berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPerusahaanNestedInput
+  rencanaTermin?: Prisma.RencanaTerminUpdateManyWithoutPerusahaanNestedInput
+  formatNomor?: Prisma.FormatNomorUpdateManyWithoutPerusahaanNestedInput
+  penghitungNomor?: Prisma.PenghitungNomorUpdateManyWithoutPerusahaanNestedInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUpdateOneWithoutPerusahaanNestedInput
+  kopSurat?: Prisma.KopSuratUpdateManyWithoutPerusahaanNestedInput
+  lead?: Prisma.LeadUpdateManyWithoutPerusahaanNestedInput
+  tahapLead?: Prisma.TahapLeadUpdateManyWithoutPerusahaanNestedInput
+  sumberLead?: Prisma.SumberLeadUpdateManyWithoutPerusahaanNestedInput
+  tindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutPerusahaanNestedInput
+  setoranPph21?: Prisma.SetoranPph21UpdateManyWithoutPerusahaanNestedInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutPerusahaanNestedInput
+  talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutPerusahaanNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutPerusahaanNestedInput
+  konten?: Prisma.KontenUpdateManyWithoutPerusahaanNestedInput
+  tugasDesain?: Prisma.TugasDesainUpdateManyWithoutPerusahaanNestedInput
+  kampanye?: Prisma.KampanyeUpdateManyWithoutPerusahaanNestedInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUpdateOneWithoutPerusahaanNestedInput
+}
+
+export type PerusahaanUncheckedUpdateWithoutPengajuanPerubahanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jenis?: Prisma.EnumJenisPerusahaanFieldUpdateOperationsInput | $Enums.JenisPerusahaan
+  industri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kota?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  infoPajak?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  atasNamaRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatanPenandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
+  sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
+  akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
+  gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  returPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  dokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutPerusahaanNestedInput
+  asetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  prive?: Prisma.PriveUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
+  berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rencanaTermin?: Prisma.RencanaTerminUncheckedUpdateManyWithoutPerusahaanNestedInput
+  formatNomor?: Prisma.FormatNomorUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penghitungNomor?: Prisma.PenghitungNomorUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUncheckedUpdateOneWithoutPerusahaanNestedInput
+  kopSurat?: Prisma.KopSuratUncheckedUpdateManyWithoutPerusahaanNestedInput
+  lead?: Prisma.LeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tahapLead?: Prisma.TahapLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  sumberLead?: Prisma.SumberLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutPerusahaanNestedInput
+  setoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutPerusahaanNestedInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
   pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
   konten?: Prisma.KontenUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -19446,6 +20015,7 @@ export type PerusahaanCountOutputType = {
   penggajian: number
   pphFinalBulanan: number
   tutupBuku: number
+  pengajuanPerubahan: number
   antarSebagaiPemberi: number
   antarSebagaiPenerima: number
   berkas: number
@@ -19498,6 +20068,7 @@ export type PerusahaanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   penggajian?: boolean | PerusahaanCountOutputTypeCountPenggajianArgs
   pphFinalBulanan?: boolean | PerusahaanCountOutputTypeCountPphFinalBulananArgs
   tutupBuku?: boolean | PerusahaanCountOutputTypeCountTutupBukuArgs
+  pengajuanPerubahan?: boolean | PerusahaanCountOutputTypeCountPengajuanPerubahanArgs
   antarSebagaiPemberi?: boolean | PerusahaanCountOutputTypeCountAntarSebagaiPemberiArgs
   antarSebagaiPenerima?: boolean | PerusahaanCountOutputTypeCountAntarSebagaiPenerimaArgs
   berkas?: boolean | PerusahaanCountOutputTypeCountBerkasArgs
@@ -19742,6 +20313,13 @@ export type PerusahaanCountOutputTypeCountTutupBukuArgs<ExtArgs extends runtime.
 /**
  * PerusahaanCountOutputType without action
  */
+export type PerusahaanCountOutputTypeCountPengajuanPerubahanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PengajuanPerubahanWhereInput
+}
+
+/**
+ * PerusahaanCountOutputType without action
+ */
 export type PerusahaanCountOutputTypeCountAntarSebagaiPemberiArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TransaksiAntarPerusahaanWhereInput
 }
@@ -19931,6 +20509,7 @@ export type PerusahaanSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   penggajian?: boolean | Prisma.Perusahaan$penggajianArgs<ExtArgs>
   pphFinalBulanan?: boolean | Prisma.Perusahaan$pphFinalBulananArgs<ExtArgs>
   tutupBuku?: boolean | Prisma.Perusahaan$tutupBukuArgs<ExtArgs>
+  pengajuanPerubahan?: boolean | Prisma.Perusahaan$pengajuanPerubahanArgs<ExtArgs>
   antarSebagaiPemberi?: boolean | Prisma.Perusahaan$antarSebagaiPemberiArgs<ExtArgs>
   antarSebagaiPenerima?: boolean | Prisma.Perusahaan$antarSebagaiPenerimaArgs<ExtArgs>
   berkas?: boolean | Prisma.Perusahaan$berkasArgs<ExtArgs>
@@ -20075,6 +20654,7 @@ export type PerusahaanInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   penggajian?: boolean | Prisma.Perusahaan$penggajianArgs<ExtArgs>
   pphFinalBulanan?: boolean | Prisma.Perusahaan$pphFinalBulananArgs<ExtArgs>
   tutupBuku?: boolean | Prisma.Perusahaan$tutupBukuArgs<ExtArgs>
+  pengajuanPerubahan?: boolean | Prisma.Perusahaan$pengajuanPerubahanArgs<ExtArgs>
   antarSebagaiPemberi?: boolean | Prisma.Perusahaan$antarSebagaiPemberiArgs<ExtArgs>
   antarSebagaiPenerima?: boolean | Prisma.Perusahaan$antarSebagaiPenerimaArgs<ExtArgs>
   berkas?: boolean | Prisma.Perusahaan$berkasArgs<ExtArgs>
@@ -20135,6 +20715,7 @@ export type $PerusahaanPayload<ExtArgs extends runtime.Types.Extensions.Internal
     penggajian: Prisma.$PenggajianPayload<ExtArgs>[]
     pphFinalBulanan: Prisma.$PphFinalBulananPayload<ExtArgs>[]
     tutupBuku: Prisma.$TutupBukuPerusahaanPayload<ExtArgs>[]
+    pengajuanPerubahan: Prisma.$PengajuanPerubahanPayload<ExtArgs>[]
     antarSebagaiPemberi: Prisma.$TransaksiAntarPerusahaanPayload<ExtArgs>[]
     antarSebagaiPenerima: Prisma.$TransaksiAntarPerusahaanPayload<ExtArgs>[]
     berkas: Prisma.$BerkasPayload<ExtArgs>[]
@@ -20639,6 +21220,7 @@ export interface Prisma__PerusahaanClient<T, Null = never, ExtArgs extends runti
   penggajian<T extends Prisma.Perusahaan$penggajianArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$penggajianArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PenggajianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pphFinalBulanan<T extends Prisma.Perusahaan$pphFinalBulananArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$pphFinalBulananArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PphFinalBulananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tutupBuku<T extends Prisma.Perusahaan$tutupBukuArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$tutupBukuArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TutupBukuPerusahaanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pengajuanPerubahan<T extends Prisma.Perusahaan$pengajuanPerubahanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$pengajuanPerubahanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanPerubahanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   antarSebagaiPemberi<T extends Prisma.Perusahaan$antarSebagaiPemberiArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$antarSebagaiPemberiArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransaksiAntarPerusahaanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   antarSebagaiPenerima<T extends Prisma.Perusahaan$antarSebagaiPenerimaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$antarSebagaiPenerimaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransaksiAntarPerusahaanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   berkas<T extends Prisma.Perusahaan$berkasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$berkasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BerkasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -21844,6 +22426,30 @@ export type Perusahaan$tutupBukuArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.TutupBukuPerusahaanScalarFieldEnum | Prisma.TutupBukuPerusahaanScalarFieldEnum[]
+}
+
+/**
+ * Perusahaan.pengajuanPerubahan
+ */
+export type Perusahaan$pengajuanPerubahanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PengajuanPerubahan
+   */
+  select?: Prisma.PengajuanPerubahanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PengajuanPerubahan
+   */
+  omit?: Prisma.PengajuanPerubahanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PengajuanPerubahanInclude<ExtArgs> | null
+  where?: Prisma.PengajuanPerubahanWhereInput
+  orderBy?: Prisma.PengajuanPerubahanOrderByWithRelationInput | Prisma.PengajuanPerubahanOrderByWithRelationInput[]
+  cursor?: Prisma.PengajuanPerubahanWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PengajuanPerubahanScalarFieldEnum | Prisma.PengajuanPerubahanScalarFieldEnum[]
 }
 
 /**

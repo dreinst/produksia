@@ -10,6 +10,7 @@ import { persetujuanWajib, type JenisPersetujuan } from "@/lib/persetujuan";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { idPerusahaanTerakses, lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
+import KartuPengajuanPemilik from "@/komponen/persetujuan/KartuPengajuanPemilik";
 
 /*
  * Kotak masuk persetujuan: semua dokumen yang masih DRAFT / MENUNGGU / DITOLAK dari jenis dokumen
@@ -188,6 +189,9 @@ export default async function HalamanPersetujuan() {
           Alur persetujuan sedang <strong>dimatikan</strong> di Pengaturan › Perusahaan &amp; Pajak. Dokumen baru langsung dibukukan tanpa pemeriksa.
         </div>
       )}
+
+      {/* Pengajuan ke Pemilik tidak mengikuti saklar di atas: selalu menunggu Pemilik (src/lib/pengajuanPerubahan.ts) */}
+      <KartuPengajuanPemilik pengguna={pengguna} />
 
       <div className="kartu kartu-tabel">
         <div className="kepala-kartu">

@@ -236,6 +236,9 @@ model Pengguna {
   ajukanTutupBuku              TutupBuku[]              @relation("AjukanTutupBuku")
   setujuiTutupBuku             TutupBuku[]              @relation("SetujuiTutupBuku")
   tolakTutupBuku               TutupBuku[]              @relation("TolakTutupBuku")
+  ajukanPengajuanPerubahan     PengajuanPerubahan[]     @relation("AjukanPengajuanPerubahan")
+  setujuiPengajuanPerubahan    PengajuanPerubahan[]     @relation("SetujuiPengajuanPerubahan")
+  tolakPengajuanPerubahan      PengajuanPerubahan[]     @relation("TolakPengajuanPerubahan")
   ajukanPphFinalBulanan        PphFinalBulanan[]        @relation("AjukanPphFinalBulanan")
   setujuiPphFinalBulanan       PphFinalBulanan[]        @relation("SetujuiPphFinalBulanan")
   tolakPphFinalBulanan         PphFinalBulanan[]        @relation("TolakPphFinalBulanan")
@@ -400,6 +403,7 @@ model Perusahaan {
   penggajian             Penggajian[]
   pphFinalBulanan        PphFinalBulanan[]
   tutupBuku              TutupBukuPerusahaan[]
+  pengajuanPerubahan     PengajuanPerubahan[]
   antarSebagaiPemberi    TransaksiAntarPerusahaan[] @relation("PemberiAntarPerusahaan")
   antarSebagaiPenerima   TransaksiAntarPerusahaan[] @relation("PenerimaAntarPerusahaan")
 
@@ -933,6 +937,7 @@ model Barang {
   komponenPaket        KomponenPaketBarang[] @relation("PaketBarang")
   dipakaiPaket         KomponenPaketBarang[] @relation("KomponenBarang")
   riwayatHarga         RiwayatHargaBarang[]
+  pengajuanPerubahan   PengajuanPerubahan[]
 
   @@index([kelompokId])
   @@index([akunPendapatanId])
@@ -4494,4 +4499,60 @@ model BarisAlokasiBiayaProyek {
 
   @@unique([alokasiId, proyekId])
   @@index([proyekId])
+}
+
+/// Perubahan yang wajib disetujui Pemilik atau Superadmin bila dilakukan peran lain (PengajuanPerubahan).
+enum JenisPengajuanPerubahan {
+  HARGA_MINIMUM
+  TUTUP_BUKU
+  BUKA_BUKU
+}
+
+/// Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
+/// dan tutup atau buka kembali tahun buku yang dilakukan selain Pemilik/Superadmin baru berlaku setelah disetujui.
+/// Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
+/// DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
+/// berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
+/// (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan.
+model PengajuanPerubahan {
+  id                String                  @id @default(cuid())
+  /// AJU-YYYY-NNNN
+  nomor             String                  @unique
+  jenis             JenisPengajuanPerubahan
+  /// Waktu pengajuan
+  tanggal           DateTime                @default(now())
+  /// HARGA_MINIMUM: barang sasaran. SetNull supaya pengajuan tetap tercatat bila barangnya dihapus
+  barangId          String?
+  barang            Barang?                 @relation(fields: [barangId], references: [id], onDelete: SetNull)
+  /// Potret sasaran saat diajukan ("kode nama" barang, atau "Tahun buku 2025") untuk tampilan dan log
+  sasaran           String
+  /// TUTUP_BUKU dan BUKA_BUKU: tahun buku sasaran
+  tahun             Int?
+  /// HARGA_MINIMUM: nilai saat diajukan dan nilai yang diminta. Saat disetujui, nilai lama dibandingkan dengan nilai
+  /// barang sekarang; bila sudah berubah, persetujuan ditolak supaya potret usang tidak diterapkan.
+  nilaiLama         Decimal?                @db.Decimal(18, 2)
+  nilaiBaru         Decimal?                @db.Decimal(18, 2)
+  /// Pemilik sasaran (barang bersama dan tahun buku = utama); dipakai pastikanTerakses dan notifikasi
+  perusahaanId      String                  @default("utama")
+  perusahaan        Perusahaan              @relation(fields: [perusahaanId], references: [id])
+  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
+  statusPersetujuan StatusPersetujuan       @default(MENUNGGU)
+  dibuatOlehId      String?
+  diajukanOlehId    String?
+  diajukanOleh      Pengguna?               @relation("AjukanPengajuanPerubahan", fields: [diajukanOlehId], references: [id], onDelete: SetNull)
+  diajukanPada      DateTime?
+  disetujuiOlehId   String?
+  disetujuiOleh     Pengguna?               @relation("SetujuiPengajuanPerubahan", fields: [disetujuiOlehId], references: [id], onDelete: SetNull)
+  disetujuiPada     DateTime?
+  ditolakOlehId     String?
+  ditolakOleh       Pengguna?               @relation("TolakPengajuanPerubahan", fields: [ditolakOlehId], references: [id], onDelete: SetNull)
+  ditolakPada       DateTime?
+  catatanPenolakan  String?
+
+  @@index([statusPersetujuan, tanggal])
+  @@index([barangId])
+  @@index([perusahaanId])
+  @@index([diajukanOlehId])
+  @@index([disetujuiOlehId])
+  @@index([ditolakOlehId])
 }

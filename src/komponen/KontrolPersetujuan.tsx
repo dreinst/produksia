@@ -15,6 +15,8 @@ type Props = {
   pengguna: PenggunaSesi;
   /** Catatan penolakan terakhir, ditampilkan agar pembuat tahu apa yang harus diperbaiki */
   catatanPenolakan?: string | null;
+  /** Teks konfirmasi tombol Setujui; bawaan menyebut jurnal yang langsung dicatat */
+  konfirmasiSetujui?: string;
 };
 
 /**
@@ -22,7 +24,7 @@ type Props = {
  * Tombolnya disembunyikan bila pengguna tidak berhak, TAPI pemeriksaan sungguhannya tetap di aksi
  * server (src/lib/aksi/persetujuan.ts) — termasuk aturan pembuat tidak boleh menyetujui dokumennya sendiri.
  */
-export default function KontrolPersetujuan({ jenis, kode, id, nomor, status, diajukanOlehId, pengguna, catatanPenolakan }: Props) {
+export default function KontrolPersetujuan({ jenis, kode, id, nomor, status, diajukanOlehId, pengguna, catatanPenolakan, konfirmasiSetujui }: Props) {
   const bolehAjukan = punyaHak(pengguna, `${kode}.buat` as Hak);
   const bolehSetujui = punyaHak(pengguna, `${kode}.setujui` as Hak);
   const pengajuSendiri = diajukanOlehId !== null && diajukanOlehId === pengguna.id;
@@ -43,7 +45,7 @@ export default function KontrolPersetujuan({ jenis, kode, id, nomor, status, dia
         <>
           <FormulirAksi
             aksi={setujuiDokumenFormulir.bind(null, jenis, id)}
-            pesanKonfirmasi={`Setujui ${nomor}? Jurnalnya langsung dicatat ke buku besar.`}
+            pesanKonfirmasi={konfirmasiSetujui ?? `Setujui ${nomor}? Jurnalnya langsung dicatat ke buku besar.`}
             className="inline"
           >
             <button type="submit" className="tombol tombol-utama tombol-kecil">

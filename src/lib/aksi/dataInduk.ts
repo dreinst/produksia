@@ -9,7 +9,7 @@ import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir 
 import { BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { hakDataInduk, labelHak, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
-import { D, bacaUang, uang, type Desimal } from "@/lib/uang";
+import { D, bacaUang, format, uang, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
 import { perbaruiHargaRata } from "@/lib/stok";
@@ -20,6 +20,8 @@ import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pas
 import { LABEL_STATUS_PROYEK, statusProyekSah, validasiProyek } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
 import { catatPerubahanHarga, kunciKatalog, perbaruiPaketPemakai } from "@/lib/katalog";
+import { wajibPengajuan } from "@/lib/pengajuanPerubahan";
+import { buatPengajuanPerubahan } from "@/lib/ajukanPerubahan";
 import { DAFTAR_JENIS_KARYAWAN, rapikanNik, rapikanNpwp, rapikanPtkp, rapikanRekening, rapikanTelepon } from "@/lib/karyawan";
 
 // Batas atas kolom uang/kuantitas Decimal(18,2) di skema (16 digit sebelum koma).
@@ -373,7 +375,7 @@ function rapikanDataKaryawan(data: Record<string, unknown>): void {
  * memutus jejak audit (tetap berjurnal, tetap ikut alur persetujuan bila alur itu menyala).
  * Mengembalikan true kalau ditangani di sini (barang sudah dibuat, pemanggil tidak perlu apa-apa lagi).
  */
-async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<string, unknown>, dataFormulir: FormData): Promise<boolean> {
+async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<string, unknown>, dataFormulir: FormData, setelahBuat: SetelahBuatBarang | null): Promise<boolean> {
   const jumlahAwalMentah = dataFormulir.get("jumlahAwal");
   if (typeof jumlahAwalMentah !== "string" || !jumlahAwalMentah.trim()) return false;
   const jumlahAwal = bacaUang(jumlahAwalMentah, "Jumlah Awal", { allowZero: true });
@@ -394,6 +396,7 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
 
   await db.$transaction(async (tx) => {
     const barang = await tx.barang.create({ data: data as Prisma.BarangCreateInput });
+    if (setelahBuat) await setelahBuat(tx, barang);
     // dokumen penyesuaian mewarisi pemilik barang (D1 §3.3); BARANG selalu punya pemilik (periksaPemilik dan CHECK)
     const perusahaanId = barang.perusahaanId ?? PERUSAHAAN_UTAMA;
     await pastikanGudangMilik(tx, [gudangAwalId], perusahaanId);
@@ -431,6 +434,22 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
   return true;
 }
 
+type BarangRingkas = { id: string; kode: string; nama: string; perusahaanId: string | null };
+type SetelahBuatBarang = (tx: Prisma.TransactionClient, barang: BarangRingkas) => Promise<unknown>;
+
+/**
+ * Harga Minimum oleh selain Pemilik/Superadmin tidak langsung berlaku (keputusan pemilik sesudah panduan Admin): nilai
+ * yang diminta dikeluarkan dari data simpan dan dikembalikan untuk dijadikan pengajuan ke Pemilik (src/lib/ajukanPerubahan.ts).
+ * null = tanpa pengajuan: pengguna Pemilik/Superadmin, isian tidak terkirim, atau nilainya sama dengan nilai sekarang.
+ * Kolom lain di formulir yang sama tetap tersimpan langsung.
+ */
+function pisahkanHargaMinimum(pengguna: PenggunaSesi, data: Record<string, unknown>, sekarang: Desimal): Desimal | null {
+  if (!wajibPengajuan(pengguna) || data.hargaMinimum === undefined) return null;
+  const diminta = D(data.hargaMinimum as Desimal);
+  delete data.hargaMinimum;
+  return diminta.eq(sekarang) ? null : diminta;
+}
+
 /**
  * Bidang ber-hakUbah (harga jual dan harga minimum Barang wajib `katalog.kelola`, tinjauan akhir no. 5) bagi pengguna
  * tanpa hak itu: isian yang tidak terkirim (formulir menguncinya) dibiarkan bernilai lama atau bawaan, isian yang
@@ -466,7 +485,20 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
       const tanda = await catatPerubahanRekening(tx, { karyawanId: k.id, lama: null, baru: data as Rekening, sumber: "FORMULIR", pengguna });
       if (tanda.rekeningPerluVerifikasi) await tx.karyawan.update({ where: { id: k.id }, data: tanda });
     });
-  } else if (slug !== "barang" || !(await buatBarangDenganJumlahAwal(pengguna, data, dataFormulir))) {
+  } else if (slug === "barang") {
+    // barang baru: Harga Minimum dari selain Pemilik disimpan 0 (tanpa batas) dan diajukan ke Pemilik di transaksi yang sama
+    const diminta = pisahkanHargaMinimum(pengguna, data, D(0));
+    const ajukan: SetelahBuatBarang | null = diminta
+      ? (tx, barang) => buatPengajuanPerubahan(tx, pengguna, { jenis: "HARGA_MINIMUM", barang, nilaiLama: D(0), nilaiBaru: diminta })
+      : null;
+    if (!(await buatBarangDenganJumlahAwal(pengguna, data, dataFormulir, ajukan))) {
+      await db.$transaction(async (tx) => {
+        const barang = await tx.barang.create({ data: data as Prisma.BarangUncheckedCreateInput, select: { id: true, kode: true, nama: true, perusahaanId: true } });
+        if (ajukan) await ajukan(tx, barang);
+      });
+    }
+    if (diminta) revalidatePath("/persetujuan");
+  } else {
     await delegasi(config.model).create({ data });
   }
   if (slug === "akun") await catatBaganAkun(pengguna, "BUAT", String(data.kode ?? ""), `Akun ${String(data.kode ?? "")} — ${String(data.nama ?? "")} dibuat`);
@@ -520,23 +552,43 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
 /**
  * Ubah Barang dari data induk dengan jejak harga katalog: perubahan harga jual dicatat di RiwayatHargaBarang dan log,
  * lalu paket katalog yang memakai barang ini dihitung ulang. Harga paket sendiri mengikuti komponennya, jadi isian
- * harga jual yang berbeda untuk paket ditolak.
+ * harga jual yang berbeda untuk paket ditolak. Harga Minimum: Pemilik/Superadmin langsung (dicatat di log), selain itu
+ * menjadi pengajuan ke Pemilik di transaksi yang sama (pisahkanHargaMinimum).
  */
 async function ubahBarangDenganRiwayatHarga(pengguna: PenggunaSesi, id: string, data: Record<string, unknown>) {
+  let diajukan = false;
   await db.$transaction(async (tx) => {
     await kunciKatalog(tx);
-    const sebelum = await tx.barang.findUnique({ where: { id }, select: { hargaJual: true, _count: { select: { komponenPaket: true } } } });
+    const sebelum = await tx.barang.findUnique({ where: { id }, select: { hargaJual: true, hargaMinimum: true, _count: { select: { komponenPaket: true } } } });
     if (!sebelum) throw new Error(PESAN_DATA_TIDAK_ADA);
+    const minimumLama = D(sebelum.hargaMinimum);
+    const minimumDiminta = pisahkanHargaMinimum(pengguna, data, minimumLama);
     const hargaBaru = data.hargaJual === undefined ? null : D(data.hargaJual as Desimal);
     if (hargaBaru && sebelum._count.komponenPaket > 0 && !hargaBaru.eq(sebelum.hargaJual)) {
       throw new Error("Harga jual paket dihitung dari komponennya; ubah komponen atau harganya di Katalog Harga");
     }
-    const b = await tx.barang.update({ where: { id }, data: data as Prisma.BarangUncheckedUpdateInput, select: { id: true, kode: true, nama: true, perusahaanId: true, hargaJual: true } });
+    const b = await tx.barang.update({ where: { id }, data: data as Prisma.BarangUncheckedUpdateInput, select: { id: true, kode: true, nama: true, perusahaanId: true, hargaJual: true, hargaMinimum: true } });
     if (hargaBaru && !hargaBaru.eq(sebelum.hargaJual)) {
       await catatPerubahanHarga(tx, pengguna, b, D(sebelum.hargaJual), D(b.hargaJual), "data induk");
       await perbaruiPaketPemakai(tx, pengguna, b.id, b.nama);
     }
+    if (minimumDiminta) {
+      await buatPengajuanPerubahan(tx, pengguna, { jenis: "HARGA_MINIMUM", barang: b, nilaiLama: minimumLama, nilaiBaru: minimumDiminta });
+      diajukan = true;
+    } else if (!D(b.hargaMinimum).eq(minimumLama)) {
+      // perubahan langsung Pemilik/Superadmin tetap berjejak
+      await catatAktivitas(tx, pengguna, {
+        aksi: "UBAH",
+        jenis: "Harga Minimum",
+        nomor: b.kode,
+        keterangan: `Harga Minimum ${b.nama}: ${format(minimumLama)} menjadi ${format(D(b.hargaMinimum))}`,
+        modul: "penjualan",
+        entitasId: b.id,
+        perusahaanId: b.perusahaanId,
+      });
+    }
   });
+  if (diajukan) revalidatePath("/persetujuan");
 }
 
 /** SQLSTATE kebuntuan (40P01), gagal serialisasi (40001), dan kunci tidak tersedia (55P03). */

@@ -1123,6 +1123,23 @@ export type EnumGenderAudiensWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumGenderAudiensFilter<$PrismaModel>
 }
 
+export type EnumJenisPengajuanPerubahanFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPengajuanPerubahan | Prisma.EnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  in?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel> | $Enums.JenisPengajuanPerubahan
+}
+
+export type EnumJenisPengajuanPerubahanWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPengajuanPerubahan | Prisma.EnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  in?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJenisPengajuanPerubahanWithAggregatesFilter<$PrismaModel> | $Enums.JenisPengajuanPerubahan
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -2189,6 +2206,23 @@ export type NestedEnumGenderAudiensWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumGenderAudiensFilter<$PrismaModel>
   _max?: Prisma.NestedEnumGenderAudiensFilter<$PrismaModel>
+}
+
+export type NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPengajuanPerubahan | Prisma.EnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  in?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel> | $Enums.JenisPengajuanPerubahan
+}
+
+export type NestedEnumJenisPengajuanPerubahanWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JenisPengajuanPerubahan | Prisma.EnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  in?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.JenisPengajuanPerubahan[] | Prisma.ListEnumJenisPengajuanPerubahanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumJenisPengajuanPerubahanWithAggregatesFilter<$PrismaModel> | $Enums.JenisPengajuanPerubahan
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJenisPengajuanPerubahanFilter<$PrismaModel>
 }
 
 

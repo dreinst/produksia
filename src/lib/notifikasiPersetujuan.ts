@@ -38,6 +38,7 @@ const PERUSAHAAN_DOKUMEN: Record<JenisPersetujuan, (tx: Tx, id: string) => Promi
   pembayaranMitra: (tx, id) => tx.pembayaranMitra.findUnique({ where: { id }, select: { perusahaanId: true } }),
   setoranPph21: (tx, id) => tx.setoranPph21.findUnique({ where: { id }, select: { perusahaanId: true } }),
   alokasiBiaya: (tx, id) => tx.alokasiBiayaProyek.findUnique({ where: { id }, select: { perusahaanId: true } }),
+  pengajuanPerubahan: (tx, id) => tx.pengajuanPerubahan.findUnique({ where: { id }, select: { perusahaanId: true } }),
 };
 
 /**

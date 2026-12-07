@@ -9,6 +9,8 @@ import { pastikanPeminjamanSendiri } from "@/lib/peminjaman";
 import { bandingId, kunciStokUrut, kurangiStok, labelBarang, pastikanStokTersedia, perbaruiHargaRata } from "@/lib/stok";
 import { catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
 import type { ModulLog } from "@/lib/log";
+import { LABEL_PENGAJUAN_PERUBAHAN, pastikanPenyetujuPengajuan, ringkasPengajuanPerubahan, terapkanPengajuanPerubahan } from "@/lib/pengajuanPerubahan";
+import { OPSI_TRANSAKSI_TUTUP_BUKU } from "@/lib/tutupBukuInti";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { alokasiNomorCetak, simpanNomorCetak } from "@/lib/nomorCetak";
 import { postingPembayaranMitra, postingTalanganMitra } from "@/lib/jurnalMitra";
@@ -89,6 +91,8 @@ export function pastikanTransisi(dok: DokumenPersetujuan, ke: Exclude<StatusPers
   const sekarang = LABEL_STATUS_PERSETUJUAN[dok.statusPersetujuan];
   const tujuan = LABEL_STATUS_PERSETUJUAN[ke];
   if (dok.statusPersetujuan === "DISETUJUI") {
+    // pengajuan ke Pemilik tidak berjurnal dan tidak bisa dihapus
+    if (label === LABEL_PENGAJUAN_PERUBAHAN) throw new Error(`${label} ${dok.nomor} sudah disetujui dan perubahannya sudah berlaku. Muat ulang halaman untuk melihat status terbarunya`);
     throw new Error(`${label} ${dok.nomor} sudah disetujui dan jurnalnya sudah masuk buku besar; koreksi dilakukan dengan menghapus dokumen, bukan mengubah statusnya`);
   }
   // klik ganda atau dua tab: aksi kedua menemukan status tujuannya sudah tercapai (tinjauan perbaikan P21 butir 5)
@@ -210,8 +214,18 @@ type Berkas = {
   kunci: (tx: Tx, id: string, mode?: ModeKunci) => Promise<void>;
   baca: (tx: Tx, id: string) => Promise<DokumenPersetujuan | null>;
   simpan: (tx: Tx, id: string, data: DataTransisi) => Promise<void>;
-  /** Mencatat jurnal (dan efek lain yang memang menunggu persetujuan) saat dokumen disetujui. */
-  posting: (tx: Tx, id: string) => Promise<void>;
+  /** Mencatat jurnal (dan efek lain yang memang menunggu persetujuan) saat dokumen disetujui. `penyetuju` = pengguna sesi. */
+  posting: (tx: Tx, id: string, penyetuju?: PenggunaSesi) => Promise<void>;
+  /**
+   * false = setujuiDokumen tidak memeriksa tahun buku tanggal dokumen. Hanya untuk berkas yang tidak mencatat jurnal
+   * bertanggal dokumen (pengajuan perubahan: tanggalnya waktu pengajuan, dan membuka tahun yang ditutup justru
+   * tujuannya). Bawaan: diperiksa.
+   */
+  periksaTahunBuku?: false;
+  /** Opsi transaksi setujui bila posting berat (tutup buku); bawaan batas waktu persetujuan biasa. */
+  opsiTransaksi?: { timeout?: number; isolationLevel?: Prisma.TransactionIsolationLevel };
+  /** Keterangan log saat disetujui; bawaan "Disetujui, jurnal dicatat". */
+  pesanSetujui?: string;
   /** Keterangan tambahan untuk log aktivitas. */
   ringkas?: (tx: Tx, id: string) => Promise<string>;
   /** Modul log aktivitas (lihat catatLogPersetujuan); tidak diisi = catatan tanpa modul. */
@@ -252,7 +266,8 @@ export type JenisPersetujuan =
   | "talanganMitra"
   | "pembayaranMitra"
   | "setoranPph21"
-  | "alokasiBiaya";
+  | "alokasiBiaya"
+  | "pengajuanPerubahan";
 
 const pilihPersetujuan = { id: true, nomor: true, tanggal: true, statusPersetujuan: true, diajukanOlehId: true, dibuatOlehId: true, perusahaanId: true } as const;
 
@@ -635,6 +650,29 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     ringkas: async (tx, id) => {
       const d = await tx.alokasiBiayaProyek.findUniqueOrThrow({ where: { id }, include: { akunBeban: { select: { kode: true } }, _count: { select: { baris: true } } } });
       return `akun ${d.akunBeban.kode}, ${format(d.jumlah)} ke ${d._count.baris} proyek`;
+    },
+  },
+
+  // Harga Minimum dan tutup/buka tahun buku oleh selain Pemilik/Superadmin (src/lib/pengajuanPerubahan.ts). Lahir
+  // MENUNGGU dari formulir asalnya (src/lib/ajukanPerubahan.ts); yang ditolak tidak diajukan ulang dari sini.
+  pengajuanPerubahan: {
+    label: LABEL_PENGAJUAN_PERUBAHAN,
+    kode: "perubahan-owner",
+    jalur: ["/persetujuan", "/data-induk/barang", "/buku-besar/tutup-buku", "/buku-besar/jurnal", "/penjualan/penawaran", "/penjualan/pesanan"],
+    kunci: kunciBaris("PengajuanPerubahan"),
+    baca: (tx, id) => tx.pengajuanPerubahan.findUnique({ where: { id }, select: pilihPersetujuan }),
+    simpan: async (tx, id, data) => void (await tx.pengajuanPerubahan.update({ where: { id }, data })),
+    posting: (tx, id, penyetuju) => {
+      if (!penyetuju) throw new Error("Pengajuan ke Pemilik hanya diterapkan lewat persetujuan");
+      return terapkanPengajuanPerubahan(tx, id, penyetuju);
+    },
+    ringkas: (tx, id) => ringkasPengajuanPerubahan(tx, id),
+    periksaTahunBuku: false,
+    opsiTransaksi: OPSI_TRANSAKSI_TUTUP_BUKU,
+    pesanSetujui: "Disetujui Pemilik, perubahan diterapkan",
+    pastikanBolehSetujui: (tx, id, pengguna) => pastikanPenyetujuPengajuan(tx, id, pengguna),
+    pastikanBolehAjukan: async () => {
+      throw new Error("Pengajuan ke Pemilik yang ditolak sudah selesai. Ajukan perubahan baru dari formulir asalnya (Data Induk Barang atau Tutup Buku)");
     },
   },
 };

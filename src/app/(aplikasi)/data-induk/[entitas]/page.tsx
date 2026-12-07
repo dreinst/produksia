@@ -10,6 +10,7 @@ import { buatDataIndukFormulir, hapusDataIndukFormulir } from "@/lib/aksi/dataIn
 import { wajibHak } from "@/lib/otentikasi";
 import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
+import PengajuanHargaMinimumMenunggu from "@/komponen/persetujuan/PengajuanHargaMinimumMenunggu";
 import { lingkupPerusahaan, saringMilikAtauBersama, saringPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanDataInduk({
@@ -65,6 +66,8 @@ export default async function HalamanDataInduk({
           </Link>
         )}
       </div>
+
+      {entitas === "barang" && <PengajuanHargaMinimumMenunggu />}
 
       {bolehTulis && (
         <FormulirDataInduk

@@ -264,7 +264,14 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { nama: "warna", label: "Warna", jenis: "text" },
       { nama: "hargaBeli", label: "Harga Beli", jenis: "number", nilaiBawaan: "0" },
       { nama: "hargaJual", label: "Harga Jual", jenis: "number", nilaiBawaan: "0", hakUbah: "katalog.kelola" },
-      { nama: "hargaMinimum", label: "Harga Minimum (batas nego, 0 = tanpa batas)", jenis: "number", nilaiBawaan: "0", hakUbah: "katalog.kelola" },
+      {
+        nama: "hargaMinimum",
+        label: "Harga Minimum (batas nego, 0 = tanpa batas)",
+        jenis: "number",
+        nilaiBawaan: "0",
+        hakUbah: "katalog.kelola",
+        petunjuk: "Perubahan oleh selain Pemilik dikirim sebagai pengajuan dan baru berlaku setelah Pemilik menyetujuinya.",
+      },
       { nama: "stokMinimum", label: "Stok Minimum", jenis: "number", nilaiBawaan: "0" },
       {
         nama: "akunPendapatanId",

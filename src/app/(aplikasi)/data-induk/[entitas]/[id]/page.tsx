@@ -14,6 +14,7 @@ import { buatLaporanKerusakanFormulir } from "@/lib/aksi/kerusakan";
 import { wajibHak } from "@/lib/otentikasi";
 import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
+import PengajuanHargaMinimumMenunggu from "@/komponen/persetujuan/PengajuanHargaMinimumMenunggu";
 import { PERUSAHAAN_UTAMA, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanUbahDataInduk({
@@ -69,6 +70,8 @@ export default async function HalamanUbahDataInduk({
           </Link>
         }
       />
+
+      {config.slug === "barang" && <PengajuanHargaMinimumMenunggu barangId={id} />}
 
       <FormulirDataInduk
         config={config}

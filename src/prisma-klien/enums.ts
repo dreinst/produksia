@@ -444,3 +444,12 @@ export const GenderAudiens = {
 } as const
 
 export type GenderAudiens = (typeof GenderAudiens)[keyof typeof GenderAudiens]
+
+
+export const JenisPengajuanPerubahan = {
+  HARGA_MINIMUM: 'HARGA_MINIMUM',
+  TUTUP_BUKU: 'TUTUP_BUKU',
+  BUKA_BUKU: 'BUKA_BUKU'
+} as const
+
+export type JenisPengajuanPerubahan = (typeof JenisPengajuanPerubahan)[keyof typeof JenisPengajuanPerubahan]

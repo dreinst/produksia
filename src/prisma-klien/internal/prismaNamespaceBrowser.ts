@@ -173,7 +173,8 @@ export const ModelName = {
   RiwayatHargaBarang: 'RiwayatHargaBarang',
   RincianProyekDokumenKas: 'RincianProyekDokumenKas',
   AlokasiBiayaProyek: 'AlokasiBiayaProyek',
-  BarisAlokasiBiayaProyek: 'BarisAlokasiBiayaProyek'
+  BarisAlokasiBiayaProyek: 'BarisAlokasiBiayaProyek',
+  PengajuanPerubahan: 'PengajuanPerubahan'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2587,6 +2588,31 @@ export const BarisAlokasiBiayaProyekScalarFieldEnum = {
 } as const
 
 export type BarisAlokasiBiayaProyekScalarFieldEnum = (typeof BarisAlokasiBiayaProyekScalarFieldEnum)[keyof typeof BarisAlokasiBiayaProyekScalarFieldEnum]
+
+
+export const PengajuanPerubahanScalarFieldEnum = {
+  id: 'id',
+  nomor: 'nomor',
+  jenis: 'jenis',
+  tanggal: 'tanggal',
+  barangId: 'barangId',
+  sasaran: 'sasaran',
+  tahun: 'tahun',
+  nilaiLama: 'nilaiLama',
+  nilaiBaru: 'nilaiBaru',
+  perusahaanId: 'perusahaanId',
+  statusPersetujuan: 'statusPersetujuan',
+  dibuatOlehId: 'dibuatOlehId',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan'
+} as const
+
+export type PengajuanPerubahanScalarFieldEnum = (typeof PengajuanPerubahanScalarFieldEnum)[keyof typeof PengajuanPerubahanScalarFieldEnum]
 
 
 export const SortOrder = {

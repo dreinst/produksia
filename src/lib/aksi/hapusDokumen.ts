@@ -217,9 +217,9 @@ const daftarNomor = (d: { nomor: string }[]) => d.map((x) => x.nomor).join(", ")
 
 /**
  * Jenis hapus untuk setiap jenis dokumen persetujuan (BERKAS). Record lengkap, jadi jenis persetujuan baru gagal tsc
- * sampai dipetakan di sini.
+ * sampai dipetakan di sini. Pengajuan ke Pemilik tidak bisa dihapus (jejak audit), jadi dikecualikan.
  */
-const HAPUS_BERPERSETUJUAN: Record<JenisPersetujuan, JenisDokumen> = {
+const HAPUS_BERPERSETUJUAN: Record<Exclude<JenisPersetujuan, "pengajuanPerubahan">, JenisDokumen> = {
   faktur: "faktur",
   fakturPembelian: "fakturPembelian",
   dokumenKas: "dokumenKas",

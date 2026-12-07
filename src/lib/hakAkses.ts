@@ -67,6 +67,9 @@ export const DOKUMEN_HAK = [
   { kode: "talangan-mitra", label: "Talangan Mitra (biaya dibayar mitra)", modul: "proyek", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "pembayaran-mitra", label: "Pembayaran ke Mitra (modal & bagi laba)", modul: "proyek", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "berkas", label: "Berkas & lampiran", modul: "berkas", aksi: ["lihat", "buat", "ubah", "hapus"] },
+  // Perubahan sensitif yang wajib disetujui Pemilik bila dilakukan peran lain (src/lib/pengajuanPerubahan.ts).
+  // setujui hanya untuk Superadmin/Pemilik (HAK_TERTINGGI_SAJA); lihat = melihat daftar pengajuan di halaman Persetujuan.
+  { kode: "perubahan-owner", label: "Pengajuan ke Pemilik (Harga Minimum, tutup dan buka tahun buku)", modul: "buku-besar", aksi: ["lihat", "setujui"] },
 ] as const satisfies readonly { kode: string; label: string; modul: ModulDokumen; aksi: readonly AksiDokumen[] }[];
 
 type Dok = (typeof DOKUMEN_HAK)[number];
@@ -162,7 +165,15 @@ const lihatModul = (...modul: ModulDokumen[]): Hak[] =>
  * simpanHakAkses di src/lib/aksi/hakAkses.ts dan kotak yang dinonaktifkan di halamannya).
  * SDM (Karyawan, Departemen, Penggajian) memuat data gaji, sengaja dikunci seketat hak-akses.kelola.
  */
-export const HAK_TERTINGGI_SAJA: readonly Hak[] = ["hak-akses.kelola", "sdm.lihat", "sdm.tulis", ...hakDok("penggajian", "lihat", "buat", "setujui", "hapus"), "berkas.akses-penuh"];
+export const HAK_TERTINGGI_SAJA: readonly Hak[] = [
+  "hak-akses.kelola",
+  "sdm.lihat",
+  "sdm.tulis",
+  ...hakDok("penggajian", "lihat", "buat", "setujui", "hapus"),
+  "berkas.akses-penuh",
+  // Harga Minimum dan tutup/buka tahun buku oleh peran lain hanya berlaku sesudah disetujui Pemilik (keputusan pemilik)
+  "perubahan-owner.setujui",
+];
 
 /**
  * Potret kunci sebelum peleburan HKA (salinan persis DOKUMEN_HAK dan HAK_LAIN lama). Dibekukan: jangan diubah.
@@ -220,6 +231,8 @@ export const HAK_ADMIN_BARU: readonly Hak[] = [
   ...hakDok("berkas", "lihat", "buat", "ubah"), "berkas.bagikan", "beranda-keuangan.lihat",
   // katalog harga (penyusun proposal cukup memilih item, tanpa hak ini)
   "katalog.kelola",
+  // melihat pengajuan Harga Minimum dan tutup/buka tahun buku yang menunggu Pemilik (tanpa menyetujui)
+  ...hakDok("perubahan-owner", "lihat"),
 ];
 
 /**

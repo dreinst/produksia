@@ -58,6 +58,11 @@ async function bersihkan() {
   const brg = (await db.barang.findMany({ where: { kode: { startsWith: K } }, select: { id: true } })).map((x) => x.id);
   await db.komponenPaketBarang.deleteMany({ where: { OR: [{ paketId: { in: brg } }, { komponenId: { in: brg } }] } });
   await db.riwayatHargaBarang.deleteMany({ where: { barangId: { in: brg } } });
+  // pengajuan Harga Minimum dari Admin (src/lib/pengajuanPerubahan.ts) beserta log dan notifikasinya
+  const aju = await db.pengajuanPerubahan.findMany({ where: { sasaran: { startsWith: K } }, select: { nomor: true } });
+  await db.notifikasi.deleteMany({ where: { judul: { in: aju.map((a) => `Persetujuan diminta: Pengajuan ke Pemilik ${a.nomor}`) } } });
+  await db.logAktivitas.deleteMany({ where: { nomor: { in: aju.map((a) => a.nomor) } } });
+  await db.pengajuanPerubahan.deleteMany({ where: { sasaran: { startsWith: K } } });
   await db.barang.deleteMany({ where: { id: { in: brg } } });
 }
 
@@ -240,7 +245,9 @@ async function main() {
     pastikan(!!g3 && sama(g3.hargaJual, 0) && !(await db.barang.findUnique({ where: { kode: `${K}-GDG2` } })), "barang tanpa harga tersimpan berharga 0, barang berharga tidak tersimpan");
     await denganPeran("ADMIN", () => jalankan("Admin (katalog.kelola) mengubah harga", () => ubahDataInduk("barang", gdg.id, isiBarang({ satuan: "roll", hargaJual: 125_000, hargaMinimum: 90_000 }))));
     g = await bacaGdg();
-    pastikan(sama(g.hargaJual, 125_000) && sama(g.hargaMinimum, 90_000), "Admin berhasil mengubah harga");
+    // Harga Minimum dari selain Pemilik menjadi pengajuan (keputusan pemilik sesudah panduan Admin); harga jual langsung
+    const ajuGdg = await db.pengajuanPerubahan.findFirst({ where: { barangId: gdg.id, statusPersetujuan: "MENUNGGU" } });
+    pastikan(sama(g.hargaJual, 125_000) && sama(g.hargaMinimum, 80_000) && !!ajuGdg && sama(ajuGdg.nilaiBaru!, 90_000), "Admin mengubah harga jual langsung, Harga Minimum 90 rb menjadi pengajuan ke Pemilik");
 
     console.log("=== 6. Jurnal berproyek X ditandai proyek Y ===");
     const b6 = await db.akun.create({ data: { kode: `${K}-B6`, nama: "Beban Uji Tinjau 6", jenis: "BEBAN" } });

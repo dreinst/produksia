@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
@@ -11,6 +12,7 @@ import { NomorDokumen } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { D, jumlahkan } from "@/lib/uang";
+import { LABEL_JENIS_PENGAJUAN, wajibPengajuan } from "@/lib/pengajuanPerubahan";
 
 const rp = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
@@ -18,8 +20,10 @@ const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", mon
 export default async function HalamanTutupBuku({ searchParams }: { searchParams: Promise<{ tahun?: string }> }) {
   const pengguna = await wajibHak("buku-besar.lihat");
   const bolehTulis = punyaHak(pengguna, "tutup-buku.buat");
+  // selain Pemilik/Superadmin, tombol tutup dan buka mengirim pengajuan ke Pemilik (src/lib/pengajuanPerubahan.ts)
+  const lewatPengajuan = wajibPengajuan(pengguna);
   const { tahun: tahunParam } = await searchParams;
-  const [pengaturan, pemetaan, daftarTutupSemua, batasJurnal, terakses] = await Promise.all([
+  const [pengaturan, pemetaan, daftarTutupSemua, batasJurnal, terakses, pengajuanMenunggu] = await Promise.all([
     ambilPengaturanPerusahaan(db),
     db.pemetaanAkun.findUnique({ where: { id: "default" }, include: { labaDitahan: true } }),
     db.tutupBuku.findMany({
@@ -35,7 +39,12 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
     }),
     db.jurnal.aggregate({ _min: { tanggal: true }, _max: { tanggal: true } }),
     idPerusahaanTerakses(),
+    db.pengajuanPerubahan.findMany({
+      where: { statusPersetujuan: "MENUNGGU", jenis: { in: ["TUTUP_BUKU", "BUKA_BUKU"] } },
+      select: { nomor: true, jenis: true, tahun: true, diajukanPada: true, diajukanOleh: { select: { nama: true } } },
+    }),
   ]);
+  const menungguPer = new Map(pengajuanMenunggu.map((p) => [p.tahun, p]));
   // Saring per akses (temuan tinjau T2 no. 7): pengguna berakses sebagian hanya melihat laba dan jurnal tutup buku
   // perusahaan yang boleh ia akses. Laba bersih per tahun dijumlah ulang dari rincian yang terlihat; tutup buku lama
   // tanpa rincian (milik utama) hanya tampil bila utama boleh diakses.
@@ -65,6 +74,7 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
   const pratinjau = pratinjauSemua.filter((x) => terlihat(x.perusahaan.id));
   const warna = new Map(semuaPerusahaan.map((x) => [x.id, x.warna]));
   const tutupDipilih = tutupPer.get(tahunDipilih);
+  const menungguDipilih = menungguPer.get(tahunDipilih);
   const totalPendapatan = jumlahkan(pratinjau.map((x) => x.ringkasan.totalPendapatan));
   const totalBeban = jumlahkan(pratinjau.map((x) => x.ringkasan.totalBeban));
   const labaBersih = totalPendapatan.minus(totalBeban);
@@ -109,7 +119,12 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
                     <Fragment key={t}>
                       <tr className={kelas}>
                         <td><a href={`/buku-besar/tutup-buku?tahun=${t}`} className="font-semibold text-blue-600 hover:underline">{t}</a></td>
-                        <td>{tutup ? <span className="lencana lencana-slate">Ditutup</span> : <span className="lencana lencana-emerald">Terbuka</span>}</td>
+                        <td>
+                          <span className="flex flex-wrap gap-1">
+                            {tutup ? <span className="lencana lencana-slate">Ditutup</span> : <span className="lencana lencana-emerald">Terbuka</span>}
+                            {menungguPer.has(t) && <span className="lencana lencana-amber">Diajukan</span>}
+                          </span>
+                        </td>
                         <td className="text-right angka">{tutup ? rp(tutup.labaBersih) : "-"}</td>
                       </tr>
                       {/* rincian per perusahaan yang tersimpan saat ditutup (D1 §8.4): kode, laba, nomor JU-TUTUP */}
@@ -149,10 +164,22 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
                     : `${jumlahJurnal} jurnal tercatat; ${jumlahPendapatan} akun pendapatan dan ${jumlahBeban} akun beban akan dinolkan.`}
                 </p>
               </div>
-              {bolehTulis && (tutupDipilih ? (
-                <FormulirAksi aksi={bukaKembaliTahunFormulir} pesanKonfirmasi={`Buka kembali tahun buku ${tahunDipilih}? Jurnal penutupnya akan dihapus dan transaksi tahun itu bisa dicatat lagi.`} pesanSukses={`Tahun ${tahunDipilih} dibuka kembali.`}>
+              {bolehTulis && !(lewatPengajuan && menungguDipilih) && (tutupDipilih ? (
+                lewatPengajuan ? (
+                  <FormulirAksi aksi={bukaKembaliTahunFormulir} pesanKonfirmasi={`Ajukan buka kembali tahun buku ${tahunDipilih} ke Pemilik? Tahun ini tetap ditutup sampai Pemilik menyetujui.`} pesanSukses={`Pengajuan buka kembali tahun ${tahunDipilih} dikirim ke Pemilik.`}>
+                    <input type="hidden" name="tahun" value={tahunDipilih} />
+                    <button type="submit" className="tombol tombol-garis">Ajukan buka kembali tahun {tahunDipilih}</button>
+                  </FormulirAksi>
+                ) : (
+                  <FormulirAksi aksi={bukaKembaliTahunFormulir} pesanKonfirmasi={`Buka kembali tahun buku ${tahunDipilih}? Jurnal penutupnya akan dihapus dan transaksi tahun itu bisa dicatat lagi.`} pesanSukses={`Tahun ${tahunDipilih} dibuka kembali.`}>
+                    <input type="hidden" name="tahun" value={tahunDipilih} />
+                    <button type="submit" className="tombol tombol-garis">Buka kembali tahun {tahunDipilih}</button>
+                  </FormulirAksi>
+                )
+              ) : lewatPengajuan ? (
+                <FormulirAksi aksi={tutupTahunFormulir} pesanKonfirmasi={`Ajukan tutup tahun buku ${tahunDipilih} ke Pemilik? Tahun ini baru ditutup setelah Pemilik menyetujui.`} pesanSukses={`Pengajuan tutup tahun ${tahunDipilih} dikirim ke Pemilik.`}>
                   <input type="hidden" name="tahun" value={tahunDipilih} />
-                  <button type="submit" className="tombol tombol-garis">Buka kembali tahun {tahunDipilih}</button>
+                  <button type="submit" className="tombol tombol-utama" disabled={!pemetaan?.labaDitahanId || tahunDipilih > tahunIni}>Ajukan tutup tahun {tahunDipilih}</button>
                 </FormulirAksi>
               ) : (
                 <FormulirAksi aksi={tutupTahunFormulir} pesanKonfirmasi={`Tutup tahun buku ${tahunDipilih}? Pendapatan & beban tahun itu dipindahkan ke Laba Ditahan dan tahun ${tahunDipilih} dikunci dari transaksi baru.`} pesanSukses={`Tahun ${tahunDipilih} ditutup.`}>
@@ -161,6 +188,18 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
                 </FormulirAksi>
               ))}
             </div>
+            {menungguDipilih && (
+              <div role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                Pengajuan <strong>{menungguDipilih.nomor}</strong> ({LABEL_JENIS_PENGAJUAN[menungguDipilih.jenis].toLowerCase()} {tahunDipilih})
+                {menungguDipilih.diajukanOleh ? ` dari ${menungguDipilih.diajukanOleh.nama}` : ""} menunggu persetujuan Pemilik.{" "}
+                <Link href="/persetujuan" className="font-medium underline">
+                  {lewatPengajuan ? "Lihat status" : "Tinjau di Persetujuan"}
+                </Link>
+              </div>
+            )}
+            {bolehTulis && lewatPengajuan && !menungguDipilih && (
+              <p className="text-xs text-slate-500">Tutup dan buka kembali tahun buku perlu persetujuan Pemilik. Tombol di atas mengirim pengajuan; tahun baru berubah setelah disetujui.</p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="ubin"><div className="teks-label">Pendapatan</div><div className="font-heading text-lg font-bold angka">Rp {rp(totalPendapatan)}</div></div>
               <div className="ubin"><div className="teks-label">Beban</div><div className="font-heading text-lg font-bold angka">Rp {rp(totalBeban)}</div></div>
