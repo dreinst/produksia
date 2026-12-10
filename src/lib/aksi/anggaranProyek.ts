@@ -9,7 +9,7 @@ import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { BATAS_UANG_D5, kunciBarisProyek } from "@/lib/keuanganProyek";
 import { cariAtauBuatKategori, terapkanKategoriAnggaranBawaan } from "@/lib/kategoriAnggaran";
 import { muatBarisSumber, sinkronDokumenDalamTransaksi, type JenisSumberAnggaran } from "@/lib/sinkronAnggaran";
-import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
+import { bacaUang, D, format, kali, uang, type Desimal } from "@/lib/uang";
 import { pastikanTerakses } from "@/lib/perusahaan";
 
 /*
@@ -36,25 +36,76 @@ const teks = (fd: FormData, k: string) => {
 };
 const panjang = (s: string) => [...s].length;
 
-type IsianBaris = { kategoriId: string; kategoriBaru: string; deskripsi: string; vendor: string | null; rencana: Desimal; catatan: string | null };
+/** Item Katalog Biaya terpilih: jumlah dari isian; nama, satuan, dan harga dibaca dari katalog di server (harga paten). */
+type IsianItem = { itemBiayaId: string; jumlah: Desimal; pakaiHargaTerbaru: boolean };
+type IsianBaris = { kategoriId: string; kategoriBaru: string; deskripsi: string; vendor: string | null; rencana: Desimal; catatan: string | null; item: IsianItem | null };
 
-/** Isian baris anggaran (D5 §3.5); kategori diselesaikan di dalam transaksi. */
+/**
+ * Isian baris anggaran (D5 §3.5); kategori diselesaikan di dalam transaksi. Dengan item Katalog Biaya (itemBiayaId),
+ * uraian dan rencana dari formulir diabaikan: uraian = nama item, rencana = jumlah × harga baku (selesaikanItem).
+ */
 function bacaIsianBaris(fd: FormData): IsianBaris {
   const kategoriId = teks(fd, "kategoriId");
   const kategoriBaru = teks(fd, "kategoriBaru");
   if (!kategoriId && !kategoriBaru) throw new Error("Kategori wajib dipilih");
+  const vendor = teks(fd, "vendor") || null;
+  if (vendor && panjang(vendor) > PANJANG_VENDOR) throw new Error(`Vendor maksimal ${PANJANG_VENDOR} karakter`);
+  const catatan = teks(fd, "catatan") || null;
+  if (catatan && panjang(catatan) > PANJANG_CATATAN) throw new Error(`Catatan maksimal ${PANJANG_CATATAN} karakter`);
+  const itemBiayaId = teks(fd, "itemBiayaId");
+  if (itemBiayaId) {
+    if (kategoriBaru) throw new Error("Item katalog dipilih dari kategori yang sudah ada. Kosongkan kategori baru atau pilih Tanpa item katalog");
+    const jumlah = bacaUang(teks(fd, "jumlah"), "Jumlah");
+    if (jumlah.gt(BATAS_UANG_D5)) throw new Error("Jumlah terlalu besar");
+    return { kategoriId, kategoriBaru, deskripsi: "", vendor, rencana: D(0), catatan, item: { itemBiayaId, jumlah, pakaiHargaTerbaru: fd.get("pakaiHargaTerbaru") === "on" } };
+  }
   const deskripsi = teks(fd, "deskripsi");
   if (!deskripsi) throw new Error("Uraian wajib diisi");
   if (panjang(deskripsi) > PANJANG_URAIAN) throw new Error(`Uraian maksimal ${PANJANG_URAIAN} karakter`);
-  const vendor = teks(fd, "vendor") || null;
-  if (vendor && panjang(vendor) > PANJANG_VENDOR) throw new Error(`Vendor maksimal ${PANJANG_VENDOR} karakter`);
   const mentah = teks(fd, "rencana");
   const rencana = mentah ? bacaUang(mentah, "Rencana biaya", { allowZero: true }) : D(0);
   if (rencana.gt(BATAS_UANG_D5)) throw new Error("Rencana biaya melebihi batas Rp 10 triliun");
-  const catatan = teks(fd, "catatan") || null;
-  if (catatan && panjang(catatan) > PANJANG_CATATAN) throw new Error(`Catatan maksimal ${PANJANG_CATATAN} karakter`);
-  return { kategoriId, kategoriBaru, deskripsi, vendor, rencana, catatan };
+  return { kategoriId, kategoriBaru, deskripsi, vendor, rencana, catatan, item: null };
 }
+
+type SalinanItem = { itemBiayaId: string | null; satuan: string | null; jumlah: Desimal | null; hargaSatuan: Desimal | null; deskripsi: string; rencana: Desimal };
+
+/**
+ * Salinan item Katalog Biaya untuk baris (harga paten): item baru harus aktif, terverifikasi, dan ada di kategori
+ * terpilih, lalu nama, satuan, dan harganya disalin. Baris yang sudah memakai item yang sama mempertahankan salinan
+ * lamanya (perubahan harga katalog tidak mengubah anggaran yang sudah disusun) kecuali pengguna mencentang "pakai
+ * harga baku terbaru". Tanpa item: kolom salinan dikosongkan.
+ */
+async function selesaikanItem(
+  tx: Parameters<typeof cariAtauBuatKategori>[0],
+  isian: IsianBaris,
+  kategoriId: string,
+  lama: { itemBiayaId: string | null; satuan: string | null; hargaSatuan: Desimal | null; deskripsi: string } | null,
+): Promise<SalinanItem> {
+  if (!isian.item) return { itemBiayaId: null, satuan: null, jumlah: null, hargaSatuan: null, deskripsi: isian.deskripsi, rencana: isian.rencana };
+  const { itemBiayaId, jumlah, pakaiHargaTerbaru } = isian.item;
+  const rencanaDari = (harga: Desimal) => {
+    const r = kali(jumlah, harga);
+    if (r.gt(BATAS_UANG_D5)) throw new Error("Rencana biaya (jumlah × harga) melebihi batas Rp 10 triliun");
+    return r;
+  };
+  if (lama && lama.itemBiayaId === itemBiayaId && lama.hargaSatuan !== null && lama.satuan && !pakaiHargaTerbaru) {
+    return { itemBiayaId, satuan: lama.satuan, jumlah, hargaSatuan: D(lama.hargaSatuan), deskripsi: lama.deskripsi, rencana: rencanaDari(D(lama.hargaSatuan)) };
+  }
+  const item = await tx.itemBiaya.findUnique({
+    where: { id: itemBiayaId },
+    select: { id: true, nama: true, satuan: true, harga: true, aktif: true, status: true, kategori: { where: { kategoriId }, select: { kategoriId: true } } },
+  });
+  if (!item) throw new Error("Item katalog tidak ditemukan (mungkin sudah dihapus). Muat ulang halaman");
+  if (item.status !== "TERVERIFIKASI") throw new Error(`Item ${item.nama} belum terverifikasi Pemilik`);
+  if (!item.aktif) throw new Error(`Item ${item.nama} sudah dinonaktifkan di Katalog Biaya`);
+  if (item.kategori.length === 0) throw new Error(`Item ${item.nama} tidak ada di kategori yang dipilih`);
+  const hargaSatuan = D(item.harga);
+  return { itemBiayaId: item.id, satuan: item.satuan, jumlah, hargaSatuan, deskripsi: [...item.nama].slice(0, PANJANG_URAIAN).join(""), rencana: rencanaDari(hargaSatuan) };
+}
+
+/** Keterangan log: "Sewa sound (2 paket × Rp 3.500.000)" atau uraian bebas. */
+const uraianLog = (s: SalinanItem) => (s.itemBiayaId && s.jumlah && s.hargaSatuan ? `${s.deskripsi} (${format(s.jumlah)} ${s.satuan} × Rp ${format(s.hargaSatuan)})` : s.deskripsi);
 
 /** kategoriBaru terisi = cari atau buat kategori itu; selain itu kategoriId wajib ada. */
 async function selesaikanKategori(tx: Parameters<typeof cariAtauBuatKategori>[0], isian: IsianBaris): Promise<{ id: string; nama: string }> {
@@ -81,17 +132,18 @@ export async function tambahBarisAnggaran(proyekId: string, dataFormulir: FormDa
   await pastikanAdaKategori();
   await db.$transaction(async (tx) => {
     const kategori = await selesaikanKategori(tx, isian);
+    const salinan = await selesaikanItem(tx, isian, kategori.id, null);
     const baris = await tx.barisAnggaranProyek.create({
-      data: { proyekId: proyek.id, kategoriId: kategori.id, deskripsi: isian.deskripsi, vendor: isian.vendor, rencana: isian.rencana, catatan: isian.catatan },
+      data: { proyekId: proyek.id, kategoriId: kategori.id, vendor: isian.vendor, catatan: isian.catatan, ...salinan },
     });
     await catatAktivitas(tx, pengguna, {
       aksi: "BUAT",
       jenis: JENIS,
       nomor: proyek.kode,
-      keterangan: `Baris anggaran ${isian.deskripsi} (${kategori.nama}) Rp ${format(isian.rencana)}`,
+      keterangan: `Baris anggaran ${uraianLog(salinan)} (${kategori.nama}) Rp ${format(salinan.rencana)}`,
       modul: MODUL,
       entitasId: proyek.id,
-      meta: { barisId: baris.id, rencana: isian.rencana.toFixed(2) },
+      meta: { barisId: baris.id, rencana: salinan.rencana.toFixed(2), ...(salinan.itemBiayaId ? { itemBiayaId: salinan.itemBiayaId } : {}) },
       perusahaanId: proyek.perusahaanId,
     });
   });
@@ -104,7 +156,10 @@ export async function tambahBarisAnggaranFormulir(proyekId: string, _sebelumnya:
 
 /** Baris harus milik proyek dari argumen terikat (padanan _item HKA). */
 async function ambilBaris(proyekId: string, barisId: string) {
-  const b = await db.barisAnggaranProyek.findUnique({ where: { id: String(barisId ?? "") }, select: { id: true, proyekId: true, deskripsi: true, rencana: true } });
+  const b = await db.barisAnggaranProyek.findUnique({
+    where: { id: String(barisId ?? "") },
+    select: { id: true, proyekId: true, deskripsi: true, rencana: true, itemBiayaId: true, satuan: true, hargaSatuan: true },
+  });
   if (!b || b.proyekId !== proyekId) throw new Error("Baris anggaran tidak ditemukan di proyek ini");
   return b;
 }
@@ -117,19 +172,20 @@ export async function ubahBarisAnggaran(proyekId: string, barisId: string, dataF
   const lama = await ambilBaris(proyek.id, barisId);
   await db.$transaction(async (tx) => {
     const kategori = await selesaikanKategori(tx, isian);
+    const salinan = await selesaikanItem(tx, isian, kategori.id, lama);
     const { count } = await tx.barisAnggaranProyek.updateMany({
       where: { id: lama.id, proyekId: proyek.id },
-      data: { kategoriId: kategori.id, deskripsi: isian.deskripsi, vendor: isian.vendor, rencana: isian.rencana, catatan: isian.catatan },
+      data: { kategoriId: kategori.id, vendor: isian.vendor, catatan: isian.catatan, ...salinan },
     });
     if (count !== 1) throw new Error("Baris anggaran tidak ditemukan di proyek ini");
     await catatAktivitas(tx, pengguna, {
       aksi: "UBAH",
       jenis: JENIS,
       nomor: proyek.kode,
-      keterangan: `Baris anggaran ${isian.deskripsi} (${kategori.nama}) diubah`,
+      keterangan: `Baris anggaran ${uraianLog(salinan)} (${kategori.nama}) diubah`,
       modul: MODUL,
       entitasId: proyek.id,
-      meta: { barisId: lama.id, rencana: { dari: D(lama.rencana).toFixed(2), ke: isian.rencana.toFixed(2) } },
+      meta: { barisId: lama.id, rencana: { dari: D(lama.rencana).toFixed(2), ke: salinan.rencana.toFixed(2) }, ...(salinan.itemBiayaId ? { itemBiayaId: salinan.itemBiayaId } : {}) },
       perusahaanId: proyek.perusahaanId,
     });
   });

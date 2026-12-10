@@ -100,6 +100,7 @@ export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan:
     pastikanTransisi(dok, "DITOLAK", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     await berkas.simpan(tx, id, dataTolak(pengguna, alasan));
+    if (berkas.setelahTolak) await berkas.setelahTolak(tx, id);
     await catatLogPersetujuan(tx, pengguna, "TOLAK", berkas.label, dok.nomor, `Ditolak: ${alasan}`, berkas.modulLog ?? null);
     await beritahuPersetujuan(tx, { aksi: "TOLAK", jenis, id, pelaku: pengguna, nomor: dok.nomor, pengajuId: dok.diajukanOlehId, catatan: alasan });
   }, { timeout: BATAS_WAKTU_PERSETUJUAN });

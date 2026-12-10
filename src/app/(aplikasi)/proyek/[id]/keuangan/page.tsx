@@ -12,6 +12,8 @@ import { statusSinkronAnggaran } from "@/lib/sinkronAnggaran";
 import { progresTermin } from "@/lib/rencanaTermin";
 import { hapusBarisAnggaranFormulir, samakanAnggaranBiayaProyekFormulir, sinkronAnggaranDariDokumenFormulir, tambahBarisAnggaranFormulir, ubahBarisAnggaranFormulir } from "@/lib/aksi/anggaranProyek";
 import { siapkanKategoriBawaanFormulir } from "@/lib/aksi/kategoriAnggaran";
+import { muatPilihanKatalogBiaya } from "@/lib/katalogBiaya";
+import IsianBarisAnggaran from "@/komponen/proyek/IsianBarisAnggaran";
 import { simpanLaporanKeuanganKeBerkasFormulir } from "@/lib/aksi/laporanKeuanganProyek";
 import { bolehAksesBerkas } from "@/lib/berkas";
 import { hapusMitraProyekFormulir, pindahUrutanMitraFormulir, tambahMitraProyekFormulir, ubahMitraProyekFormulir } from "@/lib/aksi/bagiHasil";
@@ -313,67 +315,18 @@ function bannerSinkron(sp: Record<string, string | string[] | undefined>): strin
   return k > 0 ? [pesan, `${k} kategori baru dibuat dari bagian dokumen; petakan akun bebannya di Pengaturan › Kategori Anggaran Proyek.`] : [pesan];
 }
 
-function IsianBarisAnggaran({ kategori, awal, idAwalan }: { kategori: { id: string; nama: string }[]; awal?: { kategoriId: string; deskripsi: string; rencana: string; vendor: string; catatan: string }; idAwalan: string }) {
-  return (
-    <>
-      <div className="space-y-1">
-        <label htmlFor={`${idAwalan}-kategori`} className="label">
-          Kategori
-        </label>
-        <select id={`${idAwalan}-kategori`} name="kategoriId" defaultValue={awal?.kategoriId ?? ""} className="isian">
-          <option value="">Pilih kategori</option>
-          {kategori.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.nama}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="space-y-1">
-        <label htmlFor={`${idAwalan}-kategori-baru`} className="label">
-          Atau kategori baru
-        </label>
-        <input id={`${idAwalan}-kategori-baru`} name="kategoriBaru" maxLength={60} className="isian" />
-      </div>
-      <div className="space-y-1">
-        <label htmlFor={`${idAwalan}-uraian`} className="label">
-          Uraian *
-        </label>
-        <input id={`${idAwalan}-uraian`} name="deskripsi" required maxLength={200} defaultValue={awal?.deskripsi ?? ""} className="isian" />
-      </div>
-      <div className="space-y-1">
-        <label htmlFor={`${idAwalan}-rencana`} className="label">
-          Rencana biaya (Rp)
-        </label>
-        <input id={`${idAwalan}-rencana`} name="rencana" type="number" min="0" step="0.01" defaultValue={awal?.rencana ?? ""} className="isian angka" />
-      </div>
-      <div className="space-y-1">
-        <label htmlFor={`${idAwalan}-vendor`} className="label">
-          Vendor / mitra
-        </label>
-        <input id={`${idAwalan}-vendor`} name="vendor" maxLength={120} defaultValue={awal?.vendor ?? ""} className="isian" />
-      </div>
-      <div className="space-y-1">
-        <label htmlFor={`${idAwalan}-catatan`} className="label">
-          Catatan
-        </label>
-        <textarea id={`${idAwalan}-catatan`} name="catatan" maxLength={1000} defaultValue={awal?.catatan ?? ""} className="isian h-auto min-h-24 py-2" />
-      </div>
-    </>
-  );
-}
-
 async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; pengguna: PenggunaSesi; sp: Record<string, string | string[] | undefined> }) {
   const boleh = (h: Hak) => punyaHak(pengguna, h);
   const [buat, ubah, hapus] = [boleh("anggaran-proyek.buat"), boleh("anggaran-proyek.ubah"), boleh("anggaran-proyek.hapus")];
   const lihatPnw = boleh("penawaran.lihat");
   const lihatPsj = boleh("pesanan.lihat");
-  const kategori = await db.kategoriAnggaran.findMany({ orderBy: [{ urutan: "asc" }, { nama: "asc" }], select: { id: true, nama: true } });
   const baris = await db.barisAnggaranProyek.findMany({
     where: { proyekId: proyek.id },
     orderBy: [{ kategori: { urutan: "asc" } }, { kategori: { nama: "asc" } }, { dibuatPada: "asc" }, { id: "asc" }],
     include: { kategori: { select: { nama: true } }, sumberPenawaran: { select: { nomor: true } }, sumberPesanan: { select: { nomor: true } } },
   });
+  // kategori dan item Katalog Biaya dimuat sekali untuk semua formulir baris, lalu disaring di klien
+  const pilihan = await muatPilihanKatalogBiaya(db, [...new Set(baris.flatMap((b) => (b.itemBiayaId ? [b.itemBiayaId] : [])))]);
   const status = await statusSinkronAnggaran(db, proyek.id);
   const sumberDok = [
     ...(lihatPnw ? (await db.penawaranPenjualan.findMany({ where: { proyekId: proyek.id, perusahaanId: proyek.perusahaan.id }, orderBy: [{ tanggal: "desc" }, { nomor: "desc" }], select: { id: true, nomor: true, status: true } })).map((d) => ({ ...d, jenis: "penawaran" as const, label: "Penawaran" })) : []),
@@ -417,11 +370,11 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
         <div className="kartu space-y-3">
           <h2 className="judul-kartu">Impor dari penawaran / pesanan</h2>
           <FormulirAksi aksi={sinkronAnggaranDariDokumenFormulir.bind(null, proyek.id)} className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1 w-full min-w-0 sm:w-auto">
               <label htmlFor="sumber-anggaran" className="label">
                 Dokumen sumber
               </label>
-              <select id="sumber-anggaran" name="sumber" required className="isian w-96 max-w-full">
+              <select id="sumber-anggaran" name="sumber" required className="isian w-full sm:w-96">
                 {sumberDok.map((d) => {
                   const st = status.get(`${d.jenis}:${d.id}`);
                   return (
@@ -442,9 +395,14 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
 
       {buat && (
         <div className="kartu space-y-3">
-          <h2 className="judul-kartu">Tambah baris anggaran</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="judul-kartu">Tambah baris anggaran</h2>
+            <Link href="/data-induk/katalog-biaya" className="tombol-tautan text-sm">
+              Lihat Katalog Biaya
+            </Link>
+          </div>
           <FormulirAksi aksi={tambahBarisAnggaranFormulir.bind(null, proyek.id)} pesanSukses="Baris anggaran ditambahkan" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <IsianBarisAnggaran kategori={kategori} idAwalan="baru" />
+            <IsianBarisAnggaran pilihan={pilihan} idAwalan="baru" />
             <div className="md:col-span-2">
               <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto">
                 <Ikon nama="add" className="!text-[18px]" />
@@ -484,9 +442,19 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
                         <td colSpan={6}>
                           <FormulirAksi aksi={ubahBarisAnggaranFormulir.bind(null, proyek.id, b.id)} className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
                             <IsianBarisAnggaran
-                              kategori={kategori}
+                              pilihan={pilihan}
                               idAwalan={`ubah-${b.id}`}
-                              awal={{ kategoriId: b.kategoriId, deskripsi: b.deskripsi, rencana: D(b.rencana).toFixed(2), vendor: b.vendor ?? "", catatan: b.catatan ?? "" }}
+                              awal={{
+                                kategoriId: b.kategoriId,
+                                deskripsi: b.deskripsi,
+                                rencana: D(b.rencana).toFixed(2),
+                                vendor: b.vendor ?? "",
+                                catatan: b.catatan ?? "",
+                                itemBiayaId: b.itemBiayaId,
+                                satuan: b.satuan,
+                                jumlah: b.jumlah === null ? null : D(b.jumlah).toFixed(2),
+                                hargaSatuan: b.hargaSatuan === null ? null : D(b.hargaSatuan).toFixed(2),
+                              }}
                             />
                             <div className="md:col-span-2 flex flex-wrap gap-3">
                               <button type="submit" className="tombol tombol-utama">
@@ -505,6 +473,18 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
                       <td className="text-slate-600">{b.kategori.nama}</td>
                       <td>
                         <div className="font-semibold text-slate-800">{b.deskripsi}</div>
+                        {/* baris sendiri di bawah uraian supaya tetap terlihat di HP, tidak tertutup kolom aksi yang lengket */}
+                        {b.itemBiayaId && b.hargaSatuan !== null && D(b.hargaSatuan).isZero() && (
+                          <span className="lencana lencana-amber my-0.5" title="Harga satuan Rp 0. Periksa harga item di Katalog Biaya">
+                            Perlu dicek
+                          </span>
+                        )}
+                        {b.itemBiayaId && b.jumlah !== null && b.hargaSatuan !== null && (
+                          <div className="text-xs text-slate-500">
+                            <span className="lencana lencana-blue mr-1">Katalog</span>
+                            {D(b.jumlah).toNumber().toLocaleString("id-ID")} {b.satuan} × <Rp nilai={b.hargaSatuan} />
+                          </div>
+                        )}
                         {nomorSumber && <div className="text-xs text-slate-500">dari {nomorSumber}</div>}
                         {b.dihapusDariSumber && nomorSumber && <span className="lencana lencana-amber mt-1">Tidak ada lagi di {nomorSumber}</span>}
                         {b.catatan && <div className="text-xs text-slate-500">{b.catatan}</div>}

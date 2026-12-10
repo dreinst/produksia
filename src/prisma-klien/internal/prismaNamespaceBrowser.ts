@@ -152,6 +152,9 @@ export const ModelName = {
   AktivitasLead: 'AktivitasLead',
   TindakLanjut: 'TindakLanjut',
   KategoriAnggaran: 'KategoriAnggaran',
+  ItemBiaya: 'ItemBiaya',
+  KategoriItemBiaya: 'KategoriItemBiaya',
+  RiwayatHargaItemBiaya: 'RiwayatHargaItemBiaya',
   AkunKategoriAnggaran: 'AkunKategoriAnggaran',
   BarisAnggaranProyek: 'BarisAnggaranProyek',
   MitraProyek: 'MitraProyek',
@@ -2170,6 +2173,47 @@ export const KategoriAnggaranScalarFieldEnum = {
 export type KategoriAnggaranScalarFieldEnum = (typeof KategoriAnggaranScalarFieldEnum)[keyof typeof KategoriAnggaranScalarFieldEnum]
 
 
+export const ItemBiayaScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  namaKunci: 'namaKunci',
+  satuan: 'satuan',
+  harga: 'harga',
+  aktif: 'aktif',
+  status: 'status',
+  catatan: 'catatan',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOleh: 'dibuatOleh',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada'
+} as const
+
+export type ItemBiayaScalarFieldEnum = (typeof ItemBiayaScalarFieldEnum)[keyof typeof ItemBiayaScalarFieldEnum]
+
+
+export const KategoriItemBiayaScalarFieldEnum = {
+  kategoriId: 'kategoriId',
+  itemBiayaId: 'itemBiayaId'
+} as const
+
+export type KategoriItemBiayaScalarFieldEnum = (typeof KategoriItemBiayaScalarFieldEnum)[keyof typeof KategoriItemBiayaScalarFieldEnum]
+
+
+export const RiwayatHargaItemBiayaScalarFieldEnum = {
+  id: 'id',
+  itemBiayaId: 'itemBiayaId',
+  hargaLama: 'hargaLama',
+  hargaBaru: 'hargaBaru',
+  penggunaId: 'penggunaId',
+  penggunaNama: 'penggunaNama',
+  pengajuanId: 'pengajuanId',
+  keterangan: 'keterangan',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatHargaItemBiayaScalarFieldEnum = (typeof RiwayatHargaItemBiayaScalarFieldEnum)[keyof typeof RiwayatHargaItemBiayaScalarFieldEnum]
+
+
 export const AkunKategoriAnggaranScalarFieldEnum = {
   akunId: 'akunId',
   kategoriId: 'kategoriId'
@@ -2193,6 +2237,10 @@ export const BarisAnggaranProyekScalarFieldEnum = {
   tandaSumber: 'tandaSumber',
   disinkronPada: 'disinkronPada',
   dihapusDariSumber: 'dihapusDariSumber',
+  itemBiayaId: 'itemBiayaId',
+  satuan: 'satuan',
+  jumlah: 'jumlah',
+  hargaSatuan: 'hargaSatuan',
   dibuatPada: 'dibuatPada',
   diubahPada: 'diubahPada'
 } as const
@@ -2596,10 +2644,13 @@ export const PengajuanPerubahanScalarFieldEnum = {
   jenis: 'jenis',
   tanggal: 'tanggal',
   barangId: 'barangId',
+  itemBiayaId: 'itemBiayaId',
   sasaran: 'sasaran',
   tahun: 'tahun',
   nilaiLama: 'nilaiLama',
   nilaiBaru: 'nilaiBaru',
+  teksLama: 'teksLama',
+  teksBaru: 'teksBaru',
   perusahaanId: 'perusahaanId',
   statusPersetujuan: 'statusPersetujuan',
   dibuatOlehId: 'dibuatOlehId',

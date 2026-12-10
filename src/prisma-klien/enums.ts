@@ -333,6 +333,15 @@ export const JenisPembayaranMitra = {
 export type JenisPembayaranMitra = (typeof JenisPembayaranMitra)[keyof typeof JenisPembayaranMitra]
 
 
+export const StatusItemBiaya = {
+  MENUNGGU: 'MENUNGGU',
+  TERVERIFIKASI: 'TERVERIFIKASI',
+  DITOLAK: 'DITOLAK'
+} as const
+
+export type StatusItemBiaya = (typeof StatusItemBiaya)[keyof typeof StatusItemBiaya]
+
+
 export const PlatformKonten = {
   INSTAGRAM: 'INSTAGRAM',
   FACEBOOK: 'FACEBOOK',
@@ -449,7 +458,12 @@ export type GenderAudiens = (typeof GenderAudiens)[keyof typeof GenderAudiens]
 export const JenisPengajuanPerubahan = {
   HARGA_MINIMUM: 'HARGA_MINIMUM',
   TUTUP_BUKU: 'TUTUP_BUKU',
-  BUKA_BUKU: 'BUKA_BUKU'
+  BUKA_BUKU: 'BUKA_BUKU',
+  HARGA_ITEM_BIAYA: 'HARGA_ITEM_BIAYA',
+  ITEM_BIAYA_BARU: 'ITEM_BIAYA_BARU',
+  NAMA_ITEM_BIAYA: 'NAMA_ITEM_BIAYA',
+  SATUAN_ITEM_BIAYA: 'SATUAN_ITEM_BIAYA',
+  AKTIF_ITEM_BIAYA: 'AKTIF_ITEM_BIAYA'
 } as const
 
 export type JenisPengajuanPerubahan = (typeof JenisPengajuanPerubahan)[keyof typeof JenisPengajuanPerubahan]

@@ -77,14 +77,16 @@ export async function ubahKategoriAnggaranFormulir(id: string, _sebelumnya: Stat
   return jalankanFormulir(() => ubahKategoriAnggaran(id, dataFormulir));
 }
 
-/** Hapus kategori yang bukan bawaan dan tidak dipakai baris anggaran; pemetaannya ikut terhapus (Cascade). */
+/** Hapus kategori yang bukan bawaan dan tidak dipakai baris anggaran maupun item Katalog Biaya; pemetaannya ikut terhapus (Cascade). */
 export async function hapusKategoriAnggaran(id: string) {
   const pengguna = await wajibHakAksi("kategori-anggaran.ubah");
-  const k = await db.kategoriAnggaran.findUnique({ where: { id: String(id ?? "") }, select: { id: true, nama: true, bawaan: true, _count: { select: { barisAnggaran: true, akun: true } } } });
+  const k = await db.kategoriAnggaran.findUnique({ where: { id: String(id ?? "") }, select: { id: true, nama: true, bawaan: true, _count: { select: { barisAnggaran: true, akun: true, itemBiaya: true } } } });
   if (!k) throw new Error("Kategori tidak ditemukan");
   if (k.bawaan) throw new Error("Kategori bawaan tidak bisa dihapus; ganti namanya bila perlu");
   const pesanDipakai = (n: number) => `Kategori ${k.nama} dipakai ${n} baris anggaran; pindahkan barisnya dulu`;
   if (k._count.barisAnggaran > 0) throw new Error(pesanDipakai(k._count.barisAnggaran));
+  const pesanKatalog = (n: number) => `Kategori ${k.nama} dipakai ${n} item Katalog Biaya; pindahkan itemnya ke kategori lain dulu`;
+  if (k._count.itemBiaya > 0) throw new Error(pesanKatalog(k._count.itemBiaya));
   try {
     await db.$transaction(async (tx) => {
       await tx.kategoriAnggaran.delete({ where: { id: k.id } });
@@ -92,7 +94,10 @@ export async function hapusKategoriAnggaran(id: string) {
     });
   } catch (e) {
     // baris anggaran ditambahkan di antara pemeriksaan dan hapus (FK Restrict)
-    if (galatMasihDipakai(e)) throw new Error(pesanDipakai(await db.barisAnggaranProyek.count({ where: { kategoriId: k.id } })));
+    if (galatMasihDipakai(e)) {
+      const baris = await db.barisAnggaranProyek.count({ where: { kategoriId: k.id } });
+      throw new Error(baris > 0 ? pesanDipakai(baris) : pesanKatalog(await db.kategoriItemBiaya.count({ where: { kategoriId: k.id } })));
+    }
     throw e;
   }
   revalidasi(true);

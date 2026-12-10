@@ -158,6 +158,7 @@ export const GRUP_DATA_INDUK: Grup = {
     { href: "/data-induk/gudang", label: "Gudang", hak: "stok-induk.lihat" },
     { href: "/data-induk/akun", label: "Bagan Akun", hak: "data-induk.lihat" },
     { href: "/data-induk/proyek", label: "Proyek", hak: "data-induk.lihat" },
+    { href: "/data-induk/katalog-biaya", label: "Katalog Biaya", hak: "anggaran-proyek.lihat" },
   ],
 };
 

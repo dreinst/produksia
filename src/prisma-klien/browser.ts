@@ -590,6 +590,26 @@ export type TindakLanjut = Prisma.TindakLanjutModel
  */
 export type KategoriAnggaran = Prisma.KategoriAnggaranModel
 /**
+ * Model ItemBiaya
+ * Katalog Biaya: item biaya baku beserta satuan dan harga paten (src/lib/katalogBiaya.ts). Global untuk semua
+ * perusahaan seperti KategoriAnggaran, dan berdiri sendiri: dipakai Baris Anggaran proyek sekarang, nanti Kas Keluar
+ * atau kasbon. Pemakai menyimpan salinan nama, satuan, dan harga saat item dipilih, jadi perubahan harga di sini tidak
+ * mengubah baris lama. Harga diubah langsung oleh Pemilik/Superadmin, peran lain lewat PengajuanPerubahan
+ * HARGA_ITEM_BIAYA. Kategori lewat tabel hubung KategoriItemBiaya (satu item boleh di beberapa kategori).
+ */
+export type ItemBiaya = Prisma.ItemBiayaModel
+/**
+ * Model KategoriItemBiaya
+ * Hubungan banyak ke banyak Katalog Biaya dan KategoriAnggaran. Kategori yang masih dipakai item tidak bisa dihapus.
+ */
+export type KategoriItemBiaya = Prisma.KategoriItemBiayaModel
+/**
+ * Model RiwayatHargaItemBiaya
+ * Riwayat harga item Katalog Biaya: tiap perubahan harga (langsung oleh Pemilik, lewat pengajuan yang disetujui, atau
+ * impor) beserta pelaku dan pengajuannya. Pengguna disimpan tanpa FK seperti LogAktivitas.
+ */
+export type RiwayatHargaItemBiaya = Prisma.RiwayatHargaItemBiayaModel
+/**
  * Model AkunKategoriAnggaran
  * Pemetaan akun beban → kategori anggaran. Satu akun paling banyak satu kategori (akunId sebagai PK).
  * Akun kelompok boleh dipetakan: berlaku untuk seluruh keturunannya kecuali keturunan yang dipetakan
@@ -725,6 +745,7 @@ export type BarisAlokasiBiayaProyek = Prisma.BarisAlokasiBiayaProyekModel
  * Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
  * DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
  * berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
- * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan.
+ * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan; satu MENUNGGU
+ * per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
  */
 export type PengajuanPerubahan = Prisma.PengajuanPerubahanModel

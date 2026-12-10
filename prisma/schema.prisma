@@ -3792,8 +3792,83 @@ model KategoriAnggaran {
 
   akun          AkunKategoriAnggaran[]
   barisAnggaran BarisAnggaranProyek[]
+  itemBiaya     KategoriItemBiaya[]
 
   @@index([urutan])
+}
+
+/// Status item Katalog Biaya. Item baru dari selain Pemilik/Superadmin (dan item impor yang perlu dicek) MENUNGGU dan
+/// belum muncul di pilihan baris anggaran sampai diverifikasi; DITOLAK = pengajuan item barunya ditolak Pemilik.
+enum StatusItemBiaya {
+  MENUNGGU
+  TERVERIFIKASI
+  DITOLAK
+}
+
+/// Katalog Biaya: item biaya baku beserta satuan dan harga paten (src/lib/katalogBiaya.ts). Global untuk semua
+/// perusahaan seperti KategoriAnggaran, dan berdiri sendiri: dipakai Baris Anggaran proyek sekarang, nanti Kas Keluar
+/// atau kasbon. Pemakai menyimpan salinan nama, satuan, dan harga saat item dipilih, jadi perubahan harga di sini tidak
+/// mengubah baris lama. Harga diubah langsung oleh Pemilik/Superadmin, peran lain lewat PengajuanPerubahan
+/// HARGA_ITEM_BIAYA. Kategori lewat tabel hubung KategoriItemBiaya (satu item boleh di beberapa kategori).
+model ItemBiaya {
+  id           String          @id @default(cuid())
+  /// Nama tampil, spasi dirapikan, 1-150 karakter
+  nama         String
+  /// nama huruf kecil dengan spasi tunggal: kunci unik tanpa beda huruf besar (sama dengan KategoriAnggaran)
+  namaKunci    String          @unique
+  /// Satuan baku (pcs, unit, paket, hari, orang, ...), 1-20 karakter
+  satuan       String
+  /// Harga satuan baku tanpa PPN, rupiah, tidak negatif
+  harga        Decimal         @db.Decimal(18, 2)
+  /// false = tidak muncul di pilihan baru (baris lama yang memakainya tetap)
+  aktif        Boolean         @default(true)
+  status       StatusItemBiaya @default(TERVERIFIKASI)
+  /// Catatan asal harga (mis. hasil impor kwitansi), ≤500
+  catatan      String?
+  /// Pembuat, tanpa FK seperti RiwayatHargaBarang
+  dibuatOlehId String?
+  dibuatOleh   String?
+  dibuatPada   DateTime        @default(now())
+  diubahPada   DateTime        @updatedAt
+
+  kategori      KategoriItemBiaya[]
+  riwayatHarga  RiwayatHargaItemBiaya[]
+  pengajuan     PengajuanPerubahan[]
+  barisAnggaran BarisAnggaranProyek[]
+
+  @@index([status, aktif])
+}
+
+/// Hubungan banyak ke banyak Katalog Biaya dan KategoriAnggaran. Kategori yang masih dipakai item tidak bisa dihapus.
+model KategoriItemBiaya {
+  kategoriId  String
+  kategori    KategoriAnggaran @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
+  itemBiayaId String
+  itemBiaya   ItemBiaya        @relation(fields: [itemBiayaId], references: [id], onDelete: Cascade)
+
+  @@id([kategoriId, itemBiayaId])
+  @@index([itemBiayaId])
+}
+
+/// Riwayat harga item Katalog Biaya: tiap perubahan harga (langsung oleh Pemilik, lewat pengajuan yang disetujui, atau
+/// impor) beserta pelaku dan pengajuannya. Pengguna disimpan tanpa FK seperti LogAktivitas.
+model RiwayatHargaItemBiaya {
+  id           String              @id @default(cuid())
+  itemBiayaId  String
+  itemBiaya    ItemBiaya           @relation(fields: [itemBiayaId], references: [id], onDelete: Cascade)
+  /// null = harga pertama (item baru atau impor)
+  hargaLama    Decimal?            @db.Decimal(18, 2)
+  hargaBaru    Decimal             @db.Decimal(18, 2)
+  penggunaId   String?
+  penggunaNama String
+  /// Pengajuan yang menghasilkan perubahan ini (null = langsung atau impor)
+  pengajuanId  String?
+  pengajuan    PengajuanPerubahan? @relation(fields: [pengajuanId], references: [id], onDelete: SetNull)
+  keterangan   String?
+  waktu        DateTime            @default(now())
+
+  @@index([itemBiayaId, waktu])
+  @@index([pengajuanId])
 }
 
 /// Pemetaan akun beban → kategori anggaran. Satu akun paling banyak satu kategori (akunId sebagai PK).
@@ -3838,11 +3913,20 @@ model BarisAnggaranProyek {
   disinkronPada     DateTime?
   /// true bila baris ini tidak ada lagi di dokumen sumber (HKA removed_from_quotation); tetap dihitung di anggaran
   dihapusDariSumber Boolean             @default(false)
+  /// Item Katalog Biaya yang dipilih (null = uraian bebas). Saat dipilih, deskripsi, satuan, dan hargaSatuan disalin
+  /// dari item dan rencana = jumlah × hargaSatuan (CHECK di migrasi 20261210120100_katalog_biaya_aturan). Perubahan
+  /// harga katalog sesudahnya tidak mengubah salinan ini.
+  itemBiayaId       String?
+  itemBiaya         ItemBiaya?          @relation(fields: [itemBiayaId], references: [id], onDelete: Restrict)
+  satuan            String?
+  jumlah            Decimal?            @db.Decimal(18, 2)
+  hargaSatuan       Decimal?            @db.Decimal(18, 2)
   dibuatPada        DateTime            @default(now())
   diubahPada        DateTime            @updatedAt
 
   @@index([proyekId])
   @@index([kategoriId])
+  @@index([itemBiayaId])
   @@index([sumberPenawaranId])
   @@index([sumberPesananId])
 }
@@ -4506,6 +4590,16 @@ enum JenisPengajuanPerubahan {
   HARGA_MINIMUM
   TUTUP_BUKU
   BUKA_BUKU
+  /// Harga item Katalog Biaya (nilaiLama = harga saat diajukan, nilaiBaru = harga diminta)
+  HARGA_ITEM_BIAYA
+  /// Verifikasi item Katalog Biaya baru (nilaiBaru = harganya); disetujui = item TERVERIFIKASI, ditolak = DITOLAK
+  ITEM_BIAYA_BARU
+  /// Nama item Katalog Biaya (teksLama = nama saat diajukan, teksBaru = nama diminta)
+  NAMA_ITEM_BIAYA
+  /// Satuan item Katalog Biaya (teksLama dan teksBaru seperti nama)
+  SATUAN_ITEM_BIAYA
+  /// Status aktif item Katalog Biaya (teksLama dan teksBaru "aktif" atau "nonaktif")
+  AKTIF_ITEM_BIAYA
 }
 
 /// Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
@@ -4513,7 +4607,8 @@ enum JenisPengajuanPerubahan {
 /// Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
 /// DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
 /// berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
-/// (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan.
+/// (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan; satu MENUNGGU
+/// per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
 model PengajuanPerubahan {
   id                String                  @id @default(cuid())
   /// AJU-YYYY-NNNN
@@ -4524,6 +4619,10 @@ model PengajuanPerubahan {
   /// HARGA_MINIMUM: barang sasaran. SetNull supaya pengajuan tetap tercatat bila barangnya dihapus
   barangId          String?
   barang            Barang?                 @relation(fields: [barangId], references: [id], onDelete: SetNull)
+  /// HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU: item Katalog Biaya sasaran. SetNull seperti barangId
+  itemBiayaId       String?
+  itemBiaya         ItemBiaya?              @relation(fields: [itemBiayaId], references: [id], onDelete: SetNull)
+  riwayatHargaItem  RiwayatHargaItemBiaya[]
   /// Potret sasaran saat diajukan ("kode nama" barang, atau "Tahun buku 2025") untuk tampilan dan log
   sasaran           String
   /// TUTUP_BUKU dan BUKA_BUKU: tahun buku sasaran
@@ -4532,6 +4631,10 @@ model PengajuanPerubahan {
   /// barang sekarang; bila sudah berubah, persetujuan ditolak supaya potret usang tidak diterapkan.
   nilaiLama         Decimal?                @db.Decimal(18, 2)
   nilaiBaru         Decimal?                @db.Decimal(18, 2)
+  /// NAMA_, SATUAN_, dan AKTIF_ITEM_BIAYA: nilai teks saat diajukan dan yang diminta, dibandingkan saat disetujui
+  /// seperti nilaiLama
+  teksLama          String?
+  teksBaru          String?
   /// Pemilik sasaran (barang bersama dan tahun buku = utama); dipakai pastikanTerakses dan notifikasi
   perusahaanId      String                  @default("utama")
   perusahaan        Perusahaan              @relation(fields: [perusahaanId], references: [id])
@@ -4551,6 +4654,7 @@ model PengajuanPerubahan {
 
   @@index([statusPersetujuan, tanggal])
   @@index([barangId])
+  @@index([itemBiayaId])
   @@index([perusahaanId])
   @@index([diajukanOlehId])
   @@index([disetujuiOlehId])
