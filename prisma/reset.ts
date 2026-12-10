@@ -35,6 +35,11 @@ async function main() {
   await db.tautanAcaraAbsen.deleteMany();
   await db.arsipHonorLama.deleteMany();
   await db.barisAnggaranProyek.deleteMany();
+  // Katalog Biaya: riwayat harga merujuk pengajuan, hubungan kategori menahan hapus kategori
+  await db.riwayatHargaItemBiaya.deleteMany();
+  await db.pengajuanPerubahan.deleteMany({ where: { itemBiayaId: { not: null } } });
+  await db.kategoriItemBiaya.deleteMany();
+  await db.itemBiaya.deleteMany();
   await db.akunKategoriAnggaran.deleteMany();
   await db.kategoriAnggaran.deleteMany();
   await db.templateCetak.deleteMany();

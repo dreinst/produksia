@@ -498,6 +498,9 @@ export const ModelName = {
   AktivitasLead: 'AktivitasLead',
   TindakLanjut: 'TindakLanjut',
   KategoriAnggaran: 'KategoriAnggaran',
+  ItemBiaya: 'ItemBiaya',
+  KategoriItemBiaya: 'KategoriItemBiaya',
+  RiwayatHargaItemBiaya: 'RiwayatHargaItemBiaya',
   AkunKategoriAnggaran: 'AkunKategoriAnggaran',
   BarisAnggaranProyek: 'BarisAnggaranProyek',
   MitraProyek: 'MitraProyek',
@@ -536,7 +539,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan"
+    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -8014,6 +8017,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ItemBiaya: {
+      payload: Prisma.$ItemBiayaPayload<ExtArgs>
+      fields: Prisma.ItemBiayaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ItemBiayaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ItemBiayaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>
+        }
+        findFirst: {
+          args: Prisma.ItemBiayaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ItemBiayaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>
+        }
+        findMany: {
+          args: Prisma.ItemBiayaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>[]
+        }
+        create: {
+          args: Prisma.ItemBiayaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>
+        }
+        createMany: {
+          args: Prisma.ItemBiayaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ItemBiayaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>[]
+        }
+        delete: {
+          args: Prisma.ItemBiayaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>
+        }
+        update: {
+          args: Prisma.ItemBiayaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>
+        }
+        deleteMany: {
+          args: Prisma.ItemBiayaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ItemBiayaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ItemBiayaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>[]
+        }
+        upsert: {
+          args: Prisma.ItemBiayaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemBiayaPayload>
+        }
+        aggregate: {
+          args: Prisma.ItemBiayaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateItemBiaya>
+        }
+        groupBy: {
+          args: Prisma.ItemBiayaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ItemBiayaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ItemBiayaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ItemBiayaCountAggregateOutputType> | number
+        }
+      }
+    }
+    KategoriItemBiaya: {
+      payload: Prisma.$KategoriItemBiayaPayload<ExtArgs>
+      fields: Prisma.KategoriItemBiayaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KategoriItemBiayaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KategoriItemBiayaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>
+        }
+        findFirst: {
+          args: Prisma.KategoriItemBiayaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KategoriItemBiayaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>
+        }
+        findMany: {
+          args: Prisma.KategoriItemBiayaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>[]
+        }
+        create: {
+          args: Prisma.KategoriItemBiayaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>
+        }
+        createMany: {
+          args: Prisma.KategoriItemBiayaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.KategoriItemBiayaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>[]
+        }
+        delete: {
+          args: Prisma.KategoriItemBiayaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>
+        }
+        update: {
+          args: Prisma.KategoriItemBiayaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>
+        }
+        deleteMany: {
+          args: Prisma.KategoriItemBiayaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KategoriItemBiayaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KategoriItemBiayaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>[]
+        }
+        upsert: {
+          args: Prisma.KategoriItemBiayaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KategoriItemBiayaPayload>
+        }
+        aggregate: {
+          args: Prisma.KategoriItemBiayaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKategoriItemBiaya>
+        }
+        groupBy: {
+          args: Prisma.KategoriItemBiayaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KategoriItemBiayaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KategoriItemBiayaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KategoriItemBiayaCountAggregateOutputType> | number
+        }
+      }
+    }
+    RiwayatHargaItemBiaya: {
+      payload: Prisma.$RiwayatHargaItemBiayaPayload<ExtArgs>
+      fields: Prisma.RiwayatHargaItemBiayaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RiwayatHargaItemBiayaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RiwayatHargaItemBiayaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>
+        }
+        findFirst: {
+          args: Prisma.RiwayatHargaItemBiayaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RiwayatHargaItemBiayaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>
+        }
+        findMany: {
+          args: Prisma.RiwayatHargaItemBiayaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>[]
+        }
+        create: {
+          args: Prisma.RiwayatHargaItemBiayaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>
+        }
+        createMany: {
+          args: Prisma.RiwayatHargaItemBiayaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RiwayatHargaItemBiayaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>[]
+        }
+        delete: {
+          args: Prisma.RiwayatHargaItemBiayaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>
+        }
+        update: {
+          args: Prisma.RiwayatHargaItemBiayaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>
+        }
+        deleteMany: {
+          args: Prisma.RiwayatHargaItemBiayaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RiwayatHargaItemBiayaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RiwayatHargaItemBiayaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>[]
+        }
+        upsert: {
+          args: Prisma.RiwayatHargaItemBiayaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatHargaItemBiayaPayload>
+        }
+        aggregate: {
+          args: Prisma.RiwayatHargaItemBiayaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRiwayatHargaItemBiaya>
+        }
+        groupBy: {
+          args: Prisma.RiwayatHargaItemBiayaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RiwayatHargaItemBiayaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RiwayatHargaItemBiayaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RiwayatHargaItemBiayaCountAggregateOutputType> | number
+        }
+      }
+    }
     AkunKategoriAnggaran: {
       payload: Prisma.$AkunKategoriAnggaranPayload<ExtArgs>
       fields: Prisma.AkunKategoriAnggaranFieldRefs
@@ -11732,6 +11957,47 @@ export const KategoriAnggaranScalarFieldEnum = {
 export type KategoriAnggaranScalarFieldEnum = (typeof KategoriAnggaranScalarFieldEnum)[keyof typeof KategoriAnggaranScalarFieldEnum]
 
 
+export const ItemBiayaScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  namaKunci: 'namaKunci',
+  satuan: 'satuan',
+  harga: 'harga',
+  aktif: 'aktif',
+  status: 'status',
+  catatan: 'catatan',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOleh: 'dibuatOleh',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada'
+} as const
+
+export type ItemBiayaScalarFieldEnum = (typeof ItemBiayaScalarFieldEnum)[keyof typeof ItemBiayaScalarFieldEnum]
+
+
+export const KategoriItemBiayaScalarFieldEnum = {
+  kategoriId: 'kategoriId',
+  itemBiayaId: 'itemBiayaId'
+} as const
+
+export type KategoriItemBiayaScalarFieldEnum = (typeof KategoriItemBiayaScalarFieldEnum)[keyof typeof KategoriItemBiayaScalarFieldEnum]
+
+
+export const RiwayatHargaItemBiayaScalarFieldEnum = {
+  id: 'id',
+  itemBiayaId: 'itemBiayaId',
+  hargaLama: 'hargaLama',
+  hargaBaru: 'hargaBaru',
+  penggunaId: 'penggunaId',
+  penggunaNama: 'penggunaNama',
+  pengajuanId: 'pengajuanId',
+  keterangan: 'keterangan',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatHargaItemBiayaScalarFieldEnum = (typeof RiwayatHargaItemBiayaScalarFieldEnum)[keyof typeof RiwayatHargaItemBiayaScalarFieldEnum]
+
+
 export const AkunKategoriAnggaranScalarFieldEnum = {
   akunId: 'akunId',
   kategoriId: 'kategoriId'
@@ -11755,6 +12021,10 @@ export const BarisAnggaranProyekScalarFieldEnum = {
   tandaSumber: 'tandaSumber',
   disinkronPada: 'disinkronPada',
   dihapusDariSumber: 'dihapusDariSumber',
+  itemBiayaId: 'itemBiayaId',
+  satuan: 'satuan',
+  jumlah: 'jumlah',
+  hargaSatuan: 'hargaSatuan',
   dibuatPada: 'dibuatPada',
   diubahPada: 'diubahPada'
 } as const
@@ -12158,6 +12428,7 @@ export const PengajuanPerubahanScalarFieldEnum = {
   jenis: 'jenis',
   tanggal: 'tanggal',
   barangId: 'barangId',
+  itemBiayaId: 'itemBiayaId',
   sasaran: 'sasaran',
   tahun: 'tahun',
   nilaiLama: 'nilaiLama',
@@ -12729,6 +13000,20 @@ export type ListEnumStatusTindakLanjutFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'StatusItemBiaya'
+ */
+export type EnumStatusItemBiayaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusItemBiaya'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusItemBiaya[]'
+ */
+export type ListEnumStatusItemBiayaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusItemBiaya[]'>
+    
+
+
+/**
  * Reference to a field of type 'ModeBagiHasil'
  */
 export type EnumModeBagiHasilFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModeBagiHasil'>
@@ -13189,6 +13474,9 @@ export type GlobalOmitConfig = {
   aktivitasLead?: Prisma.AktivitasLeadOmit
   tindakLanjut?: Prisma.TindakLanjutOmit
   kategoriAnggaran?: Prisma.KategoriAnggaranOmit
+  itemBiaya?: Prisma.ItemBiayaOmit
+  kategoriItemBiaya?: Prisma.KategoriItemBiayaOmit
+  riwayatHargaItemBiaya?: Prisma.RiwayatHargaItemBiayaOmit
   akunKategoriAnggaran?: Prisma.AkunKategoriAnggaranOmit
   barisAnggaranProyek?: Prisma.BarisAnggaranProyekOmit
   mitraProyek?: Prisma.MitraProyekOmit

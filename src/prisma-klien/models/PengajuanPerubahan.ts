@@ -19,7 +19,8 @@ import type * as Prisma from "../internal/prismaNamespace"
  * Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
  * DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
  * berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
- * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan.
+ * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan; satu MENUNGGU
+ * per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
  */
 export type PengajuanPerubahanModel = runtime.Types.Result.DefaultSelection<Prisma.$PengajuanPerubahanPayload>
 
@@ -49,6 +50,7 @@ export type PengajuanPerubahanMinAggregateOutputType = {
   jenis: $Enums.JenisPengajuanPerubahan | null
   tanggal: Date | null
   barangId: string | null
+  itemBiayaId: string | null
   sasaran: string | null
   tahun: number | null
   nilaiLama: runtime.Decimal | null
@@ -71,6 +73,7 @@ export type PengajuanPerubahanMaxAggregateOutputType = {
   jenis: $Enums.JenisPengajuanPerubahan | null
   tanggal: Date | null
   barangId: string | null
+  itemBiayaId: string | null
   sasaran: string | null
   tahun: number | null
   nilaiLama: runtime.Decimal | null
@@ -93,6 +96,7 @@ export type PengajuanPerubahanCountAggregateOutputType = {
   jenis: number
   tanggal: number
   barangId: number
+  itemBiayaId: number
   sasaran: number
   tahun: number
   nilaiLama: number
@@ -129,6 +133,7 @@ export type PengajuanPerubahanMinAggregateInputType = {
   jenis?: true
   tanggal?: true
   barangId?: true
+  itemBiayaId?: true
   sasaran?: true
   tahun?: true
   nilaiLama?: true
@@ -151,6 +156,7 @@ export type PengajuanPerubahanMaxAggregateInputType = {
   jenis?: true
   tanggal?: true
   barangId?: true
+  itemBiayaId?: true
   sasaran?: true
   tahun?: true
   nilaiLama?: true
@@ -173,6 +179,7 @@ export type PengajuanPerubahanCountAggregateInputType = {
   jenis?: true
   tanggal?: true
   barangId?: true
+  itemBiayaId?: true
   sasaran?: true
   tahun?: true
   nilaiLama?: true
@@ -282,6 +289,7 @@ export type PengajuanPerubahanGroupByOutputType = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal: Date
   barangId: string | null
+  itemBiayaId: string | null
   sasaran: string
   tahun: number | null
   nilaiLama: runtime.Decimal | null
@@ -327,6 +335,7 @@ export type PengajuanPerubahanWhereInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFilter<"PengajuanPerubahan"> | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFilter<"PengajuanPerubahan"> | Date | string
   barangId?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
+  itemBiayaId?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
   sasaran?: Prisma.StringFilter<"PengajuanPerubahan"> | string
   tahun?: Prisma.IntNullableFilter<"PengajuanPerubahan"> | number | null
   nilaiLama?: Prisma.DecimalNullableFilter<"PengajuanPerubahan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -342,6 +351,8 @@ export type PengajuanPerubahanWhereInput = {
   ditolakPada?: Prisma.DateTimeNullableFilter<"PengajuanPerubahan"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
   barang?: Prisma.XOR<Prisma.BarangNullableScalarRelationFilter, Prisma.BarangWhereInput> | null
+  itemBiaya?: Prisma.XOR<Prisma.ItemBiayaNullableScalarRelationFilter, Prisma.ItemBiayaWhereInput> | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaListRelationFilter
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
   disetujuiOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
@@ -354,6 +365,7 @@ export type PengajuanPerubahanOrderByWithRelationInput = {
   jenis?: Prisma.SortOrder
   tanggal?: Prisma.SortOrder
   barangId?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemBiayaId?: Prisma.SortOrderInput | Prisma.SortOrder
   sasaran?: Prisma.SortOrder
   tahun?: Prisma.SortOrderInput | Prisma.SortOrder
   nilaiLama?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -369,6 +381,8 @@ export type PengajuanPerubahanOrderByWithRelationInput = {
   ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
   barang?: Prisma.BarangOrderByWithRelationInput
+  itemBiaya?: Prisma.ItemBiayaOrderByWithRelationInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaOrderByRelationAggregateInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
   diajukanOleh?: Prisma.PenggunaOrderByWithRelationInput
   disetujuiOleh?: Prisma.PenggunaOrderByWithRelationInput
@@ -384,6 +398,7 @@ export type PengajuanPerubahanWhereUniqueInput = Prisma.AtLeast<{
   jenis?: Prisma.EnumJenisPengajuanPerubahanFilter<"PengajuanPerubahan"> | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFilter<"PengajuanPerubahan"> | Date | string
   barangId?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
+  itemBiayaId?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
   sasaran?: Prisma.StringFilter<"PengajuanPerubahan"> | string
   tahun?: Prisma.IntNullableFilter<"PengajuanPerubahan"> | number | null
   nilaiLama?: Prisma.DecimalNullableFilter<"PengajuanPerubahan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -399,6 +414,8 @@ export type PengajuanPerubahanWhereUniqueInput = Prisma.AtLeast<{
   ditolakPada?: Prisma.DateTimeNullableFilter<"PengajuanPerubahan"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
   barang?: Prisma.XOR<Prisma.BarangNullableScalarRelationFilter, Prisma.BarangWhereInput> | null
+  itemBiaya?: Prisma.XOR<Prisma.ItemBiayaNullableScalarRelationFilter, Prisma.ItemBiayaWhereInput> | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaListRelationFilter
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
   disetujuiOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
@@ -411,6 +428,7 @@ export type PengajuanPerubahanOrderByWithAggregationInput = {
   jenis?: Prisma.SortOrder
   tanggal?: Prisma.SortOrder
   barangId?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemBiayaId?: Prisma.SortOrderInput | Prisma.SortOrder
   sasaran?: Prisma.SortOrder
   tahun?: Prisma.SortOrderInput | Prisma.SortOrder
   nilaiLama?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -441,6 +459,7 @@ export type PengajuanPerubahanScalarWhereWithAggregatesInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanWithAggregatesFilter<"PengajuanPerubahan"> | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeWithAggregatesFilter<"PengajuanPerubahan"> | Date | string
   barangId?: Prisma.StringNullableWithAggregatesFilter<"PengajuanPerubahan"> | string | null
+  itemBiayaId?: Prisma.StringNullableWithAggregatesFilter<"PengajuanPerubahan"> | string | null
   sasaran?: Prisma.StringWithAggregatesFilter<"PengajuanPerubahan"> | string
   tahun?: Prisma.IntNullableWithAggregatesFilter<"PengajuanPerubahan"> | number | null
   nilaiLama?: Prisma.DecimalNullableWithAggregatesFilter<"PengajuanPerubahan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -473,6 +492,8 @@ export type PengajuanPerubahanCreateInput = {
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
   barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
@@ -485,6 +506,7 @@ export type PengajuanPerubahanUncheckedCreateInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -499,6 +521,7 @@ export type PengajuanPerubahanUncheckedCreateInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
 }
 
 export type PengajuanPerubahanUpdateInput = {
@@ -517,6 +540,8 @@ export type PengajuanPerubahanUpdateInput = {
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
@@ -529,6 +554,7 @@ export type PengajuanPerubahanUncheckedUpdateInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -543,6 +569,7 @@ export type PengajuanPerubahanUncheckedUpdateInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
 }
 
 export type PengajuanPerubahanCreateManyInput = {
@@ -551,6 +578,7 @@ export type PengajuanPerubahanCreateManyInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -590,6 +618,7 @@ export type PengajuanPerubahanUncheckedUpdateManyInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -616,12 +645,18 @@ export type PengajuanPerubahanOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type PengajuanPerubahanNullableScalarRelationFilter = {
+  is?: Prisma.PengajuanPerubahanWhereInput | null
+  isNot?: Prisma.PengajuanPerubahanWhereInput | null
+}
+
 export type PengajuanPerubahanCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nomor?: Prisma.SortOrder
   jenis?: Prisma.SortOrder
   tanggal?: Prisma.SortOrder
   barangId?: Prisma.SortOrder
+  itemBiayaId?: Prisma.SortOrder
   sasaran?: Prisma.SortOrder
   tahun?: Prisma.SortOrder
   nilaiLama?: Prisma.SortOrder
@@ -650,6 +685,7 @@ export type PengajuanPerubahanMaxOrderByAggregateInput = {
   jenis?: Prisma.SortOrder
   tanggal?: Prisma.SortOrder
   barangId?: Prisma.SortOrder
+  itemBiayaId?: Prisma.SortOrder
   sasaran?: Prisma.SortOrder
   tahun?: Prisma.SortOrder
   nilaiLama?: Prisma.SortOrder
@@ -672,6 +708,7 @@ export type PengajuanPerubahanMinOrderByAggregateInput = {
   jenis?: Prisma.SortOrder
   tanggal?: Prisma.SortOrder
   barangId?: Prisma.SortOrder
+  itemBiayaId?: Prisma.SortOrder
   sasaran?: Prisma.SortOrder
   tahun?: Prisma.SortOrder
   nilaiLama?: Prisma.SortOrder
@@ -904,6 +941,64 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutBarangNestedInput = {
   deleteMany?: Prisma.PengajuanPerubahanScalarWhereInput | Prisma.PengajuanPerubahanScalarWhereInput[]
 }
 
+export type PengajuanPerubahanCreateNestedManyWithoutItemBiayaInput = {
+  create?: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput> | Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput[] | Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput[]
+  connectOrCreate?: Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput | Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput[]
+  createMany?: Prisma.PengajuanPerubahanCreateManyItemBiayaInputEnvelope
+  connect?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+}
+
+export type PengajuanPerubahanUncheckedCreateNestedManyWithoutItemBiayaInput = {
+  create?: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput> | Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput[] | Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput[]
+  connectOrCreate?: Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput | Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput[]
+  createMany?: Prisma.PengajuanPerubahanCreateManyItemBiayaInputEnvelope
+  connect?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+}
+
+export type PengajuanPerubahanUpdateManyWithoutItemBiayaNestedInput = {
+  create?: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput> | Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput[] | Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput[]
+  connectOrCreate?: Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput | Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput[]
+  upsert?: Prisma.PengajuanPerubahanUpsertWithWhereUniqueWithoutItemBiayaInput | Prisma.PengajuanPerubahanUpsertWithWhereUniqueWithoutItemBiayaInput[]
+  createMany?: Prisma.PengajuanPerubahanCreateManyItemBiayaInputEnvelope
+  set?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  disconnect?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  delete?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  connect?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  update?: Prisma.PengajuanPerubahanUpdateWithWhereUniqueWithoutItemBiayaInput | Prisma.PengajuanPerubahanUpdateWithWhereUniqueWithoutItemBiayaInput[]
+  updateMany?: Prisma.PengajuanPerubahanUpdateManyWithWhereWithoutItemBiayaInput | Prisma.PengajuanPerubahanUpdateManyWithWhereWithoutItemBiayaInput[]
+  deleteMany?: Prisma.PengajuanPerubahanScalarWhereInput | Prisma.PengajuanPerubahanScalarWhereInput[]
+}
+
+export type PengajuanPerubahanUncheckedUpdateManyWithoutItemBiayaNestedInput = {
+  create?: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput> | Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput[] | Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput[]
+  connectOrCreate?: Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput | Prisma.PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput[]
+  upsert?: Prisma.PengajuanPerubahanUpsertWithWhereUniqueWithoutItemBiayaInput | Prisma.PengajuanPerubahanUpsertWithWhereUniqueWithoutItemBiayaInput[]
+  createMany?: Prisma.PengajuanPerubahanCreateManyItemBiayaInputEnvelope
+  set?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  disconnect?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  delete?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  connect?: Prisma.PengajuanPerubahanWhereUniqueInput | Prisma.PengajuanPerubahanWhereUniqueInput[]
+  update?: Prisma.PengajuanPerubahanUpdateWithWhereUniqueWithoutItemBiayaInput | Prisma.PengajuanPerubahanUpdateWithWhereUniqueWithoutItemBiayaInput[]
+  updateMany?: Prisma.PengajuanPerubahanUpdateManyWithWhereWithoutItemBiayaInput | Prisma.PengajuanPerubahanUpdateManyWithWhereWithoutItemBiayaInput[]
+  deleteMany?: Prisma.PengajuanPerubahanScalarWhereInput | Prisma.PengajuanPerubahanScalarWhereInput[]
+}
+
+export type PengajuanPerubahanCreateNestedOneWithoutRiwayatHargaItemInput = {
+  create?: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutRiwayatHargaItemInput>
+  connectOrCreate?: Prisma.PengajuanPerubahanCreateOrConnectWithoutRiwayatHargaItemInput
+  connect?: Prisma.PengajuanPerubahanWhereUniqueInput
+}
+
+export type PengajuanPerubahanUpdateOneWithoutRiwayatHargaItemNestedInput = {
+  create?: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutRiwayatHargaItemInput>
+  connectOrCreate?: Prisma.PengajuanPerubahanCreateOrConnectWithoutRiwayatHargaItemInput
+  upsert?: Prisma.PengajuanPerubahanUpsertWithoutRiwayatHargaItemInput
+  disconnect?: Prisma.PengajuanPerubahanWhereInput | boolean
+  delete?: Prisma.PengajuanPerubahanWhereInput | boolean
+  connect?: Prisma.PengajuanPerubahanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PengajuanPerubahanUpdateToOneWithWhereWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUpdateWithoutRiwayatHargaItemInput>, Prisma.PengajuanPerubahanUncheckedUpdateWithoutRiwayatHargaItemInput>
+}
+
 export type EnumJenisPengajuanPerubahanFieldUpdateOperationsInput = {
   set?: $Enums.JenisPengajuanPerubahan
 }
@@ -924,6 +1019,8 @@ export type PengajuanPerubahanCreateWithoutDiajukanOlehInput = {
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
   barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPengajuanPerubahanInput
@@ -935,6 +1032,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutDiajukanOlehInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -948,6 +1046,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutDiajukanOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
 }
 
 export type PengajuanPerubahanCreateOrConnectWithoutDiajukanOlehInput = {
@@ -976,6 +1075,8 @@ export type PengajuanPerubahanCreateWithoutDisetujuiOlehInput = {
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
   barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPengajuanPerubahanInput
@@ -987,6 +1088,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutDisetujuiOlehInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1000,6 +1102,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutDisetujuiOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
 }
 
 export type PengajuanPerubahanCreateOrConnectWithoutDisetujuiOlehInput = {
@@ -1028,6 +1131,8 @@ export type PengajuanPerubahanCreateWithoutDitolakOlehInput = {
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
   barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
@@ -1039,6 +1144,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutDitolakOlehInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1052,6 +1158,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
 }
 
 export type PengajuanPerubahanCreateOrConnectWithoutDitolakOlehInput = {
@@ -1089,6 +1196,7 @@ export type PengajuanPerubahanScalarWhereInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFilter<"PengajuanPerubahan"> | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFilter<"PengajuanPerubahan"> | Date | string
   barangId?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
+  itemBiayaId?: Prisma.StringNullableFilter<"PengajuanPerubahan"> | string | null
   sasaran?: Prisma.StringFilter<"PengajuanPerubahan"> | string
   tahun?: Prisma.IntNullableFilter<"PengajuanPerubahan"> | number | null
   nilaiLama?: Prisma.DecimalNullableFilter<"PengajuanPerubahan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1153,6 +1261,8 @@ export type PengajuanPerubahanCreateWithoutPerusahaanInput = {
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
   barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
   ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPengajuanPerubahanInput
@@ -1164,6 +1274,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutPerusahaanInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1177,6 +1288,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutPerusahaanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
 }
 
 export type PengajuanPerubahanCreateOrConnectWithoutPerusahaanInput = {
@@ -1220,6 +1332,8 @@ export type PengajuanPerubahanCreateWithoutBarangInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
   perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
   diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
   disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
@@ -1231,6 +1345,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutBarangInput = {
   nomor: string
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1245,6 +1360,7 @@ export type PengajuanPerubahanUncheckedCreateWithoutBarangInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
 }
 
 export type PengajuanPerubahanCreateOrConnectWithoutBarangInput = {
@@ -1273,12 +1389,193 @@ export type PengajuanPerubahanUpdateManyWithWhereWithoutBarangInput = {
   data: Prisma.XOR<Prisma.PengajuanPerubahanUpdateManyMutationInput, Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutBarangInput>
 }
 
+export type PengajuanPerubahanCreateWithoutItemBiayaInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisPengajuanPerubahan
+  tanggal?: Date | string
+  sasaran: string
+  tahun?: number | null
+  nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaCreateNestedManyWithoutPengajuanInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPengajuanPerubahanInput
+}
+
+export type PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisPengajuanPerubahan
+  tanggal?: Date | string
+  barangId?: string | null
+  sasaran: string
+  tahun?: number | null
+  nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedCreateNestedManyWithoutPengajuanInput
+}
+
+export type PengajuanPerubahanCreateOrConnectWithoutItemBiayaInput = {
+  where: Prisma.PengajuanPerubahanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput>
+}
+
+export type PengajuanPerubahanCreateManyItemBiayaInputEnvelope = {
+  data: Prisma.PengajuanPerubahanCreateManyItemBiayaInput | Prisma.PengajuanPerubahanCreateManyItemBiayaInput[]
+  skipDuplicates?: boolean
+}
+
+export type PengajuanPerubahanUpsertWithWhereUniqueWithoutItemBiayaInput = {
+  where: Prisma.PengajuanPerubahanWhereUniqueInput
+  update: Prisma.XOR<Prisma.PengajuanPerubahanUpdateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedUpdateWithoutItemBiayaInput>
+  create: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutItemBiayaInput>
+}
+
+export type PengajuanPerubahanUpdateWithWhereUniqueWithoutItemBiayaInput = {
+  where: Prisma.PengajuanPerubahanWhereUniqueInput
+  data: Prisma.XOR<Prisma.PengajuanPerubahanUpdateWithoutItemBiayaInput, Prisma.PengajuanPerubahanUncheckedUpdateWithoutItemBiayaInput>
+}
+
+export type PengajuanPerubahanUpdateManyWithWhereWithoutItemBiayaInput = {
+  where: Prisma.PengajuanPerubahanScalarWhereInput
+  data: Prisma.XOR<Prisma.PengajuanPerubahanUpdateManyMutationInput, Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutItemBiayaInput>
+}
+
+export type PengajuanPerubahanCreateWithoutRiwayatHargaItemInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisPengajuanPerubahan
+  tanggal?: Date | string
+  sasaran: string
+  tahun?: number | null
+  nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  barang?: Prisma.BarangCreateNestedOneWithoutPengajuanPerubahanInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutPengajuanInput
+  perusahaan?: Prisma.PerusahaanCreateNestedOneWithoutPengajuanPerubahanInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanPengajuanPerubahanInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiPengajuanPerubahanInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakPengajuanPerubahanInput
+}
+
+export type PengajuanPerubahanUncheckedCreateWithoutRiwayatHargaItemInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisPengajuanPerubahan
+  tanggal?: Date | string
+  barangId?: string | null
+  itemBiayaId?: string | null
+  sasaran: string
+  tahun?: number | null
+  nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type PengajuanPerubahanCreateOrConnectWithoutRiwayatHargaItemInput = {
+  where: Prisma.PengajuanPerubahanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutRiwayatHargaItemInput>
+}
+
+export type PengajuanPerubahanUpsertWithoutRiwayatHargaItemInput = {
+  update: Prisma.XOR<Prisma.PengajuanPerubahanUpdateWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUncheckedUpdateWithoutRiwayatHargaItemInput>
+  create: Prisma.XOR<Prisma.PengajuanPerubahanCreateWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUncheckedCreateWithoutRiwayatHargaItemInput>
+  where?: Prisma.PengajuanPerubahanWhereInput
+}
+
+export type PengajuanPerubahanUpdateToOneWithWhereWithoutRiwayatHargaItemInput = {
+  where?: Prisma.PengajuanPerubahanWhereInput
+  data: Prisma.XOR<Prisma.PengajuanPerubahanUpdateWithoutRiwayatHargaItemInput, Prisma.PengajuanPerubahanUncheckedUpdateWithoutRiwayatHargaItemInput>
+}
+
+export type PengajuanPerubahanUpdateWithoutRiwayatHargaItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sasaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPengajuanPerubahanNestedInput
+}
+
+export type PengajuanPerubahanUncheckedUpdateWithoutRiwayatHargaItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sasaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type PengajuanPerubahanCreateManyDiajukanOlehInput = {
   id?: string
   nomor: string
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1300,6 +1597,7 @@ export type PengajuanPerubahanCreateManyDisetujuiOlehInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1321,6 +1619,7 @@ export type PengajuanPerubahanCreateManyDitolakOlehInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1352,6 +1651,8 @@ export type PengajuanPerubahanUpdateWithoutDiajukanOlehInput = {
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPengajuanPerubahanNestedInput
@@ -1363,6 +1664,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutDiajukanOlehInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1376,6 +1678,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutDiajukanOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
 }
 
 export type PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehInput = {
@@ -1384,6 +1687,7 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1415,6 +1719,8 @@ export type PengajuanPerubahanUpdateWithoutDisetujuiOlehInput = {
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPengajuanPerubahanNestedInput
@@ -1426,6 +1732,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutDisetujuiOlehInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1439,6 +1746,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutDisetujuiOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
 }
 
 export type PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehInput = {
@@ -1447,6 +1755,7 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1478,6 +1787,8 @@ export type PengajuanPerubahanUpdateWithoutDitolakOlehInput = {
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
@@ -1489,6 +1800,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutDitolakOlehInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1502,6 +1814,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
 }
 
 export type PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehInput = {
@@ -1510,6 +1823,7 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1531,6 +1845,7 @@ export type PengajuanPerubahanCreateManyPerusahaanInput = {
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
   barangId?: string | null
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1562,6 +1877,8 @@ export type PengajuanPerubahanUpdateWithoutPerusahaanInput = {
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
   ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPengajuanPerubahanNestedInput
@@ -1573,6 +1890,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutPerusahaanInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1586,6 +1904,7 @@ export type PengajuanPerubahanUncheckedUpdateWithoutPerusahaanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
 }
 
 export type PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanInput = {
@@ -1594,6 +1913,7 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanInput = {
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1614,6 +1934,7 @@ export type PengajuanPerubahanCreateManyBarangInput = {
   nomor: string
   jenis: $Enums.JenisPengajuanPerubahan
   tanggal?: Date | string
+  itemBiayaId?: string | null
   sasaran: string
   tahun?: number | null
   nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1645,6 +1966,8 @@ export type PengajuanPerubahanUpdateWithoutBarangInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutPengajuanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
   diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
   disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
@@ -1656,6 +1979,30 @@ export type PengajuanPerubahanUncheckedUpdateWithoutBarangInput = {
   nomor?: Prisma.StringFieldUpdateOperationsInput | string
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
   tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sasaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
+}
+
+export type PengajuanPerubahanUncheckedUpdateManyWithoutBarangInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sasaran?: Prisma.StringFieldUpdateOperationsInput | string
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1672,7 +2019,29 @@ export type PengajuanPerubahanUncheckedUpdateWithoutBarangInput = {
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type PengajuanPerubahanUncheckedUpdateManyWithoutBarangInput = {
+export type PengajuanPerubahanCreateManyItemBiayaInput = {
+  id?: string
+  nomor: string
+  jenis: $Enums.JenisPengajuanPerubahan
+  tanggal?: Date | string
+  barangId?: string | null
+  sasaran: string
+  tahun?: number | null
+  nilaiLama?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  perusahaanId?: string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  dibuatOlehId?: string | null
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type PengajuanPerubahanUpdateWithoutItemBiayaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   nomor?: Prisma.StringFieldUpdateOperationsInput | string
   jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
@@ -1681,6 +2050,53 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutBarangInput = {
   tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   nilaiBaru?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  barang?: Prisma.BarangUpdateOneWithoutPengajuanPerubahanNestedInput
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUpdateManyWithoutPengajuanNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutPengajuanPerubahanNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanPengajuanPerubahanNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiPengajuanPerubahanNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakPengajuanPerubahanNestedInput
+}
+
+export type PengajuanPerubahanUncheckedUpdateWithoutItemBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sasaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayatHargaItem?: Prisma.RiwayatHargaItemBiayaUncheckedUpdateManyWithoutPengajuanNestedInput
+}
+
+export type PengajuanPerubahanUncheckedUpdateManyWithoutItemBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomor?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.EnumJenisPengajuanPerubahanFieldUpdateOperationsInput | $Enums.JenisPengajuanPerubahan
+  tanggal?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sasaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tahun?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nilaiLama?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  nilaiBaru?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1694,6 +2110,35 @@ export type PengajuanPerubahanUncheckedUpdateManyWithoutBarangInput = {
 }
 
 
+/**
+ * Count Type PengajuanPerubahanCountOutputType
+ */
+
+export type PengajuanPerubahanCountOutputType = {
+  riwayatHargaItem: number
+}
+
+export type PengajuanPerubahanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  riwayatHargaItem?: boolean | PengajuanPerubahanCountOutputTypeCountRiwayatHargaItemArgs
+}
+
+/**
+ * PengajuanPerubahanCountOutputType without action
+ */
+export type PengajuanPerubahanCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PengajuanPerubahanCountOutputType
+   */
+  select?: Prisma.PengajuanPerubahanCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PengajuanPerubahanCountOutputType without action
+ */
+export type PengajuanPerubahanCountOutputTypeCountRiwayatHargaItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatHargaItemBiayaWhereInput
+}
+
 
 export type PengajuanPerubahanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1701,6 +2146,7 @@ export type PengajuanPerubahanSelect<ExtArgs extends runtime.Types.Extensions.In
   jenis?: boolean
   tanggal?: boolean
   barangId?: boolean
+  itemBiayaId?: boolean
   sasaran?: boolean
   tahun?: boolean
   nilaiLama?: boolean
@@ -1716,10 +2162,13 @@ export type PengajuanPerubahanSelect<ExtArgs extends runtime.Types.Extensions.In
   ditolakPada?: boolean
   catatanPenolakan?: boolean
   barang?: boolean | Prisma.PengajuanPerubahan$barangArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>
+  riwayatHargaItem?: boolean | Prisma.PengajuanPerubahan$riwayatHargaItemArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.PengajuanPerubahan$ditolakOlehArgs<ExtArgs>
+  _count?: boolean | Prisma.PengajuanPerubahanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pengajuanPerubahan"]>
 
 export type PengajuanPerubahanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1728,6 +2177,7 @@ export type PengajuanPerubahanSelectCreateManyAndReturn<ExtArgs extends runtime.
   jenis?: boolean
   tanggal?: boolean
   barangId?: boolean
+  itemBiayaId?: boolean
   sasaran?: boolean
   tahun?: boolean
   nilaiLama?: boolean
@@ -1743,6 +2193,7 @@ export type PengajuanPerubahanSelectCreateManyAndReturn<ExtArgs extends runtime.
   ditolakPada?: boolean
   catatanPenolakan?: boolean
   barang?: boolean | Prisma.PengajuanPerubahan$barangArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>
@@ -1755,6 +2206,7 @@ export type PengajuanPerubahanSelectUpdateManyAndReturn<ExtArgs extends runtime.
   jenis?: boolean
   tanggal?: boolean
   barangId?: boolean
+  itemBiayaId?: boolean
   sasaran?: boolean
   tahun?: boolean
   nilaiLama?: boolean
@@ -1770,6 +2222,7 @@ export type PengajuanPerubahanSelectUpdateManyAndReturn<ExtArgs extends runtime.
   ditolakPada?: boolean
   catatanPenolakan?: boolean
   barang?: boolean | Prisma.PengajuanPerubahan$barangArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>
@@ -1782,6 +2235,7 @@ export type PengajuanPerubahanSelectScalar = {
   jenis?: boolean
   tanggal?: boolean
   barangId?: boolean
+  itemBiayaId?: boolean
   sasaran?: boolean
   tahun?: boolean
   nilaiLama?: boolean
@@ -1798,16 +2252,20 @@ export type PengajuanPerubahanSelectScalar = {
   catatanPenolakan?: boolean
 }
 
-export type PengajuanPerubahanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "jenis" | "tanggal" | "barangId" | "sasaran" | "tahun" | "nilaiLama" | "nilaiBaru" | "perusahaanId" | "statusPersetujuan" | "dibuatOlehId" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["pengajuanPerubahan"]>
+export type PengajuanPerubahanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nomor" | "jenis" | "tanggal" | "barangId" | "itemBiayaId" | "sasaran" | "tahun" | "nilaiLama" | "nilaiBaru" | "perusahaanId" | "statusPersetujuan" | "dibuatOlehId" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["pengajuanPerubahan"]>
 export type PengajuanPerubahanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   barang?: boolean | Prisma.PengajuanPerubahan$barangArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>
+  riwayatHargaItem?: boolean | Prisma.PengajuanPerubahan$riwayatHargaItemArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>
   ditolakOleh?: boolean | Prisma.PengajuanPerubahan$ditolakOlehArgs<ExtArgs>
+  _count?: boolean | Prisma.PengajuanPerubahanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PengajuanPerubahanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   barang?: boolean | Prisma.PengajuanPerubahan$barangArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>
@@ -1815,6 +2273,7 @@ export type PengajuanPerubahanIncludeCreateManyAndReturn<ExtArgs extends runtime
 }
 export type PengajuanPerubahanIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   barang?: boolean | Prisma.PengajuanPerubahan$barangArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   diajukanOleh?: boolean | Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>
   disetujuiOleh?: boolean | Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>
@@ -1825,6 +2284,8 @@ export type $PengajuanPerubahanPayload<ExtArgs extends runtime.Types.Extensions.
   name: "PengajuanPerubahan"
   objects: {
     barang: Prisma.$BarangPayload<ExtArgs> | null
+    itemBiaya: Prisma.$ItemBiayaPayload<ExtArgs> | null
+    riwayatHargaItem: Prisma.$RiwayatHargaItemBiayaPayload<ExtArgs>[]
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     disetujuiOleh: Prisma.$PenggunaPayload<ExtArgs> | null
@@ -1845,6 +2306,10 @@ export type $PengajuanPerubahanPayload<ExtArgs extends runtime.Types.Extensions.
      * HARGA_MINIMUM: barang sasaran. SetNull supaya pengajuan tetap tercatat bila barangnya dihapus
      */
     barangId: string | null
+    /**
+     * HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU: item Katalog Biaya sasaran. SetNull seperti barangId
+     */
+    itemBiayaId: string | null
     /**
      * Potret sasaran saat diajukan ("kode nama" barang, atau "Tahun buku 2025") untuk tampilan dan log
      */
@@ -2270,6 +2735,8 @@ readonly fields: PengajuanPerubahanFieldRefs;
 export interface Prisma__PengajuanPerubahanClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   barang<T extends Prisma.PengajuanPerubahan$barangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanPerubahan$barangArgs<ExtArgs>>): Prisma.Prisma__BarangClient<runtime.Types.Result.GetResult<Prisma.$BarangPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  itemBiaya<T extends Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanPerubahan$itemBiayaArgs<ExtArgs>>): Prisma.Prisma__ItemBiayaClient<runtime.Types.Result.GetResult<Prisma.$ItemBiayaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  riwayatHargaItem<T extends Prisma.PengajuanPerubahan$riwayatHargaItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanPerubahan$riwayatHargaItemArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatHargaItemBiayaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   perusahaan<T extends Prisma.PerusahaanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerusahaanDefaultArgs<ExtArgs>>): Prisma.Prisma__PerusahaanClient<runtime.Types.Result.GetResult<Prisma.$PerusahaanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   diajukanOleh<T extends Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanPerubahan$diajukanOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   disetujuiOleh<T extends Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanPerubahan$disetujuiOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2308,6 +2775,7 @@ export interface PengajuanPerubahanFieldRefs {
   readonly jenis: Prisma.FieldRef<"PengajuanPerubahan", 'JenisPengajuanPerubahan'>
   readonly tanggal: Prisma.FieldRef<"PengajuanPerubahan", 'DateTime'>
   readonly barangId: Prisma.FieldRef<"PengajuanPerubahan", 'String'>
+  readonly itemBiayaId: Prisma.FieldRef<"PengajuanPerubahan", 'String'>
   readonly sasaran: Prisma.FieldRef<"PengajuanPerubahan", 'String'>
   readonly tahun: Prisma.FieldRef<"PengajuanPerubahan", 'Int'>
   readonly nilaiLama: Prisma.FieldRef<"PengajuanPerubahan", 'Decimal'>
@@ -2739,6 +3207,49 @@ export type PengajuanPerubahan$barangArgs<ExtArgs extends runtime.Types.Extensio
    */
   include?: Prisma.BarangInclude<ExtArgs> | null
   where?: Prisma.BarangWhereInput
+}
+
+/**
+ * PengajuanPerubahan.itemBiaya
+ */
+export type PengajuanPerubahan$itemBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ItemBiaya
+   */
+  select?: Prisma.ItemBiayaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ItemBiaya
+   */
+  omit?: Prisma.ItemBiayaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemBiayaInclude<ExtArgs> | null
+  where?: Prisma.ItemBiayaWhereInput
+}
+
+/**
+ * PengajuanPerubahan.riwayatHargaItem
+ */
+export type PengajuanPerubahan$riwayatHargaItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatHargaItemBiaya
+   */
+  select?: Prisma.RiwayatHargaItemBiayaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatHargaItemBiaya
+   */
+  omit?: Prisma.RiwayatHargaItemBiayaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatHargaItemBiayaInclude<ExtArgs> | null
+  where?: Prisma.RiwayatHargaItemBiayaWhereInput
+  orderBy?: Prisma.RiwayatHargaItemBiayaOrderByWithRelationInput | Prisma.RiwayatHargaItemBiayaOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatHargaItemBiayaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatHargaItemBiayaScalarFieldEnum | Prisma.RiwayatHargaItemBiayaScalarFieldEnum[]
 }
 
 /**

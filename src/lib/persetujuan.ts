@@ -9,7 +9,7 @@ import { pastikanPeminjamanSendiri } from "@/lib/peminjaman";
 import { bandingId, kunciStokUrut, kurangiStok, labelBarang, pastikanStokTersedia, perbaruiHargaRata } from "@/lib/stok";
 import { catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
 import type { ModulLog } from "@/lib/log";
-import { LABEL_PENGAJUAN_PERUBAHAN, pastikanPenyetujuPengajuan, ringkasPengajuanPerubahan, terapkanPengajuanPerubahan } from "@/lib/pengajuanPerubahan";
+import { LABEL_PENGAJUAN_PERUBAHAN, pastikanPenyetujuPengajuan, ringkasPengajuanPerubahan, terapkanPengajuanPerubahan, tolakPengajuanPerubahan } from "@/lib/pengajuanPerubahan";
 import { OPSI_TRANSAKSI_TUTUP_BUKU } from "@/lib/tutupBukuInti";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { alokasiNomorCetak, simpanNomorCetak } from "@/lib/nomorCetak";
@@ -242,6 +242,11 @@ type Berkas = {
    * Barang: Kru dan Guest hanya mengajukan peminjaman yang dicatatnya sendiri. Lempar Error untuk menolak.
    */
   pastikanBolehAjukan?: (tx: Tx, id: string, pengguna: PenggunaSesi) => Promise<void>;
+  /**
+   * Efek tambahan saat dokumen ditolak, di transaksi yang sama dengan perubahan statusnya. Dipakai pengajuan item
+   * Katalog Biaya baru: itemnya ditandai DITOLAK supaya tidak menggantung sebagai "menunggu verifikasi".
+   */
+  setelahTolak?: (tx: Tx, id: string) => Promise<void>;
 };
 
 /** Lihat Berkas.kunci. */
@@ -653,12 +658,13 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     },
   },
 
-  // Harga Minimum dan tutup/buka tahun buku oleh selain Pemilik/Superadmin (src/lib/pengajuanPerubahan.ts). Lahir
-  // MENUNGGU dari formulir asalnya (src/lib/ajukanPerubahan.ts); yang ditolak tidak diajukan ulang dari sini.
+  // Harga Minimum, tutup/buka tahun buku, serta harga dan item baru Katalog Biaya oleh selain Pemilik/Superadmin
+  // (src/lib/pengajuanPerubahan.ts). Lahir MENUNGGU dari formulir asalnya (src/lib/ajukanPerubahan.ts); yang ditolak
+  // tidak diajukan ulang dari sini.
   pengajuanPerubahan: {
     label: LABEL_PENGAJUAN_PERUBAHAN,
     kode: "perubahan-owner",
-    jalur: ["/persetujuan", "/data-induk/barang", "/buku-besar/tutup-buku", "/buku-besar/jurnal", "/penjualan/penawaran", "/penjualan/pesanan"],
+    jalur: ["/persetujuan", "/data-induk/barang", "/data-induk/katalog-biaya", "/buku-besar/tutup-buku", "/buku-besar/jurnal", "/penjualan/penawaran", "/penjualan/pesanan"],
     kunci: kunciBaris("PengajuanPerubahan"),
     baca: (tx, id) => tx.pengajuanPerubahan.findUnique({ where: { id }, select: pilihPersetujuan }),
     simpan: async (tx, id, data) => void (await tx.pengajuanPerubahan.update({ where: { id }, data })),
@@ -672,8 +678,9 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
     pesanSetujui: "Disetujui Pemilik, perubahan diterapkan",
     pastikanBolehSetujui: (tx, id, pengguna) => pastikanPenyetujuPengajuan(tx, id, pengguna),
     pastikanBolehAjukan: async () => {
-      throw new Error("Pengajuan ke Pemilik yang ditolak sudah selesai. Ajukan perubahan baru dari formulir asalnya (Data Induk Barang atau Tutup Buku)");
+      throw new Error("Pengajuan ke Pemilik yang ditolak sudah selesai. Ajukan perubahan baru dari formulir asalnya (Data Induk Barang, Tutup Buku, atau Katalog Biaya)");
     },
+    setelahTolak: (tx, id) => tolakPengajuanPerubahan(tx, id),
   },
 };
 

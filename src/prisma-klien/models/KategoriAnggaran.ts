@@ -228,6 +228,7 @@ export type KategoriAnggaranWhereInput = {
   dibuatPada?: Prisma.DateTimeFilter<"KategoriAnggaran"> | Date | string
   akun?: Prisma.AkunKategoriAnggaranListRelationFilter
   barisAnggaran?: Prisma.BarisAnggaranProyekListRelationFilter
+  itemBiaya?: Prisma.KategoriItemBiayaListRelationFilter
 }
 
 export type KategoriAnggaranOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type KategoriAnggaranOrderByWithRelationInput = {
   dibuatPada?: Prisma.SortOrder
   akun?: Prisma.AkunKategoriAnggaranOrderByRelationAggregateInput
   barisAnggaran?: Prisma.BarisAnggaranProyekOrderByRelationAggregateInput
+  itemBiaya?: Prisma.KategoriItemBiayaOrderByRelationAggregateInput
 }
 
 export type KategoriAnggaranWhereUniqueInput = Prisma.AtLeast<{
@@ -253,6 +255,7 @@ export type KategoriAnggaranWhereUniqueInput = Prisma.AtLeast<{
   dibuatPada?: Prisma.DateTimeFilter<"KategoriAnggaran"> | Date | string
   akun?: Prisma.AkunKategoriAnggaranListRelationFilter
   barisAnggaran?: Prisma.BarisAnggaranProyekListRelationFilter
+  itemBiaya?: Prisma.KategoriItemBiayaListRelationFilter
 }, "id" | "namaKunci">
 
 export type KategoriAnggaranOrderByWithAggregationInput = {
@@ -290,6 +293,7 @@ export type KategoriAnggaranCreateInput = {
   dibuatPada?: Date | string
   akun?: Prisma.AkunKategoriAnggaranCreateNestedManyWithoutKategoriInput
   barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutKategoriInput
+  itemBiaya?: Prisma.KategoriItemBiayaCreateNestedManyWithoutKategoriInput
 }
 
 export type KategoriAnggaranUncheckedCreateInput = {
@@ -301,6 +305,7 @@ export type KategoriAnggaranUncheckedCreateInput = {
   dibuatPada?: Date | string
   akun?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedManyWithoutKategoriInput
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutKategoriInput
+  itemBiaya?: Prisma.KategoriItemBiayaUncheckedCreateNestedManyWithoutKategoriInput
 }
 
 export type KategoriAnggaranUpdateInput = {
@@ -312,6 +317,7 @@ export type KategoriAnggaranUpdateInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   akun?: Prisma.AkunKategoriAnggaranUpdateManyWithoutKategoriNestedInput
   barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutKategoriNestedInput
+  itemBiaya?: Prisma.KategoriItemBiayaUpdateManyWithoutKategoriNestedInput
 }
 
 export type KategoriAnggaranUncheckedUpdateInput = {
@@ -323,6 +329,7 @@ export type KategoriAnggaranUncheckedUpdateInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   akun?: Prisma.AkunKategoriAnggaranUncheckedUpdateManyWithoutKategoriNestedInput
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutKategoriNestedInput
+  itemBiaya?: Prisma.KategoriItemBiayaUncheckedUpdateManyWithoutKategoriNestedInput
 }
 
 export type KategoriAnggaranCreateManyInput = {
@@ -392,6 +399,20 @@ export type KategoriAnggaranScalarRelationFilter = {
   isNot?: Prisma.KategoriAnggaranWhereInput
 }
 
+export type KategoriAnggaranCreateNestedOneWithoutItemBiayaInput = {
+  create?: Prisma.XOR<Prisma.KategoriAnggaranCreateWithoutItemBiayaInput, Prisma.KategoriAnggaranUncheckedCreateWithoutItemBiayaInput>
+  connectOrCreate?: Prisma.KategoriAnggaranCreateOrConnectWithoutItemBiayaInput
+  connect?: Prisma.KategoriAnggaranWhereUniqueInput
+}
+
+export type KategoriAnggaranUpdateOneRequiredWithoutItemBiayaNestedInput = {
+  create?: Prisma.XOR<Prisma.KategoriAnggaranCreateWithoutItemBiayaInput, Prisma.KategoriAnggaranUncheckedCreateWithoutItemBiayaInput>
+  connectOrCreate?: Prisma.KategoriAnggaranCreateOrConnectWithoutItemBiayaInput
+  upsert?: Prisma.KategoriAnggaranUpsertWithoutItemBiayaInput
+  connect?: Prisma.KategoriAnggaranWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.KategoriAnggaranUpdateToOneWithWhereWithoutItemBiayaInput, Prisma.KategoriAnggaranUpdateWithoutItemBiayaInput>, Prisma.KategoriAnggaranUncheckedUpdateWithoutItemBiayaInput>
+}
+
 export type KategoriAnggaranCreateNestedOneWithoutAkunInput = {
   create?: Prisma.XOR<Prisma.KategoriAnggaranCreateWithoutAkunInput, Prisma.KategoriAnggaranUncheckedCreateWithoutAkunInput>
   connectOrCreate?: Prisma.KategoriAnggaranCreateOrConnectWithoutAkunInput
@@ -420,6 +441,66 @@ export type KategoriAnggaranUpdateOneRequiredWithoutBarisAnggaranNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.KategoriAnggaranUpdateToOneWithWhereWithoutBarisAnggaranInput, Prisma.KategoriAnggaranUpdateWithoutBarisAnggaranInput>, Prisma.KategoriAnggaranUncheckedUpdateWithoutBarisAnggaranInput>
 }
 
+export type KategoriAnggaranCreateWithoutItemBiayaInput = {
+  id?: string
+  nama: string
+  namaKunci: string
+  urutan?: number
+  bawaan?: boolean
+  dibuatPada?: Date | string
+  akun?: Prisma.AkunKategoriAnggaranCreateNestedManyWithoutKategoriInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutKategoriInput
+}
+
+export type KategoriAnggaranUncheckedCreateWithoutItemBiayaInput = {
+  id?: string
+  nama: string
+  namaKunci: string
+  urutan?: number
+  bawaan?: boolean
+  dibuatPada?: Date | string
+  akun?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedManyWithoutKategoriInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutKategoriInput
+}
+
+export type KategoriAnggaranCreateOrConnectWithoutItemBiayaInput = {
+  where: Prisma.KategoriAnggaranWhereUniqueInput
+  create: Prisma.XOR<Prisma.KategoriAnggaranCreateWithoutItemBiayaInput, Prisma.KategoriAnggaranUncheckedCreateWithoutItemBiayaInput>
+}
+
+export type KategoriAnggaranUpsertWithoutItemBiayaInput = {
+  update: Prisma.XOR<Prisma.KategoriAnggaranUpdateWithoutItemBiayaInput, Prisma.KategoriAnggaranUncheckedUpdateWithoutItemBiayaInput>
+  create: Prisma.XOR<Prisma.KategoriAnggaranCreateWithoutItemBiayaInput, Prisma.KategoriAnggaranUncheckedCreateWithoutItemBiayaInput>
+  where?: Prisma.KategoriAnggaranWhereInput
+}
+
+export type KategoriAnggaranUpdateToOneWithWhereWithoutItemBiayaInput = {
+  where?: Prisma.KategoriAnggaranWhereInput
+  data: Prisma.XOR<Prisma.KategoriAnggaranUpdateWithoutItemBiayaInput, Prisma.KategoriAnggaranUncheckedUpdateWithoutItemBiayaInput>
+}
+
+export type KategoriAnggaranUpdateWithoutItemBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaKunci?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  bawaan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akun?: Prisma.AkunKategoriAnggaranUpdateManyWithoutKategoriNestedInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutKategoriNestedInput
+}
+
+export type KategoriAnggaranUncheckedUpdateWithoutItemBiayaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaKunci?: Prisma.StringFieldUpdateOperationsInput | string
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  bawaan?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  akun?: Prisma.AkunKategoriAnggaranUncheckedUpdateManyWithoutKategoriNestedInput
+  barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutKategoriNestedInput
+}
+
 export type KategoriAnggaranCreateWithoutAkunInput = {
   id?: string
   nama: string
@@ -428,6 +509,7 @@ export type KategoriAnggaranCreateWithoutAkunInput = {
   bawaan?: boolean
   dibuatPada?: Date | string
   barisAnggaran?: Prisma.BarisAnggaranProyekCreateNestedManyWithoutKategoriInput
+  itemBiaya?: Prisma.KategoriItemBiayaCreateNestedManyWithoutKategoriInput
 }
 
 export type KategoriAnggaranUncheckedCreateWithoutAkunInput = {
@@ -438,6 +520,7 @@ export type KategoriAnggaranUncheckedCreateWithoutAkunInput = {
   bawaan?: boolean
   dibuatPada?: Date | string
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedCreateNestedManyWithoutKategoriInput
+  itemBiaya?: Prisma.KategoriItemBiayaUncheckedCreateNestedManyWithoutKategoriInput
 }
 
 export type KategoriAnggaranCreateOrConnectWithoutAkunInput = {
@@ -464,6 +547,7 @@ export type KategoriAnggaranUpdateWithoutAkunInput = {
   bawaan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barisAnggaran?: Prisma.BarisAnggaranProyekUpdateManyWithoutKategoriNestedInput
+  itemBiaya?: Prisma.KategoriItemBiayaUpdateManyWithoutKategoriNestedInput
 }
 
 export type KategoriAnggaranUncheckedUpdateWithoutAkunInput = {
@@ -474,6 +558,7 @@ export type KategoriAnggaranUncheckedUpdateWithoutAkunInput = {
   bawaan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barisAnggaran?: Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutKategoriNestedInput
+  itemBiaya?: Prisma.KategoriItemBiayaUncheckedUpdateManyWithoutKategoriNestedInput
 }
 
 export type KategoriAnggaranCreateWithoutBarisAnggaranInput = {
@@ -484,6 +569,7 @@ export type KategoriAnggaranCreateWithoutBarisAnggaranInput = {
   bawaan?: boolean
   dibuatPada?: Date | string
   akun?: Prisma.AkunKategoriAnggaranCreateNestedManyWithoutKategoriInput
+  itemBiaya?: Prisma.KategoriItemBiayaCreateNestedManyWithoutKategoriInput
 }
 
 export type KategoriAnggaranUncheckedCreateWithoutBarisAnggaranInput = {
@@ -494,6 +580,7 @@ export type KategoriAnggaranUncheckedCreateWithoutBarisAnggaranInput = {
   bawaan?: boolean
   dibuatPada?: Date | string
   akun?: Prisma.AkunKategoriAnggaranUncheckedCreateNestedManyWithoutKategoriInput
+  itemBiaya?: Prisma.KategoriItemBiayaUncheckedCreateNestedManyWithoutKategoriInput
 }
 
 export type KategoriAnggaranCreateOrConnectWithoutBarisAnggaranInput = {
@@ -520,6 +607,7 @@ export type KategoriAnggaranUpdateWithoutBarisAnggaranInput = {
   bawaan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   akun?: Prisma.AkunKategoriAnggaranUpdateManyWithoutKategoriNestedInput
+  itemBiaya?: Prisma.KategoriItemBiayaUpdateManyWithoutKategoriNestedInput
 }
 
 export type KategoriAnggaranUncheckedUpdateWithoutBarisAnggaranInput = {
@@ -530,6 +618,7 @@ export type KategoriAnggaranUncheckedUpdateWithoutBarisAnggaranInput = {
   bawaan?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   akun?: Prisma.AkunKategoriAnggaranUncheckedUpdateManyWithoutKategoriNestedInput
+  itemBiaya?: Prisma.KategoriItemBiayaUncheckedUpdateManyWithoutKategoriNestedInput
 }
 
 
@@ -540,11 +629,13 @@ export type KategoriAnggaranUncheckedUpdateWithoutBarisAnggaranInput = {
 export type KategoriAnggaranCountOutputType = {
   akun: number
   barisAnggaran: number
+  itemBiaya: number
 }
 
 export type KategoriAnggaranCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   akun?: boolean | KategoriAnggaranCountOutputTypeCountAkunArgs
   barisAnggaran?: boolean | KategoriAnggaranCountOutputTypeCountBarisAnggaranArgs
+  itemBiaya?: boolean | KategoriAnggaranCountOutputTypeCountItemBiayaArgs
 }
 
 /**
@@ -571,6 +662,13 @@ export type KategoriAnggaranCountOutputTypeCountBarisAnggaranArgs<ExtArgs extend
   where?: Prisma.BarisAnggaranProyekWhereInput
 }
 
+/**
+ * KategoriAnggaranCountOutputType without action
+ */
+export type KategoriAnggaranCountOutputTypeCountItemBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KategoriItemBiayaWhereInput
+}
+
 
 export type KategoriAnggaranSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -581,6 +679,7 @@ export type KategoriAnggaranSelect<ExtArgs extends runtime.Types.Extensions.Inte
   dibuatPada?: boolean
   akun?: boolean | Prisma.KategoriAnggaran$akunArgs<ExtArgs>
   barisAnggaran?: boolean | Prisma.KategoriAnggaran$barisAnggaranArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.KategoriAnggaran$itemBiayaArgs<ExtArgs>
   _count?: boolean | Prisma.KategoriAnggaranCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["kategoriAnggaran"]>
 
@@ -615,6 +714,7 @@ export type KategoriAnggaranOmit<ExtArgs extends runtime.Types.Extensions.Intern
 export type KategoriAnggaranInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   akun?: boolean | Prisma.KategoriAnggaran$akunArgs<ExtArgs>
   barisAnggaran?: boolean | Prisma.KategoriAnggaran$barisAnggaranArgs<ExtArgs>
+  itemBiaya?: boolean | Prisma.KategoriAnggaran$itemBiayaArgs<ExtArgs>
   _count?: boolean | Prisma.KategoriAnggaranCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type KategoriAnggaranIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -625,6 +725,7 @@ export type $KategoriAnggaranPayload<ExtArgs extends runtime.Types.Extensions.In
   objects: {
     akun: Prisma.$AkunKategoriAnggaranPayload<ExtArgs>[]
     barisAnggaran: Prisma.$BarisAnggaranProyekPayload<ExtArgs>[]
+    itemBiaya: Prisma.$KategoriItemBiayaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1041,6 +1142,7 @@ export interface Prisma__KategoriAnggaranClient<T, Null = never, ExtArgs extends
   readonly [Symbol.toStringTag]: "PrismaPromise"
   akun<T extends Prisma.KategoriAnggaran$akunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KategoriAnggaran$akunArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AkunKategoriAnggaranPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   barisAnggaran<T extends Prisma.KategoriAnggaran$barisAnggaranArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KategoriAnggaran$barisAnggaranArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarisAnggaranProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  itemBiaya<T extends Prisma.KategoriAnggaran$itemBiayaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KategoriAnggaran$itemBiayaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KategoriItemBiayaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1514,6 +1616,30 @@ export type KategoriAnggaran$barisAnggaranArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.BarisAnggaranProyekScalarFieldEnum | Prisma.BarisAnggaranProyekScalarFieldEnum[]
+}
+
+/**
+ * KategoriAnggaran.itemBiaya
+ */
+export type KategoriAnggaran$itemBiayaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KategoriItemBiaya
+   */
+  select?: Prisma.KategoriItemBiayaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KategoriItemBiaya
+   */
+  omit?: Prisma.KategoriItemBiayaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KategoriItemBiayaInclude<ExtArgs> | null
+  where?: Prisma.KategoriItemBiayaWhereInput
+  orderBy?: Prisma.KategoriItemBiayaOrderByWithRelationInput | Prisma.KategoriItemBiayaOrderByWithRelationInput[]
+  cursor?: Prisma.KategoriItemBiayaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KategoriItemBiayaScalarFieldEnum | Prisma.KategoriItemBiayaScalarFieldEnum[]
 }
 
 /**

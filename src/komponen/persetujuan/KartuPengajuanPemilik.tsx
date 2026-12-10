@@ -14,8 +14,8 @@ const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", mon
 const rp = (v: Desimal | null) => `Rp ${format(D(v ?? 0))}`;
 
 /**
- * Kartu "Pengajuan ke Pemilik" di halaman Persetujuan (src/lib/pengajuanPerubahan.ts): Harga Minimum dan tutup/buka
- * tahun buku dari selain Pemilik. Nilai lama dan nilai yang diajukan tampil berdampingan, ditambah nilai sekarang bila
+ * Kartu "Pengajuan ke Pemilik" di halaman Persetujuan (src/lib/pengajuanPerubahan.ts): Harga Minimum, tutup/buka
+ * tahun buku, serta harga dan item baru Katalog Biaya dari selain Pemilik. Nilai lama dan nilai yang diajukan tampil berdampingan, ditambah nilai sekarang bila
  * sudah berubah sejak diajukan (persetujuannya akan ditolak sistem). Pemegang perubahan-owner.lihat melihat semua
  * pengajuan perusahaan yang boleh diaksesnya; pengguna lain hanya pengajuannya sendiri. Tombol Setujui dan Tolak
  * memakai kontrol persetujuan yang sama dengan dokumen; haknya perubahan-owner.setujui (hanya Pemilik/Superadmin).
@@ -34,6 +34,7 @@ export async function muatPengajuanPemilik(pengguna: PenggunaSesi, sekarang: Dat
     },
     include: {
       barang: { select: { hargaMinimum: true } },
+      itemBiaya: { select: { harga: true, status: true } },
       diajukanOleh: { select: { nama: true } },
       disetujuiOleh: { select: { nama: true } },
       ditolakOleh: { select: { nama: true } },
@@ -59,7 +60,7 @@ export default async function KartuPengajuanPemilik({ pengguna }: { pengguna: Pe
       <div className="kepala-kartu">
         <h2 className="judul-kartu">{menunggu} pengajuan menunggu Pemilik</h2>
         <p className="subjudul-kartu">
-          Harga Minimum dan tutup atau buka kembali tahun buku dari selain Pemilik baru berlaku setelah Pemilik menyetujui. Keputusan {HARI_RIWAYAT} hari terakhir ikut tampil.
+          Harga Minimum, tutup atau buka kembali tahun buku, serta harga dan item baru Katalog Biaya dari selain Pemilik baru berlaku setelah Pemilik menyetujui. Keputusan {HARI_RIWAYAT} hari terakhir ikut tampil.
         </p>
       </div>
       <div className="bungkus-tabel">
@@ -76,11 +77,23 @@ export default async function KartuPengajuanPemilik({ pengguna }: { pengguna: Pe
           </thead>
           <tbody>
             {daftar.map((p) => {
-              const harga = p.jenis === "HARGA_MINIMUM";
-              const sekarang = harga ? (p.barang ? D(p.barang.hargaMinimum) : null) : null;
-              const usang = p.statusPersetujuan === "MENUNGGU" && harga && (sekarang === null || !sekarang.eq(D(p.nilaiLama ?? 0)));
-              const lama = harga ? rp(p.nilaiLama) : p.jenis === "TUTUP_BUKU" ? "Terbuka" : "Ditutup";
-              const baru = harga ? rp(p.nilaiBaru) : p.jenis === "TUTUP_BUKU" ? "Ditutup" : "Terbuka";
+              const harga = p.jenis === "HARGA_MINIMUM" || p.jenis === "HARGA_ITEM_BIAYA";
+              const itemBaru = p.jenis === "ITEM_BIAYA_BARU";
+              const katalog = harga && p.jenis === "HARGA_ITEM_BIAYA";
+              // nilai sekarang di sasaran: Harga Minimum barang, harga item katalog, atau harga item baru yang diajukan
+              const sekarang = p.jenis === "HARGA_MINIMUM" ? (p.barang ? D(p.barang.hargaMinimum) : null) : katalog || itemBaru ? (p.itemBiaya ? D(p.itemBiaya.harga) : null) : null;
+              const acuan = itemBaru ? D(p.nilaiBaru ?? 0) : D(p.nilaiLama ?? 0);
+              const usang = p.statusPersetujuan === "MENUNGGU" && (harga || itemBaru) && (sekarang === null || !sekarang.eq(acuan) || (itemBaru && p.itemBiaya?.status === "TERVERIFIKASI"));
+              const lama = harga ? rp(p.nilaiLama) : itemBaru ? "Belum ada di katalog" : p.jenis === "TUTUP_BUKU" ? "Terbuka" : "Ditutup";
+              const baru = harga ? rp(p.nilaiBaru) : itemBaru ? `${rp(p.nilaiBaru)}, terverifikasi` : p.jenis === "TUTUP_BUKU" ? "Ditutup" : "Terbuka";
+              const pesanUsang =
+                sekarang === null
+                  ? katalog || itemBaru
+                    ? "Item sudah dihapus dari katalog"
+                    : "Barang sudah dihapus"
+                  : itemBaru && p.itemBiaya?.status === "TERVERIFIKASI"
+                    ? "Item sudah diverifikasi langsung"
+                    : `Sekarang ${rp(sekarang)}, sudah berubah sejak diajukan`;
               const statusTahun = p.tahun ? (tahunDitutup.has(p.tahun) ? "ditutup" : "terbuka") : null;
               return (
                 <tr key={p.id}>
@@ -94,6 +107,10 @@ export default async function KartuPengajuanPemilik({ pengguna }: { pengguna: Pe
                         <Link href={`/buku-besar/tutup-buku?tahun=${p.tahun}`} className="hover:underline">
                           {p.sasaran} (lihat pratinjau)
                         </Link>
+                      ) : p.itemBiayaId ? (
+                        <Link href={`/data-induk/katalog-biaya?riwayat=${p.itemBiayaId}#panel-item`} className="hover:underline">
+                          {p.sasaran}
+                        </Link>
                       ) : (
                         p.sasaran
                       )}
@@ -104,7 +121,7 @@ export default async function KartuPengajuanPemilik({ pengguna }: { pengguna: Pe
                     <strong className="text-slate-800">{baru}</strong>
                     {usang && (
                       <div className="text-xs text-amber-700">
-                        {sekarang === null ? "Barang sudah dihapus" : `Sekarang ${rp(sekarang)}, sudah berubah sejak diajukan`}
+                        {pesanUsang}
                       </div>
                     )}
                     {p.statusPersetujuan === "MENUNGGU" && statusTahun && <div className="text-xs text-slate-500">Sekarang {statusTahun}</div>}

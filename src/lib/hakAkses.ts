@@ -69,7 +69,7 @@ export const DOKUMEN_HAK = [
   { kode: "berkas", label: "Berkas & lampiran", modul: "berkas", aksi: ["lihat", "buat", "ubah", "hapus"] },
   // Perubahan sensitif yang wajib disetujui Pemilik bila dilakukan peran lain (src/lib/pengajuanPerubahan.ts).
   // setujui hanya untuk Superadmin/Pemilik (HAK_TERTINGGI_SAJA); lihat = melihat daftar pengajuan di halaman Persetujuan.
-  { kode: "perubahan-owner", label: "Pengajuan ke Pemilik (Harga Minimum, tutup dan buka tahun buku)", modul: "buku-besar", aksi: ["lihat", "setujui"] },
+  { kode: "perubahan-owner", label: "Pengajuan ke Pemilik (Harga Minimum, tutup dan buka tahun buku, Katalog Biaya)", modul: "buku-besar", aksi: ["lihat", "setujui"] },
 ] as const satisfies readonly { kode: string; label: string; modul: ModulDokumen; aksi: readonly AksiDokumen[] }[];
 
 type Dok = (typeof DOKUMEN_HAK)[number];
@@ -104,6 +104,9 @@ export const HAK_LAIN = [
   "berkas.akses-penuh", // Semua folder & proyek terbatas, atur pembatasan, hapus permanen; HAK_TERTINGGI_SAJA (D7)
   "beranda-keuangan.lihat", // Tab Keuangan di beranda (D7)
   "katalog.kelola", // Katalog harga untuk proposal: kategori, item, paket, dan harga (fitur katalog harga)
+  // Katalog Biaya (item biaya baku untuk anggaran proyek dan kas keluar): tambah item dan ajukan harga ke Pemilik.
+  // Pemilik/Superadmin mengubah langsung karena perannya, bukan karena hak ini (src/lib/katalogBiaya.ts).
+  "katalog-biaya.kelola",
 ] as const;
 
 export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
@@ -133,6 +136,7 @@ export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
   "berkas.akses-penuh": "Berkas · semua folder & proyek terbatas, atur pembatasan, hapus permanen",
   "beranda-keuangan.lihat": "Beranda · ringkasan keuangan",
   "katalog.kelola": "Katalog harga · kelola kategori, item, paket, dan harga",
+  "katalog-biaya.kelola": "Katalog biaya · tambah item dan ajukan perubahan harga ke Pemilik",
 };
 
 export type Hak = HakDokumen | (typeof HAK_LAIN)[number];
@@ -233,6 +237,8 @@ export const HAK_ADMIN_BARU: readonly Hak[] = [
   "katalog.kelola",
   // melihat pengajuan Harga Minimum dan tutup/buka tahun buku yang menunggu Pemilik (tanpa menyetujui)
   ...hakDok("perubahan-owner", "lihat"),
+  // Katalog Biaya: item baru menunggu verifikasi, harga lewat pengajuan ke Pemilik
+  "katalog-biaya.kelola",
 ];
 
 /**

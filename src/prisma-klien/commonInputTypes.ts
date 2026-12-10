@@ -902,6 +902,23 @@ export type EnumStatusTindakLanjutWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStatusTindakLanjutFilter<$PrismaModel>
 }
 
+export type EnumStatusItemBiayaFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusItemBiaya | Prisma.EnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusItemBiayaFilter<$PrismaModel> | $Enums.StatusItemBiaya
+}
+
+export type EnumStatusItemBiayaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusItemBiaya | Prisma.EnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusItemBiayaWithAggregatesFilter<$PrismaModel> | $Enums.StatusItemBiaya
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusItemBiayaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusItemBiayaFilter<$PrismaModel>
+}
+
 export type EnumModeBagiHasilFilter<$PrismaModel = never> = {
   equals?: $Enums.ModeBagiHasil | Prisma.EnumModeBagiHasilFieldRefInput<$PrismaModel>
   in?: $Enums.ModeBagiHasil[] | Prisma.ListEnumModeBagiHasilFieldRefInput<$PrismaModel>
@@ -1985,6 +2002,23 @@ export type NestedEnumStatusTindakLanjutWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatusTindakLanjutFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatusTindakLanjutFilter<$PrismaModel>
+}
+
+export type NestedEnumStatusItemBiayaFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusItemBiaya | Prisma.EnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusItemBiayaFilter<$PrismaModel> | $Enums.StatusItemBiaya
+}
+
+export type NestedEnumStatusItemBiayaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StatusItemBiaya | Prisma.EnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  in?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StatusItemBiaya[] | Prisma.ListEnumStatusItemBiayaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStatusItemBiayaWithAggregatesFilter<$PrismaModel> | $Enums.StatusItemBiaya
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStatusItemBiayaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStatusItemBiayaFilter<$PrismaModel>
 }
 
 export type NestedEnumModeBagiHasilFilter<$PrismaModel = never> = {
