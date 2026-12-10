@@ -6,21 +6,28 @@ import PanelCetak from "@/komponen/cetak/PanelCetak";
 import Ikon from "@/komponen/ui/Ikon";
 
 /**
- * Tombol "Cetak" di kepala halaman detail dokumen penjualan (D2 §7.2, DESAIN G10). Membuka panel cetak P31 (kop,
- * ukuran, tanda tangan, tampilan event) dengan Pratinjau PDF di tab baru, Unduh PDF, dan Simpan PDF ke Lampiran.
- * Tidak tampil tanpa hak lihat jenis cetak; Simpan hanya bila pengguna boleh mengunggah lampiran dokumen itu. Nilai
- * panel dibaca infoPanelCetak (kueri ringan, tinjauan P45 R3), bukan data cetak lengkap.
+ * Tombol "Unduh PDF" dan "Cetak" di kepala halaman detail dokumen penjualan (D2 §7.2, DESAIN G10). Unduh PDF adalah
+ * tautan biasa (<a download>) ke rute cetak dengan ?unduh=1 dan opsi bawaan dokumen (termasuk tanda tangan bawaan
+ * template bila peran berhak), jadi unduhan tidak membuka tab kosong. Cetak membuka panel cetak P31 (kop, ukuran, tanda tangan, tampilan event) dengan Pratinjau
+ * PDF di tab baru, Unduh PDF sesuai pilihan, dan Simpan PDF ke Lampiran. Tidak tampil tanpa hak lihat jenis cetak;
+ * Simpan hanya bila pengguna boleh mengunggah lampiran dokumen itu. Nilai panel dibaca infoPanelCetak (kueri ringan,
+ * tinjauan P45 R3), bukan data cetak lengkap.
  */
-export default async function TombolCetakDokumen({ jenis, id, pengguna }: { jenis: JenisCetakPenjualan; id: string; pengguna: PenggunaSesi }) {
+export default async function TombolCetakDokumen({ jenis, id, pengguna, label = "Cetak" }: { jenis: JenisCetakPenjualan; id: string; pengguna: PenggunaSesi; label?: string }) {
   if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis])) return null;
   const data = await infoPanelCetak(jenis, id);
   if (!data) return null;
   const bolehSimpan = bolehAksesBerkas(pengguna, { jenisEntitas: JENIS_CETAK_KE_LAMPIRAN[jenis] }, "unggah");
   return (
+    <>
+    <a href={`/cetak/${jenis}/${encodeURIComponent(id)}?unduh=1`} download className="tombol tombol-garis" data-uji="unduh-pdf">
+      <Ikon nama="download" className="!text-[18px]" />
+      Unduh PDF
+    </a>
     <details className="relative open:max-lg:w-full">
       <summary className="tombol tombol-garis cursor-pointer list-none">
         <Ikon nama="print" className="!text-[18px]" />
-        Cetak
+        {label}
       </summary>
       {/* Di bawah lg tombol ini berada di sisi kiri kepala halaman, jadi panel yang menempel ke tepi kanan tombol
           terpotong di kiri layar. Di sana panel mengalir biasa di bawah tombol dan baris tombol terbuka selebar
@@ -40,5 +47,6 @@ export default async function TombolCetakDokumen({ jenis, id, pengguna }: { jeni
         />
       </div>
     </details>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 /*
- * Isian teks surat dokumen penjualan (D2 §7.2): judul dan nomor cetak, tujuan surat, paragraf, catatan, syarat
- * pembayaran, info rekening, dan kop. Tanpa hook dan tanpa impor server, jadi boleh dipakai komponen server maupun
+ * Isian teks surat dokumen penjualan (D2 §7.2): judul dan nomor cetak, alamat dan kontak tujuan surat, paragraf,
+ * catatan, syarat pembayaran, dan kop. Tanpa hook dan tanpa impor server, jadi boleh dipakai komponen server maupun
  * klien (PenyusunFaktur). Nama isian sama dengan kolom yang dibaca server (KOLOM_TEKS_* di dokumenPenjualan.ts); batas
  * panjang di sini hanya bantuan, server tetap memeriksa.
  */
@@ -11,9 +11,10 @@ export type NilaiTeksDokumen = Partial<Record<string, string | null>>;
 
 type Bidang = { nama: string; label: string; batas: number; jenis?: "teks" | "panjang" | "email"; petunjuk?: string; placeholder?: string };
 
+// Kepada, U.p., dan info rekening tidak lagi diisi manual (src/lib/tujuanDokumen.ts): Kepada = nama event atau
+// pelanggan, U.p. = kontak pelanggan, rekening = rekening perusahaan penerbit. Kolom lamanya tidak dikirim formulir,
+// jadi nilai lama di basis data tidak tertimpa dan tidak dipakai lagi.
 const TUJUAN: Bidang[] = [
-  { nama: "kepada", label: "Kepada", batas: 200, petunjuk: "Kosong = nama pelanggan" },
-  { nama: "kepadaUp", label: "U.p.", batas: 120 },
   { nama: "kepadaAlamat", label: "Alamat tujuan", batas: 500, jenis: "panjang" },
   { nama: "kepadaTelepon", label: "Telepon tujuan", batas: 40 },
   { nama: "kepadaEmail", label: "Email tujuan", batas: 120, jenis: "email" },
@@ -31,7 +32,6 @@ const PARAGRAF: Bidang[] = [
   { nama: "catatan", label: "Catatan", batas: 3000, jenis: "panjang", placeholder: "Satu poin per baris: - butir, -- sub-butir, **tebal**" },
   { nama: "catatanKanan", label: "Catatan kanan", batas: 3000, jenis: "panjang" },
   { nama: "syaratPembayaran", label: "Syarat pembayaran", batas: 3000, jenis: "panjang" },
-  { nama: "infoBank", label: "Info rekening", batas: 1000, jenis: "panjang", petunjuk: "Kosong = rekening perusahaan penerbit" },
 ];
 
 function Isian({ b, nilai, awalan }: { b: Bidang; nilai: string; awalan: string }) {
@@ -114,6 +114,10 @@ export default function IsianTeksDokumen({
           </div>
         </>
       )}
+      <p className="petunjuk md:col-span-2" data-uji="tujuan-otomatis">
+        Kepada, U.p., dan rekening pembayaran diisi otomatis: Kepada memakai nama event (dokumen event) atau nama pelanggan, U.p. memakai kontak pelanggan, dan rekening memakai
+        rekening perusahaan penerbit di Pengaturan › Perusahaan.
+      </p>
       {TUJUAN.map((b) => (
         <Isian key={b.nama} b={b} nilai={v(b.nama)} awalan={awalan} />
       ))}

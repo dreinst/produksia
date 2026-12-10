@@ -9,6 +9,7 @@ import type { MasukanTataLetak } from "@/lib/cetak/tataLetak/blok";
 import { renderDokumen } from "@/lib/cetak/tataLetak";
 import type { DokumenCetak, DokumenCetakPenjualan, HasilPdf, OpsiCetak, TampilanEventCetak } from "@/lib/cetak/tipe";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
+import { PERINGATAN_REKENING_KOSONG } from "@/lib/tujuanDokumen";
 
 /*
  * Penyaji cetak dokumen penjualan (D3 §6.2): satu-satunya pintu dari data D2 ke PDF. Dipakai rute GET /cetak/[jenis]/[id]
@@ -128,9 +129,14 @@ export async function renderPdfDokumenPenjualan(
   if (tandaTangan && !dok.draf) slot.push("TANDA_TANGAN", ...(tataLetakHka(pilihan.tataLetak) ? (["STEMPEL"] as const) : []));
   const aset = await muatAsetKop(klien, pilihan.kop, slot, perekam);
 
+  const identitas = identitasCetak(pilihan.kop, perusahaan);
+  // Rekening ikut perusahaan penerbit (dan penimpa kopnya). Bila nomornya belum diisi, slot rekening yang biasa dipakai
+  // penimpa infoBank menampilkan peringatan supaya dokumen tidak terkirim tanpa rekening; rekening tidak pernah dikarang.
+  if (!dok.surat.infoBank?.trim() && !identitas.nomorRekening?.trim()) dok.surat.infoBank = PERINGATAN_REKENING_KOSONG;
+
   const m: MasukanTataLetak = {
     dok,
-    identitas: identitasCetak(pilihan.kop, perusahaan),
+    identitas,
     judul: pilihan.judul,
     ukuran: pilihan.ukuran,
     tandaTangan,
@@ -142,7 +148,7 @@ export async function renderPdfDokumenPenjualan(
   const isi = await renderDokumen(m, { tataLetak: pilihan.tataLetak, tampilanEvent: pilihan.tampilanEvent, judulBerkas: pilihan.judulBerkas });
   return {
     isi,
-    namaBerkas: namaBerkasAman(pilihan.judulBerkas, dok.nomorTampil, dok.draf),
+    namaBerkas: namaBerkasAman(pilihan.judulBerkas, data.namaPelanggan?.trim() ? `${dok.nomorTampil} ${data.namaPelanggan.trim()}` : dok.nomorTampil, dok.draf),
     judul: pilihan.judul,
     ukuran: pilihan.ukuran,
     tataLetak: pilihan.tataLetak,

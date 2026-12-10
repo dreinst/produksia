@@ -107,6 +107,8 @@ export default async function HalamanPersetujuan() {
       jenis: "faktur" as const, kode: "faktur", label: "Faktur Penjualan", id: f.id, nomor: f.nomor, tanggal: f.tanggal,
       keterangan: f.pelanggan.nama, nilai: Number(f.total), status: f.statusPersetujuan,
       diajukanOlehId: f.diajukanOlehId, diajukanOleh: nama(f.diajukanOleh), catatanPenolakan: f.catatanPenolakan, perusahaan: f.perusahaan,
+      // halaman faktur memuat pratinjau PDF dan kontrol setujui/tolak; tautan hanya bagi pemegang hak lihat
+      href: punyaHak(pengguna, "faktur.lihat") ? `/penjualan/faktur/${f.id}` : undefined,
     })),
     ...fakturBeli.map((f) => ({
       jenis: "fakturPembelian" as const, kode: "faktur-pembelian", label: "Faktur Pembelian", id: f.id, nomor: f.nomor, tanggal: f.tanggal,

@@ -32,7 +32,22 @@ const nextConfig: NextConfig = {
   // bawaan 1 MB terlalu kecil.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
-    return [{ source: "/:path*", headers: headerKeamanan }];
+    return [
+      { source: "/:path*", headers: headerKeamanan },
+      // Pengecualian SATU-SATUNYA: PDF dokumen penjualan boleh disematkan oleh halaman dari asal yang sama (kartu
+      // "Pratinjau dokumen" di halaman detail). Entri ini harus terakhir karena Next memakai nilai terakhir untuk kunci
+      // yang sama. Aman karena: (1) SAMEORIGIN dan frame-ancestors 'self' tetap menolak semua situs lain, jadi
+      // clickjacking dari luar tetap tertutup; (2) responsnya PDF, tidak punya tombol atau formulir yang bisa diklik
+      // tanpa sadar; (3) hak lihat dan akses perusahaan tetap diperiksa rute; (4) pratinjau memakai ttd=0 dan tidak
+      // mencatat log. Pola jenis ditulis lengkap supaya /cetak/contoh, /cetak/aset-bawaan, dan /cetak/proyek tidak ikut.
+      {
+        source: "/cetak/:jenis(penawaran|faktur|kwitansi|kwitansi-dp|tagihan-termin)/:id",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'" },
+        ],
+      },
+    ];
   },
 };
 

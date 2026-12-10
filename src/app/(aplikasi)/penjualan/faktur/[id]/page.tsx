@@ -6,6 +6,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { D, jumlahkan } from "@/lib/uang";
 import { formatTanggal } from "@/lib/waktu";
+import { tujuanOtomatis } from "@/lib/tujuanDokumen";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 import { LencanaPersetujuan, LencanaStatus, Rp, labelMetodeBayar } from "@/komponen/ui/Lencana";
@@ -14,6 +15,7 @@ import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import LampiranBerkas from "@/komponen/berkas/LampiranBerkas";
 import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
+import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import RingkasanNilaiDokumen from "@/komponen/penjualan/RingkasanNilaiDokumen";
 import TabelBarisDokumen, { barisTampil } from "@/komponen/penjualan/TabelBarisDokumen";
 import { BarisTurunan, DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, nomorTampil } from "../../_detail/bagian";
@@ -28,7 +30,7 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
   const f = await db.fakturPenjualan.findUnique({
     where: { id },
     include: {
-      pelanggan: { select: { nama: true } },
+      pelanggan: { select: { nama: true, namaKontak: true } },
       perusahaan: { select: { nama: true } },
       kopSurat: { select: { nama: true } },
       mataUang: { select: { kode: true } },
@@ -112,8 +114,9 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
         <Kartu judul="Informasi" className="lg:col-span-2">
           <DaftarInfo
             isi={[
-              ["Kepada", f.kepada || f.pelanggan.nama],
-              ["U.p.", f.kepadaUp],
+              // otomatis, sama dengan dokumen cetak (src/lib/tujuanDokumen.ts)
+              ["Kepada", tujuanOtomatis(f, f.pelanggan).kepada],
+              ["U.p.", tujuanOtomatis(f, f.pelanggan).up],
               ["Alamat tujuan", f.kepadaAlamat],
               ["Telepon tujuan", f.kepadaTelepon],
               ["Email tujuan", f.kepadaEmail],
@@ -162,6 +165,8 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
           />
         </Kartu>
       </div>
+
+      <KartuPratinjauDokumen jenis="faktur" id={f.id} pengguna={pengguna} />
 
       <section className="kartu kartu-tabel" aria-label="Rincian">
         <div className="kepala-kartu">

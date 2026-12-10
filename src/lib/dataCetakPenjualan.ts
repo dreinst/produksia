@@ -7,6 +7,7 @@ import { nilaiBaris, subtotalDokumen, subtotalFaktur } from "@/lib/dokumenPenjua
 import { brutoRencana, hitungProgresTermin } from "@/lib/rencanaTermin";
 import { rentangTanggalTeks } from "@/lib/cetak/format";
 import type { DokumenCetakPenjualan, JenisCetakPenjualan } from "@/lib/cetak/tipe";
+import { tujuanOtomatis, type SumberTujuan } from "@/lib/tujuanDokumen";
 
 /*
  * Data bisnis dokumen penjualan untuk dicetak (D2 §6.3). D2 menyusun angka dan teks; D3 (src/lib/cetak) hanya menata
@@ -15,6 +16,9 @@ import type { DokumenCetakPenjualan, JenisCetakPenjualan } from "@/lib/cetak/tip
  *
  * Permintaan D3 §10.1: kwitansi dan kwitansi DP membawa baris faktur atau pesanan terkait (lampiran rincian), dan
  * dokumen berstatus DIBATALKAN diberi draf = true supaya cetakannya bertanda DRAF.
+ *
+ * Rekening pembayaran selalu mengikuti rekening perusahaan penerbit (dan penimpa di kop suratnya): infoBank dikirim
+ * null, kolom infoBank lama di dokumen tidak dibaca lagi. Penyaji menaruh peringatan bila rekening belum diisi.
  */
 
 export type { DokumenCetakPenjualan, JenisCetakPenjualan } from "@/lib/cetak/tipe";
@@ -63,12 +67,17 @@ function barisCetak(baris: readonly BarisSumber[]): BarisCetakData[] {
     }));
 }
 
-type Kepada = { kepada: string | null; kepadaUp: string | null; kepadaAlamat: string | null; kepadaTelepon: string | null; kepadaEmail: string | null };
+type Kepada = SumberTujuan & { kepadaAlamat: string | null; kepadaTelepon: string | null; kepadaEmail: string | null };
 type PelangganCetak = { nama: string; namaKontak: string | null; alamat: string | null; telepon: string | null; email: string | null; npwp: string | null };
 
-/** Tujuan cetak: isian dokumen, kalau kosong data induk pelanggan saat dicetak. */
-function kepadaCetak(d: Partial<Kepada>, p: PelangganCetak): DokumenCetakPenjualan["kepada"] {
-  return { nama: d.kepada ?? p.nama, up: d.kepadaUp ?? p.namaKontak, alamat: d.kepadaAlamat ?? p.alamat, telepon: d.kepadaTelepon ?? p.telepon, email: d.kepadaEmail ?? p.email, npwp: p.npwp };
+/**
+ * Tujuan cetak. Kepada dan U.p. selalu otomatis (tujuanOtomatis: nama event atau pelanggan, kontak pelanggan); kolom
+ * kepada dan kepadaUp lama di dokumen diabaikan. Alamat, telepon, dan email: isian dokumen, kalau kosong data induk
+ * pelanggan saat dicetak.
+ */
+function kepadaCetak(d: Kepada, p: PelangganCetak): DokumenCetakPenjualan["kepada"] {
+  const { kepada, up } = tujuanOtomatis(d, p);
+  return { nama: kepada, up, alamat: d.kepadaAlamat ?? p.alamat, telepon: d.kepadaTelepon ?? p.telepon, email: d.kepadaEmail ?? p.email, npwp: p.npwp };
 }
 
 type Event = { mode: "STANDAR" | "EVENT"; tampilanEvent: "RINCI" | "RINGKAS"; namaEvent: string | null; venue: string | null; tanggalEvent: string | null };
@@ -238,7 +247,8 @@ async function cetakPenawaran(klien: Klien, id: string): Promise<DokumenCetakPen
     catatan: p.catatan,
     catatanKanan: p.catatanKanan,
     syaratPembayaran: p.syaratPembayaran,
-    infoBank: p.infoBank,
+    infoBank: null,
+    namaPelanggan: p.pelanggan.nama,
   };
 }
 
@@ -289,7 +299,8 @@ async function cetakFaktur(klien: Klien, id: string): Promise<DokumenCetakPenjua
     catatan: f.catatan,
     catatanKanan: f.catatanKanan,
     syaratPembayaran: f.syaratPembayaran,
-    infoBank: f.infoBank,
+    infoBank: null,
+    namaPelanggan: f.pelanggan.nama,
   };
 }
 
@@ -332,7 +343,8 @@ async function cetakKwitansi(klien: Klien, id: string): Promise<DokumenCetakPenj
     catatan: t.catatan,
     catatanKanan: null,
     syaratPembayaran: null,
-    infoBank: f.infoBank,
+    infoBank: null,
+    namaPelanggan: t.pelanggan.nama,
   };
 }
 
@@ -392,7 +404,8 @@ async function cetakKwitansiDp(klien: Klien, id: string): Promise<DokumenCetakPe
     catatan: null,
     catatanKanan: null,
     syaratPembayaran: null,
-    infoBank: p.infoBank,
+    infoBank: null,
+    namaPelanggan: u.pelanggan.nama,
   };
 }
 
@@ -464,7 +477,8 @@ async function cetakTagihanTermin(klien: Klien, id: string): Promise<DokumenCeta
     catatan: p.catatan,
     catatanKanan: p.catatanKanan,
     syaratPembayaran: p.syaratPembayaran,
-    infoBank: p.infoBank,
+    infoBank: null,
+    namaPelanggan: p.pelanggan.nama,
   };
 }
 
