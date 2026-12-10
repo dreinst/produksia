@@ -154,7 +154,14 @@ async function main() {
   const jejak = nextConfig.outputFileTracingIncludes ?? {};
   pastikan(["/cetak/**", "/api/cetak/**", "/penjualan/**", "/proyek/**"].every((k) => JSON.stringify(jejak[k]) === JSON.stringify(["./src/aset-cetak/**/*"])) && Object.keys(jejak).length === 4, "outputFileTracingIncludes empat prefiks ke ./src/aset-cetak/**/*");
   const kepala = await nextConfig.headers!();
-  pastikan(kepala.length === 1 && kepala[0].source === "/:path*" && kepala[0].headers.some((h) => h.key === "X-Frame-Options" && h.value === "DENY"), "header keamanan global tetap (X-Frame-Options DENY)");
+  pastikan(kepala[0].source === "/:path*" && kepala[0].headers.some((h) => h.key === "X-Frame-Options" && h.value === "DENY"), "header keamanan global tetap (X-Frame-Options DENY)");
+  // satu-satunya pengecualian: PDF dokumen penjualan boleh disematkan asal yang sama (kartu pratinjau, skrip/uji-pratinjau-dokumen.ts)
+  pastikan(
+    kepala.length === 2 &&
+      kepala[1].source === "/cetak/:jenis(penawaran|faktur|kwitansi|kwitansi-dp|tagihan-termin)/:id" &&
+      kepala[1].headers.some((h) => h.key === "X-Frame-Options" && h.value === "SAMEORIGIN"),
+    "pengecualian SAMEORIGIN hanya untuk rute /cetak/{jenis}/{id}",
+  );
   pastikan(nextConfig.output === "standalone" && nextConfig.experimental?.serverActions?.bodySizeLimit === "3mb", "output standalone dan batas aksi 3mb tetap");
 
   console.log("=== 3. periksaGambar ===");

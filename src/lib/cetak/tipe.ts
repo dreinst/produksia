@@ -115,7 +115,10 @@ export type DokumenCetakPenjualan = {
   catatan: string | null;
   catatanKanan: string | null;
   syaratPembayaran: string | null;
+  /** penimpa rekening; data dokumen nyata selalu null (rekening ikut perusahaan penerbit), contoh P31 boleh mengisi */
   infoBank: string | null;
+  /** nama pelanggan untuk nama berkas unduhan ("Invoice FJ-2026-0001 PT Klien.pdf"); kosong pada contoh P31 */
+  namaPelanggan?: string | null;
 };
 
 // ---------- Model cetak netral (D3 §3.2) ----------

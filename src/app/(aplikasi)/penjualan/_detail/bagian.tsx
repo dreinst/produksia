@@ -42,7 +42,6 @@ type TeksSurat = {
   catatan?: string | null;
   catatanKanan?: string | null;
   syaratPembayaran?: string | null;
-  infoBank?: string | null;
 };
 
 const LABEL_TEKS: [keyof TeksSurat, string][] = [
@@ -51,8 +50,8 @@ const LABEL_TEKS: [keyof TeksSurat, string][] = [
   ["catatan", "Catatan"],
   ["catatanKanan", "Catatan kanan"],
   ["syaratPembayaran", "Syarat pembayaran"],
-  ["infoBank", "Info rekening"],
 ];
+// infoBank lama tidak ditampilkan lagi: rekening dokumen selalu rekening perusahaan penerbit (src/lib/tujuanDokumen.ts)
 
 /** Kartu "Teks surat" (D2 §7.3); tidak dirender bila semua teks kosong. */
 export function KartuTeksSurat({ teks }: { teks: TeksSurat }) {

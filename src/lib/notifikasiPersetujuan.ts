@@ -1,5 +1,5 @@
 import type { Prisma } from "@/prisma-klien/client";
-import { peranTertinggi, type PenggunaSesi } from "@/lib/hakAkses";
+import { peranTertinggi, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { BERKAS, hakSetujui, type AksiPersetujuan, type JenisPersetujuan } from "@/lib/persetujuan";
 import { kirimNotifikasi, penggunaDenganHak, tanpaSuperadminKecualiKosong } from "@/lib/notifikasi";
 
@@ -79,6 +79,15 @@ export async function tautanHasilPersetujuan(tx: Tx, jenis: JenisPersetujuan, ko
   return perDokumen ? perDokumen(tx, id) : tautanDokumenPersetujuan(jenis, kode);
 }
 
+/**
+ * Dokumen yang punya halaman detail berisi pratinjau dan kontrol setujui/tolak. Notifikasi "Persetujuan diminta"
+ * membuka halaman itu bagi penerima yang memegang hak lihatnya, supaya isi dokumen bisa diperiksa sebelum disetujui;
+ * penerima yang hanya memegang hak setujui tetap diarahkan ke antrean /persetujuan.
+ */
+const HALAMAN_TINJAU: Partial<Record<JenisPersetujuan, { hakLihat: Hak; tautan: (id: string) => string }>> = {
+  faktur: { hakLihat: "faktur.lihat", tautan: (id) => `/penjualan/faktur/${id}` },
+};
+
 /** Halaman tempat pemeriksa menyetujui. Gudang dialihkan dari /persetujuan, jadi dokumen persediaannya ke halamannya sendiri. */
 function tautanAntrean(jenis: JenisPersetujuan): string {
   if (jenis === "peminjaman") return "/persediaan/peminjaman";
@@ -98,15 +107,16 @@ async function kirim(tx: Tx, m: MasukanBeritahuPersetujuan): Promise<number> {
     // Peminjaman yang diajukan Gudang hanya boleh disetujui Pemilik/Superadmin (BERKAS.peminjaman.pastikanBolehSetujui)
     if (m.jenis === "peminjaman" && m.pelaku.peran === "GUDANG") calon = calon.filter((p) => peranTertinggi(p.peran));
     const penerima = tanpaSuperadminKecualiKosong(calon);
-    return kirimNotifikasi(tx, {
-      penggunaIds: penerima.map((p) => p.id),
-      kecuali: m.pelaku.id,
-      judul: `Persetujuan diminta: ${label} ${m.nomor}`,
-      isi: `Diajukan oleh ${m.pelaku.nama}`,
-      tautan: tautanAntrean(m.jenis),
-      jenis: "PERSETUJUAN",
-      perusahaanId,
-    });
+    const umum = { kecuali: m.pelaku.id, judul: `Persetujuan diminta: ${label} ${m.nomor}`, isi: `Diajukan oleh ${m.pelaku.nama}`, jenis: "PERSETUJUAN" as const, perusahaanId };
+    const tinjau = HALAMAN_TINJAU[m.jenis];
+    if (!tinjau) return kirimNotifikasi(tx, { ...umum, penggunaIds: penerima.map((p) => p.id), tautan: tautanAntrean(m.jenis) });
+    const bolehLihat = new Set((await penggunaDenganHak(tx, tinjau.hakLihat)).map((p) => p.id));
+    const keDokumen = penerima.filter((p) => bolehLihat.has(p.id)).map((p) => p.id);
+    const keAntrean = penerima.filter((p) => !bolehLihat.has(p.id)).map((p) => p.id);
+    return (
+      (await kirimNotifikasi(tx, { ...umum, penggunaIds: keDokumen, tautan: tinjau.tautan(m.id) })) +
+      (await kirimNotifikasi(tx, { ...umum, penggunaIds: keAntrean, tautan: tautanAntrean(m.jenis) }))
+    );
   }
 
   const disetujui = m.aksi === "SETUJUI";

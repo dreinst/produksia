@@ -11,9 +11,11 @@ import { LABEL_UKURAN } from "@/lib/cetak/kop";
 
 /*
  * PDF satu dokumen penjualan (D3 §6.3 butir 1). Di luar /api supaya pengguna tanpa cookie dialihkan proxy ke
- * /masuk?kembali=/cetak/... lalu kembali ke PDF sesudah masuk. Pratinjau dibuka di tab baru (navigasi tingkat atas),
- * jadi header keamanan global (X-Frame-Options DENY, frame-ancestors 'none') tetap berlaku tanpa dilonggarkan.
- * Log CETAK modul dokumen hanya untuk unduhan dan cetakan bertanda tangan.
+ * /masuk?kembali=/cetak/... lalu kembali ke PDF sesudah masuk. Pratinjau dibuka di tab baru atau disematkan kartu
+ * "Pratinjau dokumen" di halaman detail (iframe asal yang sama). Untuk itu next.config.ts melonggarkan header HANYA rute
+ * ini menjadi X-Frame-Options SAMEORIGIN dan frame-ancestors 'self' (alasan keamanan ada di sana); halaman lain tetap
+ * DENY dan 'none'. Log CETAK modul dokumen hanya untuk unduhan dan cetakan bertanda tangan; kartu pratinjau mengirim
+ * ttd=0 sehingga tidak tercatat.
  */
 
 export const runtime = "nodejs";

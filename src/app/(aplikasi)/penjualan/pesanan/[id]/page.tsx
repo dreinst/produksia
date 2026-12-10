@@ -7,6 +7,7 @@ import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { D } from "@/lib/uang";
 import { formatTanggal } from "@/lib/waktu";
 import { hitungProgresTermin } from "@/lib/rencanaTermin";
+import { tujuanOtomatis } from "@/lib/tujuanDokumen";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 import { LencanaPersetujuan, LencanaStatus, Rp } from "@/komponen/ui/Lencana";
@@ -17,19 +18,26 @@ import PanelTermin from "@/komponen/penjualan/PanelTermin";
 import TagihanTerminTersimpan from "@/komponen/penjualan/TagihanTerminTersimpan";
 import RingkasanNilaiDokumen from "@/komponen/penjualan/RingkasanNilaiDokumen";
 import TabelBarisDokumen, { barisTampil } from "@/komponen/penjualan/TabelBarisDokumen";
+import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
+import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import { BarisTurunan, DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, nomorTampil } from "../../_detail/bagian";
 
 /**
  * Detail pesanan penjualan (D2 §7.3) dengan termin pembayaran. Tombol Kirim, Uang Muka, dan Fakturkan memakai syarat
  * yang sama dengan daftar pesanan. Ubah tampilan dan ubah termin dipasang P28; Cetak tagihan ada di panel termin untuk butir yang sudah ditagih.
+ *
+ * Pesanan tidak punya dokumen cetak sendiri; yang dikirim ke klien adalah tagihan termin. Unduh PDF, Cetak, dan kartu
+ * pratinjau memakai butir termin pilihan (?termin=id), bawaan butir terakhir yang sudah ditagih, kalau belum ada butir
+ * pertama (tercetak DRAF). Pesanan tanpa termin hanya menampilkan keterangan.
  */
-export default async function HalamanDetailPesanan({ params }: { params: Promise<{ id: string }> }) {
+export default async function HalamanDetailPesanan({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ termin?: string | string[] }> }) {
   const pengguna = await wajibHak("pesanan.lihat");
   const { id } = await params;
+  const { termin: terminDiminta } = await searchParams;
   const p = await db.pesananPenjualan.findUnique({
     where: { id },
     include: {
-      pelanggan: { select: { nama: true } },
+      pelanggan: { select: { nama: true, namaKontak: true } },
       perusahaan: { select: { nama: true } },
       proyek: { select: { kode: true, nama: true } },
       kopSurat: { select: { nama: true } },
@@ -58,6 +66,8 @@ export default async function HalamanDetailPesanan({ params }: { params: Promise
     p.rencanaTermin.length > 0
       ? hitungProgresTermin({ total: p.total, ppnPersen: p.ppnPersen, butir: p.rencanaTermin, uangMuka: p.uangMuka, penerimaan: p.faktur.flatMap((f) => f.penerimaan) })
       : null;
+  const terminTerakhirDitagih = [...p.rencanaTermin].filter((b) => b.ditagihPada).sort((a, b) => b.ditagihPada!.getTime() - a.ditagihPada!.getTime() || b.no - a.no)[0];
+  const terminCetak = p.rencanaTermin.find((b) => b.id === terminDiminta) ?? terminTerakhirDitagih ?? p.rencanaTermin[0] ?? null;
   // dihitung dari daftar yang sudah disaring hak, supaya kartu tidak tampil kosong (tinjauan P27 R5)
   const adaTurunan =
     !!p.penawaran ||
@@ -84,6 +94,7 @@ export default async function HalamanDetailPesanan({ params }: { params: Promise
         }
         aksi={
           <>
+            {terminCetak && <TombolCetakDokumen jenis="tagihan-termin" id={terminCetak.id} pengguna={pengguna} label={`Cetak ${terminCetak.label}`} />}
             {!terkirimSemua && boleh("pengiriman.buat") && (
               <Link href={`/penjualan/pengiriman/baru?pesananId=${p.id}`} className="tombol tombol-garis">
                 <Ikon nama="local_shipping" className="!text-[18px]" />
@@ -123,8 +134,9 @@ export default async function HalamanDetailPesanan({ params }: { params: Promise
         <Kartu judul="Informasi" className="lg:col-span-2">
           <DaftarInfo
             isi={[
-              ["Kepada", p.kepada || p.pelanggan.nama],
-              ["U.p.", p.kepadaUp],
+              // otomatis, sama dengan dokumen cetak (src/lib/tujuanDokumen.ts)
+              ["Kepada", tujuanOtomatis(p, p.pelanggan).kepada],
+              ["U.p.", tujuanOtomatis(p, p.pelanggan).up],
               ["Alamat tujuan", p.kepadaAlamat],
               ["Telepon tujuan", p.kepadaTelepon],
               ["Email tujuan", p.kepadaEmail],
@@ -146,6 +158,22 @@ export default async function HalamanDetailPesanan({ params }: { params: Promise
           <RingkasanNilaiDokumen jenis="pesanan" dokumen={p} />
         </Kartu>
       </div>
+
+      {terminCetak ? (
+        <KartuPratinjauDokumen
+          jenis="tagihan-termin"
+          id={terminCetak.id}
+          pengguna={pengguna}
+          judul={`Pratinjau tagihan ${terminCetak.label}${terminCetak.ditagihPada ? "" : " (belum ditagih, tercetak DRAF)"}`}
+          pilihan={p.rencanaTermin.map((b) => ({ kunci: b.id, label: `${b.no}. ${b.label}`, href: `/penjualan/pesanan/${p.id}?termin=${b.id}`, aktif: b.id === terminCetak.id }))}
+        />
+      ) : (
+        <Kartu judul="Pratinjau dokumen">
+          <p className="text-sm text-slate-600">
+            Pesanan ini belum punya rencana termin, jadi belum ada tagihan untuk dicetak. Dokumen untuk klien dicetak dari Penawaran asal atau dari Faktur.
+          </p>
+        </Kartu>
+      )}
 
       <section className="kartu kartu-tabel" aria-label="Rincian">
         <div className="kepala-kartu">

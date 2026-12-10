@@ -13,6 +13,7 @@ import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import LampiranBerkas from "@/komponen/berkas/LampiranBerkas";
 import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
+import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import { DaftarInfo, Kartu, nomorTampil } from "../../_detail/bagian";
 
 /**
@@ -93,6 +94,8 @@ export default async function HalamanDetailPenerimaan({ params }: { params: Prom
         />
         {r.statusPersetujuan === "DITOLAK" && r.catatanPenolakan && <p className="text-sm text-rose-700">Ditolak: {r.catatanPenolakan}</p>}
       </Kartu>
+
+      <KartuPratinjauDokumen jenis="kwitansi" id={r.id} pengguna={pengguna} judul="Pratinjau kwitansi" />
 
       <LampiranBerkas jenisEntitas="penerimaan" entitasId={r.id} kosong="Belum ada lampiran. Unggah bukti transfer di sini." />
     </div>

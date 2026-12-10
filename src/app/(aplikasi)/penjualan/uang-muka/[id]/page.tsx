@@ -13,6 +13,7 @@ import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import LampiranBerkas from "@/komponen/berkas/LampiranBerkas";
 import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
+import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import { BarisTurunan, DaftarInfo, Kartu, nomorTampil } from "../../_detail/bagian";
 
 /**
@@ -108,6 +109,8 @@ export default async function HalamanDetailUangMuka({ params }: { params: Promis
           </ul>
         </Kartu>
       )}
+
+      <KartuPratinjauDokumen jenis="kwitansi-dp" id={u.id} pengguna={pengguna} judul="Pratinjau kwitansi uang muka" />
 
       <LampiranBerkas jenisEntitas="uang-muka" entitasId={u.id} kosong="Belum ada lampiran. Unggah bukti transfer di sini." />
     </div>

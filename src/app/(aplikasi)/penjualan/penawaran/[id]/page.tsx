@@ -7,6 +7,7 @@ import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
 import { konversiPenawaranKePesananFormulir } from "@/lib/aksi/penjualan";
 import { ubahStatusPenawaranFormulir } from "@/lib/aksi/dokumenPenjualan";
+import { tujuanOtomatis } from "@/lib/tujuanDokumen";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
@@ -16,6 +17,7 @@ import LampiranBerkas from "@/komponen/berkas/LampiranBerkas";
 import LencanaStatusKomersial, { DAFTAR_STATUS_KOMERSIAL, GAYA_STATUS_KOMERSIAL } from "@/komponen/penjualan/LencanaStatusKomersial";
 import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
+import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import PanelTermin from "@/komponen/penjualan/PanelTermin";
 import RingkasanNilaiDokumen from "@/komponen/penjualan/RingkasanNilaiDokumen";
 import TabelBarisDokumen, { barisTampil } from "@/komponen/penjualan/TabelBarisDokumen";
@@ -31,7 +33,7 @@ export default async function HalamanDetailPenawaran({ params }: { params: Promi
   const p = await db.penawaranPenjualan.findUnique({
     where: { id },
     include: {
-      pelanggan: { select: { nama: true } },
+      pelanggan: { select: { nama: true, namaKontak: true } },
       perusahaan: { select: { nama: true } },
       proyek: { select: { kode: true, nama: true } },
       kopSurat: { select: { nama: true } },
@@ -118,8 +120,9 @@ export default async function HalamanDetailPenawaran({ params }: { params: Promi
         <Kartu judul="Informasi" className="lg:col-span-2">
           <DaftarInfo
             isi={[
-              ["Kepada", p.kepada || p.pelanggan.nama],
-              ["U.p.", p.kepadaUp],
+              // otomatis, sama dengan dokumen cetak (src/lib/tujuanDokumen.ts)
+              ["Kepada", tujuanOtomatis(p, p.pelanggan).kepada],
+              ["U.p.", tujuanOtomatis(p, p.pelanggan).up],
               ["Alamat tujuan", p.kepadaAlamat],
               ["Telepon tujuan", p.kepadaTelepon],
               ["Email tujuan", p.kepadaEmail],
@@ -144,6 +147,8 @@ export default async function HalamanDetailPenawaran({ params }: { params: Promi
           <RingkasanNilaiDokumen jenis="penawaran" dokumen={p} />
         </Kartu>
       </div>
+
+      <KartuPratinjauDokumen jenis="penawaran" id={p.id} pengguna={pengguna} />
 
       <section className="kartu kartu-tabel" aria-label="Rincian">
         <div className="kepala-kartu">
