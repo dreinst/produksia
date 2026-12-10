@@ -204,7 +204,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
                 </div>
                 <div className="bidang">
                   <label className="label" htmlFor="nomorTelepon">Nomor WhatsApp pengambil *</label>
-                  <input id="nomorTelepon" name="nomorTelepon" type="tel" required placeholder="+6281234567890" className="isian min-h-11" />
+                  <input id="nomorTelepon" name="nomorTelepon" type="tel" required placeholder="6281234567890" className="isian min-h-11" />
                 </div>
                 <PilihanProyek id="proyekId" daftarProyek={daftarProyek} />
                 <div className="bidang">
@@ -338,7 +338,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
                         <EditorKembali key={`ajukan-${belumDiklaim.map((b) => `${b.barangId}:${b.sisa}`).join(",")}`} baris={belumDiklaim} />
                         <div className="bidang">
                           <label className="label" htmlFor={`telepon-kembali-${p.id}`}>Nomor WhatsApp yang mengembalikan *</label>
-                          <input id={`telepon-kembali-${p.id}`} name="nomorTeleponKembali" type="tel" required placeholder="+6281234567890" className="isian min-h-11" />
+                          <input id={`telepon-kembali-${p.id}`} name="nomorTeleponKembali" type="tel" required placeholder="6281234567890" className="isian min-h-11" />
                         </div>
                         <div className="bidang">
                           <span className="label">Foto barang kembali *</span>

@@ -17,15 +17,18 @@ export function bacaEmailOpsional(nilai: string): string | null {
   return bersih;
 }
 
-/** Nomor WhatsApp format Indonesia, mis. +6281234567890. Wajib untuk semua peran KECUALI GUEST. */
-export const POLA_NOMOR_TELEPON = /^\+62[1-9][0-9]{7,13}$/;
+/** Nomor WhatsApp format Indonesia yang disimpan langsung berawalan 62 tanpa plus, mis. 6281234567890. Wajib untuk semua peran KECUALI GUEST. */
+export const POLA_NOMOR_TELEPON = /^62[1-9][0-9]{7,13}$/;
 
+/** Menormalkan masukan (+62..., 62..., atau 08...) ke bentuk simpan 62...; spasi, tanda hubung, dan kurung dibuang. */
 export function bacaNomorTelepon(nilai: string, wajib: boolean): string | null {
-  const bersih = nilai.trim().replace(/[\s-]/g, "");
+  let bersih = nilai.trim().replace(/[\s\-()]/g, "");
   if (!bersih) {
-    if (wajib) throw new Error("Nomor WhatsApp wajib diisi (format +62...)");
+    if (wajib) throw new Error("Nomor WhatsApp wajib diisi (format 62..., mis. 6281234567890)");
     return null;
   }
-  if (!POLA_NOMOR_TELEPON.test(bersih)) throw new Error("Format nomor WhatsApp tidak valid, mis. +6281234567890");
+  if (bersih.startsWith("+")) bersih = bersih.slice(1);
+  else if (bersih.startsWith("0")) bersih = `62${bersih.slice(1)}`;
+  if (!POLA_NOMOR_TELEPON.test(bersih)) throw new Error("Format nomor WhatsApp tidak valid, mis. 6281234567890");
   return bersih;
 }

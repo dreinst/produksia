@@ -99,8 +99,8 @@ export default async function HalamanPengguna() {
           </div>
           <div className="bidang">
             <label className="label" htmlFor="nomorTelepon">Nomor WhatsApp</label>
-            <input id="nomorTelepon" name="nomorTelepon" type="tel" placeholder="+6281234567890" className="isian" />
-            <span className="petunjuk">Wajib untuk semua peran kecuali Guest. Dipakai tombol konfirmasi WhatsApp di Peminjaman/Kerusakan Barang.</span>
+            <input id="nomorTelepon" name="nomorTelepon" type="tel" placeholder="6281234567890" className="isian" />
+            <span className="petunjuk">Format 62 tanpa plus, mis. 6281234567890. Wajib untuk semua peran kecuali Guest. Dipakai tombol konfirmasi WhatsApp di Peminjaman/Kerusakan Barang.</span>
           </div>
           <div className="bidang">
             <label className="label" htmlFor="kataSandi">Kata sandi awal</label>

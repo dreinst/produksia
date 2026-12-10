@@ -79,7 +79,7 @@ async function main() {
   await db.pengaturanPemasaran.deleteMany({ where: { perusahaanId: "smara" } });
 
   for (const [namaPengguna, peran] of PENGGUNA_UJI) {
-    await db.pengguna.create({ data: { namaPengguna, nama: `Uji D6 ${namaPengguna.slice(7)}`, kataSandiHash: "uji", peran, nomorTelepon: "+620000000000" } });
+    await db.pengguna.create({ data: { namaPengguna, nama: `Uji D6 ${namaPengguna.slice(7)}`, kataSandiHash: "uji", peran, nomorTelepon: "620000000000" } });
   }
   const ambil = (namaPengguna: string) => db.pengguna.findUniqueOrThrow({ where: { namaPengguna }, select: { id: true, nama: true, namaPengguna: true, peran: true } });
   const [sosmed, iklan, desainer, desainer2, owner, owner2, kasir, superadmin] = await Promise.all(

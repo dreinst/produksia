@@ -63808,7 +63808,7 @@ export type $PenggunaPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     email: string | null
     /**
      * Wajib untuk semua peran KECUALI GUEST (lihat pastikanNomorTelepon di src/lib/aksi/pengguna.ts).
-     * Format +62..., dipakai untuk kirim template WhatsApp saat peminjaman/kerusakan menunggu konfirmasi.
+     * Format 62... tanpa plus, dipakai untuk kirim template WhatsApp saat peminjaman/kerusakan menunggu konfirmasi.
      */
     nomorTelepon: string | null
     nama: string

@@ -71,7 +71,7 @@ async function main() {
   await harusDitolak("tanpa gudang", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, gudangId: "" })), "Gudang wajib");
   await harusDitolak("tanpa nama pengambil", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, namaPengambil: "  " })), "Nama pengambil wajib");
   await harusDitolak("tanpa nomor telepon", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, nomorTelepon: "" })), "Nomor WhatsApp wajib");
-  await harusDitolak("nomor telepon format salah", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, nomorTelepon: "081234567890" })), "Format nomor WhatsApp tidak valid");
+  await harusDitolak("nomor telepon format salah", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, nomorTelepon: "12345" })), "Format nomor WhatsApp tidak valid");
   await harusDitolak("baris kosong", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, baris: [] })), "Minimal 1 baris");
   await harusDitolak("jumlah 0", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, baris: [{ barangId: barang.id, jumlah: 0 }] })), "lebih dari 0");
   await harusDitolak("baris JASA", () => buatPeminjamanBarang(denganFoto({ ...isianKeluar, baris: [{ barangId: jasa.id, jumlah: 1 }] })), "JASA");

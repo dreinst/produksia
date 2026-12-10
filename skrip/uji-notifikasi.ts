@@ -110,7 +110,7 @@ async function bersihkan() {
 
 async function buatPengguna(nama: string, peran: PeranPengguna, ekstra: { aktif?: boolean; peranTambahan?: PeranPengguna[] } = {}) {
   return db.pengguna.create({
-    data: { nama, namaPengguna: `${P}${nama.toLowerCase().replace(/\s+/g, "-")}`, nomorTelepon: "+6281299990000", kataSandiHash: await hashKataSandi("rahasia123"), peran, ...ekstra },
+    data: { nama, namaPengguna: `${P}${nama.toLowerCase().replace(/\s+/g, "-")}`, nomorTelepon: "6281299990000", kataSandiHash: await hashKataSandi("rahasia123"), peran, ...ekstra },
   });
 }
 
