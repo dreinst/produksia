@@ -159,7 +159,7 @@ model Pengguna {
   namaPengguna                 String                   @unique
   email                        String?                  @unique
   /// Wajib untuk semua peran KECUALI GUEST (lihat pastikanNomorTelepon di src/lib/aksi/pengguna.ts).
-  /// Format +62..., dipakai untuk kirim template WhatsApp saat peminjaman/kerusakan menunggu konfirmasi.
+  /// Format 62... tanpa plus, dipakai untuk kirim template WhatsApp saat peminjaman/kerusakan menunggu konfirmasi.
   nomorTelepon                 String?
   nama                         String
   kataSandiHash                String
@@ -2450,7 +2450,7 @@ model PeminjamanBarang {
   proyek              Proyek?                @relation(fields: [proyekId], references: [id])
   /// Teks bebas: kru lapangan yang mengambil barang belum tentu punya akun
   namaPengambil       String
-  /// Nomor WhatsApp pengambil (format +62...), diisi saat ajukan pinjam; dipakai tombol konfirmasi WhatsApp ke Gudang
+  /// Nomor WhatsApp pengambil (format 62... tanpa plus), diisi saat ajukan pinjam; dipakai tombol konfirmasi WhatsApp ke Gudang
   nomorTelepon        String?
   /// Nomor WhatsApp yang mengembalikan (boleh beda orang dari yang meminjam), diisi saat ajukan kembali
   nomorTeleponKembali String?

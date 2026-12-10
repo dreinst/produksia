@@ -76,7 +76,7 @@ async function main() {
   pastikan(sinkronAwal.seimbang, "periksaSinkron seimbang sebelum uji");
 
   for (const [namaPengguna, peran] of PENGGUNA_UJI) {
-    await db.pengguna.create({ data: { namaPengguna, nama: `Uji D6 ${namaPengguna.slice(7)}`, kataSandiHash: "uji", peran, nomorTelepon: "+620000000000" } });
+    await db.pengguna.create({ data: { namaPengguna, nama: `Uji D6 ${namaPengguna.slice(7)}`, kataSandiHash: "uji", peran, nomorTelepon: "620000000000" } });
   }
   const ambil = (namaPengguna: string) => db.pengguna.findUniqueOrThrow({ where: { namaPengguna }, select: { id: true, nama: true, namaPengguna: true, peran: true } });
   const iklanP = await ambil("uji-d6-iklan");

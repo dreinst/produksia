@@ -54,7 +54,7 @@ export const PETUNJUK_IMPOR = [
   `Jenis: ${DAFTAR_JENIS_KARYAWAN.join(" atau ")} (kosong = INHOUSE). Status: AKTIF atau NONAKTIF (kosong = AKTIF).`,
   "Perusahaan diisi kode perusahaan (mis. DPRO); kosong = D'Production.",
   "Tanggal bergabung YYYY-MM-DD atau sel tanggal Excel. Departemen harus sudah ada di data induk.",
-  `Status PTKP: ${DAFTAR_PTKP.join(", ")}. NIK 16 digit, NPWP 15 atau 16 digit, nomor HP boleh 08... atau +62...`,
+  `Status PTKP: ${DAFTAR_PTKP.join(", ")}. NIK 16 digit, NPWP 15 atau 16 digit, nomor HP boleh 08..., 62..., atau +62...`,
 ];
 
 export type DataBarisImpor = {

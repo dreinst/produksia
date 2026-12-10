@@ -81,7 +81,7 @@ async function main() {
   pastikan((await db.hakAksesPeran.count()) === 0, "HakAksesPeran kosong sebelum suite mulai");
   try {
     // Pemilik uji nyata untuk aturan akun sendiri dan sasaran aturan Superadmin/Pemilik.
-    const pemilikId = (await db.pengguna.create({ data: { nama: "Pemilik Uji PT", namaPengguna: `${PREFIKS}pemilik`, nomorTelepon: "+6281200000098", kataSandiHash: await hashKataSandi("rahasia123"), peran: "PEMILIK" } })).id;
+    const pemilikId = (await db.pengguna.create({ data: { nama: "Pemilik Uji PT", namaPengguna: `${PREFIKS}pemilik`, nomorTelepon: "6281200000098", kataSandiHash: await hashKataSandi("rahasia123"), peran: "PEMILIK" } })).id;
 
     console.log("=== 1. Buat pengguna dengan peran tambahan ===");
     // peran Kasir tidak bisa diberikan lagi (keputusan user 2 Des 2026); pengguna KASIR lama ditiru lewat basis data

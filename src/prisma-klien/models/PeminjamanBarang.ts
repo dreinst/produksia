@@ -3267,7 +3267,7 @@ export type $PeminjamanBarangPayload<ExtArgs extends runtime.Types.Extensions.In
      */
     namaPengambil: string
     /**
-     * Nomor WhatsApp pengambil (format +62...), diisi saat ajukan pinjam; dipakai tombol konfirmasi WhatsApp ke Gudang
+     * Nomor WhatsApp pengambil (format 62... tanpa plus), diisi saat ajukan pinjam; dipakai tombol konfirmasi WhatsApp ke Gudang
      */
     nomorTelepon: string | null
     /**

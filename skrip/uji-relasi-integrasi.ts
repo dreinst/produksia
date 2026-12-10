@@ -71,7 +71,7 @@ async function main() {
     pastikan((await db.penugasanProyek.count({ where: { karyawanId: crew.id } })) === 2, "tersisa dua penugasan (Kapten dan Crew utama)");
 
     console.log("=== 3. Karyawan per perusahaan ===");
-    const akun = await db.pengguna.create({ data: { namaPengguna: `${AW.toLowerCase()}-staf`, nama: "Staf Uji Relasi", kataSandiHash: "x", peran: "ADMIN", nomorTelepon: "+628990000001" } });
+    const akun = await db.pengguna.create({ data: { namaPengguna: `${AW.toLowerCase()}-staf`, nama: "Staf Uji Relasi", kataSandiHash: "x", peran: "ADMIN", nomorTelepon: "628990000001" } });
     await db.karyawan.create({ data: { kode: `${AW}-K1`, nama: "Staf Uji Relasi", penggunaId: akun.id, perusahaanId: PERUSAHAAN_UTAMA } });
     await jalankan("pengguna yang sama jadi karyawan perusahaan lain", () => db.karyawan.create({ data: { kode: `${AW}-K2`, nama: "Staf Uji Relasi", penggunaId: akun.id, perusahaanId: pt.id } }));
     await harusDitolak("dua karyawan satu pengguna di perusahaan yang sama", () => db.karyawan.create({ data: { kode: `${AW}-K3`, nama: "Staf Uji Relasi", penggunaId: akun.id, perusahaanId: pt.id } }), "Unique constraint");

@@ -68,8 +68,8 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
           </div>
           <div className="bidang">
             <label className="label" htmlFor="nomorTelepon">Nomor WhatsApp</label>
-            <input id="nomorTelepon" name="nomorTelepon" type="tel" placeholder="+6281234567890" defaultValue={pengguna.nomorTelepon ?? ""} disabled={!bolehSentuh} className="isian" />
-            <span className="petunjuk">Wajib untuk semua peran kecuali Guest.</span>
+            <input id="nomorTelepon" name="nomorTelepon" type="tel" placeholder="6281234567890" defaultValue={pengguna.nomorTelepon ?? ""} disabled={!bolehSentuh} className="isian" />
+            <span className="petunjuk">Format 62 tanpa plus, mis. 6281234567890. Wajib untuk semua peran kecuali Guest.</span>
           </div>
           <div className="bidang">
             <label className="label" htmlFor="peran">Peran</label>
