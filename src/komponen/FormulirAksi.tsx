@@ -153,6 +153,15 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
     if (alihkanKe && status.ok && !status.galat) router.push(alihkanKe);
   }, [status, alihkanKe, router]);
   const formRef = useRef<HTMLFormElement>(null);
+  // Pesan galat tampil di atas formulir; pada formulir panjang di HP tombol kirim ada di bawah sehingga pesannya di luar
+  // layar dan terlihat seolah tidak terjadi apa-apa. Pesan baru digulir ke layar seperlunya.
+  const refGalat = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = refGalat.current;
+    if (!status.galat || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "center" });
+  }, [status]);
   const sudahDiverifikasi = useRef(false);
   const pengirim = useRef<HTMLElement | null>(null);
   // Isian dibungkus <fieldset class="contents"> (agar bisa dinonaktifkan sekaligus), jadi jarak "space-y-*"
@@ -182,7 +191,7 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
         aria-busy={sedangProses}
       >
         {status.galat && (
-          <div role="alert" className="muncul md:col-span-2 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div ref={refGalat} role="alert" className="muncul md:col-span-2 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
             {status.galat}
           </div>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { PilihanKatalogBiaya } from "@/lib/katalogBiaya";
 
 /*
@@ -115,8 +115,9 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
         </p>
       </div>
 
+      {/* kunci berbeda per mode supaya React tidak memakai ulang <input> uraian bebas sebagai isian jumlah terkendali */}
       {terpilih ? (
-        <>
+        <Fragment key="item">
           <div className="space-y-1">
             <span className="label">Harga baku</span>
             <div className="isian flex items-center bg-slate-50 text-slate-700" aria-live="polite" data-harga-baku>
@@ -154,12 +155,12 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
               {rencana === null ? "-" : rupiah(rencana)}
             </div>
             <p className="text-xs text-slate-500">
-              {jumlah || 0} {terpilih.satuan} × {rupiah(harga)}. Uraian baris memakai nama item.
+              {Number.isFinite(jumlahAngka) ? jumlahAngka.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "-"} {terpilih.satuan} × {rupiah(harga)}. Uraian baris memakai nama item.
             </p>
           </div>
-        </>
+        </Fragment>
       ) : (
-        <>
+        <Fragment key="bebas">
           <div className="space-y-1">
             <label htmlFor={`${idAwalan}-kategori-baru`} className="label">
               Atau kategori baru
@@ -178,7 +179,7 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
             </label>
             <input id={`${idAwalan}-rencana`} name="rencana" type="number" min="0" step="0.01" defaultValue={awal && !awal.itemBiayaId ? awal.rencana : ""} className="isian angka" />
           </div>
-        </>
+        </Fragment>
       )}
       <div className="space-y-1">
         <label htmlFor={`${idAwalan}-vendor`} className="label">

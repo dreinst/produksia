@@ -247,6 +247,8 @@ async function main() {
     // (pemetaan bawaan hanya untuk kategori yang baru dibuat, S2). Semua digulung balik.
     await db
       .$transaction(async (tx) => {
+        // tautan Katalog Biaya menahan hapus kategori (FK Restrict); ikut dilepas di transaksi yang digulung balik ini
+        await tx.kategoriItemBiaya.deleteMany({ where: { kategori: { bawaan: true, urutan: { in: [10, 20, 60, 70] } } } });
         await tx.kategoriAnggaran.deleteMany({ where: { bawaan: true, urutan: { in: [10, 20, 60, 70] } } });
         await tx.akun.update({ where: { kode: "5-1500" }, data: { nama: "  biaya TALENT /  artis " } });
         await tx.akun.update({ where: { kode: "5-1600" }, data: { kelompok: true } });

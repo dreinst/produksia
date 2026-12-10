@@ -370,11 +370,11 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
         <div className="kartu space-y-3">
           <h2 className="judul-kartu">Impor dari penawaran / pesanan</h2>
           <FormulirAksi aksi={sinkronAnggaranDariDokumenFormulir.bind(null, proyek.id)} className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1 w-full min-w-0 sm:w-auto">
               <label htmlFor="sumber-anggaran" className="label">
                 Dokumen sumber
               </label>
-              <select id="sumber-anggaran" name="sumber" required className="isian w-96 max-w-full">
+              <select id="sumber-anggaran" name="sumber" required className="isian w-full sm:w-96">
                 {sumberDok.map((d) => {
                   const st = status.get(`${d.jenis}:${d.id}`);
                   return (
@@ -395,7 +395,12 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
 
       {buat && (
         <div className="kartu space-y-3">
-          <h2 className="judul-kartu">Tambah baris anggaran</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="judul-kartu">Tambah baris anggaran</h2>
+            <Link href="/data-induk/katalog-biaya" className="tombol-tautan text-sm">
+              Lihat Katalog Biaya
+            </Link>
+          </div>
           <FormulirAksi aksi={tambahBarisAnggaranFormulir.bind(null, proyek.id)} pesanSukses="Baris anggaran ditambahkan" className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <IsianBarisAnggaran pilihan={pilihan} idAwalan="baru" />
             <div className="md:col-span-2">

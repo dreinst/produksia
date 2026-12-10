@@ -8,6 +8,7 @@ import { hapusItemBiayaFormulir, tambahItemBiayaFormulir, ubahHargaItemBiayaForm
 import { D } from "@/lib/uang";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
+import GulirKeSini from "@/komponen/ui/GulirKeSini";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { NomorDokumen, Rp } from "@/komponen/ui/Lencana";
 
@@ -128,6 +129,7 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
 
       {itemPanel && (
         <div id="panel-item" className="kartu space-y-4 scroll-mt-20">
+          <GulirKeSini key={`${panelHarga ? "harga" : panelUbah ? "ubah" : "riwayat"}-${itemPanel.id}`} />
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="judul-kartu">{itemPanel.nama}</h2>
@@ -330,8 +332,8 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
                 <thead>
                   <tr>
                     <th>Item</th>
-                    <th className="text-right">Harga baku</th>
-                    <th className="th-lekat" aria-label="Aksi" />
+                    <th className="w-36 text-right">Harga baku</th>
+                    <th className="th-lekat w-64" aria-label="Aksi" />
                   </tr>
                 </thead>
                 <tbody>

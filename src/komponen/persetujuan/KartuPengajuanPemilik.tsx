@@ -85,7 +85,7 @@ export default async function KartuPengajuanPemilik({ pengguna }: { pengguna: Pe
               const acuan = itemBaru ? D(p.nilaiBaru ?? 0) : D(p.nilaiLama ?? 0);
               const usang = p.statusPersetujuan === "MENUNGGU" && (harga || itemBaru) && (sekarang === null || !sekarang.eq(acuan) || (itemBaru && p.itemBiaya?.status === "TERVERIFIKASI"));
               const lama = harga ? rp(p.nilaiLama) : itemBaru ? "Belum ada di katalog" : p.jenis === "TUTUP_BUKU" ? "Terbuka" : "Ditutup";
-              const baru = harga ? rp(p.nilaiBaru) : itemBaru ? `${rp(p.nilaiBaru)}, terverifikasi` : p.jenis === "TUTUP_BUKU" ? "Ditutup" : "Terbuka";
+              const baru = harga ? rp(p.nilaiBaru) : itemBaru ? rp(p.nilaiBaru) : p.jenis === "TUTUP_BUKU" ? "Ditutup" : "Terbuka";
               const pesanUsang =
                 sekarang === null
                   ? katalog || itemBaru
