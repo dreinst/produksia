@@ -4594,6 +4594,12 @@ enum JenisPengajuanPerubahan {
   HARGA_ITEM_BIAYA
   /// Verifikasi item Katalog Biaya baru (nilaiBaru = harganya); disetujui = item TERVERIFIKASI, ditolak = DITOLAK
   ITEM_BIAYA_BARU
+  /// Nama item Katalog Biaya (teksLama = nama saat diajukan, teksBaru = nama diminta)
+  NAMA_ITEM_BIAYA
+  /// Satuan item Katalog Biaya (teksLama dan teksBaru seperti nama)
+  SATUAN_ITEM_BIAYA
+  /// Status aktif item Katalog Biaya (teksLama dan teksBaru "aktif" atau "nonaktif")
+  AKTIF_ITEM_BIAYA
 }
 
 /// Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
@@ -4625,6 +4631,10 @@ model PengajuanPerubahan {
   /// barang sekarang; bila sudah berubah, persetujuan ditolak supaya potret usang tidak diterapkan.
   nilaiLama         Decimal?                @db.Decimal(18, 2)
   nilaiBaru         Decimal?                @db.Decimal(18, 2)
+  /// NAMA_, SATUAN_, dan AKTIF_ITEM_BIAYA: nilai teks saat diajukan dan yang diminta, dibandingkan saat disetujui
+  /// seperti nilaiLama
+  teksLama          String?
+  teksBaru          String?
   /// Pemilik sasaran (barang bersama dan tahun buku = utama); dipakai pastikanTerakses dan notifikasi
   perusahaanId      String                  @default("utama")
   perusahaan        Perusahaan              @relation(fields: [perusahaanId], references: [id])

@@ -106,7 +106,7 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
           <option value="">{kategoriId ? "Tanpa item katalog (uraian bebas)" : "Pilih kategori dulu"}</option>
           {opsiItem.map((i) => (
             <option key={i.id} value={i.id}>
-              {`${i.nama} · ${rupiah(Number(i.harga))}/${i.satuan}`}
+              {`${i.nama} · ${rupiah(Number(i.harga))}/${i.satuan}${Number(i.harga) === 0 ? " (harga 0, perlu dicek)" : ""}`}
             </option>
           ))}
         </select>
@@ -120,9 +120,11 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
         <Fragment key="item">
           <div className="space-y-1">
             <span className="label">Harga baku</span>
-            <div className="isian flex items-center bg-slate-50 text-slate-700" aria-live="polite" data-harga-baku>
+            <div className="isian flex items-center gap-2 bg-slate-50 text-slate-700" aria-live="polite" data-harga-baku>
               {rupiah(harga)} / {terpilih.satuan}
+              {harga === 0 && <span className="lencana lencana-amber">Perlu dicek</span>}
             </div>
+            {harga === 0 && <p className="text-xs text-amber-700">Harga item ini Rp 0 di Katalog Biaya. Baris tetap bisa disimpan, tetapi minta Pemilik mengisi harga yang benar.</p>}
             <p className="text-xs text-slate-500">{pakaiSalinan ? "Harga saat item dipilih di baris ini." : "Harga paten dari Katalog Biaya, tidak bisa diubah di sini."}</p>
             {bedaHarga && katalog && (
               <label className="flex items-start gap-2 text-sm text-amber-800">

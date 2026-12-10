@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { peranTertinggi, punyaHak } from "@/lib/hakAkses";
 import { JENIS_PENGAJUAN_ITEM_BIAYA, ringkasanPengajuan } from "@/lib/pengajuanPerubahan";
-import { LABEL_STATUS_ITEM, PANJANG_CATATAN_ITEM, PANJANG_NAMA_ITEM, PANJANG_SATUAN_ITEM, SATUAN_BAKU } from "@/lib/katalogBiaya";
+import { LABEL_HARGA_NOL, LABEL_STATUS_ITEM, PANJANG_CATATAN_ITEM, PANJANG_NAMA_ITEM, PANJANG_SATUAN_ITEM, SATUAN_BAKU, hargaNol, teksAktif } from "@/lib/katalogBiaya";
 import { hapusItemBiayaFormulir, tambahItemBiayaFormulir, ubahHargaItemBiayaFormulir, ubahItemBiayaFormulir, verifikasiItemBiayaFormulir } from "@/lib/aksi/katalogBiaya";
 import { D } from "@/lib/uang";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -21,9 +21,9 @@ import { NomorDokumen, Rp } from "@/komponen/ui/Lencana";
  */
 
 const JALUR = "/data-induk/katalog-biaya";
-const STATUS_SARING = ["semua", "aktif", "menunggu", "nonaktif"] as const;
+const STATUS_SARING = ["semua", "aktif", "menunggu", "nonaktif", "harga0"] as const;
 type SaringStatus = (typeof STATUS_SARING)[number];
-const LABEL_SARING: Record<SaringStatus, string> = { semua: "Semua item", aktif: "Siap dipakai", menunggu: "Menunggu verifikasi / ditolak", nonaktif: "Nonaktif" };
+const LABEL_SARING: Record<SaringStatus, string> = { semua: "Semua item", aktif: "Siap dipakai", menunggu: "Menunggu verifikasi / ditolak", nonaktif: "Nonaktif", harga0: "Harga 0, perlu dicek" };
 
 const teks = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
 const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
@@ -46,7 +46,7 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
     db.itemBiaya.findMany({
       where: {
         ...(cari ? { nama: { contains: cari, mode: "insensitive" as const } } : {}),
-        ...(saringStatus === "aktif" ? { aktif: true, status: "TERVERIFIKASI" as const } : saringStatus === "menunggu" ? { status: { not: "TERVERIFIKASI" as const } } : saringStatus === "nonaktif" ? { aktif: false } : {}),
+        ...(saringStatus === "aktif" ? { aktif: true, status: "TERVERIFIKASI" as const } : saringStatus === "menunggu" ? { status: { not: "TERVERIFIKASI" as const } } : saringStatus === "nonaktif" ? { aktif: false } : saringStatus === "harga0" ? { harga: 0, status: { not: "DITOLAK" as const } } : {}),
       },
       orderBy: { nama: "asc" },
       select: {
@@ -61,7 +61,8 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
         kategori: { select: { kategoriId: true } },
         pengajuan: {
           where: { statusPersetujuan: "MENUNGGU", jenis: { in: [...JENIS_PENGAJUAN_ITEM_BIAYA] } },
-          select: { nomor: true, jenis: true, sasaran: true, tahun: true, nilaiLama: true, nilaiBaru: true, diajukanOleh: { select: { nama: true } } },
+          select: { nomor: true, jenis: true, sasaran: true, tahun: true, nilaiLama: true, nilaiBaru: true, teksLama: true, teksBaru: true, diajukanOleh: { select: { nama: true } } },
+          orderBy: { tanggal: "asc" },
         },
         _count: { select: { barisAnggaran: true } },
       },
@@ -74,6 +75,8 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
     .filter((g) => g.item.length > 0);
   const menungguAju = item.reduce((n, i) => n + i.pengajuan.length, 0);
   const perluVerifikasi = item.filter((i) => i.status !== "TERVERIFIKASI" && i.pengajuan.length === 0).length;
+  // dihitung tanpa saringan supaya spanduk tetap memberi tahu walau daftar sedang disaring
+  const jumlahHargaNol = await db.itemBiaya.count({ where: { harga: 0, status: { not: "DITOLAK" } } });
 
   // panel di atas daftar: item dicari ulang tanpa saringan supaya panel tetap tampil walau item tersaring
   const idPanel = panelHarga || panelUbah || panelRiwayat;
@@ -106,13 +109,21 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
         subjudul="Item biaya baku per kategori anggaran beserta satuan dan harga paten. Item yang sudah terverifikasi muncul di pilihan Baris Anggaran proyek; harga di baris disalin saat item dipilih."
       />
 
-      {(menungguAju > 0 || (tertinggi && perluVerifikasi > 0)) && (
+      {(menungguAju > 0 || (tertinggi && perluVerifikasi > 0) || jumlahHargaNol > 0) && (
         <div role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 space-y-1">
           {menungguAju > 0 && (
             <p>
               {menungguAju} pengajuan Katalog Biaya menunggu keputusan Pemilik.{" "}
               <Link href="/persetujuan#pengajuan-pemilik" className="font-semibold underline">
                 Buka Persetujuan
+              </Link>
+            </p>
+          )}
+          {jumlahHargaNol > 0 && (
+            <p>
+              {jumlahHargaNol} item berharga Rp 0 dan perlu dicek. Isi harga yang benar supaya tandanya hilang.{" "}
+              <Link href={`${JALUR}?status=harga0`} className="font-semibold underline">
+                Tampilkan
               </Link>
             </p>
           )}
@@ -135,6 +146,7 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
               <h2 className="judul-kartu">{itemPanel.nama}</h2>
               <p className="text-sm text-slate-500">
                 <Rp nilai={itemPanel.harga} /> per {itemPanel.satuan} · {LABEL_STATUS_ITEM[itemPanel.status]}
+                {hargaNol(itemPanel.harga) && <span className="lencana lencana-amber ml-2">{LABEL_HARGA_NOL}</span>}
                 {!itemPanel.aktif && " · nonaktif"}
               </p>
             </div>
@@ -181,18 +193,37 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
           )}
 
           {panelUbah && kelola && (
-            <FormulirAksi aksi={ubahItemBiayaFormulir.bind(null, itemPanel.id)} pesanSukses="Item disimpan." alihkanKe={alamatDaftar} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {tertinggi ? (
+            <FormulirAksi
+              aksi={ubahItemBiayaFormulir.bind(null, itemPanel.id)}
+              pesanSukses={tertinggi ? "Item disimpan." : "Disimpan. Perubahan nama, satuan, atau status aktif dikirim ke Pemilik."}
+              alihkanKe={alamatDaftar}
+              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+            >
+              <input type="hidden" name="namaDilihat" value={itemPanel.nama} />
+              <input type="hidden" name="satuanDilihat" value={itemPanel.satuan} />
+              <input type="hidden" name="aktifDilihat" value={teksAktif(itemPanel.aktif)} />
+              {tertinggi || itemPanel.status === "TERVERIFIKASI" ? (
                 <>
                   <IsianNama awal={itemPanel.nama} idAwalan="ubah" />
                   <IsianSatuan awal={itemPanel.satuan} idAwalan="ubah" />
                   <label className="flex items-center gap-2 text-sm md:col-span-2">
-                    <input type="checkbox" name="aktif" defaultChecked={itemPanel.aktif} />
+                    <input id="ubah-aktif" type="checkbox" name="aktif" defaultChecked={itemPanel.aktif} />
                     Aktif (muncul di pilihan baris anggaran)
                   </label>
+                  {!tertinggi && (
+                    <p className="text-sm text-slate-600 md:col-span-2">
+                      Perubahan nama, satuan, atau status aktif dikirim ke Pemilik dan baru berlaku setelah disetujui; nilai lama dan baru tampil di halaman
+                      Persetujuan. Kategori dan catatan langsung tersimpan.
+                    </p>
+                  )}
                 </>
               ) : (
-                <p className="text-sm text-slate-600 md:col-span-2">Nama, satuan, dan harga hanya bisa diubah Pemilik. Harga bisa diajukan lewat tombol Ajukan harga.</p>
+                <>
+                  <input type="hidden" name="nama" value={itemPanel.nama} />
+                  <input type="hidden" name="satuan" value={itemPanel.satuan} />
+                  {itemPanel.aktif && <input type="hidden" name="aktif" value="on" />}
+                  <p className="text-sm text-slate-600 md:col-span-2">Nama, satuan, dan harga item ini ikut diputuskan saat Pemilik memverifikasinya.</p>
+                </>
               )}
               <PilihKategori kategori={kategori} terpilih={itemPanel.kategori.map((k) => k.kategoriId)} idAwalan="ubah" />
               <IsianCatatan awal={itemPanel.catatan ?? ""} idAwalan="ubah" />
@@ -347,16 +378,21 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
                           <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
                             <span>per {i.satuan}</span>
                             {i.status !== "TERVERIFIKASI" && <span className={`lencana ${kelasStatus[i.status]}`}>{LABEL_STATUS_ITEM[i.status]}</span>}
+                            {hargaNol(i.harga) && i.status !== "DITOLAK" && (
+                              <span className="lencana lencana-amber" title="Harga Rp 0. Isi harga yang benar">
+                                {LABEL_HARGA_NOL}
+                              </span>
+                            )}
                             {!i.aktif && <span className="lencana lencana-slate">Nonaktif</span>}
                             {lain.length > 0 && <span>· juga di {lain.join(", ")}</span>}
                           </div>
                           {i.catatan && <div className="text-xs text-slate-500">{i.catatan}</div>}
-                          {aju && (
-                            <div className="mt-1 text-xs text-amber-700">
-                              <NomorDokumen nomor={aju.nomor} /> menunggu Pemilik: {ringkasanPengajuan(aju)}
-                              {aju.diajukanOleh ? ` (oleh ${aju.diajukanOleh.nama})` : ""}
+                          {i.pengajuan.map((a) => (
+                            <div key={a.nomor} className="mt-1 text-xs text-amber-700">
+                              <NomorDokumen nomor={a.nomor} /> menunggu Pemilik: {ringkasanPengajuan(a)}
+                              {a.diajukanOleh ? ` (oleh ${a.diajukanOleh.nama})` : ""}
                             </div>
-                          )}
+                          ))}
                         </td>
                         <td className="whitespace-nowrap text-right font-semibold">
                           <Rp nilai={i.harga} />

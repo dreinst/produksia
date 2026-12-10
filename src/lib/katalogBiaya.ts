@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import { kunciNama, rapikanNama } from "@/lib/kategoriAnggaran";
 import { D, format, uang, type Desimal } from "@/lib/uang";
+import { kirimNotifikasi, penggunaDenganHak, rapikanJudulNotifikasi } from "@/lib/notifikasi";
 
 /*
  * Katalog Biaya: item biaya baku (nama, satuan, harga paten) yang dipilih lewat Kategori lalu Item. Global untuk semua
@@ -12,7 +13,11 @@ import { D, format, uang, type Desimal } from "@/lib/uang";
  * Aturan ubah (maker-checker, sama dengan Harga Minimum di src/lib/pengajuanPerubahan.ts): Pemilik dan Superadmin
  * mengubah harga dan memverifikasi item langsung; peran lain (Admin) mengajukan harga baru (HARGA_ITEM_BIAYA) dan item
  * barunya menunggu verifikasi (ITEM_BIAYA_BARU) sampai Pemilik menyetujui. Tiap perubahan harga yang berlaku tercatat di
- * RiwayatHargaItemBiaya. Berkas ini bukan "use server"; aksinya di src/lib/aksi/katalogBiaya.ts.
+ * RiwayatHargaItemBiaya. Nama, satuan, dan status aktif mengikuti pola yang sama (NAMA_, SATUAN_, AKTIF_ITEM_BIAYA).
+ *
+ * Harga 0 boleh, tetapi item seperti itu ditandai "Perlu dicek" di katalog, pilihan item, dan baris anggaran, dan
+ * Pemilik serta Superadmin mendapat notifikasi berkunci per item (sinkronTandaHargaNol) yang dihapus lagi begitu
+ * harganya di atas 0. Berkas ini bukan "use server"; aksinya di src/lib/aksi/katalogBiaya.ts.
  */
 
 type Klien = PrismaClient | Prisma.TransactionClient;
@@ -30,6 +35,13 @@ export const LABEL_STATUS_ITEM: Record<"MENUNGGU" | "TERVERIFIKASI" | "DITOLAK",
   TERVERIFIKASI: "Terverifikasi",
   DITOLAK: "Ditolak",
 };
+
+/** Label tanda untuk item atau baris berharga 0. */
+export const LABEL_HARGA_NOL = "Perlu dicek";
+/** Benar bila harga (Desimal, teks, atau angka) sama dengan 0. */
+export function hargaNol(harga: Desimal | Prisma.Decimal | string | number | null | undefined): boolean {
+  return harga !== null && harga !== undefined && D(harga).isZero();
+}
 
 /** Satuan baku yang disarankan di formulir (KONTRAK-KATALOG.md); satuan lain tetap boleh. */
 export const SATUAN_BAKU = ["pcs", "unit", "paket", "hari", "jam", "orang", "lembar", "meter", "set", "bulan", "trip", "porsi", "box"] as const;
@@ -127,11 +139,44 @@ export async function catatRiwayatHargaItem(
  */
 export async function terapkanPengajuanItemBiaya(
   tx: Tx,
-  p: { id: string; nomor: string; jenis: "HARGA_ITEM_BIAYA" | "ITEM_BIAYA_BARU"; itemBiayaId: string | null; sasaran: string; nilaiLama: Prisma.Decimal | null; nilaiBaru: Prisma.Decimal | null; diajukanOleh: { nama: string } | null },
+  p: {
+    id: string;
+    nomor: string;
+    jenis: "HARGA_ITEM_BIAYA" | "ITEM_BIAYA_BARU" | "NAMA_ITEM_BIAYA" | "SATUAN_ITEM_BIAYA" | "AKTIF_ITEM_BIAYA";
+    itemBiayaId: string | null;
+    sasaran: string;
+    nilaiLama: Prisma.Decimal | null;
+    nilaiBaru: Prisma.Decimal | null;
+    teksLama: string | null;
+    teksBaru: string | null;
+    diajukanOleh: { nama: string } | null;
+  },
   penyetuju: Pelaku,
 ): Promise<void> {
   const item = p.itemBiayaId ? await kunciItemBiaya(tx, p.itemBiayaId) : null;
   if (!item) throw new Error(`Item ${p.sasaran} sudah dihapus dari Katalog Biaya; tolak pengajuan ${p.nomor}`);
+  const usang = (bidang: string, lama: string, sekarang: string) =>
+    new Error(`${bidang} ${p.sasaran} sudah berubah sejak diajukan (saat diajukan ${lama}, sekarang ${sekarang}). Tolak pengajuan ${p.nomor}, lalu minta pengaju mengajukan ulang bila masih perlu`);
+  if (p.jenis === "NAMA_ITEM_BIAYA" || p.jenis === "SATUAN_ITEM_BIAYA" || p.jenis === "AKTIF_ITEM_BIAYA") {
+    const lama = p.teksLama ?? "";
+    const baruTeks = p.teksBaru ?? "";
+    if (p.jenis === "NAMA_ITEM_BIAYA") {
+      if (item.nama !== lama) throw usang("Nama", lama, item.nama);
+      const bentrok = await tx.itemBiaya.findUnique({ where: { namaKunci: kunciNama(baruTeks) }, select: { id: true, nama: true } });
+      if (bentrok && bentrok.id !== item.id) throw new Error(`Nama ${baruTeks} sudah dipakai item ${bentrok.nama}. Tolak pengajuan ${p.nomor}`);
+      await tx.itemBiaya.update({ where: { id: item.id }, data: { nama: baruTeks, namaKunci: kunciNama(baruTeks) } });
+      await sinkronTandaHargaNol(tx, item.id);
+    } else if (p.jenis === "SATUAN_ITEM_BIAYA") {
+      if (item.satuan !== lama) throw usang("Satuan", lama, item.satuan);
+      await pastikanTanpaPengajuanHarga(tx, item, "mengganti satuan");
+      await tx.itemBiaya.update({ where: { id: item.id }, data: { satuan: baruTeks } });
+    } else {
+      const sekarang = teksAktif(item.aktif);
+      if (sekarang !== lama) throw usang("Status", lama, sekarang);
+      await tx.itemBiaya.update({ where: { id: item.id }, data: { aktif: baruTeks === "aktif" } });
+    }
+    return;
+  }
   const baru = D(p.nilaiBaru ?? 0);
   const asal = `disetujui atas pengajuan ${p.nomor}${p.diajukanOleh ? ` dari ${p.diajukanOleh.nama}` : ""}`;
   if (p.jenis === "HARGA_ITEM_BIAYA") {
@@ -144,6 +189,7 @@ export async function terapkanPengajuanItemBiaya(
     }
     await tx.itemBiaya.update({ where: { id: item.id }, data: { harga: baru } });
     await catatRiwayatHargaItem(tx, penyetuju, { itemBiayaId: item.id, hargaLama: lama, hargaBaru: baru, keterangan: `Harga ${asal}`, pengajuanId: p.id });
+    await sinkronTandaHargaNol(tx, item.id);
     return;
   }
   // ITEM_BIAYA_BARU: item masih menunggu dan harganya masih sama dengan yang diajukan
@@ -159,4 +205,51 @@ export async function terapkanPengajuanItemBiaya(
 export async function tandaiItemBaruDitolak(tx: Tx, itemBiayaId: string | null): Promise<void> {
   if (!itemBiayaId) return;
   await tx.itemBiaya.updateMany({ where: { id: itemBiayaId, status: "MENUNGGU" }, data: { status: "DITOLAK" } });
+}
+
+/** "aktif" atau "nonaktif": nilai teks status aktif di pengajuan AKTIF_ITEM_BIAYA. */
+export function teksAktif(aktif: boolean): "aktif" | "nonaktif" {
+  return aktif ? "aktif" : "nonaktif";
+}
+
+/**
+ * Satuan menentukan arti harga, jadi satuan tidak boleh berganti selama pengajuan harga atau verifikasi item baru
+ * (yang dibuat untuk satuan lama) masih menunggu. Dipakai ubah langsung, pengajuan satuan, dan persetujuannya.
+ */
+export async function pastikanTanpaPengajuanHarga(tx: Tx, item: { id: string; nama: string }, tindakan: string): Promise<void> {
+  const aju = await tx.pengajuanPerubahan.findFirst({
+    where: { itemBiayaId: item.id, statusPersetujuan: "MENUNGGU", jenis: { in: ["HARGA_ITEM_BIAYA", "ITEM_BIAYA_BARU"] } },
+    select: { nomor: true },
+  });
+  if (aju) throw new Error(`Item ${item.nama} masih punya pengajuan harga ${aju.nomor} yang menunggu. Putuskan pengajuan itu dulu sebelum ${tindakan}`);
+}
+
+/** Kunci notifikasi harga 0 per item (unik per penerima, jadi tidak terkirim dua kali). */
+export const kunciNotifikasiHargaNol = (itemBiayaId: string) => `katalog-biaya-harga-0:${itemBiayaId}`;
+
+/**
+ * Menyelaraskan tanda harga 0 satu item dengan notifikasinya. Item berharga 0 yang tidak ditolak: Pemilik dan
+ * Superadmin (pemegang perubahan-owner.setujui) mendapat notifikasi "Item katalog berharga 0 perlu dicek: <nama>",
+ * sekali per penerima; judulnya ikut nama terbaru. Harga di atas 0, item ditolak, atau item terhapus: notifikasinya
+ * dihapus. Dipanggil setiap kali harga atau nama item berubah (tambah, impor, ubah langsung, persetujuan, hapus).
+ */
+export async function sinkronTandaHargaNol(tx: Klien, itemBiayaId: string): Promise<void> {
+  const kunci = kunciNotifikasiHargaNol(itemBiayaId);
+  const item = await tx.itemBiaya.findUnique({ where: { id: itemBiayaId }, select: { nama: true, harga: true, status: true } });
+  if (!item || !hargaNol(item.harga) || item.status === "DITOLAK") {
+    await tx.notifikasi.deleteMany({ where: { kunci } });
+    return;
+  }
+  const judul = rapikanJudulNotifikasi(`Item katalog berharga 0 perlu dicek: ${item.nama}`);
+  const isi = "Harga item ini Rp 0. Periksa lalu isi harga yang benar di Katalog Biaya; tanda ini hilang sendiri sesudah harganya di atas 0.";
+  await tx.notifikasi.updateMany({ where: { kunci, NOT: { judul } }, data: { judul } });
+  const penerima = await penggunaDenganHak(tx, "perubahan-owner.setujui");
+  await kirimNotifikasi(tx, {
+    penggunaIds: penerima.map((p) => p.id),
+    judul,
+    isi,
+    tautan: `/data-induk/katalog-biaya?q=${encodeURIComponent(item.nama)}`,
+    jenis: "TINDAK_LANJUT",
+    kunci,
+  });
 }

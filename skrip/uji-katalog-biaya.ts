@@ -5,7 +5,11 @@ import { db } from "../src/lib/db";
 import { hashKataSandi } from "../src/lib/kataSandi";
 import { D } from "../src/lib/uang";
 import { hitungHak, HAK_TERTINGGI_SAJA } from "../src/lib/hakAkses";
-import { muatPilihanKatalogBiaya } from "../src/lib/katalogBiaya";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { kunciNotifikasiHargaNol, muatPilihanKatalogBiaya, sinkronTandaHargaNol } from "../src/lib/katalogBiaya";
+import { KATEGORI_BAWAAN } from "../src/lib/kategoriAnggaran";
+import { ringkasanPengajuan } from "../src/lib/pengajuanPerubahan";
 import { susunRencanaImpor, terapkanRencanaImpor } from "../src/lib/imporKatalogBiaya";
 import { hapusItemBiaya, tambahItemBiaya, ubahHargaItemBiaya, ubahItemBiaya, verifikasiItemBiaya } from "../src/lib/aksi/katalogBiaya";
 import { tambahBarisAnggaran, ubahBarisAnggaran } from "../src/lib/aksi/anggaranProyek";
@@ -18,7 +22,7 @@ import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
  *  1. Hak: Admin bawaan memegang katalog-biaya.kelola tanpa menyetujui; Kasir tanpa keduanya.
  *  2. Item banyak kategori: Pemilik menambah item di dua kategori, langsung terverifikasi dan tercatat di riwayat.
  *  3. Item baru dari Admin menunggu verifikasi, tidak muncul di pilihan, dan tidak bisa dipakai di baris anggaran.
- *  4. Admin tidak bisa mengubah harga langsung (pengajuan dengan nilai lama dan baru), nama, satuan, verifikasi, hapus.
+ *  4. Admin tidak bisa mengubah harga langsung (pengajuan dengan nilai lama dan baru), verifikasi, atau hapus.
  *  5. Satu pengajuan terbuka per item, berurutan dan serentak.
  *  6. Admin tidak bisa menyetujui; Pemilik menyetujui dan harga berlaku dengan riwayat berjejak pengajuan.
  *  7. Persetujuan ditolak bila harga sudah berubah; Tolak wajib alasan.
@@ -27,6 +31,12 @@ import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
  *     berubah saat harga katalog berubah, CHECK di basis data menolak rencana yang tidak cocok.
  * 10. Hapus item yang dipakai dan kategori yang dipakai item ditolak; nonaktif menyembunyikan dari pilihan.
  * 11. Impor idempoten: dijalankan dua kali tidak menggandakan, perluDicek menunggu, kategori baru hanya dengan opsi.
+ * 12. Admin mengajukan nama, satuan, dan status aktif: satu pengajuan per jenis, nilai lama dan baru, formulir usang
+ *     ditolak, Pemilik menyetujui dan menolak, persetujuan ditolak bila nilai sudah berubah, satuan menunggu harga.
+ * 13. Harga 0: boleh, memicu notifikasi berkunci ke Pemilik/Superadmin (tambah, impor, pengajuan, ubah langsung),
+ *     judul ikut nama, dan notifikasi hilang saat harga di atas 0, item ditolak, atau item dihapus.
+ * 14. Peta kategori impor: nama usulan dipetakan ke kategori yang ada, yang belum terpetakan dilaporkan dan hanya
+ *     dibuat dengan buatKategori; peta bawaan hanya menuju kategori bawaan.
  * Data uji berawalan UJKB dan dihapus di awal dan akhir.
  */
 
@@ -51,7 +61,7 @@ async function bersihkan() {
   const item = (await db.itemBiaya.findMany({ where: { nama: { startsWith: K } }, select: { id: true } })).map((i) => i.id);
   const aju = await db.pengajuanPerubahan.findMany({ where: { OR: [{ sasaran: { startsWith: K } }, { itemBiayaId: { in: item } }] }, select: { id: true, nomor: true } });
   const nomor = aju.map((a) => a.nomor);
-  await db.notifikasi.deleteMany({ where: { OR: nomor.map((n) => ({ judul: { contains: n } })) } });
+  await db.notifikasi.deleteMany({ where: { OR: [...nomor.map((n) => ({ judul: { contains: n } })), { kunci: { in: item.map(kunciNotifikasiHargaNol) } }] } });
   await db.logAktivitas.deleteMany({
     where: { OR: [{ nomor: { in: nomor } }, { nomor: { startsWith: K } }, { keterangan: { contains: K } }, { nomor: "Impor Katalog Biaya", waktu: { gte: MULAI } }] },
   });
@@ -113,9 +123,15 @@ async function main() {
   const aju1 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: a.id, statusPersetujuan: "MENUNGGU" } });
   pastikan(sama(a.harga, 3_500_000), "harga tetap 3,5 jt sesudah Admin mengubah");
   pastikan(aju1.jenis === "HARGA_ITEM_BIAYA" && sama(aju1.nilaiLama, 3_500_000) && sama(aju1.nilaiBaru, 4_000_000) && aju1.diajukanOlehId !== null, "pengajuan menyimpan nilai lama dan baru");
-  await sebagai(ADMIN, () => jalankan("Admin mengirim nama dan satuan baru lewat formulir ubah", () => ubahItemBiaya(a.id, isian({ nama: `${K} Diganti`, satuan: "unit", aktif: "", catatan: "catatan admin" }, [katA.id, katB.id, katC.id]))));
+  await sebagai(ADMIN, () =>
+    harusDitolak("Admin mengajukan satuan selagi pengajuan harga menunggu", () => ubahItemBiaya(a.id, isian({ nama: a.nama, satuan: "unit", aktif: "on", catatan: "" }, [katA.id, katB.id])), "pengajuan harga"),
+  );
+  await sebagai(ADMIN, () =>
+    jalankan("Admin mengubah kategori dan catatan langsung", () => ubahItemBiaya(a.id, isian({ nama: a.nama, satuan: "paket", aktif: "on", catatan: "catatan admin" }, [katA.id, katB.id, katC.id]))),
+  );
   a = await cariItem(a.nama);
-  pastikan(a.nama === `${K} Sound 5000W` && a.satuan === "paket" && a.aktif && a.catatan === "catatan admin" && a.kategori.length === 3, "Admin hanya mengubah kategori dan catatan");
+  pastikan(a.nama === `${K} Sound 5000W` && a.satuan === "paket" && a.aktif && a.catatan === "catatan admin" && a.kategori.length === 3, "kategori dan catatan dari Admin langsung berlaku");
+  pastikan((await db.pengajuanPerubahan.count({ where: { itemBiayaId: a.id, statusPersetujuan: "MENUNGGU" } })) === 1, "tanpa perubahan nama, satuan, atau status tidak ada pengajuan baru");
   await sebagai(ADMIN, () => harusDitolak("Admin memverifikasi", () => verifikasiItemBiaya(genset.id), "hanya bisa dilakukan Pemilik"));
   await sebagai(ADMIN, () => harusDitolak("Admin menghapus item", () => hapusItemBiaya(genset.id), "hanya bisa dilakukan Pemilik"));
 
@@ -247,6 +263,153 @@ async function main() {
   pastikan(hasil3.kategoriDibuat === 1 && hasil3.itemDibuat === 1 && katBaru.urutan === 1000 && !katBaru.bawaan, "kategori impor dibuat dengan urutan 1000");
   const hasil4 = await db.$transaction(async (tx) => terapkanRencanaImpor(tx, await susunRencanaImpor(tx, usulan, { buatKategori: true })));
   pastikan(hasil4.itemDibuat + hasil4.tautanDitambah + hasil4.kategoriDibuat === 0, "impor dengan buat kategori kedua kalinya juga tidak menulis");
+
+  console.log("=== 12. Admin mengajukan nama, satuan, dan status aktif ===");
+  await sebagai(PEMILIK, () => jalankan("Pemilik menambah Proyektor", () => tambahItemBiaya(isian({ nama: `${K} Proyektor`, satuan: "unit", harga: 1_000_000 }, [katB.id]))));
+  let pr = await cariItem(`${K} Proyektor`);
+  const dilihatPr = { namaDilihat: pr.nama, satuanDilihat: "unit", aktifDilihat: "aktif" };
+  await sebagai(ADMIN, () =>
+    harusDitolak("Admin mengganti nama ke nama item lain", () => ubahItemBiaya(pr.id, isian({ ...dilihatPr, nama: `${K} lighting`, satuan: "unit", aktif: "on" }, [katB.id])), "sudah ada"),
+  );
+  await sebagai(ADMIN, () =>
+    harusDitolak("Formulir usang (nama dilihat berbeda)", () => ubahItemBiaya(pr.id, isian({ ...dilihatPr, namaDilihat: "nama lama", nama: `${K} Proyektor X`, satuan: "unit", aktif: "on" }, [katB.id])), "sudah diubah orang lain"),
+  );
+  await sebagai(ADMIN, () =>
+    jalankan("Admin mengubah nama, satuan, nonaktif, dan catatan sekaligus", () =>
+      ubahItemBiaya(pr.id, isian({ ...dilihatPr, nama: `${K} Proyektor 5000 Lumen`, satuan: "Hari", aktif: "", catatan: "untuk ballroom" }, [katB.id])),
+    ),
+  );
+  pr = await cariItem(pr.nama);
+  pastikan(pr.nama === `${K} Proyektor` && pr.satuan === "unit" && pr.aktif && pr.catatan === "untuk ballroom", "nama, satuan, aktif tetap; catatan langsung berlaku");
+  const ajuPr = await db.pengajuanPerubahan.findMany({ where: { itemBiayaId: pr.id, statusPersetujuan: "MENUNGGU" }, orderBy: { jenis: "asc" } });
+  const ajuNama = ajuPr.find((x) => x.jenis === "NAMA_ITEM_BIAYA");
+  const ajuSatuan = ajuPr.find((x) => x.jenis === "SATUAN_ITEM_BIAYA");
+  const ajuAktif = ajuPr.find((x) => x.jenis === "AKTIF_ITEM_BIAYA");
+  pastikan(
+    ajuPr.length === 3 && ajuNama?.teksLama === `${K} Proyektor` && ajuNama.teksBaru === `${K} Proyektor 5000 Lumen` && ajuSatuan?.teksLama === "unit" && ajuSatuan.teksBaru === "hari" && ajuAktif?.teksLama === "aktif" && ajuAktif.teksBaru === "nonaktif",
+    "tiga pengajuan dengan nilai lama dan baru (satuan dirapikan huruf kecil)",
+  );
+  pastikan(ajuPr.every((x) => x.nilaiLama === null && x.nilaiBaru === null), "pengajuan teks tidak memakai kolom uang");
+  pastikan(ringkasanPengajuan(ajuNama!) === `Nama ${K} Proyektor (per unit): ${K} Proyektor menjadi ${K} Proyektor 5000 Lumen`, "ringkasan menyebut nilai lama dan baru");
+  pastikan((await db.logAktivitas.count({ where: { nomor: { in: ajuPr.map((x) => x.nomor) }, aksi: "AJUKAN" } })) === 3, "tiga pengajuan tercatat di log");
+  await sebagai(ADMIN2, () =>
+    harusDitolak("Admin lain mengajukan nama item yang sama", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor Baru`, satuan: "unit", aktif: "on" }, [katB.id])), "masih punya pengajuan"),
+  );
+  await sebagai(ADMIN2, () => harusDitolak("Admin mengajukan harga selagi satuan menunggu", () => ubahHargaItemBiaya(pr.id, isian({ harga: 1_100_000 })), "pengajuan satuan"));
+  await sebagai(ADMIN2, () => harusDitolak("Admin menyetujui pengajuan nama", () => setujuiDokumen("pengajuanPerubahan", ajuNama!.id), "tidak punya hak"));
+  await sebagai(PEMILIK, () => jalankan("Pemilik menyetujui nama", () => setujuiDokumen("pengajuanPerubahan", ajuNama!.id)));
+  await sebagai(PEMILIK, () => jalankan("Pemilik menyetujui satuan", () => setujuiDokumen("pengajuanPerubahan", ajuSatuan!.id)));
+  await sebagai(PEMILIK, () => harusDitolak("Pemilik menolak status tanpa alasan", () => tolakDokumen("pengajuanPerubahan", ajuAktif!.id, " "), "lasan"));
+  await sebagai(PEMILIK, () => jalankan("Pemilik menolak penonaktifan dengan alasan", () => tolakDokumen("pengajuanPerubahan", ajuAktif!.id, "Masih dipakai event Desember")));
+  pr = await db.itemBiaya.findUniqueOrThrow({ where: { id: pr.id }, include: { kategori: true } });
+  pastikan(pr.nama === `${K} Proyektor 5000 Lumen` && pr.namaKunci === `${K.toLowerCase()} proyektor 5000 lumen` && pr.satuan === "hari" && pr.aktif, "nama dan satuan berlaku, status aktif tetap karena ditolak");
+  const ajuAktifS = await db.pengajuanPerubahan.findUniqueOrThrow({ where: { id: ajuAktif!.id } });
+  pastikan(ajuAktifS.statusPersetujuan === "DITOLAK" && ajuAktifS.catatanPenolakan === "Masih dipakai event Desember", "penolakan menyimpan alasan");
+  // nilai berubah sejak diajukan
+  await sebagai(ADMIN, () => jalankan("Admin mengajukan nama lagi", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor Laser`, satuan: "hari", aktif: "on" }, [katB.id]))));
+  const ajuNama2 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "NAMA_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
+  await sebagai(PEMILIK, () => jalankan("Pemilik mengganti nama langsung", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor LCD`, satuan: "hari", aktif: "on" }, [katB.id]))));
+  await sebagai(PEMILIK, () => harusDitolak("Pemilik menyetujui nama yang sudah berubah", () => setujuiDokumen("pengajuanPerubahan", ajuNama2.id), "sudah berubah sejak diajukan"));
+  pastikan((await db.itemBiaya.findUniqueOrThrow({ where: { id: pr.id } })).nama === `${K} Proyektor LCD`, "nama tidak tertimpa potret usang");
+  await sebagai(PEMILIK, () => jalankan("Pemilik menolak pengajuan nama yang usang", () => tolakDokumen("pengajuanPerubahan", ajuNama2.id, "Nama sudah diganti")));
+  // satuan tidak boleh berganti selama pengajuan harga menunggu, termasuk saat menyetujui
+  await sebagai(ADMIN, () => jalankan("Admin mengajukan satuan jam", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor LCD`, satuan: "jam", aktif: "on" }, [katB.id]))));
+  const ajuSatuan2 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "SATUAN_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
+  await db.pengajuanPerubahan.update({ where: { id: ajuSatuan2.id }, data: { statusPersetujuan: "DITOLAK", catatanPenolakan: "jeda uji" } });
+  await sebagai(ADMIN, () => jalankan("Admin mengajukan harga Proyektor", () => ubahHargaItemBiaya(pr.id, isian({ harga: 1_200_000 }))));
+  await db.pengajuanPerubahan.update({ where: { id: ajuSatuan2.id }, data: { statusPersetujuan: "MENUNGGU", catatanPenolakan: null } });
+  await sebagai(PEMILIK, () => harusDitolak("Menyetujui satuan selagi pengajuan harga menunggu", () => setujuiDokumen("pengajuanPerubahan", ajuSatuan2.id), "pengajuan harga"));
+  const ajuHargaPr = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "HARGA_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
+  await sebagai(PEMILIK, () => jalankan("Pemilik menolak harga Proyektor", () => tolakDokumen("pengajuanPerubahan", ajuHargaPr.id, "Tetap")));
+  await sebagai(PEMILIK, () => jalankan("Pemilik menolak satuan jam", () => tolakDokumen("pengajuanPerubahan", ajuSatuan2.id, "Tetap per hari")));
+  // menonaktifkan lewat pengajuan yang disetujui
+  await sebagai(ADMIN, () => jalankan("Admin mengajukan nonaktif", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor LCD`, satuan: "hari", aktif: "" }, [katB.id]))));
+  const ajuAktif2 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "AKTIF_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
+  await sebagai(PEMILIK, () => jalankan("Pemilik menyetujui nonaktif", () => setujuiDokumen("pengajuanPerubahan", ajuAktif2.id)));
+  pastikan(!(await db.itemBiaya.findUniqueOrThrow({ where: { id: pr.id } })).aktif && !(await muatPilihanKatalogBiaya(db)).item.some((i) => i.id === pr.id), "nonaktif berlaku dan item hilang dari pilihan");
+  await sebagai(ADMIN, () => jalankan("Admin menambah Kabel (menunggu)", () => tambahItemBiaya(isian({ nama: `${K} Kabel`, satuan: "meter", harga: 5_000 }, [katB.id]))));
+  const kabel = await cariItem(`${K} Kabel`);
+  await sebagai(ADMIN, () =>
+    harusDitolak("Admin mengganti nama item yang belum terverifikasi", () => ubahItemBiaya(kabel.id, isian({ nama: `${K} Kabel Power`, satuan: "meter", aktif: "on" }, [katB.id])), "belum terverifikasi"),
+  );
+  let tembusTeks = false;
+  try {
+    await db.$executeRaw`UPDATE "PengajuanPerubahan" SET "teksBaru" = "teksLama" WHERE "id" = ${ajuNama!.id}`;
+    tembusTeks = true;
+  } catch {
+    // ditolak CHECK PengajuanPerubahan_isian_jenis_check
+  }
+  pastikan(!tembusTeks, "CHECK basis data menolak pengajuan teks dengan nilai lama sama dengan baru");
+
+  console.log("=== 13. Harga 0 perlu dicek ===");
+  const penerimaNotif = async (itemId: string) =>
+    db.notifikasi.findMany({ where: { kunci: kunciNotifikasiHargaNol(itemId) }, select: { judul: true, tautan: true, pengguna: { select: { peran: true, namaPengguna: true } } } });
+  await sebagai(PEMILIK, () => jalankan("Pemilik menambah item berharga 0", () => tambahItemBiaya(isian({ nama: `${K} Gratis Venue`, satuan: "paket", harga: 0 }, [katB.id]))));
+  const gratis = await cariItem(`${K} Gratis Venue`);
+  let notif = await penerimaNotif(gratis.id);
+  pastikan(gratis.status === "TERVERIFIKASI" && sama(gratis.harga, 0), "harga 0 boleh");
+  pastikan(
+    notif.some((n) => n.pengguna.namaPengguna === PEMILIK) && notif.every((n) => n.pengguna.peran === "PEMILIK" || n.pengguna.peran === "SUPERADMIN") && notif.every((n) => n.judul === `Item katalog berharga 0 perlu dicek: ${K} Gratis Venue`),
+    `notifikasi ke Pemilik dan Superadmin saja (${notif.length} penerima)`,
+  );
+  pastikan(notif.every((n) => n.tautan?.startsWith("/data-induk/katalog-biaya?q=")), "notifikasi menaut ke Katalog Biaya");
+  const jumlahNotif = notif.length;
+  await sinkronTandaHargaNol(db, gratis.id);
+  pastikan((await penerimaNotif(gratis.id)).length === jumlahNotif, "sinkron ulang tidak menggandakan notifikasi");
+  pastikan((await muatPilihanKatalogBiaya(db)).item.find((i) => i.id === gratis.id)?.harga === "0.00", "item harga 0 tetap muncul di pilihan");
+  await sebagai(ADMIN, () => jalankan("Baris anggaran memakai item harga 0", () => tambahBarisAnggaran(proyek.id, isian({ kategoriId: katB.id, itemBiayaId: gratis.id, jumlah: 2 }))));
+  const barisNol = await db.barisAnggaranProyek.findFirstOrThrow({ where: { itemBiayaId: gratis.id } });
+  pastikan(sama(barisNol.hargaSatuan, 0) && sama(barisNol.rencana, 0), "baris harga 0 tersimpan dengan rencana 0");
+  await sebagai(PEMILIK, () => jalankan("Pemilik mengganti nama item harga 0", () => ubahItemBiaya(gratis.id, isian({ nama: `${K} Venue Sponsor`, satuan: "paket", aktif: "on" }, [katB.id]))));
+  notif = await penerimaNotif(gratis.id);
+  pastikan(notif.length === jumlahNotif && notif.every((n) => n.judul.endsWith(`${K} Venue Sponsor`)), "judul notifikasi ikut nama baru");
+  await sebagai(PEMILIK, () => jalankan("Pemilik mengisi harga 150 rb", () => ubahHargaItemBiaya(gratis.id, isian({ harga: 150_000 }))));
+  pastikan((await penerimaNotif(gratis.id)).length === 0, "notifikasi hilang sesudah harga di atas 0");
+  await sebagai(PEMILIK, () => jalankan("Pemilik mengubah harga kembali ke 0", () => ubahHargaItemBiaya(gratis.id, isian({ harga: 0 }))));
+  pastikan((await penerimaNotif(gratis.id)).length === jumlahNotif, "harga diubah jadi 0 memicu notifikasi lagi");
+  await sebagai(ADMIN, () => jalankan("Admin mengajukan harga 200 rb", () => ubahHargaItemBiaya(gratis.id, isian({ harga: 200_000 }))));
+  const ajuGratis = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: gratis.id, jenis: "HARGA_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
+  pastikan((await penerimaNotif(gratis.id)).length === jumlahNotif, "pengajuan saja belum menutup tanda");
+  await sebagai(PEMILIK, () => jalankan("Pemilik menyetujui harga 200 rb", () => setujuiDokumen("pengajuanPerubahan", ajuGratis.id)));
+  pastikan((await penerimaNotif(gratis.id)).length === 0, "persetujuan harga di atas 0 menutup tanda");
+  await sebagai(ADMIN, () => jalankan("Admin mengajukan harga Lighting jadi 0", () => ubahHargaItemBiaya(lighting.id, isian({ harga: 0 }))));
+  const ajuL0 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: lighting.id, jenis: "HARGA_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
+  await sebagai(PEMILIK, () => jalankan("Pemilik menyetujui harga Lighting 0", () => setujuiDokumen("pengajuanPerubahan", ajuL0.id)));
+  pastikan((await penerimaNotif(lighting.id)).length === jumlahNotif, "harga 0 dari persetujuan memicu notifikasi");
+  await sebagai(ADMIN, () => jalankan("Admin menambah item baru berharga 0", () => tambahItemBiaya(isian({ nama: `${K} Sampel Gratis`, satuan: "pcs", harga: 0 }, [katB.id]))));
+  const sampel = await cariItem(`${K} Sampel Gratis`);
+  pastikan(sampel.status === "MENUNGGU" && (await penerimaNotif(sampel.id)).length === jumlahNotif, "item baru Admin berharga 0 memicu notifikasi");
+  const ajuSampel = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: sampel.id, statusPersetujuan: "MENUNGGU" } });
+  await sebagai(PEMILIK, () => jalankan("Pemilik menolak item berharga 0", () => tolakDokumen("pengajuanPerubahan", ajuSampel.id, "Tidak perlu di katalog")));
+  pastikan((await penerimaNotif(sampel.id)).length === 0, "item ditolak menutup tanda");
+  await sebagai(PEMILIK, () => jalankan("Pemilik menghapus Lighting berharga 0", () => hapusItemBiaya(lighting.id)));
+  pastikan((await penerimaNotif(lighting.id)).length === 0, "item dihapus menutup tanda");
+  const hasilNol = await db.$transaction(async (tx) =>
+    terapkanRencanaImpor(tx, await susunRencanaImpor(tx, [{ item: `${K} Impor Gratis`, satuan: "pcs", kategori: [katC.nama], harga: 0 }], { buatKategori: false })),
+  );
+  const imporNol = await cariItem(`${K} Impor Gratis`);
+  pastikan(hasilNol.hargaNol === 1 && (await penerimaNotif(imporNol.id)).length === jumlahNotif, "impor item berharga 0 memicu notifikasi");
+
+  console.log("=== 14. Peta kategori impor ===");
+  const usulanPeta = [
+    { item: `${K} Moving Head`, satuan: "unit", kategori: ["Sound, Lighting & LED Uji"], harga: 300_000 },
+    { item: `${K} Mic Wireless`, satuan: "unit", kategori: ["sound,  lighting & led uji", `${K} Kosmik`], harga: 150_000 },
+    { item: `${K} Roket`, satuan: "unit", kategori: [`${K} Kosmik`], harga: 1 },
+  ];
+  const petaUji = { "Sound, Lighting & LED Uji": katA.nama, "Tujuan Hilang": `${K} Tidak Ada` };
+  const rp1 = await susunRencanaImpor(db, usulanPeta, { buatKategori: false, petaKategori: petaUji });
+  pastikan(
+    rp1.dipetakan.length === 1 && rp1.dipetakan[0].ke === katA.nama && rp1.dipetakan[0].baris === 2,
+    `nama usulan dipetakan ke kategori yang ada tanpa beda huruf besar dan spasi (${JSON.stringify(rp1.dipetakan)})`,
+  );
+  pastikan(rp1.belumTerpetakan.length === 1 && rp1.belumTerpetakan[0].nama === `${K} Kosmik` && rp1.belumTerpetakan[0].baris === 2, "kategori belum terpetakan dilaporkan dengan jumlah barisnya");
+  pastikan(rp1.baru.length === 2 && rp1.baru.every((r) => r.kategori.join() === katA.nama) && rp1.dilewati.some((d) => d.nama === `${K} Roket`), "item dengan kategori terpetakan masuk, item tanpa kategori dikenal dilewati");
+  pastikan(rp1.kategoriDibuat.length === 0 && rp1.peringatan.some((p) => p.includes("Tujuan Hilang")), "tanpa buat kategori tidak ada kategori baru; peta ke kategori yang tidak ada diperingatkan");
+  const rp2 = await susunRencanaImpor(db, usulanPeta, { buatKategori: true, petaKategori: petaUji });
+  pastikan(rp2.kategoriDibuat.join() === `${K} Kosmik` && rp2.belumTerpetakan.length === 1 && rp2.baru.length === 3, "dengan buat kategori, kategori belum terpetakan dibuat dan tetap dilaporkan");
+  const petaBawaan = JSON.parse(readFileSync(join(__dirname, "peta-kategori-katalog.json"), "utf8")) as { peta: Record<string, string> };
+  const namaBawaan = new Set(KATEGORI_BAWAAN.map((k) => k.nama));
+  pastikan(Object.values(petaBawaan.peta).every((v) => namaBawaan.has(v)) && petaBawaan.peta["Sound, Lighting & LED"] === "Produksi", "peta bawaan hanya menuju kategori bawaan");
 
   await db.barisAnggaranProyek.deleteMany({ where: { itemBiayaId: { not: null }, itemBiaya: { nama: { startsWith: K } } } });
   await db.kategoriItemBiaya.deleteMany({ where: { itemBiaya: { nama: { startsWith: K } } } });

@@ -12433,6 +12433,8 @@ export const PengajuanPerubahanScalarFieldEnum = {
   tahun: 'tahun',
   nilaiLama: 'nilaiLama',
   nilaiBaru: 'nilaiBaru',
+  teksLama: 'teksLama',
+  teksBaru: 'teksBaru',
   perusahaanId: 'perusahaanId',
   statusPersetujuan: 'statusPersetujuan',
   dibuatOlehId: 'dibuatOlehId',

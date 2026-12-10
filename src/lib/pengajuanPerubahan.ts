@@ -5,7 +5,7 @@ import { D, format, type Desimal } from "@/lib/uang";
 import { kunciKatalog } from "@/lib/katalog";
 import { aksesSemuaPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { bukaKembaliTahunDalamTransaksi, periksaSiapBuka, periksaSiapTutup, tutupTahunDalamTransaksi } from "@/lib/tutupBukuInti";
-import { tandaiItemBaruDitolak, terapkanPengajuanItemBiaya } from "@/lib/katalogBiaya";
+import { sinkronTandaHargaNol, tandaiItemBaruDitolak, terapkanPengajuanItemBiaya } from "@/lib/katalogBiaya";
 
 /*
  * Pengajuan perubahan ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang dan
@@ -14,8 +14,9 @@ import { tandaiItemBaruDitolak, terapkanPengajuanItemBiaya } from "@/lib/katalog
  * persetujuan dokumen yang sudah ada (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts, aksi setujuiDokumen dan
  * tolakDokumen). Berkas ini memuat bagian yang dipakai BERKAS (penerapan, ringkasan, penjaga penyetuju) dan sengaja
  * tidak mengimpor persetujuan.ts. Pembuatan pengajuan ada di src/lib/ajukanPerubahan.ts.
- * Sesudah itu ditambah dua jenis untuk Katalog Biaya (src/lib/katalogBiaya.ts): harga item (HARGA_ITEM_BIAYA) dan
- * verifikasi item baru (ITEM_BIAYA_BARU) dari selain Pemilik/Superadmin.
+ * Sesudah itu ditambah jenis untuk Katalog Biaya (src/lib/katalogBiaya.ts) dari selain Pemilik/Superadmin: harga item
+ * (HARGA_ITEM_BIAYA), verifikasi item baru (ITEM_BIAYA_BARU), serta nama, satuan, dan status aktif item
+ * (NAMA_, SATUAN_, AKTIF_ITEM_BIAYA, nilainya di teksLama dan teksBaru).
  */
 
 type Tx = Prisma.TransactionClient;
@@ -29,10 +30,18 @@ export const LABEL_JENIS_PENGAJUAN: Record<JenisPengajuanPerubahan, string> = {
   BUKA_BUKU: "Buka kembali tahun buku",
   HARGA_ITEM_BIAYA: "Harga Katalog Biaya",
   ITEM_BIAYA_BARU: "Item Katalog Biaya baru",
+  NAMA_ITEM_BIAYA: "Nama item Katalog Biaya",
+  SATUAN_ITEM_BIAYA: "Satuan item Katalog Biaya",
+  AKTIF_ITEM_BIAYA: "Status aktif item Katalog Biaya",
 };
 
 /** Jenis pengajuan yang menyasar item Katalog Biaya. */
-export const JENIS_PENGAJUAN_ITEM_BIAYA = ["HARGA_ITEM_BIAYA", "ITEM_BIAYA_BARU"] as const satisfies readonly JenisPengajuanPerubahan[];
+export const JENIS_PENGAJUAN_ITEM_BIAYA = ["HARGA_ITEM_BIAYA", "ITEM_BIAYA_BARU", "NAMA_ITEM_BIAYA", "SATUAN_ITEM_BIAYA", "AKTIF_ITEM_BIAYA"] as const satisfies readonly JenisPengajuanPerubahan[];
+/** Jenis pengajuan item yang nilainya teks (teksLama dan teksBaru), bukan uang. */
+export const JENIS_PENGAJUAN_TEKS_ITEM = ["NAMA_ITEM_BIAYA", "SATUAN_ITEM_BIAYA", "AKTIF_ITEM_BIAYA"] as const satisfies readonly JenisPengajuanPerubahan[];
+export function jenisTeksItem(j: JenisPengajuanPerubahan): j is (typeof JENIS_PENGAJUAN_TEKS_ITEM)[number] {
+  return (JENIS_PENGAJUAN_TEKS_ITEM as readonly string[]).includes(j);
+}
 export function jenisItemBiaya(j: JenisPengajuanPerubahan): j is (typeof JENIS_PENGAJUAN_ITEM_BIAYA)[number] {
   return (JENIS_PENGAJUAN_ITEM_BIAYA as readonly string[]).includes(j);
 }
@@ -46,20 +55,23 @@ export function wajibPengajuan(pengguna: Pick<PenggunaSesi, "peran">): boolean {
   return !peranTertinggi(pengguna.peran);
 }
 
-type IsiRingkasan = { jenis: JenisPengajuanPerubahan; sasaran: string; tahun: number | null; nilaiLama: Desimal | null; nilaiBaru: Desimal | null };
+type IsiRingkasan = { jenis: JenisPengajuanPerubahan; sasaran: string; tahun: number | null; nilaiLama: Desimal | null; nilaiBaru: Desimal | null; teksLama?: string | null; teksBaru?: string | null };
 
 /** Ringkasan satu baris untuk log, notifikasi, dan daftar: nilai lama dan baru selalu disebut. */
 export function ringkasanPengajuan(p: IsiRingkasan): string {
   if (p.jenis === "HARGA_MINIMUM") return `Harga Minimum ${p.sasaran}: ${format(D(p.nilaiLama ?? 0))} menjadi ${format(D(p.nilaiBaru ?? 0))}`;
   if (p.jenis === "HARGA_ITEM_BIAYA") return `Harga ${p.sasaran}: ${format(D(p.nilaiLama ?? 0))} menjadi ${format(D(p.nilaiBaru ?? 0))}`;
   if (p.jenis === "ITEM_BIAYA_BARU") return `Item baru ${p.sasaran} dengan harga ${format(D(p.nilaiBaru ?? 0))}`;
+  if (p.jenis === "NAMA_ITEM_BIAYA") return `Nama ${p.sasaran}: ${p.teksLama ?? "-"} menjadi ${p.teksBaru ?? "-"}`;
+  if (p.jenis === "SATUAN_ITEM_BIAYA") return `Satuan ${p.sasaran}: ${p.teksLama ?? "-"} menjadi ${p.teksBaru ?? "-"}`;
+  if (p.jenis === "AKTIF_ITEM_BIAYA") return `Status ${p.sasaran}: ${p.teksLama ?? "-"} menjadi ${p.teksBaru ?? "-"}`;
   if (p.jenis === "TUTUP_BUKU") return `Tahun buku ${p.tahun}: terbuka menjadi ditutup`;
   return `Tahun buku ${p.tahun}: ditutup menjadi dibuka kembali`;
 }
 
 /** Ringkasan dari basis data (BERKAS.ringkas). */
 export async function ringkasPengajuanPerubahan(tx: Tx, id: string): Promise<string> {
-  const p = await tx.pengajuanPerubahan.findUniqueOrThrow({ where: { id }, select: { jenis: true, sasaran: true, tahun: true, nilaiLama: true, nilaiBaru: true } });
+  const p = await tx.pengajuanPerubahan.findUniqueOrThrow({ where: { id }, select: { jenis: true, sasaran: true, tahun: true, nilaiLama: true, nilaiBaru: true, teksLama: true, teksBaru: true } });
   return ringkasanPengajuan(p);
 }
 
@@ -121,8 +133,14 @@ export async function terapkanPengajuanPerubahan(tx: Tx, id: string, penyetuju: 
   }
 }
 
-/** Efek penolakan (BERKAS.setelahTolak): item Katalog Biaya baru yang ditolak ditandai DITOLAK. Jenis lain tanpa efek. */
+/**
+ * Efek penolakan (BERKAS.setelahTolak): item Katalog Biaya baru yang ditolak ditandai DITOLAK, dan tanda harga 0 item
+ * itu ikut ditutup. Jenis lain tanpa efek.
+ */
 export async function tolakPengajuanPerubahan(tx: Tx, id: string): Promise<void> {
   const p = await tx.pengajuanPerubahan.findUnique({ where: { id }, select: { jenis: true, itemBiayaId: true } });
-  if (p?.jenis === "ITEM_BIAYA_BARU") await tandaiItemBaruDitolak(tx, p.itemBiayaId);
+  if (p?.jenis === "ITEM_BIAYA_BARU") {
+    await tandaiItemBaruDitolak(tx, p.itemBiayaId);
+    if (p.itemBiayaId) await sinkronTandaHargaNol(tx, p.itemBiayaId);
+  }
 }

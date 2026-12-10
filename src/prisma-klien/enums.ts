@@ -460,7 +460,10 @@ export const JenisPengajuanPerubahan = {
   TUTUP_BUKU: 'TUTUP_BUKU',
   BUKA_BUKU: 'BUKA_BUKU',
   HARGA_ITEM_BIAYA: 'HARGA_ITEM_BIAYA',
-  ITEM_BIAYA_BARU: 'ITEM_BIAYA_BARU'
+  ITEM_BIAYA_BARU: 'ITEM_BIAYA_BARU',
+  NAMA_ITEM_BIAYA: 'NAMA_ITEM_BIAYA',
+  SATUAN_ITEM_BIAYA: 'SATUAN_ITEM_BIAYA',
+  AKTIF_ITEM_BIAYA: 'AKTIF_ITEM_BIAYA'
 } as const
 
 export type JenisPengajuanPerubahan = (typeof JenisPengajuanPerubahan)[keyof typeof JenisPengajuanPerubahan]

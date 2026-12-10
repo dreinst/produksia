@@ -473,6 +473,12 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
                       <td className="text-slate-600">{b.kategori.nama}</td>
                       <td>
                         <div className="font-semibold text-slate-800">{b.deskripsi}</div>
+                        {/* baris sendiri di bawah uraian supaya tetap terlihat di HP, tidak tertutup kolom aksi yang lengket */}
+                        {b.itemBiayaId && b.hargaSatuan !== null && D(b.hargaSatuan).isZero() && (
+                          <span className="lencana lencana-amber my-0.5" title="Harga satuan Rp 0. Periksa harga item di Katalog Biaya">
+                            Perlu dicek
+                          </span>
+                        )}
                         {b.itemBiayaId && b.jumlah !== null && b.hargaSatuan !== null && (
                           <div className="text-xs text-slate-500">
                             <span className="lencana lencana-blue mr-1">Katalog</span>

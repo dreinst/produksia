@@ -18,7 +18,10 @@ import {
   catatRiwayatHargaItem,
   kunciItemBiaya,
   kunciNamaItem,
+  pastikanTanpaPengajuanHarga,
   sasaranItem,
+  sinkronTandaHargaNol,
+  teksAktif,
 } from "@/lib/katalogBiaya";
 import { D, format } from "@/lib/uang";
 import type { Prisma } from "@/prisma-klien/client";
@@ -26,9 +29,10 @@ import type { Prisma } from "@/prisma-klien/client";
 /*
  * Aksi Katalog Biaya (src/lib/katalogBiaya.ts), dipakai halaman /data-induk/katalog-biaya. Semua butuh hak
  * katalog-biaya.kelola. Pemilik dan Superadmin (peran tertinggi) menambah item terverifikasi, mengubah harga, nama,
- * satuan, dan status aktif langsung; peran lain menambah item yang menunggu verifikasi, mengajukan harga baru ke
- * Pemilik, dan hanya boleh mengubah kategori dan catatan item. Log memakai modul anggaran-proyek (katalog dipakai
- * anggaran proyek, dan pemegang hak lihat anggaran yang melihat halamannya).
+ * satuan, dan status aktif langsung; peran lain menambah item yang menunggu verifikasi, dan mengajukan harga, nama,
+ * satuan, dan status aktif baru ke Pemilik (satu pengajuan per jenis per item). Kategori dan catatan berlaku langsung
+ * untuk semua pemegang hak; hapus dan verifikasi khusus Pemilik/Superadmin. Log memakai modul anggaran-proyek (katalog
+ * dipakai anggaran proyek, dan pemegang hak lihat anggaran yang melihat halamannya).
  */
 
 type Tx = Prisma.TransactionClient;
@@ -124,6 +128,7 @@ export async function tambahItemBiaya(dataFormulir: FormData) {
         await log(tx, pengguna, "BUAT", item, `${ket} ditambahkan, menunggu verifikasi Pemilik`, { harga: harga.toFixed(2) });
         await buatPengajuanPerubahan(tx, pengguna, { jenis: "ITEM_BIAYA_BARU", item, nilaiBaru: harga });
       }
+      await sinkronTandaHargaNol(tx, item.id);
     });
   } catch (e) {
     if (namaBentrok(e)) throw new Error(`Item ${nama} sudah ada di Katalog Biaya`);
@@ -158,10 +163,13 @@ export async function ubahHargaItemBiaya(id: string, dataFormulir: FormData) {
     }
     if (hargaBaru.eq(item.harga)) throw new Error(`Harga baru sama dengan harga sekarang (Rp ${format(item.harga)})`);
     if (wajibPengajuan(pengguna)) {
+      const satuanMenunggu = await tx.pengajuanPerubahan.findFirst({ where: { itemBiayaId: item.id, jenis: "SATUAN_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" }, select: { nomor: true } });
+      if (satuanMenunggu) throw new Error(`Item ${item.nama} masih punya pengajuan satuan ${satuanMenunggu.nomor}. Tunggu keputusan Pemilik dulu, karena harga mengikuti satuan`);
       await buatPengajuanPerubahan(tx, pengguna, { jenis: "HARGA_ITEM_BIAYA", item, nilaiLama: item.harga, nilaiBaru: hargaBaru });
       return;
     }
     await tx.itemBiaya.update({ where: { id: item.id }, data: { harga: hargaBaru } });
+    await sinkronTandaHargaNol(tx, item.id);
     await catatRiwayatHargaItem(tx, pengguna, { itemBiayaId: item.id, hargaLama: item.harga, hargaBaru, keterangan: keterangan ? `Diubah langsung: ${keterangan}` : "Diubah langsung" });
     await log(tx, pengguna, "UBAH", item, `Harga ${sasaranItem(item)}: Rp ${format(item.harga)} menjadi Rp ${format(hargaBaru)} (langsung)`, {
       harga: { dari: item.harga.toFixed(2), ke: hargaBaru.toFixed(2) },
@@ -177,39 +185,64 @@ export async function ubahHargaItemBiayaFormulir(id: string, _sebelumnya: Status
 // ---------- Ubah rincian item ----------
 
 /**
- * Rincian item selain harga. Pemilik/Superadmin: nama, satuan, kategori, aktif, catatan. Peran lain: kategori dan
- * catatan saja (nama dan satuan ikut menentukan arti harga, jadi dikunci seperti harganya). Harga tidak diubah di sini.
+ * Rincian item selain harga. Semua pemegang hak mengubah kategori dan catatan langsung. Nama, satuan, dan status aktif:
+ * Pemilik/Superadmin langsung; peran lain lewat pengajuan ke Pemilik, satu per bidang yang berubah (nama dan satuan ikut
+ * menentukan arti harga, jadi diperlakukan seperti harganya). Isian tersembunyi namaDilihat, satuanDilihat, dan
+ * aktifDilihat memuat nilai saat formulir dibuka; bila sudah berubah, pengguna diminta memuat ulang supaya formulir
+ * usang tidak mengembalikan nilai lama. Harga tidak diubah di sini.
  */
-export async function ubahItemBiaya(id: string, dataFormulir: FormData) {
+export async function ubahItemBiaya(id: string, dataFormulir: FormData): Promise<void> {
   const pengguna = await wajibHakAksi("katalog-biaya.kelola");
-  const tertinggi = peranTertinggi(pengguna.peran);
+  const langsung = !wajibPengajuan(pengguna);
   const catatan = bacaCatatan(dataFormulir);
-  const namaBaru = tertinggi ? bacaNamaItem(dataFormulir.get("nama")) : null;
-  const satuanBaru = tertinggi ? bacaSatuanItem(dataFormulir.get("satuan")) : null;
-  const aktifBaru = tertinggi ? dataFormulir.get("aktif") === "on" : null;
+  const namaBaru = bacaNamaItem(dataFormulir.get("nama"));
+  const satuanBaru = bacaSatuanItem(dataFormulir.get("satuan"));
+  const aktifBaru = dataFormulir.get("aktif") === "on";
+  const dilihat = { nama: teks(dataFormulir, "namaDilihat"), satuan: teks(dataFormulir, "satuanDilihat"), aktif: teks(dataFormulir, "aktifDilihat") };
   try {
     await db.$transaction(async (tx) => {
       const item = await kunciItemBiaya(tx, String(id ?? ""));
       if (!item) throw new Error("Item tidak ditemukan (mungkin sudah dihapus)");
+      if ((dilihat.nama && dilihat.nama !== item.nama) || (dilihat.satuan && dilihat.satuan !== item.satuan) || (dilihat.aktif && dilihat.aktif !== teksAktif(item.aktif))) {
+        throw new Error(`Item ${item.nama} sudah diubah orang lain sejak halaman dibuka. Muat ulang halaman lalu periksa lagi`);
+      }
       const kategori = await bacaKategori(tx, dataFormulir);
       const sekarang = await tx.itemBiaya.findUniqueOrThrow({ where: { id: item.id }, select: { catatan: true, kategori: { select: { kategoriId: true } } } });
+      const ubahNama = namaBaru !== item.nama;
+      const ubahSatuan = satuanBaru !== item.satuan;
+      const ubahAktif = aktifBaru !== item.aktif;
+      if (ubahNama && kunciNamaItem(namaBaru) !== kunciNamaItem(item.nama)) await pastikanNamaBebas(tx, namaBaru, item.id);
+      // satuan baru mengubah arti harga; pengajuan harga yang menunggu dibuat untuk satuan lama
+      if (ubahSatuan) await pastikanTanpaPengajuanHarga(tx, item, "mengganti satuan");
+
       const perubahan: string[] = [];
       const data: Prisma.ItemBiayaUpdateInput = { catatan };
-      if (namaBaru !== null && namaBaru !== item.nama) {
-        if (kunciNamaItem(namaBaru) !== kunciNamaItem(item.nama)) await pastikanNamaBebas(tx, namaBaru, item.id);
-        Object.assign(data, { nama: namaBaru, namaKunci: kunciNamaItem(namaBaru) });
-        perubahan.push(`nama ${item.nama} menjadi ${namaBaru}`);
-      }
-      if (satuanBaru !== null && satuanBaru !== item.satuan) {
-        // satuan baru mengubah arti harga; pengajuan harga yang menunggu dibuat untuk satuan lama
-        const aju = await pengajuanMenunggu(tx, item.id);
-        if (aju) throw new Error(`Item ${item.nama} masih punya pengajuan ${aju.nomor} yang menunggu. Putuskan pengajuan itu dulu sebelum mengganti satuan`);
-        data.satuan = satuanBaru;
-        perubahan.push(`satuan ${item.satuan} menjadi ${satuanBaru}`);
-      }
-      if (aktifBaru !== null && aktifBaru !== item.aktif) {
-        data.aktif = aktifBaru;
-        perubahan.push(aktifBaru ? "diaktifkan" : "dinonaktifkan");
+      if (langsung) {
+        if (ubahNama) {
+          Object.assign(data, { nama: namaBaru, namaKunci: kunciNamaItem(namaBaru) });
+          perubahan.push(`nama ${item.nama} menjadi ${namaBaru}`);
+        }
+        if (ubahSatuan) {
+          data.satuan = satuanBaru;
+          perubahan.push(`satuan ${item.satuan} menjadi ${satuanBaru}`);
+        }
+        if (ubahAktif) {
+          data.aktif = aktifBaru;
+          perubahan.push(aktifBaru ? "diaktifkan" : "dinonaktifkan");
+        }
+      } else if (ubahNama || ubahSatuan || ubahAktif) {
+        if (item.status !== "TERVERIFIKASI") {
+          throw new Error(`Item ${item.nama} belum terverifikasi. Nama, satuan, dan status aktifnya ikut diputuskan saat Pemilik memverifikasi item ini`);
+        }
+        if (ubahNama) {
+          await buatPengajuanPerubahan(tx, pengguna, { jenis: "NAMA_ITEM_BIAYA", item, teksLama: item.nama, teksBaru: namaBaru });
+        }
+        if (ubahSatuan) {
+          await buatPengajuanPerubahan(tx, pengguna, { jenis: "SATUAN_ITEM_BIAYA", item, teksLama: item.satuan, teksBaru: satuanBaru });
+        }
+        if (ubahAktif) {
+          await buatPengajuanPerubahan(tx, pengguna, { jenis: "AKTIF_ITEM_BIAYA", item, teksLama: teksAktif(item.aktif), teksBaru: teksAktif(aktifBaru) });
+        }
       }
       const lamaKat = new Set(sekarang.kategori.map((k) => k.kategoriId));
       const baruKat = new Set(kategori.map((k) => k.id));
@@ -221,8 +254,10 @@ export async function ubahItemBiaya(id: string, dataFormulir: FormData) {
       }
       if ((sekarang.catatan ?? null) !== catatan) perubahan.push("catatan diubah");
       if (perubahan.length === 0) return;
+      const namaAkhir = langsung && ubahNama ? namaBaru : item.nama;
       await tx.itemBiaya.update({ where: { id: item.id }, data });
-      await log(tx, pengguna, "UBAH", { id: item.id, nama: namaBaru ?? item.nama }, `Item ${item.nama}: ${perubahan.join("; ")}`);
+      await log(tx, pengguna, "UBAH", { id: item.id, nama: namaAkhir }, `Item ${item.nama}: ${perubahan.join("; ")}`);
+      if (langsung && ubahNama) await sinkronTandaHargaNol(tx, item.id);
     });
   } catch (e) {
     if (namaBentrok(e)) throw new Error(`Item ${namaBaru} sudah ada di Katalog Biaya`);
@@ -253,6 +288,7 @@ export async function verifikasiItemBiaya(id: string) {
     await tx.itemBiaya.update({ where: { id: item.id }, data: { status: "TERVERIFIKASI" } });
     await catatRiwayatHargaItem(tx, pengguna, { itemBiayaId: item.id, hargaLama: null, hargaBaru: item.harga, keterangan: "Item diverifikasi langsung" });
     await log(tx, pengguna, "SETUJUI", item, `Item ${sasaranItem(item)} Rp ${format(item.harga)} diverifikasi langsung`);
+    await sinkronTandaHargaNol(tx, item.id);
   });
   revalidasi();
 }
@@ -273,6 +309,7 @@ export async function hapusItemBiaya(id: string) {
     const aju = await pengajuanMenunggu(tx, item.id);
     if (aju) throw new Error(`Item ${item.nama} punya pengajuan ${aju.nomor} yang menunggu. Tolak pengajuan itu dulu`);
     await tx.itemBiaya.delete({ where: { id: item.id } });
+    await sinkronTandaHargaNol(tx, item.id);
     await log(tx, pengguna, "HAPUS", item, `Item ${sasaranItem(item)} Rp ${format(D(item.harga))} dihapus dari Katalog Biaya`);
   });
   revalidasi();

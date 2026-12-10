@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { cariAtauBuatKategori, kunciNama } from "@/lib/kategoriAnggaran";
-import { JENIS_LOG_KATALOG_BIAYA, PANJANG_CATATAN_ITEM, bacaHargaItem, bacaNamaItem, bacaSatuanItem, catatRiwayatHargaItem } from "@/lib/katalogBiaya";
+import { JENIS_LOG_KATALOG_BIAYA, PANJANG_CATATAN_ITEM, bacaHargaItem, bacaNamaItem, bacaSatuanItem, catatRiwayatHargaItem, hargaNol, sinkronTandaHargaNol } from "@/lib/katalogBiaya";
 import { catatAktivitas } from "@/lib/log";
 import { D, format, type Desimal } from "@/lib/uang";
 
@@ -12,8 +12,13 @@ import { D, format, type Desimal } from "@/lib/uang";
  * nama, satuan, maupun statusnya (harga hanya berubah lewat Pemilik atau pengajuan); yang ditambahkan hanya kategori
  * yang belum tertaut. Beda harga dilaporkan supaya bisa diajukan dari halaman Katalog Biaya. Item `perluDicek` masuk
  * MENUNGGU (belum muncul di pilihan baris anggaran sampai Pemilik memverifikasi), sisanya TERVERIFIKASI dengan harga
- * pertama tercatat di riwayat. Kategori yang tidak dikenal dibuat (urutan 1000) hanya bila `buatKategori`; tanpa itu
- * kategori tersebut dilewati, dan item tanpa satu pun kategori dikenal dilewati.
+ * pertama tercatat di riwayat.
+ *
+ * Kategori usulan dicocokkan dulu dengan kategori yang ada (tanpa beda huruf besar), lalu lewat peta kategori (nama
+ * usulan ke nama kategori yang ada, mis. "Sound, Lighting & LED" ke Produksi; bawaan di skrip/peta-kategori-katalog.json).
+ * Yang tetap tidak cocok dilaporkan di belumTerpetakan dan hanya dibuat (urutan 1000) bila `buatKategori`, yang dipakai
+ * sesudah user menyetujui daftar itu; tanpa itu kategori tersebut dilewati, dan item tanpa satu pun kategori dikenal
+ * dilewati. Item berharga 0 boleh masuk, ditandai "Perlu dicek", dan memicu notifikasi ke Pemilik (sinkronTandaHargaNol).
  */
 
 type Klien = PrismaClient | Prisma.TransactionClient;
@@ -45,10 +50,17 @@ export type RencanaItem = {
   bedaHarga: { sekarang: Desimal; usulan: Desimal } | null;
 };
 
+/** Peta kategori: nama kategori usulan ke nama kategori yang sudah ada. */
+export type PetaKategori = Record<string, string>;
+
 export type RencanaImpor = {
   baru: RencanaItem[];
   sudahAda: RencanaItem[];
   kategoriDibuat: string[];
+  /** kategori usulan yang diarahkan peta ke kategori yang ada, dengan jumlah barisnya */
+  dipetakan: { asal: string; ke: string; baris: number }[];
+  /** kategori usulan yang tidak ada dan tidak ada di peta, dengan jumlah barisnya (dibuat hanya dengan buatKategori) */
+  belumTerpetakan: { nama: string; baris: number }[];
   dilewati: { baris: number; nama: string; alasan: string }[];
   peringatan: string[];
 };
@@ -72,12 +84,27 @@ function susunCatatan(b: BarisUsulan): string | null {
 }
 
 /** Membaca dan memeriksa larik usulan, lalu menyusun rencana terhadap isi basis data sekarang (tanpa menulis). */
-export async function susunRencanaImpor(klien: Klien, data: unknown, opsi: { buatKategori: boolean; kategoriTambahan?: readonly string[] }): Promise<RencanaImpor> {
+export async function susunRencanaImpor(
+  klien: Klien,
+  data: unknown,
+  opsi: { buatKategori: boolean; kategoriTambahan?: readonly string[]; petaKategori?: PetaKategori },
+): Promise<RencanaImpor> {
   if (!Array.isArray(data)) throw new Error("Berkas usulan harus berisi larik objek");
   const kategoriAda = new Map((await klien.kategoriAnggaran.findMany({ select: { nama: true, namaKunci: true } })).map((k) => [k.namaKunci, k.nama]));
   // kategori yang pasti ada saat diterapkan (kategori bawaan yang disiapkan skrip bila tabel masih kosong)
   for (const k of opsi.kategoriTambahan ?? []) if (!kategoriAda.has(kunciNama(k))) kategoriAda.set(kunciNama(k), k);
-  const rencana: RencanaImpor = { baru: [], sudahAda: [], kategoriDibuat: [], dilewati: [], peringatan: [] };
+  const rencana: RencanaImpor = { baru: [], sudahAda: [], kategoriDibuat: [], dipetakan: [], belumTerpetakan: [], dilewati: [], peringatan: [] };
+  // peta: kunci nama usulan ke nama kategori yang ada; tujuan yang tidak ada diabaikan dengan peringatan
+  const peta = new Map<string, string>();
+  for (const [asal, ke] of Object.entries(opsi.petaKategori ?? {})) {
+    if (typeof ke !== "string" || !kategoriAda.has(kunciNama(ke))) {
+      rencana.peringatan.push(`Peta kategori: "${asal}" diarahkan ke "${String(ke)}" yang tidak ada di Produksia, diabaikan`);
+      continue;
+    }
+    peta.set(kunciNama(asal), kategoriAda.get(kunciNama(ke))!);
+  }
+  const dipetakan = new Map<string, { asal: string; ke: string; baris: number }>();
+  const belum = new Map<string, { nama: string; baris: number }>();
   const perKunci = new Map<string, RencanaItem>();
   const kategoriDibuat = new Map<string, string>();
 
@@ -96,14 +123,25 @@ export async function susunRencanaImpor(klien: Klien, data: unknown, opsi: { bua
       for (const k of daftarKategori) {
         const kunci = kunciNama(k);
         if (kategoriAda.has(kunci)) kategori.push(kategoriAda.get(kunci)!);
-        else if (opsi.buatKategori) {
+        else if (peta.has(kunci)) {
+          const ke = peta.get(kunci)!;
+          if (!kategori.includes(ke)) kategori.push(ke);
+          const d = dipetakan.get(kunci) ?? { asal: k, ke, baris: 0 };
+          d.baris++;
+          dipetakan.set(kunci, d);
+        } else {
+          belum.set(kunci, { nama: k, baris: (belum.get(kunci)?.baris ?? 0) + 1 });
+          if (!opsi.buatKategori) {
+            rencana.peringatan.push(`Baris ${baris} ${nama}: kategori "${k}" belum ada dan belum terpetakan, dilewati`);
+            continue;
+          }
           if ([...k].length > 60) {
             rencana.peringatan.push(`Baris ${baris} ${nama}: kategori "${k}" lebih dari 60 karakter, dilewati`);
             continue;
           }
           if (!kategoriDibuat.has(kunci)) kategoriDibuat.set(kunci, k.split(/\s+/).filter(Boolean).join(" "));
           kategori.push(kategoriDibuat.get(kunci)!);
-        } else rencana.peringatan.push(`Baris ${baris} ${nama}: kategori "${k}" belum ada (pakai --buat-kategori untuk membuatnya)`);
+        }
       }
       if (kategori.length === 0) throw new Error("tidak ada kategori yang dikenal");
       const namaKunci = kunciNama(nama);
@@ -140,6 +178,8 @@ export async function susunRencanaImpor(klien: Klien, data: unknown, opsi: { bua
   // kategori yang benar-benar dibutuhkan item yang akan ditulis
   const dipakai = new Set([...rencana.baru.flatMap((r) => r.kategori), ...rencana.sudahAda.flatMap((r) => r.kategoriBaruTertaut)]);
   rencana.kategoriDibuat = [...kategoriDibuat.values()].filter((k) => dipakai.has(k));
+  rencana.dipetakan = [...dipetakan.values()];
+  rencana.belumTerpetakan = [...belum.values()];
   return rencana;
 }
 
@@ -149,7 +189,7 @@ const PELAKU = { id: "skrip-uji", nama: "Impor Katalog Biaya" };
 export async function terapkanRencanaImpor(
   tx: Prisma.TransactionClient,
   rencana: RencanaImpor,
-): Promise<{ itemDibuat: number; menunggu: number; tautanDitambah: number; kategoriDibuat: number }> {
+): Promise<{ itemDibuat: number; menunggu: number; hargaNol: number; tautanDitambah: number; kategoriDibuat: number }> {
   const idKategori = new Map<string, string>();
   let kategoriDibuat = 0;
   const pastikanKategori = async (nama: string) => {
@@ -164,6 +204,7 @@ export async function terapkanRencanaImpor(
   let itemDibuat = 0;
   let menunggu = 0;
   let tautanDitambah = 0;
+  let jumlahHargaNol = 0;
   for (const r of rencana.baru) {
     const kategoriIds = [];
     for (const k of r.kategori) kategoriIds.push(await pastikanKategori(k));
@@ -178,6 +219,10 @@ export async function terapkanRencanaImpor(
       itemDibuat++;
       if (r.perluDicek) menunggu++;
       else await catatRiwayatHargaItem(tx, PELAKU, { itemBiayaId: item.id, hargaLama: null, hargaBaru: r.harga, keterangan: "Harga pertama dari impor kwitansi" });
+      if (hargaNol(r.harga)) {
+        jumlahHargaNol++;
+        await sinkronTandaHargaNol(tx, item.id);
+      }
     } else tautanDitambah += t.count;
   }
   for (const r of rencana.sudahAda) {
@@ -192,10 +237,10 @@ export async function terapkanRencanaImpor(
       aksi: "IMPOR",
       jenis: JENIS_LOG_KATALOG_BIAYA,
       nomor: "Impor Katalog Biaya",
-      keterangan: `${itemDibuat} item dibuat (${menunggu} menunggu verifikasi), ${tautanDitambah} tautan kategori ditambah, ${kategoriDibuat} kategori dibuat`,
+      keterangan: `${itemDibuat} item dibuat (${menunggu} menunggu verifikasi, ${jumlahHargaNol} berharga 0 perlu dicek), ${tautanDitambah} tautan kategori ditambah, ${kategoriDibuat} kategori dibuat`,
       modul: "anggaran-proyek",
-      meta: { itemDibuat, menunggu, tautanDitambah, kategoriDibuat },
+      meta: { itemDibuat, menunggu, hargaNol: jumlahHargaNol, tautanDitambah, kategoriDibuat },
     });
   }
-  return { itemDibuat, menunggu, tautanDitambah, kategoriDibuat };
+  return { itemDibuat, menunggu, hargaNol: jumlahHargaNol, tautanDitambah, kategoriDibuat };
 }
