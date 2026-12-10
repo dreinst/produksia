@@ -24,11 +24,12 @@ services:
 
   pgbouncer:
     # pooler untuk klien di luar server: TLS wajib, mode transaksi; konfigurasi di ${PGBOUNCER_DIR}
-    # (dibuat oleh deploy/docker/pasang-pgbouncer.sh). Port 6432 dipublikasikan; firewall.sh mengizinkannya.
+    # (dibuat oleh deploy/docker/pasang-pgbouncer.sh). Port 6432 hanya dibuka di 127.0.0.1 server (sejak Des 2026,
+    # tidak lagi ke internet); klien luar memakai tailnet atau terowongan SSH.
     image: edoburu/pgbouncer:v1.25.2-p0
     restart: unless-stopped
     ports:
-      - "6432:6432"
+      - "127.0.0.1:6432:6432"
     volumes:
       - ${PGBOUNCER_DIR:-/data/produksia/pgbouncer}:/etc/pgbouncer:ro
       - ${PGBOUNCER_DIR:-/data/produksia/pgbouncer}/log:/var/log/pgbouncer
