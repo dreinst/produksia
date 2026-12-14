@@ -31,6 +31,7 @@ import TabTautan from "@/komponen/ui/TabTautan";
 import LampiranBerkas from "@/komponen/berkas/LampiranBerkas";
 import AngkaMargin from "@/komponen/proyek/AngkaMargin";
 import TitikWarnaProyek from "@/komponen/proyek/TitikWarnaProyek";
+import PanelHargaJualUsulan from "@/komponen/proyek/PanelHargaJualUsulan";
 
 /*
  * Detail keuangan satu proyek (D5 §7.2): tujuh KPI, rekonsiliasi dengan LPJ, lalu tab Anggaran vs realisasi, Anggaran,
@@ -157,6 +158,9 @@ export default async function HalamanDetailKeuanganProyek({
           sub={piutangNegatif ? `Uang muka diterima lebih dulu ${rp(r.piutang.neg())}` : r.belumDitagih.gt(0) ? `Belum ditagih ${rp(r.belumDitagih)}` : "Semua sudah ditagih"}
         />
       </div>
+
+      {/* Grade event dan harga jual usulan: komponen kosong bagi yang tidak memegang grade-event.kelola */}
+      <PanelHargaJualUsulan proyekId={proyek.id} anggaran={r.anggaran} pengguna={pengguna} />
 
       <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
         Biaya aktual {rp(r.aktual)} + bagi hasil mitra dibayar {rp(r.bagiHasilDibayar)} = total beban di LPJ {rp(r.aktual.plus(r.bagiHasilDibayar))}
