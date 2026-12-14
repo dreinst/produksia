@@ -229,6 +229,7 @@ const TAMBAHAN_PER_PAKET: Tambahan[] = [
   { paket: "T3", letak: "grup", grup: "Buku Besar", setelah: "/buku-besar/antar-perusahaan", tautan: { href: "/buku-besar/alokasi-proyek", label: "Alokasi Biaya Proyek", kode: "ALB", hak: "jurnal.lihat" } },
   { paket: "KATALOG", letak: "grup", grup: "Penjualan", setelah: "/penjualan/retur", tautan: { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" } },
   { paket: "KATALOG-BIAYA", letak: "grup", grup: "Data Induk", setelah: "/data-induk/proyek", tautan: { href: "/data-induk/katalog-biaya", label: "Katalog Biaya", hak: "anggaran-proyek.lihat" } },
+  { paket: "GRADE-EVENT", letak: "pengaturan", setelah: "/pengaturan/kategori-anggaran", tautan: { href: "/pengaturan/grade-event", label: "Grade Event", ikon: "trending_up", hak: "grade-event.kelola" } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -583,8 +584,8 @@ async function main() {
   pastikan(tertinggal.length === 0 && takDikenal.length === 0, `setiap grup di data menu masuk tepat satu bagian (${judulData.length} grup)${tertinggal.length ? `; tertinggal: ${tertinggal.join(", ")}` : ""}${takDikenal.length ? `; tidak dikenal: ${takDikenal.join(", ")}` : ""}`);
   pastikan(
     GRUP_PENGATURAN.judul === "Pengaturan" && GRUP_PENGATURAN.ikon === "settings" && GRUP_PENGATURAN.tautan === TAUTAN_PENGATURAN &&
-      TAUTAN_PENGATURAN.map((l) => l.label).join(" | ") === "Perusahaan & Pajak | Pemetaan Akun | Kategori Anggaran Proyek | Mata Uang & Kurs | Bagan Akun Standar | Tarif PPh 21 | Pengguna | Hak Akses | Log Aktivitas | Pengaturan CRM | Daftar Pilihan | Akses Berkas",
-    "grup Pengaturan (ikon settings) berisi 12 tautan pengaturan dengan urutan lama ditambah Tarif PPh 21 (Paket A)",
+      TAUTAN_PENGATURAN.map((l) => l.label).join(" | ") === "Perusahaan & Pajak | Pemetaan Akun | Kategori Anggaran Proyek | Grade Event | Mata Uang & Kurs | Bagan Akun Standar | Tarif PPh 21 | Pengguna | Hak Akses | Log Aktivitas | Pengaturan CRM | Daftar Pilihan | Akses Berkas",
+    "grup Pengaturan (ikon settings) berisi 13 tautan pengaturan dengan urutan lama ditambah Tarif PPh 21 (Paket A) dan Grade Event",
   );
 
   const barisTautan = (l: { href: string; label: string; kode?: string; hak?: string; ikon?: string }) => [l.href, l.label, l.kode ?? "", l.hak ?? "", l.ikon ?? ""].join("|");
@@ -622,7 +623,7 @@ async function main() {
       `${peran}: tiga bagian lengkap (5, 5, dan 3 grup)`,
     );
     const atur = menuBagian(penggunaSintetis(peran, hitungHak(peran))).bagian.find((b) => b.kunci === "administrasi")?.grup.find((g) => g.judul === "Pengaturan");
-    pastikan(atur?.tautan.map((l) => l.href).join() === TAUTAN_PENGATURAN.map((l) => l.href).join() && atur.tautan.length === 12, `${peran}: grup Pengaturan berisi 12 tautan, urut seperti TAUTAN_PENGATURAN`);
+    pastikan(atur?.tautan.map((l) => l.href).join() === TAUTAN_PENGATURAN.map((l) => l.href).join() && atur.tautan.length === 13, `${peran}: grup Pengaturan berisi 13 tautan, urut seperti TAUTAN_PENGATURAN`);
   }
   pastikan(ringkas("ADMIN").endsWith("Administrasi: Data Induk, Pengaturan"), "ADMIN: Administrasi berisi Data Induk dan Pengaturan, tanpa SDM");
   const aturAdmin = menuBagian(penggunaSintetis("ADMIN", hitungHak("ADMIN"))).bagian.flatMap((b) => b.grup).find((g) => g.judul === "Pengaturan");
