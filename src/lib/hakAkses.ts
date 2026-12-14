@@ -107,6 +107,9 @@ export const HAK_LAIN = [
   // Katalog Biaya (item biaya baku untuk anggaran proyek dan kas keluar): tambah item dan ajukan harga ke Pemilik.
   // Pemilik/Superadmin mengubah langsung karena perannya, bukan karena hak ini (src/lib/katalogBiaya.ts).
   "katalog-biaya.kelola",
+  // Grade event: margin per grade A sampai D, grade proyek, dan panel harga jual usulan (src/lib/gradeEvent.ts).
+  // HAK_TERTINGGI_SAJA: peran lain tidak melihat grade maupun persentasenya.
+  "grade-event.kelola",
 ] as const;
 
 export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
@@ -137,6 +140,7 @@ export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
   "beranda-keuangan.lihat": "Beranda · ringkasan keuangan",
   "katalog.kelola": "Katalog harga · kelola kategori, item, paket, dan harga",
   "katalog-biaya.kelola": "Katalog biaya · tambah item dan ajukan perubahan harga ke Pemilik",
+  "grade-event.kelola": "Grade event · atur margin per grade, tetapkan grade proyek, lihat harga jual usulan",
 };
 
 export type Hak = HakDokumen | (typeof HAK_LAIN)[number];
@@ -177,6 +181,8 @@ export const HAK_TERTINGGI_SAJA: readonly Hak[] = [
   "berkas.akses-penuh",
   // Harga Minimum dan tutup/buka tahun buku oleh peran lain hanya berlaku sesudah disetujui Pemilik (keputusan pemilik)
   "perubahan-owner.setujui",
+  // Margin yang dicari per grade event hanya untuk Superadmin dan Pemilik (permintaan Andrew 14 Des 2026)
+  "grade-event.kelola",
 ];
 
 /**

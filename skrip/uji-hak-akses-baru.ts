@@ -14,7 +14,7 @@ import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, formulir, sebagai } from "./bantuan";
 
 /*
- * Kunci hak sesudah peleburan HKA (desain HAK.md): 175 kunci (171 ditambah katalog.kelola, perubahan-owner.lihat/setujui, dan katalog-biaya.kelola), bawaan eksplisit sepuluh peran, bagian lama
+ * Kunci hak sesudah peleburan HKA (desain HAK.md): 176 kunci (171 ditambah katalog.kelola, perubahan-owner.lihat/setujui, katalog-biaya.kelola, dan grade-event.kelola), bawaan eksplisit sepuluh peran, bagian lama
  * ADMIN beku + HAK_ADMIN_BARU, matriks Pengaturan › Hak Akses yang merender dan memproses semua aksi, dan
  * peran tambahan per pengguna. Suite ini berjalan tepat sebelum uji-hak-akses.ts (urut abjad), jadi semua
  * baris HakAksesPeran dihapus di blok finally. Di awal suite tabel itu harus sudah kosong; sisa baris berarti suite
@@ -114,6 +114,8 @@ const TABEL_BAWAAN: Record<string, string> = {
   "perubahan-owner.setujui": "--------", // HAK_TERTINGGI_SAJA
   // Katalog Biaya: Admin menambah item (menunggu verifikasi) dan mengajukan harga; Pemilik/Superadmin langsung
   "katalog-biaya.kelola": "y-------",
+  // Grade event: margin per grade dan grade proyek hanya untuk Superadmin dan Pemilik
+  "grade-event.kelola": "--------", // HAK_TERTINGGI_SAJA
 };
 
 // Salinan daftar literal HAK.md §2.4
@@ -146,14 +148,14 @@ async function main() {
   const kunciBaru = SEMUA_HAK.filter((h) => !kunciSebelumPeleburan(h));
 
   console.log("=== 1. Struktur ===");
-  pastikan(SEMUA_HAK.length === 175, `SEMUA_HAK berisi ${SEMUA_HAK.length} kunci (harus 175; domain yang menambah kunci wajib memperbarui uji ini dan memutuskan bawaannya)`);
+  pastikan(SEMUA_HAK.length === 176, `SEMUA_HAK berisi ${SEMUA_HAK.length} kunci (harus 176; domain yang menambah kunci wajib memperbarui uji ini dan memutuskan bawaannya)`);
   pastikan(SEMUA_HAK.length === DOKUMEN_HAK.reduce((s, d) => s + d.aksi.length, 0) + HAK_LAIN.length, "rumus jumlah: Σ aksi dokumen + HAK_LAIN");
   pastikan(new Set(SEMUA_HAK).size === SEMUA_HAK.length, "tidak ada kunci ganda");
   for (const p of DAFTAR_PERAN) {
     const b = HAK_BAWAAN[p] as readonly string[];
     pastikan(b.every((h) => (SEMUA_HAK as readonly string[]).includes(h)) && new Set(b).size === b.length, `bawaan ${p}: semua kunci terdaftar dan unik (${b.length})`);
   }
-  pastikan(kunciBaru.length === 58, `58 kunci baru (${kunciBaru.length})`);
+  pastikan(kunciBaru.length === 59, `59 kunci baru (${kunciBaru.length})`);
   pastikan(kunciBaru.every((h) => labelHak(h) !== h), "setiap kunci baru punya label");
   pastikan(SEMUA_HAK.every((h) => !/[\u2013\u2014]/.test(labelHak(h))), "tidak ada label hak yang memuat tanda pisah panjang");
   const desainer = sesi("DESAINER", HAK_BAWAAN.DESAINER);
@@ -165,7 +167,7 @@ async function main() {
   pastikan(HAK_ADMIN_BARU.every((h) => !kunciSebelumPeleburan(h)), "semua HAK_ADMIN_BARU adalah kunci baru");
 
   console.log("=== 3. Tabel bawaan kunci baru ===");
-  pastikan(Object.keys(TABEL_BAWAAN).length === 58 && samaHimpunan(Object.keys(TABEL_BAWAAN), kunciBaru), "setiap kunci baru punya keputusan bawaan di tabel (dan sebaliknya)");
+  pastikan(Object.keys(TABEL_BAWAAN).length === 59 && samaHimpunan(Object.keys(TABEL_BAWAAN), kunciBaru), "setiap kunci baru punya keputusan bawaan di tabel (dan sebaliknya)");
   let selSalah = 0;
   for (const [h, baris] of Object.entries(TABEL_BAWAAN)) {
     KOLOM_TABEL.forEach((p, i) => {
@@ -175,7 +177,7 @@ async function main() {
       }
     });
   }
-  pastikan(selSalah === 0, `bawaan ${KOLOM_TABEL.length} peran × 58 kunci baru sama dengan tabel HAK.md §2.1`);
+  pastikan(selSalah === 0, `bawaan ${KOLOM_TABEL.length} peran × 59 kunci baru sama dengan tabel HAK.md §2.1`);
   const jumlahPerKolom = KOLOM_TABEL.map((_, i) => Object.values(TABEL_BAWAAN).filter((b) => b[i] === "y").length).join(",");
   pastikan(jumlahPerKolom === "40,7,1,0,0,14,12,8", `jumlah kunci baru per peran ${jumlahPerKolom}`);
 
@@ -207,7 +209,7 @@ async function main() {
   pastikan(LABEL_PERAN.SOSMED === "Pengelola Media Sosial" && LABEL_PERAN.IKLAN === "Pengelola Iklan" && LABEL_PERAN.DESAINER === "Desainer", "label tiga peran baru");
 
   console.log("=== 7. Hak tertinggi ===");
-  pastikan(HAK_TERTINGGI_SAJA.includes("berkas.akses-penuh") && HAK_TERTINGGI_SAJA.includes("perubahan-owner.setujui") && HAK_TERTINGGI_SAJA.length === 9, "HAK_TERTINGGI_SAJA memuat berkas.akses-penuh dan perubahan-owner.setujui (9 kunci)");
+  pastikan(HAK_TERTINGGI_SAJA.includes("berkas.akses-penuh") && HAK_TERTINGGI_SAJA.includes("perubahan-owner.setujui") && HAK_TERTINGGI_SAJA.includes("grade-event.kelola") && HAK_TERTINGGI_SAJA.length === 10, "HAK_TERTINGGI_SAJA memuat berkas.akses-penuh, perubahan-owner.setujui, dan grade-event.kelola (10 kunci)");
   for (const p of PERAN_DAPAT_DIATUR) pastikan(HAK_TERTINGGI_SAJA.every((h) => !HAK_BAWAAN[p].includes(h)), `${p} tidak membawa kunci tertinggi`);
   pastikan(punyaHak("PEMILIK", "berkas.akses-penuh") && punyaHak("SUPERADMIN", "berkas.akses-penuh"), "Pemilik dan Superadmin punya berkas.akses-penuh");
   await jalankan("simpan matriks dengan ADMIN|berkas.akses-penuh dicentang", async () => simpanHakAkses(await formulirHalaman(["ADMIN"], (m) => m.set("ADMIN|berkas.akses-penuh", true))));

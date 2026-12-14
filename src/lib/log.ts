@@ -30,7 +30,8 @@ export type ModulLog =
   | "anggaran-proyek"
   | "bagi-hasil"
   | "berkas"
-  | "sdm";
+  | "sdm"
+  | "grade-event";
 
 /**
  * Label dan hak lihat tambahan tiap modul. Catatan bermodul hanya terlihat bagi pemegang log-aktivitas.lihat
@@ -54,6 +55,8 @@ export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }
   "bagi-hasil": { label: "Mitra & bagi hasil", hakLihat: "bagi-hasil.lihat" },
   berkas: { label: "Berkas", hakLihat: "berkas.lihat" },
   sdm: { label: "SDM", hakLihat: "sdm.lihat" },
+  // margin per grade dan grade proyek: hanya Superadmin/Pemilik, jadi Admin pemegang log-aktivitas.lihat tidak melihatnya
+  "grade-event": { label: "Grade event", hakLihat: "grade-event.kelola" },
 };
 
 export const DAFTAR_MODUL_LOG = Object.keys(MODUL_LOG) as ModulLog[];
