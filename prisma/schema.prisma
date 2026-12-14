@@ -812,6 +812,8 @@ model Proyek {
 
   // ---- keuangan proyek (D5) ----
   barisAnggaran   BarisAnggaranProyek[]
+  /// Grade event (A sampai D) proyek ini, di tabel terpisah supaya tidak ikut terbaca kueri Proyek tanpa select
+  grade           GradeProyek?
   mitra           MitraProyek[]
   talanganMitra   TalanganMitra[]
   penugasan       PenugasanProyek[]
@@ -3929,6 +3931,34 @@ model BarisAnggaranProyek {
   @@index([itemBiayaId])
   @@index([sumberPenawaranId])
   @@index([sumberPesananId])
+}
+
+/// Grade event A sampai D beserta margin yang dicari, dihitung dari harga jual (src/lib/gradeEvent.ts). Satu baris per
+/// grade, diisi migrasi 20261214090000_grade_event (20/15/10/5) dan hanya diubah Superadmin/Pemilik (hak
+/// grade-event.kelola). CHECK di migrasi: kode A sampai D, margin 0 sampai kurang dari 100.
+model GradeEvent {
+  kode           String        @id
+  margin         Decimal       @db.Decimal(5, 2)
+  /// Pengubah terakhir (tanpa FK, seperti log aktivitas); null = nilai awal dari migrasi
+  diubahOlehId   String?
+  diubahOlehNama String?
+  diubahPada     DateTime      @default(now())
+  proyek         GradeProyek[]
+}
+
+/// Grade yang ditetapkan ke satu proyek (event). Tanpa baris = belum digrade. Dipisah dari Proyek supaya grade tidak ikut
+/// terbaca kueri Proyek tanpa select (mis. formulir data induk yang mengirim seluruh baris ke peramban) dan tidak
+/// menggeser Proyek.diubahPada yang dipakai sinkron dproabsent. Usulan harga jual dihitung saat dilihat, tidak disimpan.
+model GradeProyek {
+  proyekId       String     @id
+  proyek         Proyek     @relation(fields: [proyekId], references: [id], onDelete: Cascade)
+  kode           String
+  grade          GradeEvent @relation(fields: [kode], references: [kode], onDelete: Restrict)
+  diubahOlehId   String?
+  diubahOlehNama String?
+  diubahPada     DateTime   @default(now()) @updatedAt
+
+  @@index([kode])
 }
 
 /// Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di

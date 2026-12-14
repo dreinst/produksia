@@ -503,6 +503,8 @@ export const ModelName = {
   RiwayatHargaItemBiaya: 'RiwayatHargaItemBiaya',
   AkunKategoriAnggaran: 'AkunKategoriAnggaran',
   BarisAnggaranProyek: 'BarisAnggaranProyek',
+  GradeEvent: 'GradeEvent',
+  GradeProyek: 'GradeProyek',
   MitraProyek: 'MitraProyek',
   TalanganMitra: 'TalanganMitra',
   PembayaranMitra: 'PembayaranMitra',
@@ -539,7 +541,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan"
+    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "gradeEvent" | "gradeProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -8387,6 +8389,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GradeEvent: {
+      payload: Prisma.$GradeEventPayload<ExtArgs>
+      fields: Prisma.GradeEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GradeEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GradeEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>
+        }
+        findFirst: {
+          args: Prisma.GradeEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GradeEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>
+        }
+        findMany: {
+          args: Prisma.GradeEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>[]
+        }
+        create: {
+          args: Prisma.GradeEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>
+        }
+        createMany: {
+          args: Prisma.GradeEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GradeEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>[]
+        }
+        delete: {
+          args: Prisma.GradeEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>
+        }
+        update: {
+          args: Prisma.GradeEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.GradeEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GradeEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GradeEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.GradeEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeEventPayload>
+        }
+        aggregate: {
+          args: Prisma.GradeEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGradeEvent>
+        }
+        groupBy: {
+          args: Prisma.GradeEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GradeEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GradeEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GradeEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    GradeProyek: {
+      payload: Prisma.$GradeProyekPayload<ExtArgs>
+      fields: Prisma.GradeProyekFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GradeProyekFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GradeProyekFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>
+        }
+        findFirst: {
+          args: Prisma.GradeProyekFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GradeProyekFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>
+        }
+        findMany: {
+          args: Prisma.GradeProyekFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>[]
+        }
+        create: {
+          args: Prisma.GradeProyekCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>
+        }
+        createMany: {
+          args: Prisma.GradeProyekCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GradeProyekCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>[]
+        }
+        delete: {
+          args: Prisma.GradeProyekDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>
+        }
+        update: {
+          args: Prisma.GradeProyekUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>
+        }
+        deleteMany: {
+          args: Prisma.GradeProyekDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GradeProyekUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GradeProyekUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>[]
+        }
+        upsert: {
+          args: Prisma.GradeProyekUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeProyekPayload>
+        }
+        aggregate: {
+          args: Prisma.GradeProyekAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGradeProyek>
+        }
+        groupBy: {
+          args: Prisma.GradeProyekGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GradeProyekGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GradeProyekCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GradeProyekCountAggregateOutputType> | number
+        }
+      }
+    }
     MitraProyek: {
       payload: Prisma.$MitraProyekPayload<ExtArgs>
       fields: Prisma.MitraProyekFieldRefs
@@ -12032,6 +12182,28 @@ export const BarisAnggaranProyekScalarFieldEnum = {
 export type BarisAnggaranProyekScalarFieldEnum = (typeof BarisAnggaranProyekScalarFieldEnum)[keyof typeof BarisAnggaranProyekScalarFieldEnum]
 
 
+export const GradeEventScalarFieldEnum = {
+  kode: 'kode',
+  margin: 'margin',
+  diubahOlehId: 'diubahOlehId',
+  diubahOlehNama: 'diubahOlehNama',
+  diubahPada: 'diubahPada'
+} as const
+
+export type GradeEventScalarFieldEnum = (typeof GradeEventScalarFieldEnum)[keyof typeof GradeEventScalarFieldEnum]
+
+
+export const GradeProyekScalarFieldEnum = {
+  proyekId: 'proyekId',
+  kode: 'kode',
+  diubahOlehId: 'diubahOlehId',
+  diubahOlehNama: 'diubahOlehNama',
+  diubahPada: 'diubahPada'
+} as const
+
+export type GradeProyekScalarFieldEnum = (typeof GradeProyekScalarFieldEnum)[keyof typeof GradeProyekScalarFieldEnum]
+
+
 export const MitraProyekScalarFieldEnum = {
   id: 'id',
   proyekId: 'proyekId',
@@ -13481,6 +13653,8 @@ export type GlobalOmitConfig = {
   riwayatHargaItemBiaya?: Prisma.RiwayatHargaItemBiayaOmit
   akunKategoriAnggaran?: Prisma.AkunKategoriAnggaranOmit
   barisAnggaranProyek?: Prisma.BarisAnggaranProyekOmit
+  gradeEvent?: Prisma.GradeEventOmit
+  gradeProyek?: Prisma.GradeProyekOmit
   mitraProyek?: Prisma.MitraProyekOmit
   talanganMitra?: Prisma.TalanganMitraOmit
   pembayaranMitra?: Prisma.PembayaranMitraOmit

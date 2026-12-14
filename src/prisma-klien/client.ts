@@ -647,6 +647,20 @@ export type AkunKategoriAnggaran = Prisma.AkunKategoriAnggaranModel
  */
 export type BarisAnggaranProyek = Prisma.BarisAnggaranProyekModel
 /**
+ * Model GradeEvent
+ * Grade event A sampai D beserta margin yang dicari, dihitung dari harga jual (src/lib/gradeEvent.ts). Satu baris per
+ * grade, diisi migrasi 20261214090000_grade_event (20/15/10/5) dan hanya diubah Superadmin/Pemilik (hak
+ * grade-event.kelola). CHECK di migrasi: kode A sampai D, margin 0 sampai kurang dari 100.
+ */
+export type GradeEvent = Prisma.GradeEventModel
+/**
+ * Model GradeProyek
+ * Grade yang ditetapkan ke satu proyek (event). Tanpa baris = belum digrade. Dipisah dari Proyek supaya grade tidak ikut
+ * terbaca kueri Proyek tanpa select (mis. formulir data induk yang mengirim seluruh baris ke peramban) dan tidak
+ * menggeser Proyek.diubahPada yang dipakai sinkron dproabsent. Usulan harga jual dihitung saat dilihat, tidak disimpan.
+ */
+export type GradeProyek = Prisma.GradeProyekModel
+/**
  * Model MitraProyek
  * Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
  * antara mitra NOMINAL. Anak proyek: perusahaan dibaca dari proyek.

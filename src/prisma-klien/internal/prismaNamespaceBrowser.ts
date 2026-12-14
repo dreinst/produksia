@@ -157,6 +157,8 @@ export const ModelName = {
   RiwayatHargaItemBiaya: 'RiwayatHargaItemBiaya',
   AkunKategoriAnggaran: 'AkunKategoriAnggaran',
   BarisAnggaranProyek: 'BarisAnggaranProyek',
+  GradeEvent: 'GradeEvent',
+  GradeProyek: 'GradeProyek',
   MitraProyek: 'MitraProyek',
   TalanganMitra: 'TalanganMitra',
   PembayaranMitra: 'PembayaranMitra',
@@ -2246,6 +2248,28 @@ export const BarisAnggaranProyekScalarFieldEnum = {
 } as const
 
 export type BarisAnggaranProyekScalarFieldEnum = (typeof BarisAnggaranProyekScalarFieldEnum)[keyof typeof BarisAnggaranProyekScalarFieldEnum]
+
+
+export const GradeEventScalarFieldEnum = {
+  kode: 'kode',
+  margin: 'margin',
+  diubahOlehId: 'diubahOlehId',
+  diubahOlehNama: 'diubahOlehNama',
+  diubahPada: 'diubahPada'
+} as const
+
+export type GradeEventScalarFieldEnum = (typeof GradeEventScalarFieldEnum)[keyof typeof GradeEventScalarFieldEnum]
+
+
+export const GradeProyekScalarFieldEnum = {
+  proyekId: 'proyekId',
+  kode: 'kode',
+  diubahOlehId: 'diubahOlehId',
+  diubahOlehNama: 'diubahOlehNama',
+  diubahPada: 'diubahPada'
+} as const
+
+export type GradeProyekScalarFieldEnum = (typeof GradeProyekScalarFieldEnum)[keyof typeof GradeProyekScalarFieldEnum]
 
 
 export const MitraProyekScalarFieldEnum = {

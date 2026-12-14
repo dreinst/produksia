@@ -35,6 +35,11 @@ async function main() {
   await db.tautanAcaraAbsen.deleteMany();
   await db.arsipHonorLama.deleteMany();
   await db.barisAnggaranProyek.deleteMany();
+  // Grade event: grade proyek dihapus, margin per grade kembali ke nilai awal migrasi 20261214090000_grade_event
+  await db.gradeProyek.deleteMany();
+  for (const [kode, margin] of [["A", 20], ["B", 15], ["C", 10], ["D", 5]] as const) {
+    await db.gradeEvent.upsert({ where: { kode }, create: { kode, margin }, update: { margin, diubahOlehId: null, diubahOlehNama: null } });
+  }
   // Katalog Biaya: riwayat harga merujuk pengajuan, hubungan kategori menahan hapus kategori
   await db.riwayatHargaItemBiaya.deleteMany();
   await db.pengajuanPerubahan.deleteMany({ where: { itemBiayaId: { not: null } } });
