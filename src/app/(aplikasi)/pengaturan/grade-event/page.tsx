@@ -5,6 +5,7 @@ import { KODE_GRADE, hitungHargaJualUsulan, isianMargin } from "@/lib/gradeEvent
 import { simpanMarginGradeFormulir } from "@/lib/aksi/gradeEvent";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
+import IsianMargin from "@/komponen/pengaturan/IsianMargin";
 
 /*
  * Pengaturan › Grade Event: margin yang dicari per grade A sampai D (src/lib/gradeEvent.ts). Halaman dan aksinya hanya
@@ -52,14 +53,20 @@ export default async function HalamanGradeEvent() {
             <p className="subjudul-kartu">Angka 0 sampai kurang dari 100, paling banyak dua angka di belakang koma. Mengubah margin tidak mengubah faktur, penawaran, atau nilai kontrak; hanya usulan harga di keuangan proyek yang ikut berubah.</p>
           </div>
         </div>
-        <FormulirAksi aksi={simpanMarginGradeFormulir} pesanSukses="Margin grade tersimpan" pesanKonfirmasi="Simpan margin grade? Perubahan tercatat di log aktivitas.">
+        {/* Pesan galat dan sukses FormulirAksi diberi jarak dari tepi kartu, karena tabelnya rata tepi */}
+        <FormulirAksi
+          aksi={simpanMarginGradeFormulir}
+          pesanSukses="Margin grade tersimpan"
+          pesanKonfirmasi="Simpan margin grade? Perubahan tercatat di log aktivitas."
+          className="[&>[role=alert]]:m-4 [&>[role=status]]:m-4"
+        >
           <div className="bungkus-tabel">
             <table className="tabel">
               <thead>
                 <tr>
                   <th className="w-16">Grade</th>
                   <th>Margin</th>
-                  <th className="text-right">Contoh dari biaya {rp(CONTOH_BIAYA)}</th>
+                  <th className="hidden sm:table-cell text-right">Contoh dari biaya {rp(CONTOH_BIAYA)}</th>
                   <th className="hidden md:table-cell">Diubah terakhir</th>
                 </tr>
               </thead>
@@ -78,21 +85,16 @@ export default async function HalamanGradeEvent() {
                         {g && <input type="hidden" name={`lama-${kode}`} value={isianMargin(g.margin)} />}
                         <label className="sr-only" htmlFor={`margin-${kode}`}>Margin grade {kode} (persen)</label>
                         <div className="flex items-center gap-2">
-                          <input
-                            id={`margin-${kode}`}
-                            name={`margin-${kode}`}
-                            type="text"
-                            inputMode="decimal"
-                            autoComplete="off"
-                            className="isian w-24 text-right angka"
-                            defaultValue={g ? isianMargin(g.margin) : ""}
-                            required
-                            disabled={!bolehUbah || !g}
-                          />
+                          <IsianMargin kode={kode} awal={g ? isianMargin(g.margin) : ""} nonaktif={!bolehUbah || !g} />
                           <span className="text-slate-500">%</span>
                         </div>
+                        {contoh && (
+                          <div className="sm:hidden mt-1 text-xs text-slate-500">
+                            Biaya {rp(CONTOH_BIAYA)} jadi <span className="angka text-slate-700">{rp(contoh.hargaJual)}</span>
+                          </div>
+                        )}
                       </td>
-                      <td className="text-right">
+                      <td className="hidden sm:table-cell text-right">
                         {contoh ? (
                           <>
                             <div className="angka whitespace-nowrap">{rp(contoh.hargaJual)}</div>
@@ -125,20 +127,23 @@ export default async function HalamanGradeEvent() {
           <h2 className="judul-kartu">Riwayat perubahan margin</h2>
         </div>
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[36rem]">
+          <table className="tabel">
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>Oleh</th>
+                <th className="hidden sm:table-cell">Oleh</th>
                 <th>Perubahan</th>
               </tr>
             </thead>
             <tbody>
               {log.map((l) => (
                 <tr key={l.id}>
-                  <td className="whitespace-nowrap">{waktu(l.waktu)}</td>
-                  <td>{l.penggunaNama}</td>
-                  <td className="text-sm">{l.keterangan}</td>
+                  <td className="whitespace-nowrap align-top">
+                    {waktu(l.waktu)}
+                    <div className="sm:hidden text-xs text-slate-500">{l.penggunaNama}</div>
+                  </td>
+                  <td className="hidden sm:table-cell align-top">{l.penggunaNama}</td>
+                  <td className="text-sm align-top">{l.keterangan}</td>
                 </tr>
               ))}
               {log.length === 0 && (
