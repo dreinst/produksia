@@ -248,7 +248,7 @@ function dataHarapan() {
   const bolehPersetujuan = (p: PenggunaSesi) =>
     !BEKU_PERAN_TANPA_BERANDA.has(p.peran) && kodePersetujuan.some((k) => punyaHak(p, `${k}.buat` as Hak) || punyaHak(p, `${k}.setujui` as Hak));
   const atas: AtasHarapan[] = [
-    { href: "/", label: "Beranda", ikon: "space_dashboard", boleh: (p) => !BEKU_PERAN_TANPA_BERANDA.has(p.peran) },
+    { href: "/", label: "Dashboard", ikon: "space_dashboard", boleh: (p) => !BEKU_PERAN_TANPA_BERANDA.has(p.peran) },
     { href: "/persetujuan", label: "Persetujuan", ikon: "verified", boleh: bolehPersetujuan },
   ];
   const salin = (g: GrupBeku): GrupBeku => ({ ...g, tautan: g.tautan.map((l) => ({ ...l })) });

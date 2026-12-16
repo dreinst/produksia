@@ -184,7 +184,7 @@ async function main() {
   const halKasir = await muat("KASIR");
   pastikan(cariDangkal(halKasir, TabBeranda).length === 0, "KASIR: beranda keuangan tanpa baris tab");
   const teksKasir = JSON.stringify(cariDangkal(halKasir, "h1").map((e) => e.props.children));
-  pastikan(teksKasir.includes("Ringkasan Keuangan"), "KASIR: judul beranda keuangan lama tetap");
+  pastikan(teksKasir.includes("Dashboard"), "KASIR: judul Dashboard di tab keuangan");
   pastikan(cariDangkal(await muat("KASIR", "penjualan"), TabBeranda).length === 0 && cariDangkal(await muat("KASIR", "penjualan"), "h1").length > 0, "KASIR ?tab=penjualan: tetap beranda keuangan");
   const halPemilik = await muat("PEMILIK");
   const barisTab = cariDangkal(halPemilik, TabBeranda);

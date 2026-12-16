@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { wajibMasuk } from "@/lib/otentikasi";
 import { punyaHak, type Hak } from "@/lib/hakAkses";
-import { periksaSinkron } from "@/lib/sinkron";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -9,12 +8,11 @@ import Ikon from "@/komponen/ui/Ikon";
 import AngkaBergerak from "@/komponen/ui/AngkaBergerak";
 import { Suspense } from "react";
 import PanelTren, { KerangkaTren } from "@/komponen/beranda/PanelTren";
-import ButirKonsistensi, { ButirIntegritas, ButirKonsistensiMemuat } from "@/komponen/beranda/ButirIntegritas";
 import { NomorDokumen, LencanaStatus } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
-import { daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { lingkupPerusahaan } from "@/lib/perusahaan";
 import { akunDalamLingkup, muatDataBerandaKeuangan, urutkanAkunKas } from "@/lib/berandaKeuangan";
-import { kalimatIntegritas, pilihTab, tabBeranda } from "@/lib/beranda";
+import { pilihTab, tabBeranda } from "@/lib/beranda";
 import TabBeranda from "@/komponen/beranda/TabBeranda";
 import DasborModul from "@/komponen/beranda/DasborModul";
 import BerandaKosong from "@/komponen/beranda/BerandaKosong";
@@ -74,13 +72,11 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     pembayaranTerbaru,
   } = await muatDataBerandaKeuangan(lingkupId, now);
 
-  const [sinkron, pengaturan, permintaanLupa, perusahaanAktif] = await Promise.all([
-    // Integritas per lingkup (D1 §4.9): gabungan memanggil periksaSinkron persis seperti sebelumnya
-    gabungan ? periksaSinkron(db) : periksaSinkron(db, { perusahaanId: lingkupId }),
+  // Kartu Integritas & Sinkronisasi tidak lagi di Dashboard (tahap 1 butir 6); pemeriksaannya tetap di
+  // Pengaturan > Perusahaan > Integritas (/pengaturan/perusahaan/integritas).
+  const [pengaturan, permintaanLupa] = await Promise.all([
     ambilPengaturanPerusahaan(db),
     boleh("pengguna.kelola") ? db.permintaanAturUlang.count({ where: { status: { in: ["MENUNGGU", "TAUTAN"] } } }) : Promise.resolve(0),
-    // hanya untuk kalimat Integritas: instalasi satu perusahaan memakai kalimat lama
-    gabungan ? Promise.resolve([]) : daftarPerusahaan(),
   ]);
 
   // ---- KPI 1: Piutang ----
@@ -222,7 +218,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
                 Mata Uang: <strong className="text-slate-700 font-medium">Rupiah (Rp)</strong>
               </span>
             </div>
-            <h1 className="judul-halaman">Ringkasan Keuangan &amp; Operasional</h1>
+            <h1 className="judul-halaman">Dashboard</h1>
             <p className="subjudul-halaman">Ringkasan keuangan dan operasional hari ini.</p>
           </div>
           {boleh("buku-besar.lihat") && (
@@ -514,40 +510,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
             )}
           </div>
 
-          <div className="panel-navy rounded-2xl text-slate-300 p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-white">
-              <Ikon nama="verified_user" className="!text-[22px] text-blue-400" />
-              <h3 className="text-sm font-bold">Integritas &amp; Sinkronisasi</h3>
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              {kalimatIntegritas({ perusahaanId: lingkupId, nama: lingkup.perusahaan?.nama ?? null }, perusahaanAktif.map((p) => p.id))}
-            </p>
-            <div className="space-y-3 text-xs">
-              {[
-                { t: "Jurnal seimbang", ok: sinkron.seimbang, d: `Σ debit ${rp(Number(sinkron.totalDebit))} · Σ kredit ${rp(Number(sinkron.totalKredit))}` },
-                { t: "Persediaan = stok fisik × harga pokok", ok: sinkron.persediaan.sinkron, d: `Buku besar ${rp(Number(sinkron.persediaan.bukuBesar))} · stok ${rp(Number(sinkron.persediaan.dokumen))}` },
-                { t: "Piutang = sisa faktur penjualan", ok: sinkron.piutang.sinkron, d: `Buku besar ${rp(Number(sinkron.piutang.bukuBesar))} · dokumen ${rp(Number(sinkron.piutang.dokumen))}` },
-                { t: "Hutang = sisa faktur pembelian", ok: sinkron.hutang.sinkron, d: `Buku besar ${rp(Number(sinkron.hutang.bukuBesar))} · dokumen ${rp(Number(sinkron.hutang.dokumen))}` },
-                { t: "Barang diterima belum ditagih", ok: sinkron.barangBelumDitagih.sinkron, d: `Buku besar ${rp(Number(sinkron.barangBelumDitagih.bukuBesar))} · TB belum difaktur ${rp(Number(sinkron.barangBelumDitagih.dokumen))}` },
-                { t: "Barang terkirim belum ditagih", ok: sinkron.barangTerkirim.sinkron, d: `Buku besar ${rp(Number(sinkron.barangTerkirim.bukuBesar))} · SJ belum difaktur ${rp(Number(sinkron.barangTerkirim.dokumen))}` },
-                { t: "Uang muka pelanggan = DP belum dipakai", ok: sinkron.uangMuka.sinkron, d: `Buku besar ${rp(Number(sinkron.uangMuka.bukuBesar))} · DP belum dipakai ${rp(Number(sinkron.uangMuka.dokumen))}` },
-                { t: "Hutang mitra proyek = talangan − pengembalian modal", ok: sinkron.hutangMitra.sinkron, d: `Buku besar ${rp(Number(sinkron.hutangMitra.bukuBesar))} · talangan belum dikembalikan ${rp(Number(sinkron.hutangMitra.dokumen))}` },
-              ].map(({ t, ok, d }) => (
-                <ButirIntegritas key={t} t={t} ok={ok} d={d} />
-              ))}
-              {/* gabungan juga memeriksa bahwa jurnal, dokumen, dan rujukannya tidak tercampur antar perusahaan (D1 §8.4);
-                  kuerinya berat, jadi dimuat terpisah dan disimpan 60 detik (tinjauan P14 S1) */}
-              {gabungan && (
-                <Suspense fallback={<ButirKonsistensiMemuat />}>
-                  <ButirKonsistensi />
-                </Suspense>
-              )}
-              <ButirIntegritas t="DB constraint CHECK (jumlah ≥ 0)" ok d="PostgreSQL menolak stok negatif walau dua pengiriman terjadi bersamaan." />
-            </div>
-            <div className="pt-3 border-t border-slate-800 flex justify-end items-center text-[11px] text-slate-400 font-mono">
-              <span className={seimbang ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"}>{seimbang ? "Buku besar seimbang" : "Buku besar tidak seimbang"}</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>

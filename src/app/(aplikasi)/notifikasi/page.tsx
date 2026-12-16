@@ -40,7 +40,7 @@ export default async function HalamanNotifikasi({ searchParams }: { searchParams
   return (
     <div className="space-y-6">
       <KepalaHalaman
-        jejak={[{ label: "Beranda", href: "/" }, { label: "Notifikasi" }]}
+        jejak={[{ label: "Dashboard", href: "/" }, { label: "Notifikasi" }]}
         judul="Notifikasi"
         subjudul="Penugasan, permintaan dan hasil persetujuan, serta pengingat jatuh tempo dari semua perusahaan."
         aksi={

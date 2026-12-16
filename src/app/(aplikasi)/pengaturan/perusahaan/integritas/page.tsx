@@ -116,7 +116,7 @@ export default async function HalamanIntegritasPerusahaan() {
         jejak={
           bolehPengaturan
             ? [{ label: "Pengaturan" }, { label: "Perusahaan & Pajak", href: "/pengaturan/perusahaan" }, { label: "Integritas" }]
-            : [{ label: "Beranda", href: "/" }, { label: "Integritas" }]
+            : [{ label: "Dashboard", href: "/" }, { label: "Integritas" }]
         }
         judul="Integritas per Perusahaan"
         subjudul="Kecocokan buku besar dengan dokumen dan stok untuk tiap perusahaan, plus pemeriksaan bahwa setiap dokumen, jurnal, dan rujukannya berada di perusahaan yang sama."

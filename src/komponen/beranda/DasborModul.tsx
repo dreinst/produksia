@@ -28,8 +28,10 @@ export default async function DasborModul({ tab, daftarTab, pengguna }: { tab: K
     <div className="space-y-7">
       {daftarTab.length > 1 && <TabBeranda daftar={daftarTab} aktif={tab} />}
       <div>
-        <h1 className="judul-halaman">Halo, {namaDepan}</h1>
-        <p className="subjudul-halaman">{namaLingkup} · {tanggal}</p>
+        <h1 className="judul-halaman">Dashboard</h1>
+        <p className="subjudul-halaman">
+          Halo, {namaDepan} · {namaLingkup} · {tanggal}
+        </p>
       </div>
       <Suspense key={`${tab}-${perusahaanId ?? "semua"}`} fallback={<KerangkaPanel />}>
         <IsiTab tab={tab} pengguna={pengguna} perusahaanId={perusahaanId} />

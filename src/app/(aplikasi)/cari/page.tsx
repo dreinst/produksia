@@ -82,7 +82,7 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <KepalaHalaman
-        jejak={[{ label: "Beranda", href: "/" }, { label: "Pencarian" }]}
+        jejak={[{ label: "Dashboard", href: "/" }, { label: "Pencarian" }]}
         judul={term ? `Hasil untuk “${term}”` : "Pencarian"}
         subjudul={
           term

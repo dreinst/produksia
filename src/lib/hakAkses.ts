@@ -137,7 +137,7 @@ export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
   "kategori-anggaran.ubah": "Kategori anggaran proyek & pemetaan akun beban · ubah",
   "berkas.bagikan": "Berkas · buat & cabut tautan bagi publik",
   "berkas.akses-penuh": "Berkas · semua folder & proyek terbatas, atur pembatasan, hapus permanen",
-  "beranda-keuangan.lihat": "Beranda · ringkasan keuangan",
+  "beranda-keuangan.lihat": "Dashboard · ringkasan keuangan",
   "katalog.kelola": "Katalog harga · kelola kategori, item, paket, dan harga",
   "katalog-biaya.kelola": "Katalog biaya · tambah item dan ajukan perubahan harga ke Pemilik",
   "grade-event.kelola": "Grade event · atur margin per grade, tetapkan grade proyek, lihat harga jual usulan",

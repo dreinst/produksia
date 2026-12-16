@@ -213,7 +213,7 @@ export function bolehPersetujuan(pengguna: PenggunaSesi): boolean {
 
 /** Blok tautan tunggal paling atas, urut tampil. */
 export const TAUTAN_ATAS: TautanAtas[] = [
-  { href: "/", label: "Beranda", ikon: "space_dashboard", boleh: bolehBeranda },
+  { href: "/", label: "Dashboard", ikon: "space_dashboard", boleh: bolehBeranda },
   { href: "/persetujuan", label: "Persetujuan", ikon: "verified", boleh: bolehPersetujuan },
   { href: "/berkas", label: "Berkas", ikon: "folder", boleh: (p) => punyaHak(p, "berkas.lihat") },
   { href: "/proyek", label: "Proyek & Event", ikon: "event_note", boleh: (p) => punyaHak(p, "proyek.lihat") },

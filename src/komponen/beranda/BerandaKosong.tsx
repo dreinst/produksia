@@ -7,7 +7,8 @@ export default function BerandaKosong({ pengguna }: { pengguna: PenggunaSesi }) 
   return (
     <div className="space-y-7">
       <div>
-        <h1 className="judul-halaman">Halo, {namaDepan}</h1>
+        <h1 className="judul-halaman">Dashboard</h1>
+        <p className="subjudul-halaman">Halo, {namaDepan}</p>
       </div>
       <div className="kartu flex items-start gap-3">
         <span className="ubin-ikon"><Ikon nama="space_dashboard" className="!text-[16px]" /></span>
