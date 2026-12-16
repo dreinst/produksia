@@ -409,7 +409,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
                 <div className="text-xs text-slate-500">
                   {p.baris.map((b) => (
                     <span key={b.id} className="inline-block mr-2 whitespace-nowrap">
-                      <span className="mono">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span>
+                      <span className="text-slate-800">{b.barang.nama}</span> <span className="mono text-slate-400">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span>
                       {sisaBaris(b) > 0 && <span className="text-rose-700"> (sisa {sisaBaris(b).toLocaleString("id-ID")})</span>}
                     </span>
                   ))}
@@ -455,7 +455,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
                     <td className="text-slate-600 text-xs">
                       {p.baris.map((b) => (
                         <span key={b.id} className="inline-block mr-2 whitespace-nowrap">
-                          <span className="mono">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span> {b.barang.satuan}
+                          <span className="text-slate-800">{b.barang.nama}</span> <span className="mono text-slate-400">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span> {b.barang.satuan}
                           {sisaBaris(b) > 0 && <span className="text-rose-700"> (sisa {sisaBaris(b).toLocaleString("id-ID")})</span>}
                         </span>
                       ))}

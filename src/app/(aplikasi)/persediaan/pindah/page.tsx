@@ -24,7 +24,7 @@ export default async function HalamanPindahBarang({ searchParams }: { searchPara
     db.pindahBarang.count({ where }),
     db.pindahBarang.findMany({
       where,
-      include: { perusahaan: { select: { kode: true, nama: true, warna: true } }, gudangAsal: true, gudangTujuan: true, baris: { include: { barang: { select: { kode: true, satuan: true } } } } },
+      include: { perusahaan: { select: { kode: true, nama: true, warna: true } }, gudangAsal: true, gudangTujuan: true, baris: { include: { barang: { select: { kode: true, nama: true, satuan: true } } } } },
       orderBy: { tanggal: "desc" },
       skip: param.lewati,
       take: param.ambil,
@@ -74,7 +74,7 @@ export default async function HalamanPindahBarang({ searchParams }: { searchPara
                   <td className="text-slate-600 text-xs">
                     {p.baris.map((b) => (
                       <span key={b.id} className="inline-block mr-2 whitespace-nowrap">
-                        <span className="mono">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span> {b.barang.satuan}
+                        <span className="text-slate-800">{b.barang.nama}</span> <span className="mono text-slate-400">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span> {b.barang.satuan}
                       </span>
                     ))}
                   </td>

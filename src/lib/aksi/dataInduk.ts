@@ -416,6 +416,7 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
   const nomor = await nomorDokumenBerikutnya(db.penyesuaianPersediaan, "PS");
 
   await db.$transaction(async (tx) => {
+    await isiKodeOtomatis(tx, data);
     const barang = await tx.barang.create({ data: data as Prisma.BarangCreateInput });
     if (setelahBuat) await setelahBuat(tx, barang);
     // dokumen penyesuaian mewarisi pemilik barang (D1 §3.3); BARANG selalu punya pemilik (periksaPemilik dan CHECK)
@@ -453,6 +454,25 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
   revalidatePath("/persediaan/penyesuaian");
   if (perluPersetujuan) revalidatePath("/persetujuan");
   return true;
+}
+
+/**
+ * Laci Tambah barang tidak memuat isian Kode (Figma 10:544): isian kode yang kosong diganti penanda ini, lalu kode
+ * sungguhan diisi di transaksi pembuatnya, BRG-001 dan seterusnya untuk barang, JSA-001 untuk jasa. Kunci advisory
+ * katalog (yang juga memberi kode KTL) mencegah dua pengguna mendapat nomor yang sama.
+ */
+const KODE_OTOMATIS = "\u0000otomatis";
+
+async function isiKodeOtomatis(tx: Prisma.TransactionClient, data: Record<string, unknown>): Promise<void> {
+  if (data.kode !== KODE_OTOMATIS) return;
+  await kunciKatalog(tx);
+  const awalan = data.jenis === "JASA" ? "JSA-" : "BRG-";
+  const ada = await tx.barang.findMany({ where: { kode: { startsWith: awalan } }, select: { kode: true } });
+  const terbesar = ada.reduce((m, b) => {
+    const sisa = b.kode.slice(awalan.length);
+    return /^\d{1,9}$/.test(sisa) ? Math.max(m, Number(sisa)) : m;
+  }, 0);
+  data.kode = `${awalan}${String(terbesar + 1).padStart(3, "0")}`;
 }
 
 type BarangRingkas = { id: string; kode: string; nama: string; perusahaanId: string | null };
@@ -539,7 +559,10 @@ async function jagaGantiJenisBarang(id: string, data: Record<string, unknown>, l
 export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
   jagaTambahBarangTerbatas(slug, pengguna, dataFormulir, null);
+  const kodeOtomatis = slug === "barang" && !String(dataFormulir.get("kode") ?? "").trim();
+  if (kodeOtomatis) dataFormulir.set("kode", "-");
   const data = await bacaData(config, dataFormulir, false);
+  if (kodeOtomatis) data.kode = KODE_OTOMATIS;
   jagaHargaPeranTanpaHarga(slug, pengguna, dataFormulir, data);
   jagaTambahBarangTerbatas(slug, pengguna, dataFormulir, data);
   await jagaBidangBerhak(config, pengguna, dataFormulir, data, null);
@@ -560,6 +583,7 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
       : null;
     if (!(await buatBarangDenganJumlahAwal(pengguna, data, dataFormulir, ajukan))) {
       await db.$transaction(async (tx) => {
+        await isiKodeOtomatis(tx, data);
         const barang = await tx.barang.create({ data: data as Prisma.BarangUncheckedCreateInput, select: { id: true, kode: true, nama: true, perusahaanId: true } });
         if (ajukan) await ajukan(tx, barang);
       });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as KeyboardEventReact, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type KeyboardEvent as KeyboardEventReact, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -74,7 +74,26 @@ function adaIsianBerubah(panel: HTMLElement, disentuh: Set<Element>): boolean {
   return false;
 }
 
-export default function Laci({ judul, tutupHref, children, lebar = "md" }: { judul: string; tutupHref: string; children: ReactNode; lebar?: "md" | "lg" }) {
+/** Permintaan tutup laci terdekat (tanya dulu bila ada isian berubah), untuk tombol Batal di dalam isi laci. */
+const KonteksTutupLaci = createContext<(() => void) | null>(null);
+export function useTutupLaci(): (() => void) | null {
+  return useContext(KonteksTutupLaci);
+}
+
+export default function Laci({
+  judul,
+  subjudul,
+  tutupHref,
+  children,
+  lebar = "md",
+}: {
+  judul: string;
+  /** Kalimat pendek di bawah judul (mis. "Isi data barang atau jasa baru."). */
+  subjudul?: string;
+  tutupHref: string;
+  children: ReactNode;
+  lebar?: "sm" | "md" | "lg";
+}) {
   const router = useRouter();
   const idJudul = useId();
   const idTanya = useId();
@@ -162,16 +181,19 @@ export default function Laci({ judul, tutupHref, children, lebar = "md" }: { jud
         role="dialog"
         aria-modal="true"
         aria-labelledby={idJudul}
-        className={`muncul h-full w-full ${lebar === "lg" ? "sm:max-w-3xl" : "sm:max-w-2xl"} overflow-y-auto bg-white shadow-xl`}
+        className={`muncul h-full w-full ${lebar === "lg" ? "sm:max-w-3xl" : lebar === "sm" ? "sm:max-w-[30rem]" : "sm:max-w-2xl"} overflow-y-auto bg-white shadow-xl`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => putarFokus(e, tanyaTutup ? tanya.current : panel.current)}
         onInputCapture={catatSentuh}
         onChangeCapture={catatSentuh}
       >
         <div inert={tanyaTutup} className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-5 py-4">
-          <h2 id={idJudul} ref={kepala} tabIndex={-1} className="font-heading text-lg font-bold text-slate-900 outline-none">
-            {judul}
-          </h2>
+          <div>
+            <h2 id={idJudul} ref={kepala} tabIndex={-1} className="font-heading text-lg font-bold text-slate-900 outline-none">
+              {judul}
+            </h2>
+            {subjudul && <p className="mt-0.5 text-xs text-slate-500">{subjudul}</p>}
+          </div>
           <Link
             href={tutupHref}
             scroll={false}
@@ -188,7 +210,7 @@ export default function Laci({ judul, tutupHref, children, lebar = "md" }: { jud
           </Link>
         </div>
         <div inert={tanyaTutup} className="space-y-5 px-5 py-5">
-          {children}
+          <KonteksTutupLaci.Provider value={mintaTutup}>{children}</KonteksTutupLaci.Provider>
         </div>
         {tanyaTutup && (
           <div className="sticky bottom-0 z-20 border-t border-amber-200 bg-amber-50 px-5 py-4 shadow-lg">

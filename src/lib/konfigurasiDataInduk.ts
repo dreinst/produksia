@@ -240,10 +240,10 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
     bagian: "persediaan",
     saringLingkup: "milikAtauBersama",
     bidang: [
-      { nama: "kode", label: "Nama Barang", jenis: "text", wajib: true },
-      { nama: "nama", label: "Keterangan", jenis: "text", wajib: true },
-      { nama: "deskripsi", label: "Deskripsi katalog (isian awal baris penjualan)", jenis: "text" },
-      { nama: "jenis", label: "Tipe", jenis: "select", opsiStatis: ["BARANG", "JASA"], nilaiBawaan: "BARANG" },
+      { nama: "kode", label: "Kode", jenis: "text", wajib: true },
+      { nama: "nama", label: "Nama", jenis: "text", wajib: true },
+      { nama: "deskripsi", label: "Deskripsi (isian awal baris penjualan)", jenis: "text" },
+      { nama: "jenis", label: "Jenis", jenis: "select", opsiStatis: ["BARANG", "JASA"], nilaiBawaan: "BARANG" },
       {
         nama: BIDANG_PERUSAHAAN,
         label: "Milik perusahaan",
@@ -256,7 +256,7 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       },
       {
         nama: "kelompokId",
-        label: "Kategori",
+        label: "Kelompok",
         jenis: "select",
         opsi: { model: "kelompokBarang", bidangNilai: "id", bidangLabel: "nama" },
       },
@@ -320,9 +320,9 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       },
     ],
     kolom: [
-      { key: "kode", label: "Nama Barang" },
-      { key: "nama", label: "Keterangan" },
-      { key: "jenis", label: "Tipe" },
+      { key: "kode", label: "Kode" },
+      { key: "nama", label: "Nama" },
+      { key: "jenis", label: "Jenis" },
       kolomPerusahaan,
       { key: "satuan", label: "Satuan" },
       { key: "warna", label: "Warna" },

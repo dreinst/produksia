@@ -265,7 +265,7 @@ export default async function HalamanKerusakanBarang({ searchParams }: { searchP
               <div className="text-xs text-slate-500">
                 {k.baris.map((b) => (
                   <span key={b.id} className="inline-block mr-2 whitespace-nowrap">
-                    <span className="mono">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span>
+                    <span className="text-slate-800">{b.barang.nama}</span> <span className="mono text-slate-400">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span>
                   </span>
                 ))}
               </div>
@@ -306,7 +306,7 @@ export default async function HalamanKerusakanBarang({ searchParams }: { searchP
                   <td className="text-slate-600 text-xs">
                     {k.baris.map((b) => (
                       <span key={b.id} className="inline-block mr-2 whitespace-nowrap">
-                        <span className="mono">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span> {b.barang.satuan}
+                        <span className="text-slate-800">{b.barang.nama}</span> <span className="mono text-slate-400">{b.barang.kode}</span> × <span className="angka">{Number(b.jumlah).toLocaleString("id-ID")}</span> {b.barang.satuan}
                       </span>
                     ))}
                   </td>

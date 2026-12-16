@@ -9,10 +9,10 @@ import PanelKaryawan from "@/komponen/sdm/PanelKaryawan";
 import PemilihFoto from "@/komponen/ui/PemilihFoto";
 import { ambilKonfigurasiEntitas, konfigurasiTanpaHarga, rekamanUntukFormulir } from "@/lib/konfigurasiDataInduk";
 import { ambilDaftarOpsi, delegasiBaca } from "@/lib/dataInduk";
-import { hapusFotoBarangFormulir, ubahDataIndukFormulir, ubahStokBarangFormulir, unggahFotoBarangFormulir } from "@/lib/aksi/dataInduk";
+import { hapusDataIndukFormulir, hapusFotoBarangFormulir, ubahDataIndukFormulir, ubahStokBarangFormulir, unggahFotoBarangFormulir } from "@/lib/aksi/dataInduk";
 import { buatLaporanKerusakanFormulir } from "@/lib/aksi/kerusakan";
 import { wajibHak } from "@/lib/otentikasi";
-import { bolehLihatHarga, hakDataInduk, punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, hakDataInduk, hanyaTambahBarang, punyaHak } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
 import PengajuanHargaMinimumMenunggu from "@/komponen/persetujuan/PengajuanHargaMinimumMenunggu";
 import { PERUSAHAAN_UTAMA, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
@@ -34,6 +34,9 @@ export default async function HalamanUbahDataInduk({
 
   const rekaman = await delegasiBaca(config.model).findUnique({ where: { id } });
   if (!rekaman || !(await bolehAksesPerusahaan(typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null))) notFound();
+  // Gudang hanya menambah barang (tahap 1 butir 2): data barang tampil baca saja, jasa tidak tampil sama sekali
+  const bacaSaja = config.slug === "barang" && hanyaTambahBarang(pengguna);
+  if (bacaSaja && rekaman.jenis !== "BARANG") notFound();
   const daftarOpsi = await ambilDaftarOpsi(config);
   // pemilik yang sudah diarsipkan tetap muncul di pilihan supaya tidak tergeser saat data ini disimpan ulang
   const pemilik = typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null;
@@ -65,17 +68,20 @@ export default async function HalamanUbahDataInduk({
     <div className="space-y-6">
       <KepalaHalaman
         jejak={[{ label: "Data Induk" }, { label: config.label, href: `/data-induk/${entitas}` }]}
-        judul={`Ubah ${config.label}`}
+        judul={bacaSaja ? "Detail barang" : `Ubah ${config.label}`}
         subjudul={judul}
         aksi={
           <Link href={`/data-induk/${entitas}`} className="tombol tombol-garis">
-            Batal
+            {bacaSaja ? "Kembali" : "Batal"}
           </Link>
         }
       />
 
       {config.slug === "barang" && lihatHarga && <PengajuanHargaMinimumMenunggu barangId={id} />}
 
+      {bacaSaja ? (
+        <RincianBarang rekaman={rekaman} kelompok={daftarOpsi.kelompokId?.find((o) => o.id === rekaman.kelompokId)?.label ?? null} />
+      ) : (
       <FormulirDataInduk
         config={config}
         daftarOpsi={daftarOpsi}
@@ -87,6 +93,20 @@ export default async function HalamanUbahDataInduk({
       >
         <span className="text-xs text-slate-500">Bidang yang dikosongkan akan dihapus nilainya.</span>
       </FormulirDataInduk>
+      )}
+
+      {config.slug === "barang" && !bacaSaja && (
+        <FormulirAksi
+          aksi={hapusDataIndukFormulir.bind(null, entitas, id)}
+          pesanKonfirmasi={`Hapus ${judul}? Tindakan tidak bisa dibatalkan. Barang yang sudah dipakai dokumen tidak bisa dihapus.`}
+          alihkanKe={`/data-induk/${entitas}`}
+          className="flex flex-wrap items-center gap-3"
+        >
+          <button type="submit" className="tombol-tautan-bahaya">
+            Hapus {judul}
+          </button>
+        </FormulirAksi>
+      )}
 
       {daftarGudangStok.length > 0 && (
         <div id="stok" className="kartu">
@@ -99,7 +119,8 @@ export default async function HalamanUbahDataInduk({
               {daftarGudangStok.length > 1 ? (
                 <div className="bidang">
                   <label className="label" htmlFor="gudangId">Gudang *</label>
-                  <PemilihGudang daftarGudang={daftarGudangStok} gudangId={gudangId} />
+                  {/* hanya id, kode, nama: stok bertipe Decimal tidak boleh dikirim ke komponen klien */}
+                  <PemilihGudang daftarGudang={daftarGudangStok.map((g) => ({ id: g.id, kode: g.kode, nama: g.nama }))} gudangId={gudangId} />
                 </div>
               ) : (
                 <input type="hidden" name="gudangId" value={gudangId} />
@@ -177,6 +198,37 @@ export default async function HalamanUbahDataInduk({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Data barang baca saja untuk peran yang hanya menambah barang (Gudang). Hanya kolom fisik yang dibaca dari rekaman,
+ * jadi harga dan akun khusus tidak ikut dirender.
+ */
+function RincianBarang({ rekaman, kelompok }: { rekaman: Record<string, unknown>; kelompok: string | null }) {
+  const teks = (v: unknown) => (v === null || v === undefined || v === "" ? "-" : String(v));
+  const isi: [string, string][] = [
+    ["Kode", teks(rekaman.kode)],
+    ["Nama", teks(rekaman.nama)],
+    ["Jenis", rekaman.jenis === "JASA" ? "Jasa" : "Barang"],
+    ["Kelompok", teks(kelompok)],
+    ["Satuan", teks(rekaman.satuan)],
+    ["Warna", teks(rekaman.warna)],
+    ["Stok minimum", Number(String(rekaman.stokMinimum ?? 0)).toLocaleString("id-ID")],
+    ["Deskripsi", teks(rekaman.deskripsi)],
+  ];
+  return (
+    <div className="kartu max-w-2xl space-y-4">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        {isi.map(([label, nilai]) => (
+          <div key={label} className={label === "Deskripsi" ? "sm:col-span-2" : undefined}>
+            <dt className="text-xs font-semibold text-slate-500">{label}</dt>
+            <dd className="mt-0.5 whitespace-pre-line break-words text-sm text-slate-900">{nilai}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="petunjuk">Data barang diubah Pemilik atau Superadmin. Stok tetap bisa dikoreksi di kartu Stok Barang di bawah.</p>
     </div>
   );
 }
