@@ -51,25 +51,34 @@ export default function DaftarBarang({
     mulai(() => router.replace(s ? `${jalur}?${s}` : jalur, { scroll: false }));
   }
 
-  const pilihan = (nama: keyof NilaiSaringan, label: string, opsi: OpsiSaringan[]) => (
-    <label className="relative shrink-0">
-      <span className="sr-only">{label}</span>
-      <select
-        name={nama}
-        value={saring[nama]}
-        onChange={(e) => arahkan({ [nama]: e.target.value })}
-        className="h-9 max-w-[13rem] appearance-none truncate rounded-full border border-slate-200 bg-white pl-3 pr-8 text-[13px] text-slate-800 md:h-10 md:rounded-lg md:pl-3.5 md:text-sm"
-      >
-        <option value="">{label}: Semua</option>
-        {opsi.map((o) => (
-          <option key={o.nilai} value={o.nilai}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <Ikon nama="expand_more" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 !text-[18px] text-slate-500" />
-    </label>
-  );
+  // Pil saringan: teks yang terlihat ditulis sendiri supaya di HP cukup "Jenis" (Figma 17:3742) dan di layar lebar
+  // "Jenis: Semua" (Figma 17:2415). Select aslinya tetap menutupi pil sehingga papan ketik dan pembaca layar normal.
+  const pilihan = (nama: keyof NilaiSaringan, label: string, opsi: OpsiSaringan[]) => {
+    const terpilih = opsi.find((o) => o.nilai === saring[nama])?.label.replace(/^\u00a0+/, "");
+    return (
+      <label className="relative flex h-8 min-w-0 max-w-[13rem] shrink-0 items-center rounded-full border border-slate-200 bg-white pl-3 pr-7 text-[13px] text-slate-800 focus-within:border-slate-400 focus-within:ring-2 focus-within:ring-slate-200 md:h-10 md:rounded-lg md:pl-3.5 md:pr-8 md:text-sm">
+        <span className="truncate" aria-hidden>
+          <span className={terpilih ? "hidden md:inline" : "md:hidden"}>{terpilih ? `${label}: ` : label}</span>
+          {terpilih ?? <span className="hidden md:inline">{label}: Semua</span>}
+        </span>
+        <select
+          name={nama}
+          aria-label={label}
+          value={saring[nama]}
+          onChange={(e) => arahkan({ [nama]: e.target.value })}
+          className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+        >
+          <option value="">{label}: Semua</option>
+          {opsi.map((o) => (
+            <option key={o.nilai} value={o.nilai}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <Ikon nama="expand_more" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 !text-[18px] text-slate-500" />
+      </label>
+    );
+  };
 
   return (
     <div className="space-y-4">

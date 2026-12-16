@@ -194,7 +194,7 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
         total={total}
         aksi={tombolTambah}
       >
-        <div className="kartu kartu-tabel">
+        <div className="md:overflow-hidden md:rounded-2xl md:border md:border-slate-200/70 md:bg-white md:shadow-[var(--shadow-card)]">
           {/* layar lebar: tabel dengan kepala lengket di dalam kotak gulir */}
           <div className="hidden max-h-[calc(100dvh-17rem)] min-h-[16rem] overflow-auto md:block">
             <table className="tabel">
@@ -246,9 +246,9 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
           </div>
 
           {/* HP: kartu, 30 data per halaman */}
-          <ul className="divide-y divide-slate-100 md:hidden">
+          <ul className="space-y-3 md:hidden">
             {baris.map((b) => (
-              <li key={b.id} className="space-y-1.5 px-4 py-3.5">
+              <li key={b.id} className="space-y-1.5 rounded-2xl border border-slate-200/70 bg-white px-4 py-3.5 shadow-[var(--shadow-card)]">
                 <div className="flex items-start justify-between gap-3">
                   {tautanNama(b, "text-[15px] font-semibold leading-snug text-slate-900")}
                   <span className="shrink-0">{lencanaStatus(b)}</span>
@@ -271,13 +271,13 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
               </li>
             ))}
             {baris.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-slate-400">
+              <li className="rounded-2xl border border-slate-200/70 bg-white px-4 py-8 text-center text-sm text-slate-400">
                 {adaSaringan ? "Tidak ada yang cocok dengan pencarian atau saringan." : `Belum ada ${terbatas ? "barang" : "barang atau jasa"}.`}
               </li>
             )}
           </ul>
 
-          <div className="flex flex-col gap-2 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between md:px-5">
+          <div className="mt-3 flex flex-col gap-2 px-1 text-xs text-slate-500 sm:flex-row md:mt-0 md:border-t md:border-slate-100 md:px-5 md:py-3 sm:items-center sm:justify-between md:px-5">
             <span>
               Menampilkan {dari} sampai {sampai} dari {total.toLocaleString("id-ID")}.{lihatHarga ? " Harga dalam Rupiah." : ""}
             </span>

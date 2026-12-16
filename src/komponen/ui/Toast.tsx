@@ -49,7 +49,7 @@ export default function PenampilToast({ lama = 3500 }: { lama?: number }) {
       {pesan && (
         <div key={pesan.id} role="status" className="muncul pointer-events-auto inline-flex items-center gap-2.5 rounded-xl bg-navy px-4 py-3 text-sm font-medium text-white shadow-lg">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600">
-            <Ikon nama="check" className="!text-[14px] text-white" />
+            <Ikon nama="check_circle" className="!text-[14px] text-white" />
           </span>
           {pesan.teks}
         </div>

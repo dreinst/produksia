@@ -1,5 +1,5 @@
 import type { PeranPengguna } from "@/prisma-klien/enums";
-import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
+import { hanyaTambahBarang, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 
 /*
  * Data menu bilah samping, tanpa basis data dan tanpa React (dipakai BilahSamping.tsx dan skrip/uji-menu.ts).
@@ -222,7 +222,13 @@ export const TAUTAN_ATAS: TautanAtas[] = [
 /** Menyaring grup & tautan sesuai hak; grup tanpa tautan tersisa dibuang. */
 export function saringGrup(daftar: readonly Grup[], pengguna: PenggunaSesi): Grup[] {
   return daftar
-    .map((g) => ({ ...g, tautan: g.tautan.filter((l) => punyaHak(pengguna, l.hak)) }))
+    .map((g) => ({
+      ...g,
+      tautan: g.tautan
+        .filter((l) => punyaHak(pengguna, l.hak))
+        // peran tanpa harga (Gudang) hanya melihat barang fisik, jadi menunya cukup "Barang"
+        .map((l) => (l.href === "/data-induk/barang" && hanyaTambahBarang(pengguna) ? { ...l, label: "Barang" } : l)),
+    }))
     .filter((g) => g.tautan.length > 0);
 }
 
