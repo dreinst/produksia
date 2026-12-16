@@ -20,7 +20,7 @@ import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
 const akhiran = randomBytes(3).toString("hex").toUpperCase();
 const K = `UJI-KB-${akhiran}`;
-const dibuat = { gudangId: "", penyesuaianId: "", kelompokId: "" };
+const dibuat = { gudangId: "", penyesuaianId: "", kelompokId: "", otomatisId: [] as string[] };
 
 const isianUbah = (b: { kode: string; nama: string; jenis: string }, ubah: Record<string, string | number> = {}) =>
   formulir({ kode: b.kode, nama: b.nama, jenis: b.jenis, perusahaanId: "utama", satuan: "pcs", warna: "", hargaBeli: 0, hargaJual: 0, hargaMinimum: 0, stokMinimum: 0, ...ubah });
@@ -104,6 +104,24 @@ async function ujiGantiJenis(akunId: string) {
   pastikan((await baca(polos.kode))?.jenis === "JASA" && (await baca(jasaPolos.kode))?.jenis === "BARANG", "item yang belum dipakai bisa ganti jenis");
 }
 
+// laci tambah barang tidak punya isian Kode: kode kosong diisi server (BRG-nnn untuk barang, JSA-nnn untuk jasa)
+async function ujiKodeOtomatis() {
+  const angkaTerbesar = async (awalan: string) => {
+    const semua = await db.barang.findMany({ where: { kode: { startsWith: awalan } }, select: { kode: true } });
+    return Math.max(0, ...semua.map((b) => b.kode.slice(awalan.length)).filter((a) => /^\d{1,9}$/.test(a)).map(Number));
+  };
+  for (const [peran, jenis, awalan] of [["superadmin", "BARANG", "BRG-"], ["owner", "JASA", "JSA-"], ["gudang", "BARANG", "BRG-"]] as const) {
+    const sebelum = await angkaTerbesar(awalan);
+    const nama = `${K} Otomatis ${peran}`;
+    await sebagai(peran, () =>
+      jalankan(`${peran} menambah ${jenis} tanpa kode`, () => buatDataInduk("barang", formulir({ kode: "", nama, jenis, satuan: "pcs", ...(peran === "gudang" ? {} : { perusahaanId: jenis === "JASA" ? "" : "utama" }) }))),
+    );
+    const b = await db.barang.findFirst({ where: { nama }, select: { id: true, kode: true } });
+    pastikan(b?.kode === `${awalan}${String(sebelum + 1).padStart(3, "0")}`, `kode otomatis ${b?.kode} (sebelumnya terbesar ${awalan}${sebelum})`);
+    if (b) dibuat.otomatisId.push(b.id);
+  }
+}
+
 async function bersihkan() {
   await db.$transaction([
     db.barisPenyesuaianPersediaan.deleteMany({ where: { penyesuaianId: dibuat.penyesuaianId } }),
@@ -111,7 +129,8 @@ async function bersihkan() {
     db.stokBarang.deleteMany({ where: { barang: { kode: { startsWith: K } } } }),
     db.riwayatHargaBarang.deleteMany({ where: { barang: { kode: { startsWith: K } } } }),
     db.pengajuanPerubahan.deleteMany({ where: { barang: { kode: { startsWith: K } } } }),
-    db.barang.deleteMany({ where: { kode: { startsWith: K } } }),
+    db.riwayatHargaBarang.deleteMany({ where: { barangId: { in: dibuat.otomatisId } } }),
+    db.barang.deleteMany({ where: { OR: [{ kode: { startsWith: K } }, { id: { in: dibuat.otomatisId } }] } }),
     db.gudang.deleteMany({ where: { kode: `${K}-GD` } }),
     db.kelompokBarang.deleteMany({ where: { nama: { startsWith: K } } }),
   ]);
@@ -127,6 +146,8 @@ async function main() {
     await ujiTandaHarga();
     console.log("=== 3. Ganti jenis Barang/Jasa ===");
     await ujiGantiJenis(modal.id);
+    console.log("=== 4. Kode otomatis dari laci tambah ===");
+    await ujiKodeOtomatis();
     console.log("SEMUA LULUS");
   } finally {
     await bersihkan();
