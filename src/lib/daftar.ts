@@ -2,7 +2,7 @@
  * Parameter daftar (pencarian + paginasi) yang dibaca dari query string: ?q=teks&hal=2
  * Dipakai semua halaman daftar bersama komponen <KontrolDaftar>.
  */
-export const UKURAN_HALAMAN = 25;
+export const UKURAN_HALAMAN = 30;
 /** Nomor halaman terbesar yang diterima. Di atasnya (atau bukan bilangan bulat aman) dianggap halaman 1, supaya skip tetap muat 64 bit. */
 export const MAKS_HALAMAN = 100_000;
 

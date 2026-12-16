@@ -72,7 +72,7 @@ export default async function HalamanPenawaran({ searchParams }: { searchParams:
         )}
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / nomor cetak / pelanggan…" tambahan={{ proyek: f || undefined }} />
         <div className="bungkus-tabel">
-        <table className="tabel min-w-[36rem]">
+        <table className="tabel tabel-kartu min-w-[36rem]">
         <thead>
           <tr>
             <th>No</th>

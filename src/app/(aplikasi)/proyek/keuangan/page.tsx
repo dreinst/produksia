@@ -88,7 +88,7 @@ export default async function HalamanKeuanganProyek({ searchParams }: { searchPa
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={baris.length} placeholder="Cari kode, nama proyek, atau klien…" tambahan={{ status: status || undefined }} adaSaringan={adaSaringan} />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[60rem]">
+          <table className="tabel tabel-kartu min-w-[60rem]">
             <thead>
               <tr>
                 <th>Proyek</th>

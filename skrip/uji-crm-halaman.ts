@@ -46,10 +46,10 @@ async function main() {
     const baca = (p: Record<string, string | string[] | undefined>, ukuran?: number) => bacaParamDaftar(Promise.resolve(p), ukuran);
     const normal: [Record<string, string | string[] | undefined>, number | undefined, { q: string; hal: number; ambil: number; lewati: number }][] = [
       [{}, undefined, { q: "", hal: 1, ambil: UKURAN_HALAMAN, lewati: 0 }],
-      [{ q: "  budi ", hal: "2" }, undefined, { q: "budi", hal: 2, ambil: 25, lewati: 25 }],
+      [{ q: "  budi ", hal: "2" }, undefined, { q: "budi", hal: 2, ambil: 30, lewati: 30 }],
       [{ hal: "3" }, 50, { q: "", hal: 3, ambil: 50, lewati: 100 }],
-      [{ hal: ["4", "9"], q: ["a", "b"] }, undefined, { q: "a", hal: 4, ambil: 25, lewati: 75 }],
-      [{ hal: "1" }, undefined, { q: "", hal: 1, ambil: 25, lewati: 0 }],
+      [{ hal: ["4", "9"], q: ["a", "b"] }, undefined, { q: "a", hal: 4, ambil: 30, lewati: 90 }],
+      [{ hal: "1" }, undefined, { q: "", hal: 1, ambil: 30, lewati: 0 }],
       [{ hal: String(MAKS_HALAMAN) }, 50, { q: "", hal: MAKS_HALAMAN, ambil: 50, lewati: (MAKS_HALAMAN - 1) * 50 }],
     ];
     for (const [p, u, harap] of normal) {

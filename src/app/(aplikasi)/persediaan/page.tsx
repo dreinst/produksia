@@ -84,7 +84,7 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari kode / nama barang…" />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[48rem]">
+          <table className="tabel tabel-kartu min-w-[48rem]">
             <thead>
               <tr>
                 <th>Kode</th>

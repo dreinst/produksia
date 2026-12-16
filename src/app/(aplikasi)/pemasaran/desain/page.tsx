@@ -99,7 +99,7 @@ export default async function HalamanTugasDesain({ searchParams }: { searchParam
           adaSaringan={adaSaringan}
         />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[56rem]">
+          <table className="tabel tabel-kartu min-w-[56rem]">
             <thead>
               <tr>
                 <th>Tugas</th>

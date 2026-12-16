@@ -56,7 +56,7 @@ export default async function HalamanUangMuka({ searchParams }: { searchParams: 
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / nomor kuitansi / pesanan / pelanggan…" />
         <div className="bungkus-tabel">
-        <table className="tabel min-w-[48rem]">
+        <table className="tabel tabel-kartu min-w-[48rem]">
         <thead>
           <tr>
             <th>No</th>

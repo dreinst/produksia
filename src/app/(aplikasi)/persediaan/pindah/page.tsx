@@ -49,7 +49,7 @@ export default async function HalamanPindahBarang({ searchParams }: { searchPara
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / keterangan / gudang…" />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[44rem]">
+          <table className="tabel tabel-kartu min-w-[44rem]">
             <thead>
               <tr>
                 <th>No</th>

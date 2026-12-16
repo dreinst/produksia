@@ -724,7 +724,7 @@ export function kartuKanbanKonten(k: KontenRingkas, opsi: { lihatDesain: boolean
 }
 
 /**
- * Daftar konten (D6 §6.6) dipaginasi param (25 per halaman), cari judul, caption, dan tagar, urut tanggal terbit naik
+ * Daftar konten (D6 §6.6) dipaginasi param (30 per halaman), cari judul, caption, dan tagar, urut tanggal terbit naik
  * (belum dijadwalkan terakhir) lalu dibuat terbaru.
  */
 export async function kontenDaftar(klien: Klien, saringan: SaringanKonten, param: Pick<ParamDaftar, "q" | "lewati" | "ambil">, perusahaanId?: string | null): Promise<{ total: number; baris: KontenRingkas[] }> {

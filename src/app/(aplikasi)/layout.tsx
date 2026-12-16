@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import KerangkaAplikasi from "@/komponen/KerangkaAplikasi";
+import LabelTabelKartu from "@/komponen/ui/LabelTabelKartu";
 import { db } from "@/lib/db";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
@@ -44,6 +45,7 @@ export default async function TataLetakAplikasi({ children }: { children: ReactN
       bolehGabungan={lingkup.bolehGabungan}
     >
       {children}
+      <LabelTabelKartu />
     </KerangkaAplikasi>
   );
 }

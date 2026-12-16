@@ -111,7 +111,7 @@ export default async function HalamanLead({ searchParams }: { searchParams: Prom
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nama, perusahaan, telepon, email…" tambahan={tambahan} adaSaringan={adaSaringan} />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[56rem]">
+          <table className="tabel tabel-kartu min-w-[56rem]">
             <thead>
               <tr>
                 <th>Nama</th>

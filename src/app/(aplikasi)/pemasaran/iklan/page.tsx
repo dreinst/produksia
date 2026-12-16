@@ -85,7 +85,7 @@ export default async function HalamanIklanMeta({ searchParams }: { searchParams:
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nama kampanye…" tambahan={{ proyek: saringan.proyek || undefined, status: saringan.status || undefined }} adaSaringan={adaSaringan} />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[64rem]">
+          <table className="tabel tabel-kartu min-w-[64rem]">
             <thead>
               <tr>
                 <th>Kampanye</th>

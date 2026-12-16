@@ -49,7 +49,7 @@ export default async function HalamanAsetTetap({ searchParams }: { searchParams:
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari kode / nama aset…" />
         <div className="bungkus-tabel">
-        <table className="tabel min-w-[36rem]">
+        <table className="tabel tabel-kartu min-w-[36rem]">
         <thead>
           <tr>
             <th>Kode</th>

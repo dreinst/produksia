@@ -101,7 +101,7 @@ export default async function HalamanPrive({ searchParams }: { searchParams: Pro
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / pemilik / keterangan" />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[40rem]">
+          <table className="tabel tabel-kartu min-w-[40rem]">
             <thead>
               <tr><th>No</th>{!lp && <th>Perusahaan</th>}<th>Tanggal</th><th>Pemilik</th><th>Dari</th><th>Keterangan</th><th className="text-right">Jumlah</th><th>Jurnal</th><th /></tr>
             </thead>

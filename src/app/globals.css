@@ -243,6 +243,68 @@ body {
   .tabel tbody tr:hover .td-lekat {
     background: var(--color-slate-50, #f8fafc);
   }
+  /* Daftar di HP (tahap 1 butir 5): tabel ber-kelas tabel-kartu tampil sebagai kartu, satu baris satu kartu, 30 data
+     per halaman tetap sama. Label tiap nilai diisi LabelTabelKartu dari judul kolom (atribut data-label). */
+  @media (max-width: 767px) {
+    .kartu-tabel:has(table.tabel-kartu) {
+      @apply border-0 bg-transparent shadow-none rounded-none overflow-visible;
+    }
+    .kartu-tabel:has(table.tabel-kartu) .overflow-x-auto {
+      @apply overflow-visible;
+    }
+    table.tabel-kartu,
+    table.tabel-kartu tbody {
+      @apply block w-full;
+      min-width: 0 !important;
+    }
+    table.tabel-kartu thead {
+      @apply hidden;
+    }
+    table.tabel-kartu tbody tr {
+      @apply mb-3 block rounded-2xl border border-slate-200/70 bg-white px-4 py-3;
+      box-shadow: var(--shadow-card);
+    }
+    table.tabel-kartu tbody tr:hover {
+      @apply bg-white;
+    }
+    table.tabel-kartu td {
+      @apply flex items-start justify-between gap-4 border-0 px-0 py-1 text-right;
+      position: static;
+      box-shadow: none;
+      background: transparent;
+      white-space: normal;
+    }
+    table.tabel-kartu td:first-child {
+      @apply pl-0 text-[14px] font-semibold text-slate-900;
+    }
+    table.tabel-kartu td:last-child {
+      @apply pr-0;
+    }
+    table.tabel-kartu td::before {
+      content: attr(data-label);
+      @apply shrink-0 text-left text-[12px] font-normal text-slate-500;
+    }
+    table.tabel-kartu td[data-label=""],
+    table.tabel-kartu td:not([data-label]) {
+      @apply justify-start;
+    }
+    table.tabel-kartu td[data-label=""]::before,
+    table.tabel-kartu td:not([data-label])::before {
+      content: none;
+    }
+    table.tabel-kartu td:empty {
+      @apply hidden;
+    }
+    table.tabel-kartu td.kosong {
+      @apply block text-center;
+    }
+    table.tabel-kartu td.kosong::before {
+      content: none;
+    }
+    table.tabel-kartu tfoot {
+      @apply block;
+    }
+  }
   .tabel-polos {
     @apply w-full text-left border-collapse text-[13px] text-slate-700;
   }

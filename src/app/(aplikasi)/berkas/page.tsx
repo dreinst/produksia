@@ -29,7 +29,7 @@ import FormulirTautanBagi, { type TautanAktifBerkas } from "@/komponen/berkas/Fo
 import PemilihBerkas from "@/komponen/berkas/PemilihBerkas";
 import { NamaBerkas, TautanAktifSaja, petaTautanAktif } from "@/komponen/berkas/LampiranBerkas";
 
-const UKURAN_HALAMAN_BERKAS = 20;
+const UKURAN_HALAMAN_BERKAS = 30;
 
 type ParamMentah = Record<string, string | string[] | undefined>;
 const satu = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "").trim();
@@ -212,7 +212,7 @@ export default async function HalamanBerkas({ searchParams }: { searchParams: Pr
             )}
             <div className="bungkus-tabel">
               {sampah ? (
-                <table className="tabel min-w-[44rem]">
+                <table className="tabel tabel-kartu min-w-[44rem]">
                   <thead>
                     <tr>
                       <th>Nama</th>
@@ -267,7 +267,7 @@ export default async function HalamanBerkas({ searchParams }: { searchParams: Pr
                   </tbody>
                 </table>
               ) : (
-                <table className="tabel min-w-[60rem]">
+                <table className="tabel tabel-kartu min-w-[60rem]">
                   <thead>
                     <tr>
                       <th>Nama</th>

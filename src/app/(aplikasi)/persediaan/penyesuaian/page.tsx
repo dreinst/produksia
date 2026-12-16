@@ -50,7 +50,7 @@ export default async function HalamanPenyesuaianPersediaan({ searchParams }: { s
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / keterangan / gudang…" />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[40rem]">
+          <table className="tabel tabel-kartu min-w-[40rem]">
             <thead>
               <tr>
                 <th>No</th>

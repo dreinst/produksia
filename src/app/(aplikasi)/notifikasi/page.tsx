@@ -12,7 +12,7 @@ import Ikon from "@/komponen/ui/Ikon";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 
-const UKURAN_HALAMAN_NOTIFIKASI = 20;
+const UKURAN_HALAMAN_NOTIFIKASI = 30;
 
 /** Semua notifikasi milik pengguna yang masuk, lintas perusahaan (D7 §7.5). Tidak ada di menu; dibuka dari lonceng. */
 export default async function HalamanNotifikasi({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

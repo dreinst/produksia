@@ -38,7 +38,7 @@ const satu = (v: string | string[] | undefined) => (typeof v === "string" ? v.tr
 export default async function HalamanTindakLanjut({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("lead.lihat");
   await periksaPengingatTindakLanjut(pengguna.id).catch(() => 0);
-  const param = await bacaParamDaftar(searchParams, 50);
+  const param = await bacaParamDaftar(searchParams, 30);
   const sp = await searchParams;
   const status = STATUS.some((s) => s.nilai === satu(sp.status)) ? satu(sp.status) : "MENUNGGU";
   const milik = satu(sp.milik) === "semua" ? "semua" : "saya";

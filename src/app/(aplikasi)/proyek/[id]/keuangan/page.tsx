@@ -44,7 +44,7 @@ import PanelHargaJualUsulan from "@/komponen/proyek/PanelHargaJualUsulan";
 
 type Tab = "ringkasan" | "anggaran" | "biaya" | "pendapatan" | "bagi-hasil";
 const TAB: Tab[] = ["ringkasan", "anggaran", "biaya", "pendapatan", "bagi-hasil"];
-const UKURAN_BIAYA = 50;
+const UKURAN_BIAYA = 30;
 
 const rp = (v: { toString(): string }) => `Rp ${Number(v.toString()).toLocaleString("id-ID")}`;
 const pct = (v: Desimal | null) => (v === null ? null : Number(v.toString()));

@@ -140,7 +140,7 @@ export default async function HalamanLogAktivitas({ searchParams }: { searchPara
         )}
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / jenis / pengguna…" tambahan={paramSaringanLog(saringan)} />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[40rem]">
+          <table className="tabel tabel-kartu min-w-[40rem]">
             <thead>
               <tr>
                 <th>Waktu</th>

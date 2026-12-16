@@ -164,7 +164,7 @@ export default async function HalamanPerencanaKonten({ searchParams }: { searchP
           adaSaringan={adaSaringan}
         />
         <div className="bungkus-tabel">
-          <table className="tabel min-w-[64rem]">
+          <table className="tabel tabel-kartu min-w-[64rem]">
             <thead>
               <tr>
                 <th>Judul</th>
