@@ -80,7 +80,7 @@ export default async function HalamanUbahDataInduk({
       {config.slug === "barang" && lihatHarga && <PengajuanHargaMinimumMenunggu barangId={id} />}
 
       {bacaSaja ? (
-        <RincianBarang rekaman={rekaman} kelompok={daftarOpsi.kelompokId?.find((o) => o.id === rekaman.kelompokId)?.label ?? null} />
+        <RincianBarang rekaman={ambilKolomFisik(rekaman)} kelompok={daftarOpsi.kelompokId?.find((o) => o.id === rekaman.kelompokId)?.label ?? null} />
       ) : (
       <FormulirDataInduk
         config={config}
@@ -200,6 +200,12 @@ export default async function HalamanUbahDataInduk({
       )}
     </div>
   );
+}
+
+/** Hanya kolom fisik barang yang diteruskan, supaya harga dan akun tidak ikut ke pohon render. */
+function ambilKolomFisik(r: Record<string, unknown>): Record<string, unknown> {
+  const { kode, nama, jenis, satuan, warna, stokMinimum, deskripsi } = r;
+  return { kode, nama, jenis, satuan, warna, stokMinimum: Number(String(stokMinimum ?? 0)), deskripsi };
 }
 
 /**
