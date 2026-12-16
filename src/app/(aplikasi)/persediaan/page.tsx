@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
 import { bacaParamDaftar, cocokTeks } from "@/lib/daftar";
 import { periksaSinkron } from "@/lib/sinkron";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
@@ -13,6 +13,8 @@ import { kunciDiLuar, petaDiLuar } from "@/lib/stok";
 
 export default async function HalamanPersediaan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("persediaan.lihat");
+  // Gudang tidak menerima harga: kolom harga, margin, dan nilai rupiah persediaan tidak dihitung maupun dirender
+  const lihatHarga = bolehLihatHarga(pengguna);
   const param = await bacaParamDaftar(searchParams);
   // Lingkup perusahaan (D1 §7.4, §8.4): stok menurut pemilik barang; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
@@ -24,8 +26,8 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
   const [total, daftarStok, semuaStok, sinkron, diLuar] = await Promise.all([
     db.stokBarang.count({ where }),
     db.stokBarang.findMany({ where, include: { barang: { include: { perusahaan: { select: { kode: true, nama: true, warna: true } } } }, gudang: true }, orderBy: [{ barang: { kode: "asc" } }, { gudang: { kode: "asc" } }], skip: param.lewati, take: param.ambil }),
-    db.stokBarang.findMany({ where: milik, include: { barang: { select: { hargaBeli: true, jenis: true } } } }),
-    perusahaanId ? periksaSinkron(db, { perusahaanId }) : periksaSinkron(db),
+    lihatHarga ? db.stokBarang.findMany({ where: milik, include: { barang: { select: { hargaBeli: true, jenis: true } } } }) : [],
+    !lihatHarga ? null : perusahaanId ? periksaSinkron(db, { perusahaanId }) : periksaSinkron(db),
     petaDiLuar(db),
   ]);
   const nilaiSeluruh = semuaStok.filter((s) => s.barang.jenis === "BARANG").reduce((t, s) => t + Number(s.jumlah) * Number(s.barang.hargaBeli), 0);
@@ -35,7 +37,11 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
       <KepalaHalaman
         jejak={[{ label: "Persediaan" }]}
         judul="Stok per Gudang"
-        subjudul="Jumlah milik perusahaan per gudang (termasuk yang sedang dipinjam ke lokasi event), harga pokok, harga jual, dan margin. Nilai stok harus sama dengan saldo akun Persediaan."
+        subjudul={
+          lihatHarga
+            ? "Jumlah milik perusahaan per gudang (termasuk yang sedang dipinjam ke lokasi event), harga pokok, harga jual, dan margin. Nilai stok harus sama dengan saldo akun Persediaan."
+            : "Jumlah milik perusahaan per gudang, termasuk yang sedang dipinjam ke lokasi event."
+        }
         aksi={
           punyaHak(pengguna, "pindah-barang.buat") || punyaHak(pengguna, "penyesuaian.buat") ? (
             <span className="flex items-center gap-2">
@@ -56,22 +62,24 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="kartu p-5">
-          <div className="teks-label">Nilai persediaan (stok × harga pokok)</div>
-          <div className="font-heading text-2xl font-bold angka mt-1">Rp {nilaiSeluruh.toLocaleString("id-ID")}</div>
-        </div>
-        <div className="kartu p-5">
-          <div className="teks-label">Saldo akun Persediaan (buku besar)</div>
-          <div className="font-heading text-2xl font-bold angka mt-1">Rp {Number(sinkron.persediaan.bukuBesar).toLocaleString("id-ID")}</div>
-        </div>
-        <div className={`kartu p-5 ${sinkron.persediaan.sinkron ? "border-emerald-200" : "border-rose-300"}`}>
-          <div className="teks-label">Sinkronisasi</div>
-          <div className={`font-heading text-2xl font-bold mt-1 ${sinkron.persediaan.sinkron ? "text-emerald-700" : "text-rose-700"}`}>
-            {sinkron.persediaan.sinkron ? "Sinkron" : `Selisih Rp ${Number(sinkron.persediaan.selisih).toLocaleString("id-ID")}`}
+      {sinkron && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="kartu p-5">
+            <div className="teks-label">Nilai persediaan (stok × harga pokok)</div>
+            <div className="font-heading text-2xl font-bold angka mt-1">Rp {nilaiSeluruh.toLocaleString("id-ID")}</div>
+          </div>
+          <div className="kartu p-5">
+            <div className="teks-label">Saldo akun Persediaan (buku besar)</div>
+            <div className="font-heading text-2xl font-bold angka mt-1">Rp {Number(sinkron.persediaan.bukuBesar).toLocaleString("id-ID")}</div>
+          </div>
+          <div className={`kartu p-5 ${sinkron.persediaan.sinkron ? "border-emerald-200" : "border-rose-300"}`}>
+            <div className="teks-label">Sinkronisasi</div>
+            <div className={`font-heading text-2xl font-bold mt-1 ${sinkron.persediaan.sinkron ? "text-emerald-700" : "text-rose-700"}`}>
+              {sinkron.persediaan.sinkron ? "Sinkron" : `Selisih Rp ${Number(sinkron.persediaan.selisih).toLocaleString("id-ID")}`}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari kode / nama barang…" />
@@ -87,10 +95,14 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
                 <th className="text-right">Di lokasi</th>
                 <th className="text-right">Tersedia</th>
                 <th>Satuan</th>
-                <th className="text-right">Harga pokok</th>
-                <th className="text-right">Harga jual</th>
-                <th className="text-right">Margin</th>
-                <th className="text-right">Nilai</th>
+                {lihatHarga && (
+                  <>
+                    <th className="text-right">Harga pokok</th>
+                    <th className="text-right">Harga jual</th>
+                    <th className="text-right">Margin</th>
+                    <th className="text-right">Nilai</th>
+                  </>
+                )}
                 <th>Status</th>
               </tr>
             </thead>
@@ -118,16 +130,20 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
                     <td className="text-right angka text-slate-500">{dipinjam > 0 ? dipinjam.toLocaleString("id-ID") : "-"}</td>
                     <td className="text-right angka">{tersedia.toLocaleString("id-ID")}</td>
                     <td className="text-slate-500">{s.barang.satuan}</td>
-                    <td className="text-right angka">{hargaPokok.toLocaleString("id-ID")}</td>
-                    <td className="text-right angka">
-                      {hargaJual.toLocaleString("id-ID")}
-                      {hargaMinimum > 0 && <div className="text-xs text-slate-400">min. {hargaMinimum.toLocaleString("id-ID")}</div>}
-                    </td>
-                    <td className={`text-right angka ${margin < 0 ? "text-rose-700" : margin > 0 ? "text-emerald-700" : ""}`}>
-                      {margin.toLocaleString("id-ID")}
-                      {marginPersen !== null && <div className="text-xs text-slate-400">{marginPersen.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</div>}
-                    </td>
-                    <td className="text-right angka">{nilai.toLocaleString("id-ID")}</td>
+                    {lihatHarga && (
+                      <>
+                        <td className="text-right angka">{hargaPokok.toLocaleString("id-ID")}</td>
+                        <td className="text-right angka">
+                          {hargaJual.toLocaleString("id-ID")}
+                          {hargaMinimum > 0 && <div className="text-xs text-slate-400">min. {hargaMinimum.toLocaleString("id-ID")}</div>}
+                        </td>
+                        <td className={`text-right angka ${margin < 0 ? "text-rose-700" : margin > 0 ? "text-emerald-700" : ""}`}>
+                          {margin.toLocaleString("id-ID")}
+                          {marginPersen !== null && <div className="text-xs text-slate-400">{marginPersen.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</div>}
+                        </td>
+                        <td className="text-right angka">{nilai.toLocaleString("id-ID")}</td>
+                      </>
+                    )}
                     <td>
                       {minimum > 0 && jumlah < minimum ? (
                         <span className="lencana lencana-rose">Di bawah minimum {minimum.toLocaleString("id-ID")}</span>
@@ -144,7 +160,7 @@ export default async function HalamanPersediaan({ searchParams }: { searchParams
               })}
               {daftarStok.length === 0 && (
                 <tr>
-                  <td colSpan={perusahaanId ? 12 : 13} className="kosong">
+                  <td colSpan={(perusahaanId ? 12 : 13) - (lihatHarga ? 0 : 4)} className="kosong">
                     {param.q ? "Tidak ada yang cocok dengan pencarian." : "Belum ada stok. Isi saldo awal lewat Penyesuaian Stok."}
                   </td>
                 </tr>

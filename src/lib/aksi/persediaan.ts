@@ -1,6 +1,7 @@
 "use server";
 
 import { wajibHakAksi } from "@/lib/otentikasi";
+import { PESAN_HARGA_DITOLAK, bolehLihatHarga, pesanHargaPokokBelumAda } from "@/lib/hakAkses";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -52,6 +53,9 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
   if (!gudangId) throw new Error("Gudang wajib dipilih");
   if (!akunLawanId) throw new Error("Akun lawan wajib dipilih (Modal untuk saldo awal, Selisih Persediaan untuk opname)");
   const daftarBaris = bacaBaris(dataFormulir.get("baris"));
+  // Gudang tidak mengisi harga (bolehLihatHarga): harga satuan yang terkirim ditolak, nilainya selalu harga pokok dari server
+  const lihatHarga = bolehLihatHarga(pengguna);
+  if (!lihatHarga && daftarBaris.some((b) => b.hargaSatuan !== null)) throw new Error(PESAN_HARGA_DITOLAK);
   await pastikanAkunRinci(db, [akunLawanId]);
 
   // Alur persetujuan: penyesuaian stok adalah satu-satunya dokumen yang MUTASI FISIKNYA juga ditahan
@@ -86,7 +90,7 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
       // barang bertambah: boleh memberi harga pokok sendiri (saldo awal); berkurang: selalu harga pokok saat ini
       const hargaSatuan = selisih.gt(0) && b.hargaSatuan && b.hargaSatuan.gt(0) ? b.hargaSatuan : D(barang.hargaBeli);
       if (selisih.gt(0) && hargaSatuan.lte(0)) {
-        throw new Error(`Harga pokok ${barang.kode} - ${barang.nama} belum ada; isi harga satuan pada baris penyesuaian`);
+        throw new Error(lihatHarga ? `Harga pokok ${barang.kode} - ${barang.nama} belum ada; isi harga satuan pada baris penyesuaian` : pesanHargaPokokBelumAda(`${barang.kode} - ${barang.nama}`));
       }
 
       if (!perluPersetujuan) {

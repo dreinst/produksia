@@ -378,6 +378,30 @@ export function ambilKonfigurasiEntitas(slug: string) {
   return entitasDataInduk.find((e) => e.slug === slug);
 }
 
+/** Kolom harga di model Barang. Peran tanpa harga (bolehLihatHarga di src/lib/hakAkses.ts) tidak menerima maupun mengirimnya. */
+export const BIDANG_HARGA_BARANG: readonly string[] = ["hargaBeli", "hargaJual", "hargaMinimum"];
+/** Jumlah Awal dinilai dengan Harga Beli, jadi ikut tersembunyi bagi peran tanpa harga. */
+const BIDANG_JUMLAH_AWAL: readonly string[] = ["jumlahAwal", "gudangAwalId", "akunLawanAwalId"];
+
+/**
+ * Konfigurasi yang boleh dikirim ke peramban peran tanpa harga: bidang dan kolom harga Barang dibuang. Entitas lain tidak
+ * punya harga, jadi dikembalikan apa adanya.
+ */
+export function konfigurasiTanpaHarga(config: KonfigurasiEntitas): KonfigurasiEntitas {
+  if (config.slug !== "barang") return config;
+  const buang = new Set([...BIDANG_HARGA_BARANG, ...BIDANG_JUMLAH_AWAL]);
+  return { ...config, bidang: config.bidang.filter((b) => !buang.has(b.nama)), kolom: config.kolom.filter((k) => !buang.has(k.key)) };
+}
+
+/**
+ * Rekaman untuk props formulir peran tanpa harga: hanya kolom yang ada di konfigurasi (sudah tanpa harga), jadi kolom
+ * lain di model Barang tidak ikut terkirim ke peramban.
+ */
+export function rekamanUntukFormulir(rekaman: Record<string, unknown>, config: KonfigurasiEntitas): Record<string, unknown> {
+  const nama = new Set(["id", ...config.bidang.map((b) => b.nama)]);
+  return Object.fromEntries(Object.entries(rekaman).filter(([k]) => nama.has(k) && !BIDANG_HARGA_BARANG.includes(k)));
+}
+
 export function ambilNilai(obj: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((acc, key) => {
     if (acc && typeof acc === "object") {

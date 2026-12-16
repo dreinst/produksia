@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 
-type OpsiBarang = { id: string; kode: string; nama: string; satuan: string; hargaBeli: number };
+/** hargaBeli tidak dikirim untuk peran tanpa harga (Gudang); kolom harga dan nilai lalu disembunyikan. */
+type OpsiBarang = { id: string; kode: string; nama: string; satuan: string; hargaBeli?: number };
 /** stok[gudangId][barangId] = jumlah saat ini */
 type PetaStok = Record<string, Record<string, number>>;
 type Baris = { barangId: string; jumlahSesudah: number; hargaSatuan: string };
 
-export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangId }: { daftarBarang: OpsiBarang[]; petaStok: PetaStok; gudangId: string }) {
+export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangId, tanpaHarga = false }: { daftarBarang: OpsiBarang[]; petaStok: PetaStok; gudangId: string; tanpaHarga?: boolean }) {
   const [isian, setIsian] = useState<Baris[]>([{ barangId: "", jumlahSesudah: 0, hargaSatuan: "" }]);
   const stokDi = (barangId: string) => petaStok[gudangId]?.[barangId] ?? 0;
 
@@ -21,7 +22,7 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
       const barang = daftarBarang.find((b) => b.id === r.barangId)!;
       const sebelum = stokDi(r.barangId);
       const selisih = r.jumlahSesudah - sebelum;
-      const harga = selisih > 0 && Number(r.hargaSatuan) > 0 ? Number(r.hargaSatuan) : barang.hargaBeli;
+      const harga = selisih > 0 && Number(r.hargaSatuan) > 0 ? Number(r.hargaSatuan) : (barang.hargaBeli ?? 0);
       return { selisih, nilai: selisih * harga };
     });
   const totalNilai = ringkasan.reduce((s, r) => s + r.nilai, 0);
@@ -46,7 +47,7 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
                     value={r.barangId}
                     onChange={(e) => {
                       const b = daftarBarang.find((x) => x.id === e.target.value);
-                      ubah(i, { barangId: e.target.value, jumlahSesudah: b ? stokDi(b.id) : 0, hargaSatuan: b && b.hargaBeli > 0 ? String(b.hargaBeli) : "" });
+                      ubah(i, { barangId: e.target.value, jumlahSesudah: b ? stokDi(b.id) : 0, hargaSatuan: !tanpaHarga && b?.hargaBeli ? String(b.hargaBeli) : "" });
                     }}
                   >
                     <option value="">-</option>
@@ -87,21 +88,23 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
                     {selisih.toLocaleString("id-ID")}
                   </div>
                 </div>
-                <div className="bidang">
-                  <label className="label text-xs" htmlFor={`harga-${i}`}>Harga pokok satuan</label>
-                  <input
-                    id={`harga-${i}`}
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    className="isian isian-kecil w-full"
-                    placeholder={barang ? String(barang.hargaBeli) : ""}
-                    value={r.hargaSatuan}
-                    disabled={selisih <= 0}
-                    title={selisih <= 0 ? "Pengurangan selalu memakai harga pokok rata-rata saat ini" : "Harga pokok barang yang masuk (untuk saldo awal)"}
-                    onChange={(e) => ubah(i, { hargaSatuan: e.target.value })}
-                  />
-                </div>
+                {!tanpaHarga && (
+                  <div className="bidang">
+                    <label className="label text-xs" htmlFor={`harga-${i}`}>Harga pokok satuan</label>
+                    <input
+                      id={`harga-${i}`}
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      className="isian isian-kecil w-full"
+                      placeholder={barang ? String(barang.hargaBeli) : ""}
+                      value={r.hargaSatuan}
+                      disabled={selisih <= 0}
+                      title={selisih <= 0 ? "Pengurangan selalu memakai harga pokok rata-rata saat ini" : "Harga pokok barang yang masuk (untuk saldo awal)"}
+                      onChange={(e) => ubah(i, { hargaSatuan: e.target.value })}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -118,7 +121,7 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
                 <th className="w-28 text-right">Stok sekarang</th>
                 <th className="w-32">Jumlah sesudah</th>
                 <th className="w-28 text-right">Selisih</th>
-                <th className="w-36">Harga pokok satuan</th>
+                {!tanpaHarga && <th className="w-36">Harga pokok satuan</th>}
                 <th />
               </tr>
             </thead>
@@ -135,7 +138,7 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
                         value={r.barangId}
                         onChange={(e) => {
                           const b = daftarBarang.find((x) => x.id === e.target.value);
-                          ubah(i, { barangId: e.target.value, jumlahSesudah: b ? stokDi(b.id) : 0, hargaSatuan: b && b.hargaBeli > 0 ? String(b.hargaBeli) : "" });
+                          ubah(i, { barangId: e.target.value, jumlahSesudah: b ? stokDi(b.id) : 0, hargaSatuan: !tanpaHarga && b?.hargaBeli ? String(b.hargaBeli) : "" });
                         }}
                       >
                         <option value="">-</option>
@@ -156,19 +159,21 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
                       {selisih > 0 ? "+" : ""}
                       {selisih.toLocaleString("id-ID")}
                     </td>
-                    <td>
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        className="isian isian-kecil"
-                        placeholder={barang ? String(barang.hargaBeli) : ""}
-                        value={r.hargaSatuan}
-                        disabled={selisih <= 0}
-                        title={selisih <= 0 ? "Pengurangan selalu memakai harga pokok rata-rata saat ini" : "Harga pokok barang yang masuk (untuk saldo awal)"}
-                        onChange={(e) => ubah(i, { hargaSatuan: e.target.value })}
-                      />
-                    </td>
+                    {!tanpaHarga && (
+                      <td>
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          className="isian isian-kecil"
+                          placeholder={barang ? String(barang.hargaBeli) : ""}
+                          value={r.hargaSatuan}
+                          disabled={selisih <= 0}
+                          title={selisih <= 0 ? "Pengurangan selalu memakai harga pokok rata-rata saat ini" : "Harga pokok barang yang masuk (untuk saldo awal)"}
+                          onChange={(e) => ubah(i, { hargaSatuan: e.target.value })}
+                        />
+                      </td>
+                    )}
                     <td>
                       <button type="button" onClick={() => setIsian((s) => s.filter((_, idx) => idx !== i))} className="tombol-tautan-bahaya">
                         Hapus
@@ -185,10 +190,12 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
         <button type="button" onClick={() => setIsian((s) => [...s, { barangId: "", jumlahSesudah: 0, hargaSatuan: "" }])} className="tombol-tautan">
           + Tambah baris
         </button>
-        <div className="text-sm">
-          Nilai penyesuaian:{" "}
-          <span className={`angka font-semibold ${totalNilai >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{totalNilai.toLocaleString("id-ID")}</span>
-        </div>
+        {!tanpaHarga && (
+            <div className="text-sm">
+              Nilai penyesuaian:{" "}
+              <span className={`angka font-semibold ${totalNilai >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{totalNilai.toLocaleString("id-ID")}</span>
+            </div>
+        )}
       </div>
     </div>
   );

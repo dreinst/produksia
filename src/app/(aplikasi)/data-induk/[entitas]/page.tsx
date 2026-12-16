@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import FormulirDataInduk from "@/komponen/data-induk/FormulirDataInduk";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
-import { ambilKonfigurasiEntitas, ambilNilai } from "@/lib/konfigurasiDataInduk";
+import { ambilKonfigurasiEntitas, ambilNilai, konfigurasiTanpaHarga } from "@/lib/konfigurasiDataInduk";
 import { ambilDaftarOpsi, delegasiBaca, includeUntukKolom, wherePencarian } from "@/lib/dataInduk";
 import { bacaParamDaftar } from "@/lib/daftar";
 import { buatDataIndukFormulir, hapusDataIndukFormulir } from "@/lib/aksi/dataInduk";
 import { wajibHak } from "@/lib/otentikasi";
-import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
 import PengajuanHargaMinimumMenunggu from "@/komponen/persetujuan/PengajuanHargaMinimumMenunggu";
 import { lingkupPerusahaan, saringMilikAtauBersama, saringPerusahaan } from "@/lib/perusahaan";
@@ -21,11 +21,14 @@ export default async function HalamanDataInduk({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { entitas } = await params;
-  const config = ambilKonfigurasiEntitas(entitas);
-  if (!config) notFound();
+  const configLengkap = ambilKonfigurasiEntitas(entitas);
+  if (!configLengkap) notFound();
   const hak = hakDataInduk(entitas);
   const pengguna = await wajibHak(hak.lihat);
   const bolehTulis = punyaHak(pengguna, hak.tulis);
+  // Gudang tidak menerima harga sama sekali: kolom dan isian harga dibuang sebelum dirender (src/lib/hakAkses.ts)
+  const lihatHarga = bolehLihatHarga(pengguna);
+  const config = lihatHarga ? configLengkap : konfigurasiTanpaHarga(configLengkap);
 
   const param = await bacaParamDaftar(searchParams);
   // data induk berpemilik disaring lingkup perusahaan aktif (D1 §3.2, §3.5); gabungan tanpa saringan
@@ -67,7 +70,7 @@ export default async function HalamanDataInduk({
         )}
       </div>
 
-      {entitas === "barang" && <PengajuanHargaMinimumMenunggu />}
+      {entitas === "barang" && lihatHarga && <PengajuanHargaMinimumMenunggu />}
 
       {bolehTulis && (
         <FormulirDataInduk

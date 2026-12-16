@@ -7,12 +7,12 @@ import { PemilihGudang } from "@/komponen/persediaan/EditorBarisPeminjaman";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import PanelKaryawan from "@/komponen/sdm/PanelKaryawan";
 import PemilihFoto from "@/komponen/ui/PemilihFoto";
-import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
+import { ambilKonfigurasiEntitas, konfigurasiTanpaHarga, rekamanUntukFormulir } from "@/lib/konfigurasiDataInduk";
 import { ambilDaftarOpsi, delegasiBaca } from "@/lib/dataInduk";
 import { hapusFotoBarangFormulir, ubahDataIndukFormulir, ubahStokBarangFormulir, unggahFotoBarangFormulir } from "@/lib/aksi/dataInduk";
 import { buatLaporanKerusakanFormulir } from "@/lib/aksi/kerusakan";
 import { wajibHak } from "@/lib/otentikasi";
-import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
 import PengajuanHargaMinimumMenunggu from "@/komponen/persetujuan/PengajuanHargaMinimumMenunggu";
 import { PERUSAHAAN_UTAMA, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
@@ -25,9 +25,12 @@ export default async function HalamanUbahDataInduk({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { entitas, id } = await params;
-  const config = ambilKonfigurasiEntitas(entitas);
-  if (!config) notFound();
+  const configLengkap = ambilKonfigurasiEntitas(entitas);
+  if (!configLengkap) notFound();
   const pengguna = await wajibHak(hakDataInduk(entitas).tulis);
+  // Gudang tidak menerima harga sama sekali: isian harga dibuang dan formulir hanya menerima kolom yang ditampilkan
+  const lihatHarga = bolehLihatHarga(pengguna);
+  const config = lihatHarga ? configLengkap : konfigurasiTanpaHarga(configLengkap);
 
   const rekaman = await delegasiBaca(config.model).findUnique({ where: { id } });
   if (!rekaman || !(await bolehAksesPerusahaan(typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null))) notFound();
@@ -71,12 +74,12 @@ export default async function HalamanUbahDataInduk({
         }
       />
 
-      {config.slug === "barang" && <PengajuanHargaMinimumMenunggu barangId={id} />}
+      {config.slug === "barang" && lihatHarga && <PengajuanHargaMinimumMenunggu barangId={id} />}
 
       <FormulirDataInduk
         config={config}
         daftarOpsi={daftarOpsi}
-        nilai={rekaman}
+        nilai={lihatHarga ? rekaman : rekamanUntukFormulir(rekaman, config)}
         kecualiId={id}
         aksi={ubahDataIndukFormulir.bind(null, entitas, id)}
         labelTombol="Simpan perubahan"

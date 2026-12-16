@@ -227,19 +227,26 @@ async function main() {
     // isian formulir ubah lengkap (bidang kosong = dihapus), harga hanya ikut bila disebut
     const isiBarang = (ubah: Record<string, string | number>) =>
       formulir({ kode: gdg.kode, nama: gdg.nama, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs", warna: "", hargaBeli: 0, stokMinimum: 0, ...ubah });
+    // Gudang tidak menerima harga sama sekali (tahap 1 butir 1): formulirnya tanpa isian harga, dan harga apa pun yang
+    // terkirim ditolak, termasuk nilai yang sama dengan nilai lama (kalau diterima, Gudang bisa menebak harga lewat galat)
+    const isiBarangGudang = (ubah: Record<string, string | number>) =>
+      formulir({ kode: gdg.kode, nama: gdg.nama, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs", warna: "", stokMinimum: 0, ...ubah });
+    const DITOLAK_GUDANG = "tidak mengisi harga";
     const bacaGdg = () => db.barang.findUniqueOrThrow({ where: { id: gdg.id } });
-    await denganPeran("GUDANG", () => harusDitolak("Gudang mengubah harga jual", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: 150_000, hargaMinimum: 80_000 })), "hanya bisa diisi pengguna dengan hak"));
-    await denganPeran("GUDANG", () => harusDitolak("Gudang mengubah harga minimum", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: 100_000, hargaMinimum: 50_000 })), "hanya bisa diisi pengguna dengan hak"));
-    await denganPeran("GUDANG", () => harusDitolak("Gudang mengosongkan harga jual (jadi 0)", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: "", hargaMinimum: 80_000 })), "hanya bisa diisi pengguna dengan hak"));
+    await denganPeran("GUDANG", () => harusDitolak("Gudang mengubah harga jual", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: 150_000, hargaMinimum: 80_000 })), DITOLAK_GUDANG));
+    await denganPeran("GUDANG", () => harusDitolak("Gudang mengubah harga minimum", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: 100_000, hargaMinimum: 50_000 })), DITOLAK_GUDANG));
+    await denganPeran("GUDANG", () => harusDitolak("Gudang mengosongkan harga jual (jadi 0)", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: "", hargaMinimum: 80_000 })), DITOLAK_GUDANG));
     let g = await bacaGdg();
     pastikan(sama(g.hargaJual, 100_000) && sama(g.hargaMinimum, 80_000), "harga tetap 100 rb dan minimum 80 rb");
-    await denganPeran("GUDANG", () => jalankan("Gudang mengubah warna tanpa isian harga (formulir terkunci)", () => ubahDataInduk("barang", gdg.id, isiBarang({ warna: "Hitam", stokMinimum: 5 }))));
+    await denganPeran("GUDANG", () => jalankan("Gudang mengubah warna tanpa isian harga (formulir tanpa harga)", () => ubahDataInduk("barang", gdg.id, isiBarangGudang({ warna: "Hitam", stokMinimum: 5 }))));
     g = await bacaGdg();
     pastikan(g.warna === "Hitam" && sama(g.stokMinimum, 5) && sama(g.hargaJual, 100_000) && sama(g.hargaMinimum, 80_000), "warna dan stok minimum berubah, harga tidak berubah");
-    await denganPeran("GUDANG", () => jalankan("Gudang mengirim harga yang sama sambil mengubah satuan", () => ubahDataInduk("barang", gdg.id, isiBarang({ satuan: "roll", warna: "Hitam", stokMinimum: 5, hargaJual: "100000.00", hargaMinimum: 80_000 }))));
+    await denganPeran("GUDANG", () => harusDitolak("Gudang mengirim harga yang sama sambil mengubah satuan", () => ubahDataInduk("barang", gdg.id, isiBarang({ satuan: "roll", warna: "Hitam", stokMinimum: 5, hargaJual: "100000.00", hargaMinimum: 80_000 })), DITOLAK_GUDANG));
+    pastikan((await bacaGdg()).satuan === "pcs", "harga yang sama pun ditolak, satuan belum berubah");
+    await denganPeran("GUDANG", () => jalankan("Gudang mengubah satuan tanpa isian harga", () => ubahDataInduk("barang", gdg.id, isiBarangGudang({ satuan: "roll", warna: "Hitam", stokMinimum: 5 }))));
     g = await bacaGdg();
     pastikan(g.satuan === "roll" && sama(g.hargaJual, 100_000), "satuan berubah, harga tetap");
-    await denganPeran("GUDANG", () => harusDitolak("Gudang menambah barang berharga jual", () => buatDataInduk("barang", formulir({ kode: `${K}-GDG2`, nama: `${K} Lakban`, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs", hargaJual: 5_000 })), "hanya bisa diisi pengguna dengan hak"));
+    await denganPeran("GUDANG", () => harusDitolak("Gudang menambah barang berharga jual", () => buatDataInduk("barang", formulir({ kode: `${K}-GDG2`, nama: `${K} Lakban`, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs", hargaJual: 5_000 })), DITOLAK_GUDANG));
     await denganPeran("GUDANG", () => jalankan("Gudang menambah barang tanpa harga", () => buatDataInduk("barang", formulir({ kode: `${K}-GDG3`, nama: `${K} Lakban`, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs" }))));
     const g3 = await db.barang.findUnique({ where: { kode: `${K}-GDG3` } });
     pastikan(!!g3 && sama(g3.hargaJual, 0) && !(await db.barang.findUnique({ where: { kode: `${K}-GDG2` } })), "barang tanpa harga tersimpan berharga 0, barang berharga tidak tersimpan");

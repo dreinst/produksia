@@ -445,6 +445,22 @@ export type PenggunaSesi = {
   hak: readonly Hak[];
 };
 
+/**
+ * Peran yang sama sekali tidak menerima harga: harga beli, harga jual, harga minimum, harga pokok, margin, dan nilai
+ * rupiah persediaan (keputusan Andrew 16 Des 2026: Gudang murni urusan fisik). Ditentukan peran utama, jadi tidak bisa
+ * dibuka lewat Pengaturan › Hak Akses. Kru dan Guest ikut karena juga peran lapangan. Penyaringannya di server: halaman
+ * tidak mengirim angkanya ke peramban (HTML maupun payload RSC) dan aksi server menolak harga yang dikirim peran ini.
+ */
+export const PERAN_TANPA_HARGA: readonly PeranPengguna[] = ["GUDANG", "KRU", "GUEST"];
+export function bolehLihatHarga(pengguna: Pick<PenggunaSesi, "peran">): boolean {
+  return !PERAN_TANPA_HARGA.includes(pengguna.peran);
+}
+export const PESAN_HARGA_DITOLAK = "Peran ini tidak mengisi harga. Harga barang diisi Admin atau Pemilik.";
+/** Stok bertambah dinilai dengan harga pokok; bagi peran tanpa harga pesannya tidak menyuruh mengisi harga. */
+export function pesanHargaPokokBelumAda(label: string): string {
+  return `Harga pokok ${label} belum ditetapkan, jadi stok yang bertambah belum bisa dinilai. Minta Admin atau Pemilik menetapkannya lebih dulu.`;
+}
+
 /** Peran utama diikuti peran tambahan yang sah. */
 export function peranEfektif(p: Pick<PenggunaSesi, "peran" | "peranTambahan">): PeranPengguna[] {
   return [p.peran, ...peranTambahanSah(p.peran, p.peranTambahan)];

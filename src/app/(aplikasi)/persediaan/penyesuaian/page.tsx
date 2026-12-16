@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
 import { bacaParamDaftar, cocokTeks } from "@/lib/daftar";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -14,6 +14,8 @@ import { SelPersetujuan } from "@/komponen/KontrolPersetujuan";
 export default async function HalamanPenyesuaianPersediaan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("penyesuaian.lihat");
   const bolehHapus = punyaHak(pengguna, "penyesuaian.hapus");
+  // Gudang tidak menerima nilai rupiah penyesuaian (src/lib/hakAkses.ts, bolehLihatHarga)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const param = await bacaParamDaftar(searchParams);
   // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
@@ -58,7 +60,7 @@ export default async function HalamanPenyesuaianPersediaan({ searchParams }: { s
                 <th>Keterangan</th>
                 <th>Akun lawan</th>
                 <th className="text-right">Baris</th>
-                <th className="text-right">Nilai</th>
+                {lihatHarga && <th className="text-right">Nilai</th>}
                 <th>Jurnal</th>
                 <th>Persetujuan</th>
                 <th className="th-lekat" />
@@ -76,7 +78,7 @@ export default async function HalamanPenyesuaianPersediaan({ searchParams }: { s
                     <td className="text-slate-600">{p.keterangan ?? "-"}</td>
                     <td className="text-slate-500">{p.akunLawan.kode} - {p.akunLawan.nama}</td>
                     <td className="text-right angka">{p.baris.length}</td>
-                    <td className={`text-right angka font-semibold ${nilai < 0 ? "text-rose-700" : "text-emerald-700"}`}>{nilai.toLocaleString("id-ID")}</td>
+                    {lihatHarga && <td className={`text-right angka font-semibold ${nilai < 0 ? "text-rose-700" : "text-emerald-700"}`}>{nilai.toLocaleString("id-ID")}</td>}
                     <td className="mono text-slate-500">{p.jurnal?.nomor ?? "-"}</td>
                     <td>
                       <SelPersetujuan
@@ -96,7 +98,7 @@ export default async function HalamanPenyesuaianPersediaan({ searchParams }: { s
               })}
               {daftar.length === 0 && (
                 <tr>
-                  <td colSpan={perusahaanId ? 10 : 11} className="kosong">
+                  <td colSpan={(perusahaanId ? 10 : 11) - (lihatHarga ? 0 : 1)} className="kosong">
                     {param.q ? "Tidak ada yang cocok dengan pencarian." : "Belum ada penyesuaian."}
                   </td>
                 </tr>

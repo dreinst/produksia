@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { lingkupArsip, lingkupPerusahaan, saringMilikAtauBersama } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
+import { bolehLihatHarga } from "@/lib/hakAkses";
 import { buatPenyesuaianPersediaanFormulir } from "@/lib/aksi/persediaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -8,7 +9,9 @@ import EditorBarisPenyesuaian from "@/komponen/persediaan/EditorBarisPenyesuaian
 import PesanLingkupArsip from "@/komponen/PesanLingkupArsip";
 
 export default async function HalamanPenyesuaianBaru({ searchParams }: { searchParams: Promise<{ gudangId?: string }> }) {
-  await wajibHak("penyesuaian.buat");
+  const pengguna = await wajibHak("penyesuaian.buat");
+  // Gudang tidak menerima harga: harga pokok tidak dikirim, server yang menilai selisihnya (src/lib/aksi/persediaan.ts)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const { gudangId } = await searchParams;
   // Dokumen persediaan milik pemilik barang (P13): lingkup satu perusahaan = barang, gudang, dan akun lawan miliknya atau
   // bersama; gabungan = semua, yang berpemilik diberi akhiran kode. Barang perusahaan arsip tidak ditawarkan (ditolak server).
@@ -35,7 +38,7 @@ export default async function HalamanPenyesuaianBaru({ searchParams }: { searchP
       <KepalaHalaman
         jejak={[{ label: "Persediaan" }, { label: "Penyesuaian Stok", href: "/persediaan/penyesuaian" }]}
         judul="Penyesuaian Stok Baru"
-        subjudul="Isi jumlah sesudah penyesuaian; selisihnya dinilai dengan harga pokok dan dijurnal ke akun lawan. Jumlah stok mencakup barang yang sedang dipinjam ke lokasi event, jadi saat opname hitung fisik di gudang ditambah yang masih di luar. Barang pinjaman yang hilang dikurangi di sini lalu ditautkan ke dokumen peminjamannya."
+        subjudul={`Isi jumlah sesudah penyesuaian; selisihnya dinilai dengan harga pokok${lihatHarga ? "" : " oleh sistem"} dan dijurnal ke akun lawan. Jumlah stok mencakup barang yang sedang dipinjam ke lokasi event, jadi saat opname hitung fisik di gudang ditambah yang masih di luar. Barang pinjaman yang hilang dikurangi di sini lalu ditautkan ke dokumen peminjamannya.`}
       />
 
       {arsip ? (
@@ -94,7 +97,8 @@ export default async function HalamanPenyesuaianBaru({ searchParams }: { searchP
           <EditorBarisPenyesuaian
             gudangId={gudangTerpilih.id}
             petaStok={petaStok}
-            daftarBarang={daftarBarang.map((b) => ({ id: b.id, kode: b.kode, nama: `${b.nama}${akhiran(b.perusahaan)}`, satuan: b.satuan, hargaBeli: Number(b.hargaBeli) }))}
+            daftarBarang={daftarBarang.map((b) => ({ id: b.id, kode: b.kode, nama: `${b.nama}${akhiran(b.perusahaan)}`, satuan: b.satuan, ...(lihatHarga ? { hargaBeli: Number(b.hargaBeli) } : {}) }))}
+            tanpaHarga={!lihatHarga}
           />
 
           <div className="md:col-span-2">

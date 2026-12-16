@@ -6,9 +6,9 @@ import { redirect } from "next/navigation";
 import type { Prisma } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir } from "@/lib/statusFormulir";
-import { BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
+import { BIDANG_HARGA_BARANG, BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { hakDataInduk, labelHak, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
+import { PESAN_HARGA_DITOLAK, bolehLihatHarga, hakDataInduk, labelHak, pesanHargaPokokBelumAda, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { D, bacaUang, format, uang, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
@@ -472,9 +472,26 @@ async function jagaBidangBerhak(config: KonfigurasiEntitas, pengguna: PenggunaSe
   }
 }
 
+/**
+ * Peran tanpa harga (Gudang, lihat bolehLihatHarga): isian harga Barang yang terkirim lewat permintaan buatan ditolak apa
+ * pun nilainya. Membandingkan dengan nilai lama seperti jagaBidangBerhak akan membocorkan harga lewat ada atau tidaknya
+ * galat. Saat mengubah, bacaData mengisi bidang yang tidak terkirim dengan nilai bawaan, jadi kolom harga dibuang dari
+ * data simpan supaya harga lama tetap. Jumlah Awal dinilai dengan Harga Beli, jadi ikut ditolak.
+ */
+function jagaHargaPeranTanpaHarga(slug: string, pengguna: PenggunaSesi, dataFormulir: FormData, data: Record<string, unknown>): void {
+  if (slug !== "barang" || bolehLihatHarga(pengguna)) return;
+  if (BIDANG_HARGA_BARANG.some((nama) => dataFormulir.has(nama))) throw new Error(PESAN_HARGA_DITOLAK);
+  const jumlahAwal = dataFormulir.get("jumlahAwal");
+  if (typeof jumlahAwal === "string" && jumlahAwal.trim() && Number(jumlahAwal) !== 0) {
+    throw new Error("Jumlah Awal dinilai dengan harga pokok yang diisi Admin atau Pemilik. Simpan barangnya dulu, lalu catat stoknya lewat Penyesuaian Stok setelah harga pokoknya ditetapkan.");
+  }
+  for (const nama of BIDANG_HARGA_BARANG) delete data[nama];
+}
+
 export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
   const data = await bacaData(config, dataFormulir, false);
+  jagaHargaPeranTanpaHarga(slug, pengguna, dataFormulir, data);
   await jagaBidangBerhak(config, pengguna, dataFormulir, data, null);
   validasiKhusus(slug, data);
   await periksaPemilik(slug, null, data, null);
@@ -511,6 +528,7 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
   // data milik perusahaan lain diperlakukan seperti data yang tidak ada (temuan tinjau T1 no. 1)
   if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses(lama, PESAN_DATA_TIDAK_ADA);
   const data = await bacaData(config, dataFormulir, true);
+  jagaHargaPeranTanpaHarga(slug, pengguna, dataFormulir, data);
   await jagaBidangBerhak(config, pengguna, dataFormulir, data, id);
   if ("indukId" in data && data.indukId === id) throw new Error("Data tidak bisa menjadi induk dirinya sendiri");
   validasiKhusus(slug, data);
@@ -709,7 +727,9 @@ export async function ubahStokBarang(barangId: string, dataFormulir: FormData) {
   await pastikanAkunRinci(db, [akunLawanId]);
 
   const hargaSatuan = D(barang.hargaBeli);
-  if (selisih.gt(0) && hargaSatuan.lte(0)) throw new Error("Isi Harga Beli barang ini lebih dulu untuk menghitung nilai penyesuaian stok");
+  if (selisih.gt(0) && hargaSatuan.lte(0)) {
+    throw new Error(bolehLihatHarga(pengguna) ? "Isi Harga Beli barang ini lebih dulu untuk menghitung nilai penyesuaian stok" : pesanHargaPokokBelumAda(barang.kode));
+  }
   // dokumen koreksi stok milik pemilik barang (D1 §3.3): gudang dan akun lawan harus milik perusahaan itu atau bersama
   const perusahaanId = barang.perusahaanId ?? PERUSAHAAN_UTAMA;
   await pastikanPerusahaanAktif(db, perusahaanId);
