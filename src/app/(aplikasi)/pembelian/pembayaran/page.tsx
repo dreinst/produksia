@@ -1,4 +1,4 @@
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { bacaParamDaftar, cocokTeks } from "@/lib/daftar";
@@ -10,6 +10,8 @@ import { NomorDokumen, labelMetodeBayar } from "@/komponen/ui/Lencana";
 
 export default async function HalamanPembayaranPembelian({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("pembayaran.lihat");
+  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const bolehHapus = punyaHak(pengguna, "pembayaran.hapus");
   const param = await bacaParamDaftar(searchParams);
   // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
@@ -39,7 +41,7 @@ export default async function HalamanPembayaranPembelian({ searchParams }: { sea
             <th>Tanggal</th>
             <th>Faktur</th>
             <th>Pemasok</th>
-            <th className="text-right">Jumlah</th>
+            {lihatHarga && <th className="text-right">Jumlah</th>}
             <th>Metode</th>
             <th />
           </tr>
@@ -52,7 +54,7 @@ export default async function HalamanPembayaranPembelian({ searchParams }: { sea
               <td className="text-slate-500 whitespace-nowrap">{p.tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
               <td>{p.faktur.nomor}</td>
               <td>{p.pemasok.nama}</td>
-              <td className="text-right angka">{Number(p.jumlah).toLocaleString("id-ID")}</td>
+              {lihatHarga && <td className="text-right angka">{Number(p.jumlah).toLocaleString("id-ID")}</td>}
               <td>{labelMetodeBayar(p.metodeBayar)}</td>
               <td className="text-right"><TombolHapusDokumen jenis="pembayaran" id={p.id} nomor={p.nomor} boleh={bolehHapus} /></td>
             </tr>

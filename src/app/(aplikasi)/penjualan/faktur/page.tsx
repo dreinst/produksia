@@ -1,5 +1,5 @@
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
-import { punyaHak, type Hak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak, type Hak } from "@/lib/hakAkses";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { bacaParamDaftar, cocokTeks } from "@/lib/daftar";
 import { wajibHak } from "@/lib/otentikasi";
@@ -15,6 +15,8 @@ import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 
 export default async function HalamanFakturPenjualan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("faktur.lihat");
+  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("faktur.hapus");
   const param = await bacaParamDaftar(searchParams);
@@ -75,8 +77,8 @@ export default async function HalamanFakturPenjualan({ searchParams }: { searchP
             {gabungan && <th>Perusahaan</th>}
             <th>Tanggal</th>
             <th>Pelanggan</th>
-            <th className="text-right">Total</th>
-            <th className="text-right">Terbayar (termasuk DP)</th>
+            {lihatHarga && <th className="text-right">Total</th>}
+            {lihatHarga && <th className="text-right">Terbayar (termasuk DP)</th>}
             <th>Status</th>
             <th>Persetujuan</th>
             <th className="th-lekat" />
@@ -95,8 +97,8 @@ export default async function HalamanFakturPenjualan({ searchParams }: { searchP
                 {gabungan && <td><LencanaPerusahaan kode={inv.perusahaan.kode} warna={inv.perusahaan.warna} nama={inv.perusahaan.nama} /></td>}
                 <td className="text-slate-500 whitespace-nowrap">{inv.tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
                 <td>{inv.pelanggan.nama}</td>
-                <td className="text-right angka">{Number(inv.total).toLocaleString("id-ID")}</td>
-                <td className="text-right angka">{paid.toLocaleString("id-ID")}</td>
+                {lihatHarga && <td className="text-right angka">{Number(inv.total).toLocaleString("id-ID")}</td>}
+                {lihatHarga && <td className="text-right angka">{paid.toLocaleString("id-ID")}</td>}
                 <td><LencanaStatus status={inv.status} /></td>
                 <td>
                   <SelPersetujuan

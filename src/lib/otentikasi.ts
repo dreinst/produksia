@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
-import { LABEL_PERAN, NAMA_COOKIE_SESI, PERAN_TAMBAHAN_BOLEH, SEMUA_HAK, hitungHakPengguna, labelHak, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
+import { LABEL_PERAN, NAMA_COOKIE_SESI, PESAN_UANG_DOKUMEN_DITOLAK, hakUangDitolak, PERAN_TAMBAHAN_BOLEH, SEMUA_HAK, hitungHakPengguna, labelHak, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import type { PeranPengguna } from "@/prisma-klien/client";
 
 export { hashKataSandi, verifikasiKataSandi, periksaKekuatanKataSandi, PANJANG_KATA_SANDI_MINIMUM } from "@/lib/kataSandi";
@@ -129,7 +129,8 @@ export async function wajibMasuk(): Promise<PenggunaSesi> {
 /** Untuk halaman: belum masuk → /masuk; masuk tapi tidak berhak → /tanpa-akses. */
 export async function wajibHak(hak: Hak): Promise<PenggunaSesi> {
   const pengguna = await wajibMasuk();
-  if (!punyaHak(pengguna, hak)) redirect(`/tanpa-akses?hak=${encodeURIComponent(hak)}`);
+  // buat atau ubah dokumen uang tertutup bagi peran tanpa harga walau haknya diberikan (tahap 1 butir 7)
+  if (!punyaHak(pengguna, hak) || hakUangDitolak(pengguna, hak)) redirect(`/tanpa-akses?hak=${encodeURIComponent(hak)}`);
   return pengguna;
 }
 
@@ -140,6 +141,8 @@ export async function wajibHakAksi(hak: Hak): Promise<PenggunaSesi> {
   if (!punyaHak(pengguna, hak)) {
     throw new Error(`Peran ${LABEL_PERAN[pengguna.peran]} tidak punya hak "${labelHak(hak)}" untuk tindakan ini.`);
   }
+  // peran tanpa harga yang diberi hak dokumen uang tetap tidak boleh mengisi atau mengubah angka uangnya (butir 7)
+  if (hakUangDitolak(pengguna, hak)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
   return pengguna;
 }
 
@@ -153,4 +156,5 @@ export async function wajibMasukAksi(): Promise<PenggunaSesi> {
 /** Melempar galat bila pengguna (sudah masuk) tidak punya hak, dipakai setelah wajibMasukAksi. */
 export function pastikanHak(pengguna: PenggunaSesi, hak: Hak) {
   if (!punyaHak(pengguna, hak)) throw new Error(`Peran ${LABEL_PERAN[pengguna.peran]} tidak punya hak "${labelHak(hak)}" untuk tindakan ini.`);
+  if (hakUangDitolak(pengguna, hak)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
 }

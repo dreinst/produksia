@@ -1,9 +1,10 @@
+import DokumenFisik from "@/komponen/dokumen/DokumenFisik";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
-import { punyaHak, type Hak } from "@/lib/hakAkses";
+import { punyaHak, type Hak, bolehLihatHarga } from "@/lib/hakAkses";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
 import { konversiPenawaranKePesananFormulir } from "@/lib/aksi/penjualan";
 import { ubahStatusPenawaranFormulir } from "@/lib/aksi/dokumenPenjualan";
@@ -30,6 +31,8 @@ import { DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, nomorTampil } 
 export default async function HalamanDetailPenawaran({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penawaran.lihat");
   const { id } = await params;
+  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
+  if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="penawaran" id={id} />;
   const p = await db.penawaranPenjualan.findUnique({
     where: { id },
     include: {

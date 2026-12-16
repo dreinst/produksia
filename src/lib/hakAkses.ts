@@ -467,6 +467,22 @@ export function pesanHargaPokokBelumAda(label: string): string {
  * Mengubah, menonaktifkan, dan menghapus Barang & Jasa tidak boleh. Kategori Barang dan Gudang (lokasi) tidak terkena
  * aturan ini, dan koreksi stok lewat Penyesuaian Stok tetap jalan.
  */
+/**
+ * Dokumen jual dan beli yang isinya angka uang (tahap 1 butir 7). Peran tanpa harga (Gudang dan sejenisnya) yang
+ * diberi hak lihat lewat HakAksesPeran hanya melihat sisi fisiknya: angka uang tidak dikirim ke peramban dan aksi
+ * yang mengisi atau mengubah angka uang ditolak server. Surat Jalan dan Terima Barang tidak termasuk karena memang
+ * pekerjaan Gudang dan tidak memuat harga.
+ */
+export const DOKUMEN_UANG = ["penawaran", "pesanan", "uang-muka", "faktur", "penerimaan", "retur-penjualan", "pesanan-pembelian", "faktur-pembelian", "pembayaran", "retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
+export const PESAN_UANG_DOKUMEN_DITOLAK = "Peran ini hanya melihat sisi fisik dokumen. Angka uang diisi dan diubah Admin, Pemilik, atau Superadmin.";
+
+/** Hak buat atau ubah dokumen uang yang ditolak bagi peran tanpa harga. */
+export function hakUangDitolak(pengguna: Pick<PenggunaSesi, "peran">, hak: Hak): boolean {
+  if (bolehLihatHarga(pengguna)) return false;
+  const [kode, aksi] = hak.split(".");
+  return (aksi === "buat" || aksi === "ubah") && (DOKUMEN_UANG as readonly string[]).includes(kode);
+}
+
 export function hanyaTambahBarang(pengguna: Pick<PenggunaSesi, "peran">): boolean {
   return !bolehLihatHarga(pengguna);
 }

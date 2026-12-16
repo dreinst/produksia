@@ -1,4 +1,4 @@
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
 import Link from "next/link";
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
@@ -14,6 +14,8 @@ import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 
 export default async function HalamanPenerimaanPenjualan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("penerimaan.lihat");
+  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const bolehHapus = punyaHak(pengguna, "penerimaan.hapus");
   const param = await bacaParamDaftar(searchParams);
   // Lingkup perusahaan (D1 §7.4); saringan proyek lewat faktur lalu pesanan (D5 §7.3), tidak dipasang bila "semua";
@@ -71,7 +73,7 @@ export default async function HalamanPenerimaanPenjualan({ searchParams }: { sea
             <th>Tanggal</th>
             <th>Faktur</th>
             <th>Pelanggan</th>
-            <th className="text-right">Jumlah</th>
+            {lihatHarga && <th className="text-right">Jumlah</th>}
             <th>Metode</th>
             <th />
           </tr>
@@ -88,7 +90,7 @@ export default async function HalamanPenerimaanPenjualan({ searchParams }: { sea
               <td className="text-slate-500 whitespace-nowrap">{r.tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
               <td>{r.faktur.nomor}</td>
               <td>{r.pelanggan.nama}</td>
-              <td className="text-right angka">{Number(r.jumlah).toLocaleString("id-ID")}</td>
+              {lihatHarga && <td className="text-right angka">{Number(r.jumlah).toLocaleString("id-ID")}</td>}
               <td>{labelMetodeBayar(r.metodeBayar)}</td>
               <td className="text-right"><TombolHapusDokumen jenis="penerimaan" id={r.id} nomor={r.nomor} boleh={bolehHapus} /></td>
             </tr>

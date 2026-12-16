@@ -1,9 +1,10 @@
+import DokumenFisik from "@/komponen/dokumen/DokumenFisik";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
-import { punyaHak, type Hak } from "@/lib/hakAkses";
+import { punyaHak, type Hak, bolehLihatHarga } from "@/lib/hakAkses";
 import { D, jumlahkan } from "@/lib/uang";
 import { formatTanggal } from "@/lib/waktu";
 import { tujuanOtomatis } from "@/lib/tujuanDokumen";
@@ -27,6 +28,8 @@ import { BarisTurunan, DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, 
 export default async function HalamanDetailFaktur({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("faktur.lihat");
   const { id } = await params;
+  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
+  if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="faktur" id={id} />;
   const f = await db.fakturPenjualan.findUnique({
     where: { id },
     include: {

@@ -1,5 +1,5 @@
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
-import { punyaHak, type Hak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak, type Hak } from "@/lib/hakAkses";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { bacaParamDaftar, cocokTeks } from "@/lib/daftar";
 import { wajibHak } from "@/lib/otentikasi";
@@ -21,6 +21,8 @@ function terminLunas(rencana: readonly { no: number; jumlah: Desimal; uangMuka: 
 
 export default async function HalamanPesananPenjualan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("pesanan.lihat");
+  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("pesanan.hapus");
   const param = await bacaParamDaftar(searchParams);
@@ -80,7 +82,7 @@ export default async function HalamanPesananPenjualan({ searchParams }: { search
             {gabungan && <th>Perusahaan</th>}
             <th>Tanggal</th>
             <th>Pelanggan</th>
-            <th className="text-right">Total</th>
+            {lihatHarga && <th className="text-right">Total</th>}
             <th>Status</th>
             <th className="th-lekat" />
           </tr>
@@ -99,7 +101,7 @@ export default async function HalamanPesananPenjualan({ searchParams }: { search
                 {gabungan && <td><LencanaPerusahaan kode={o.perusahaan.kode} warna={o.perusahaan.warna} nama={o.perusahaan.nama} /></td>}
                 <td className="text-slate-500 whitespace-nowrap">{o.tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
                 <td>{o.pelanggan.nama}</td>
-                <td className="text-right angka">{Number(o.total).toLocaleString("id-ID")}</td>
+                {lihatHarga && <td className="text-right angka">{Number(o.total).toLocaleString("id-ID")}</td>}
                 <td>
                   <LencanaStatus status={o.status} />
                   {o.rencanaTermin.length > 0 && (

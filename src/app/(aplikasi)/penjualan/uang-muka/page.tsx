@@ -1,4 +1,4 @@
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
 import Link from "next/link";
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
@@ -12,6 +12,8 @@ import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 
 export default async function HalamanUangMuka({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("uang-muka.lihat");
+  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
+  const lihatHarga = bolehLihatHarga(pengguna);
   const bolehHapus = punyaHak(pengguna, "uang-muka.hapus");
   const param = await bacaParamDaftar(searchParams);
   // Lingkup perusahaan (D1 §7.4); pencarian juga mencocokkan nomor kuitansi (nomor cetak)
@@ -66,9 +68,9 @@ export default async function HalamanUangMuka({ searchParams }: { searchParams: 
             <th>Termin</th>
             <th>Pelanggan</th>
             <th>Akun</th>
-            <th className="text-right">Jumlah</th>
-            <th className="text-right">Dipakai</th>
-            <th className="text-right">Sisa</th>
+            {lihatHarga && <th className="text-right">Jumlah</th>}
+            {lihatHarga && <th className="text-right">Dipakai</th>}
+            {lihatHarga && <th className="text-right">Sisa</th>}
             <th>Metode</th>
             <th />
           </tr>
@@ -87,9 +89,9 @@ export default async function HalamanUangMuka({ searchParams }: { searchParams: 
               <td className="text-slate-600">{u.rencanaTermin?.label ?? "-"}</td>
               <td>{u.pelanggan.nama}</td>
               <td className="text-slate-500">{u.akun.kode} · {u.akun.nama}</td>
-              <td className="text-right angka">{rp(u.jumlah)}</td>
-              <td className="text-right angka">{rp(u.jumlahDipakai)}</td>
-              <td className="text-right angka font-semibold">{rp(Number(u.jumlah) - Number(u.jumlahDipakai))}</td>
+              {lihatHarga && <td className="text-right angka">{rp(u.jumlah)}</td>}
+              {lihatHarga && <td className="text-right angka">{rp(u.jumlahDipakai)}</td>}
+              {lihatHarga && <td className="text-right angka font-semibold">{rp(Number(u.jumlah) - Number(u.jumlahDipakai))}</td>}
               <td>{labelMetodeBayar(u.metodeBayar)}</td>
               <td className="text-right"><TombolHapusDokumen jenis="uangMuka" id={u.id} nomor={u.nomor} boleh={bolehHapus} /></td>
             </tr>

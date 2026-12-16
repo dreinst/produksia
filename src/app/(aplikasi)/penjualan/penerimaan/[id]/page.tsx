@@ -1,9 +1,10 @@
+import DokumenFisik from "@/komponen/dokumen/DokumenFisik";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
-import { punyaHak, type Hak } from "@/lib/hakAkses";
+import { punyaHak, type Hak, bolehLihatHarga } from "@/lib/hakAkses";
 import { D } from "@/lib/uang";
 import { formatTanggal } from "@/lib/waktu";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
@@ -23,6 +24,8 @@ import { DaftarInfo, Kartu, nomorTampil } from "../../_detail/bagian";
 export default async function HalamanDetailPenerimaan({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penerimaan.lihat");
   const { id } = await params;
+  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
+  if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="penerimaan" id={id} />;
   const r = await db.penerimaanPenjualan.findUnique({
     where: { id },
     include: {

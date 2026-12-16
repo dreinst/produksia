@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
 import { JENIS_CETAK_KE_LAMPIRAN, JENIS_LAMPIRAN, kepalaDisposisi } from "@/lib/berkas";
 import { HAK_CETAK_PENJUALAN, dataCetakPenjualan, dataCetakUntukPengguna, jenisCetakPenjualanSah } from "@/lib/dataCetakPenjualan";
@@ -29,6 +29,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ jeni
   if (!pengguna) redirect(`/masuk?kembali=${encodeURIComponent(url.pathname + url.search)}`);
   if (!jenisCetakPenjualanSah(jenis)) return teks(404, "Jenis dokumen tidak dikenal");
   if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis])) return teks(403, "Anda tidak punya hak melihat dokumen ini");
+  // semua jenis cetak di sini dokumen uang; peran tanpa harga tidak menerima PDF-nya (tahap 1 butir 7)
+  if (!bolehLihatHarga(pengguna)) return teks(403, "Cetakan dokumen ini memuat harga dan hanya untuk peran yang melihat harga");
   try {
     const opsi = bacaOpsiCetak(url.searchParams);
     const unduh = url.searchParams.get("unduh") === "1";
