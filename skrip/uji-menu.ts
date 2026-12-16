@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DAFTAR_PERAN, hitungHak, hitungHakPengguna, punyaHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
+import { bolehLihatHarga, DAFTAR_PERAN, hitungHak, hitungHakPengguna, punyaHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { aktifDi, DOKUMEN_PERSETUJUAN, GRUP_DATA_INDUK, GRUP_OPERASIONAL, GRUP_PENGATURAN, GRUP_PERSEDIAAN, menuBagian, menuTerlihat, semuaHrefMenu, SUSUNAN_BAGIAN, TAUTAN_ATAS, TAUTAN_PENGATURAN, type MenuTerlihat } from "../src/lib/menu";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { pastikan } from "./bantuan";
@@ -281,7 +281,11 @@ function menuHarapan(p: PenggunaSesi): MenuTerlihat {
   return {
     atas: HARAPAN.atas.filter((t) => t.boleh(p)),
     operasional: bekuSaringGrup(HARAPAN.operasional, p),
-    administrasi: bekuSaringGrup(HARAPAN.administrasi, p),
+    // tahap 1 butir 3: peran tanpa harga (Gudang) hanya melihat barang fisik, jadi labelnya "Barang"
+    administrasi: bekuSaringGrup(HARAPAN.administrasi, p).map((g) => ({
+      ...g,
+      tautan: g.tautan.map((l) => (l.href === "/data-induk/barang" && !bolehLihatHarga(p) ? { ...l, label: "Barang" } : l)),
+    })),
     pengaturan: HARAPAN.pengaturan.filter((l) => punyaHak(p, l.hak)),
   };
 }
