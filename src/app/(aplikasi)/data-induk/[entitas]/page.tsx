@@ -9,6 +9,7 @@ import { bacaParamDaftar } from "@/lib/daftar";
 import { buatDataIndukFormulir, hapusDataIndukFormulir } from "@/lib/aksi/dataInduk";
 import { wajibHak } from "@/lib/otentikasi";
 import { bolehLihatHarga, hakDataInduk, punyaHak } from "@/lib/hakAkses";
+import HalamanKategori from "@/komponen/data-induk/kategori/HalamanKategori";
 import HalamanBarang from "@/komponen/data-induk/barang/HalamanBarang";
 import { lingkupPerusahaan, saringMilikAtauBersama, saringPerusahaan } from "@/lib/perusahaan";
 
@@ -26,6 +27,8 @@ export default async function HalamanDataInduk({
   const pengguna = await wajibHak(hak.lihat);
   // Barang & Jasa punya halaman sendiri sesuai Figma (tabel, saringan, laci tambah); slug lain tetap tabel generik
   if (entitas === "barang") return <HalamanBarang pengguna={pengguna} searchParams={searchParams} />;
+  // Kategori Barang & Jasa: satu daftar pohon untuk barang dan jasa (Figma 18:3)
+  if (entitas === "kelompok-barang") return <HalamanKategori pengguna={pengguna} searchParams={searchParams} />;
   const bolehTulis = punyaHak(pengguna, hak.tulis);
   // Gudang tidak menerima harga sama sekali: kolom dan isian harga dibuang sebelum dirender (src/lib/hakAkses.ts)
   const lihatHarga = bolehLihatHarga(pengguna);

@@ -74,7 +74,7 @@ export default function FormulirTambahBarang({
 
   return (
     <form
-      className="flex min-h-[calc(100dvh-7.75rem)] flex-col"
+      className="flex min-h-[calc(100dvh-7.75rem)] flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -90,7 +90,8 @@ export default function FormulirTambahBarang({
         });
       }}
     >
-      <fieldset disabled={mengirim} className="flex flex-1 flex-col gap-4">
+      {/* fieldset sebagai display:contents supaya kaki laci (mt-auto) benar-benar turun ke dasar; disabled tetap berlaku */}
+      <fieldset disabled={mengirim} className="contents">
         {galat && (
           <div role="alert" className="muncul rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
             {galat}

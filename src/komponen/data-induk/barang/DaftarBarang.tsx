@@ -20,6 +20,8 @@ export default function DaftarBarang({
   opsiStatus,
   total,
   aksi,
+  placeholder = "Cari kode atau nama",
+  satuanHasil = "hasil",
   children,
 }: {
   nilai: NilaiSaringan;
@@ -30,6 +32,9 @@ export default function DaftarBarang({
   total: number;
   /** Tombol aksi di ujung kanan bilah (layar lebar). */
   aksi?: ReactNode;
+  /** Dipakai juga halaman Kategori (opsiJenis dan opsiKelompok kosong). */
+  placeholder?: string;
+  satuanHasil?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -103,17 +108,17 @@ export default function DaftarBarang({
               window.clearTimeout(jeda.current);
               jeda.current = window.setTimeout(() => arahkan({ q: v }), 300);
             }}
-            placeholder="Cari kode atau nama"
-            aria-label="Cari kode atau nama"
+            placeholder={placeholder}
+            aria-label={placeholder}
             className="isian h-10 pl-10"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 md:gap-3">
           {opsiJenis.length > 0 && pilihan("jenis", "Jenis", opsiJenis)}
-          {pilihan("kelompok", "Kelompok", opsiKelompok)}
+          {opsiKelompok.length > 0 && pilihan("kelompok", "Kelompok", opsiKelompok)}
           {pilihan("status", "Status", opsiStatus)}
           <span className="ml-auto whitespace-nowrap text-xs text-slate-500 md:ml-1" aria-live="polite">
-            {memuat ? "Memuat…" : `${total.toLocaleString("id-ID")} hasil`}
+            {memuat ? "Memuat…" : `${total.toLocaleString("id-ID")} ${satuanHasil}`}
           </span>
         </div>
         <noscript>
