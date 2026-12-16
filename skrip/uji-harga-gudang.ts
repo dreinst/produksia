@@ -5,7 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { isValidElement, type ReactElement } from "react";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
-import { NAMA_COOKIE_SESI, PESAN_HARGA_DITOLAK, bolehLihatHarga } from "../src/lib/hakAkses";
+import { NAMA_COOKIE_SESI, PESAN_BARANG_HANYA_TAMBAH, PESAN_HARGA_DITOLAK, bolehLihatHarga } from "../src/lib/hakAkses";
 import { buatDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import HalamanPersediaan from "../src/app/(aplikasi)/persediaan/page";
@@ -167,10 +167,10 @@ async function ujiAksi(akunId: string) {
     for (const [kolom, nilai] of [["hargaBeli", BELI], ["hargaJual", JUAL], ["hargaMinimum", MINIMUM]] as const) {
       await harusDitolak(`Gudang mengubah ${kolom} ke nilai lamanya (bukan oracle)`, () => ubahDataInduk("barang", dibuat.barangId, formulir({ kode: KODE, nama: "Ganti nama", jenis: "BARANG", [kolom]: nilai })), PESAN_HARGA_DITOLAK);
     }
-    // ubah tanpa isian harga: kolom lain tersimpan, harga lama tetap (bacaData mengisi bawaan "0" kalau tidak dijaga)
-    await jalankan("Gudang mengubah nama barang tanpa isian harga", () => ubahDataInduk("barang", dibuat.barangId, formulir({ kode: KODE, nama: `Barang uji harga ${akhiran} diubah`, jenis: "BARANG", satuan: "pcs" })));
+    // Gudang hanya menambah barang (tahap 1 butir 2): mengubah tanpa isian harga pun ditolak, harga lama tetap
+    await harusDitolak("Gudang mengubah nama barang tanpa isian harga", () => ubahDataInduk("barang", dibuat.barangId, formulir({ kode: KODE, nama: `Barang uji harga ${akhiran} diubah`, jenis: "BARANG", satuan: "pcs" })), PESAN_BARANG_HANYA_TAMBAH);
     const b = await db.barang.findUniqueOrThrow({ where: { id: dibuat.barangId } });
-    pastikan(b.nama.endsWith("diubah"), "nama barang berubah");
+    pastikan(!b.nama.endsWith("diubah"), "nama barang tidak berubah");
     pastikan(D(b.hargaBeli).eq(BELI) && D(b.hargaJual).eq(JUAL) && D(b.hargaMinimum).eq(MINIMUM), "harga beli, jual, dan minimum tetap nilai lama");
 
     // Penyesuaian Stok: harga satuan dari Gudang ditolak, nilai diisi server dari harga pokok

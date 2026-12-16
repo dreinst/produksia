@@ -8,7 +8,19 @@ import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir } from "@/lib/statusFormulir";
 import { BIDANG_HARGA_BARANG, BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { PESAN_HARGA_DITOLAK, bolehLihatHarga, hakDataInduk, labelHak, pesanHargaPokokBelumAda, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
+import {
+  PESAN_AKUN_BARANG_DITOLAK,
+  PESAN_BARANG_HANYA_TAMBAH,
+  PESAN_HARGA_DITOLAK,
+  PESAN_JASA_DITOLAK,
+  bolehLihatHarga,
+  hakDataInduk,
+  hanyaTambahBarang,
+  labelHak,
+  pesanHargaPokokBelumAda,
+  punyaHak,
+  type PenggunaSesi,
+} from "@/lib/hakAkses";
 import { D, bacaUang, format, uang, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
@@ -201,6 +213,32 @@ async function pastikanAkunTanpaRujukanLain(id: string, kode: string, baru: stri
 }
 
 /**
+ * Tempat sebuah barang sudah dipakai: stok yang tidak nol dan baris dokumen penjualan, pembelian, dan persediaan.
+ * Kosong = belum pernah dipakai. Dipakai untuk menolak ganti pemilik dan ganti jenis Barang/Jasa.
+ */
+async function pemakaianBarang(id: string): Promise<string[]> {
+  const ada = { where: { barangId: id } };
+  const daftar: [string, Promise<number>][] = [
+    ["stok", db.stokBarang.count({ where: { barangId: id, jumlah: { not: 0 } } })],
+    ["penawaran penjualan", db.barisPenawaranPenjualan.count(ada)],
+    ["pesanan penjualan", db.barisPesananPenjualan.count(ada)],
+    ["pengiriman", db.barisPengiriman.count(ada)],
+    ["faktur penjualan", db.barisFakturPenjualan.count(ada)],
+    ["retur penjualan", db.barisReturPenjualan.count(ada)],
+    ["pesanan pembelian", db.barisPesananPembelian.count(ada)],
+    ["penerimaan barang", db.barisPenerimaanBarang.count(ada)],
+    ["faktur pembelian", db.barisFakturPembelian.count(ada)],
+    ["retur pembelian", db.barisReturPembelian.count(ada)],
+    ["pindah barang", db.barisPindahBarang.count(ada)],
+    ["penyesuaian stok", db.barisPenyesuaianPersediaan.count(ada)],
+    ["peminjaman barang", db.barisPeminjamanBarang.count(ada)],
+    ["laporan kerusakan", db.barisKerusakanBarang.count(ada)],
+  ];
+  const jumlah = await Promise.all(daftar.map(([, n]) => n));
+  return daftar.flatMap(([nama], i) => (jumlah[i] > 0 ? [nama] : []));
+}
+
+/**
  * Ganti pemilik hanya bila aman (D1 §3.5 butir 2, D5 §4.7). `baru` null = dijadikan bersama. Melempar galat yang
  * menyebut perusahaan yang sudah memakai data ini.
  */
@@ -213,24 +251,7 @@ async function pastikanGantiPemilikAman(slug: string, id: string, lama: DataLama
     return;
   }
   if (slug === "barang") {
-    const ada = { where: { barangId: id } };
-    const jumlah = await Promise.all([
-      db.stokBarang.count({ where: { barangId: id, jumlah: { not: 0 } } }),
-      db.barisPenawaranPenjualan.count(ada),
-      db.barisPesananPenjualan.count(ada),
-      db.barisPengiriman.count(ada),
-      db.barisFakturPenjualan.count(ada),
-      db.barisReturPenjualan.count(ada),
-      db.barisPesananPembelian.count(ada),
-      db.barisPenerimaanBarang.count(ada),
-      db.barisFakturPembelian.count(ada),
-      db.barisReturPembelian.count(ada),
-      db.barisPindahBarang.count(ada),
-      db.barisPenyesuaianPersediaan.count(ada),
-      db.barisPeminjamanBarang.count(ada),
-      db.barisKerusakanBarang.count(ada),
-    ]);
-    if (jumlah.some((n) => n > 0)) throw new Error("Pemilik barang tidak bisa diganti setelah barang punya stok atau transaksi; daftarkan barang baru untuk perusahaan lain");
+    if ((await pemakaianBarang(id)).length > 0) throw new Error("Pemilik barang tidak bisa diganti setelah barang punya stok atau transaksi; daftarkan barang baru untuk perusahaan lain");
     return;
   }
   if (slug === "gudang") {
@@ -488,10 +509,39 @@ function jagaHargaPeranTanpaHarga(slug: string, pengguna: PenggunaSesi, dataForm
   for (const nama of BIDANG_HARGA_BARANG) delete data[nama];
 }
 
+/**
+ * Barang baru dari peran yang hanya menambah barang (Gudang, lihat hanyaTambahBarang): akun khusus yang terkirim ditolak
+ * apa pun nilainya (sama seperti harga), jasa ditolak, jenis dipaksa BARANG, dan barangnya ditandai harga belum
+ * ditetapkan supaya Pemilik dan Superadmin bisa menemukannya lewat saringan Status.
+ */
+function jagaTambahBarangTerbatas(slug: string, pengguna: PenggunaSesi, dataFormulir: FormData, data: Record<string, unknown> | null): void {
+  if (slug !== "barang" || !hanyaTambahBarang(pengguna)) return;
+  // dipanggil sebelum bacaData (data null) supaya akun khusus ditolak sebelum isiannya divalidasi
+  if (KOLOM_AKUN_BARANG.some((k) => dataFormulir.has(k))) throw new Error(PESAN_AKUN_BARANG_DITOLAK);
+  if (!data) return;
+  if (data.jenis !== undefined && data.jenis !== "BARANG") throw new Error(PESAN_JASA_DITOLAK);
+  data.jenis = "BARANG";
+  data.hargaBelumDitetapkan = true;
+}
+
+/**
+ * Jenis Barang/Jasa menentukan stok dan jurnal (persediaan dan HPP atau beban jasa), jadi tidak bisa diganti sesudah
+ * item punya stok atau dipakai dokumen. Berlaku untuk semua peran.
+ */
+async function jagaGantiJenisBarang(id: string, data: Record<string, unknown>, lama: DataLama | null): Promise<void> {
+  if (!lama || data.jenis === undefined || data.jenis === lama.jenis) return;
+  const dipakai = await pemakaianBarang(id);
+  if (dipakai.length === 0) return;
+  const dari = lama.jenis === "JASA" ? "Jasa" : "Barang";
+  throw new Error(`Jenis ${lama.kode} tidak bisa diganti dari ${dari} karena sudah dipakai (${dipakai.join(", ")}). Buat item baru dengan jenis yang benar.`);
+}
+
 export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  jagaTambahBarangTerbatas(slug, pengguna, dataFormulir, null);
   const data = await bacaData(config, dataFormulir, false);
   jagaHargaPeranTanpaHarga(slug, pengguna, dataFormulir, data);
+  jagaTambahBarangTerbatas(slug, pengguna, dataFormulir, data);
   await jagaBidangBerhak(config, pengguna, dataFormulir, data, null);
   validasiKhusus(slug, data);
   await periksaPemilik(slug, null, data, null);
@@ -528,8 +578,11 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
   // data milik perusahaan lain diperlakukan seperti data yang tidak ada (temuan tinjau T1 no. 1)
   if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses(lama, PESAN_DATA_TIDAK_ADA);
   const data = await bacaData(config, dataFormulir, true);
+  // harga diperiksa lebih dulu supaya pesan untuk harga yang terkirim tetap sama (butir 1)
   jagaHargaPeranTanpaHarga(slug, pengguna, dataFormulir, data);
+  if (slug === "barang" && hanyaTambahBarang(pengguna)) throw new Error(PESAN_BARANG_HANYA_TAMBAH);
   await jagaBidangBerhak(config, pengguna, dataFormulir, data, id);
+  if (slug === "barang") await jagaGantiJenisBarang(id, data, lama);
   if ("indukId" in data && data.indukId === id) throw new Error("Data tidak bisa menjadi induk dirinya sendiri");
   validasiKhusus(slug, data);
   await periksaPemilik(slug, id, data, lama);
@@ -577,7 +630,10 @@ async function ubahBarangDenganRiwayatHarga(pengguna: PenggunaSesi, id: string, 
   let diajukan = false;
   await db.$transaction(async (tx) => {
     await kunciKatalog(tx);
-    const sebelum = await tx.barang.findUnique({ where: { id }, select: { hargaJual: true, hargaMinimum: true, _count: { select: { komponenPaket: true } } } });
+    const sebelum = await tx.barang.findUnique({
+      where: { id },
+      select: { hargaJual: true, hargaBeli: true, hargaMinimum: true, hargaBelumDitetapkan: true, _count: { select: { komponenPaket: true } } },
+    });
     if (!sebelum) throw new Error(PESAN_DATA_TIDAK_ADA);
     const minimumLama = D(sebelum.hargaMinimum);
     const minimumDiminta = pisahkanHargaMinimum(pengguna, data, minimumLama);
@@ -585,6 +641,14 @@ async function ubahBarangDenganRiwayatHarga(pengguna: PenggunaSesi, id: string, 
     if (hargaBaru && sebelum._count.komponenPaket > 0 && !hargaBaru.eq(sebelum.hargaJual)) {
       throw new Error("Harga jual paket dihitung dari komponennya; ubah komponen atau harganya di Katalog Harga");
     }
+    // Tanda "harga belum ditetapkan" (mis. barang baru dari Gudang) hilang begitu harga beli atau harga jual diisi lebih
+    // dari 0 dan berbeda dari sebelumnya. Menyimpan kolom lain dengan harga yang sama tidak menghapus tandanya.
+    const beliBaru = data.hargaBeli === undefined ? null : D(data.hargaBeli as Desimal);
+    const ditetapkan = [
+      [hargaBaru, sebelum.hargaJual],
+      [beliBaru, sebelum.hargaBeli],
+    ].some(([baru, lama]) => baru !== null && D(baru as Desimal).gt(0) && !D(baru as Desimal).eq(D(lama as Desimal)));
+    if (sebelum.hargaBelumDitetapkan && sebelum._count.komponenPaket === 0 && ditetapkan) data.hargaBelumDitetapkan = false;
     const b = await tx.barang.update({ where: { id }, data: data as Prisma.BarangUncheckedUpdateInput, select: { id: true, kode: true, nama: true, perusahaanId: true, hargaJual: true, hargaMinimum: true } });
     if (hargaBaru && !hargaBaru.eq(sebelum.hargaJual)) {
       await catatPerubahanHarga(tx, pengguna, b, D(sebelum.hargaJual), D(b.hargaJual), "data induk");
@@ -671,6 +735,7 @@ async function hapusProyek(id: string) {
 
 export async function hapusDataInduk(slug: string, id: string) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  if (slug === "barang" && hanyaTambahBarang(pengguna)) throw new Error(PESAN_BARANG_HANYA_TAMBAH);
   if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses((await delegasiBacaSatu(config.model).findUnique({ where: { id: String(id ?? "") } })) as DataLama | null, PESAN_DATA_TIDAK_ADA);
   // Ambil identitas akun sebelum dihapus agar jejak audit tetap bermakna
   const jejakAkun = slug === "akun" ? await db.akun.findUnique({ where: { id }, select: { kode: true, nama: true } }) : null;

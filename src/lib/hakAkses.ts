@@ -461,6 +461,19 @@ export function pesanHargaPokokBelumAda(label: string): string {
   return `Harga pokok ${label} belum ditetapkan, jadi stok yang bertambah belum bisa dinilai. Minta Admin atau Pemilik menetapkannya lebih dulu.`;
 }
 
+/**
+ * Peran tanpa harga yang memegang stok-induk.tulis (Gudang) hanya MENAMBAH barang fisik: jenis BARANG dipaksa server,
+ * tanpa harga dan tanpa akun khusus, dan barangnya ditandai "harga belum ditetapkan" supaya mudah ditemukan Pemilik.
+ * Mengubah, menonaktifkan, dan menghapus Barang & Jasa tidak boleh. Kategori Barang dan Gudang (lokasi) tidak terkena
+ * aturan ini, dan koreksi stok lewat Penyesuaian Stok tetap jalan.
+ */
+export function hanyaTambahBarang(pengguna: Pick<PenggunaSesi, "peran">): boolean {
+  return !bolehLihatHarga(pengguna);
+}
+export const PESAN_BARANG_HANYA_TAMBAH = "Peran ini hanya bisa menambah barang. Mengubah dan menghapus barang dilakukan Pemilik atau Superadmin.";
+export const PESAN_JASA_DITOLAK = "Peran ini hanya menambah barang fisik. Jasa ditambahkan Pemilik atau Superadmin.";
+export const PESAN_AKUN_BARANG_DITOLAK = "Peran ini tidak mengisi akun khusus barang. Akunnya diatur Pemilik atau Superadmin.";
+
 /** Peran utama diikuti peran tambahan yang sah. */
 export function peranEfektif(p: Pick<PenggunaSesi, "peran" | "peranTambahan">): PeranPengguna[] {
   return [p.peran, ...peranTambahanSah(p.peran, p.peranTambahan)];
