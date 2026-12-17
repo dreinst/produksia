@@ -21,10 +21,10 @@ const LABEL: Record<JenisFisik, { judul: string; jalur: string }> = {
   "uang-muka": { judul: "Uang Muka", jalur: "/penjualan/uang-muka" },
 };
 
-type Baris = { barang: { kode: string; nama: string }; nama: string | null; jumlah: unknown; frekuensi: unknown; satuan: string | null };
+type Baris = { barang: { kode: string; nama: string; satuan: string }; nama: string | null; jumlah: unknown; frekuensi: unknown; satuan: string | null };
 type Kepala = { nomor: string; tanggal: Date; perusahaanId: string; pelanggan: { nama: string }; status?: string; namaEvent?: string | null; baris?: Baris[] };
 
-const pilihBaris = { orderBy: { id: "asc" as const }, select: { barang: { select: { kode: true, nama: true } }, nama: true, jumlah: true, frekuensi: true, satuan: true } };
+const pilihBaris = { orderBy: [{ urutan: "asc" as const }, { id: "asc" as const }], select: { barang: { select: { kode: true, nama: true, satuan: true } }, nama: true, jumlah: true, frekuensi: true, satuan: true } };
 const pilihKepala = { nomor: true, tanggal: true, perusahaanId: true, pelanggan: { select: { nama: true } } };
 
 async function muat(jenis: JenisFisik, id: string): Promise<Kepala | null> {
@@ -87,7 +87,7 @@ export default async function DokumenFisik({ jenis, id }: { jenis: JenisFisik; i
                     {angka(b.jumlah)}
                     {Number(String(b.frekuensi ?? 1)) > 1 ? ` × ${angka(b.frekuensi)}` : ""}
                   </td>
-                  <td>{b.satuan ?? "-"}</td>
+                  <td>{b.satuan || b.barang.satuan}</td>
                 </tr>
               ))}
               {d.baris.length === 0 && (
