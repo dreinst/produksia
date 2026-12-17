@@ -399,7 +399,7 @@ async function main() {
     // temuan 5: tautan ke Perusahaan & Pajak hanya untuk pemegang pengaturan.tulis
     pastikan(integritas.href.includes("/pengaturan/perusahaan") && !integritas.href.includes("/"), "integritas PEMILIK: Kembali dan jejak ke Perusahaan & Pajak");
     const integritasAdmin = await dengan({ peran: "ADMIN" }, async () => render(await HalamanIntegritasPerusahaan()));
-    pastikan(integritasAdmin.teks.includes("Integritas per Perusahaan") && !integritasAdmin.href.includes("/pengaturan/perusahaan") && integritasAdmin.href.includes("/") && integritasAdmin.teks.includes("Beranda"), "integritas ADMIN: tanpa tautan ke halaman tanpa-akses, Kembali ke beranda");
+    pastikan(integritasAdmin.teks.includes("Integritas per Perusahaan") && !integritasAdmin.href.includes("/pengaturan/perusahaan") && integritasAdmin.href.includes("/") && integritasAdmin.teks.includes("Dashboard"), "integritas ADMIN: tanpa tautan ke halaman tanpa-akses, Kembali ke Dashboard");
     // temuan 1: galat satu pemeriksaan hanya menandai barisnya
     const queryRawAsli = db.$queryRaw;
     const klienRaw = db as unknown as Record<string, unknown>;

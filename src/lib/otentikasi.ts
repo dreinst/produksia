@@ -138,11 +138,11 @@ export async function wajibHak(hak: Hak): Promise<PenggunaSesi> {
 export async function wajibHakAksi(hak: Hak): Promise<PenggunaSesi> {
   const pengguna = await penggunaSaatIni();
   if (!pengguna) throw new Error("Sesi sudah berakhir. Masuk kembali di tab lain, lalu kirim ulang formulir ini.");
-  // peran tanpa harga yang diberi hak dokumen uang tetap tidak boleh mengisi atau mengubah angka uangnya (butir 7)
-  if (hakUangDitolak(pengguna, hak)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
   if (!punyaHak(pengguna, hak)) {
     throw new Error(`Peran ${LABEL_PERAN[pengguna.peran]} tidak punya hak "${labelHak(hak)}" untuk tindakan ini.`);
   }
+  // hak efektif peran tanpa harga sudah tanpa buat/ubah/setujui/hapus dokumen uang (hitungHakPengguna); ini lapis kedua
+  if (hakUangDitolak(pengguna, hak)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
   return pengguna;
 }
 
@@ -155,6 +155,6 @@ export async function wajibMasukAksi(): Promise<PenggunaSesi> {
 
 /** Melempar galat bila pengguna (sudah masuk) tidak punya hak, dipakai setelah wajibMasukAksi. */
 export function pastikanHak(pengguna: PenggunaSesi, hak: Hak) {
-  if (hakUangDitolak(pengguna, hak)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
   if (!punyaHak(pengguna, hak)) throw new Error(`Peran ${LABEL_PERAN[pengguna.peran]} tidak punya hak "${labelHak(hak)}" untuk tindakan ini.`);
+  if (hakUangDitolak(pengguna, hak)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
 }

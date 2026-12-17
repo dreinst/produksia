@@ -32,6 +32,7 @@ function cek(kondisi: unknown, pesan: string) {
   }
 }
 
+// Hak dokumen uang tidak masuk hak efektif peran tanpa harga, jadi aksi ditolak dengan pesan "tidak punya hak" biasa.
 /** Aksi harus melempar galat berisi potongan pesan; versi harusDitolak yang tidak menghentikan proses. */
 async function cekDitolak(label: string, fn: () => Promise<unknown>, potongan: string) {
   try {
@@ -81,11 +82,11 @@ async function main() {
 
     console.log("=== 2. Aksi ditolak walau haknya diberikan ===");
     await sebagai("gudang", async () => {
-      await cekDitolak("Gudang ber-hak faktur.buat", () => wajibHakAksi("faktur.buat"), PESAN_UANG_DOKUMEN_DITOLAK);
-      await cekDitolak("Gudang ber-hak penawaran.ubah", () => wajibHakAksi("penawaran.ubah"), PESAN_UANG_DOKUMEN_DITOLAK);
-      await cekDitolak("Gudang ber-hak faktur.setujui", () => wajibHakAksi("faktur.setujui"), PESAN_UANG_DOKUMEN_DITOLAK);
-      await cekDitolak("Gudang ber-hak penerimaan.hapus", () => wajibHakAksi("penerimaan.hapus"), PESAN_UANG_DOKUMEN_DITOLAK);
-      await cekDitolak("Gudang ber-hak kas-masuk.lihat", () => wajibHakAksi("kas-masuk.lihat"), PESAN_UANG_DOKUMEN_DITOLAK);
+      await cekDitolak("Gudang ber-hak faktur.buat", () => wajibHakAksi("faktur.buat"), "tidak punya hak");
+      await cekDitolak("Gudang ber-hak penawaran.ubah", () => wajibHakAksi("penawaran.ubah"), "tidak punya hak");
+      await cekDitolak("Gudang ber-hak faktur.setujui", () => wajibHakAksi("faktur.setujui"), "tidak punya hak");
+      await cekDitolak("Gudang ber-hak penerimaan.hapus", () => wajibHakAksi("penerimaan.hapus"), "tidak punya hak");
+      await cekDitolak("Gudang ber-hak kas-masuk.lihat", () => wajibHakAksi("kas-masuk.lihat"), "tidak punya hak");
       const f = await db.fakturPenjualan.findFirst({ orderBy: { nomor: "asc" }, select: { id: true } });
       if (f) await cekDitolak("Gudang ber-hak faktur.lihat menyimpan PDF faktur", () => simpanPdfDokumen("faktur", f.id, new FormData()), PESAN_UANG_DOKUMEN_DITOLAK);
       await wajibHakAksi("faktur.lihat").then(() => cek(true, "Gudang ber-hak faktur.lihat tetap lolos"), (e) => cek(false, `Gudang ber-hak faktur.lihat tetap lolos: ${e}`));

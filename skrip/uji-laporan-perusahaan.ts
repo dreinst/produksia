@@ -13,7 +13,7 @@ import { labaRugiKas } from "../src/lib/basisKas";
 import { ringkasanPendapatan } from "../src/lib/laporanPendapatan";
 import { hitungLaporanPrive } from "../src/lib/laporanPrive";
 import { laporanHutang, laporanPerubahanModal, laporanPiutang, type LaporanUmur } from "../src/lib/laporanRekanan";
-import { lupakanKonsistensiTersimpan, periksaKonsistensiPerusahaan, periksaSinkron, TABEL_ENTITAS_BERKAS, type HasilKonsistensi, type HasilSinkron, type KodeKonsistensi } from "../src/lib/sinkron";
+import { periksaKonsistensiPerusahaan, periksaSinkron, TABEL_ENTITAS_BERKAS, type HasilKonsistensi, type HasilSinkron, type KodeKonsistensi } from "../src/lib/sinkron";
 import { DAFTAR_JENIS } from "../src/lib/berkas";
 import { buatPesananPembelian, buatPenerimaanBarang, buatFakturPembelian, buatPembayaranPembelian } from "../src/lib/aksi/pembelian";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
@@ -23,7 +23,7 @@ import { buatFaktur, buatPesanan } from "../src/lib/aksi/penjualan";
 import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
 import Beranda from "../src/app/(aplikasi)/page";
 import AngkaBergerak from "../src/komponen/ui/AngkaBergerak";
-import ButirKonsistensi from "../src/komponen/beranda/ButirIntegritas";
+import HalamanIntegritasPerusahaan from "../src/app/(aplikasi)/pengaturan/perusahaan/integritas/page";
 import { aturPersetujuan, formulir, jalankan, pastikan } from "./bantuan";
 
 /*
@@ -77,12 +77,6 @@ async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>)
   return hasil as T;
 }
 
-/**
- * Penanda akhir panel "Integritas & Sinkronisasi": butir terakhirnya (DB constraint CHECK) selalu tampil dan tidak
- * bergantung pada keadaan buku besar. Dulu penandanya "PostgreSQL 18" di kaki panel, yang sudah dihapus dari beranda.
- */
-const PENANDA_AKHIR_INTEGRITAS = "PostgreSQL menolak stok negatif";
-
 /** Menjalankan komponen server (termasuk async) secara rekursif dan mengumpulkan teksnya. */
 async function render(node: ReactNode): Promise<string> {
   const teks: string[] = [];
@@ -104,14 +98,6 @@ async function render(node: ReactNode): Promise<string> {
   await jalan(node);
   return teks.join("");
 }
-function potong(teks: string, dari: string, sampai: string): string {
-  const i = teks.indexOf(dari);
-  if (i < 0) return "";
-  const j = teks.indexOf(sampai, i + dari.length);
-  return teks.slice(i, j < 0 ? undefined : j);
-}
-const integritas = (peran: string, perusahaan: string) =>
-  dengan({ perusahaan, peran }, async () => potong(await render(await Beranda({ searchParams: Promise.resolve({ tab: "keuangan" }) })), "Integritas & Sinkronisasi", PENANDA_AKHIR_INTEGRITAS));
 
 const BUTIR = ["persediaan", "piutang", "hutang", "barangBelumDitagih", "barangTerkirim", "uangMuka"] as const;
 const semuaCocok = (s: HasilSinkron) => s.seimbang && BUTIR.every((b) => s[b].sinkron);
@@ -402,39 +388,22 @@ async function main() {
   );
   pastikan((await periksaKonsistensiPerusahaan(db)).total === 0, "semua pelanggaran sengaja sudah dibatalkan");
 
-  console.log("=== 8. Kartu Integritas beranda ===");
-  const BUTIR_KONSISTENSI = "Data tiap perusahaan tidak tercampur";
-  lupakanKonsistensiTersimpan();
-  const intGab = await integritas("PEMILIK", "semua");
-  pastikan(intGab.includes(BUTIR_KONSISTENSI) && intGab.includes("(0 pelanggaran)"), "PEMILIK gabungan: butir konsistensi dengan 0 pelanggaran");
-  pastikan(intGab.includes("Jurnal seimbang") && intGab.includes("Uang muka pelanggan = DP belum dipakai"), "PEMILIK gabungan: butir sinkron lama tetap ada");
-  pastikan(!(await integritas("PEMILIK", PERUSAHAAN_UTAMA)).includes(BUTIR_KONSISTENSI), "PEMILIK lingkup utama: butir konsistensi tidak tampil");
-  pastikan(!(await integritas("PEMILIK", U)).includes(BUTIR_KONSISTENSI), "PEMILIK lingkup perusahaan uji: butir konsistensi tidak tampil");
-  const intKasir = await integritas("KASIR", "semua");
-  pastikan(intKasir.includes("Jurnal seimbang") && !intKasir.includes(BUTIR_KONSISTENSI), "KASIR yang meminta gabungan tetap berlingkup utama: tanpa butir konsistensi");
+  console.log("=== 8. Pemeriksaan integritas, pindah dari Dashboard ke Pengaturan > Perusahaan > Integritas (tahap 1 butir 6) ===");
+  const BUTIR_KONSISTENSI = "Konsistensi perusahaan";
+  const dasbor = await dengan({ perusahaan: "semua", peran: "PEMILIK" }, async () => render(await Beranda({ searchParams: Promise.resolve({ tab: "keuangan" }) })));
+  pastikan(!dasbor.includes("Integritas & Sinkronisasi") && !dasbor.includes("Data tiap perusahaan tidak tercampur"), "Dashboard gabungan tidak lagi memuat kartu Integritas & Sinkronisasi");
+  const halamanIntegritas = () => dengan({ perusahaan: "semua", peran: "PEMILIK" }, async () => render(await HalamanIntegritasPerusahaan()));
+  const intGab = await halamanIntegritas();
+  pastikan(intGab.includes(BUTIR_KONSISTENSI) && intGab.includes("Semua dokumen dan jurnal konsisten per perusahaan"), "halaman Integritas PEMILIK: konsistensi perusahaan tanpa temuan");
   await db.jurnal.update({ where: { id: fb.jurnalId! }, data: { perusahaanId: PERUSAHAAN_UTAMA } });
   let intSalah = "";
-  let intTersimpan = "";
   try {
-    // tinjauan P14 S1: hasil disimpan 60 detik, jadi pelanggaran baru tampil sesudah simpanan kedaluwarsa
-    intTersimpan = await integritas("PEMILIK", "semua");
-    lupakanKonsistensiTersimpan();
-    intSalah = await integritas("PEMILIK", "semua");
+    intSalah = await halamanIntegritas();
   } finally {
     await db.jurnal.update({ where: { id: fb.jurnalId! }, data: { perusahaanId: U } });
-    lupakanKonsistensiTersimpan();
   }
-  pastikan(intTersimpan.includes("(0 pelanggaran)"), "beranda gabungan memakai hasil konsistensi yang disimpan (kueri tidak diulang di setiap muat)");
-  pastikan(intSalah.includes(BUTIR_KONSISTENSI) && intSalah.includes("Jurnal berbeda perusahaan dengan dokumennya: 1") && !intSalah.includes("(0 pelanggaran)"), "gabungan dengan jurnal FB di perusahaan lain: butir konsistensi menyebut pelanggarannya");
+  pastikan(intSalah.includes("Jurnal berbeda perusahaan dengan dokumennya") && intSalah.includes("1 temuan"), "jurnal FB di perusahaan lain: halaman Integritas menyebut pelanggarannya");
   pastikan((await periksaKonsistensiPerusahaan(db)).konsisten, "jurnal FB dikembalikan: konsisten lagi");
-  const butirGagal = await render(
-    await ButirKonsistensi({
-      periksa: async () => {
-        throw new Error("kolom tidak ada");
-      },
-    }),
-  );
-  pastikan(butirGagal.includes(BUTIR_KONSISTENSI) && butirGagal.includes("Pemeriksaan gagal") && !butirGagal.includes("kolom tidak ada"), "galat kueri konsistensi tidak menjatuhkan beranda: butir menampilkan pemeriksaan gagal tanpa pesan galat");
 
   console.log("=== 9. Bersih-bersih ===");
   await bersihkanData();
