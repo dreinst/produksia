@@ -429,7 +429,8 @@ export function hitungHakPengguna(peran: PeranPengguna, peranTambahan: readonly 
   for (const p of peranTambahanSah(peran, peranTambahan)) {
     for (const h of hitungHak(p, penyesuaian.filter((x) => x.peran === p))) if (!HAK_PERAN_UTAMA_SAJA.includes(h)) hasil.add(h);
   }
-  return SEMUA_HAK.filter((h) => hasil.has(h));
+  // hak dokumen uang yang ditolak bagi peran tanpa harga tidak ikut hak efektif, jadi menu dan tombolnya ikut hilang
+  return SEMUA_HAK.filter((h) => hasil.has(h) && !hakUangDitolak({ peran }, h));
 }
 
 /** Data pengguna yang aman dibawa ke komponen klien (tanpa hash kata sandi), termasuk hak efektifnya. */
@@ -476,11 +477,18 @@ export function pesanHargaPokokBelumAda(label: string): string {
 export const DOKUMEN_UANG = ["penawaran", "pesanan", "uang-muka", "faktur", "penerimaan", "retur-penjualan", "pesanan-pembelian", "faktur-pembelian", "pembayaran", "retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
 export const PESAN_UANG_DOKUMEN_DITOLAK = "Peran ini hanya melihat sisi fisik dokumen. Angka uang diisi dan diubah Admin, Pemilik, atau Superadmin.";
 
-/** Hak buat atau ubah dokumen uang yang ditolak bagi peran tanpa harga. */
-export function hakUangDitolak(pengguna: Pick<PenggunaSesi, "peran">, hak: Hak): boolean {
+/** Dokumen yang isinya hanya uang, tanpa sisi fisik: tertutup seluruhnya bagi peran tanpa harga. */
+export const DOKUMEN_UANG_MURNI = ["kas-masuk", "kas-keluar", "prive"] as const;
+
+/**
+ * Hak dokumen uang yang ditolak bagi peran tanpa harga walau diberikan lewat HakAksesPeran: buat, ubah, setujui,
+ * dan hapus (semuanya mengubah angka uang atau jurnalnya). Hak lihat tetap boleh, kecuali dokumen uang murni.
+ */
+export function hakUangDitolak(pengguna: Pick<PenggunaSesi, "peran">, hak: string): boolean {
   if (bolehLihatHarga(pengguna)) return false;
   const [kode, aksi] = hak.split(".");
-  return (aksi === "buat" || aksi === "ubah") && (DOKUMEN_UANG as readonly string[]).includes(kode);
+  if ((DOKUMEN_UANG_MURNI as readonly string[]).includes(kode)) return true;
+  return aksi !== "lihat" && (DOKUMEN_UANG as readonly string[]).includes(kode);
 }
 
 export function hanyaTambahBarang(pengguna: Pick<PenggunaSesi, "peran">): boolean {

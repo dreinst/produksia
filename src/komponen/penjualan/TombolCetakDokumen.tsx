@@ -1,4 +1,4 @@
-import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { JENIS_CETAK_KE_LAMPIRAN, bolehAksesBerkas } from "@/lib/berkas";
 import { HAK_CETAK_PENJUALAN, infoPanelCetak, type JenisCetakPenjualan } from "@/lib/dataCetakPenjualan";
 import { simpanPdfDokumenFormulir } from "@/lib/aksi/pdfPenjualan";
@@ -14,7 +14,7 @@ import Ikon from "@/komponen/ui/Ikon";
  * tinjauan P45 R3), bukan data cetak lengkap.
  */
 export default async function TombolCetakDokumen({ jenis, id, pengguna, label = "Cetak" }: { jenis: JenisCetakPenjualan; id: string; pengguna: PenggunaSesi; label?: string }) {
-  if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis])) return null;
+  if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis]) || !bolehLihatHarga(pengguna)) return null;
   const data = await infoPanelCetak(jenis, id);
   if (!data) return null;
   const bolehSimpan = bolehAksesBerkas(pengguna, { jenisEntitas: JENIS_CETAK_KE_LAMPIRAN[jenis] }, "unggah");

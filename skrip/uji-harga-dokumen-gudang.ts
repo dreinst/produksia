@@ -3,9 +3,10 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
-import { DOKUMEN_UANG, NAMA_COOKIE_SESI, PESAN_UANG_DOKUMEN_DITOLAK, hakUangDitolak, type Hak } from "../src/lib/hakAkses";
+import { DOKUMEN_UANG, NAMA_COOKIE_SESI, PESAN_UANG_DOKUMEN_DITOLAK, hakUangDitolak, hitungHakPengguna, type Hak } from "../src/lib/hakAkses";
 import { wajibHakAksi } from "../src/lib/otentikasi";
-import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
+import { simpanPdfDokumen } from "../src/lib/aksi/pdfPenjualan";
+import { pastikan, sebagai } from "./bantuan";
 
 /*
  * Gudang yang diberi hak dokumen jual dan beli lewat HakAksesPeran (tahap 1 butir 7, keputusan "sembunyikan angka"):
@@ -18,8 +19,29 @@ import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
  */
 
 const HAK_LIHAT = DOKUMEN_UANG.map((k) => `${k}.lihat`);
-const HAK_UBAH = ["faktur.buat", "penawaran.ubah"];
+const HAK_UBAH = ["faktur.buat", "penawaran.ubah", "faktur.setujui", "penerimaan.hapus", "pengiriman.buat", "penerimaan-barang.buat"];
 const ditambahkan: string[] = [];
+const gagal: string[] = [];
+
+/** Seperti pastikan, tetapi tidak menghentikan proses supaya HakAksesPeran selalu dikembalikan di finally. */
+function cek(kondisi: unknown, pesan: string) {
+  if (kondisi) console.log(`[ok] ${pesan}`);
+  else {
+    console.error(`[FAIL] ${pesan}`);
+    gagal.push(pesan);
+  }
+}
+
+/** Aksi harus melempar galat berisi potongan pesan; versi harusDitolak yang tidak menghentikan proses. */
+async function cekDitolak(label: string, fn: () => Promise<unknown>, potongan: string) {
+  try {
+    await fn();
+    cek(false, `${label} ditolak`);
+  } catch (err) {
+    const pesan = (err as { message?: string })?.message ?? String(err);
+    cek(pesan.includes(potongan), `${label} ditolak: "${pesan}"`);
+  }
+}
 
 /** Angka uang dokumen: semua kolom numerik bernilai minimal 10.000, dalam tiga bentuk tulisan. */
 async function angkaUang(tabel: string, id: string, tabelBaris?: string, kolomInduk?: string): Promise<string[]> {
@@ -44,7 +66,11 @@ async function main() {
     console.log("=== 1. Aturan hak uang ===");
     pastikan(hakUangDitolak({ peran: "GUDANG" }, "faktur.buat" as Hak) && hakUangDitolak({ peran: "GUDANG" }, "penawaran.ubah" as Hak), "Gudang: buat dan ubah dokumen uang ditolak");
     pastikan(!hakUangDitolak({ peran: "GUDANG" }, "faktur.lihat" as Hak) && !hakUangDitolak({ peran: "GUDANG" }, "pengiriman.buat" as Hak), "Gudang: lihat dokumen uang dan buat surat jalan tetap boleh");
+    pastikan(hakUangDitolak({ peran: "GUDANG" }, "faktur.setujui") && hakUangDitolak({ peran: "GUDANG" }, "penerimaan.hapus"), "Gudang: setujui dan hapus dokumen uang ditolak");
+    pastikan(hakUangDitolak({ peran: "GUDANG" }, "kas-masuk.lihat") && hakUangDitolak({ peran: "KRU" }, "prive.lihat"), "Kas masuk, kas keluar, dan prive tertutup seluruhnya bagi peran tanpa harga");
     pastikan(!hakUangDitolak({ peran: "ADMIN" }, "faktur.buat" as Hak), "Admin: buat faktur tidak terkena aturan ini");
+    const efektif = hitungHakPengguna("GUDANG", [], [{ peran: "GUDANG", hak: "faktur.buat", boleh: true }, { peran: "GUDANG", hak: "faktur.lihat", boleh: true }, { peran: "GUDANG", hak: "kas-masuk.lihat", boleh: true }]);
+    pastikan(efektif.includes("faktur.lihat") && !efektif.includes("faktur.buat") && !efektif.includes("kas-masuk.lihat"), "Hak efektif Gudang: faktur.lihat masuk, faktur.buat dan kas-masuk.lihat tidak (menu dan tombol ikut hilang)");
 
     for (const hak of [...HAK_LIHAT, ...HAK_UBAH]) {
       const ada = await db.hakAksesPeran.findUnique({ where: { peran_hak: { peran: "GUDANG", hak } } });
@@ -55,18 +81,34 @@ async function main() {
 
     console.log("=== 2. Aksi ditolak walau haknya diberikan ===");
     await sebagai("gudang", async () => {
-      await harusDitolak("Gudang ber-hak faktur.buat", () => wajibHakAksi("faktur.buat"), PESAN_UANG_DOKUMEN_DITOLAK);
-      await harusDitolak("Gudang ber-hak penawaran.ubah", () => wajibHakAksi("penawaran.ubah"), PESAN_UANG_DOKUMEN_DITOLAK);
-      await jalankan("Gudang ber-hak faktur.lihat tetap lolos", () => wajibHakAksi("faktur.lihat"));
+      await cekDitolak("Gudang ber-hak faktur.buat", () => wajibHakAksi("faktur.buat"), PESAN_UANG_DOKUMEN_DITOLAK);
+      await cekDitolak("Gudang ber-hak penawaran.ubah", () => wajibHakAksi("penawaran.ubah"), PESAN_UANG_DOKUMEN_DITOLAK);
+      await cekDitolak("Gudang ber-hak faktur.setujui", () => wajibHakAksi("faktur.setujui"), PESAN_UANG_DOKUMEN_DITOLAK);
+      await cekDitolak("Gudang ber-hak penerimaan.hapus", () => wajibHakAksi("penerimaan.hapus"), PESAN_UANG_DOKUMEN_DITOLAK);
+      await cekDitolak("Gudang ber-hak kas-masuk.lihat", () => wajibHakAksi("kas-masuk.lihat"), PESAN_UANG_DOKUMEN_DITOLAK);
+      const f = await db.fakturPenjualan.findFirst({ orderBy: { nomor: "asc" }, select: { id: true } });
+      if (f) await cekDitolak("Gudang ber-hak faktur.lihat menyimpan PDF faktur", () => simpanPdfDokumen("faktur", f.id, new FormData()), PESAN_UANG_DOKUMEN_DITOLAK);
+      await wajibHakAksi("faktur.lihat").then(() => cek(true, "Gudang ber-hak faktur.lihat tetap lolos"), (e) => cek(false, `Gudang ber-hak faktur.lihat tetap lolos: ${e}`));
     });
 
     await ujiHttp();
-    console.log("SEMUA LULUS");
+    if (!gagal.length) console.log("SEMUA LULUS");
   } finally {
     if (ditambahkan.length) await db.hakAksesPeran.deleteMany({ where: { peran: "GUDANG", hak: { in: ditambahkan } } });
     console.log(`HakAksesPeran dikembalikan (${ditambahkan.length} baris uji dibuang)`);
     await db.$disconnect();
   }
+  if (gagal.length) {
+    console.error(`${gagal.length} cek GAGAL`);
+    process.exit(1);
+  }
+}
+
+/** Dialihkan ke tanpa akses: 3xx dengan Location, atau 200 dengan meta refresh redirect Next (halaman yang sudah mulai mengalir). */
+async function dialihkanTanpaAkses(res: Response): Promise<{ ok: boolean; teks: string }> {
+  const teks = await res.text();
+  const lokasi = res.status >= 300 && res.status < 400 ? (res.headers.get("location") ?? "") : (teks.match(/__next-page-redirect"[^>]*url=([^"]+)"/)?.[1] ?? "");
+  return { ok: lokasi.includes("/tanpa-akses"), teks };
 }
 
 async function ujiHttp() {
@@ -101,12 +143,14 @@ async function ujiHttp() {
       { jalur: "/pembelian/retur", r: await db.returPembelian.findFirst({ orderBy: { nomor: "asc" }, select: { id: true, nomor: true } }), tabel: "ReturPembelian", baris: "BarisReturPembelian", induk: "returId" },
     ];
     let diperiksa = 0;
+    const semuaUang = new Set<string>();
     for (const d of dok) {
       if (!d.r) {
         console.log(`[lewati] ${d.jalur}: basis data uji tidak punya dokumen ini`);
         continue;
       }
       const uang = await angkaUang(d.tabel, d.r.id, d.baris, d.induk);
+      for (const u of uang) semuaUang.add(u);
       const jalur = [`${d.jalur}?q=${encodeURIComponent(d.r.nomor)}`, `/cari?q=${encodeURIComponent(d.r.nomor)}`];
       if (d.detail) jalur.push(`${d.jalur}/${d.r.id}`);
       for (const j of jalur) {
@@ -114,27 +158,47 @@ async function ujiHttp() {
           const res = await fetch(`${alamat}${j}`, { headers: { cookie: kueGudang, ...(rsc ? { RSC: "1" } : {}) }, redirect: rsc ? "follow" : "manual" });
           const teks = await res.text();
           const bocor = uang.filter((u) => teks.includes(u));
-          pastikan(res.status === 200 && bocor.length === 0, `HTTP ${rsc ? "RSC" : "HTML"} ${j} (Gudang) ${res.status} tanpa angka uang (${uang.length / 3} angka diperiksa)${bocor.length ? `, bocor: ${bocor.slice(0, 4).join(", ")}` : ""}`);
+          cek(res.status === 200 && bocor.length === 0, `HTTP ${rsc ? "RSC" : "HTML"} ${j} (Gudang) ${res.status} tanpa angka uang (${uang.length / 3} angka diperiksa)${bocor.length ? `, bocor: ${bocor.slice(0, 4).join(", ")}` : ""}`);
           diperiksa++;
         }
       }
       if (d.detail) {
         const pratinjau = await fetch(`${alamat}${d.jalur}/${d.r.id}/tampilan`, { headers: { cookie: kueGudang }, redirect: "manual" });
-        const teks = await pratinjau.text();
-        pastikan(pratinjau.status !== 200 && !uang.some((u) => teks.includes(u)), `pratinjau ${d.jalur}/${d.r.id}/tampilan (Gudang) ditutup: ${pratinjau.status}`);
+        const { ok, teks } = await dialihkanTanpaAkses(pratinjau);
+        cek(ok && !uang.some((u) => teks.includes(u)), `pratinjau ${d.jalur}/${d.r.id}/tampilan (Gudang) dialihkan ke tanpa akses tanpa angka uang: ${pratinjau.status}`);
       }
       if (d.cetak) {
         const res = await fetch(`${alamat}/cetak/${d.cetak}/${d.r.id}`, { headers: { cookie: kueGudang }, redirect: "manual" });
-        pastikan(res.status === 403, `cetak ${d.cetak} (Gudang) ditolak: ${res.status}`);
+        cek(res.status === 403, `cetak ${d.cetak} (Gudang) ditolak: ${res.status}`);
       }
       if (d.detail && uang.length) {
         const teks = await (await fetch(`${alamat}${d.jalur}/${d.r.id}`, { headers: { cookie: kueAdmin }, redirect: "manual" })).text();
-        pastikan(uang.some((u) => teks.includes(u)), `HTTP ${d.jalur}/${d.r.id} (Admin, pembanding) memuat angka uang`);
+        cek(uang.some((u) => teks.includes(u)), `HTTP ${d.jalur}/${d.r.id} (Admin, pembanding) memuat angka uang`);
       }
     }
+    // dokumen fisik yang dibuka dari dokumen uang: surat jalan dan penerimaan barang tidak membawa harga pesanan
+    const pj = dok[1].r;
+    const pb = dok[6].r;
+    const fisik: [string, string[]][] = [];
+    if (pj) fisik.push([`/penjualan/pengiriman/baru?pesananId=${pj.id}`, await angkaUang("PesananPenjualan", pj.id, "BarisPesananPenjualan", "pesananId")]);
+    if (pb) fisik.push([`/pembelian/penerimaan-barang/baru?pesananId=${pb.id}`, await angkaUang("PesananPembelian", pb.id, "BarisPesananPembelian", "pesananId")]);
+    for (const j of ["/", "/notifikasi", "/persetujuan", "/api/notifikasi", "/penjualan/pengiriman", "/pembelian/penerimaan-barang"]) fisik.push([j, [...semuaUang]]);
+    for (const [j, uang] of fisik) {
+      for (const rsc of [false, true]) {
+        const res = await fetch(`${alamat}${j}`, { headers: { cookie: kueGudang, ...(rsc ? { RSC: "1" } : {}) }, redirect: rsc ? "follow" : "manual" });
+        const teks = await res.text();
+        const bocor = uang.filter((u) => teks.includes(u));
+        cek(res.status === 200 && bocor.length === 0, `HTTP ${rsc ? "RSC" : "HTML"} ${j} (Gudang) ${res.status} tanpa angka uang (${uang.length} pola)${bocor.length ? `, bocor: ${bocor.slice(0, 4).join(", ")}` : ""}`);
+      }
+    }
+    for (const j of ["/kas-bank/masuk", "/kas-bank/keluar", "/kas-bank/prive"]) {
+      const res = await fetch(`${alamat}${j}`, { headers: { cookie: kueGudang }, redirect: "manual" });
+      const { ok, teks } = await dialihkanTanpaAkses(res);
+      cek(ok && ![...semuaUang].some((u) => teks.includes(u)), `${j} (Gudang ber-hak lihat) dialihkan ke tanpa akses: ${res.status}`);
+    }
     const baru = await fetch(`${alamat}/penjualan/faktur/baru`, { headers: { cookie: kueGudang }, redirect: "manual" });
-    pastikan(baru.status >= 300 && baru.status < 400 && (baru.headers.get("location") ?? "").includes("tanpa-akses"), `halaman Faktur baru (Gudang ber-hak faktur.buat) dialihkan ke tanpa akses: ${baru.status}`);
-    pastikan(diperiksa > 0, `respons yang diperiksa: ${diperiksa}`);
+    cek((await dialihkanTanpaAkses(baru)).ok, `halaman Faktur baru (Gudang ber-hak faktur.buat) dialihkan ke tanpa akses: ${baru.status}`);
+    cek(diperiksa > 0, `respons yang diperiksa: ${diperiksa}`);
   } finally {
     await db.sesi.deleteMany({ where: { id: { in: sesi } } });
   }

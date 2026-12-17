@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/prisma-klien/client";
-import type { PenggunaSesi } from "@/lib/hakAkses";
+import { PESAN_UANG_DOKUMEN_DITOLAK, bolehLihatHarga, type PenggunaSesi } from "@/lib/hakAkses";
 import { pastikanHak } from "@/lib/otentikasi";
 import { JENIS_CETAK_KE_LAMPIRAN, JENIS_LAMPIRAN, simpanBerkas, type MetaBerkas } from "@/lib/berkas";
 import { HAK_CETAK_PENJUALAN, dataCetakPenjualan, dataCetakUntukPengguna, jenisCetakPenjualanSah, type JenisCetakPenjualan } from "@/lib/dataCetakPenjualan";
@@ -30,6 +30,8 @@ export function pembacaMinimumLampiran(pengguna: PenggunaSesi, jenis: JenisCetak
 export async function simpanPdfDokumenPenjualan(klien: PrismaClient, pengguna: PenggunaSesi, jenis: string, id: string, dataFormulir: FormData, opsiUji: { perekam?: Perekam } = {}): Promise<MetaBerkas> {
   if (!jenisCetakPenjualanSah(jenis)) throw new Error("Jenis dokumen tidak dikenal");
   pastikanHak(pengguna, HAK_CETAK_PENJUALAN[jenis]);
+  // PDF dokumen penjualan memuat angka uang, jadi peran tanpa harga tidak boleh membuatnya (tahap 1 butir 7)
+  if (!bolehLihatHarga(pengguna)) throw new Error(PESAN_UANG_DOKUMEN_DITOLAK);
   const idDokumen = String(id ?? "");
   let opsi: OpsiCetak;
   try {

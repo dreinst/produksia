@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { HAK_CETAK_PENJUALAN, type JenisCetakPenjualan } from "@/lib/cetak/tipe";
 import PratinjauPdf from "@/komponen/cetak/PratinjauPdf";
 import Ikon from "@/komponen/ui/Ikon";
@@ -35,7 +35,7 @@ export default function KartuPratinjauDokumen({
   judul?: string;
   pilihan?: readonly PilihanPratinjau[];
 }) {
-  if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis])) return null;
+  if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis]) || !bolehLihatHarga(pengguna)) return null;
   const src = alamatPratinjau(jenis, id);
   return (
     <section className="kartu space-y-3" aria-label="Pratinjau dokumen" data-uji="kartu-pratinjau">
