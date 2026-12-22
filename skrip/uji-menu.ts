@@ -230,6 +230,8 @@ const TAMBAHAN_PER_PAKET: Tambahan[] = [
   { paket: "KATALOG", letak: "grup", grup: "Penjualan", setelah: "/penjualan/retur", tautan: { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" } },
   { paket: "KATALOG-BIAYA", letak: "grup", grup: "Data Induk", setelah: "/data-induk/proyek", tautan: { href: "/data-induk/katalog-biaya", label: "Katalog Biaya", hak: "anggaran-proyek.lihat" } },
   { paket: "GRADE-EVENT", letak: "pengaturan", setelah: "/pengaturan/kategori-anggaran", tautan: { href: "/pengaturan/grade-event", label: "Grade Event", ikon: "trending_up", hak: "grade-event.kelola" } },
+  { paket: "ACUAN-EVENT", letak: "grup", grup: "Data Induk", setelah: "/data-induk/pemasok", tautan: { href: "/data-induk/pemasok/barang", label: "Barang per Pemasok", hak: "data-induk.lihat" } },
+  { paket: "ACUAN-EVENT", letak: "grup", grup: "Data Induk", setelah: "/data-induk/katalog-biaya", tautan: { href: "/proyek/acuan-event", label: "Acuan RAB Event", hak: "acuan-event.kelola" } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------

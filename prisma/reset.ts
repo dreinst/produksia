@@ -37,6 +37,9 @@ async function main() {
   await db.barisAnggaranProyek.deleteMany();
   // Grade event: grade proyek dihapus, margin per grade kembali ke nilai awal migrasi 20261214090000_grade_event
   await db.gradeProyek.deleteMany();
+  await db.rancanganEvent.deleteMany();
+  await db.acuanEvent.deleteMany();
+  await db.barangPemasok.deleteMany();
   for (const [kode, margin] of [["A", 20], ["B", 15], ["C", 10], ["D", 5]] as const) {
     await db.gradeEvent.upsert({ where: { kode }, create: { kode, margin }, update: { margin, diubahOlehId: null, diubahOlehNama: null } });
   }

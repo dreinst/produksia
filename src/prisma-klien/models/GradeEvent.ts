@@ -219,6 +219,7 @@ export type GradeEventWhereInput = {
   diubahOlehNama?: Prisma.StringNullableFilter<"GradeEvent"> | string | null
   diubahPada?: Prisma.DateTimeFilter<"GradeEvent"> | Date | string
   proyek?: Prisma.GradeProyekListRelationFilter
+  rancangan?: Prisma.RancanganEventListRelationFilter
 }
 
 export type GradeEventOrderByWithRelationInput = {
@@ -228,6 +229,7 @@ export type GradeEventOrderByWithRelationInput = {
   diubahOlehNama?: Prisma.SortOrderInput | Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
   proyek?: Prisma.GradeProyekOrderByRelationAggregateInput
+  rancangan?: Prisma.RancanganEventOrderByRelationAggregateInput
 }
 
 export type GradeEventWhereUniqueInput = Prisma.AtLeast<{
@@ -240,6 +242,7 @@ export type GradeEventWhereUniqueInput = Prisma.AtLeast<{
   diubahOlehNama?: Prisma.StringNullableFilter<"GradeEvent"> | string | null
   diubahPada?: Prisma.DateTimeFilter<"GradeEvent"> | Date | string
   proyek?: Prisma.GradeProyekListRelationFilter
+  rancangan?: Prisma.RancanganEventListRelationFilter
 }, "kode">
 
 export type GradeEventOrderByWithAggregationInput = {
@@ -273,6 +276,7 @@ export type GradeEventCreateInput = {
   diubahOlehNama?: string | null
   diubahPada?: Date | string
   proyek?: Prisma.GradeProyekCreateNestedManyWithoutGradeInput
+  rancangan?: Prisma.RancanganEventCreateNestedManyWithoutGradeInput
 }
 
 export type GradeEventUncheckedCreateInput = {
@@ -282,6 +286,7 @@ export type GradeEventUncheckedCreateInput = {
   diubahOlehNama?: string | null
   diubahPada?: Date | string
   proyek?: Prisma.GradeProyekUncheckedCreateNestedManyWithoutGradeInput
+  rancangan?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutGradeInput
 }
 
 export type GradeEventUpdateInput = {
@@ -291,6 +296,7 @@ export type GradeEventUpdateInput = {
   diubahOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proyek?: Prisma.GradeProyekUpdateManyWithoutGradeNestedInput
+  rancangan?: Prisma.RancanganEventUpdateManyWithoutGradeNestedInput
 }
 
 export type GradeEventUncheckedUpdateInput = {
@@ -300,6 +306,7 @@ export type GradeEventUncheckedUpdateInput = {
   diubahOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proyek?: Prisma.GradeProyekUncheckedUpdateManyWithoutGradeNestedInput
+  rancangan?: Prisma.RancanganEventUncheckedUpdateManyWithoutGradeNestedInput
 }
 
 export type GradeEventCreateManyInput = {
@@ -363,6 +370,11 @@ export type GradeEventScalarRelationFilter = {
   isNot?: Prisma.GradeEventWhereInput
 }
 
+export type GradeEventNullableScalarRelationFilter = {
+  is?: Prisma.GradeEventWhereInput | null
+  isNot?: Prisma.GradeEventWhereInput | null
+}
+
 export type GradeEventCreateNestedOneWithoutProyekInput = {
   create?: Prisma.XOR<Prisma.GradeEventCreateWithoutProyekInput, Prisma.GradeEventUncheckedCreateWithoutProyekInput>
   connectOrCreate?: Prisma.GradeEventCreateOrConnectWithoutProyekInput
@@ -377,12 +389,29 @@ export type GradeEventUpdateOneRequiredWithoutProyekNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GradeEventUpdateToOneWithWhereWithoutProyekInput, Prisma.GradeEventUpdateWithoutProyekInput>, Prisma.GradeEventUncheckedUpdateWithoutProyekInput>
 }
 
+export type GradeEventCreateNestedOneWithoutRancanganInput = {
+  create?: Prisma.XOR<Prisma.GradeEventCreateWithoutRancanganInput, Prisma.GradeEventUncheckedCreateWithoutRancanganInput>
+  connectOrCreate?: Prisma.GradeEventCreateOrConnectWithoutRancanganInput
+  connect?: Prisma.GradeEventWhereUniqueInput
+}
+
+export type GradeEventUpdateOneWithoutRancanganNestedInput = {
+  create?: Prisma.XOR<Prisma.GradeEventCreateWithoutRancanganInput, Prisma.GradeEventUncheckedCreateWithoutRancanganInput>
+  connectOrCreate?: Prisma.GradeEventCreateOrConnectWithoutRancanganInput
+  upsert?: Prisma.GradeEventUpsertWithoutRancanganInput
+  disconnect?: Prisma.GradeEventWhereInput | boolean
+  delete?: Prisma.GradeEventWhereInput | boolean
+  connect?: Prisma.GradeEventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GradeEventUpdateToOneWithWhereWithoutRancanganInput, Prisma.GradeEventUpdateWithoutRancanganInput>, Prisma.GradeEventUncheckedUpdateWithoutRancanganInput>
+}
+
 export type GradeEventCreateWithoutProyekInput = {
   kode: string
   margin: runtime.Decimal | runtime.DecimalJsLike | number | string
   diubahOlehId?: string | null
   diubahOlehNama?: string | null
   diubahPada?: Date | string
+  rancangan?: Prisma.RancanganEventCreateNestedManyWithoutGradeInput
 }
 
 export type GradeEventUncheckedCreateWithoutProyekInput = {
@@ -391,6 +420,7 @@ export type GradeEventUncheckedCreateWithoutProyekInput = {
   diubahOlehId?: string | null
   diubahOlehNama?: string | null
   diubahPada?: Date | string
+  rancangan?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutGradeInput
 }
 
 export type GradeEventCreateOrConnectWithoutProyekInput = {
@@ -415,6 +445,7 @@ export type GradeEventUpdateWithoutProyekInput = {
   diubahOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diubahOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rancangan?: Prisma.RancanganEventUpdateManyWithoutGradeNestedInput
 }
 
 export type GradeEventUncheckedUpdateWithoutProyekInput = {
@@ -423,6 +454,59 @@ export type GradeEventUncheckedUpdateWithoutProyekInput = {
   diubahOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diubahOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rancangan?: Prisma.RancanganEventUncheckedUpdateManyWithoutGradeNestedInput
+}
+
+export type GradeEventCreateWithoutRancanganInput = {
+  kode: string
+  margin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  diubahOlehId?: string | null
+  diubahOlehNama?: string | null
+  diubahPada?: Date | string
+  proyek?: Prisma.GradeProyekCreateNestedManyWithoutGradeInput
+}
+
+export type GradeEventUncheckedCreateWithoutRancanganInput = {
+  kode: string
+  margin: runtime.Decimal | runtime.DecimalJsLike | number | string
+  diubahOlehId?: string | null
+  diubahOlehNama?: string | null
+  diubahPada?: Date | string
+  proyek?: Prisma.GradeProyekUncheckedCreateNestedManyWithoutGradeInput
+}
+
+export type GradeEventCreateOrConnectWithoutRancanganInput = {
+  where: Prisma.GradeEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.GradeEventCreateWithoutRancanganInput, Prisma.GradeEventUncheckedCreateWithoutRancanganInput>
+}
+
+export type GradeEventUpsertWithoutRancanganInput = {
+  update: Prisma.XOR<Prisma.GradeEventUpdateWithoutRancanganInput, Prisma.GradeEventUncheckedUpdateWithoutRancanganInput>
+  create: Prisma.XOR<Prisma.GradeEventCreateWithoutRancanganInput, Prisma.GradeEventUncheckedCreateWithoutRancanganInput>
+  where?: Prisma.GradeEventWhereInput
+}
+
+export type GradeEventUpdateToOneWithWhereWithoutRancanganInput = {
+  where?: Prisma.GradeEventWhereInput
+  data: Prisma.XOR<Prisma.GradeEventUpdateWithoutRancanganInput, Prisma.GradeEventUncheckedUpdateWithoutRancanganInput>
+}
+
+export type GradeEventUpdateWithoutRancanganInput = {
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  margin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  diubahOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  proyek?: Prisma.GradeProyekUpdateManyWithoutGradeNestedInput
+}
+
+export type GradeEventUncheckedUpdateWithoutRancanganInput = {
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  margin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  diubahOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  proyek?: Prisma.GradeProyekUncheckedUpdateManyWithoutGradeNestedInput
 }
 
 
@@ -432,10 +516,12 @@ export type GradeEventUncheckedUpdateWithoutProyekInput = {
 
 export type GradeEventCountOutputType = {
   proyek: number
+  rancangan: number
 }
 
 export type GradeEventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proyek?: boolean | GradeEventCountOutputTypeCountProyekArgs
+  rancangan?: boolean | GradeEventCountOutputTypeCountRancanganArgs
 }
 
 /**
@@ -455,6 +541,13 @@ export type GradeEventCountOutputTypeCountProyekArgs<ExtArgs extends runtime.Typ
   where?: Prisma.GradeProyekWhereInput
 }
 
+/**
+ * GradeEventCountOutputType without action
+ */
+export type GradeEventCountOutputTypeCountRancanganArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RancanganEventWhereInput
+}
+
 
 export type GradeEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   kode?: boolean
@@ -463,6 +556,7 @@ export type GradeEventSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   diubahOlehNama?: boolean
   diubahPada?: boolean
   proyek?: boolean | Prisma.GradeEvent$proyekArgs<ExtArgs>
+  rancangan?: boolean | Prisma.GradeEvent$rancanganArgs<ExtArgs>
   _count?: boolean | Prisma.GradeEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeEvent"]>
 
@@ -493,6 +587,7 @@ export type GradeEventSelectScalar = {
 export type GradeEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"kode" | "margin" | "diubahOlehId" | "diubahOlehNama" | "diubahPada", ExtArgs["result"]["gradeEvent"]>
 export type GradeEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proyek?: boolean | Prisma.GradeEvent$proyekArgs<ExtArgs>
+  rancangan?: boolean | Prisma.GradeEvent$rancanganArgs<ExtArgs>
   _count?: boolean | Prisma.GradeEventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GradeEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -502,6 +597,7 @@ export type $GradeEventPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "GradeEvent"
   objects: {
     proyek: Prisma.$GradeProyekPayload<ExtArgs>[]
+    rancangan: Prisma.$RancanganEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     kode: string
@@ -907,6 +1003,7 @@ readonly fields: GradeEventFieldRefs;
 export interface Prisma__GradeEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   proyek<T extends Prisma.GradeEvent$proyekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GradeEvent$proyekArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rancangan<T extends Prisma.GradeEvent$rancanganArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GradeEvent$rancanganArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RancanganEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1355,6 +1452,30 @@ export type GradeEvent$proyekArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.GradeProyekScalarFieldEnum | Prisma.GradeProyekScalarFieldEnum[]
+}
+
+/**
+ * GradeEvent.rancangan
+ */
+export type GradeEvent$rancanganArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RancanganEvent
+   */
+  select?: Prisma.RancanganEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RancanganEvent
+   */
+  omit?: Prisma.RancanganEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RancanganEventInclude<ExtArgs> | null
+  where?: Prisma.RancanganEventWhereInput
+  orderBy?: Prisma.RancanganEventOrderByWithRelationInput | Prisma.RancanganEventOrderByWithRelationInput[]
+  cursor?: Prisma.RancanganEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RancanganEventScalarFieldEnum | Prisma.RancanganEventScalarFieldEnum[]
 }
 
 /**

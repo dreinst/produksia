@@ -202,6 +202,7 @@ export type PemasokWhereInput = {
   pesanan?: Prisma.PesananPembelianListRelationFilter
   faktur?: Prisma.FakturPembelianListRelationFilter
   pembayaran?: Prisma.PembayaranPembelianListRelationFilter
+  barang?: Prisma.BarangPemasokListRelationFilter
 }
 
 export type PemasokOrderByWithRelationInput = {
@@ -216,6 +217,7 @@ export type PemasokOrderByWithRelationInput = {
   pesanan?: Prisma.PesananPembelianOrderByRelationAggregateInput
   faktur?: Prisma.FakturPembelianOrderByRelationAggregateInput
   pembayaran?: Prisma.PembayaranPembelianOrderByRelationAggregateInput
+  barang?: Prisma.BarangPemasokOrderByRelationAggregateInput
 }
 
 export type PemasokWhereUniqueInput = Prisma.AtLeast<{
@@ -233,6 +235,7 @@ export type PemasokWhereUniqueInput = Prisma.AtLeast<{
   pesanan?: Prisma.PesananPembelianListRelationFilter
   faktur?: Prisma.FakturPembelianListRelationFilter
   pembayaran?: Prisma.PembayaranPembelianListRelationFilter
+  barang?: Prisma.BarangPemasokListRelationFilter
 }, "id" | "kode">
 
 export type PemasokOrderByWithAggregationInput = {
@@ -272,6 +275,7 @@ export type PemasokCreateInput = {
   pesanan?: Prisma.PesananPembelianCreateNestedManyWithoutPemasokInput
   faktur?: Prisma.FakturPembelianCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokUncheckedCreateInput = {
@@ -285,6 +289,7 @@ export type PemasokUncheckedCreateInput = {
   pesanan?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPemasokInput
   faktur?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokUpdateInput = {
@@ -298,6 +303,7 @@ export type PemasokUpdateInput = {
   pesanan?: Prisma.PesananPembelianUpdateManyWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokUncheckedUpdateInput = {
@@ -311,6 +317,7 @@ export type PemasokUncheckedUpdateInput = {
   pesanan?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUncheckedUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokCreateManyInput = {
@@ -471,6 +478,20 @@ export type PemasokUpdateOneRequiredWithoutPembayaranNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PemasokUpdateToOneWithWhereWithoutPembayaranInput, Prisma.PemasokUpdateWithoutPembayaranInput>, Prisma.PemasokUncheckedUpdateWithoutPembayaranInput>
 }
 
+export type PemasokCreateNestedOneWithoutBarangInput = {
+  create?: Prisma.XOR<Prisma.PemasokCreateWithoutBarangInput, Prisma.PemasokUncheckedCreateWithoutBarangInput>
+  connectOrCreate?: Prisma.PemasokCreateOrConnectWithoutBarangInput
+  connect?: Prisma.PemasokWhereUniqueInput
+}
+
+export type PemasokUpdateOneRequiredWithoutBarangNestedInput = {
+  create?: Prisma.XOR<Prisma.PemasokCreateWithoutBarangInput, Prisma.PemasokUncheckedCreateWithoutBarangInput>
+  connectOrCreate?: Prisma.PemasokCreateOrConnectWithoutBarangInput
+  upsert?: Prisma.PemasokUpsertWithoutBarangInput
+  connect?: Prisma.PemasokWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PemasokUpdateToOneWithWhereWithoutBarangInput, Prisma.PemasokUpdateWithoutBarangInput>, Prisma.PemasokUncheckedUpdateWithoutBarangInput>
+}
+
 export type PemasokCreateWithoutMataUangInput = {
   id?: string
   kode: string
@@ -481,6 +502,7 @@ export type PemasokCreateWithoutMataUangInput = {
   pesanan?: Prisma.PesananPembelianCreateNestedManyWithoutPemasokInput
   faktur?: Prisma.FakturPembelianCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokUncheckedCreateWithoutMataUangInput = {
@@ -493,6 +515,7 @@ export type PemasokUncheckedCreateWithoutMataUangInput = {
   pesanan?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPemasokInput
   faktur?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokCreateOrConnectWithoutMataUangInput = {
@@ -544,6 +567,7 @@ export type PemasokCreateWithoutPesananInput = {
   mataUang?: Prisma.MataUangCreateNestedOneWithoutPemasokInput
   faktur?: Prisma.FakturPembelianCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokUncheckedCreateWithoutPesananInput = {
@@ -556,6 +580,7 @@ export type PemasokUncheckedCreateWithoutPesananInput = {
   dibuatPada?: Date | string
   faktur?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokCreateOrConnectWithoutPesananInput = {
@@ -584,6 +609,7 @@ export type PemasokUpdateWithoutPesananInput = {
   mataUang?: Prisma.MataUangUpdateOneWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokUncheckedUpdateWithoutPesananInput = {
@@ -596,6 +622,7 @@ export type PemasokUncheckedUpdateWithoutPesananInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   faktur?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUncheckedUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokCreateWithoutFakturInput = {
@@ -608,6 +635,7 @@ export type PemasokCreateWithoutFakturInput = {
   mataUang?: Prisma.MataUangCreateNestedOneWithoutPemasokInput
   pesanan?: Prisma.PesananPembelianCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokUncheckedCreateWithoutFakturInput = {
@@ -620,6 +648,7 @@ export type PemasokUncheckedCreateWithoutFakturInput = {
   dibuatPada?: Date | string
   pesanan?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPemasokInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokCreateOrConnectWithoutFakturInput = {
@@ -648,6 +677,7 @@ export type PemasokUpdateWithoutFakturInput = {
   mataUang?: Prisma.MataUangUpdateOneWithoutPemasokNestedInput
   pesanan?: Prisma.PesananPembelianUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokUncheckedUpdateWithoutFakturInput = {
@@ -660,6 +690,7 @@ export type PemasokUncheckedUpdateWithoutFakturInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pesanan?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUncheckedUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokCreateWithoutPembayaranInput = {
@@ -672,6 +703,7 @@ export type PemasokCreateWithoutPembayaranInput = {
   mataUang?: Prisma.MataUangCreateNestedOneWithoutPemasokInput
   pesanan?: Prisma.PesananPembelianCreateNestedManyWithoutPemasokInput
   faktur?: Prisma.FakturPembelianCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokUncheckedCreateWithoutPembayaranInput = {
@@ -684,6 +716,7 @@ export type PemasokUncheckedCreateWithoutPembayaranInput = {
   dibuatPada?: Date | string
   pesanan?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPemasokInput
   faktur?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  barang?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutPemasokInput
 }
 
 export type PemasokCreateOrConnectWithoutPembayaranInput = {
@@ -712,6 +745,7 @@ export type PemasokUpdateWithoutPembayaranInput = {
   mataUang?: Prisma.MataUangUpdateOneWithoutPemasokNestedInput
   pesanan?: Prisma.PesananPembelianUpdateManyWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokUncheckedUpdateWithoutPembayaranInput = {
@@ -724,6 +758,75 @@ export type PemasokUncheckedUpdateWithoutPembayaranInput = {
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pesanan?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUncheckedUpdateManyWithoutPemasokNestedInput
+}
+
+export type PemasokCreateWithoutBarangInput = {
+  id?: string
+  kode: string
+  nama: string
+  alamat?: string | null
+  telepon?: string | null
+  dibuatPada?: Date | string
+  mataUang?: Prisma.MataUangCreateNestedOneWithoutPemasokInput
+  pesanan?: Prisma.PesananPembelianCreateNestedManyWithoutPemasokInput
+  faktur?: Prisma.FakturPembelianCreateNestedManyWithoutPemasokInput
+  pembayaran?: Prisma.PembayaranPembelianCreateNestedManyWithoutPemasokInput
+}
+
+export type PemasokUncheckedCreateWithoutBarangInput = {
+  id?: string
+  kode: string
+  nama: string
+  alamat?: string | null
+  telepon?: string | null
+  mataUangId?: string | null
+  dibuatPada?: Date | string
+  pesanan?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  faktur?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPemasokInput
+  pembayaran?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPemasokInput
+}
+
+export type PemasokCreateOrConnectWithoutBarangInput = {
+  where: Prisma.PemasokWhereUniqueInput
+  create: Prisma.XOR<Prisma.PemasokCreateWithoutBarangInput, Prisma.PemasokUncheckedCreateWithoutBarangInput>
+}
+
+export type PemasokUpsertWithoutBarangInput = {
+  update: Prisma.XOR<Prisma.PemasokUpdateWithoutBarangInput, Prisma.PemasokUncheckedUpdateWithoutBarangInput>
+  create: Prisma.XOR<Prisma.PemasokCreateWithoutBarangInput, Prisma.PemasokUncheckedCreateWithoutBarangInput>
+  where?: Prisma.PemasokWhereInput
+}
+
+export type PemasokUpdateToOneWithWhereWithoutBarangInput = {
+  where?: Prisma.PemasokWhereInput
+  data: Prisma.XOR<Prisma.PemasokUpdateWithoutBarangInput, Prisma.PemasokUncheckedUpdateWithoutBarangInput>
+}
+
+export type PemasokUpdateWithoutBarangInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  mataUang?: Prisma.MataUangUpdateOneWithoutPemasokNestedInput
+  pesanan?: Prisma.PesananPembelianUpdateManyWithoutPemasokNestedInput
+  faktur?: Prisma.FakturPembelianUpdateManyWithoutPemasokNestedInput
+  pembayaran?: Prisma.PembayaranPembelianUpdateManyWithoutPemasokNestedInput
+}
+
+export type PemasokUncheckedUpdateWithoutBarangInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pesanan?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  faktur?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  pembayaran?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokCreateManyMataUangInput = {
@@ -745,6 +848,7 @@ export type PemasokUpdateWithoutMataUangInput = {
   pesanan?: Prisma.PesananPembelianUpdateManyWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokUncheckedUpdateWithoutMataUangInput = {
@@ -757,6 +861,7 @@ export type PemasokUncheckedUpdateWithoutMataUangInput = {
   pesanan?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   faktur?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPemasokNestedInput
   pembayaran?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPemasokNestedInput
+  barang?: Prisma.BarangPemasokUncheckedUpdateManyWithoutPemasokNestedInput
 }
 
 export type PemasokUncheckedUpdateManyWithoutMataUangInput = {
@@ -777,12 +882,14 @@ export type PemasokCountOutputType = {
   pesanan: number
   faktur: number
   pembayaran: number
+  barang: number
 }
 
 export type PemasokCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pesanan?: boolean | PemasokCountOutputTypeCountPesananArgs
   faktur?: boolean | PemasokCountOutputTypeCountFakturArgs
   pembayaran?: boolean | PemasokCountOutputTypeCountPembayaranArgs
+  barang?: boolean | PemasokCountOutputTypeCountBarangArgs
 }
 
 /**
@@ -816,6 +923,13 @@ export type PemasokCountOutputTypeCountPembayaranArgs<ExtArgs extends runtime.Ty
   where?: Prisma.PembayaranPembelianWhereInput
 }
 
+/**
+ * PemasokCountOutputType without action
+ */
+export type PemasokCountOutputTypeCountBarangArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BarangPemasokWhereInput
+}
+
 
 export type PemasokSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -829,6 +943,7 @@ export type PemasokSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   pesanan?: boolean | Prisma.Pemasok$pesananArgs<ExtArgs>
   faktur?: boolean | Prisma.Pemasok$fakturArgs<ExtArgs>
   pembayaran?: boolean | Prisma.Pemasok$pembayaranArgs<ExtArgs>
+  barang?: boolean | Prisma.Pemasok$barangArgs<ExtArgs>
   _count?: boolean | Prisma.PemasokCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pemasok"]>
 
@@ -870,6 +985,7 @@ export type PemasokInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   pesanan?: boolean | Prisma.Pemasok$pesananArgs<ExtArgs>
   faktur?: boolean | Prisma.Pemasok$fakturArgs<ExtArgs>
   pembayaran?: boolean | Prisma.Pemasok$pembayaranArgs<ExtArgs>
+  barang?: boolean | Prisma.Pemasok$barangArgs<ExtArgs>
   _count?: boolean | Prisma.PemasokCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PemasokIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -886,6 +1002,7 @@ export type $PemasokPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     pesanan: Prisma.$PesananPembelianPayload<ExtArgs>[]
     faktur: Prisma.$FakturPembelianPayload<ExtArgs>[]
     pembayaran: Prisma.$PembayaranPembelianPayload<ExtArgs>[]
+    barang: Prisma.$BarangPemasokPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1296,6 +1413,7 @@ export interface Prisma__PemasokClient<T, Null = never, ExtArgs extends runtime.
   pesanan<T extends Prisma.Pemasok$pesananArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pemasok$pesananArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PesananPembelianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   faktur<T extends Prisma.Pemasok$fakturArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pemasok$fakturArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FakturPembelianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pembayaran<T extends Prisma.Pemasok$pembayaranArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pemasok$pembayaranArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PembayaranPembelianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  barang<T extends Prisma.Pemasok$barangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pemasok$barangArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarangPemasokPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1821,6 +1939,30 @@ export type Pemasok$pembayaranArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.PembayaranPembelianScalarFieldEnum | Prisma.PembayaranPembelianScalarFieldEnum[]
+}
+
+/**
+ * Pemasok.barang
+ */
+export type Pemasok$barangArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BarangPemasok
+   */
+  select?: Prisma.BarangPemasokSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BarangPemasok
+   */
+  omit?: Prisma.BarangPemasokOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BarangPemasokInclude<ExtArgs> | null
+  where?: Prisma.BarangPemasokWhereInput
+  orderBy?: Prisma.BarangPemasokOrderByWithRelationInput | Prisma.BarangPemasokOrderByWithRelationInput[]
+  cursor?: Prisma.BarangPemasokWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BarangPemasokScalarFieldEnum | Prisma.BarangPemasokScalarFieldEnum[]
 }
 
 /**

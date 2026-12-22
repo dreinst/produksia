@@ -354,6 +354,7 @@ export type BarisAnggaranProyekWhereInput = {
   sumberPenawaran?: Prisma.XOR<Prisma.PenawaranPenjualanNullableScalarRelationFilter, Prisma.PenawaranPenjualanWhereInput> | null
   sumberPesanan?: Prisma.XOR<Prisma.PesananPenjualanNullableScalarRelationFilter, Prisma.PesananPenjualanWhereInput> | null
   itemBiaya?: Prisma.XOR<Prisma.ItemBiayaNullableScalarRelationFilter, Prisma.ItemBiayaWhereInput> | null
+  barangPemasok?: Prisma.BarangPemasokListRelationFilter
 }
 
 export type BarisAnggaranProyekOrderByWithRelationInput = {
@@ -382,6 +383,7 @@ export type BarisAnggaranProyekOrderByWithRelationInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanOrderByWithRelationInput
   sumberPesanan?: Prisma.PesananPenjualanOrderByWithRelationInput
   itemBiaya?: Prisma.ItemBiayaOrderByWithRelationInput
+  barangPemasok?: Prisma.BarangPemasokOrderByRelationAggregateInput
 }
 
 export type BarisAnggaranProyekWhereUniqueInput = Prisma.AtLeast<{
@@ -413,6 +415,7 @@ export type BarisAnggaranProyekWhereUniqueInput = Prisma.AtLeast<{
   sumberPenawaran?: Prisma.XOR<Prisma.PenawaranPenjualanNullableScalarRelationFilter, Prisma.PenawaranPenjualanWhereInput> | null
   sumberPesanan?: Prisma.XOR<Prisma.PesananPenjualanNullableScalarRelationFilter, Prisma.PesananPenjualanWhereInput> | null
   itemBiaya?: Prisma.XOR<Prisma.ItemBiayaNullableScalarRelationFilter, Prisma.ItemBiayaWhereInput> | null
+  barangPemasok?: Prisma.BarangPemasokListRelationFilter
 }, "id">
 
 export type BarisAnggaranProyekOrderByWithAggregationInput = {
@@ -490,6 +493,7 @@ export type BarisAnggaranProyekCreateInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   sumberPesanan?: Prisma.PesananPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutBarisAnggaranInput
+  barangPemasok?: Prisma.BarangPemasokCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUncheckedCreateInput = {
@@ -513,6 +517,7 @@ export type BarisAnggaranProyekUncheckedCreateInput = {
   hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUpdateInput = {
@@ -536,6 +541,7 @@ export type BarisAnggaranProyekUpdateInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   sumberPesanan?: Prisma.PesananPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutBarisAnggaranNestedInput
+  barangPemasok?: Prisma.BarangPemasokUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateInput = {
@@ -559,6 +565,7 @@ export type BarisAnggaranProyekUncheckedUpdateInput = {
   hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekCreateManyInput = {
@@ -716,6 +723,11 @@ export type BarisAnggaranProyekSumOrderByAggregateInput = {
   nilaiAcuan?: Prisma.SortOrder
   jumlah?: Prisma.SortOrder
   hargaSatuan?: Prisma.SortOrder
+}
+
+export type BarisAnggaranProyekNullableScalarRelationFilter = {
+  is?: Prisma.BarisAnggaranProyekWhereInput | null
+  isNot?: Prisma.BarisAnggaranProyekWhereInput | null
 }
 
 export type BarisAnggaranProyekCreateNestedManyWithoutProyekInput = {
@@ -928,6 +940,22 @@ export type BarisAnggaranProyekUncheckedUpdateManyWithoutItemBiayaNestedInput = 
   deleteMany?: Prisma.BarisAnggaranProyekScalarWhereInput | Prisma.BarisAnggaranProyekScalarWhereInput[]
 }
 
+export type BarisAnggaranProyekCreateNestedOneWithoutBarangPemasokInput = {
+  create?: Prisma.XOR<Prisma.BarisAnggaranProyekCreateWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUncheckedCreateWithoutBarangPemasokInput>
+  connectOrCreate?: Prisma.BarisAnggaranProyekCreateOrConnectWithoutBarangPemasokInput
+  connect?: Prisma.BarisAnggaranProyekWhereUniqueInput
+}
+
+export type BarisAnggaranProyekUpdateOneWithoutBarangPemasokNestedInput = {
+  create?: Prisma.XOR<Prisma.BarisAnggaranProyekCreateWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUncheckedCreateWithoutBarangPemasokInput>
+  connectOrCreate?: Prisma.BarisAnggaranProyekCreateOrConnectWithoutBarangPemasokInput
+  upsert?: Prisma.BarisAnggaranProyekUpsertWithoutBarangPemasokInput
+  disconnect?: Prisma.BarisAnggaranProyekWhereInput | boolean
+  delete?: Prisma.BarisAnggaranProyekWhereInput | boolean
+  connect?: Prisma.BarisAnggaranProyekWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BarisAnggaranProyekUpdateToOneWithWhereWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUpdateWithoutBarangPemasokInput>, Prisma.BarisAnggaranProyekUncheckedUpdateWithoutBarangPemasokInput>
+}
+
 export type BarisAnggaranProyekCreateWithoutProyekInput = {
   id?: string
   deskripsi: string
@@ -948,6 +976,7 @@ export type BarisAnggaranProyekCreateWithoutProyekInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   sumberPesanan?: Prisma.PesananPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutBarisAnggaranInput
+  barangPemasok?: Prisma.BarangPemasokCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUncheckedCreateWithoutProyekInput = {
@@ -970,6 +999,7 @@ export type BarisAnggaranProyekUncheckedCreateWithoutProyekInput = {
   hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekCreateOrConnectWithoutProyekInput = {
@@ -1044,6 +1074,7 @@ export type BarisAnggaranProyekCreateWithoutSumberPenawaranInput = {
   kategori: Prisma.KategoriAnggaranCreateNestedOneWithoutBarisAnggaranInput
   sumberPesanan?: Prisma.PesananPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutBarisAnggaranInput
+  barangPemasok?: Prisma.BarangPemasokCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUncheckedCreateWithoutSumberPenawaranInput = {
@@ -1066,6 +1097,7 @@ export type BarisAnggaranProyekUncheckedCreateWithoutSumberPenawaranInput = {
   hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekCreateOrConnectWithoutSumberPenawaranInput = {
@@ -1114,6 +1146,7 @@ export type BarisAnggaranProyekCreateWithoutSumberPesananInput = {
   kategori: Prisma.KategoriAnggaranCreateNestedOneWithoutBarisAnggaranInput
   sumberPenawaran?: Prisma.PenawaranPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutBarisAnggaranInput
+  barangPemasok?: Prisma.BarangPemasokCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUncheckedCreateWithoutSumberPesananInput = {
@@ -1136,6 +1169,7 @@ export type BarisAnggaranProyekUncheckedCreateWithoutSumberPesananInput = {
   hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekCreateOrConnectWithoutSumberPesananInput = {
@@ -1184,6 +1218,7 @@ export type BarisAnggaranProyekCreateWithoutKategoriInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   sumberPesanan?: Prisma.PesananPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutBarisAnggaranInput
+  barangPemasok?: Prisma.BarangPemasokCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUncheckedCreateWithoutKategoriInput = {
@@ -1206,6 +1241,7 @@ export type BarisAnggaranProyekUncheckedCreateWithoutKategoriInput = {
   hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekCreateOrConnectWithoutKategoriInput = {
@@ -1254,6 +1290,7 @@ export type BarisAnggaranProyekCreateWithoutItemBiayaInput = {
   kategori: Prisma.KategoriAnggaranCreateNestedOneWithoutBarisAnggaranInput
   sumberPenawaran?: Prisma.PenawaranPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
   sumberPesanan?: Prisma.PesananPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
+  barangPemasok?: Prisma.BarangPemasokCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekUncheckedCreateWithoutItemBiayaInput = {
@@ -1276,6 +1313,7 @@ export type BarisAnggaranProyekUncheckedCreateWithoutItemBiayaInput = {
   hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedCreateNestedManyWithoutBarisAnggaranInput
 }
 
 export type BarisAnggaranProyekCreateOrConnectWithoutItemBiayaInput = {
@@ -1302,6 +1340,114 @@ export type BarisAnggaranProyekUpdateWithWhereUniqueWithoutItemBiayaInput = {
 export type BarisAnggaranProyekUpdateManyWithWhereWithoutItemBiayaInput = {
   where: Prisma.BarisAnggaranProyekScalarWhereInput
   data: Prisma.XOR<Prisma.BarisAnggaranProyekUpdateManyMutationInput, Prisma.BarisAnggaranProyekUncheckedUpdateManyWithoutItemBiayaInput>
+}
+
+export type BarisAnggaranProyekCreateWithoutBarangPemasokInput = {
+  id?: string
+  deskripsi: string
+  vendor?: string | null
+  rencana?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: string | null
+  nilaiAcuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  kunciSumber?: string | null
+  tandaSumber?: string | null
+  disinkronPada?: Date | string | null
+  dihapusDariSumber?: boolean
+  satuan?: string | null
+  jumlah?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  proyek: Prisma.ProyekCreateNestedOneWithoutBarisAnggaranInput
+  kategori: Prisma.KategoriAnggaranCreateNestedOneWithoutBarisAnggaranInput
+  sumberPenawaran?: Prisma.PenawaranPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
+  sumberPesanan?: Prisma.PesananPenjualanCreateNestedOneWithoutBarisAnggaranProyekInput
+  itemBiaya?: Prisma.ItemBiayaCreateNestedOneWithoutBarisAnggaranInput
+}
+
+export type BarisAnggaranProyekUncheckedCreateWithoutBarangPemasokInput = {
+  id?: string
+  proyekId: string
+  kategoriId: string
+  deskripsi: string
+  vendor?: string | null
+  rencana?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: string | null
+  nilaiAcuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sumberPenawaranId?: string | null
+  sumberPesananId?: string | null
+  kunciSumber?: string | null
+  tandaSumber?: string | null
+  disinkronPada?: Date | string | null
+  dihapusDariSumber?: boolean
+  itemBiayaId?: string | null
+  satuan?: string | null
+  jumlah?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaSatuan?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+}
+
+export type BarisAnggaranProyekCreateOrConnectWithoutBarangPemasokInput = {
+  where: Prisma.BarisAnggaranProyekWhereUniqueInput
+  create: Prisma.XOR<Prisma.BarisAnggaranProyekCreateWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUncheckedCreateWithoutBarangPemasokInput>
+}
+
+export type BarisAnggaranProyekUpsertWithoutBarangPemasokInput = {
+  update: Prisma.XOR<Prisma.BarisAnggaranProyekUpdateWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUncheckedUpdateWithoutBarangPemasokInput>
+  create: Prisma.XOR<Prisma.BarisAnggaranProyekCreateWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUncheckedCreateWithoutBarangPemasokInput>
+  where?: Prisma.BarisAnggaranProyekWhereInput
+}
+
+export type BarisAnggaranProyekUpdateToOneWithWhereWithoutBarangPemasokInput = {
+  where?: Prisma.BarisAnggaranProyekWhereInput
+  data: Prisma.XOR<Prisma.BarisAnggaranProyekUpdateWithoutBarangPemasokInput, Prisma.BarisAnggaranProyekUncheckedUpdateWithoutBarangPemasokInput>
+}
+
+export type BarisAnggaranProyekUpdateWithoutBarangPemasokInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  deskripsi?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rencana?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nilaiAcuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  kunciSumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tandaSumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disinkronPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dihapusDariSumber?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  satuan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jumlah?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  proyek?: Prisma.ProyekUpdateOneRequiredWithoutBarisAnggaranNestedInput
+  kategori?: Prisma.KategoriAnggaranUpdateOneRequiredWithoutBarisAnggaranNestedInput
+  sumberPenawaran?: Prisma.PenawaranPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
+  sumberPesanan?: Prisma.PesananPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
+  itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutBarisAnggaranNestedInput
+}
+
+export type BarisAnggaranProyekUncheckedUpdateWithoutBarangPemasokInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.StringFieldUpdateOperationsInput | string
+  kategoriId?: Prisma.StringFieldUpdateOperationsInput | string
+  deskripsi?: Prisma.StringFieldUpdateOperationsInput | string
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rencana?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nilaiAcuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sumberPenawaranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sumberPesananId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kunciSumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tandaSumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disinkronPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dihapusDariSumber?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  itemBiayaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  satuan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jumlah?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BarisAnggaranProyekCreateManyProyekInput = {
@@ -1346,6 +1492,7 @@ export type BarisAnggaranProyekUpdateWithoutProyekInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   sumberPesanan?: Prisma.PesananPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutBarisAnggaranNestedInput
+  barangPemasok?: Prisma.BarangPemasokUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateWithoutProyekInput = {
@@ -1368,6 +1515,7 @@ export type BarisAnggaranProyekUncheckedUpdateWithoutProyekInput = {
   hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateManyWithoutProyekInput = {
@@ -1434,6 +1582,7 @@ export type BarisAnggaranProyekUpdateWithoutSumberPenawaranInput = {
   kategori?: Prisma.KategoriAnggaranUpdateOneRequiredWithoutBarisAnggaranNestedInput
   sumberPesanan?: Prisma.PesananPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutBarisAnggaranNestedInput
+  barangPemasok?: Prisma.BarangPemasokUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateWithoutSumberPenawaranInput = {
@@ -1456,6 +1605,7 @@ export type BarisAnggaranProyekUncheckedUpdateWithoutSumberPenawaranInput = {
   hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateManyWithoutSumberPenawaranInput = {
@@ -1522,6 +1672,7 @@ export type BarisAnggaranProyekUpdateWithoutSumberPesananInput = {
   kategori?: Prisma.KategoriAnggaranUpdateOneRequiredWithoutBarisAnggaranNestedInput
   sumberPenawaran?: Prisma.PenawaranPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutBarisAnggaranNestedInput
+  barangPemasok?: Prisma.BarangPemasokUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateWithoutSumberPesananInput = {
@@ -1544,6 +1695,7 @@ export type BarisAnggaranProyekUncheckedUpdateWithoutSumberPesananInput = {
   hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateManyWithoutSumberPesananInput = {
@@ -1610,6 +1762,7 @@ export type BarisAnggaranProyekUpdateWithoutKategoriInput = {
   sumberPenawaran?: Prisma.PenawaranPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   sumberPesanan?: Prisma.PesananPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   itemBiaya?: Prisma.ItemBiayaUpdateOneWithoutBarisAnggaranNestedInput
+  barangPemasok?: Prisma.BarangPemasokUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateWithoutKategoriInput = {
@@ -1632,6 +1785,7 @@ export type BarisAnggaranProyekUncheckedUpdateWithoutKategoriInput = {
   hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateManyWithoutKategoriInput = {
@@ -1698,6 +1852,7 @@ export type BarisAnggaranProyekUpdateWithoutItemBiayaInput = {
   kategori?: Prisma.KategoriAnggaranUpdateOneRequiredWithoutBarisAnggaranNestedInput
   sumberPenawaran?: Prisma.PenawaranPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
   sumberPesanan?: Prisma.PesananPenjualanUpdateOneWithoutBarisAnggaranProyekNestedInput
+  barangPemasok?: Prisma.BarangPemasokUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateWithoutItemBiayaInput = {
@@ -1720,6 +1875,7 @@ export type BarisAnggaranProyekUncheckedUpdateWithoutItemBiayaInput = {
   hargaSatuan?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barangPemasok?: Prisma.BarangPemasokUncheckedUpdateManyWithoutBarisAnggaranNestedInput
 }
 
 export type BarisAnggaranProyekUncheckedUpdateManyWithoutItemBiayaInput = {
@@ -1744,6 +1900,35 @@ export type BarisAnggaranProyekUncheckedUpdateManyWithoutItemBiayaInput = {
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type BarisAnggaranProyekCountOutputType
+ */
+
+export type BarisAnggaranProyekCountOutputType = {
+  barangPemasok: number
+}
+
+export type BarisAnggaranProyekCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  barangPemasok?: boolean | BarisAnggaranProyekCountOutputTypeCountBarangPemasokArgs
+}
+
+/**
+ * BarisAnggaranProyekCountOutputType without action
+ */
+export type BarisAnggaranProyekCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BarisAnggaranProyekCountOutputType
+   */
+  select?: Prisma.BarisAnggaranProyekCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * BarisAnggaranProyekCountOutputType without action
+ */
+export type BarisAnggaranProyekCountOutputTypeCountBarangPemasokArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BarangPemasokWhereInput
+}
 
 
 export type BarisAnggaranProyekSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1772,6 +1957,8 @@ export type BarisAnggaranProyekSelect<ExtArgs extends runtime.Types.Extensions.I
   sumberPenawaran?: boolean | Prisma.BarisAnggaranProyek$sumberPenawaranArgs<ExtArgs>
   sumberPesanan?: boolean | Prisma.BarisAnggaranProyek$sumberPesananArgs<ExtArgs>
   itemBiaya?: boolean | Prisma.BarisAnggaranProyek$itemBiayaArgs<ExtArgs>
+  barangPemasok?: boolean | Prisma.BarisAnggaranProyek$barangPemasokArgs<ExtArgs>
+  _count?: boolean | Prisma.BarisAnggaranProyekCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["barisAnggaranProyek"]>
 
 export type BarisAnggaranProyekSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1860,6 +2047,8 @@ export type BarisAnggaranProyekInclude<ExtArgs extends runtime.Types.Extensions.
   sumberPenawaran?: boolean | Prisma.BarisAnggaranProyek$sumberPenawaranArgs<ExtArgs>
   sumberPesanan?: boolean | Prisma.BarisAnggaranProyek$sumberPesananArgs<ExtArgs>
   itemBiaya?: boolean | Prisma.BarisAnggaranProyek$itemBiayaArgs<ExtArgs>
+  barangPemasok?: boolean | Prisma.BarisAnggaranProyek$barangPemasokArgs<ExtArgs>
+  _count?: boolean | Prisma.BarisAnggaranProyekCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BarisAnggaranProyekIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proyek?: boolean | Prisma.ProyekDefaultArgs<ExtArgs>
@@ -1884,6 +2073,7 @@ export type $BarisAnggaranProyekPayload<ExtArgs extends runtime.Types.Extensions
     sumberPenawaran: Prisma.$PenawaranPenjualanPayload<ExtArgs> | null
     sumberPesanan: Prisma.$PesananPenjualanPayload<ExtArgs> | null
     itemBiaya: Prisma.$ItemBiayaPayload<ExtArgs> | null
+    barangPemasok: Prisma.$BarangPemasokPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2337,6 +2527,7 @@ export interface Prisma__BarisAnggaranProyekClient<T, Null = never, ExtArgs exte
   sumberPenawaran<T extends Prisma.BarisAnggaranProyek$sumberPenawaranArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisAnggaranProyek$sumberPenawaranArgs<ExtArgs>>): Prisma.Prisma__PenawaranPenjualanClient<runtime.Types.Result.GetResult<Prisma.$PenawaranPenjualanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sumberPesanan<T extends Prisma.BarisAnggaranProyek$sumberPesananArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisAnggaranProyek$sumberPesananArgs<ExtArgs>>): Prisma.Prisma__PesananPenjualanClient<runtime.Types.Result.GetResult<Prisma.$PesananPenjualanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   itemBiaya<T extends Prisma.BarisAnggaranProyek$itemBiayaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisAnggaranProyek$itemBiayaArgs<ExtArgs>>): Prisma.Prisma__ItemBiayaClient<runtime.Types.Result.GetResult<Prisma.$ItemBiayaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  barangPemasok<T extends Prisma.BarisAnggaranProyek$barangPemasokArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BarisAnggaranProyek$barangPemasokArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarangPemasokPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2841,6 +3032,30 @@ export type BarisAnggaranProyek$itemBiayaArgs<ExtArgs extends runtime.Types.Exte
    */
   include?: Prisma.ItemBiayaInclude<ExtArgs> | null
   where?: Prisma.ItemBiayaWhereInput
+}
+
+/**
+ * BarisAnggaranProyek.barangPemasok
+ */
+export type BarisAnggaranProyek$barangPemasokArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BarangPemasok
+   */
+  select?: Prisma.BarangPemasokSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BarangPemasok
+   */
+  omit?: Prisma.BarangPemasokOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BarangPemasokInclude<ExtArgs> | null
+  where?: Prisma.BarangPemasokWhereInput
+  orderBy?: Prisma.BarangPemasokOrderByWithRelationInput | Prisma.BarangPemasokOrderByWithRelationInput[]
+  cursor?: Prisma.BarangPemasokWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BarangPemasokScalarFieldEnum | Prisma.BarangPemasokScalarFieldEnum[]
 }
 
 /**

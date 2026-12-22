@@ -159,6 +159,9 @@ export const ModelName = {
   BarisAnggaranProyek: 'BarisAnggaranProyek',
   GradeEvent: 'GradeEvent',
   GradeProyek: 'GradeProyek',
+  AcuanEvent: 'AcuanEvent',
+  RancanganEvent: 'RancanganEvent',
+  BarangPemasok: 'BarangPemasok',
   MitraProyek: 'MitraProyek',
   TalanganMitra: 'TalanganMitra',
   PembayaranMitra: 'PembayaranMitra',
@@ -2270,6 +2273,66 @@ export const GradeProyekScalarFieldEnum = {
 } as const
 
 export type GradeProyekScalarFieldEnum = (typeof GradeProyekScalarFieldEnum)[keyof typeof GradeProyekScalarFieldEnum]
+
+
+export const AcuanEventScalarFieldEnum = {
+  jenis: 'jenis',
+  nama: 'nama',
+  jumlahContoh: 'jumlahContoh',
+  contohDenganNet: 'contohDenganNet',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type AcuanEventScalarFieldEnum = (typeof AcuanEventScalarFieldEnum)[keyof typeof AcuanEventScalarFieldEnum]
+
+
+export const RancanganEventScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  jenis: 'jenis',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  tanggalAcara: 'tanggalAcara',
+  dasarHarga: 'dasarHarga',
+  gradeKode: 'gradeKode',
+  butir: 'butir',
+  versi: 'versi',
+  perusahaanId: 'perusahaanId',
+  proyekId: 'proyekId',
+  diterapkanPada: 'diterapkanPada',
+  diterapkanOlehNama: 'diterapkanOlehNama',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada'
+} as const
+
+export type RancanganEventScalarFieldEnum = (typeof RancanganEventScalarFieldEnum)[keyof typeof RancanganEventScalarFieldEnum]
+
+
+export const BarangPemasokScalarFieldEnum = {
+  id: 'id',
+  pemasokId: 'pemasokId',
+  nama: 'nama',
+  kategori: 'kategori',
+  satuan: 'satuan',
+  jumlah: 'jumlah',
+  netSatuan: 'netSatuan',
+  net: 'net',
+  namaAcara: 'namaAcara',
+  proyekId: 'proyekId',
+  barisAnggaranId: 'barisAnggaranId',
+  kunciSumber: 'kunciSumber',
+  tertulisDiRab: 'tertulisDiRab',
+  bersama: 'bersama',
+  perluDicek: 'perluDicek',
+  diimporPada: 'diimporPada'
+} as const
+
+export type BarangPemasokScalarFieldEnum = (typeof BarangPemasokScalarFieldEnum)[keyof typeof BarangPemasokScalarFieldEnum]
 
 
 export const MitraProyekScalarFieldEnum = {

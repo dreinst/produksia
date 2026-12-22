@@ -637,6 +637,24 @@ export type GradeEvent = Prisma.GradeEventModel
  */
 export type GradeProyek = Prisma.GradeProyekModel
 /**
+ * Model AcuanEvent
+ * Acuan kebutuhan per jenis event (src/lib/acuanEvent.ts), satu baris per jenis. `isi` memuat NET dan harga jual, jadi
+ * tidak boleh dikirim utuh ke peramban. Dimuat dari berkas di luar repo lewat skrip/impor-acuan-event.ts.
+ */
+export type AcuanEvent = Prisma.AcuanEventModel
+/**
+ * Model RancanganEvent
+ * Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
+ * peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
+ */
+export type RancanganEvent = Prisma.RancanganEventModel
+/**
+ * Model BarangPemasok
+ * Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
+ * Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.
+ */
+export type BarangPemasok = Prisma.BarangPemasokModel
+/**
  * Model MitraProyek
  * Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
  * antara mitra NOMINAL. Anak proyek: perusahaan dibaca dari proyek.

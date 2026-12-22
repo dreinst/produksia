@@ -378,6 +378,7 @@ model Perusahaan {
   akun                   Akun[]
   gudang                 Gudang[]
   barang                 Barang[]
+  rancanganEvent         RancanganEvent[]
   proyek                 Proyek[]
   karyawan               Karyawan[]
   jurnal                 Jurnal[]
@@ -763,6 +764,7 @@ model Pemasok {
   pesanan    PesananPembelian[]
   faktur     FakturPembelian[]
   pembayaran PembayaranPembelian[]
+  barang     BarangPemasok[]
 }
 
 /// Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)
@@ -814,6 +816,8 @@ model Proyek {
   barisAnggaran   BarisAnggaranProyek[]
   /// Grade event (A sampai D) proyek ini, di tabel terpisah supaya tidak ikut terbaca kueri Proyek tanpa select
   grade           GradeProyek?
+  rancanganEvent  RancanganEvent[]
+  barangPemasok   BarangPemasok[]
   mitra           MitraProyek[]
   talanganMitra   TalanganMitra[]
   penugasan       PenugasanProyek[]
@@ -3926,6 +3930,8 @@ model BarisAnggaranProyek {
   dibuatPada        DateTime            @default(now())
   diubahPada        DateTime            @updatedAt
 
+  barangPemasok BarangPemasok[]
+
   @@index([proyekId])
   @@index([kategoriId])
   @@index([itemBiayaId])
@@ -3937,13 +3943,14 @@ model BarisAnggaranProyek {
 /// grade, diisi migrasi 20261214090000_grade_event (20/15/10/5) dan hanya diubah Superadmin/Pemilik (hak
 /// grade-event.kelola). CHECK di migrasi: kode A sampai D, margin 0 sampai kurang dari 100.
 model GradeEvent {
-  kode           String        @id
-  margin         Decimal       @db.Decimal(5, 2)
+  kode           String           @id
+  margin         Decimal          @db.Decimal(5, 2)
   /// Pengubah terakhir (tanpa FK, seperti log aktivitas); null = nilai awal dari migrasi
   diubahOlehId   String?
   diubahOlehNama String?
-  diubahPada     DateTime      @default(now())
+  diubahPada     DateTime         @default(now())
   proyek         GradeProyek[]
+  rancangan      RancanganEvent[]
 }
 
 /// Grade yang ditetapkan ke satu proyek (event). Tanpa baris = belum digrade. Dipisah dari Proyek supaya grade tidak ikut
@@ -3959,6 +3966,83 @@ model GradeProyek {
   diubahPada     DateTime   @default(now()) @updatedAt
 
   @@index([kode])
+}
+
+/// Acuan kebutuhan per jenis event (src/lib/acuanEvent.ts), satu baris per jenis. `isi` memuat NET dan harga jual, jadi
+/// tidak boleh dikirim utuh ke peramban. Dimuat dari berkas di luar repo lewat skrip/impor-acuan-event.ts.
+model AcuanEvent {
+  jenis           String           @id
+  nama            String
+  jumlahContoh    Int
+  contohDenganNet Int
+  isi             Json
+  /// SHA-256 isi berkas sumber, supaya impor ulang tidak menulis tanpa perubahan
+  sidik           String
+  diimporPada     DateTime         @default(now())
+  rancangan       RancanganEvent[]
+}
+
+/// Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
+/// peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
+model RancanganEvent {
+  id                 String      @id @default(cuid())
+  nama               String
+  jenis              String
+  acuan              AcuanEvent  @relation(fields: [jenis], references: [jenis], onDelete: Restrict)
+  peserta            Int
+  hari               Int
+  titik              Int
+  tanggalAcara       DateTime?   @db.Date
+  /// terendah, median, atau tertinggi
+  dasarHarga         String      @default("median")
+  gradeKode          String?
+  grade              GradeEvent? @relation(fields: [gradeKode], references: [kode], onDelete: Restrict)
+  butir              Json
+  versi              Int         @default(1)
+  perusahaanId       String
+  perusahaan         Perusahaan  @relation(fields: [perusahaanId], references: [id])
+  proyekId           String?
+  proyek             Proyek?     @relation(fields: [proyekId], references: [id], onDelete: SetNull)
+  diterapkanPada     DateTime?
+  diterapkanOlehNama String?
+  dibuatOlehId       String?
+  dibuatOlehNama     String
+  dibuatPada         DateTime    @default(now())
+  diubahPada         DateTime    @default(now()) @updatedAt
+
+  @@index([perusahaanId])
+  @@index([proyekId])
+}
+
+/// Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
+/// Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.
+model BarangPemasok {
+  id              String               @id @default(cuid())
+  pemasokId       String
+  pemasok         Pemasok              @relation(fields: [pemasokId], references: [id], onDelete: Cascade)
+  nama            String
+  kategori        String
+  satuan          String?
+  jumlah          Decimal?             @db.Decimal(18, 2)
+  netSatuan       Decimal?             @db.Decimal(18, 2)
+  net             Decimal?             @db.Decimal(18, 2)
+  namaAcara       String
+  proyekId        String?
+  proyek          Proyek?              @relation(fields: [proyekId], references: [id], onDelete: SetNull)
+  barisAnggaranId String?
+  barisAnggaran   BarisAnggaranProyek? @relation(fields: [barisAnggaranId], references: [id], onDelete: SetNull)
+  kunciSumber     String
+  /// Nama vendor persis seperti di RAB
+  tertulisDiRab   String?
+  /// NET satu baris RAB untuk beberapa vendor sekaligus: jangan dijumlahkan per vendor
+  bersama         Boolean              @default(false)
+  /// Sumbernya belum dipastikan, jadi harganya bukan acuan
+  perluDicek      Boolean              @default(false)
+  diimporPada     DateTime             @default(now())
+
+  @@unique([pemasokId, kunciSumber])
+  @@index([proyekId])
+  @@index([barisAnggaranId])
 }
 
 /// Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
