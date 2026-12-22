@@ -58,6 +58,11 @@ export default async function HalamanDataInduk({
             Impor CSV atau XLSX
           </Link>
         )}
+        {entitas === "pemasok" && (
+          <Link href="/data-induk/pemasok/barang" className="tombol tombol-garis">
+            Cari barang per pemasok
+          </Link>
+        )}
       </div>
 
       {bolehTulis && (
