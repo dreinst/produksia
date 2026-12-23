@@ -17,13 +17,13 @@ import type { PeranUji } from "./leo-ai-pertanyaan";
 import { TANYA_DATA } from "./leo-data-pertanyaan";
 import { NAMA_JAHAT } from "./isi-contoh-data-leo";
 
-export const ISIAN = { perusahaan: "aktif", periode: "tidak_disebut", banding: "tidak", bagi: "tidak", cari: "", status: "", basis: "kas", daftar: false, urut: "terbesar", batas: 5 };
+export const ISIAN = { perusahaan: "aktif", periode: "tidak_disebut", banding: "tidak", bagi: "tidak", cari: "", status: "", basis: "kas", lanjut: false, daftar: false, urut: "terbesar", batas: 5 };
 /** Angka utama di kalimat pertama. */
 export function angkaUtama(teks: string): number | null {
   const m = [...teks.split(/\.(?:\s|$)/)[0].matchAll(/(-?)(?:Rp )?(\d[\d.]*(?:,\d+)?)/g)].at(-1);
   return m ? Number(m[2].replace(/\./g, "").replace(",", ".")) * (m[1] ? -1 : 1) : null;
 }
-export const sesiUji = (peran: PeranUji, aktif: string | null = "utama"): SumberSesi => ({ pengguna: async () => penggunaUji(peran), aktif: async () => aktif });
+export const sesiUji = (peran: PeranUji, aktif: string | null = "utama"): SumberSesi => ({ pengguna: async () => penggunaUji(peran), aktif: async () => aktif, kunci: async () => `uji-${peran}` });
 
 const kirimanKimi: string[] = [];
 let balas: unknown = {};
@@ -53,8 +53,12 @@ async function utama() {
   /* 1. angka tiap alat sama dengan SQL terpisah */
   for (const t of TANYA_DATA) {
     const [baris] = await db.$queryRawUnsafe<{ nama?: string; nilai: unknown }[]>(t.sql);
+    if (t.lalu) {
+      balas = pilih(t.lalu.pilih);
+      await tanya("PEMILIK", t.lalu.tanya, {}, t.aktif);
+    }
     balas = pilih(t.pilih);
-    const h = await tanya("PEMILIK", t.tanya, { riwayat: (t.lalu ?? []).map((teks) => ({ dari: "kamu" as const, teks })) }, t.aktif);
+    const h = await tanya("PEMILIK", t.tanya, {}, t.aktif);
     const harap = Number(Number(baris?.nilai ?? 0).toFixed(2)), dapat = angkaUtama(h.teks);
     if (harap === 0 && /^(Tidak ada|Belum ada)/.test(h.teks)) continue;
     if (dapat === null || Math.abs(dapat - harap) > 0.011) gagal.push(`${t.tanya}\n   SQL ${harap}, Leo ${dapat}: ${h.teks} [${h.cara.slice(0, 60)}]`);
@@ -82,18 +86,18 @@ async function utama() {
   // hak yang dicabut di tengah jalan
   let panggilan = 0;
   balas = pilih({ alat: "piutang", fokus: "total" });
-  const cabut = await tanya("PEMILIK", "total piutang", { sesi: { aktif: async () => "utama", pengguna: async () => penggunaUji(++panggilan > 1 ? "ADMIN" : "PEMILIK") } });
+  const cabut = await tanya("PEMILIK", "total piutang", { sesi: { aktif: async () => "utama", kunci: async () => "uji-lain", pengguna: async () => penggunaUji(++panggilan > 1 ? "ADMIN" : "PEMILIK") } });
   assert.equal(cabut.teks, "Data itu tidak terbuka untuk akunmu.");
   // satu hak dicabut dari Pemilik
   const pemilik = penggunaUji("PEMILIK"), tanpa = { ...pemilik, hak: pemilik.hak.filter((h) => h !== "anggaran-proyek.lihat") };
-  await assert.rejects(bacaSaja((k) => jalankanAlat({ aktif: async () => "utama", pengguna: async () => tanpa }, k, "proyek", param, "utama", periode, kini)), TanpaHak);
+  await assert.rejects(bacaSaja((k) => jalankanAlat({ aktif: async () => "utama", kunci: async () => "uji-lain", pengguna: async () => tanpa }, k, "proyek", param, "utama", periode, kini)), TanpaHak);
 
   /* 3. lingkup perusahaan mengikuti pengguna */
   const o2 = await db.pengguna.findFirstOrThrow({ where: { namaPengguna: "owner2" } });
   await db.aksesPerusahaan.deleteMany({ where: { penggunaId: o2.id } });
   await db.aksesPerusahaan.create({ data: { penggunaId: o2.id, perusahaanId: "smara" } });
   try {
-    const terbatas = { ...penggunaUji("PEMILIK"), id: o2.id }, sesi: SumberSesi = { pengguna: async () => terbatas, aktif: async () => "smara" };
+    const terbatas = { ...penggunaUji("PEMILIK"), id: o2.id }, sesi: SumberSesi = { pengguna: async () => terbatas, aktif: async () => "smara", kunci: async () => "uji-lain" };
     const t2 = (teks: string) => jawabLeoAi(terbatas, topikUntuk(terbatas), { tanya: teks, riwayat: [], path: "/", sesi });
     balas = pilih({ alat: "piutang", fokus: "total" });
     assert.match((await t2("total piutang")).teks, /SMARA/);
@@ -151,12 +155,27 @@ async function utama() {
   assert.match((await tanya("PEMILIK", "stok ini berapa")).teks, /Tidak ada stok/);
 
   /* 7. cara memakai aplikasi tetap lewat panduan, dan angka dari jawaban lama tidak ikut terkirim */
-  for (const t of ["cara mencatat piutang", "gimana cara lihat laba rugi", "bikin faktur penjualan", "apa itu piutang", "cara tambah vendor", "di mana lihat stok", "makasih", "halo"]) assert.equal(tampakData(t, ["laba bulan ini berapa?"]), false, t);
-  for (const t of TANYA_DATA) assert.ok(tampakData(t.tanya, t.lalu), `tidak dikenali: ${t.tanya}`);
+  for (const t of ["cara mencatat piutang", "gimana cara lihat laba rugi", "bikin faktur penjualan", "apa itu piutang", "cara tambah vendor", "di mana lihat stok", "makasih", "halo"]) assert.equal(tampakData(t, true), false, t);
+  for (const t of TANYA_DATA) assert.ok(tampakData(t.tanya, !!t.lalu), `tidak dikenali: ${t.tanya}`);
   kirimanKimi.length = 0;
   balas = { jenis: "obrolan", jawab: "Sama-sama.", topik: [], id_langkah: [] };
   await tanya("PEMILIK", "terus itu maksudnya gimana sih kok beda banget sama kemarin", { riwayat: [{ dari: "kamu", teks: "total piutang" }, { dari: "leo", teks: "Piutang PT Rahasia Dagang: Rp 987.654.321." }] });
   assert.ok(kirimanKimi.length > 0 && !kirimanKimi.some((b) => /987\.654|Rahasia Dagang/.test(b)), "jawaban data lama ikut terkirim");
+
+  // konteks lanjutan: hanya isian terstruktur, nama yang dicari tidak ikut, dan milik sesi lain tidak terbaca
+  balas = pilih({ alat: "piutang", fokus: "total", cari: "Bintang Selatan" });
+  await tanya("PEMILIK", "piutang Bintang Selatan per juni 2026 berapa");
+  kirimanKimi.length = 0;
+  balas = pilih({ alat: "piutang", fokus: "total", lanjut: true });
+  const lanjut = await tanya("PEMILIK", "kalau tahun lalu?");
+  assert.match(lanjut.teks, /Bintang Selatan.*31 Desember|cocok.*31 Desember/);
+  assert.ok(kirimanKimi.length === 1 && !/Bintang|Rp /.test(kirimanKimi[0].slice(kirimanKimi[0].indexOf('"role":"user"'))), "konteks memuat nama atau angka");
+  kirimanKimi.length = 0;
+  await tanya("SUPERADMIN", "kalau tahun lalu?", { sesi: { ...sesiUji("SUPERADMIN"), kunci: async () => "sesi-baru" } });
+  assert.ok(!kirimanKimi.some((b) => /konteks\\":\{/.test(b)), "konteks sesi lain terbaca");
+  kirimanKimi.length = 0;
+  for (const t of ["berapa saldo, sandi saya mawar", "total piutang pin 4821", "login owner pakai apa, saldo berapa"]) await tanya("PEMILIK", t);
+  assert.equal(kirimanKimi.length, 0, "pertanyaan soal sandi terkirim");
 
   /* 8. log hanya memuat alat, dan peran lain tidak melihatnya */
   const log = await db.logAktivitas.findMany({ where: { modul: "leo-data" }, take: 500, orderBy: { waktu: "desc" } });

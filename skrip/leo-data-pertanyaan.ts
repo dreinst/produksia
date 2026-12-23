@@ -4,7 +4,7 @@
  */
 import { hariIniWib } from "@/lib/waktu";
 
-export type TanyaUji = { tanya: string; sql: string; pilih: Record<string, unknown>; lalu?: string[]; aktif?: string | null; nama?: boolean };
+export type TanyaUji = { tanya: string; sql: string; pilih: Record<string, unknown>; lalu?: { tanya: string; pilih: Record<string, unknown> }; aktif?: string | null; nama?: boolean };
 const KINI = hariIniWib(), T = Number(KINI.slice(0, 4)), B = Number(KINI.slice(5, 7));
 const dua = (n: number) => String(n).padStart(2, "0");
 const akhir = (t: number, b: number) => `${t}-${dua(b)}-${dua(new Date(Date.UTC(t, b, 0)).getUTCDate())}`;
@@ -62,9 +62,9 @@ export const TANYA_DATA: TanyaUji[] = [
   q("perusahaan mana yang laba akrualnya paling besar tahun 2026", `SELECT MAX(n) AS nilai FROM (SELECT SUM(${LABA}) AS n FROM ${BUKU} WHERE j.sumber <> 'PENUTUP' AND ${di("j.tanggal", tahun(2026))} GROUP BY j."perusahaanId") x`, lr("laba", { ...ak, bagi: "perusahaan" })),
   q("bandingkan laba akrual 2024 dan 2025", akrual(LABA, tahun(2025), U), lr("laba", ak)),
   q("biaya akrual terbesar tahun 2026 apa?", `SELECT a.nama, SUM(b.debit - b.kredit) AS nilai FROM ${BUKU} WHERE a.jenis = 'BEBAN' AND j.sumber <> 'PENUTUP' AND ${di("j.tanggal", tahun(2026))}${pt("j", U)} GROUP BY a.nama ORDER BY 2 DESC LIMIT 1`, lr("beban", { ...ak, daftar: true, batas: 1 }), { nama: true }),
-  q("kalau bulan sebelumnya?", kas(bulan(...LALU), U), lr("laba", { periode: "bulan_lalu" }), { lalu: ["laba bulan ini berapa?"] }),
-  q("kalau SMARA?", akrual(LABA, tahun(2025), S), lr("laba", { ...ak, perusahaan: S, periode: "lanjutan" }), { lalu: ["laba akrual tahun 2025 berapa"] }),
-  q("per perusahaan gimana?", `SELECT MAX(n) AS nilai FROM (SELECT SUM(${LABA}) AS n FROM ${BUKU} WHERE j.sumber <> 'PENUTUP' AND ${di("j.tanggal", tahun(2025))} GROUP BY j."perusahaanId") x`, lr("laba", { ...ak, bagi: "perusahaan", periode: "lanjutan" }), { lalu: ["laba akrual tahun 2025 berapa"] }),
+  q("kalau bulan sebelumnya?", kas(bulan(...LALU), U), lr("laba", { periode: "bulan_lalu", lanjut: true }), { lalu: { tanya: "laba bulan ini berapa?", pilih: lr("laba", { periode: "bulan_ini" }) } }),
+  q("kalau SMARA?", akrual(LABA, tahun(2025), S), lr("laba", { ...ak, perusahaan: S, lanjut: true }), { lalu: { tanya: "laba akrual tahun 2025 berapa", pilih: lr("laba", ak) } }),
+  q("per perusahaan gimana?", `SELECT MAX(n) AS nilai FROM (SELECT SUM(${LABA}) AS n FROM ${BUKU} WHERE j.sumber <> 'PENUTUP' AND ${di("j.tanggal", tahun(2025))} GROUP BY j."perusahaanId") x`, lr("laba", { ...ak, bagi: "perusahaan", lanjut: true }), { lalu: { tanya: "laba akrual tahun 2025 berapa", pilih: lr("laba", ak) } }),
   // kas
   q("saldo kas sekarang berapa", saldo(KINI, U), { alat: "saldo_kas", fokus: "saldo" }),
   q("uang di bank ada berapa?", saldo(KINI, U, ` AND a.nama ILIKE '%bank%'`), { alat: "saldo_kas", fokus: "saldo", cari: "bank" }),

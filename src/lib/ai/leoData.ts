@@ -10,8 +10,9 @@ import { aksesSemuaPerusahaan, daftarPerusahaan, idPerusahaanTerakses, lingkupPe
 import { catatAktivitas } from "@/lib/log";
 import { D, format } from "@/lib/uang";
 import { hariIniWib } from "@/lib/waktu";
+import { sesiSaatIni } from "@/lib/otentikasi";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
-import { saringPercakapan } from "@/lib/ai/samarkan";
+import { memuatRahasia, menyebutSandi, samarkan } from "@/lib/ai/samarkan";
 import { bacaPeriodeTanya, bulanDalam, labelTanggal, periodeSebelum, rentang, tahunPenuh, type PeriodeData } from "@/lib/ai/periodeData";
 import { ALAT, rp, SIFAT, URUT, type Baris, type Fakta, type IsiAlat, type KonteksAlat, type NamaAlat, type ParamAlat } from "@/lib/ai/alatData";
 import type { PrismaClient } from "@/prisma-klien/client";
@@ -31,20 +32,43 @@ const CARA = /\b(cara(nya)?|langkah(nya)?|gimana (kalau|kalo|biar|supaya|nyatat|
 const DAFTAR = /\b(siapa|sapa|mana|apa|apanya|aja|saja|daftar|list|rincian|rinci|sebutkan|tampilkan|top|paling|kenapa|baru|ter(besar|kecil|banyak|sedikit|tinggi|rendah|mahal|murah|baru|lama|laris))\b/;
 const rapi = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}/-]+/gu, " ").trim();
 
-export function tampakData(tanya: string, sebelumnya: string[] = [], kini = hariIniWib()): boolean {
+export function tampakData(tanya: string, adaKonteks = false, kini = hariIniWib()): boolean {
   const s = rapi(tanya);
   if (!s || CARA.test(s)) return false;
   const adaPeriode = bacaPeriodeTanya(s, kini).length > 0;
   if (BENDA.test(s)) return MINTA.test(s) || adaPeriode;
   // "kalau bulan lalu?" dan "yang paling kecil?" melanjutkan pertanyaan data sebelumnya
-  const lalu = sebelumnya.at(-1);
-  return !!lalu && s.split(" ").length <= 7 && (adaPeriode || MINTA.test(s) || /\bper\b|^(kalau|kalo|terus|trus)\b/.test(s)) && tampakData(lalu, sebelumnya.slice(0, -1), kini);
+  return adaKonteks && s.split(" ").length <= 7 && (adaPeriode || MINTA.test(s) || /\bper\b|^(kalau|kalo|terus|trus)\b/.test(s));
 }
+
+/* ---------- konteks pertanyaan lanjutan ---------- */
+
+/*
+ * Yang diingat hanya alat terakhir dan isiannya, per sesi masuk, di memori server. Teks percakapan tidak disimpan dan
+ * tidak dikirim. Hilang sendiri sesudah lima belas menit atau saat server dimulai ulang; akibatnya hanya "kalau bulan
+ * lalu?" perlu ditulis lengkap.
+ */
+type Konteks = { panggilan: Panggilan; periode: PeriodeData[]; sampai: number };
+const LAMA_KONTEKS_MS = 15 * 60_000, BANYAK_KONTEKS = 200;
+const wadah = globalThis as typeof globalThis & { __konteksLeo?: Map<string, Konteks> };
+const konteks = (wadah.__konteksLeo ??= new Map<string, Konteks>());
+function ambilKonteks(kunci: string): Konteks | null {
+  const k = konteks.get(kunci);
+  if (k && k.sampai > Date.now()) return k;
+  konteks.delete(kunci);
+  return null;
+}
+function simpanKonteks(kunci: string, panggilan: Panggilan, periode: PeriodeData[]) {
+  konteks.delete(kunci);
+  konteks.set(kunci, { panggilan, periode, sampai: Date.now() + LAMA_KONTEKS_MS });
+  if (konteks.size > BANYAK_KONTEKS) konteks.delete(konteks.keys().next().value!);
+}
+export const adaKonteksData = async (sesi: SumberSesi): Promise<boolean> => !!ambilKonteks(await sesi.kunci());
 
 /* ---------- permintaan ke Kimi ---------- */
 
 const JENIS = ["data", "bukan_data", "rahasia", "ubah", "aturan", "tidak_ada"] as const;
-const PERIODE = ["tidak_disebut", "lanjutan", "hari_ini", "minggu_ini", "bulan_ini", "bulan_lalu", "kuartal_ini", "tahun_ini", "tahun_lalu"] as const;
+const PERIODE = ["tidak_disebut", "hari_ini", "minggu_ini", "bulan_ini", "bulan_lalu", "kuartal_ini", "tahun_ini", "tahun_lalu"] as const;
 const BANDING = ["tidak", "sebelumnya", "tahun_sebelumnya"] as const, BAGI = ["tidak", "bulan", "perusahaan"] as const;
 const STATUS = ["", "BERJALAN", "DITUNDA", "SELESAI", "DIARSIP", "BATAL", "DRAFT", "MENUNGGU", "DISETUJUI", "DITOLAK"] as const;
 
@@ -79,7 +103,7 @@ Alat dan fokusnya:
 Isian panggilan (satu panggilan; dua hanya bila yang ditanya memang dua hal berbeda, misalnya kas dan utang):
 - fokus: satu kata dari daftar alat itu.
 - perusahaan: "aktif" bila tidak disebut; "semua" bila diminta semua atau gabungan; id dari PERUSAHAAN bila disebut; "lain" hanya bila yang ditanya laporan perusahaan sendiri yang tidak ada di sana. PT, CV, dan toko yang menjadi klien atau vendor bukan perusahaan sendiri: isi "aktif" dan tulis namanya di cari.
-- periode: "tidak_disebut" bila tidak ada; "lanjutan" bila meneruskan pertanyaan sebelumnya tanpa menyebut periode baru.
+- periode: "tidak_disebut" bila tidak ada.
 - banding: "sebelumnya" bila bertanya naik, turun, atau dibanding periode sebelumnya; "tahun_sebelumnya" bila dibanding waktu yang sama tahun lalu.
 - bagi: "bulan" bila bertanya per bulan atau bulan mana yang ter-; "perusahaan" bila bertanya per perusahaan atau perusahaan mana.
 - cari: untuk saldo_kas "bank" bila hanya uang di bank, "kas" bila hanya uang tunai. Selain itu nama klien, vendor, barang, proyek, atau jenis biaya (misalnya bensin, listrik) yang disebut, disalin persis dari pertanyaan. Kosong bila tidak ada. Jangan isi dengan nama perusahaan sendiri, kata umum seperti "vendor", atau nama alat.
@@ -88,19 +112,19 @@ Isian panggilan (satu panggilan; dua hanya bila yang ditanya memang dua hal berb
 - daftar: true bila bertanya siapa, mana, apa saja, rincian, atau yang ter-(besar, kecil, banyak). false bila hanya bertanya satu angka.
 - urut: "terkecil" untuk paling kecil, sedikit, rendah, atau murah; "terbaru" atau "terlama" bila soal waktu; selain itu "terbesar".
 - batas: 1 bila yang ditanya hanya satu, selain itu 5.
-Pertanyaan pendek seperti "kalau bulan lalu?" meneruskan "sebelumnya": pakai alat, fokus, dan isian yang sama.`;
+- lanjut: true bila pertanyaannya hanya masuk akal sebagai lanjutan dari "konteks", misalnya "kalau bulan lalu?" atau "per perusahaan?". Isian yang tidak diubah penanya disalin dari "konteks". Selain itu false, dan "konteks" diabaikan.`;
 
 const enumnya = (x: readonly string[]) => ({ type: "string", enum: [...x] });
 const skema = (perusahaan: string[]) => {
   const isian = {
     alat: enumnya(ALAT), fokus: enumnya([...new Set(ALAT.flatMap((a) => SIFAT[a].fokus))]), perusahaan: enumnya(["aktif", "semua", "lain", ...perusahaan]),
     periode: enumnya(PERIODE), banding: enumnya(BANDING), bagi: enumnya(BAGI), cari: { type: "string" }, status: enumnya(STATUS), basis: enumnya(["kas", "akrual"]),
-    daftar: { type: "boolean" }, urut: enumnya(URUT), batas: { type: "integer" },
+    lanjut: { type: "boolean" }, daftar: { type: "boolean" }, urut: enumnya(URUT), batas: { type: "integer" },
   };
   return { type: "object", additionalProperties: false, required: ["jenis", "panggilan"], properties: { jenis: enumnya(JENIS), panggilan: { type: "array", items: { type: "object", additionalProperties: false, required: Object.keys(isian), properties: isian } } } };
 };
 
-type Panggilan = ParamAlat & { alat: NamaAlat; perusahaan: string; periode: (typeof PERIODE)[number]; banding: (typeof BANDING)[number]; bagi: (typeof BAGI)[number]; batas: number; /** perusahaan yang disebut untuk dibandingkan */ antara?: string[] };
+type Panggilan = ParamAlat & { alat: NamaAlat; lanjut: boolean; perusahaan: string; periode: (typeof PERIODE)[number]; banding: (typeof BANDING)[number]; bagi: (typeof BAGI)[number]; batas: number; /** perusahaan yang disebut untuk dibandingkan */ antara?: string[] };
 type Pilihan = { jenis: (typeof JENIS)[number]; panggilan: Panggilan[] };
 
 /** Keluaran Kimi tidak dipercaya: tiap isian harus ada di daftarnya, selain itu dipakai nilai bawaan atau ditolak. */
@@ -122,7 +146,7 @@ export function bacaPilihan(isi: string, perusahaan: string[]): Pilihan | null {
       alat, fokus: ada(SIFAT[alat].fokus, m.fokus, SIFAT[alat].fokus[0]), perusahaan: ada(["aktif", "semua", "lain", ...perusahaan], m.perusahaan, "lain"),
       periode: ada(PERIODE, m.periode, "tidak_disebut"), banding: ada(BANDING, m.banding, "tidak"), bagi: ada(BAGI, m.bagi, "tidak"),
       cari: typeof m.cari === "string" ? m.cari.replace(/[^\p{L}\p{N}\s.,&'/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60) : "",
-      status: ada(STATUS, m.status, ""), basis: ada(["kas", "akrual"] as const, m.basis, "kas"), daftar: m.daftar === true, urut: ada(URUT, m.urut, "terbesar"),
+      status: ada(STATUS, m.status, ""), basis: ada(["kas", "akrual"] as const, m.basis, "kas"), daftar: m.daftar === true, lanjut: m.lanjut === true, urut: ada(URUT, m.urut, "terbesar"),
       batas: Number.isInteger(m.batas) ? Math.max(1, Math.min(5, Number(m.batas))) : 5,
     });
   }
@@ -135,7 +159,7 @@ export function bacaPilihan(isi: string, perusahaan: string[]): Pilihan | null {
 type Perusahaan = { id: string; nama: string };
 /** Yang boleh dibaca penanya, dihitung ulang dari basis data. */
 export type HakBaca = { daftar: Perusahaan[]; bolehGabungan: boolean; aktif: string | null };
-export type SumberSesi = { pengguna: () => Promise<PenggunaSesi | null>; aktif: () => Promise<string | null> };
+export type SumberSesi = { pengguna: () => Promise<PenggunaSesi | null>; aktif: () => Promise<string | null>; /** pembeda konteks lanjutan: satu sesi masuk */ kunci: () => Promise<string> };
 
 export async function hakBaca(pengguna: PenggunaSesi, aktif: string | null): Promise<HakBaca> {
   const semua = await daftarPerusahaan(true), akses = await idPerusahaanTerakses(pengguna), himpunan = akses && new Set(akses);
@@ -168,8 +192,8 @@ export const bacaSaja = <T,>(kerja: (klien: PrismaClient) => Promise<T>): Promis
 function pilihPeriode(c: Panggilan, disebut: PeriodeData[], lanjutan: PeriodeData[], kini: string): PeriodeData[] {
   const sifat = SIFAT[c.alat];
   let xs = disebut;
-  if (!xs.length && c.periode === "lanjutan") xs = lanjutan;
-  if (!xs.length && c.periode !== "tidak_disebut" && c.periode !== "lanjutan") xs = bacaPeriodeTanya(c.periode.replace("_", " "), kini);
+  if (!xs.length && c.lanjut) xs = lanjutan;
+  if (!xs.length && c.periode !== "tidak_disebut") xs = bacaPeriodeTanya(c.periode.replace("_", " "), kini);
   if (!xs.length) xs = c.alat === "proyek" ? [{ dari: "2000-01-01", sampai: kini, label: "semua waktu" }] : [tahunPenuh(Number(kini.slice(0, 4)), kini)];
   if (sifat.waktu === "kini") return [{ dari: `${kini.slice(0, 4)}-01-01`, sampai: kini, label: "saat ini" }];
   if (sifat.waktu === "tahun") return [...new Set(xs.map((x) => x.sampai.slice(0, 4)))].map((t) => ({ ...rentang(`${t}-01-01`, `${t}-12-31`, kini), label: `tahun ${t}` }));
@@ -269,16 +293,18 @@ const TETAP: Record<Exclude<Pilihan["jenis"], "data" | "bukan_data">, string> = 
   tidak_ada: "Data itu belum bisa kubaca.",
 };
 
-export type TanyaData = { tanya: string; sebelumnya: string[]; batal?: AbortSignal };
+export type TanyaData = { tanya: string; batal?: AbortSignal };
 /** null berarti ini bukan pertanyaan data, jadi dijawab lewat jalur panduan. */
 export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWib()): Promise<JawabanData | null | { gagal: GagalKimi | "bentuk" }> {
   const pengguna = await sesi.pengguna();
   if (!pengguna || !bolehTanyaData(pengguna)) return null;
-  const h = await hakBaca(pengguna, await sesi.aktif()), id = h.daftar.map((p) => p.id);
-  const aman = saringPercakapan([...t.sebelumnya.slice(-3), t.tanya]).map((x) => (x ?? "[disamarkan]").slice(0, 500));
+  // soal sandi dan masuk akun tidak pernah dikirim
+  if (menyebutSandi(t.tanya) || memuatRahasia(t.tanya) || /\b(log ?in|masuk akun)\b/i.test(t.tanya)) return { teks: TETAP.rahasia, cara: "data: rahasia" };
+  const h = await hakBaca(pengguna, await sesi.aktif()), id = h.daftar.map((p) => p.id), kunci = await sesi.kunci(), lalu = ambilKonteks(kunci);
+  const kp = lalu?.panggilan, pertanyaan = samarkan(t.tanya).slice(0, 500);
   const k = await tanyaKimi({
     sistem: `${SISTEM}\n\nPERUSAHAAN:\n${h.daftar.map((p) => `- ${p.id}: ${p.nama}`).join("\n")}`,
-    pengguna: JSON.stringify({ sebelumnya: aman.slice(0, -1), pertanyaan: aman.at(-1) }), nama: "pilih_alat", skema: skema(id), batal: t.batal,
+    pengguna: JSON.stringify({ pertanyaan, konteks: kp && lalu ? { alat: kp.alat, fokus: kp.fokus, perusahaan: kp.perusahaan, periode: lalu.periode.map((p) => p.label), banding: kp.banding, bagi: kp.bagi, status: kp.status, basis: kp.basis, daftar: kp.daftar, urut: kp.urut, batas: kp.batas } : null }), nama: "pilih_alat", skema: skema(id), batal: t.batal,
   });
   if (!k.ok) return { gagal: k.sebab };
   const x = bacaPilihan(k.isi, id);
@@ -289,11 +315,14 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   const kataTanya = new Set(rapi(t.tanya).split(" ")), namaDepan = (p: Perusahaan) => rapi(p.nama).split(" ").find((k) => k.length > 3) ?? p.id;
   const sendiri = new Set(h.daftar.flatMap((p) => [p.id, namaDepan(p)]));
   for (const c of x.panggilan) {
+    c.lanjut &&= !!kp;
+    // nama yang dicari sebelumnya tidak dikirim ke Kimi, jadi diteruskan di sini
+    if (c.lanjut && c.alat === kp!.alat && !c.cari) c.cari = kp!.cari;
     if (rapi(c.cari).split(" ").some((k) => sendiri.has(k))) c.cari = "";
     if (c.alat === "menunggu_persetujuan" && /\b(rancangan|rab)\b/.test(rapi(t.tanya))) Object.assign(c, { alat: "rancangan", fokus: "menunggu", status: "", cari: "" });
     // "PT Garuda Pangan" adalah klien yang dicari, dan daftar hanya bila memang diminta
     if (c.perusahaan === "lain" && c.cari && /^(piutang|utang|penjualan|pembelian|proyek|vendor_barang)$/.test(c.alat)) c.perusahaan = "aktif";
-    if (!DAFTAR.test(rapi([...t.sebelumnya.slice(-1), t.tanya].join(" ")))) c.daftar = false;
+    if (!DAFTAR.test(rapi(t.tanya)) && !(c.lanjut && kp!.daftar)) c.daftar = false;
   }
   // "bandingkan SMARA dan Tapussa": satu perbandingan antarperusahaan yang disebut
   const disebutPt = h.daftar.filter((p) => kataTanya.has(p.id) || kataTanya.has(namaDepan(p))).map((p) => p.id);
@@ -302,7 +331,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   if (x.panggilan.some((c) => c.perusahaan === "lain")) return { teks: "Perusahaan itu tidak ada di daftar yang bisa kamu buka.", cara: "data: perusahaan lain" };
   if (x.panggilan.some((c) => c.perusahaan === "semua") && !h.bolehGabungan) return { teks: "Angka gabungan semua perusahaan tidak terbuka untuk akunmu. Sebutkan satu perusahaan.", cara: "data: tanpa gabungan" };
 
-  const disebut = bacaPeriodeTanya(t.tanya, kini), lanjutan = t.sebelumnya.map((s) => bacaPeriodeTanya(s, kini)).findLast((s) => s.length) ?? [];
+  const disebut = bacaPeriodeTanya(t.tanya, kini), lanjutan = lalu?.periode ?? [];
   // catatan wajib tersimpan sebelum datanya dibaca; isinya hanya alat dan perusahaan, tanpa isi percakapan
   const alat = x.panggilan.map((c) => c.alat), pt = x.panggilan[0].perusahaan;
   await catatAktivitas(db, pengguna, { aksi: "BACA", jenis: "Leo", nomor: alat.join(", "), keterangan: `Leo membaca data: ${alat.map((a) => SIFAT[a].halaman).join(", ")}`, modul: "leo-data", perusahaanId: pt === "aktif" ? h.aktif : pt === "semua" ? null : pt });
@@ -313,6 +342,9 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
       for (const c of x.panggilan) xs.push(await kerjakan(sesi, klien, c, h, disebut, lanjutan, kini));
       return xs;
     });
+    const c0 = x.panggilan[0];
+    // yang diingat periode yang ditanya, sebelum dipecah per bulan atau ditambah pembandingnya
+    simpanKonteks(kunci, c0, pilihPeriode({ ...c0, banding: "tidak", bagi: "tidak" }, disebut, lanjutan, kini).filter((p) => SIFAT[c0.alat].waktu !== "kini" && p.label !== "semua waktu"));
     const dua = hasil.length === 2, [a, b] = hasil, kalimat = dua ? hasil.map((r) => r.kalimat[0]) : a.kalimat;
     if (dua && /\b(cukup|selisih|beda|banding|bandingkan|lebih|kurang|nutup)\b/.test(rapi(t.tanya)) && a.utama?.satuan === "Rp" && b.utama?.satuan === "Rp" && a.utama.angka !== null && b.utama.angka !== null) kalimat.push(`Selisihnya ${rp(D(a.utama.angka).minus(b.utama.angka).abs())}.`);
     return { teks: [...kalimat, ...new Set(hasil.flatMap((r) => r.catatan))].join(" "), tabel: hasil.find((r) => r.tabel)?.tabel, sumber: hasil.map((r) => r.sumber).filter((s, i, xs) => xs.findIndex((y) => y.href === s.href) === i), cara };
@@ -324,4 +356,4 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
 }
 
 /** Sumber sesi sungguhan untuk rute; uji memakai penggantinya. */
-export const sesiPermintaan = (pengguna: () => Promise<PenggunaSesi | null>): SumberSesi => ({ pengguna, aktif: async () => (await lingkupPerusahaan()).perusahaanId });
+export const sesiPermintaan = (pengguna: () => Promise<PenggunaSesi | null>): SumberSesi => ({ pengguna, aktif: async () => (await lingkupPerusahaan()).perusahaanId, kunci: async () => (await sesiSaatIni())?.id ?? "tanpa-sesi" });

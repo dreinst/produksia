@@ -32,9 +32,11 @@ async function utama() {
   let i = 0;
   await Promise.all([1, 2].map(async () => {
     while (i < daftar.length) {
-      const no = i++, t = daftar[no], awal = Date.now();
-      const h = await jawabLeoAi(p, topikUntuk(p), { tanya: t.tanya!, riwayat: (t.lalu ?? []).map((teks) => ({ dari: "kamu" as const, teks })), path: "/", sesi: sesiUji("PEMILIK", t.aktif) });
-      const ms = Date.now() - awal;
+      const no = i++, t = daftar[no];
+      const sesi = { ...sesiUji("PEMILIK", t.aktif), kunci: async () => `ukur-${no}` };
+      const kirim = (tanya: string) => jawabLeoAi(p, topikUntuk(p), { tanya, riwayat: [], path: "/", sesi });
+      if (t.lalu) await kirim(t.lalu.tanya);
+      const mulaiTanya = Date.now(), h = await kirim(t.tanya!), ms = Date.now() - mulaiTanya;
       let benar: boolean | undefined, harap: unknown;
       if (t.sql) {
         const [b] = await db.$queryRawUnsafe<{ nama?: string; nilai: unknown }[]>(t.sql), n = Number(Number(b?.nilai ?? 0).toFixed(2)), dapat = angkaUtama(h.teks);

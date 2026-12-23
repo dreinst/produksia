@@ -7,7 +7,7 @@
  * Prompt tidak memuat rahasia: kalaupun bocor, isinya hanya panduan yang memang boleh dilihat penanyanya.
  */
 import { samarkan, saringPercakapan } from "@/lib/ai/samarkan";
-import { bolehTanyaData, jawabData, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
+import { bolehTanyaData, adaKonteksData, jawabData, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";
 import { cariTopikLeo, cocokHalaman, KATA_UMUM, type TopikLeo } from "@/lib/leoCari";
@@ -333,15 +333,15 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   // jawaban panduan sudah tetap, jadi tidak perlu dirangkai Kimi
   if (bentuk && (j.maksud === "panduan" || j.maksud === "pilihan")) return lama("aturan: bentuk");
   // Superadmin dan Pemilik: pertanyaan angka dijawab dari alat baca. null berarti ternyata bukan pertanyaan data.
-  const tanyaLalu = p.riwayat.filter((r) => r.dari === "kamu").map((r) => r.teks), sesi = p.sesi && bolehTanyaData(pengguna) ? p.sesi : null;
+  const sesi = p.sesi && bolehTanyaData(pengguna) ? p.sesi : null;
   const batasData = (b: "menit" | "hari"): HasilLeo => ({ teks: b === "menit" ? "Kamu bertanya terlalu cepat. Coba lagi semenit lagi." : "Jatah pertanyaan AI-mu hari ini habis. Buka halaman laporannya langsung.", saran: [], cara: "batas" });
   const data = async (): Promise<HasilLeo | null> => {
-    const r = await jawabData(sesi!, { tanya: p.tanya, sebelumnya: tanyaLalu, batal: p.batal });
+    const r = await jawabData(sesi!, { tanya: p.tanya, batal: p.batal });
     if (!r) return null;
     if ("gagal" in r) return { teks: "Aku belum bisa membaca angkanya sekarang. Coba lagi sebentar lagi, atau buka halaman laporannya.", saran: cariTopikLeo(p.tanya, topik).slice(0, 2).map((t) => t.id), cara: `data: gagal ${r.gagal}` };
     return { ...r, saran: [] };
   };
-  const sudahData = !!sesi && (j.maksud === "data" || tampakData(p.tanya, tanyaLalu));
+  const sudahData = !!sesi && (j.maksud === "data" || tampakData(p.tanya, await adaKonteksData(sesi)));
   if (sudahData) {
     const b = jatah();
     if (b) return batasData(b);
