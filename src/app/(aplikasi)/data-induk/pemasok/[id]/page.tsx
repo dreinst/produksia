@@ -8,7 +8,7 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { hapusDataIndukFormulir, ubahDataIndukFormulir } from "@/lib/aksi/dataInduk";
 import { ambilDaftarOpsi } from "@/lib/dataInduk";
 import { db } from "@/lib/db";
-import { hakDataInduk } from "@/lib/hakAkses";
+import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { aliasBeda } from "@/lib/namaPemasok";
 import { wajibHak } from "@/lib/otentikasi";
@@ -35,7 +35,7 @@ export default async function HalamanUbahPemasok({ params }: { params: Promise<{
         aksi={
           <div className="flex gap-2">
             <Link href="/data-induk/pemasok" className="tombol tombol-garis max-md:min-h-11">Kembali</Link>
-            <TombolHapusPemasok aksi={hapusDataIndukFormulir.bind(null, "pemasok", id)} pemasok={{ nama: p.nama, kode: p.kode, tanda, barangTercatat: p._count.barang }} alihkanKe="/data-induk/pemasok" />
+            {punyaHak(pengguna, "pemasok.hapus") && <TombolHapusPemasok aksi={hapusDataIndukFormulir.bind(null, "pemasok", id)} pemasok={{ nama: p.nama, kode: p.kode, tanda, barangTercatat: p._count.barang }} alihkanKe="/data-induk/pemasok" />}
           </div>
         }
       />

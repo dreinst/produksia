@@ -113,6 +113,8 @@ export const HAK_LAIN = [
   // Acuan RAB per jenis event: menyusun rancangan (kebutuhan, jumlah, vendor, timeline, harga jual). NET, grade, dan margin di
   // halaman yang sama tetap menuntut grade-event.kelola (src/lib/acuanEvent.ts).
   "acuan-event.kelola",
+  // Hapus pemasok beserta barang tercatatnya; HAK_TERTINGGI_SAJA. Tambah dan ubah tetap memakai data-induk.tulis.
+  "pemasok.hapus",
 ] as const;
 
 export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
@@ -145,6 +147,7 @@ export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
   "katalog-biaya.kelola": "Katalog biaya · tambah item dan ajukan perubahan harga ke Pemilik",
   "grade-event.kelola": "Grade event · atur margin per grade, tetapkan grade proyek, lihat harga jual usulan",
   "acuan-event.kelola": "Acuan RAB event · susun rancangan kebutuhan, vendor, dan timeline (harga jual saja, tanpa NET dan margin)",
+  "pemasok.hapus": "Pemasok · hapus beserta barang tercatatnya",
 };
 
 export type Hak = HakDokumen | (typeof HAK_LAIN)[number];
@@ -187,6 +190,8 @@ export const HAK_TERTINGGI_SAJA: readonly Hak[] = [
   "perubahan-owner.setujui",
   // Margin yang dicari per grade event hanya untuk Superadmin dan Pemilik (permintaan Andrew 14 Des 2026)
   "grade-event.kelola",
+  // Menghapus pemasok hanya untuk Superadmin dan Pemilik (permintaan Andrew 23 Des 2026)
+  "pemasok.hapus",
 ];
 
 /**
@@ -356,10 +361,15 @@ export function peranUsang(peran: PeranPengguna): boolean {
   return PERAN_USANG.includes(peran);
 }
 
-/** Hak yang hanya boleh dipegang ADMIN (Superadmin dan Pemilik selalu penuh); penyesuaian untuk peran lain diabaikan. */
+/**
+ * Hak yang hanya boleh dipegang ADMIN (Superadmin dan Pemilik selalu penuh); penyesuaian untuk peran lain diabaikan.
+ * Begitu juga HAK_TERTINGGI_SAJA: baris izin di HakAksesPeran untuk hak itu tidak berlaku bagi peran mana pun.
+ */
 export const HAK_ADMIN_SAJA: readonly Hak[] = ["harga.nego"];
 export function hakBolehUntukPeran(peran: PeranPengguna, hak: string): boolean {
-  return !(HAK_ADMIN_SAJA as readonly string[]).includes(hak) || peran === "ADMIN" || peranTertinggi(peran);
+  if (peranTertinggi(peran)) return true;
+  if ((HAK_TERTINGGI_SAJA as readonly string[]).includes(hak)) return false;
+  return !(HAK_ADMIN_SAJA as readonly string[]).includes(hak) || peran === "ADMIN";
 }
 
 /** Tingkat tertinggi: Superadmin dan Pemilik setara, hanya mereka yang boleh menyentuh akun setingkat ini & hak akses. */
@@ -386,7 +396,7 @@ export const LABEL_PERAN: Record<PeranPengguna, string> = {
 export const KETERANGAN_PERAN: Record<PeranPengguna, string> = {
   SUPERADMIN: "Admin IT. Akses penuh, sama dengan Pemilik, termasuk membalap (bypass) aturan yang membatasi peran lain.",
   PEMILIK: "Akses penuh.",
-  ADMIN: "Semua dokumen, laporan, dan rekonsiliasi untuk semua perusahaan, termasuk transaksi antar perusahaan. Di modul baru: lead CRM penuh, anggaran proyek, talangan mitra, pengajuan pembayaran ke mitra, tugas desain (buat dan kerjakan), dan berkas tanpa hapus; konten, iklan, dan bagi hasil hanya dilihat. Tanpa pengaturan, pengguna, hak akses, ketentuan bagi hasil, dan persetujuan pembayaran ke mitra.",
+  ADMIN: "Semua dokumen, laporan, dan rekonsiliasi untuk semua perusahaan, termasuk transaksi antar perusahaan. Di modul baru: lead CRM penuh, anggaran proyek, talangan mitra, pengajuan pembayaran ke mitra, tugas desain (buat dan kerjakan), dan berkas tanpa hapus; konten, iklan, dan bagi hasil hanya dilihat. Tanpa hapus pemasok, pengaturan, pengguna, hak akses, ketentuan bagi hasil, dan persetujuan pembayaran ke mitra.",
   KASIR: "Dokumen penjualan, pembelian, kas, dan data induk (tanpa SDM), termasuk membetulkan teks cetak dokumen penjualan dan melihat daftar proyek. Bekerja satu perusahaan sekali waktu: pilih perusahaan di bilah samping. Tanpa laporan, tanpa hapus, dan tanpa nego harga. Peran lama: tidak bisa dipilih untuk pengguna lain.",
   GUDANG: "Hanya input/edit stok gudang: surat jalan, terima barang, pindah & penyesuaian stok, peminjaman barang (loading out/in), plus lapor & setujui barang rusak dan kelola Barang/Kategori Barang/Gudang sendiri. Kalau Gudang sendiri yang mau pinjam barang keluar, yang menyetujui hanya Pemilik/Superadmin (lihat pastikanBolehSetujuiPeminjaman di src/lib/persetujuan.ts). Tanpa dokumen penjualan/pembelian lain, tanpa Pelanggan/Pemasok/Bagan Akun/Proyek, tanpa SDM. Bisa melihat stok semua perusahaan sekaligus.",
   KRU: "Hanya Peminjaman Barang (ajukan pinjam & ajukan kembali), menunggu persetujuan Gudang (atau Pemilik/Superadmin). Tidak bisa mengakses halaman lain sama sekali.",

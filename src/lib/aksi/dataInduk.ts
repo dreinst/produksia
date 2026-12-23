@@ -771,6 +771,7 @@ async function hapusProyek(id: string) {
 export async function hapusDataInduk(slug: string, id: string, dataFormulir?: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
   if (slug === "pemasok") {
+    await wajibHakAksi("pemasok.hapus"); // Admin dan Kasir boleh menambah dan mengubah, tidak menghapus
     await hapusPemasok(db, pengguna, String(id ?? ""), dataFormulir ?? new FormData());
     revalidatePath("/data-induk/pemasok");
     return;

@@ -59,6 +59,10 @@ async function main() {
         const label = `${peran} ${h.jalur.replace(u.delta, "[id]")} ${rsc ? "RSC" : "HTML"} ${res.status}`;
         if (h.boleh.includes(peran)) cek(res.status === 200 && tampil, `${label}: seharusnya tampil`);
         else cek(!tampil, `${label}: seharusnya tidak dikirim`);
+        if (h.jalur.includes(u.delta) || h.jalur.endsWith("?q=ujsp")) {
+          const ada = teks.includes("barangTercatat") && (rsc || teks.includes(`Hapus ${AWALAN} Delta`)), sisa = teks.includes("barangTercatat") || teks.includes(`Hapus ${AWALAN} Delta`);
+          cek(TINGGI.includes(peran) ? ada : !sisa, `${label}: tombol Hapus ${TINGGI.includes(peran) ? "seharusnya ada" : "terkirim"}`);
+        }
         if (TINGGI.includes(peran) && h.net) cek(net.length > 0, `${label}: NET seharusnya ada`);
         else cek(net.length === 0, `${label}: NET BOCOR ${net.slice(0, 3).join(" ")}`);
         if (!TINGGI.includes(peran)) cek(!teks.includes(PESANAN), `${label}: isi pesanan bocor`);

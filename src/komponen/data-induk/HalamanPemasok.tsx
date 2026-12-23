@@ -15,7 +15,7 @@ import { teksJumlahAcara } from "@/lib/namaPemasok";
 /** Daftar pemasok: usaha asal, nama kontak, bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
 export default async function HalamanPemasok({ pengguna, searchParams }: { pengguna: PenggunaSesi; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const config = ambilKonfigurasiEntitas("pemasok")!;
-  const bolehTulis = punyaHak(pengguna, hakDataInduk("pemasok").tulis);
+  const bolehTulis = punyaHak(pengguna, hakDataInduk("pemasok").tulis), bolehHapus = punyaHak(pengguna, "pemasok.hapus");
   const param = { ...(await bacaParamDaftar(searchParams)), q: normalkanKataCari((await searchParams).q) };
   const [semua, daftarOpsi] = await Promise.all([muatDaftarPemasok(db, pengguna, param.q), bolehTulis ? ambilDaftarOpsi(config) : ({} as Awaited<ReturnType<typeof ambilDaftarOpsi>>)]);
 
@@ -76,7 +76,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
                     {bolehTulis ? (
                       <div className="inline-flex items-center gap-2">
                         <Link href={`/data-induk/pemasok/${p.id}`} className="tombol tombol-garis max-md:min-h-11" aria-label={`Ubah ${p.nama}`}>Ubah</Link>
-                        <TombolHapusPemasok aksi={hapusDataIndukFormulir.bind(null, "pemasok", p.id)} pemasok={{ nama: p.nama, kode: p.kode, tanda: p.tanda, barangTercatat: p.barangTercatat }} />
+                        {bolehHapus && <TombolHapusPemasok aksi={hapusDataIndukFormulir.bind(null, "pemasok", p.id)} pemasok={{ nama: p.nama, kode: p.kode, tanda: p.tanda, barangTercatat: p.barangTercatat }} />}
                       </div>
                     ) : (
                       <span className="text-xs text-slate-400">hanya lihat</span>

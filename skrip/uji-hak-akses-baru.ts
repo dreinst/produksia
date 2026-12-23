@@ -14,7 +14,7 @@ import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, formulir, sebagai } from "./bantuan";
 
 /*
- * Kunci hak sesudah peleburan HKA (desain HAK.md): 177 kunci (171 ditambah katalog.kelola, perubahan-owner.lihat/setujui, katalog-biaya.kelola, grade-event.kelola, dan acuan-event.kelola), bawaan eksplisit sepuluh peran, bagian lama
+ * Kunci hak sesudah peleburan HKA (desain HAK.md): 178 kunci (171 ditambah katalog.kelola, perubahan-owner.lihat/setujui, katalog-biaya.kelola, grade-event.kelola, acuan-event.kelola, dan pemasok.hapus), bawaan eksplisit sepuluh peran, bagian lama
  * ADMIN beku + HAK_ADMIN_BARU, matriks Pengaturan › Hak Akses yang merender dan memproses semua aksi, dan
  * peran tambahan per pengguna. Suite ini berjalan tepat sebelum uji-hak-akses.ts (urut abjad), jadi semua
  * baris HakAksesPeran dihapus di blok finally. Di awal suite tabel itu harus sudah kosong; sisa baris berarti suite
@@ -116,6 +116,7 @@ const TABEL_BAWAAN: Record<string, string> = {
   "katalog-biaya.kelola": "y-------",
   // Grade event: margin per grade dan grade proyek hanya untuk Superadmin dan Pemilik
   "grade-event.kelola": "--------", // HAK_TERTINGGI_SAJA
+  "pemasok.hapus": "--------", // HAK_TERTINGGI_SAJA
   // Acuan RAB event: Admin menyusun rancangan tanpa NET
   "acuan-event.kelola": "y-------",
 };
@@ -150,7 +151,7 @@ async function main() {
   const kunciBaru = SEMUA_HAK.filter((h) => !kunciSebelumPeleburan(h));
 
   console.log("=== 1. Struktur ===");
-  pastikan(SEMUA_HAK.length === 177, `SEMUA_HAK berisi ${SEMUA_HAK.length} kunci (harus 177; domain yang menambah kunci wajib memperbarui uji ini dan memutuskan bawaannya)`);
+  pastikan(SEMUA_HAK.length === 178, `SEMUA_HAK berisi ${SEMUA_HAK.length} kunci (harus 178; domain yang menambah kunci wajib memperbarui uji ini dan memutuskan bawaannya)`);
   pastikan(SEMUA_HAK.length === DOKUMEN_HAK.reduce((s, d) => s + d.aksi.length, 0) + HAK_LAIN.length, "rumus jumlah: Σ aksi dokumen + HAK_LAIN");
   pastikan(new Set(SEMUA_HAK).size === SEMUA_HAK.length, "tidak ada kunci ganda");
   for (const p of DAFTAR_PERAN) {
