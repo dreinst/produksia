@@ -481,7 +481,13 @@ async function susunPilihan(sesi: SumberSesi, klien: PrismaClient, h: HakBaca, c
   let jalan = 0;
   for (const { c, nama } of calon) {
     const hp = pilihPeriode(c, w, lanjutan, kini), lain = "alasan" in hp;
-    for (const p of lain ? (hp.calon.length ? hp.calon.map((x) => [x]) : [[]]) : [null]) {
+    // periode yang terbaca ("kemarin" di "lebaran kemarin") bisa kosong datanya; sesudah itu baru yang umum
+    const calonWaktu = lain ? (hp.calon.length ? [...hp.calon, null, ...umum(kini)].map((x) => x && [x]) : [[]]) : [null];
+    for (const p of calonWaktu) {
+      if (lain && !p) {
+        if (hasil.length) break;
+        continue;
+      }
       if (hasil.length >= 3 || jalan++ >= 9) return hasil;
       const periode = p ? pilihPeriode({ ...c, lanjut: false }, waktuDari(p), [], kini) : hp;
       if ("alasan" in periode) continue;
