@@ -7,7 +7,7 @@ import type { DasarHarga } from "../src/lib/acuanEvent";
 import { hitungResmi } from "../src/lib/persetujuanAcuan";
 import { barisTabel, hitungKaki, type TabelRancangan } from "../src/lib/tabelRab";
 import { jalankan, sebagai } from "./bantuan";
-import { AWALAN, HARGA_RAHASIA, JENIS_UJI, KUNCI_CONTOH, bersihkanAcuanUji, formTabel, isiAcuanUji, isiContohUji } from "./data-uji-acuan";
+import { AWALAN, HARGA_RAHASIA, JENIS_UJI, KUNCI_CONTOH, bersihkanAcuanUji, formTabel, isiAcuanUji, isiContohUji, tanpaId } from "./data-uji-acuan";
 
 /*
  * Uji respons mentah rancangan berbentuk tabel dan catatan anggaran. Butuh server hidup dengan basis data yang sama:
@@ -68,7 +68,7 @@ async function main() {
       const h = await hitung();
       for (const jalur of [jalurR, "/proyek/acuan-event", "/persetujuan", "/notifikasi", "/pengaturan/log-aktivitas"]) for (const rsc of [false, true]) {
         const { teks, status } = await ambilTeks("admin", jalur, rsc);
-        const bocor = [...HARGA_RAHASIA.filter((a) => teks.includes(a)), ...memuat(teks, h.terlarang), ...(jalur === "/pengaturan/log-aktivitas" ? [] : TEKS_RAHASIA.filter((t) => teks.includes(t))), ...(jalur === jalurR ? KATA_RAHASIA.filter((k) => teks.includes(k)) : [])];
+        const bocor = [...HARGA_RAHASIA.filter((a) => tanpaId(teks).includes(a)), ...memuat(tanpaId(teks), h.terlarang), ...(jalur === "/pengaturan/log-aktivitas" ? [] : TEKS_RAHASIA.filter((t) => teks.includes(t))), ...(jalur === jalurR ? KATA_RAHASIA.filter((k) => teks.includes(k)) : [])];
         cek(status === 200 && bocor.length === 0, `${keadaan}: ADMIN ${jalur.replace(id, "[id]")} ${rsc ? "RSC" : "HTML"}${bocor.length ? `, BOCOR ${bocor.join(" ")}` : ""}`);
         if (jalur === jalurR && !rsc) for (const x of [...ada, ...(h.grandTotal ? [h.grandTotal.toLocaleString("id-ID")] : [])]) cek(teks.includes(x), `${keadaan}: ADMIN melihat ${x}`);
       }
@@ -76,7 +76,7 @@ async function main() {
       cek(teks.includes("616161") && teks.includes("646464") && teks.includes("NET sel uji") && teks.includes("Tanda uji rahasia"), `${keadaan}: PEMILIK menerima NET, harga jual lama, dan catatan pemeriksaan`);
       for (const nama of ["gudang", "kasir", "kru"]) {
         const { teks: t } = await ambilTeks(nama, jalurR, true);
-        cek(!t.includes("Gerbang rigging uji") && !HARGA_RAHASIA.some((a) => t.includes(a)), `${keadaan}: ${nama} tidak menerima isi rancangan`);
+        cek(!t.includes("Gerbang rigging uji") && !HARGA_RAHASIA.some((a) => tanpaId(t).includes(a)), `${keadaan}: ${nama} tidak menerima isi rancangan`);
       }
       return h;
     };

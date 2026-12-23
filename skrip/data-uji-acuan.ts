@@ -33,6 +33,8 @@ export const ACUAN_UJI: IsiAcuan = {
   ceklis: [{ teks: "Ceklis uji", dasar: "usulan" }],
 };
 /** Teks harga yang tidak boleh muncul di respons peran tanpa NET (angka mentah dan yang sudah diformat). */
+/** Id cuid bisa memuat deretan angka yang kebetulan sama dengan harga uji, jadi dibuang sebelum harga dicari di respons. */
+export const tanpaId = (teks: string) => teks.replace(/\bc[a-z0-9]{24}\b/g, "[id]");
 export const HARGA_RAHASIA = ["70013", "71027", "72041", "90007", "700031", "1400062", "2100093", "7700013", "77000171", "616161", "626262", "636363", "646464"].flatMap((a) => [a, Number(a).toLocaleString("id-ID"), Number(a).toLocaleString("en-US")]);
 
 export const formRancangan = (nama = `${AWALAN} Rancangan`) => formulir({ jenis: JENIS_UJI, nama, peserta: 1000, hari: 2, titik: 5, tanggalAcara: "2027-05-09" });

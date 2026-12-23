@@ -7,7 +7,7 @@ import type { Butir, DasarHarga } from "../src/lib/acuanEvent";
 import { hitungResmi } from "../src/lib/persetujuanAcuan";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, sebagai } from "./bantuan";
-import { AWALAN, HARGA_RAHASIA, JENIS_UJI, bersihkanAcuanUji, formRancangan, isiAcuanUji } from "./data-uji-acuan";
+import { AWALAN, HARGA_RAHASIA, JENIS_UJI, bersihkanAcuanUji, formRancangan, isiAcuanUji, tanpaId } from "./data-uji-acuan";
 
 /*
  * Uji respons mentah per peran untuk acuan event dan barang per pemasok. Butuh server hidup dengan basis data yang sama:
@@ -53,7 +53,7 @@ async function main() {
     const periksa = async (keadaan: string, halaman: typeof HALAMAN) => {
       for (const peran of PERAN) for (const h of halaman) for (const rsc of [false, true]) {
         const { status, teks } = await ambilTeks(peran, h.jalur, rsc);
-        const bocor = HARGA_RAHASIA.filter((a) => teks.includes(a));
+        const bocor = HARGA_RAHASIA.filter((a) => tanpaId(teks).includes(a));
         const tampil = teks.includes(h.penanda);
         const label = `${keadaan}: ${peran} ${h.jalur.replace(id, "[id]").replace(vendorSatu, "[pemasok]")} ${rsc ? "RSC" : "HTML"} ${status}`;
         if (!h.boleh.includes(peran)) cek(!tampil && bocor.length === 0, `${label}: isi tidak dikirim`);
