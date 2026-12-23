@@ -45,9 +45,10 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
   const teksHarga = !adaHarga ? "-" : typeof resmi === "number" ? angkaId(resmi) : resmi === null ? "Belum ada" : "Simpan dulu";
   const margin = net && net.satuan !== null && typeof resmi === "number" && resmi > 0 ? (1 - net.satuan / resmi) * 100 : null;
 
+  const catatanPanjang = b.catatan.length > 45;
   /** Teks panjang membungkus ke bawah seperti di Excel. Nama di baris yang baru ditambahkan tetap input satu baris karena butuh daftar saran. */
   const panjang = (kolom: "nama" | "ukuran" | "catatan", label: string, batas: number, className = "") =>
-    terkunci ? <span className={`sel-teks ${className}`}>{b[kolom]}</span> : (
+    terkunci ? <span className={`sel-teks ${className}`} tabIndex={kolom === "catatan" && catatanPanjang ? 0 : undefined} title={kolom === "catatan" && catatanPanjang ? b.catatan : undefined}>{b[kolom]}</span> : (
       <textarea data-kol={kolom} rows={1} className={`sel sel-panjang ${className}`} maxLength={batas} value={b[kolom]} aria-label={`${label} ${sebutan}`} onChange={(e) => ubah({ [kolom]: e.target.value.replace(/\s*\n\s*/g, " ") })} />
     );
   const sel = (kolom: "nama" | "ukuran" | "satuan" | "satuanFreq" | "vendor" | "catatan", label: string, batas: number, lain?: { list?: string; placeholder?: string; className?: string }) =>
@@ -66,7 +67,7 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
           <span className="angka w-6 shrink-0 text-xs text-slate-500">{no}</span>
           <span className="min-w-0 flex-1">
             <span className="block break-words text-sm font-semibold text-slate-900">{b.nama || "Barang baru"}</span>
-            <span className="block text-xs text-slate-500">{b.teksQty || "?"} {b.satuan}{Number(b.teksFreq) === 1 ? "" : ` x ${b.teksFreq || "?"} ${b.satuanFreq}`}{b.vendor ? `, ${b.vendor}` : ""}</span>
+            <span className="block text-xs text-slate-500">{b.teksQty ? angkaId(Number(b.teksQty)) : "?"} {b.satuan}{Number(b.teksFreq) === 1 ? "" : ` x ${b.teksFreq ? angkaId(Number(b.teksFreq)) : "?"} ${b.satuanFreq}`}{b.vendor ? `, ${b.vendor}` : ""}</span>
           </span>
           <span className="angka shrink-0 text-right text-xs font-semibold text-slate-900">{jumlah !== null && adaHarga ? angkaId(jumlah) : teksHarga}<span className="block font-sans font-normal text-blue-600">{buka ? "Tutup" : "Buka"}</span></span>
         </button>
@@ -109,7 +110,7 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
         </div>
       </td>
       <td data-label="Vendor">{sel("vendor", "Vendor", PANJANG.vendor, { list: "saran-vendor" })}</td>
-      <td data-label="Catatan">{panjang("catatan", "Catatan", PANJANG.catatan)}</td>
+      <td data-label="Catatan">{panjang("catatan", "Catatan", PANJANG.catatan, catatanPanjang ? "sel-catatan" : "")}</td>
       {!terkunci && <td data-label="Tindakan"><button type="button" className="tombol-baris" aria-haspopup="menu" aria-label={`Tindakan untuk ${sebutan}`} onClick={(e) => bukaMenu(b.kunci, e.currentTarget)}><svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.4" /><circle cx="8" cy="8" r="1.4" /><circle cx="13" cy="8" r="1.4" /></svg></button></td>}
     </tr>
   );

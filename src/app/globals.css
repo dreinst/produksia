@@ -393,11 +393,20 @@ body {
     @apply md:hidden;
   }
   @media (min-width: 768px) and (max-width: 1279px) {
+    /* relative: teks khusus pembaca layar di dalam tabel berposisi absolute dan ikut melebarkan halaman tanpa ini */
     .geser-rab {
-      @apply overflow-x-auto;
+      @apply relative overflow-x-auto;
     }
     .tabel-rab {
       min-width: 66rem;
+    }
+  }
+  /* catatan panjang di kolom sempit bisa membuat satu baris setinggi layar, jadi dipotong sampai diklik atau difokuskan */
+  @media (min-width: 768px) {
+    .sel-catatan:not(:focus) {
+      max-height: 3.875rem;
+      overflow: hidden;
+      mask-image: linear-gradient(#000 60%, transparent);
     }
   }
   @media (min-width: 1280px) {
