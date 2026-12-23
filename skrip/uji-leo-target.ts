@@ -7,7 +7,7 @@ import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat } from ".
 import { DAFTAR_PERAN, hitungHak, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { menuBagian } from "../src/lib/menu";
 import { D } from "../src/lib/uang";
-import { ukur } from "./ukur-leo";
+import { ukur, ukurArah } from "./ukur-leo";
 
 assert.equal(bacaPilihanTarget({periode:"KUARTAL",nomor:"4",tahun:"2026"},2026).awal,10);
 assert.equal(bacaPilihanTarget({periode:"KUARTAL",nomor:"4",tahun:"2026"},2026).akhir,12);
@@ -94,7 +94,7 @@ assert.equal(langkahUntukHalaman(fj,2,"/penjualan/faktur/baru"),2);
 assert.equal(langkahUntukHalaman(fj,3,"/penjualan/faktur"),4);
 assert.equal(langkahUntukHalaman(fj,3,"/profil"),3);
 const admin=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"ADMIN",hak:hitungHak("ADMIN",[])});
-for(const [q,id] of [["cara tambah vendor","tambah-vendor"],["ganti nomor vendor","ubah-vendor"],["vendor LED siapa","cari-vendor"],["gimana susun acuan rab","susun-acuan"],["ajukan ke owner","ajukan-acuan"],["buat faktur","faktur"],["catat dp","dp"],["pelunasan","penerimaan"],["bikin penawaran","penawaran"],["pinjam barang","pinjam"],["harga jual rancangan sesudah disetujui","lihat-acuan"],["ubah penawaran jadi pesanan","pesanan"],["lupa sandi","sandi"]]) assert.equal(cariTopikLeo(q,admin)[0]?.id,id,q);
+for(const [q,id] of [["cara tambah vendor","tambah-vendor"],["ganti nomor vendor","ubah-vendor"],["vendor LED siapa","cari-vendor"],["gimana susun acuan rab","susun-acuan"],["ajukan ke owner","ajukan-acuan"],["buat faktur","faktur"],["catat dp klien","dp"],["pelunasan klien","penerimaan"],["bikin penawaran","penawaran"],["pinjam barang","pinjam"],["harga jual rancangan sesudah disetujui","lihat-acuan"],["ubah penawaran jadi pesanan","pesanan"],["lupa sandi","sandi"]]) assert.equal(cariTopikLeo(q,admin)[0]?.id,id,q);
 // Admin di produksi kehilangan enam hak lewat Pengaturan Hak Akses. Panduannya harus ikut menyusut.
 const cabut=(["anggaran-proyek.buat","anggaran-proyek.hapus","anggaran-proyek.lihat","anggaran-proyek.ubah","bagi-hasil.lihat","katalog-biaya.kelola"] as const).map(hak=>({hak,boleh:false}));
 const milikAdmin=(h: Parameters<typeof hitungHak>[1])=>topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"ADMIN",hak:hitungHak("ADMIN",h)});
@@ -105,18 +105,27 @@ assert.equal(admin.some(t=>t.id==="hapus-vendor"),false,"Admin tidak boleh mengh
 const pemilik=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"PEMILIK",hak:hitungHak("PEMILIK",[])});
 assert.equal(cariTopikLeo("cara hapus pemasok",pemilik)[0].id,"hapus-vendor");assert.ok(panduanTepat("cara hapus pemasok",pemilik.find(t=>t.id==="hapus-vendor")!));
 const adminNyata=milikAdmin(cabut);
-for(const q of ["cara hapus pemasok","hapus gudang","hapus proyek","ubah harga vendor","gaji crew bulan ini","terapkan ke anggaran proyek","margin proyek","cetak surat jalan","xyz qwe faktur"]) {const h=cariTopikLeo(q,adminNyata);assert.ok(!h[0]||!panduanTepat(q,h[0]),`${q}: dijawab ${h[0]?.id} seolah-olah tepat`);}
-for(const q of ["cara tambah vendor","vendor LED siapa","ganti nomor vendor","buat faktur","catat dp","bikin penawaran","pinjam barang","ubah penawaran jadi pesanan","lupa sandi","gimana susun acuan rab","ajukan ke owner","pelunasan","harga jual rancangan sesudah disetujui"]) assert.ok(panduanTepat(q,cariTopikLeo(q,admin)[0]),`${q}: seharusnya dijawab langsung`);
+for(const q of ["cara hapus pemasok","hapus gudang","hapus proyek","ubah harga vendor","terapkan ke anggaran proyek","margin proyek","cetak surat jalan","xyz qwe faktur"]) {const h=cariTopikLeo(q,adminNyata);assert.ok(!h[0]||!panduanTepat(q,h[0]),`${q}: dijawab ${h[0]?.id} seolah-olah tepat`);}
+for(const q of ["cara tambah vendor","vendor LED siapa","ganti nomor vendor","buat faktur","catat dp klien","bikin penawaran","pinjam barang","ubah penawaran jadi pesanan","lupa sandi","gimana susun acuan rab","ajukan ke owner","pelunasan klien","harga jual rancangan sesudah disetujui"]) assert.ok(panduanTepat(q,cariTopikLeo(q,admin)[0]),`${q}: seharusnya dijawab langsung`);
 for(const q of ["margin","net","xyzabc","???","siapa presiden"]) {const h=cariTopikLeo(q,admin);assert.deepEqual(h.map(t=>t.id),["cari-dokumen"],`${q}: yang ditawarkan harus pencarian menu`);assert.ok(!panduanTepat(q,h[0]),q);}
 for(const [q,id] of [["jika aku ingin cek preview di daerah mana?","pdf"],["print invoice","pdf-faktur"],["ganti perusahaan","ganti-perusahaan"],["hapus faktur","hapus-dokumen"],["batalkan penawaran","hapus-dokumen"],["penwaran baru","penawaran"]]) {const h=cariTopikLeo(q,admin);assert.equal(h[0].id,id,q);assert.ok(panduanTepat(q,h[0]),q);}
 // Judul tiap topik dan pertanyaan paling pendek harus langsung dijawab
 for(const t of admin) {const h=cariTopikLeo(t.tanya,admin);assert.equal(h[0].id,t.id,t.tanya);assert.ok(panduanTepat(t.tanya,h[0]),t.tanya);}
-for(const b of ["buat","bikin","input"]) for(const [q,id] of [["penawaran","penawaran"],["quotation","penawaran"],["invoice","faktur"],["dp","dp"],["surat jalan","kirim"],["vendor","tambah-vendor"],["barang","barang"],["event","proyek"],["rab","susun-acuan"],["po","beli"]]) {const h=cariTopikLeo(`${b} ${q}`,admin);assert.equal(h[0].id,id,`${b} ${q}`);assert.ok(panduanTepat(`${b} ${q}`,h[0]),`${b} ${q}`);}
+for(const b of ["buat","bikin","input"]) for(const [q,id] of [["penawaran","penawaran"],["quotation","penawaran"],["invoice","faktur"],["dp klien","dp"],["dp vendor","dp-vendor"],["surat jalan","kirim"],["vendor","tambah-vendor"],["barang","barang"],["event","proyek"],["rab","susun-acuan"],["po","beli"]]) {const h=cariTopikLeo(`${b} ${q}`,admin);assert.equal(h[0].id,id,`${b} ${q}`);assert.ok(panduanTepat(`${b} ${q}`,h[0]),`${b} ${q}`);}
 // Cetak tertutup bagi peran tanpa harga walau diberi hak lihat, dan menu tanpa panduan hanya milik yang berhak
 const gudang=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"GUDANG",hak:hitungHak("GUDANG",[{hak:"penawaran.lihat",boleh:true},{hak:"faktur.lihat",boleh:true}])});
 assert.equal(gudang.some(t=>t.id.startsWith("pdf")),false,"Gudang ditawari cetak");
 assert.ok(pemilik.some(t=>t.id==="menu:/pengaturan/grade-event"));
 assert.equal(milikAdmin(cabut).some(t=>/grade|target|keuangan|katalog-biaya|sdm/.test(t.id)),false,"menu tertutup muncul di Leo Admin");
+// Arah uang: tidak satu pun dijawab dengan arah terbalik, dan yang tidak jelas ditawari kedua arah
+for(const peran of ["ADMIN","PEMILIK","SUPERADMIN","KASIR"] as const) {const n=ukurArah(false,peran);assert.ok(n.jumlah>=150);assert.equal(n.salahArah,0,`${peran}: salah arah uang`);if(peran!=="KASIR") assert.equal(n.tawaranKurang,0,`${peran}: arah tidak jelas harus ditawari kedua arah`);}
+for(const peran of DAFTAR_PERAN) {const milik=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran,hak:hitungHak(peran,[])});
+  const tinggi=["SUPERADMIN","PEMILIK"].includes(peran), punya=(id: string)=>milik.some(t=>t.id===id);
+  assert.equal(punya("gaji"),tinggi,`${peran}: panduan gaji`);assert.equal(punya("gaji-tertutup"),!tinggi);
+  assert.equal(punya("tutup-buku-langsung"),tinggi,`${peran}: tutup buku langsung`);assert.ok(!(punya("tutup-buku")&&tinggi));
+  assert.ok(!/ atau Admin/.test(milik.find(t=>t.id==="sandi")!.jawab),"Admin tidak bisa membuat tautan kata sandi");}
+for(const [q,id] of [["ubah harga di faktur","ubah-faktur"],["salah harga di invoice","ubah-faktur"],["ganti harga penawaran","ubah-dokumen"],["ubah harga pesanan","ubah-pesanan"],["ubah harga di katalog","katalog"],["cara input gaji kru","gaji-tertutup"],["saldo bank sekarang berapa","mutasi"]]) {const h=cariTopikLeo(q,adminNyata);assert.equal(h[0].id,id,q);assert.ok(panduanTepat(q,h[0]),q);}
+for(const q of ["kenapa ga bisa input tanggal bulan lalu","siapa yang ngubah data ini kemarin","tambah tugas buat tim","absen crew","kasih akses karyawan baru","kasbon kru"]) assert.ok(!panduanTepat(q,cariTopikLeo(q,adminNyata)[0]),`${q}: dijawab seolah-olah tepat`);
 // Batas mutu pencarian dari kumpulan pertanyaan Admin: salah topik lebih buruk daripada mengaku
-for(const [bagian,benar,salah] of [["setel",0.92,0],["akhir",0.8,2],["kedua",0.75,1]] as const) {const n=ukur(bagian);assert.ok(n.benar/n.jumlah>=benar&&n.salah<=salah,`${bagian}: ${JSON.stringify(n)}`);assert.equal(n.tidakDijawab,n.tapiDitawari,`${bagian}: topik yang benar harus ikut ditawarkan`);}
+for(const [bagian,benar,salah] of [["setel",0.95,0],["akhir",0.91,0],["kedua",0.86,0]] as const) {const n=ukur(bagian);assert.ok(n.benar/n.jumlah>=benar&&n.salah<=salah,`${bagian}: ${JSON.stringify(n)}`);assert.equal(n.tidakDijawab,n.tapiDitawari,`${bagian}: topik yang benar harus ikut ditawarkan`);}
 console.log("Leo dan target: validasi periode, uang, forecast rugi/nol, ambang peringatan, 10 peran dan tujuan internal lulus.");

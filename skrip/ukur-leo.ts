@@ -1,11 +1,13 @@
 /* Mengukur jawaban Leo untuk pertanyaan Admin: npx tsx skrip/ukur-leo.ts [setel|akhir|kedua] [rinci] */
-import { hitungHak, type Hak } from "../src/lib/hakAkses";
+import { hitungHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { topikUntuk } from "../src/lib/leo";
 import { cariTopikLeo, panduanTepat } from "../src/lib/leoCari";
+import { ARAH_UANG } from "./leo-arah-uang";
 import { PERTANYAAN, PERTANYAAN_KEDUA } from "./leo-pertanyaan";
 
 const cabut = (["anggaran-proyek.buat", "anggaran-proyek.hapus", "anggaran-proyek.lihat", "anggaran-proyek.ubah", "bagi-hasil.lihat", "katalog-biaya.kelola"] as Hak[]).map((hak) => ({ hak, boleh: false }));
-const topik = topikUntuk({ id: "uji", nama: "Uji", namaPengguna: "uji", email: null, nomorTelepon: null, peran: "ADMIN", hak: hitungHak("ADMIN", cabut) });
+const topikPeran = (peran: PenggunaSesi["peran"]) => topikUntuk({ id: "uji", nama: "Uji", namaPengguna: "uji", email: null, nomorTelepon: null, peran, hak: hitungHak(peran, peran === "ADMIN" ? cabut : []) });
+const topik = topikPeran("ADMIN");
 export function ukur(bagian: "akhir" | "setel" | "semua" | "kedua", rinci = false) {
   const n = { jumlah: 0, benar: 0, salah: 0, tidakDijawab: 0, tapiDitawari: 0 };
   for (const p of bagian === "kedua" ? PERTANYAAN_KEDUA : PERTANYAAN) {
@@ -21,7 +23,24 @@ export function ukur(bagian: "akhir" | "setel" | "semua" | "kedua", rinci = fals
   }
   return n;
 }
+/** Salah arah = topik yang dijawab langsung di luar yang boleh, atau pertanyaan tidak jelas yang tetap dijawab. */
+export function ukurArah(rinci = false, peran: PenggunaSesi["peran"] = "ADMIN") {
+  const topik = topikPeran(peran);
+  const n = { jumlah: 0, dijawab: 0, ditawari: 0, salahArah: 0, tawaranKurang: 0 };
+  const masuk = ["dp", "penerimaan", "faktur", "piutang"], keluar = ["dp-vendor", "bayar-vendor", "faktur-beli", "hutang", "refund-dp"];
+  for (const { tanya, boleh } of ARAH_UANG) {
+    n.jumlah++;
+    const id = cariTopikLeo(tanya, topik).map((t) => t.id.replace(/^gaji$/, "gaji-tertutup")), tepat = panduanTepat(tanya, cariTopikLeo(tanya, topik)[0]);
+    const salah = tepat ? !boleh?.includes(id[0]) : false;
+    const kurang = !tepat && (boleh ? boleh.length > 0 && !id.some((x) => boleh.includes(x)) : !(id.some((x) => masuk.includes(x)) && id.some((x) => keluar.includes(x))));
+    if (salah) n.salahArah++; else if (tepat) n.dijawab++; else n.ditawari++;
+    if (kurang) n.tawaranKurang++;
+    if (rinci && (salah || kurang)) console.log(`${salah ? "SALAH" : "kurang"}: ${tanya} => ${id.join(",")} | boleh ${boleh?.join(",") ?? "kedua arah"}`);
+  }
+  return n;
+}
 if (process.argv[1]?.endsWith("ukur-leo.ts")) {
   const b = process.argv.slice(2).find((x) => ["akhir", "setel", "kedua"].includes(x));
   for (const x of b ? [b as "akhir" | "setel" | "kedua"] : (["setel", "akhir", "semua", "kedua"] as const)) console.log(x, JSON.stringify(ukur(x, process.argv.includes("rinci"))));
+  if (!b) console.log("arah uang", JSON.stringify(ukurArah(process.argv.includes("rinci"))));
 }

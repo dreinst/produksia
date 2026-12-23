@@ -182,7 +182,7 @@ approve dokumen dimana | setuju
 dokumen ditolak harus gimana | setuju
 ajukan persetujuan | setuju
 kenapa statusnya masih draf | setuju
-edit invoice yang salah | ubah-dokumen
+edit invoice yang salah | ubah-faktur
 ubah penawaran yang udah dibuat | ubah-dokumen
 revisi quotation | ubah-dokumen
 delete invoice | hapus-dokumen
@@ -210,7 +210,7 @@ kategori anggaran proyek | kategori-anggaran
 grafik di halaman depan | dashboard
 ringkasan hari ini | dashboard
 vendor tidak bisa dihapus | -
-gaji karyawan | -
+gaji karyawan | gaji-tertutup
 margin event ini berapa | -
 bagi hasil mitra | -
 harga net barang | -
@@ -272,7 +272,7 @@ lead dari whatsapp | lead
 follow up lead besok | tindak-lanjut
 minta desain banner | desain
 ganti pasword | sandi
-gaji kru dibayar dimana | -
+gaji kru dibayar dimana | gaji-tertutup
 diskon pajak kendaraan | -
 hapus vendor | -
 lihat margin penawaran | -

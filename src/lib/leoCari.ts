@@ -2,6 +2,8 @@
  * Bagian Leo yang aman dikirim ke browser: bentuk topik, pencarian, dan pencocokan alamat. Isi topiknya ada di
  * src/lib/leo.ts dan disaring menurut hak di server, jadi peran lain tidak menerima topik yang bukan haknya.
  */
+import { arahBerlawanan, arahUang, type ArahUang } from "@/lib/leoUang";
+
 export type LangkahLeo = {
   teks: string;
   /** Alamat yang dibuka tombol "Arahkan saya". Selalu alamat tetap, tanpa id dokumen. */
@@ -13,7 +15,8 @@ export type LangkahLeo = {
   /** Sorot semua yang cocok, untuk tombol yang ada di tiap baris daftar. */
   semua?: boolean;
 };
-export type TopikLeo = { id: string; tanya: string; kata: string; jawab: string; langkah: LangkahLeo[] };
+/** `uang`: arah uang yang dicatat topik itu, untuk menyingkirkannya dari pertanyaan yang arahnya berlawanan. */
+export type TopikLeo = { id: string; tanya: string; kata: string; jawab: string; langkah: LangkahLeo[]; uang?: ArahUang };
 
 /** true bila alamat cocok dengan halaman langkah itu. `:id` tidak cocok dengan "baru" (halaman formulir). */
 export function cocokHalaman(langkah: LangkahLeo, path: string): boolean {
@@ -38,9 +41,11 @@ const FRASA: [RegExp, string][] = [
   [/\b(cash ?flow|arus kas)\b/g, "aruskas"], [/\b(profit (and )?loss|laba rugi|untung rugi)\b/g, "labarugi"],
   [/\b(trial balance|neraca saldo)\b/g, "neracasaldo"], [/\bbalance sheet\b/g, "neraca"], [/\b(kata sandi|kata kunci)\b/g, "sandi"],
   [/\blog ?out\b/g, "logout"], [/\bjatuh tempo\b/g, "jatuhtempo"], [/\brekening koran\b/g, "rekeningkoran"], [/\bbuku besar\b/g, "bukubesar"],
-  [/\btutup buku\b/g, "tutupbuku"], [/\bkas masuk\b/g, "kasmasuk"], [/\bkas keluar\b/g, "kaskeluar"], [/\btanda tangan\b/g, "ttd"],
+  [/\btutup buku\b/g, "tutupbuku"], [/\bkas masuk\b/g, "kasmasuk"], [/\b(kas|uang|duit) keluar\b/g, "kaskeluar"], [/\btanda tangan\b/g, "ttd"],
   [/\bloading out\b/g, "loadingout"], [/\bloading in\b/g, "loadingin"], [/\btindak lanjut\b/g, "fu"], [/\bperubahan modal\b/g, "perubahanmodal"],
+  [/\b(ubah|ganti|jadikan) (penawaran|quotation) (men)?jadi (so|pesanan|order)\b/g, "penawaran konversi pesanan"],
   [/\b(men)?jadi (so|pesanan|order)\b/g, "konversi pesanan"],
+  [/\b(kirim|ngirim|mengirim) (uang|duit|dp|termin)\b/g, "transfer $2"], [/\bdr\b/g, "dari"],
   [/\bpetty cash\b/g, "kaskeluar"], [/\bantar pt\b/g, "antar perusahaan"],
 ];
 
@@ -67,15 +72,20 @@ const SINONIM: Record<string, string> = {
   hapus: "delete remove menghapus dihapus batal batalin batalkan membatalkan dibatalkan cancel buang",
   ubah: "edit ganti mengganti gantiin mengubah diubah ngubah rubah revisi koreksi update betulin perbaiki memperbaiki membetulkan mengatur atur",
   tambah: "bikin buat bikinin membuat create nambah nambahin menambah tambahin tambahkan input nginput masukin masukkan memasukkan catat nyatat catet nyatet mencatat dicatat new baru isi ngisi diisi",
-  bayar: "pembayaran payment dibayar bayaran membayar pay",
-  lunas: "pelunasan dilunasi melunasi",
+  dp: "panjar deposit",
+  cicil: "nyicil cicilan mencicil angsur angsuran",
+  transfer: "tf trf transferan ditransfer mentransfer",
+  setor: "setoran disetor",
+  refund: "direfund",
+  bayar: "bayarin pembayaran payment dibayar bayaran membayar pay",
+  lunas: "lunasin pelunasan dilunasi melunasi",
   tagih: "tagihan nagih menagih penagihan ditagih billing",
   stok: "stock",
   barang: "item items brg",
   proyek: "event events acara project projek",
   anggaran: "budget",
   hutang: "utang",
-  kembali: "balik balikin kembalikan pengembalian mengembalikan dikembalikan pulang",
+  kembali: "balik balikin dibalikin kembaliin kembalikan pengembalian mengembalikan dikembalikan pulang",
   pinjam: "minjam minjem pinjem peminjaman meminjam dipinjam",
   rusak: "kerusakan",
   laporan: "report lapor laporin melaporkan",
@@ -101,6 +111,8 @@ const SINONIM: Record<string, string> = {
   kategori: "kelompok category",
   berkas: "file files",
   lampiran: "attachment",
+  gaji: "honor upah payroll salary penggajian",
+  kru: "crew karyawan pegawai staf staff",
   cari: "nyari mencari search find",
   pindah: "mindahin pindahin memindah memindahkan geser",
   pemilik: "owner",
@@ -115,6 +127,11 @@ const SINONIM: Record<string, string> = {
   dashboard: "dasbor beranda",
 };
 const BAKU = new Map(Object.entries(SINONIM).flatMap(([baku, lain]) => [[baku, baku], ...lain.split(" ").map((k) => [k, baku])] as [string, string][]));
+
+/** Benda yang diubah atau dihapus. "ubah harga di faktur" tidak boleh dijawab cara mengubah harga di katalog. */
+const BENDA = new Set("faktur penawaran pesanan dp penerimaan kwitansi suratjalan jurnal pelanggan pemasok barang gudang proyek akun aset lead rab harga".split(" "));
+/** Kata yang tidak cukup sendirian untuk menentukan topik: "siapa yang mengubah data ini". */
+const KURANG_BERMAKNA = new Set("tambah ubah data dokumen tanggal kru".split(" "));
 
 /** Tindakan yang harus disebut topiknya. "hapus vendor" tidak boleh dijawab seolah-olah itu cara menambah vendor. */
 const TINDAKAN = new Set(["hapus", "ubah", "retur", "cetak", "unduh", "unggah", "kirim", "impor", "arsip", "gabung"]);
@@ -175,54 +192,65 @@ function indeks(topik: TopikLeo[]): Indeks {
   return x;
 }
 
+/** Kata dalam bentuk baku. `null` = kata umum, `undefined` = tidak dikenal topik mana pun maupun daftar persamaan. */
+function kenali(k: string, ix: Indeks): string | null | undefined {
+  const dikenal = (x: string) => ix.bobot.has(baku(x)) || BAKU.has(x);
+  if (KATA_UMUM.has(k)) return null;
+  for (const b of bentuk(k)) {
+    if (dikenal(b)) return baku(b);
+    if (b !== k && KATA_UMUM.has(b)) return null;
+  }
+  if (k.length < 5) return undefined;
+  const batas = k.length > 8 ? 2 : 1;
+  let terdekat = batas + 1, ketemu: string | undefined;
+  for (const calon of [...ix.bobot.keys(), ...BAKU.keys()]) {
+    if (calon.length < 5) continue;
+    const j = jarak(k, calon, batas);
+    if (j < terdekat) [terdekat, ketemu] = [j, baku(calon)];
+  }
+  return ketemu;
+}
+
 /** Kata pertanyaan yang menentukan, dalam bentuk baku. `null` = tidak dikenal topik mana pun. */
-function kataPenting(teks: string, ix: Indeks): (string | null)[] {
+function kataPenting(kata: string[], ix: Indeks): (string | null)[] {
   const hasil: (string | null)[] = [];
-  for (const k of pecah(teks)) {
+  for (const k of kata) {
     // "buat faktur" berarti membuat, "harga buat klien" berarti untuk
     if (k === "buat" && !hasil.length && ix.bobot.has("tambah")) {
       hasil.push("tambah");
       continue;
     }
-    if (KATA_UMUM.has(k)) continue;
-    let ketemu: string | null | undefined;
-    for (const b of bentuk(k)) {
-      if (ix.bobot.has(baku(b))) ketemu = baku(b);
-      else if (b !== k && KATA_UMUM.has(b)) ketemu = null;
-      if (ketemu !== undefined) break;
-    }
-    if (ketemu === null) continue;
-    if (!ketemu && k.length < 3) continue;
-    if (!ketemu && k.length > 4 && !BAKU.has(k)) {
-      const batas = k.length > 8 ? 2 : 1;
-      let terdekat = batas + 1;
-      for (const calon of [...ix.bobot.keys(), ...BAKU.keys()]) {
-        if (calon.length < 5 || !ix.bobot.has(baku(calon))) continue;
-        const j = jarak(k, calon, batas);
-        if (j < terdekat) [terdekat, ketemu] = [j, baku(calon)];
-      }
-    }
-    hasil.push(ketemu ?? (TINDAKAN.has(baku(k)) ? baku(k) : null));
+    const b = kenali(k, ix);
+    if (b === null || (b === undefined && k.length < 3)) continue;
+    hasil.push(b !== undefined && (ix.bobot.has(b) || TINDAKAN.has(b)) ? b : null);
   }
   return [...new Set(hasil.filter((k) => k !== null)), ...hasil.filter((k) => k === null)];
 }
 
 /** Topik terurut dari yang paling cocok. `yakin` berlaku untuk urutan pertama. */
 function peringkat(teks: string, ix: Indeks) {
-  const kata = kataPenting(teks, ix), bobot = (k: string | null) => (k === null ? ix.tidakDikenal : (ix.bobot.get(k) ?? ix.tidakDikenal));
+  const mentah = pecah(teks), kata = kataPenting(mentah, ix), bobot = (k: string | null) => (k === null ? ix.tidakDikenal : (ix.bobot.get(k) ?? ix.tidakDikenal));
   const total = kata.reduce((n, k) => n + bobot(k), 0);
+  const uang = arahUang(mentah.map((asli) => ({ asli, baku: kenali(asli, ix) ?? asli })), (k) => KATA_UMUM.has(k));
+  const mengubah = kata.includes("ubah") || kata.includes("hapus");
   const urut = ix.isi
+    .filter((x) => !(x.t.uang && arahBerlawanan(uang, x.t.uang)))
     .map((x) => {
       const kena = kata.filter((k): k is string => k !== null && x.semua.has(k)), jumlah = kena.reduce((n, k) => n + bobot(k), 0);
       const diJudul = kena.filter((k) => x.judul.has(k));
-      return { t: x.t, cakupan: total ? jumlah / total : 0, skor: jumlah + 0.3 * diJudul.reduce((n, k) => n + bobot(k), 0) + (x.judul.size ? diJudul.length / x.judul.size : 0), kurang: kata.some((k) => k !== null && TINDAKAN.has(k) && !x.semua.has(k)) };
+      return { t: x.t, cakupan: total ? jumlah / total : 0, skor: jumlah + 0.3 * diJudul.reduce((n, k) => n + bobot(k), 0) + (x.judul.size ? diJudul.length / x.judul.size : 0), kurang:
+          kata.some((k) => k !== null && !x.semua.has(k) && (TINDAKAN.has(k) || (mengubah && BENDA.has(k)) || (uang.perlu && !!x.t.uang && (k === "dp" || k === "termin")))) ||
+          (uang.perlu && !!uang.pihak && !!x.t.uang && !x.t.uang.pihak), bermakna: kena.some((k) => !KURANG_BERMAKNA.has(k)) };
     })
     .filter((x) => x.cakupan > 0)
     .sort((a, b) => Number(a.kurang) - Number(b.kurang) || b.skor - a.skor);
   const [satu, dua] = urut;
   const kedua = !dua || dua.kurang ? 0 : dua.skor / (satu?.skor || 1);
   // hampir semua katanya cocok, atau lebih dari separuh dan topik lain tertinggal jauh
-  const yakin = !!satu && !satu.kurang && ((satu.cakupan >= 0.7 && kedua < 0.95) || (satu.cakupan >= 0.55 && kedua < 0.6));
+  // topik yang mencatat uang hanya dijawab langsung bila arahnya jelas; mencetak atau menghapus tidak bergantung arah
+  const mencetak = kata.some((k) => k === "cetak" || k === "unduh" || k === "pratinjau");
+  const arahAman = !uang.perlu || mencetak || (satu?.t.uang ? !!uang.arah && (!uang.pihak || !!satu.t.uang.pihak) : kata.some((k) => k === "hapus" || k === "ubah" || k === "impor" || k === "unggah"));
+  const yakin = !!satu && !satu.kurang && satu.bermakna && arahAman && ((satu.cakupan >= 0.7 && kedua < 0.95) || (satu.cakupan >= 0.55 && kedua < 0.6));
   return { urut, yakin };
 }
 

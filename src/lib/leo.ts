@@ -1,5 +1,6 @@
 import { bolehLihatHarga, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import type { LangkahLeo, TopikLeo } from "@/lib/leoCari";
+import type { ArahUang } from "@/lib/leoUang";
 import { menuBagian } from "@/lib/menu";
 
 /** `hak`: semuanya wajib dimiliki. `kecuali`: pemegang hak itu tidak ditawari topiknya karena tombolnya berbeda. `harga`: tertutup bagi peran tanpa harga. */
@@ -16,6 +17,7 @@ const PINJAM = "/persediaan/peminjaman", PENAWARAN = "/penjualan/penawaran", PES
 const FAKTUR = "/penjualan/faktur", PENERIMAAN = "/penjualan/penerimaan", PEMASOK = "/data-induk/pemasok", ACUAN = "/proyek/acuan-event";
 
 const PANEL_CETAK = "main details:has([data-uji='panel-unduh-pdf']) > summary", UNDUH_PDF = "[data-uji='unduh-pdf']";
+const TUTUP_KATA = "tutup buku tahun periode tanggal lama kunci terkunci dikunci buka tidak bisa input";
 const berharga = (t: TopikBerhak): TopikBerhak => ({ ...t, harga: true });
 
 /**
@@ -38,12 +40,12 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Periksa ringkasan nilai, lalu tekan Simpan Penawaran. Baca sekali lagi di kotak pemeriksaan yang muncul, lalu simpan.", rute: `${PENAWARAN}/baru`, penanda: "[data-leo='pilih-perusahaan'], [data-leo='simpan-dokumen']" },
     { teks: "Penawaran yang tersimpan ada di daftar. Tekan nomornya untuk mengunduh PDF atau mengisi status klien.", rute: PENAWARAN, penanda: "main table" },
   ]),
-  panduan("pesanan", "Penawaran menjadi pesanan", "ubah jadi pesanan kontrak order deal setuju lanjut tambah", "Buka penawaran yang diterima klien, lalu tekan Konversi ke Pesanan. Barang, harga, dan eventnya ikut terbawa.", ["penawaran.lihat", "pesanan.buat"], [
+  panduan("pesanan", "Penawaran menjadi pesanan", "jadi pesanan kontrak order deal setuju lanjut tambah", "Buka penawaran yang diterima klien, lalu tekan Konversi ke Pesanan. Barang, harga, dan eventnya ikut terbawa.", ["penawaran.lihat", "pesanan.buat"], [
     { teks: "Tekan nomor penawaran yang sudah diterima klien.", rute: PENAWARAN, penanda: "main table" },
     { teks: "Periksa isinya, lalu tekan Konversi ke Pesanan. Penawaran yang sudah dikonversi tidak menampilkan tombol ini lagi.", rute: PENAWARAN, pola: `${PENAWARAN}/:id`, penanda: "[data-leo='konversi-pesanan']" },
     { teks: "Pesanan baru muncul di daftar Pesanan. Dari sini kamu bisa mencatat uang muka atau membuat faktur.", rute: PESANAN, penanda: "main table" },
   ]),
-  panduan("dp", "Mencatat uang muka", "dp uang muka termin bayar awal tambah pelanggan pesanan terima transfer panjar", "Catat uang muka dari baris pesanannya di daftar Pesanan. Uang muka belum menjadi pendapatan sampai dipakai di faktur.", ["pesanan.lihat", "uang-muka.buat"], [
+  panduan("dp", "Mencatat uang muka (DP) dari pelanggan", "dp uang muka termin bayar awal tambah pelanggan pesanan terima transfer panjar", "Catat uang muka dari baris pesanannya di daftar Pesanan. Uang muka belum menjadi pendapatan sampai dipakai di faktur.", ["pesanan.lihat", "uang-muka.buat"], [
     { teks: "Cari pesanannya, lalu tekan Uang Muka di baris itu.", rute: PESANAN, penanda: "main table a[href^='/penjualan/uang-muka/baru']", semua: true },
     { teks: "Pilih rekening yang menerima uangnya. Kalau pesanan punya rencana termin, pilih juga terminnya.", rute: PESANAN, pola: `${UANG_MUKA}/baru`, penanda: "#akunId" },
     { teks: "Isi jumlah yang benar-benar diterima.", rute: PESANAN, pola: `${UANG_MUKA}/baru`, penanda: "#jumlah" },
@@ -79,7 +81,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Cari vendornya, lalu buka namanya.", rute: PEMASOK, penanda: "main table" },
     { teks: "Tekan Hapus. Jendela pemeriksaan muncul lebih dulu, jadi belum ada yang terhapus sampai kamu menekan Ya, hapus.", rute: PEMASOK, pola: `${PEMASOK}/:id`, penanda: "[data-leo='hapus-pemasok']" },
   ]),
-  panduan("ubah-vendor", "Mengubah data vendor", "vendor pemasok supplier ubah ganti edit telepon kontak rekening nomor alamat data", "Cari vendornya di halaman Pemasok, tekan Ubah, betulkan isiannya, lalu simpan.", ["data-induk.lihat", "data-induk.tulis"], [
+  panduan("ubah-vendor", "Mengubah data vendor", "vendor pemasok supplier ubah ganti edit telepon kontak rekening nomor alamat", "Cari vendornya di halaman Pemasok, tekan Ubah, betulkan isiannya, lalu simpan.", ["data-induk.lihat", "data-induk.tulis"], [
     { teks: "Cari nama vendornya, lalu tekan Ubah di baris itu.", rute: PEMASOK, penanda: "main input[name='q']" },
     { teks: "Betulkan isian yang perlu.", rute: PEMASOK, pola: `${PEMASOK}/:id`, penanda: "#ubah-pemasok-nama" },
     { teks: "Tekan Simpan perubahan.", rute: PEMASOK, pola: `${PEMASOK}/:id`, penanda: "[data-leo='simpan-pemasok']" },
@@ -112,7 +114,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("kembali", "Mengembalikan barang", "kembali pengembalian loading in selisih hilang barang pinjam bawa proyek", "Buka bagian Sedang di luar pada halaman Peminjaman Barang. Isi jumlah kembali dan foto bukti, lalu tekan Ajukan kembali supaya dikonfirmasi Gudang. Pengembalian boleh bertahap.", "peminjaman.lihat", PINJAM),
   topik("rusak", "Melaporkan barang rusak", "rusak kerusakan kondisi barang lapor laporan foto", "Isi barang, jumlah, keterangan, dan foto di Laporan Kerusakan Barang, tekan Catat, lalu tekan Ajukan supaya diperiksa Gudang.", "kerusakan.buat", "/persediaan/kerusakan"),
   topik("stok", "Melihat stok barang di gudang", "stok tersedia gudang lokasi barang sisa jumlah ketersediaan", "Kolom Tersedia adalah stok dikurangi barang di lokasi. Barang yang sedang dipinjam belum bisa dipinjamkan lagi.", "persediaan.lihat", "/persediaan"),
-  topik("barang", "Menambah barang", "barang tambah baru fisik jasa kode produk harga", "Buka Barang & Jasa lalu tekan Tambah barang. Gudang hanya dapat menambah barang fisik tanpa harga. Kode barang diisi otomatis.", "stok-induk.tulis", "/data-induk/barang"),
+  topik("barang", "Menambah atau mengubah barang", "barang tambah baru fisik jasa kode produk harga", "Buka Barang & Jasa lalu tekan Tambah barang. Untuk mengubah, tekan nama barangnya. Gudang hanya dapat menambah barang fisik tanpa harga. Kode barang diisi otomatis.", "stok-induk.tulis", "/data-induk/barang"),
   topik("kategori", "Mengatur kategori barang", "kategori kelompok gabung barang jenis", "Kategori Barang & Jasa mengelompokkan barang dan jasa dalam satu daftar. Tombol yang muncul mengikuti hakmu.", "stok-induk.lihat", "/data-induk/kelompok-barang"),
   topik("pindah", "Memindah barang antar gudang", "pindah transfer gudang barang antar", "Tekan Pindah Barang Baru, pilih gudang asal dan tujuan yang berbeda, lalu barang dan jumlahnya. Pindah gudang tidak mengubah nilai persediaan.", "pindah-barang.buat", "/persediaan/pindah"),
   topik("penyesuaian", "Saldo awal dan opname", "saldo awal opname penyesuaian stok fisik selisih beda hitung tambah", "Penyesuaian Stok mencatat jumlah sesudah opname. Perubahan stok dan jurnalnya berlaku sesudah disetujui.", "penyesuaian.lihat", "/persediaan/penyesuaian"),
@@ -166,7 +168,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("tindak-lanjut", "Menjadwalkan tindak lanjut", "tindak lanjut fu pengingat jadwal telepon hubungi lead calon pelanggan tambah crm", "Buka Tindak Lanjut, tekan Pengingat baru, lalu isi judul, jatuh tempo, dan penanggung jawabnya. Daftarnya bisa disaring menurut jatuh tempo.", "lead.lihat", "/crm/tindak-lanjut"),
   topik("dasbor-crm", "Melihat kinerja lead", "dasbor crm kinerja sales sumber lead tren jumlah masuk bulan", "Dasbor CRM menampilkan corong pipeline, kinerja sales, kinerja sumber lead, dan tren 6 bulan.", "lead.lihat", "/crm/dasbor"),
   topik("konten", "Melihat rencana konten", "konten jadwal posting instagram ig tiktok medsos kalender plan", "Buka Konten untuk melihat rencana posting dalam bentuk kalender, kanban, atau daftar. Tombol Konten baru hanya muncul bagi peran yang mengelola konten.", "konten.lihat", "/pemasaran/konten"),
-  panduan("desain", "Meminta desain", "desain minta permintaan tambah poster banner tugas gambar tim", "Buka Desain, lalu tekan Permintaan baru. Isi kebutuhan, proyek, dan tenggatnya.", ["tugas-desain.lihat", "tugas-desain.buat"], [
+  panduan("desain", "Meminta desain", "desain minta permintaan tambah poster banner gambar", "Buka Desain, lalu tekan Permintaan baru. Isi kebutuhan, proyek, dan tenggatnya.", ["tugas-desain.lihat", "tugas-desain.buat"], [
     { teks: "Tekan Permintaan baru.", rute: "/pemasaran/desain", penanda: "main a[href*='tugas=baru']" },
   ]),
   topik("iklan", "Melihat rencana dan hasil iklan", "iklan meta kampanye facebook biaya hasil", "Perencana Iklan Meta menampilkan kampanye, set iklan, dan hasil yang dicatat manual. Mencatat dan mengubahnya hanya bisa oleh peran yang mengelola iklan.", "kampanye.lihat", "/pemasaran/iklan"),
@@ -174,13 +176,20 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Cari pesanannya di Menunggu diterima, lalu tekan Terima Barang. Kalau kosong, buat dulu pesanan pembeliannya.", rute: "/pembelian/penerimaan-barang", penanda: "main table" },
     { teks: "Isi jumlah yang diterima, lalu simpan.", rute: "/pembelian/penerimaan-barang", pola: "/pembelian/penerimaan-barang/baru" },
   ]),
-  panduan("faktur-beli", "Mencatat faktur dari vendor", "faktur beli pemasok tagih masuk", "Faktur pembelian dibuat dari pesanan pembeliannya lewat tombol Fakturkan.", ["pesanan-pembelian.lihat", "faktur-pembelian.buat"], [
+  panduan("faktur-beli", "Mencatat faktur pembelian dari vendor", "faktur beli pemasok tagih masuk", "Faktur pembelian dibuat dari pesanan pembeliannya lewat tombol Fakturkan.", ["pesanan-pembelian.lihat", "faktur-pembelian.buat"], [
     { teks: "Cari pesanan pembeliannya, lalu tekan Fakturkan di baris itu.", rute: "/pembelian/pesanan", penanda: "main table a[href^='/pembelian/faktur/baru']", semua: true },
     { teks: "Cocokkan nilai dan jatuh temponya dengan faktur dari vendor, lalu simpan.", rute: "/pembelian/pesanan", pola: "/pembelian/faktur/baru" },
   ]),
   panduan("bayar-vendor", "Membayar vendor", "bayar pemasok faktur beli pelunasan lunas transfer tambah pembelian", "Pembayaran dibuat dari faktur pembelian yang sudah disetujui. Tekan Bayar di baris fakturnya.", ["faktur-pembelian.lihat", "pembayaran.buat"], [
     { teks: "Cari faktur vendornya, lalu tekan Bayar di baris itu.", rute: "/pembelian/faktur", penanda: "main table a[href^='/pembelian/pembayaran/baru']", semua: true },
     { teks: "Pilih rekening dan isi jumlahnya, lalu simpan.", rute: "/pembelian/faktur", pola: "/pembelian/pembayaran/baru" },
+  ]),
+  panduan("dp-vendor", "DP atau termin ke vendor", "dp termin bayar transfer pemasok awal cicil sebagian tambah setor", "Produksia belum punya menu uang muka vendor yang memotong fakturnya nanti. Jangan pakai menu Uang Muka, karena menu itu mencatat uang dari pelanggan. Kalau faktur vendornya sudah dicatat dan disetujui, bayar sebagian lewat tombol Bayar di Faktur Pembelian. Kalau fakturnya belum ada, tanyakan dulu ke Owner sebelum mencatat.", ["faktur-pembelian.lihat", "pembayaran.buat"], [
+    { teks: "Cari faktur vendornya. Kalau ada, tekan Bayar di baris itu. Kalau belum ada, berhenti dulu dan tanyakan ke Owner cara mencatat uang mukanya.", rute: "/pembelian/faktur", penanda: "main table a[href^='/pembelian/pembayaran/baru'], main table" },
+    { teks: "Pilih rekening, isi jumlah yang benar-benar dibayar, lalu simpan. Jumlahnya boleh kurang dari sisa.", rute: "/pembelian/faktur", pola: "/pembelian/pembayaran/baru", penanda: "#jumlah" },
+  ]),
+  panduan("refund-dp", "Mengembalikan uang atau DP ke pelanggan", "refund kembali dp uang pelanggan transfer lebih kelebihan batal bayar", "Produksia belum punya tombol untuk mengembalikan uang pelanggan. Jangan dicatat sebagai Uang Muka baru, karena itu menambah uang masuk. Lihat dulu sisa uang mukanya di daftar Uang Muka, lalu tanyakan ke Owner cara mencatat pengembaliannya.", ["uang-muka.lihat"], [
+    { teks: "Cari uang muka pelanggannya dan catat nomor serta kolom Sisa. Tanyakan ke Owner sebelum mengubah apa pun.", rute: UANG_MUKA, penanda: "main table" },
   ]),
   panduan("retur-beli", "Mencatat retur pembelian ke vendor", "retur beli pemasok kembali barang faktur pembelian tambah", "Retur pembelian dibuat dari faktur vendornya. Buka Faktur Pembelian, lalu tekan Retur di baris itu.", ["faktur-pembelian.lihat", "retur-pembelian.buat"], [
     { teks: "Cari faktur vendornya, lalu tekan Retur di baris itu.", rute: "/pembelian/faktur", penanda: "main table a[href^='/pembelian/retur/baru']", semua: true },
@@ -194,14 +203,19 @@ export const TOPIK_LEO: TopikBerhak[] = [
   ]),
   topik("antar-perusahaan", "Mencatat transaksi antar perusahaan", "transaksi antar perusahaan pinjam uang talangan tambah", "Pakai menu ini kalau satu perusahaan membayar atau meminjami perusahaan lain dalam grup. Piutang dan hutangnya tercatat di kedua perusahaan.", "antar-perusahaan.buat", "/buku-besar/antar-perusahaan"),
   topik("alokasi", "Membagi biaya ke beberapa event", "alokasi bagi biaya beban beberapa proyek", "Buka Alokasi Biaya Proyek, pilih akun bebannya, lalu tambahkan proyek dan bagiannya. Tekan Simpan alokasi.", "jurnal.buat", "/buku-besar/alokasi-proyek"),
-  topik("mutasi", "Melihat mutasi per akun", "mutasi bukubesar akun kas saldo transaksi riwayat", "Buku Besar Mutasi menampilkan semua transaksi satu akun berikut saldonya.", "buku-besar.lihat", "/buku-besar/mutasi"),
-  topik("tutup-buku", "Menutup buku", "tutup buku tahun bulan periode kunci terkunci dikunci buka", "Tutup buku dilakukan per tahun, tidak per bulan. Tekan Ajukan tutup tahun. Tahun yang sudah ditutup terkunci dan baru bisa diisi lagi sesudah Pemilik menyetujui pembukaannya.", "buku-besar.lihat", "/buku-besar/tutup-buku"),
+  topik("mutasi", "Melihat saldo kas, bank, dan mutasi akun", "mutasi bukubesar akun kas bank rekening saldo sekarang transaksi riwayat", "Buku Besar Mutasi menampilkan semua transaksi satu akun berikut saldonya. Pilih akun kas atau bank untuk melihat saldonya sekarang.", "buku-besar.lihat", "/buku-besar/mutasi"),
+  panduan("tutup-buku", "Menutup buku", TUTUP_KATA, "Tutup buku dilakukan per tahun, tidak per bulan. Tekan Ajukan tutup tahun. Tahun yang sudah ditutup terkunci dan baru bisa diisi lagi sesudah Pemilik menyetujui pembukaannya.", ["buku-besar.lihat"], [
+    { teks: "Periksa status tahunnya. Kalau perlu ditutup, tekan Ajukan tutup tahun.", rute: "/buku-besar/tutup-buku", penanda: "main table" },
+  ], "perubahan-owner.setujui"),
+  panduan("tutup-buku-langsung", "Menutup buku", TUTUP_KATA, "Tutup buku dilakukan per tahun, tidak per bulan, dan berlaku untuk semua perusahaan. Periksa pratinjaunya, lalu tekan Tutup tahun. Tahun yang sudah ditutup terkunci sampai dibuka kembali di halaman yang sama.", ["buku-besar.lihat", "perubahan-owner.setujui"], [
+    { teks: "Periksa status tahunnya. Kalau perlu ditutup, tekan Tutup tahun.", rute: "/buku-besar/tutup-buku", penanda: "main table" },
+  ]),
   topik("neraca-saldo", "Memeriksa neraca saldo", "neraca saldo laporan debit kredit seimbang", "Pilih periodenya, lalu tekan Tampilkan. Jumlah debit dan kredit harus sama.", "buku-besar.lihat", "/buku-besar/neraca-saldo"),
   topik("pendapatan", "Ringkasan pendapatan", "pendapatan omzet penjualan bulan laporan per pelanggan layanan", "Ringkasan Pendapatan menampilkan pendapatan per pelanggan dan per jenis layanan. Pilih basis kas atau basis faktur, lalu periodenya.", "buku-besar.lihat", "/laporan/pendapatan"),
   topik("perubahan-modal", "Laporan perubahan modal", "perubahan modal ekuitas laporan", "Pilih periodenya untuk melihat perubahan ekuitas dan mutasi akun modal.", "buku-besar.lihat", "/laporan/perubahan-modal"),
   topik("lap-prive", "Laporan prive", "laporan prive rekap pengambilan per pemilik", "Laporan Prive merangkum pengambilan pribadi per pemilik dalam periode yang dipilih.", "buku-besar.lihat", "/laporan/prive"),
   topik("pajak", "Ringkasan pajak dan SPT", "pajak spt ppn pph final lapor bulan", "Pajak & SPT merangkum omzet, PPN, PPh 23, dan PPh Final per bulan untuk tiap perusahaan. Cara pakainya untuk SPT ada di halaman itu.", "buku-besar.lihat", "/buku-besar/pajak"),
-  topik("rekon-bank", "Mencocokkan saldo bank", "rekonsiliasi bank kas rekening cocok saldo cocokkan mutasi", "Pilih akun kas atau bank dan periodenya, lalu tekan Cocokkan otomatis. Mutasi rekeningnya harus diimpor lebih dulu.", "rekonsiliasi.lihat", "/rekonsiliasi/kas-bank"),
+  topik("rekon-bank", "Mencocokkan mutasi bank", "rekonsiliasi bank kas rekening cocok saldo cocokkan mutasi", "Pilih akun kas atau bank dan periodenya, lalu tekan Cocokkan otomatis. Mutasi rekeningnya harus diimpor lebih dulu.", "rekonsiliasi.lihat", "/rekonsiliasi/kas-bank"),
   topik("impor-mutasi", "Mengimpor mutasi rekening", "impor unggah mutasi rekeningkoran bank csv bca mandiri", "Pilih akun banknya, pilih berkas mutasi, lalu tekan Baca berkas. Baris yang sudah pernah diimpor tidak masuk dua kali.", "rekonsiliasi.tulis", "/rekonsiliasi/mutasi"),
   panduan("aset", "Mencatat aset tetap", "aset tetap tambah daftar kantor laptop kendaraan peralatan", "Buka Daftar Aset, lalu tekan Aset Baru. Isi harga perolehan, tanggal, dan umur manfaatnya.", ["aset.lihat", "aset.buat"], [
     { teks: "Tekan Aset Baru.", rute: "/aset-tetap", penanda: "main a[href='/aset-tetap/baru']" },
@@ -210,13 +224,22 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("penyusutan", "Menghitung penyusutan aset", "penyusutan aset hitung jalankan bulan", "Pilih bulannya, lalu tekan Jalankan Penyusutan. Periode diproses berurutan mulai bulan perolehan, dan jurnalnya dibuat otomatis.", "penyusutan.buat", "/aset-tetap/penyusutan"),
   topik("proyek", "Menambah atau mengubah proyek dan event", "proyek event tambah ubah tanggal jadwal daftar semua lihat", "Daftar event ada di Proyek & Event. Event baru, tanggal, dan datanya diisi di Data Induk, menu Proyek, lewat tombol Tambah Proyek atau baris proyeknya.", "data-induk.tulis", "/data-induk/proyek"),
   topik("berkas", "Mengunggah dan mencari berkas", "berkas file unggah lampiran folder kontrak foto dokumen faktur simpan cari", "Buka Berkas, lalu tekan Unggah berkas. Berkas milik satu dokumen lebih baik diunggah di bagian Lampiran pada halaman dokumennya.", "berkas.lihat", "/berkas"),
-  panduan("ubah-dokumen", "Mengubah penawaran atau dokumen lain", "ubah dokumen penawaran faktur pesanan salah dibuat", "Penawaran yang masih Draf bisa diubah lewat tombol Ubah di halaman penawarannya. Faktur tidak punya tombol Ubah, jadi hapus fakturnya lalu buat lagi dari pesanan.", ["penawaran.lihat", "penawaran.ubah"], [
-    { teks: "Untuk penawaran, tekan nomornya.", rute: PENAWARAN, penanda: "main table" },
+  panduan("ubah-dokumen", "Mengubah penawaran", "ubah penawaran dokumen salah harga jumlah nominal dibuat draf", "Penawaran yang masih Draf bisa diubah lewat tombol Ubah di halaman penawarannya. Sesudah dikonversi ke pesanan, tombol itu tidak ada lagi.", ["penawaran.lihat", "penawaran.ubah"], [
+    { teks: "Tekan nomor penawaran yang mau diubah.", rute: PENAWARAN, penanda: "main table" },
     { teks: "Tekan Ubah. Tombolnya hanya ada selama penawaran masih Draf.", rute: PENAWARAN, pola: `${PENAWARAN}/:id`, penanda: "main a[href$='/ubah']" },
   ]),
-  panduan("hapus-dokumen", "Menghapus atau membatalkan dokumen", "hapus dokumen faktur penawaran pesanan dp penerimaan transaksi salah", "Tekan nomor dokumennya, lalu tekan Hapus. Stok, jurnal, dan status dokumen terkait ikut dibalik. Kalau sudah ada dokumen lanjutan, misalnya faktur dari pesanan itu, hapus yang terakhir dibuat dulu.", ["penawaran.hapus", "pesanan.hapus", "faktur.hapus"], [
-    { teks: "Contohnya dari Faktur Penjualan. Tekan nomor dokumennya, lalu tekan Hapus di bagian atas.", rute: FAKTUR, penanda: "main table" },
-    { teks: "Tekan Hapus, lalu baca pesan pemeriksaannya sebelum melanjutkan.", rute: FAKTUR, pola: `${FAKTUR}/:id`, penanda: "main button.tombol-tautan-bahaya" },
+  panduan("ubah-faktur", "Membetulkan faktur yang salah", "ubah faktur dokumen salah harga jumlah nominal total tanggal pajak penjualan", "Faktur tidak punya tombol Ubah. Hapus fakturnya, lalu buat lagi dari pesanannya dengan harga yang benar. Harga dan jumlah bisa diisi ulang di formulir faktur. Kalau sudah ada penerimaan atau retur, faktur tidak bisa dihapus sebelum itu dihapus, jadi tanyakan dulu ke Owner.", ["faktur.lihat", "faktur.hapus", "pesanan.lihat", "faktur.buat"], [
+    { teks: "Cari faktur yang salah, lalu tekan Hapus di baris itu. Baca pesan pemeriksaannya dulu.", rute: FAKTUR, penanda: "main table button.tombol-tautan-bahaya", semua: true },
+    { teks: "Cari pesanannya, lalu tekan Fakturkan dan isi harga yang benar.", rute: PESANAN, penanda: "main table a[href^='/penjualan/faktur/baru'], main table", semua: true },
+  ]),
+  panduan("ubah-pesanan", "Membetulkan pesanan yang salah", "ubah pesanan dokumen salah harga jumlah nominal", "Harga di pesanan tidak bisa diubah langsung. Hapus pesanannya, lalu penawaran asalnya kembali menjadi Draf. Ubah harganya di penawaran, kemudian konversi lagi. Pesanan yang sudah punya surat jalan, faktur, atau uang muka tidak bisa dihapus sebelum dokumen itu dihapus.", ["pesanan.lihat", "pesanan.hapus", "penawaran.ubah"], [
+    { teks: "Cari pesanannya, lalu tekan Hapus di baris itu. Baca pesan pemeriksaannya dulu.", rute: PESANAN, penanda: "main table button.tombol-tautan-bahaya", semua: true },
+    { teks: "Tekan nomor penawaran asalnya, tekan Ubah, betulkan harganya, lalu Konversi ke Pesanan.", rute: PENAWARAN, penanda: "main table" },
+  ]),
+  topik("gaji", "Memproses gaji dan honor kru", "gaji kru honor event bayar transfer tambah", "Buka Penggajian. Gaji bulanan dibuat satu dokumen per periode, dan Honor Event satu dokumen per proyek dari rekap absen.", "penggajian.lihat", "/sdm/penggajian"),
+  { ...topik("gaji-tertutup", "Gaji dan honor kru", "gaji kru honor event bayar transfer tambah", "Gaji dan honor kru diproses Superadmin atau Pemilik, jadi menunya tidak tampil di peranmu. Sampaikan datanya ke mereka.", null, "/"), kecuali: "penggajian.lihat" },
+  panduan("hapus-dokumen", "Menghapus atau membatalkan dokumen", "hapus dokumen faktur penawaran pesanan dp penerimaan suratjalan kwitansi beli transaksi salah", "Buka daftar dokumennya, lalu tekan Hapus di baris dokumen itu. Stok, jurnal, dan status dokumen terkait ikut dibalik. Kalau sudah ada dokumen lanjutan, misalnya faktur dari pesanan itu, hapus yang terakhir dibuat dulu.", ["penawaran.hapus", "pesanan.hapus", "faktur.hapus"], [
+    { teks: "Contohnya di Faktur Penjualan. Tekan Hapus di baris dokumennya, lalu baca pesan pemeriksaannya sebelum melanjutkan. Dokumen lain dihapus dari daftarnya masing-masing.", rute: FAKTUR, penanda: "main table button.tombol-tautan-bahaya", semua: true },
   ]),
   topik("notifikasi", "Melihat notifikasi", "notifikasi notif lonceng pemberitahuan pesan", "Tekan gambar lonceng di bagian atas untuk notifikasi terbaru, atau buka halaman Notifikasi untuk semuanya.", null, "/notifikasi"),
   topik("log", "Melihat riwayat perubahan", "log aktivitas riwayat perubahan ubah hapus data", "Log Aktivitas mencatat siapa mengubah apa dan kapan. Saring menurut modul, pengguna, atau tanggal.", "log-aktivitas.lihat", "/pengaturan/log-aktivitas"),
@@ -224,22 +247,33 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("pemetaan", "Mengatur pemetaan akun", "pemetaan akun otomatis jurnal", "Pemetaan Akun menentukan akun yang dipakai jurnal otomatis. Perubahannya memengaruhi jurnal berikutnya, jadi pastikan dulu dengan bagian pembukuan.", "pemetaan.tulis", "/pengaturan/pemetaan-akun"),
   topik("kategori-anggaran", "Mengatur kategori biaya proyek", "kategori anggaran proyek biaya tambah", "Halaman ini mengatur nama kategori biaya proyek dan akun bebannya. Tekan Tambah kategori untuk yang baru.", "kategori-anggaran.ubah", "/pengaturan/kategori-anggaran"),
   topik("dashboard", "Membaca Dashboard", "dashboard beranda halaman depan utama grafik ringkasan hari", "Dashboard menampilkan ringkasan, tugas, dan pintasan sesuai peranmu.", null, "/"),
-  topik("ganti-perusahaan", "Mengganti perusahaan yang ditampilkan", "ubah pindah perusahaan lingkup semua gabungan data", "Tekan nama perusahaan di bagian atas menu samping, lalu pilih perusahaannya. Pilihan gabungan semua perusahaan tampil kalau peranmu berhak. Di HP, buka menunya lebih dulu.", null, "/"),
+  topik("ganti-perusahaan", "Mengganti perusahaan yang ditampilkan", "ubah pindah perusahaan lingkup semua gabungan", "Tekan nama perusahaan di bagian atas menu samping, lalu pilih perusahaannya. Pilihan gabungan semua perusahaan tampil kalau peranmu berhak. Di HP, buka menunya lebih dulu.", null, "/"),
   topik("keluar", "Keluar dari aplikasi", "keluar logout aplikasi akun", "Tekan namamu di pojok kanan atas, lalu tekan Keluar.", null, "/profil"),
   topik("cari-dokumen", "Mencari menu atau dokumen", "cari nomor dokumen transaksi lama faktur menu apa data", "Nomor dokumen, pelanggan, atau berkas dicari lewat kotak cari di bagian atas. Untuk mencari menu, tulis namanya di sini, misalnya neraca atau gudang.", null, "/"),
-  topik("sandi", "Mengganti kata sandi", "password sandi profil lupa akun ubah", "Ganti kata sandi dari Profil. Kalau lupa, tekan Lupa kata sandi di halaman masuk, lalu minta tautan barunya ke Superadmin, Pemilik, atau Admin.", null, "/profil"),
+  topik("sandi", "Mengganti kata sandi", "password sandi profil lupa akun ubah", "Ganti kata sandi dari Profil. Kalau lupa, tekan Lupa kata sandi di halaman masuk, lalu minta tautan barunya ke Superadmin atau Pemilik.", null, "/profil"),
 ];
+
+/** Arah uang yang dicatat atau ditampilkan tiap topik. Topik baru soal pembayaran wajib didaftarkan di sini. */
+const DARI_PELANGGAN: ArahUang = { arah: "masuk", pihak: "pelanggan" }, KE_PEMASOK: ArahUang = { arah: "keluar", pihak: "pemasok" };
+const ARAH: Record<string, ArahUang> = {
+  dp: DARI_PELANGGAN, penerimaan: DARI_PELANGGAN, piutang: DARI_PELANGGAN, faktur: DARI_PELANGGAN, "pdf-kwitansi": DARI_PELANGGAN,
+  "menu:/penjualan/uang-muka": DARI_PELANGGAN, "menu:/penjualan/penerimaan": DARI_PELANGGAN,
+  "dp-vendor": KE_PEMASOK, "bayar-vendor": KE_PEMASOK, "faktur-beli": KE_PEMASOK, hutang: KE_PEMASOK, beli: KE_PEMASOK, "menu:/pembelian/pembayaran": KE_PEMASOK,
+  "refund-dp": { arah: "keluar", pihak: "pelanggan" },
+  "ubah-faktur": DARI_PELANGGAN, gaji: { arah: "keluar", pihak: "kru" }, "gaji-tertutup": { arah: "keluar", pihak: "kru" },
+  kas: { arah: "keluar" }, prive: { arah: "keluar" }, "kas-masuk": { arah: "masuk" },
+};
 
 /** Topik yang boleh diterima pengguna ini, tanpa keterangan haknya. Dipanggil di server (layout aplikasi). */
 export function topikUntuk(pengguna: PenggunaSesi): TopikLeo[] {
   const milik = TOPIK_LEO
     .filter((t) => t.hak.every((h) => punyaHak(pengguna, h)) && !(t.kecuali && punyaHak(pengguna, t.kecuali)) && (!t.harga || bolehLihatHarga(pengguna)))
-    .map(({ id, tanya, kata, jawab, langkah }) => ({ id, tanya, kata, jawab, langkah }));
+    .map(({ id, tanya, kata, jawab, langkah }) => ({ id, tanya, kata, jawab, langkah, ...(ARAH[id] ? { uang: ARAH[id] } : {}) }));
   // Menu yang belum punya panduan tetap bisa ditemukan lewat namanya. Daftarnya sudah disaring menurut hak.
   const punyaPanduan = new Set(milik.flatMap((t) => t.langkah.flatMap((l) => [l.rute, (l.pola ?? "").replace(/\/(baru|:id)$/, "")])));
   const menu = menuBagian(pengguna).bagian.flatMap((b) => b.grup.flatMap((g) => g.tautan.map((m) => ({ ...m, grup: g.judul }))));
   return [...milik, ...menu.filter((m) => !punyaPanduan.has(m.href)).map((m) => {
     const jawab = `Halaman ${m.label} ada di menu ${m.grup}. Aku belum punya panduan rincinya, tetapi bisa membukakan halamannya.`;
-    return { id: `menu:${m.href}`, tanya: `Membuka ${m.label}`, kata: `${m.label} ${m.grup}`, jawab, langkah: [{ teks: jawab, rute: m.href }] };
+    return { id: `menu:${m.href}`, tanya: `Membuka ${m.label}`, kata: `${m.label} ${m.grup}`, jawab, langkah: [{ teks: jawab, rute: m.href }], ...(ARAH[`menu:${m.href}`] ? { uang: ARAH[`menu:${m.href}`] } : {}) };
   })];
 }
