@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FormulirAksi from "@/komponen/FormulirAksi";
+import LencanaRancangan from "@/komponen/acuan-event/LencanaRancangan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { buatRancanganFormulir } from "@/lib/aksi/acuanEvent";
 import { db } from "@/lib/db";
@@ -22,7 +23,7 @@ export default async function HalamanAcuanEvent() {
       where: { AND: [saringPerusahaan(lingkup.perusahaanId), await saringAksesPerusahaan(pengguna)] },
       orderBy: { diubahPada: "desc" },
       take: 100,
-      select: { id: true, nama: true, peserta: true, hari: true, titik: true, tanggalAcara: true, dibuatOlehNama: true, diterapkanPada: true, acuan: { select: { nama: true } }, proyek: { select: { kode: true } } },
+      select: { id: true, nama: true, peserta: true, hari: true, titik: true, tanggalAcara: true, dibuatOlehNama: true, diterapkanPada: true, statusPersetujuan: true, acuan: { select: { nama: true } }, proyek: { select: { kode: true } } },
     }),
   ]);
 
@@ -88,7 +89,7 @@ export default async function HalamanAcuanEvent() {
                   <td>{r.peserta.toLocaleString("id-ID")} peserta, {r.hari} hari, {r.titik.toLocaleString("id-ID")} titik</td>
                   <td>{tanggal(r.tanggalAcara)}</td>
                   <td>{r.dibuatOlehNama}</td>
-                  <td>{r.diterapkanPada ? <span className="lencana lencana-emerald">Diterapkan{r.proyek ? ` ke ${r.proyek.kode}` : ""}</span> : <span className="lencana lencana-amber">Rancangan</span>}</td>
+                  <td><LencanaRancangan status={r.statusPersetujuan} diterapkan={!!r.diterapkanPada} proyek={r.proyek?.kode} /></td>
                 </tr>
               ))}
               {rancangan.length === 0 && <tr><td colSpan={6} className="kosong">Belum ada rancangan.</td></tr>}

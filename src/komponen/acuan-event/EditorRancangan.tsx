@@ -3,23 +3,27 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import FormulirAksi from "@/komponen/FormulirAksi";
-import { hapusRancanganFormulir, simpanRancanganFormulir, terapkanRancanganFormulir } from "@/lib/aksi/acuanEvent";
+import PanelPersetujuan, { type Persetujuan } from "@/komponen/acuan-event/PanelPersetujuan";
+import { hapusRancanganFormulir, simpanRancanganFormulir } from "@/lib/aksi/acuanEvent";
 import {
   DASAR_HARGA, LABEL_DASAR, PANJANG_CATATAN_BUTIR, PANJANG_NAMA_BUTIR, PANJANG_SATUAN_BUTIR, PANJANG_VENDOR_BUTIR,
-  hargaJualPratinjau, netButir, ringkasRancangan, type Butir, type ButirTim, type DasarHarga, type Harga, type JualTim,
+  hargaResmiPratinjau, netButir, netSatuan, ringkasRancangan, type Butir, type ButirTim, type DasarHarga, type Harga, type HargaResmiTampil,
 } from "@/lib/acuanEvent";
 
 /*
- * Editor rancangan RAB. `harga` null bagi peran tanpa grade-event.kelola: kolom dan kartu harga tidak dirender, dan
- * datanya memang tidak dikirim server. Peran itu menerima `jual` (harga jual saja, hanya dibaca), null selama grade belum dipilih. Isian memakai state, dan simpan memanggil aksi langsung (bukan <form action>)
- * supaya isian tetap utuh saat server menolak. Halaman memasang ulang komponen ini lewat key={versi} sesudah tersimpan.
+ * Editor rancangan RAB. `harga` null bagi peran tanpa grade-event.kelola: isian NET dan kartu biaya tidak dirender, dan
+ * datanya memang tidak dikirim server. `resmi` = harga resmi hitungan server untuk butir terpilih, null selama grade
+ * belum dipilih; peran tanpa `harga` hanya membacanya. Isian memakai state, dan simpan memanggil aksi langsung (bukan
+ * <form action>) supaya isian tetap utuh saat server menolak. Halaman memasang ulang komponen ini lewat key={versi}
+ * sesudah tersimpan.
  */
 
 export type DataHarga = {
   dasarHarga: DasarHarga;
   gradeKode: string;
   grade: { kode: string; margin: number }[];
-  proyek: { id: string; kode: string; nama: string }[];
+  /** Margin di potret persetujuan; null = belum disetujui, dipakai margin grade saat ini. */
+  marginDisetujui: number | null;
   peringatan: string[];
   acaraNyata: { nama: string; peserta: number | null; hari: number | null; titik: number | null; totalNet: number }[];
   butir: Record<string, { harga: Harga | null; netIsi: number | null }>;
@@ -32,7 +36,9 @@ const rp = (n: number) => `Rp ${n.toLocaleString("id-ID", { maximumFractionDigit
 const LABEL_SIFAT: Record<ButirTim["sifat"], [string, string]> = { wajib: ["Wajib", "lencana-blue"], sering: ["Sering", "lencana-emerald"], opsional: ["Opsional", "lencana-slate"], tambahan: ["Tambahan", "lencana-amber"] };
 const angka = (t: string) => (t.trim() === "" ? null : Number(t));
 
-export default function EditorRancangan({ id, versi, terkunci, kepala: awal, butir, harga, jual }: { id: string; versi: number; terkunci: boolean; kepala: Kepala; butir: ButirTim[]; harga: DataHarga | null; jual: JualTim | null }) {
+type Props = { id: string; versi: number; terkunci: boolean; bolehHapus: boolean; kepala: Kepala; butir: ButirTim[]; harga: DataHarga | null; resmi: HargaResmiTampil | null; persetujuan: Persetujuan };
+
+export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepala: awal, butir, harga, resmi, persetujuan }: Props) {
   const router = useRouter();
   const [kepala, setKepala] = useState({ nama: awal.nama, peserta: String(awal.peserta), hari: String(awal.hari), titik: String(awal.titik), tanggalAcara: awal.tanggalAcara });
   const [baris, setBaris] = useState<Baris[]>(() => butir.map((b) => ({ ...b, teksJumlah: String(b.jumlah), harga: harga?.butir[b.kunci]?.harga ?? null, teksNet: harga?.butir[b.kunci]?.netIsi?.toString() ?? "" })));
@@ -49,16 +55,25 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
   const hitung = useMemo<Butir[]>(() => baris.map((b) => ({ ...b, jumlah: Number(b.teksJumlah) || 0, netIsi: angka(b.teksNet) })), [baris]);
   const ringkas = harga ? ringkasRancangan(hitung, dasar) : null;
   const terpilih = baris.filter((b) => b.pilih).length;
-  const jualButir = (b: Baris) => { const s = jual?.satuan[b.kunci] ?? null; return s === null ? null : Math.round(s * (Number(b.teksJumlah) || 0)); };
-  // sesudah tersimpan dipakai total server (sama dengan yang dilihat Pemilik), selama diubah dipakai jumlah baris
-  const totalJual = jual && (berubah ? baris.filter((b) => b.pilih).reduce((t, b) => t + (jualButir(b) ?? 0), 0) : jual.total);
-  const tanpaJual = jual ? baris.filter((b) => b.pilih && jualButir(b) === null).map((b) => b.nama || "baris baru") : [];
-  const adaHarga = !!harga || !!jual;
+  const margin = harga ? (harga.marginDisetujui ?? harga.grade.find((g) => g.kode === grade)?.margin) : undefined;
+  const adaHarga = harga ? margin !== undefined : !!resmi;
+  /** Harga resmi satuan: null = belum ada harga, undefined = baru dicentang dan dihitung server sesudah disimpan. */
+  const satuanResmi = (b: Baris): number | null | undefined => {
+    if (!harga) return resmi?.satuan[b.kunci];
+    const net = netSatuan({ harga: b.harga, netIsi: angka(b.teksNet) }, dasar);
+    return net === null || margin === undefined ? null : hargaResmiPratinjau(net, margin);
+  };
+  const jumlahResmi = (b: Baris) => { const s = satuanResmi(b); return typeof s === "number" ? Math.round(s * (Number(b.teksJumlah) || 0) * 100) / 100 : null; };
+  // sesudah tersimpan dipakai total server, selama diubah dipakai jumlah baris di layar
+  const totalResmi = resmi && !berubah ? resmi.total : baris.filter((b) => b.pilih).reduce((t, b) => t + (jumlahResmi(b) ?? 0), 0);
+  const tanpaResmi = adaHarga ? baris.filter((b) => b.pilih && jumlahResmi(b) === null).map((b) => b.nama || "baris baru") : [];
+  const kolomHarga = !!harga || !!resmi;
+  const disetujui = persetujuan.status === "DISETUJUI";
+  const lencanaHarga = disetujui ? <span className="lencana lencana-emerald">Harga resmi</span> : <span className="lencana lencana-amber">Belum disetujui</span>;
   const opsional = baris.filter((b) => b.sifat === "opsional" && !b.pilih).length;
   const tampil = baris.filter((b) => semua || terkunci ? !terkunci || b.pilih : b.pilih || b.sifat !== "opsional");
   const kategori = [...new Set(tampil.map((b) => b.kategori))];
   const semuaKategori = [...new Set(baris.map((b) => b.kategori))];
-  const margin = harga?.grade.find((g) => g.kode === grade)?.margin;
 
   const tambah = () => {
     setBerubah(true);
@@ -87,6 +102,8 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
 
   return (
     <>
+      <PanelPersetujuan id={id} versi={versi} data={persetujuan} berubah={berubah} terpilih={terpilih} pemeriksa={!!harga} total={resmi?.total ?? null} />
+
       <div className="kartu space-y-4">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
           <div className="bidang col-span-2">
@@ -107,11 +124,11 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
       {harga && ringkas && (
         <section className="kartu space-y-4" aria-labelledby="judul-harga" data-panel="harga-rancangan">
           <div>
-            <h2 id="judul-harga" className="judul-kartu">Perkiraan biaya dan harga jual</h2>
+            <h2 id="judul-harga" className="judul-kartu">Biaya dan harga jual</h2>
             <p className="subjudul-kartu">Hanya terlihat oleh Superadmin dan Pemilik.</p>
           </div>
           <div role="note" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            <p>Pakai total ini sebagai gambaran kasar, belum untuk penawaran. Biaya lebih banyak ditentukan kelas acara daripada jumlah peserta. Bandingkan dengan acara nyata di bawah.</p>
+            <p>NET di sini berasal dari acara sebelumnya. Biaya lebih banyak ditentukan kelas acara daripada jumlah peserta, jadi bandingkan dengan acara nyata di bawah sebelum menyetujui.</p>
             {harga.peringatan.length > 0 && <ul className="mt-1 list-disc pl-5">{harga.peringatan.map((p, i) => <li key={i}>{p}</li>)}</ul>}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -125,20 +142,25 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
               <label className="label" htmlFor="r-grade">Grade</label>
               <select id="r-grade" disabled={terkunci} value={grade} onChange={(e) => { setBerubah(true); setGrade(e.target.value); }} className="isian min-h-11">
                 <option value="">Belum dipilih</option>
-                {harga.grade.map((g) => <option key={g.kode} value={g.kode}>Grade {g.kode}, margin {g.margin.toLocaleString("id-ID")}%</option>)}
+                {harga.grade.map((g) => <option key={g.kode} value={g.kode}>Grade {g.kode}, margin {(g.kode === grade && harga.marginDisetujui !== null ? harga.marginDisetujui : g.margin).toLocaleString("id-ID")}%</option>)}
               </select>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="ubin">
               <div className="text-xs font-semibold text-slate-500">Total NET</div>
               <div className="font-heading text-xl font-bold text-slate-900 angka" data-angka="total-net">{rp(ringkas.total)}</div>
               <div className="text-[11px] text-slate-500">Rentang {rp(ringkasRancangan(hitung, "terendah").total)} sampai {rp(ringkasRancangan(hitung, "tertinggi").total)}</div>
             </div>
             <div className="ubin">
-              <div className="text-xs font-semibold text-slate-500">Harga jual usulan</div>
-              <div className="font-heading text-xl font-bold text-slate-900 angka" data-angka="harga-jual">{margin === undefined ? "Pilih grade" : rp(hargaJualPratinjau(ringkas.total, margin))}</div>
-              <div className="text-[11px] text-slate-500">NET ÷ (1 − margin), dibulatkan ke rupiah</div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">Total harga jual {adaHarga && lencanaHarga}</div>
+              <div className="font-heading text-xl font-bold text-slate-900 angka" data-angka="harga-resmi">{adaHarga ? rp(totalResmi) : "Pilih grade"}</div>
+              <div className="text-[11px] text-slate-500">Harga satuan dibulatkan ke atas, lalu dikali jumlah</div>
+            </div>
+            <div className="ubin">
+              <div className="text-xs font-semibold text-slate-500">Margin sebenarnya</div>
+              <div className="font-heading text-xl font-bold text-slate-900 angka" data-angka="margin-nyata">{adaHarga && totalResmi > 0 ? `${((1 - ringkas.total / totalResmi) * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%` : "-"}</div>
+              <div className="text-[11px] text-slate-500">{adaHarga ? `Setelan grade ${margin!.toLocaleString("id-ID")}%, naik karena pembulatan` : "Muncul sesudah grade dipilih"}</div>
             </div>
             <div className="ubin">
               <div className="text-xs font-semibold text-slate-500">Belum ada harga</div>
@@ -158,30 +180,29 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
         </section>
       )}
 
-      {!harga && !jual && (
+      {!harga && !resmi && (
         <section className="kartu" data-panel="menunggu-grade">
           <h2 className="judul-kartu">Harga jual belum ada</h2>
-          <p className="subjudul-kartu">Harga jual muncul di sini sesudah Pemilik memilih grade untuk rancangan ini. Kebutuhan, jumlah, dan vendor sudah bisa disusun.</p>
+          <p className="subjudul-kartu">Harga jual muncul di sini sesudah Pemilik memilih grade untuk rancangan ini. Kebutuhan, jumlah, dan vendor sudah bisa disusun dan diajukan.</p>
         </section>
       )}
 
-      {jual && (
+      {!harga && resmi && (
         <section className="kartu space-y-4" aria-labelledby="judul-jual" data-panel="harga-jual-tim">
           <div>
-            <h2 id="judul-jual" className="judul-kartu">Perkiraan harga jual</h2>
-            <p className="subjudul-kartu">Dihitung dari grade yang ditetapkan Pemilik.</p>
+            <h2 id="judul-jual" className="judul-kartu flex flex-wrap items-center gap-2">Harga jual {lencanaHarga}</h2>
+            <p className="subjudul-kartu">{disetujui ? "Harga ini sudah dikunci Pemilik." : "Harga masih bisa berubah sampai Pemilik menyetujui rancangan ini, jadi jangan dikirim ke klien dulu."}</p>
           </div>
-          <p role="note" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Pakai total ini sebagai gambaran kasar dan minta persetujuan Pemilik sebelum dikirim ke klien.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="ubin">
               <div className="text-xs font-semibold text-slate-500">Total harga jual</div>
-              <div className="font-heading text-xl font-bold text-slate-900 angka" data-angka="harga-jual-tim">{rp(totalJual ?? 0)}</div>
+              <div className="font-heading text-xl font-bold text-slate-900 angka" data-angka="harga-jual-tim">{rp(totalResmi)}</div>
               <div className="text-[11px] text-slate-500">Dari {terpilih} kebutuhan yang dipilih</div>
             </div>
             <div className="ubin">
               <div className="text-xs font-semibold text-slate-500">Belum ada harga</div>
-              <div className="font-heading text-xl font-bold text-slate-900 angka">{tanpaJual.length} kebutuhan</div>
-              <div className="text-[11px] text-slate-500">{tanpaJual.length ? `Belum masuk total, diisi Pemilik: ${tanpaJual.join(", ")}` : "Semua yang dipilih sudah berharga"}</div>
+              <div className="font-heading text-xl font-bold text-slate-900 angka">{tanpaResmi.length} kebutuhan</div>
+              <div className="text-[11px] text-slate-500">{tanpaResmi.length ? `Belum masuk total: ${tanpaResmi.join(", ")}` : "Semua yang dipilih sudah berharga"}</div>
             </div>
           </div>
         </section>
@@ -201,13 +222,14 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
           )}
         </div>
         <div className="bungkus-tabel">
-          <table className={`tabel tabel-kartu ${adaHarga ? "min-w-[66rem]" : "min-w-[56rem]"}`}>
-            <thead><tr><th>Kebutuhan</th><th>Jumlah</th>{harga && <><th>NET satuan (Rp)</th><th className="text-right">NET</th></>}{jual && <><th className="text-right">Harga jual satuan</th><th className="text-right">Harga jual</th></>}<th>Vendor</th><th>Catatan</th></tr></thead>
+          <table className={`tabel tabel-kartu ${harga ? "min-w-[72rem]" : resmi ? "min-w-[66rem]" : "min-w-[56rem]"}`}>
+            <thead><tr><th>Kebutuhan</th><th>Jumlah</th>{harga && <><th>NET satuan (Rp)</th><th className="text-right">NET</th></>}{kolomHarga && <><th className="text-right">Harga jual satuan</th><th className="text-right">Harga jual</th></>}<th>Vendor</th><th>Catatan</th></tr></thead>
             {kategori.map((kat) => (
               <tbody key={kat}>
-                <tr className="max-md:!mb-1 max-md:!mt-4 max-md:!border-0 max-md:!bg-transparent max-md:!p-0 max-md:!shadow-none"><th scope="rowgroup" colSpan={adaHarga ? 6 : 4} className="bg-slate-50 text-left text-xs font-semibold text-slate-600">{kat}</th></tr>
+                <tr className="max-md:!mb-1 max-md:!mt-4 max-md:!border-0 max-md:!bg-transparent max-md:!p-0 max-md:!shadow-none"><th scope="rowgroup" colSpan={4 + (harga ? 2 : 0) + (kolomHarga ? 2 : 0)} className="bg-slate-50 text-left text-xs font-semibold text-slate-600">{kat}</th></tr>
                 {tampil.filter((b) => b.kategori === kat).map((b) => {
                   const net = harga ? netButir({ harga: b.harga, netIsi: angka(b.teksNet), jumlah: Number(b.teksJumlah) || 0 }, dasar) : null;
+                  const satuan = satuanResmi(b);
                   const sebutan = b.nama || "baris baru";
                   return (
                     <tr key={b.kunci} data-butir={b.kunci} className={b.pilih ? undefined : "opacity-60"}>
@@ -248,10 +270,10 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
                           <td className="text-right angka whitespace-nowrap">{net === null ? "-" : rp(net)}</td>
                         </>
                       )}
-                      {jual && (
+                      {kolomHarga && (
                         <>
-                          <td className="text-right angka whitespace-nowrap">{typeof jual.satuan[b.kunci] === "number" ? rp(Math.round(jual.satuan[b.kunci]!)) : "Belum ada harga"}</td>
-                          <td className="text-right angka whitespace-nowrap">{jualButir(b) === null ? "-" : rp(jualButir(b)!)}</td>
+                          <td className="text-right angka whitespace-nowrap">{!b.pilih || !adaHarga ? "-" : typeof satuan === "number" ? rp(satuan) : satuan === null ? "Belum ada harga" : "Simpan dulu"}</td>
+                          <td className="text-right angka whitespace-nowrap">{b.pilih && adaHarga && jumlahResmi(b) !== null ? rp(jumlahResmi(b)!) : "-"}</td>
                         </>
                       )}
                       <td>
@@ -275,26 +297,7 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
           <span role="status" className="text-sm text-slate-500">{berubah ? "Ada perubahan yang belum disimpan." : "Semua perubahan sudah tersimpan."}</span>
-          <FormulirAksi aksi={hapusRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Hapus rancangan ${awal.nama}?`} className="ml-auto"><button type="submit" className="tombol-tautan-bahaya min-h-11">Hapus rancangan</button></FormulirAksi>
-        </div>
-      )}
-
-      {harga && !terkunci && harga.proyek.length > 0 && (
-        <div className="kartu" data-panel="terapkan">
-          <div className="kepala-kartu">
-            <h2 className="judul-kartu">Terapkan ke anggaran proyek</h2>
-            <p className="subjudul-kartu">Menambah {terpilih} baris ke anggaran proyek. Baris anggaran yang sudah ada tidak diubah. Sesudah diterapkan, rancangan ini terkunci.</p>
-          </div>
-          {berubah ? <p className="redup">Simpan rancangan dulu.</p> : (
-            <FormulirAksi aksi={terapkanRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Tambahkan ${terpilih} baris ke anggaran proyek?`} className="space-y-4">
-              <div className="bidang max-w-xl">
-                <label className="label" htmlFor="proyekId">Proyek *</label>
-                <select id="proyekId" name="proyekId" required defaultValue="" className="isian min-h-11"><option value="">Pilih proyek</option>{harga.proyek.map((p) => <option key={p.id} value={p.id}>{p.kode} {p.nama}</option>)}</select>
-              </div>
-              {grade && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="pasangGrade" defaultChecked className="h-5 w-5" />Tetapkan juga grade {grade} untuk proyek ini</label>}
-              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto">Terapkan ke anggaran</button>
-            </FormulirAksi>
-          )}
+          {bolehHapus && <FormulirAksi aksi={hapusRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Hapus rancangan ${awal.nama}?`} className="ml-auto"><button type="submit" className="tombol-tautan-bahaya min-h-11">Hapus rancangan</button></FormulirAksi>}
         </div>
       )}
     </>

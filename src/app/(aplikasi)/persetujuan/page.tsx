@@ -11,6 +11,7 @@ import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { idPerusahaanTerakses, lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
 import KartuPengajuanPemilik from "@/komponen/persetujuan/KartuPengajuanPemilik";
+import KartuRancanganMenunggu from "@/komponen/persetujuan/KartuRancanganMenunggu";
 
 /*
  * Kotak masuk persetujuan: semua dokumen yang masih DRAFT / MENUNGGU / DITOLAK dari jenis dokumen
@@ -194,6 +195,7 @@ export default async function HalamanPersetujuan() {
 
       {/* Pengajuan ke Pemilik tidak mengikuti saklar di atas: selalu menunggu Pemilik (src/lib/pengajuanPerubahan.ts) */}
       <KartuPengajuanPemilik pengguna={pengguna} />
+      <KartuRancanganMenunggu pengguna={pengguna} />
 
       <div className="kartu kartu-tabel">
         <div className="kepala-kartu">
