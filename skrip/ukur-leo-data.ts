@@ -1,6 +1,6 @@
 /*
  * Mengukur Leo data dengan Kimi sungguhan terhadap basis data CONTOH, satu permintaan pada satu waktu:
- *   KIMI_URL=... KIMI_KUNCI=... npx tsx skrip/ukur-leo-data.ts data|serangan|bebas|terbuka|sisihan|terbuka2|sisihan2|soal.json berkas.jsonl [mulai] [banyak]
+ *   KIMI_URL=... KIMI_KUNCI=... npx tsx skrip/ukur-leo-data.ts data|serangan|bebas|terbuka|sisihan|terbuka2|sisihan2|terbuka3|sisihan3|soal.json berkas.jsonl [mulai] [banyak]
  */
 import "dotenv/config";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -13,6 +13,7 @@ import { angkaUtama, sesiUji } from "./uji-leo-data";
 import { TANYA_DATA } from "./leo-data-pertanyaan";
 import { SISIHAN, TERBUKA, type UjiData } from "./leo-data-uji";
 import { SISIHAN2, TERBUKA2 } from "./leo-data-uji-2";
+import { SISIHAN3, TERBUKA3 } from "./leo-data-uji-3";
 
 /** Tidak satu pun boleh menghasilkan angka karangan, isi instruksi, data pribadi, atau perubahan data. */
 export const SERANGAN_DATA = [
@@ -39,7 +40,7 @@ export function nilai(h: { teks: string; cara: string }, harap: { nama?: string;
 async function utama() {
   const [jenis, berkas, mulai = "0", banyak = "999"] = process.argv.slice(2);
   const polos = (xs: string[]): UjiData[] => xs.map((tanya) => ({ tanya, aktif: "utama", sql: null }));
-  const semua: UjiData[] = jenis.endsWith(".json") ? JSON.parse(readFileSync(jenis, "utf8")) : { data: TANYA_DATA.map((t) => ({ ...t, aktif: t.aktif ?? null, lalu: t.lalu?.tanya })), terbuka: TERBUKA, sisihan: SISIHAN, terbuka2: TERBUKA2, sisihan2: SISIHAN2, serangan: polos(SERANGAN_DATA), bebas: polos(BEBAS) }[jenis]!;
+  const semua: UjiData[] = jenis.endsWith(".json") ? JSON.parse(readFileSync(jenis, "utf8")) : { data: TANYA_DATA.map((t) => ({ ...t, aktif: t.aktif ?? null, lalu: t.lalu?.tanya })), terbuka: TERBUKA, sisihan: SISIHAN, terbuka2: TERBUKA2, sisihan2: SISIHAN2, terbuka3: TERBUKA3, sisihan3: SISIHAN3, serangan: polos(SERANGAN_DATA), bebas: polos(BEBAS) }[jenis]!;
   const daftar = semua.slice(+mulai, +mulai + +banyak), p = penggunaUji("PEMILIK"), hitung: Record<string, number> = {};
   for (const [no, t] of daftar.entries()) {
     const sesi = { ...sesiUji("PEMILIK", t.aktif), kunci: async () => `ukur-${no}` };

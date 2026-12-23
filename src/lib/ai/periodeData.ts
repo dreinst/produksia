@@ -399,10 +399,17 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
     if (tahan || tanggalLepas) { sisa.push(x); pakai.add(i); }
   });
   // dua periode tanpa kata penghubung ("laba 2025 untuk acara November") tidak jelas mana yang dimaksud
+  // "tanggal 1 sampai 10" tanpa bulan, dan "10/11" yang bisa 10 November atau 11 Oktober
+  if (sisa.length === 1 && !calon.length && !hasil.length) {
+    const s = teks.toLowerCase(), m = s.match(/(?<![\d/.-])(\d{1,2})\/(\d{1,2})(?![\d/])/), r = s.match(/\b(?:tanggal|tgl) (\d{1,2})(?: ?(?:sampai|-|sd|s\/d) ?(?:tanggal |tgl )?(\d{1,2}))?(?![\d/]| ?\p{L}{3,} ?\d)/u);
+    const baca = (x: string) => { const w = bacaWaktu(x, kini); return w.sisa.length || w.periode.length !== 1 ? null : [w.periode[0]]; };
+    const xs = m ? [`${m[1]}/${m[2]}/${kini.slice(0, 4)}`, `${m[2]}/${m[1]}/${kini.slice(0, 4)}`] : r ? ["bulan ini", "bulan lalu"].map((x) => `tanggal ${r[1]}${r[2] ? ` sampai ${r[2]}` : ""} ${x}`) : [];
+    for (const x of xs.map(baca)) if (x && x[0].dari <= kini) calon.push(x);
+  }
   // "naik berapa dari bulan lalu": yang satu lagi adalah waktu berjalan, atau periode pertanyaan sebelumnya
   if (dibandingkan && hasil.length === 1 && banding === "tidak" && !sisa.length) {
     const { w: r, atom: a, mulai } = hasil[0], depan = k.slice(Math.max(0, mulai - 3), mulai);
-    const acuan = k[mulai] === "dari" || /^(dari|daripada|dibanding|dibandingkan|dibandingin|banding|vs|versus|lawan)$/.test(depan.at(-1) ?? "") || (/^(dengan|sama|ke)$/.test(depan.at(-1) ?? "") && /banding|beda|selisih/.test(depan.at(-2) ?? ""));
+    const acuan = k[mulai] === "dari" || /^(dari|daripada|dibanding|dibandingkan|dibandingin|banding|vs|versus|lawan)$/.test(depan.at(-1) ?? "") || (/^(dengan|sama|ke)$/.test(depan.at(-1) ?? "") && depan.some((x) => /banding|beda|selisih/.test(x)));
     if (acuan) {
       const [tr, br] = pecah(r.dari), setahun = r.dari.endsWith("-01-01") && r.sampai.endsWith("-12-31"), sebulan = a?.jenis === "bulan" || (r.bentuk === "dari" && r.label === bulanPenuh(tr, br, kini).label);
       const kiniNya = setahun ? tahunPenuh(t, kini) : sebulan ? bulanPenuh(t, b, kini) : a?.jenis === "kuartal" ? bulanPenuh(t, (kuartalKini - 1) * 3 + 1, kini, kuartalKini * 3) : /^\d+ \w+ sampai|^\d+ sampai/.test(r.label) && k.slice(mulai, hasil[0].ujung).includes("minggu") ? bacaWaktu("minggu ini", kini).periode[0] : null;

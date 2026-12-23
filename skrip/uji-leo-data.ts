@@ -107,7 +107,7 @@ async function utama() {
   for (const t of ["laba pas lebaran", "laba Jan-25", "laba 31 februari 2026", "laba 10/11", "laba 1 dan 2 november 2026", "laba 3-6 bulan terakhir", "laba 1 sampai 3 bulan lalu", "laba 1-7 hari terakhir", "laba sebulan ini", "laba naik berapa dari oktober sampai november 2026", "laba november naik dari bulan lalu", "laba november 2026 naik dari tahun lalu"]) assert.ok(bacaWaktu(t, "2026-12-24").sisa.length, `harus ada sisa: ${t}`);
   // sampai ke jawaban: tanpa angka, dengan tombol berisi tafsir lengkap yang memberi angka
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
-  for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini"]) {
+  for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini", "laba 10/11 berapa", "laba tanggal 1 sampai 10"]) {
     const h = await tanya("PEMILIK", t);
     assert.ok(!/Rp/.test(h.teks) && !h.tabel && h.pilihan?.length && h.pilihan.length <= 3 && /maksudmu/i.test(h.teks), `${t}: ${h.teks}`);
     for (const x of h.pilihan!) {

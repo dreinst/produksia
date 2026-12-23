@@ -174,7 +174,7 @@ const ATURAN: Aturan[] = [
   [`(?:uang|duit|dana|kas) (?:yang |yg )?(?:masuk|diterima)|pemasukan`, (c) => (is(c, "laba_rugi", "pendapatan") && kas(c) && !c.cari ? 2 : 0)],
   [`(?:uang|duit|dana|kas) (?:yang |yg )?(?:keluar|dikeluarkan|kepakai|terpakai)`, (c) => (is(c, "laba_rugi", "beban") && kas(c) ? 2 : 0)],
   [`pengeluaran kas|kas keluar`, (c) => (is(c, "laba_rugi", "beban") && kas(c) ? 2 : 0)],
-  [`saldo(?: (?:kas|bank|rekening|uang|tunai))?(?: dan (?:kas|bank))?|(?:uang )?kas (?:dan|sama|plus) bank|(?:uang|duit)(?: (?:kita|kami))?(?: (?:yang|yg))?(?: (?:kita|kami))? (?:ada|tersedia)|uang tunai|tunai|uang kas`, (c, _x, s) => (is(c, "saldo_kas") && !(c.cari && /\bkas (dan|sama|plus)\b/.test(s)) && !(/\bbank\b/.test(s) && !/\bkas\b/.test(s) && !c.cari) && !(/\btunai\b/.test(s) && c.cari !== "kas") ? 2 : 0)],
+  [`saldo(?: (?:kas|bank|rekening|uang|tunai))?(?: dan (?:kas|bank))?|(?:uang )?kas (?:dan|sama|plus) bank|(?:(?:uang|duit) )?(?:di )?(?:bank|rekening) (?:dan|sama|plus) (?:di )?(?:kas|tunai)|(?:uang|duit)(?: (?:kita|kami))?(?: (?:yang|yg))?(?: (?:kita|kami))? (?:ada|tersedia)|uang tunai|tunai|uang kas`, (c, _x, s) => (is(c, "saldo_kas") && !(c.cari && /\bkas (dan|sama|plus)\b/.test(s)) && !(/\bbank\b/.test(s) && !/\bkas\b/.test(s) && !c.cari) && !(/\btunai\b/.test(s) && !/\b(bank|rekening)\b/.test(s) && c.cari !== "kas") ? 2 : 0)],
   // "kalau kas?" sesudah laba bisa berarti basisnya, bisa saldonya
   [`kas (?:naik|turun)(?: (?:atau|apa) (?:naik|turun))?(?: (?:berapa|brp))?`, (c) => (is(c, "arus_kas", "kenaikan") ? 2 : 0)],
   [`uang|duit|dana`, (c, x) => (is(c, "saldo_kas") && !x.lanjut ? (x.berperiode && !x.sekarang ? 1 : 2) : is(c, "arus_kas") || c.alat === "pembayaran" || (is(c, "laba_rugi") && kas(c)))],
@@ -194,7 +194,7 @@ const ATURAN: Aturan[] = [
   [`(?:${LABA}|surplus|defisit)(?: bersih)?(?: usaha)?`, (c) => labanya(c)],
   // omzet, biaya, belanja
   [`${OMZET}(?: usaha)?`, (c, _x, s) => (is(c, "laba_rugi", "pendapatan") && !c.cari ? (/\b(omzet|omset|penjualan|jualan|revenue)\b/.test(s) && kas(c) && !/\bkas\b/.test(s) ? 0 : 2) : is(c, "penjualan", "total") || is(c, "laba_proyek", "pendapatan") ? 2 : is(c, "penjualan") ? 1 : 0)],
-  [`${BIAYA}`, (c) => ((is(c, "laba_rugi", "beban")) || is(c, "proyek", "aktual") ? 2 : 0)],
+  [`${BIAYA}`, (c) => ((is(c, "laba_rugi", "beban")) || is(c, "proyek", "aktual") ? 2 : is(c, "proyek", "melebihi_anggaran", "sisa_anggaran") ? 1 : 0)],
   [`habis|abis|keluar|kepakai|terpakai|dipakai`, (c) => is(c, "laba_rugi", "beban") || is(c, "proyek", "aktual")],
   [`(?:pembelian|belanja|belanjaan|belanjakan|beli)(?: (?:ke |dari |di )?${VENDOR})?|${FAKTUR} pembelian|${FAKTUR}(?: dari)? ${VENDOR}(?: (?:yang |yg )?masuk)?`, (c, _x, s) => (is(c, "pembelian", "total") ? 2 : is(c, "pembelian") || (is(c, "utang") && /\b(belum|blm)\b/.test(s)))],
   [`${FAKTUR}(?: penjualan| ke ${KLIEN})?`, (c) => is(c, "piutang") || is(c, "utang") || is(c, "penjualan")],
@@ -232,7 +232,7 @@ const ATURAN: Aturan[] = [
   // "minimal" dan "maksimal" hanya berarti terkecil dan terbesar di antara bulan atau perusahaan; selain itu bisa berarti batas
   [`minimal|maksimal`, (c, _x, s) => c.bagi !== "tidak" && c.urut === (/\bminimal\b/.test(s) ? "terkecil" : "terbesar")],
   // perbandingan
-  [`(?:naik|turun)(?: (?:atau|apa))? ?(?:naik|turun)?(?: (?:berapa|brp))?(?: persen)?`, (_c, x) => x.membandingkan], [`(?:lebih|makin|semakin) (?:besar|kecil|tinggi|rendah|banyak|sedikit|baik|bagus|buruk)`, (_c, x) => x.membandingkan],
+  [`(?:naik|turun)(?: (?:atau|apa))? ?(?:naik|turun)?(?: (?:berapa|brp))?(?: persen)?(?: ${GAK})?`, (_c, x) => x.membandingkan], [`(?:lebih|makin|semakin) (?:besar|kecil|tinggi|rendah|banyak|sedikit|baik|bagus|buruk)`, (_c, x) => x.membandingkan],
   [`(?:di|mem)?banding(?:kan|in|an)?(?: (?:dengan|sama|dg|dgn|ke))?|(?:bila |jika )?dibanding|vs|versus|lawan|selisih|beda|perbedaan|perbandingan`, (_c, x) => x.membandingkan || x.dua], [`terhadap|membaik|memburuk|berubah|perubahan|pertumbuhan|tumbuh|bertumbuh|growth`, (_c, x) => x.membandingkan],
   [`kurang dari|gedean|besaran|(?:lebih )?(?:gede|gedhe|duluan)|(?:di)?kurang(?:i|in)`, (_c, x) => x.membandingkan],
   [`(?:cukup|nutup|menutup|nutupin)(?: (?:buat|untuk|utk))?(?: (?:bayar|membayar|nutup|menutup|lunasi|melunasi))?`, (_c, x) => x.dua],
@@ -309,7 +309,7 @@ export const cocokAkun = (nama: string, cari: string) => cocokNama(nama, potong(
 
 /** Yang memang tidak punya alat, supaya jawabannya menyebut apa yang tidak bisa. Hanya untuk penjelasan, bukan penjaga. */
 const BELUM: [RegExp, string][] = [
-  [/\brata\b|\brerata\b|\baverage\b/, "rata-rata"], [/\b(di ?atas|di ?bawah|lebih dari|kurang dari|melebihi|minimal|maksimal|antara) (rp )?(?!20\d\d\b)\d/, "saringan dengan batas angka"], [/\b(separuh|setengah|dua kali|kali lipat|dibagi|dikali)\b/, "hitungan lanjutan seperti itu"], [/\bsebelum (gaji|biaya|beban|bunga)\b|\b(belum|tidak|nggak|gak) termasuk\b|\bbukan\b/, "angka dengan pengecualian"], [/\bper (faktur|invoice|transaksi|orang|peserta)\b/, "angka per satuan itu"], [/\b(dipinjam|pinjam)\b/, "barang yang dipinjam"], [/\b(habis|kosong)\b.*\b(barang|stok)\b|\b(barang|stok)\w*\b.*\b(habis|kosong)\b/, "barang yang stoknya habis"], [/\bminus\b/, "kapan kas pernah minus"], [/\bmedian\b/, "median"], [/\b(dp|uang muka)\b/, "uang muka"], [/\b(penawaran|quotation)\b/, "penawaran"], [/\b(pinjaman|cicilan|angsuran|leasing)\b/, "pinjaman dan cicilan"],
+  [/\brata\b|\brerata\b|\baverage\b/, "rata-rata"], [/\b(di ?atas|di ?bawah|lebih dari|kurang dari|melebihi|minimal|maksimal|antara) (rp )?(?!20\d\d\b)\d/, "saringan dengan batas angka"], [/\b(separuh|setengah|dua kali|kali lipat|dibagi|dikali)\b/, "hitungan lanjutan seperti itu"], [/\bsebelum (gaji|biaya|beban|bunga)\b|\b(belum|tidak|nggak|gak) termasuk\b|\bbukan\b/, "angka dengan pengecualian"], [/\bper (faktur|invoice|transaksi|orang|peserta)\b/, "angka per satuan itu"], [/\b(dipinjam|pinjam)\b/, "barang yang dipinjam"], [/\b(habis|kosong)\b.*\b(barang|stok)\b|\b(barang|stok)\w*\b.*\b(habis|kosong)\b/, "barang yang stoknya habis"], [/\bkas\b.*\bminus\b|\bminus\b.*\bkas\b/, "kapan kas pernah minus"], [/\bmedian\b/, "median"], [/\b(dp|uang muka)\b/, "uang muka"], [/\b(penawaran|quotation)\b/, "penawaran"], [/\b(pinjaman|cicilan|angsuran|leasing)\b/, "pinjaman dan cicilan"],
   [/\b(ppn|pph|pajak)\b/, "pajak"], [/\b(karyawan|pegawai|staf|staff|kru|crew|absensi)\b/, "data karyawan"], [/\b(aset|modal|ekuitas|prive|penyusutan)\b/, "aset dan modal"], [/\b(kecuali|selain|tanpa|di ?luar|exclude)\b/, "angka dengan pengecualian"],
   [/\bkapan\b/, "kapan sesuatu terjadi"], [/\b(perkiraan|perkirakan|prediksi|proyeksi|ramalan|forecast|estimasi|bakal|kira kira|(bulan|tahun) depan)\b/, "perkiraan untuk itu"], [/\btarget(nya)?\b/, "target selain laba proyek"], [/\b(per|tiap|setiap) (hari|minggu|jam|kuartal|semester)\b|\b(harian|mingguan)\b/, "rincian per hari atau minggu"], [/\b(cabang|anak perusahaan)\b/, "angka per cabang"],
 ];

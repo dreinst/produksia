@@ -44,6 +44,8 @@ const SOAL_PANDUAN = /^(laba rugi|harga pokok|kas (masuk|keluar|kecil)|target fo
 
 export function tampakData(tanya: string, adaKonteks = false, kini = hariIniWib()): boolean {
   const s = rapi(tanya);
+  // "perlu aku setujui ada berapa" menanyakan antreannya, bukan cara menyetujui
+  if (/\b(perlu|menunggu|nunggu|butuh|harus)( di| aku| saya| kita)* ?(setujui|acc|approve)\b/.test(s) && /\b(berapa|brp|apa|ada)\b/.test(s)) return true;
   if (!s || CARA.test(s)) return false;
   const waktu = bacaWaktu(tanya, kini), adaPeriode = waktu.periode.length + waktu.sisa.length > 0;
   if (BENDA.test(s) && (MINTA.test(s) || adaPeriode || (UKURAN_AWAL.test(s) && s.includes(" ") && !SOAL_PANDUAN.test(s)))) return true;
@@ -704,9 +706,12 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     // dua hal untuk dua periode tidak jelas pasangannya
     const kabur = x.panggilan.some((c) => marginKabur(kalimatnya, c)), jelas = !kabur && !tebakan && !(x.panggilan.length > 1 && waktu.periode.length > 1);
     if (!ragu && !sisa.length && nilai.every((n) => n.utama) && salahNama < 0 && !tolak && jelas) return jawabSiap(sesi, klien, h, kunci, x.panggilan.map((c, i) => ({ c, nama: namaUntuk(c, cocoknya[i]).map((n) => n.nama), periode: periode[i] as Exclude<HasilPeriode, Tolak> })), kalimatnya, kini);
-    if (salahNama >= 0 && !cocoknya[salahNama].size) return { teks: `Tidak ada klien, vendor, acara, barang, atau jenis biaya bernama \u201c${x.panggilan[salahNama].cari}\u201d.`, cara: "data: nama tidak ada" };
+    if (salahNama >= 0 && !cocoknya[salahNama].size && !(tolak && waktu.sisa.length)) return { teks: `Tidak ada klien, vendor, acara, barang, atau jenis biaya bernama \u201c${x.panggilan[salahNama].cari}\u201d.`, cara: "data: nama tidak ada" };
 
     if (ptLain && sisa.length && x.panggilan.every((c) => !c.cari)) return { teks: "Perusahaan itu tidak ada di daftar yang bisa kamu buka.", cara: "data: perusahaan lain" };
+
+    const namaAsing = sisa.map((i) => kata[i].k).join(" ");
+    if (/^(pt|cv|ud|toko) \p{L}/u.test(namaAsing) && x.panggilan.every((c) => !c.cari)) return { teks: `Tidak ada perusahaan, klien, vendor, atau acara bernama \u201c${namaAsing}\u201d.`, cara: "data: nama tidak ada" };
 
     // Bukan angka, hanya tafsir: pilihan Kimi lebih dulu, lalu ukuran lain yang menyisakan paling sedikit kata.
     type Calon = { c: Panggilan; nama: string[]; n: number; utama: boolean; asli: boolean };
