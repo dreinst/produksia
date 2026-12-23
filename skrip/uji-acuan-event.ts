@@ -3,10 +3,10 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
-import { hitungHargaJualUsulan } from "../src/lib/gradeEvent";
+import { hargaResmi, hargaTampil, hitungResmi } from "../src/lib/persetujuanAcuan";
 import { DAFTAR_PERAN, hitungHak, type PenggunaSesi } from "../src/lib/hakAkses";
-import { butirUntukTim, gabungKiriman, hargaJualPratinjau, jualUntukTim, netButir, ringkasRancangan, susunButir, tanggalDariHariH, teksHari, type Butir, type KirimanButir } from "../src/lib/acuanEvent";
-import { buatRancangan, hapusRancangan, simpanRancangan, terapkanRancangan, type KirimanRancangan } from "../src/lib/aksi/acuanEvent";
+import { butirUntukTim, gabungKiriman, hargaResmiPratinjau, netButir, ringkasRancangan, susunButir, tanggalDariHariH, teksHari, type Butir, type KirimanButir } from "../src/lib/acuanEvent";
+import { buatRancangan, hapusRancangan, setujuiRancangan, simpanRancangan, terapkanRancangan, type KirimanRancangan } from "../src/lib/aksi/acuanEvent";
 import { muatBarangPemasok, totalNetPasti } from "../src/lib/barangPemasok";
 import { menuTerlihat } from "../src/lib/menu";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
@@ -15,10 +15,10 @@ import { ACUAN_UJI, AWALAN, HARGA_RAHASIA, JENIS_UJI, bersihkanAcuanUji, formRan
 
 /*
  * Acuan RAB event dan barang per pemasok:
- *  1. Hitungan murni: jumlah dan harga menurut skala, total, kebutuhan tanpa harga, pratinjau harga jual, tanggal.
+ *  1. Hitungan murni: jumlah dan harga menurut skala, total, kebutuhan tanpa harga, harga resmi, tanggal.
  *  2. Hak dan menu per peran; butir untuk tim tanpa satu pun angka harga.
  *  3. Aksi: Admin menyusun tanpa bisa mengubah NET, formulir usang ditolak, skala berubah menghitung ulang jumlah.
- *  4. Terapkan: hanya Superadmin dan Pemilik, isi baris anggaran, klik ganda serentak tidak menggandakan.
+ *  4. Terapkan rancangan yang sudah disetujui (alur persetujuannya di uji-persetujuan-acuan.ts): hanya Superadmin dan Pemilik, isi baris anggaran, klik ganda serentak tidak menggandakan.
  *  5. Barang per pemasok: gabungan impor dan baris anggaran tanpa ganda, NET per peran, baris bersama tidak dijumlahkan.
  */
 
@@ -54,9 +54,12 @@ async function main() {
     let beda = 0;
     for (let i = 0; i < 20000; i++) {
       const biaya = Math.round(Math.random() * 2e11) / 100, m = Math.round(Math.random() * 9000) / 100;
-      if (!hitungHargaJualUsulan(String(biaya), String(m)).hargaJual.eq(hargaJualPratinjau(biaya, m))) beda++;
+      if (!hargaResmi(String(biaya), String(m)).eq(hargaResmiPratinjau(biaya, m))) beda++;
     }
-    pastikan(beda === 0, "pratinjau harga jual sama dengan hitungHargaJualUsulan di 20.000 pasangan acak");
+    pastikan(beda === 0, "pratinjau di peramban sama dengan harga resmi server di 20.000 pasangan acak");
+    for (const [net, m, harap] of [[80000, 20, 100000], [80001, 20, 110000], [71027, 20, 89000], [1000000, 15, 1200000], [990000, 0, 990000], [991000, 0, 1000000], [40, 20, 50], [0.01, 5, 1], [0, 20, 0], [99.5, 0, 100]] as const) {
+      pastikan(hargaResmi(net, m).eq(harap) && hargaResmiPratinjau(net, m) === harap, `harga resmi NET ${net} margin ${m}% = ${harap}`);
+    }
     pastikan(tanggalDariHariH("2027-03-01", -1) === "2027-02-28" && tanggalDariHariH("2026-12-30", 3) === "2027-01-02", "tanggal mundur dan maju melewati bulan dan tahun");
     pastikan(teksHari(-30) === "H-30" && teksHari(0) === "Hari H" && teksHari(2) === "H+2", "label H-30, Hari H, H+2");
 
@@ -66,9 +69,9 @@ async function main() {
     const adaMenu = (p: PeranPengguna, href: string) => menuTerlihat(sintetis(p)).administrasi.some((g) => g.tautan.some((t) => t.href === href));
     pastikan(adaMenu("ADMIN", "/proyek/acuan-event") && !adaMenu("KASIR", "/proyek/acuan-event") && adaMenu("KASIR", "/data-induk/pemasok/barang") && !adaMenu("GUDANG", "/data-induk/pemasok/barang"), "menu sesuai hak");
     pastikan(tanpaHarga(butir).length > 0 && tanpaHarga(butir.map(butirUntukTim)).length === 0, "butir untuk tim tidak memuat harga");
-    const jt = jualUntukTim(butir, "median", 20);
-    pastikan(Object.keys(jt).sort().join() === "satuan,total" && jt.total === hargaJualPratinjau(ringkasRancangan(butir, "median").total, 20), "harga jual tim: total sama dengan hitungan Pemilik, tanpa NET dan margin");
-    pastikan(butir.every((b) => (b.harga === null ? jt.satuan[b.kunci] === null : Math.abs(jt.satuan[b.kunci]! * 0.8 - b.harga.median) < 0.01)), "harga jual satuan per butir, kosong tetap kosong");
+    const h = hitungResmi(butir, "median", 20), jt = hargaTampil(h);
+    pastikan(Object.keys(jt).sort().join() === "satuan,total" && !("balon uji" in jt.satuan) && jt.satuan["medis uji"] === null && jt.satuan["barikade uji"] === 89000 && jt.satuan["izin uji"] === 1800000, "harga untuk Admin: butir terpilih saja, dua angka penting, yang belum berharga ditandai kosong");
+    pastikan(jt.total === 50 * 89000 + 1800000 && h.totalNet.eq(r.total) && tanpaHarga(jt).length === 0, "total = jumlah x harga resmi satuan, tanpa NET");
 
     console.log("=== 3. Menyusun rancangan ===");
     const { proyekId, proyekBatalId, vendorSatu, vendorDua } = await isiAcuanUji();
@@ -106,18 +109,24 @@ async function main() {
     await harusDitolak("tanggal mustahil", async () => simpanRancangan(id, await kirim((b) => b, { tanggalAcara: "2027-02-30" })), "tidak sah");
 
     console.log("=== 4. Terapkan ke anggaran ===");
+    await harusDitolak("menerapkan sebelum disetujui", async () => sebagai("owner", async () => terapkanRancangan(id, (await ambil()).versi, proyekId, true)), "belum disetujui");
+    await harusDitolak("menyetujui dengan kebutuhan tanpa harga", async () => sebagai("owner", async () => setujuiRancangan(id, (await ambil()).versi, 0)), "Medali uji, Baris tim");
+    const lengkap = await kirim((b) => b.map((y) => (y.kunci === "medali uji" ? { ...y, pilih: false } : y.kunci === "tambahan-x1" ? { ...y, netIsi: 0 } : y)), { dasarHarga: "median", gradeKode: "A" });
+    await sebagai("owner", () => jalankan("Pemilik melengkapi harga", () => simpanRancangan(id, lengkap)));
+    const total = hitungResmi((await ambil()).butir as unknown as Butir[], "median", (await db.gradeEvent.findUniqueOrThrow({ where: { kode: "A" } })).margin).totalHarga.toNumber();
+    await sebagai("owner", () => jalankan("Pemilik menyetujui", async () => setujuiRancangan(id, (await ambil()).versi, total)));
     const versi = (await ambil()).versi;
     const jumlahBaris = () => db.barisAnggaranProyek.count({ where: { proyekId, kunciSumber: { startsWith: `acuan:${id}:` } } });
     await harusDitolak("Admin menerapkan", () => sebagai("admin", () => terapkanRancangan(id, versi, proyekId, true)), "hak");
     pastikan((await jumlahBaris()) === 0, "Admin tidak menulis anggaran");
     await harusDitolak("proyek batal", () => sebagai("owner", () => terapkanRancangan(id, versi, proyekBatalId, true)), "tidak berjalan");
     const hasil = await sebagai("owner", () => Promise.allSettled([1, 2, 3].map(() => terapkanRancangan(id, versi, proyekId, true))));
-    const ditolak = hasil.filter((h) => h.status === "rejected" && String((h.reason as Error).message).includes("sudah diterapkan")).length;
-    pastikan(ditolak === 2 && (await jumlahBaris()) === 5, `tiga penerapan serentak: ${ditolak} ditolak, 5 baris anggaran`);
+    const ditolak = hasil.filter((h) => h.status === "rejected" && /sudah diubah pengguna lain|sudah diterapkan/.test(String((h.reason as Error).message))).length;
+    pastikan(ditolak === 2 && (await jumlahBaris()) === 4, `tiga penerapan serentak: ${ditolak} ditolak, 4 baris anggaran`);
     const baris = new Map((await db.barisAnggaranProyek.findMany({ where: { proyekId, kunciSumber: { startsWith: "acuan:" } }, include: { kategori: true } })).map((b) => [b.deskripsi, b]));
     pastikan(D(baris.get("Barikade uji")!.rencana).eq(80 * 71027) && baris.get("Barikade uji")!.vendor === `${AWALAN} Vendor Satu` && baris.get("Barikade uji")!.kategori?.nama === `${AWALAN} Produksi`, "barikade: 80 x 71.027, vendor dan kategori benar");
     pastikan(baris.get("Barikade uji")!.catatan!.includes("median dari 2 data") && baris.get("Medis uji")!.catatan!.includes("diisi manual") && D(baris.get("Medis uji")!.rencana).eq(250000), "catatan menyebut asal harga dan jumlah data");
-    pastikan(D(baris.get("Baris tim")!.rencana).eq(0) && baris.get("Baris tim")!.catatan!.includes("NET belum ada"), "baris tanpa harga masuk 0 dengan catatan");
+    pastikan(D(baris.get("Baris tim")!.rencana).eq(0) && baris.get("Baris tim")!.catatan!.includes("diisi manual"), "NET 0 yang diisi Pemilik masuk sebagai 0");
     pastikan((await db.gradeProyek.findUnique({ where: { proyekId } }))?.kode === "A", "grade proyek ditetapkan");
     const akhir = await kirim((b) => b);
     await harusDitolak("ubah sesudah diterapkan", () => sebagai("owner", () => simpanRancangan(id, { ...akhir, dasarHarga: "median" })), "sudah diterapkan");
@@ -127,11 +136,13 @@ async function main() {
 
     console.log("=== 5. Barang per pemasok ===");
     const lihat = (p: PeranPengguna, f: { q?: string; pemasokId?: string }) => sebagai(p === "PEMILIK" ? "owner" : p.toLowerCase(), async () => muatBarangPemasok(db, { ...sintetis(p), id: (await db.pengguna.findFirstOrThrow({ where: { peran: p } })).id }, f));
+    const terapan = await lihat("PEMILIK", { pemasokId: vendorSatu });
+    pastikan((await db.barisAnggaranProyek.count({ where: { proyekId, vendor: `${AWALAN} Vendor Satu`, kunciSumber: { startsWith: "acuan:" } } })) === 1 && !terapan.some((b) => b.nama === "Barikade uji"), "baris anggaran dari rancangan tidak dibaca sebagai riwayat pemasok");
     const led = await lihat("PEMILIK", { q: "ledujae" });
     pastikan(led.length === 3 && new Set(led.map((b) => b.pemasokId)).size === 2, "cari ledujae: 3 barang dari 2 pemasok, baris anggaran impor tidak ganda");
     pastikan(led.some((b) => b.nama === "Layar ledujae isian tim" && b.harga?.net === 626262), "baris anggaran isian tim ikut muncul walau huruf besar kecil nama vendor beda");
     pastikan((await lihat("PEMILIK", { q: "layar impor" })).length === 1 && (await lihat("PEMILIK", { q: "ledujae 100%" })).length === 1 && (await lihat("PEMILIK", { q: "ujae%impor" })).length === 0, "tiap kata wajib cocok, % dibaca sebagai huruf biasa");
-    const satu = totalNetPasti((await lihat("PEMILIK", { pemasokId: vendorSatu })).filter((b) => b.nama !== "Barikade uji"));
+    const satu = totalNetPasti(terapan);
     pastikan(satu.total === 616161 + 626262 && satu.dilewati === 1, "total pemasok tanpa baris bersama");
     pastikan(totalNetPasti(await lihat("PEMILIK", { pemasokId: vendorDua })).dihitung === 0, "baris bersama dan perlu dicek tidak dijumlahkan");
     for (const p of ["ADMIN", "KASIR"] as const) {

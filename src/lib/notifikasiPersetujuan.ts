@@ -132,14 +132,14 @@ async function kirim(tx: Tx, m: MasukanBeritahuPersetujuan): Promise<number> {
 }
 
 /**
- * Memberi tahu pemeriksa (ajukan) atau pengaju (setujui, tolak). Selalu dipanggil di dalam transaksi persetujuan.
- * Mengembalikan jumlah notifikasi tersimpan; bila gagal, perubahan notifikasi dibatalkan ke SAVEPOINT, galat
- * dicatat, dan kembaliannya 0 sehingga persetujuan dokumen tetap tersimpan.
+ * Menjalankan pengiriman notifikasi di dalam SAVEPOINT supaya kegagalannya tidak membatalkan transaksi pemanggil:
+ * perubahan notifikasi dibatalkan, galat dicatat ke log server, dan kembaliannya 0. Dipakai juga oleh rancangan acuan
+ * event (src/lib/aksi/acuanEvent.ts), yang transisinya butuh nomor versi sehingga tidak lewat BERKAS.
  */
-export async function beritahuPersetujuan(tx: Tx, m: MasukanBeritahuPersetujuan): Promise<number> {
+export async function amankanNotifikasi(tx: Tx, kirimkan: () => Promise<number>): Promise<number> {
   await tx.$executeRawUnsafe("SAVEPOINT notifikasi_persetujuan");
   try {
-    const jumlah = await kirim(tx, m);
+    const jumlah = await kirimkan();
     await tx.$executeRawUnsafe("RELEASE SAVEPOINT notifikasi_persetujuan");
     return jumlah;
   } catch (galat) {
@@ -152,4 +152,12 @@ export async function beritahuPersetujuan(tx: Tx, m: MasukanBeritahuPersetujuan)
     }
     return 0;
   }
+}
+
+/**
+ * Memberi tahu pemeriksa (ajukan) atau pengaju (setujui, tolak). Selalu dipanggil di dalam transaksi persetujuan.
+ * Mengembalikan jumlah notifikasi tersimpan; 0 bila gagal, dan persetujuan dokumen tetap tersimpan.
+ */
+export async function beritahuPersetujuan(tx: Tx, m: MasukanBeritahuPersetujuan): Promise<number> {
+  return amankanNotifikasi(tx, () => kirim(tx, m));
 }

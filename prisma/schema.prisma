@@ -239,6 +239,9 @@ model Pengguna {
   ajukanPengajuanPerubahan     PengajuanPerubahan[]     @relation("AjukanPengajuanPerubahan")
   setujuiPengajuanPerubahan    PengajuanPerubahan[]     @relation("SetujuiPengajuanPerubahan")
   tolakPengajuanPerubahan      PengajuanPerubahan[]     @relation("TolakPengajuanPerubahan")
+  ajukanRancanganEvent         RancanganEvent[]         @relation("AjukanRancanganEvent")
+  setujuiRancanganEvent        RancanganEvent[]         @relation("SetujuiRancanganEvent")
+  tolakRancanganEvent          RancanganEvent[]         @relation("TolakRancanganEvent")
   ajukanPphFinalBulanan        PphFinalBulanan[]        @relation("AjukanPphFinalBulanan")
   setujuiPphFinalBulanan       PphFinalBulanan[]        @relation("SetujuiPphFinalBulanan")
   tolakPphFinalBulanan         PphFinalBulanan[]        @relation("TolakPphFinalBulanan")
@@ -4038,33 +4041,79 @@ model AcuanEvent {
 /// Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
 /// peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
 model RancanganEvent {
-  id                 String      @id @default(cuid())
+  id                 String                 @id @default(cuid())
   nama               String
   jenis              String
-  acuan              AcuanEvent  @relation(fields: [jenis], references: [jenis], onDelete: Restrict)
+  acuan              AcuanEvent             @relation(fields: [jenis], references: [jenis], onDelete: Restrict)
   peserta            Int
   hari               Int
   titik              Int
-  tanggalAcara       DateTime?   @db.Date
+  tanggalAcara       DateTime?              @db.Date
   /// terendah, median, atau tertinggi
-  dasarHarga         String      @default("median")
+  dasarHarga         String                 @default("median")
   gradeKode          String?
-  grade              GradeEvent? @relation(fields: [gradeKode], references: [kode], onDelete: Restrict)
+  grade              GradeEvent?            @relation(fields: [gradeKode], references: [kode], onDelete: Restrict)
   butir              Json
-  versi              Int         @default(1)
+  versi              Int                    @default(1)
   perusahaanId       String
-  perusahaan         Perusahaan  @relation(fields: [perusahaanId], references: [id])
+  perusahaan         Perusahaan             @relation(fields: [perusahaanId], references: [id])
   proyekId           String?
-  proyek             Proyek?     @relation(fields: [proyekId], references: [id], onDelete: SetNull)
+  proyek             Proyek?                @relation(fields: [proyekId], references: [id], onDelete: SetNull)
   diterapkanPada     DateTime?
   diterapkanOlehNama String?
+  /// Yang ditulis saat diterapkan (baris anggaran dan grade proyek), pembanding saat penerapan dibatalkan. Null = belum
+  /// diterapkan, atau diterapkan sebelum alur persetujuan ada (tidak bisa dibatalkan sekaligus)
+  penerapan          Json?
   dibuatOlehId       String?
   dibuatOlehNama     String
-  dibuatPada         DateTime    @default(now())
-  diubahPada         DateTime    @default(now()) @updatedAt
+  dibuatPada         DateTime               @default(now())
+  diubahPada         DateTime               @default(now()) @updatedAt
+  /// Persetujuan Pemilik (src/lib/aksi/acuanEvent.ts). DITOLAK = dikembalikan dengan catatan, boleh diubah lagi.
+  /// DISETUJUI selalu punya baris PersetujuanRancangan; yang berlaku adalah versi terbesar.
+  statusPersetujuan  StatusPersetujuan      @default(DRAFT)
+  diajukanOlehId     String?
+  diajukanOleh       Pengguna?              @relation("AjukanRancanganEvent", fields: [diajukanOlehId], references: [id], onDelete: SetNull)
+  diajukanPada       DateTime?
+  disetujuiOlehId    String?
+  disetujuiOleh      Pengguna?              @relation("SetujuiRancanganEvent", fields: [disetujuiOlehId], references: [id], onDelete: SetNull)
+  disetujuiPada      DateTime?
+  ditolakOlehId      String?
+  ditolakOleh        Pengguna?              @relation("TolakRancanganEvent", fields: [ditolakOlehId], references: [id], onDelete: SetNull)
+  ditolakPada        DateTime?
+  catatanPenolakan   String?
+  persetujuan        PersetujuanRancangan[]
 
   @@index([perusahaanId])
   @@index([proyekId])
+  @@index([statusPersetujuan])
+}
+
+/// Potret rancangan saat disetujui, satu baris per persetujuan. Tidak pernah diubah atau dihapus: dijaga trigger
+/// persetujuan_rancangan_tetap di migrasi 20261223090000. Tanpa FK ke Pengguna, Proyek, atau GradeEvent supaya data
+/// lain tidak bisa mengubahnya. `butir`, gradeKode, marginPersen, dan totalNet hanya untuk Superadmin dan Pemilik.
+model PersetujuanRancangan {
+  id                String         @id @default(cuid())
+  rancanganId       String
+  rancangan         RancanganEvent @relation(fields: [rancanganId], references: [id], onDelete: Restrict)
+  /// RancanganEvent.versi yang disetujui
+  versi             Int
+  nama              String
+  peserta           Int
+  hari              Int
+  titik             Int
+  tanggalAcara      DateTime?      @db.Date
+  dasarHarga        String
+  gradeKode         String
+  marginPersen      Decimal        @db.Decimal(5, 2)
+  /// Butir terpilih: jumlah, vendor, NET satuan, harga resmi satuan, jumlah harga (ButirPotret)
+  butir             Json
+  totalNet          Decimal        @db.Decimal(18, 2)
+  totalHarga        Decimal        @db.Decimal(18, 2)
+  disetujuiOlehId   String?
+  disetujuiOlehNama String
+  disetujuiPada     DateTime       @default(now())
+
+  @@unique([rancanganId, versi])
 }
 
 /// Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk

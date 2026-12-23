@@ -4,7 +4,7 @@ import { formulir } from "./bantuan";
 import type { IsiAcuan } from "../src/lib/acuanEvent";
 
 /*
- * Data buatan untuk uji acuan event (uji-acuan-event.ts dan asap-acuan-event.ts). Semua angka karangan dan sengaja
+ * Data buatan untuk uji acuan event (uji-acuan-event.ts, uji-persetujuan-acuan.ts, dan asap-acuan-event.ts). Semua angka karangan dan sengaja
  * ganjil supaya mudah dicari di respons mentah. Awalan UJAE; dibersihkan di awal dan akhir.
  */
 export const AWALAN = "UJAE";
@@ -38,6 +38,13 @@ export const formRancangan = (nama = `${AWALAN} Rancangan`) => formulir({ jenis:
 
 export async function bersihkanAcuanUji() {
   const proyek = (await db.proyek.findMany({ where: { kode: { startsWith: AWALAN } }, select: { id: true } })).map((p) => p.id);
+  // potret persetujuan sengaja tidak bisa dihapus (trigger); hanya pembersih data uji ini yang mematikannya sebentar
+  await db.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(`ALTER TABLE "PersetujuanRancangan" DISABLE TRIGGER "persetujuan_rancangan_tetap"`);
+    await tx.persetujuanRancangan.deleteMany({ where: { rancangan: { jenis: JENIS_UJI } } });
+    await tx.$executeRawUnsafe(`ALTER TABLE "PersetujuanRancangan" ENABLE TRIGGER "persetujuan_rancangan_tetap"`);
+  });
+  await db.notifikasi.deleteMany({ where: { judul: { contains: AWALAN } } });
   await db.rancanganEvent.deleteMany({ where: { jenis: JENIS_UJI } });
   await db.acuanEvent.deleteMany({ where: { jenis: JENIS_UJI } });
   await db.pemasok.deleteMany({ where: { kode: { startsWith: AWALAN } } });
@@ -51,6 +58,7 @@ export async function isiAcuanUji() {
   await db.acuanEvent.create({ data: { jenis: JENIS_UJI, nama: ACUAN_UJI.nama, jumlahContoh: 2, contohDenganNet: 1, isi: ACUAN_UJI as unknown as Prisma.InputJsonValue, sidik: "uji" } });
   const proyek = await db.proyek.create({ data: { kode: `${AWALAN}-01`, nama: `${AWALAN} Proyek`, perusahaanId: "utama" } });
   const batal = await db.proyek.create({ data: { kode: `${AWALAN}-02`, nama: `${AWALAN} Proyek Batal`, perusahaanId: "utama", status: "BATAL" } });
+  const lain = await db.proyek.create({ data: { kode: `${AWALAN}-03`, nama: `${AWALAN} Proyek Lain`, perusahaanId: "tapussa" } });
   const [satu, dua] = await Promise.all([1, 2].map((n) => db.pemasok.create({ data: { kode: `${AWALAN}-V${n}`, nama: `${AWALAN} Vendor ${n === 1 ? "Satu" : "Dua"}` } })));
   const kategori = await db.kategoriAnggaran.create({ data: { nama: `${AWALAN} Produksi`, namaKunci: `${AWALAN.toLowerCase()} produksi`, urutan: 1000 } });
   // satu baris anggaran hasil impor (tertaut ke BarangPemasok) dan satu yang diisi tim di aplikasi
@@ -65,5 +73,5 @@ export async function isiAcuanUji() {
       { ...dasar, pemasokId: dua.id, nama: "Tiang ledujae 100%", net: 646464, kunciSumber: `${AWALAN}|S!3`, perluDicek: true },
     ],
   });
-  return { proyekId: proyek.id, proyekBatalId: batal.id, vendorSatu: satu.id, vendorDua: dua.id };
+  return { proyekId: proyek.id, proyekBatalId: batal.id, proyekLainId: lain.id, vendorSatu: satu.id, vendorDua: dua.id };
 }
