@@ -1,0 +1,89 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { cariTopikLeo, TOPIK_LEO } from "@/lib/leo";
+import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
+
+type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string };
+type Riwayat = { pesan: Pesan[]; buka: boolean; mini: boolean; topikId: string | null; langkah: number; pandu: boolean };
+const AWAL: Riwayat = {pesan:[],buka:false,mini:false,topikId:null,langkah:0,pandu:false};
+function bacaRiwayat(d: unknown): Riwayat | null {
+  const x=d as Partial<Riwayat> | null;
+  if(!x || !Array.isArray(x.pesan) || !x.pesan.every(p=>p && ["kamu","leo"].includes(p.dari) && typeof p.teks==="string") || !Number.isInteger(x.langkah) || Number(x.langkah)<0) return null;
+  return {...AWAL,...x,pesan:x.pesan.slice(-30)};
+}
+export default function Leo({pengguna, kunciSesi}: {pengguna: PenggunaSesi; kunciSesi: string}) {
+  const router=useRouter(), path=usePathname();
+  const [s,setS]=useState<Riwayat>(AWAL), [teks,setTeks]=useState("");
+  const [siap,setSiap]=useState(false);
+  const [arahan,setArahan]=useState(0);
+  const kanal=useRef<BroadcastChannel|null>(null), terkini=useRef(s), siarkan=useRef(false);
+  function ubahS(fn: (v:Riwayat)=>Riwayat) { siarkan.current=true; setS(fn); }
+  const input=useRef<HTMLInputElement>(null), tombol=useRef<HTMLButtonElement>(null);
+  const kunci=`produksia-leo:${pengguna.id}:${kunciSesi}`;
+  useEffect(()=>{
+    let awal=AWAL;
+    try {
+      awal=bacaRiwayat(JSON.parse(sessionStorage.getItem(kunci)??"null"))??AWAL;
+    } catch { /* Penyimpanan browser bisa dinonaktifkan; panduan tetap berfungsi. */ }
+    // Memulihkan state browser sesudah hidrasi, bukan membaca storage pada render server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setS(awal); setSiap(true);
+  },[kunci]);
+  useEffect(()=>{
+    terkini.current=s;
+    if(siap) try {sessionStorage.setItem(kunci,JSON.stringify(s));} catch {}
+    if(siap && siarkan.current){kanal.current?.postMessage({jenis:"ubah",data:s});siarkan.current=false;}
+  },[kunci,s,siap]);
+  useEffect(()=>{
+    if(!siap || typeof BroadcastChannel==="undefined")return;
+    const bc=new BroadcastChannel(kunci);kanal.current=bc;
+    bc.onmessage=e=>{
+      if(e.data?.jenis==="minta")bc.postMessage({jenis:"ubah",data:terkini.current});
+      if(e.data?.jenis==="ubah"){const data=bacaRiwayat(e.data.data);if(data)setS(data);}
+      if(e.data?.jenis==="hapus"){setS(AWAL);try{sessionStorage.removeItem(kunci);}catch{}}
+    };
+    const hapus=()=>{bc.postMessage({jenis:"hapus"});try{sessionStorage.removeItem(kunci);}catch{}};
+    window.addEventListener("produksia-keluar",hapus);bc.postMessage({jenis:"minta"});
+    return ()=>{window.removeEventListener("produksia-keluar",hapus);bc.close();kanal.current=null;};
+  },[kunci,siap]);
+  const aktif=TOPIK_LEO.find(t=>t.id===s.topikId && (!t.hak || punyaHak(pengguna,t.hak)));
+  const langkah=aktif?.langkah[Math.min(s.langkah,aktif.langkah.length-1)];
+  useEffect(()=>{
+    if(!s.pandu || !s.buka || !langkah?.penanda || path!==langkah.rute) return;
+    let elemen: HTMLElement|null=null;
+    const sorot=()=>{
+      const calon=document.querySelector<HTMLElement>(langkah.penanda!);
+      if(!calon || calon===elemen) return;
+      elemen?.removeAttribute("data-leo-sorot"); elemen=calon;
+      elemen.setAttribute("data-leo-sorot","true"); elemen.scrollIntoView({behavior:"instant",block:"center"});
+    };
+    sorot(); const observer=new MutationObserver(sorot); observer.observe(document.body,{childList:true,subtree:true});
+    return ()=>{observer.disconnect();elemen?.removeAttribute("data-leo-sorot");};
+  },[s.pandu,s.buka,langkah,path,arahan]);
+  useEffect(()=>{if(s.buka&&!s.mini) input.current?.focus();},[s.buka,s.mini]);
+  function tutup(){ubahS(v=>({...v,buka:false}));tombol.current?.focus();}
+  function pilih(id: string){
+    const t=TOPIK_LEO.find(t=>t.id===id&&(!t.hak || punyaHak(pengguna,t.hak)));if(!t)return;
+    ubahS(v=>({...v,topikId:id,langkah:0,pandu:false,pesan:[...v.pesan,{dari:"kamu",teks:t.tanya},{dari:"leo",teks:t.jawab,topikId:id}].slice(-30) as Pesan[]}));
+  }
+  function kirim(){
+    const q=teks.trim().slice(0,300);if(!q)return;
+    const hasil=cariTopikLeo(q,pengguna);setTeks("");
+    ubahS(v=>({...v,topikId:hasil[0]?.id??null,langkah:0,pandu:false,pesan:[...v.pesan,{dari:"kamu",teks:q},...hasil.length?hasil.map(t=>({dari:"leo" as const,teks:t.jawab,topikId:t.id})):[{dari:"leo" as const,teks:"Aku belum menemukan panduan yang sesuai dengan aksesmu. Coba nama kegiatan, atau minta bantuan Admin/Pemilik. Aku tidak membaca transaksi dan tidak menjalankan perubahan."}]].slice(-30) as Pesan[]}));
+  }
+  function arah(n: number){if(!aktif)return;setArahan(v=>v+1);const i=Math.max(0,Math.min(n,aktif.langkah.length-1));ubahS(v=>({...v,langkah:i,pandu:true,mini:window.matchMedia("(max-width: 640px)").matches || v.mini}));if(path!==aktif.langkah[i].rute)router.push(aktif.langkah[i].rute,{scroll:false});}
+  return <div data-leo-panduan={s.buka && s.pandu ? "aktif" : undefined} className="fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)]">
+    {s.buka && <section aria-label="Panduan Leo" className={`mb-3 rounded-2xl border border-orange-200 bg-white shadow-xl w-96 max-w-[calc(100vw-2rem)]`} onKeyDown={e=>{if(e.key==="Escape")tutup();}}>
+      <div className="flex items-center gap-2 p-4 border-b"><b className="flex-1">Leo · Panduan Produksia</b><button className="tombol tombol-kecil" aria-label={s.mini?"Buka panel Leo":"Ciutkan Leo"} onClick={()=>ubahS(v=>({...v,mini:!v.mini}))}>{s.mini?"Buka":"Ciutkan"}</button><button aria-label="Tutup Leo" className="tombol tombol-kecil" onClick={tutup}>×</button></div>
+      {!s.mini && <div className="p-4 space-y-3 max-h-[48dvh] overflow-y-auto">
+        <p className="text-sm text-slate-500">Aku membantu cara memakai Produksia dari panduan, tanpa AI. Aku tidak melihat data transaksi.</p>
+        <div role="log" aria-live="polite" className="space-y-3">{s.pesan.map((p,i)=><div key={i} className={`rounded-xl p-3 text-sm ${p.dari==="kamu"?"bg-orange-50":"bg-slate-50"}`}><b>{p.dari==="kamu"?"Kamu":"Leo"}</b><p>{p.teks}</p>{p.topikId && TOPIK_LEO.some(t=>t.id===p.topikId&&(!t.hak || punyaHak(pengguna,t.hak))) && <button className="tombol-tautan mt-2" onClick={()=>ubahS(v=>({...v,topikId:p.topikId!,langkah:0,pandu:false}))}>Lihat langkah</button>}</div>)}</div>
+        {!s.pesan.length && <div className="flex flex-wrap gap-2">{cariTopikLeo("",pengguna).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}
+      </div>}
+      {aktif && langkah && <div className="p-4 bg-orange-50 text-sm space-y-2"><p className="font-semibold">Langkah {s.langkah+1} dari {aktif.langkah.length}</p><p>{langkah.teks}</p><div className="flex flex-wrap gap-2"><button className="tombol tombol-kecil tombol-utama" onClick={()=>arah(s.langkah)}>Arahkan saya</button>{s.langkah>0&&<button className="tombol tombol-kecil" onClick={()=>arah(s.langkah-1)}>Sebelumnya</button>}{s.langkah<aktif.langkah.length-1?<button className="tombol tombol-kecil" onClick={()=>arah(s.langkah+1)}>Lanjut</button>:<button className="tombol tombol-kecil" onClick={()=>ubahS(v=>({...v,topikId:null,pandu:false}))}>Selesai</button>}</div></div>}
+      {!s.mini&&<form className="p-3 flex gap-2" onSubmit={e=>{e.preventDefault();kirim();}}><input ref={input} className="isian min-w-0 flex-1" value={teks} maxLength={300} placeholder="Tanya cara memakai Produksia" aria-label="Pertanyaan untuk Leo" onChange={e=>setTeks(e.target.value)}/><button className="tombol tombol-utama" disabled={!teks.trim()}>Kirim</button></form>}
+    </section>}
+    <button ref={tombol} className="tombol tombol-utama rounded-full shadow-lg float-right" aria-expanded={s.buka} onClick={()=>ubahS(v=>({...v,buka:!v.buka}))}>Tanya Leo</button>
+  </div>;
+}

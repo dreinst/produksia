@@ -174,7 +174,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
       />
 
       {bolehBuat && (
-        <div className="kartu">
+        <div className="kartu" data-leo="pinjam">
           <div className="kepala-kartu">
             <h2 className="judul-kartu">Ajukan pinjam</h2>
           </div>
@@ -219,7 +219,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
               </div>
               <div className="bidang">
                 <span className="label">Foto barang keluar *</span>
-                <PemilihFoto name="foto" maksimal={3} wajib label="Ambil foto barang keluar" />
+                <div data-leo="foto-pinjam"><PemilihFoto name="foto" maksimal={3} wajib label="Ambil foto barang keluar" /></div>
                 <span className="petunjuk">Maksimal 3 foto, dikompresi otomatis di HP.</span>
               </div>
               <button type="submit" className="tombol tombol-utama w-full min-h-11">Catat</button>

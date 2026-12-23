@@ -334,6 +334,7 @@ model PercobaanMasuk {
 /// id perusahaan standar D'Pro berupa slug tetap (utama, tapussa, smara, bonanova, sahara, nawasena); perusahaan
 /// yang dibuat lewat UI memakai cuid. Tidak ada hapus fisik: arsip = aktif false (relasi Restrict menolak hapus).
 model Perusahaan {
+  targetKeuangan TargetKeuangan[]
   id                   String            @id @default(cuid())
   aksesPengguna        AksesPerusahaan[]
   /// Kode tampilan (lencana, kolom laporan, pemilih): ^[A-Z0-9]{2,12}$, unik. BUKAN bagian nomor cetak.
@@ -4689,4 +4690,22 @@ model PengajuanPerubahan {
   @@index([diajukanOlehId])
   @@index([disetujuiOlehId])
   @@index([ditolakOlehId])
+}
+
+/// Target manajemen; lingkup "semua" terpisah dari target masing-masing perusahaan.
+model TargetKeuangan {
+  id String @id @default(cuid())
+  lingkup String
+  perusahaanId String?
+  perusahaan Perusahaan? @relation(fields: [perusahaanId], references: [id], onDelete: Restrict)
+  tahun Int
+  periode String
+  nomorPeriode Int
+  dasar String
+  laba Decimal @db.Decimal(18, 2)
+  margin Decimal @db.Decimal(5, 2)
+  batasKas Decimal @db.Decimal(18, 2)
+  revisi Int @default(1)
+  diubahPada DateTime @updatedAt
+  @@unique([lingkup, tahun, periode, nomorPeriode, dasar])
 }

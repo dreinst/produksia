@@ -179,7 +179,8 @@ export const ModelName = {
   RincianProyekDokumenKas: 'RincianProyekDokumenKas',
   AlokasiBiayaProyek: 'AlokasiBiayaProyek',
   BarisAlokasiBiayaProyek: 'BarisAlokasiBiayaProyek',
-  PengajuanPerubahan: 'PengajuanPerubahan'
+  PengajuanPerubahan: 'PengajuanPerubahan',
+  TargetKeuangan: 'TargetKeuangan'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2688,6 +2689,24 @@ export const PengajuanPerubahanScalarFieldEnum = {
 } as const
 
 export type PengajuanPerubahanScalarFieldEnum = (typeof PengajuanPerubahanScalarFieldEnum)[keyof typeof PengajuanPerubahanScalarFieldEnum]
+
+
+export const TargetKeuanganScalarFieldEnum = {
+  id: 'id',
+  lingkup: 'lingkup',
+  perusahaanId: 'perusahaanId',
+  tahun: 'tahun',
+  periode: 'periode',
+  nomorPeriode: 'nomorPeriode',
+  dasar: 'dasar',
+  laba: 'laba',
+  margin: 'margin',
+  batasKas: 'batasKas',
+  revisi: 'revisi',
+  diubahPada: 'diubahPada'
+} as const
+
+export type TargetKeuanganScalarFieldEnum = (typeof TargetKeuanganScalarFieldEnum)[keyof typeof TargetKeuanganScalarFieldEnum]
 
 
 export const SortOrder = {

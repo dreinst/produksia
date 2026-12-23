@@ -184,6 +184,7 @@ type Tambahan =
   | { paket: string; letak: "persetujuan"; kode: string };
 
 const TAMBAHAN_PER_PAKET: Tambahan[] = [
+  { paket: "TARGET-FORECAST", letak: "grup-baru", bagian: "operasional", setelah: "SDM", grup: { judul: "Target & Forecast", ikon: "trending_up", tautan: [{ href: "/target-forecast", label: "Target & Forecast", hak: "target-keuangan.kelola" }] } },
   // P03 tidak menambah entri.
   { paket: "P07", letak: "atas", setelah: "/persetujuan", tautan: { href: "/berkas", label: "Berkas", ikon: "folder", hak: "berkas.lihat" } },
   { paket: "P07", letak: "pengaturan", setelah: "/pengaturan/log-aktivitas", tautan: { href: "/pengaturan/berkas", label: "Akses Berkas", ikon: "lock", hak: "berkas.akses-penuh" } },
@@ -575,10 +576,10 @@ async function main() {
     JSON.stringify(SUSUNAN_BAGIAN.map((b) => b.grup)) ===
       JSON.stringify([
         ["Penjualan", "CRM", "Pemasaran", "Pembelian", "Persediaan"],
-        ["Kas & Bank", "Buku Besar", "Laporan", "Rekonsiliasi", "Aset Tetap"],
+        ["Target & Forecast", "Kas & Bank", "Buku Besar", "Laporan", "Rekonsiliasi", "Aset Tetap"],
         ["SDM", "Data Induk", "Pengaturan"],
       ]),
-    "isi bagian: Operasional 5 grup, Keuangan 5 grup, Administrasi 3 grup, urut sesuai rancangan",
+    "isi bagian: Operasional 5 grup, Keuangan 6 grup, Administrasi 3 grup, urut sesuai rancangan",
   );
   const judulData = [...GRUP_OPERASIONAL, GRUP_PERSEDIAAN, GRUP_DATA_INDUK, GRUP_PENGATURAN].map((g) => g.judul);
   const judulSusunan = SUSUNAN_BAGIAN.flatMap((b) => b.grup);
@@ -623,8 +624,8 @@ async function main() {
   }
   for (const peran of ["SUPERADMIN", "PEMILIK"] as const) {
     pastikan(
-      ringkas(peran) === "Operasional: Penjualan, CRM, Pemasaran, Pembelian, Persediaan / Keuangan: Kas & Bank, Buku Besar, Laporan, Rekonsiliasi, Aset Tetap / Administrasi: SDM, Data Induk, Pengaturan",
-      `${peran}: tiga bagian lengkap (5, 5, dan 3 grup)`,
+      ringkas(peran) === "Operasional: Penjualan, CRM, Pemasaran, Pembelian, Persediaan / Keuangan: Target & Forecast, Kas & Bank, Buku Besar, Laporan, Rekonsiliasi, Aset Tetap / Administrasi: SDM, Data Induk, Pengaturan",
+      `${peran}: tiga bagian lengkap (5, 6, dan 3 grup)`,
     );
     const atur = menuBagian(penggunaSintetis(peran, hitungHak(peran))).bagian.find((b) => b.kunci === "administrasi")?.grup.find((g) => g.judul === "Pengaturan");
     pastikan(atur?.tautan.map((l) => l.href).join() === TAUTAN_PENGATURAN.map((l) => l.href).join() && atur.tautan.length === 13, `${peran}: grup Pengaturan berisi 13 tautan, urut seperti TAUTAN_PENGATURAN`);

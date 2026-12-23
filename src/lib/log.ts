@@ -31,7 +31,8 @@ export type ModulLog =
   | "bagi-hasil"
   | "berkas"
   | "sdm"
-  | "grade-event";
+  | "grade-event"
+  | "target-keuangan";
 
 /**
  * Label dan hak lihat tambahan tiap modul. Catatan bermodul hanya terlihat bagi pemegang log-aktivitas.lihat
@@ -39,6 +40,7 @@ export type ModulLog =
  * pemegang log-aktivitas.lihat, seperti sebelum peleburan.
  */
 export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }> = {
+  "target-keuangan": { label: "Target & Forecast", hakLihat: "target-keuangan.kelola" },
   auth: { label: "Masuk", hakLihat: null },
   pengguna: { label: "Pengguna & peran", hakLihat: "pengguna.kelola" },
   pengaturan: { label: "Pengaturan", hakLihat: null },

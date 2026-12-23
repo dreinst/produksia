@@ -787,3 +787,8 @@ export type BarisAlokasiBiayaProyek = Prisma.BarisAlokasiBiayaProyekModel
  * per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
  */
 export type PengajuanPerubahan = Prisma.PengajuanPerubahanModel
+/**
+ * Model TargetKeuangan
+ * Target manajemen; lingkup "semua" terpisah dari target masing-masing perusahaan.
+ */
+export type TargetKeuangan = Prisma.TargetKeuanganModel

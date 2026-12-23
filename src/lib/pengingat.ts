@@ -3,6 +3,7 @@ import type { Prisma } from "@/prisma-klien/client";
 import { hitungHakPengguna, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { kirimNotifikasi } from "@/lib/notifikasi";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
+import { pengingatTarget } from "@/lib/pengingatTarget";
 
 /*
  * Pengingat jatuh tempo tanpa cron (D7 §3.4.5, D4 §3.5): diperiksa malas saat lonceng memuat GET /api/notifikasi
@@ -139,6 +140,11 @@ export async function periksaPengingat(pengguna: PenggunaSesi, opsi: OpsiPenging
   if (!lewatPembatas(terakhirPengingat, pengguna.id, paksa)) return 0;
   const sekarang = opsi.sekarang ?? new Date();
   let jumlah = 0;
+  try {
+    jumlah += await pengingatTarget(pengguna, sekarang);
+  } catch (galat) {
+    console.error("[pengingat-target]", galat);
+  }
   try {
     jumlah += await pengingatFaktur(pengguna, sekarang);
   } catch (galat) {

@@ -653,3 +653,10 @@ body {
     radial-gradient(60vw 40vh at 50% -10%, rgba(23, 65, 122, 0.1), transparent 70%),
     var(--color-canvas);
 }
+
+/* Sorotan langkah panduan Leo, dibersihkan saat pindah langkah atau menutup panel. */
+[data-leo-sorot="true"] { outline: 3px solid #f97316; outline-offset: 5px; scroll-margin-block: 8rem; }
+
+@media (max-width: 640px) {
+  body:has([data-leo-panduan="aktif"]) main { padding-bottom: 24rem; }
+}

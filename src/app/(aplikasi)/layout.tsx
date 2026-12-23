@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import KerangkaAplikasi from "@/komponen/KerangkaAplikasi";
 import LabelTabelKartu from "@/komponen/ui/LabelTabelKartu";
 import { db } from "@/lib/db";
-import { penggunaSaatIni } from "@/lib/otentikasi";
+import { penggunaSaatIni, sesiSaatIni } from "@/lib/otentikasi";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { PERUSAHAAN_UTAMA, aksesPerusahaan, daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
 
@@ -14,6 +14,7 @@ import { PERUSAHAAN_UTAMA, aksesPerusahaan, daftarPerusahaan, lingkupPerusahaan 
  */
 export default async function TataLetakAplikasi({ children }: { children: ReactNode }) {
   const pengguna = await penggunaSaatIni();
+  const sesiLeo = await sesiSaatIni();
   if (!pengguna) redirect("/masuk");
   const [perusahaan, rentang, lingkup, semuaPerusahaan, akses] = await Promise.all([
     ambilPengaturanPerusahaan(),
@@ -37,6 +38,7 @@ export default async function TataLetakAplikasi({ children }: { children: ReactN
   return (
     <KerangkaAplikasi
       pengguna={pengguna}
+      kunciSesiLeo={sesiLeo?.id ?? pengguna.id}
       namaPerusahaan={namaPerusahaan}
       tahunBuku={perusahaan.tahunBuku}
       daftarTahun={daftarTahun}

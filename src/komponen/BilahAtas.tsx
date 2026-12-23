@@ -150,7 +150,7 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
               <Ikon nama="person" className="!text-[18px] text-slate-400" />
               Profil &amp; kata sandi
             </Link>
-            <form action={keluar}>
+            <form action={keluar} onSubmit={() => { window.dispatchEvent(new Event("produksia-keluar")); try { Object.keys(sessionStorage).filter(k => k.startsWith("produksia-leo:")).forEach(k => sessionStorage.removeItem(k)); } catch {} }}>
               <button type="submit" className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-rose-600 hover:bg-rose-50">
                 <Ikon nama="logout" className="!text-[18px]" />
                 Keluar

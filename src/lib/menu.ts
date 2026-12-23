@@ -133,6 +133,7 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/sdm/setoran-pph21", label: "Setoran PPh 21", kode: "SPP", hak: "penggajian.lihat" },
     ],
   },
+  { judul: "Target & Forecast", ikon: "trending_up", tautan: [{ href: "/target-forecast", label: "Target & Forecast", hak: "target-keuangan.kelola" }] },
 ];
 
 export const GRUP_PERSEDIAAN: Grup = {
@@ -191,7 +192,7 @@ export type SusunanBagian = { kunci: KunciBagian; judul: string; terbukaBawaan: 
  */
 export const SUSUNAN_BAGIAN: readonly SusunanBagian[] = [
   { kunci: "operasional", judul: "Operasional", terbukaBawaan: true, grup: ["Penjualan", "CRM", "Pemasaran", "Pembelian", "Persediaan"] },
-  { kunci: "keuangan", judul: "Keuangan", terbukaBawaan: false, grup: ["Kas & Bank", "Buku Besar", "Laporan", "Rekonsiliasi", "Aset Tetap"] },
+  { kunci: "keuangan", judul: "Keuangan", terbukaBawaan: false, grup: ["Target & Forecast", "Kas & Bank", "Buku Besar", "Laporan", "Rekonsiliasi", "Aset Tetap"] },
   { kunci: "administrasi", judul: "Administrasi", terbukaBawaan: false, grup: ["SDM", "Data Induk", "Pengaturan"] },
 ];
 

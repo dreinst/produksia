@@ -110,9 +110,11 @@ export const HAK_LAIN = [
   // Grade event: margin per grade A sampai D, grade proyek, dan panel harga jual usulan (src/lib/gradeEvent.ts).
   // HAK_TERTINGGI_SAJA: peran lain tidak melihat grade maupun persentasenya.
   "grade-event.kelola",
+  "target-keuangan.kelola",
 ] as const;
 
 export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
+  "target-keuangan.kelola": "Target & Forecast · lihat dan atur target keuangan",
   "data-induk.lihat": "Data induk · lihat",
   "data-induk.tulis": "Data induk · ubah",
   "sdm.lihat": "SDM (Karyawan & Departemen) · lihat",
@@ -183,6 +185,7 @@ export const HAK_TERTINGGI_SAJA: readonly Hak[] = [
   "perubahan-owner.setujui",
   // Margin yang dicari per grade event hanya untuk Superadmin dan Pemilik (permintaan Andrew 14 Des 2026)
   "grade-event.kelola",
+  "target-keuangan.kelola",
 ];
 
 /**
@@ -353,6 +356,7 @@ export function peranUsang(peran: PeranPengguna): boolean {
 /** Hak yang hanya boleh dipegang ADMIN (Superadmin dan Pemilik selalu penuh); penyesuaian untuk peran lain diabaikan. */
 export const HAK_ADMIN_SAJA: readonly Hak[] = ["harga.nego"];
 export function hakBolehUntukPeran(peran: PeranPengguna, hak: string): boolean {
+  if (hak === "target-keuangan.kelola") return peranTertinggi(peran);
   return !(HAK_ADMIN_SAJA as readonly string[]).includes(hak) || peran === "ADMIN" || peranTertinggi(peran);
 }
 

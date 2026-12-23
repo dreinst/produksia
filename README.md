@@ -264,3 +264,25 @@ Panduan lengkap ada di **`DEPLOY.md`** dan folder `deploy/`: VPS kosong (systemd
 - **Laporan Laba Rugi & Neraca dihitung langsung dari jurnal** (belum ada jurnal penutup tahun: laba tahun-tahun lalu & tahun berjalan tampil sebagai baris hitungan di ekuitas). Belum ada Pindah Barang antar gudang dan arus kas.
 - **Skrip regresi** memakai basis data yang sama dengan data contoh (bersih-bersih berbasis waktu mulai uji) dan menyetel `UJI_TANPA_SESI=1` agar aksi server bisa dipanggil tanpa HTTP — pintu ini hanya terbuka di luar `NODE_ENV=production`.
 - **Prisma 7.10.0** dipakai sengaja (bukan 8.0 rc yang merupakan CLI platform Prisma).
+
+
+## Leo dan Target & Forecast (23 Desember 2026)
+
+Leo ada pada kerangka aplikasi untuk pengguna yang sudah masuk. Tombol Tanya Leo membuka FAQ berbasis panduan statis, tanpa layanan AI dan tanpa membaca transaksi. Pencarian topik mengikuti hak efektif pengguna. Panduan peminjaman memiliki empat langkah, tujuan halaman dan sorotan isian. Riwayat maksimal 30 pesan, keadaan panel dan langkah disimpan di sessionStorage per pengguna dan sesi masuk; tombol Keluar menghapus riwayat. Tab browser pada sesi masuk yang sama berbagi keadaan melalui BroadcastChannel, tanpa menyimpan riwayat permanen di localStorage. Browser tanpa BroadcastChannel tetap mempertahankan riwayat dalam tabnya. Di HP panel diciutkan saat mengarahkan agar isian tetap terlihat. Leo tidak mengisi atau menyimpan dokumen.
+
+Menu Keuangan > Target & Forecast hanya untuk Superadmin dan Pemilik. Target per perusahaan atau gabungan disimpan terpisah untuk tiap dasar hitung (laba proyek/laba bersih), tahun, bulan/kuartal/tahun dan nomor periode. Pilih lingkup dan periode lalu Atur target. Masukkan target laba, margin dan batas aman kas tanpa pemisah ribuan. Simpan memeriksa revisi agar perubahan pengguna lain tidak tertimpa. Pengguna dengan akses perusahaan terbatas tidak dapat memakai target gabungan.
+
+Realisasi berbasis akrual dari jurnal, tanpa jurnal penutup. Laba proyek memakai semua pendapatan dan beban bertanda proyek. Laba bersih mencakup seluruh jurnal perusahaan dan mempunyai rincian per perusahaan. Target tidak mengubah jurnal. Tren selalu menampilkan tahun terpilih; target dibagi merata pada bulan periode yang dipilih.
+
+Forecast memakai rata-rata maksimal tiga bulan selesai terakhir. Tahun lalu yang memiliki transaksi memberi faktor musiman dibatasi 0,5 sampai 1,5; rentang = dua kali simpangan absolut rata-rata, bukan interval keyakinan statistik. Potensi pipeline ditampilkan terpisah dengan bobot asumsi 30% untuk penawaran dan 100% untuk kontrak/pesanan. Rincian proyek dibatasi 500 dan pipeline ditampilkan maksimal 30. Ketiadaan biaya di pembukuan dapat melebihkan estimasi laba.
+
+Forecast kas delapan minggu memakai saldo kas saat ini dan sisa faktur yang sudah disetujui menurut jatuh tempo. Tidak mengasumsikan piutang lewat tempo pasti masuk. Belum mencakup gaji mendatang, pajak, rencana belanja atau tagihan tanpa jatuh tempo. Simulasi kenaikan biaya dan pembatalan pendapatan tidak disimpan.
+
+Peringatan di halaman dan lonceng: realisasi di bawah 80% target yang diprorata setelah pertengahan periode, tren turun dua bulan selesai berturut-turut, dan kas di bawah batas aman (bawaan Rp150 juta). Lonceng memeriksa saat dimuat, maksimal satu ringkasan per target per hari. Tidak ada pengiriman ke WhatsApp atau layanan luar.
+
+Migrasi baru `20261223010000_target_keuangan` menambah satu tabel tanpa mengubah pembukuan lama. Jalankan migrasi sebelum aplikasi versi ini. Pengujian tambahan: `skrip/uji-leo-target.ts` dan `skrip/uji-target-integrasi.ts`; pengujian integrasi membutuhkan database uji yang sudah dimigrasi dan di-seed.
+
+Integrasi laporan keuangan Gufinn belum aktif. Peta integrasinya tersedia di proyek riset finance tracker; endpoint Produksia yang ada saat ini melayani dproabsent.
+
+
+Arah produk Gufinn dan Produksia adalah **satu sistem dengan kanal web dan WhatsApp**, ditambah pemakaian pribadi Gufinn. Pengguna yang dipilih dapat menghubungkan akun dan memakai identitas, hak serta pembukuan bisnis yang sama. Catatan pribadi tetap terpisah dari pembukuan perusahaan. Konsep acuan dan tahapan implementasi ada di [KONSEP-GUFINN-PRODUKSIA.md](docs/KONSEP-GUFINN-PRODUKSIA.md); penghubungan akun belum aktif.
