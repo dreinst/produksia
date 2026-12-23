@@ -143,6 +143,24 @@ export type Pelanggan = Prisma.PelangganModel
  */
 export type Pemasok = Prisma.PemasokModel
 /**
+ * Model AliasPemasok
+ * Nama lain pemasok: ejaan asli di RAB dan nama kembar yang sudah disatukan (skrip/satukan-pemasok.ts). `kunci` = nama
+ * huruf kecil dengan spasi dirapikan (kunciNamaPemasok), unik supaya satu nama hanya merujuk satu pemasok.
+ */
+export type AliasPemasok = Prisma.AliasPemasokModel
+/**
+ * Model PenyatuanPemasok
+ * Keadaan sebelum tiap penyatuan pemasok, dipakai skrip/satukan-pemasok.ts --batal. `isi` bisa memuat NET, jadi tidak
+ * boleh dibaca halaman mana pun.
+ */
+export type PenyatuanPemasok = Prisma.PenyatuanPemasokModel
+/**
+ * Model PesananWaPemasok
+ * Pesanan ke vendor dari WhatsApp (skrip/impor-pesanan-wa.ts). Berasal dari chat pribadi, jadi hanya untuk Superadmin dan
+ * Pemilik (hak grade-event.kelola). Semua baris satu `chat` dalam satu `periode` diganti sekaligus tiap impor.
+ */
+export type PesananWaPemasok = Prisma.PesananWaPemasokModel
+/**
  * Model Proyek
  * Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)
  */

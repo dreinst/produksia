@@ -32,7 +32,9 @@ export type ModulLog =
   | "berkas"
   | "sdm"
   | "grade-event"
-  | "acuan-event";
+  | "acuan-event"
+  | "pemasok"
+  | "pesanan-wa";
 
 /**
  * Label dan hak lihat tambahan tiap modul. Catatan bermodul hanya terlihat bagi pemegang log-aktivitas.lihat
@@ -60,6 +62,9 @@ export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }
   "grade-event": { label: "Grade event", hakLihat: "grade-event.kelola" },
   // keterangannya tidak pernah memuat NET atau harga jual, karena Admin boleh membacanya
   "acuan-event": { label: "Acuan RAB event", hakLihat: "acuan-event.kelola" },
+  pemasok: { label: "Pemasok", hakLihat: "data-induk.lihat" },
+  // berasal dari chat pribadi: hanya Superadmin dan Pemilik, dan keterangannya cukup jumlah baris
+  "pesanan-wa": { label: "Pesanan WhatsApp", hakLihat: "grade-event.kelola" },
 };
 
 export const DAFTAR_MODUL_LOG = Object.keys(MODUL_LOG) as ModulLog[];

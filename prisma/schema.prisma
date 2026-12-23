@@ -765,6 +765,59 @@ model Pemasok {
   faktur     FakturPembelian[]
   pembayaran PembayaranPembelian[]
   barang     BarangPemasok[]
+
+  /// Bidang usaha, dipisah koma (mis. "LED, lighting"); ikut dicari di halaman Pemasok
+  bidang      String?
+  /// Jumlah acara di tahunAcara menurut RAB. RAB adalah rencana, jadi belum tentu semuanya dipakai. null = belum dihitung
+  jumlahAcara Int?
+  tahunAcara  Int?
+  alias       AliasPemasok[]
+  pesananWa   PesananWaPemasok[]
+}
+
+/// Nama lain pemasok: ejaan asli di RAB dan nama kembar yang sudah disatukan (skrip/satukan-pemasok.ts). `kunci` = nama
+/// huruf kecil dengan spasi dirapikan (kunciNamaPemasok), unik supaya satu nama hanya merujuk satu pemasok.
+model AliasPemasok {
+  id         String   @id @default(cuid())
+  pemasokId  String
+  pemasok    Pemasok  @relation(fields: [pemasokId], references: [id], onDelete: Cascade)
+  nama       String
+  kunci      String   @unique
+  dibuatPada DateTime @default(now())
+
+  @@index([pemasokId])
+}
+
+/// Keadaan sebelum tiap penyatuan pemasok, dipakai skrip/satukan-pemasok.ts --batal. `isi` bisa memuat NET, jadi tidak
+/// boleh dibaca halaman mana pun.
+model PenyatuanPemasok {
+  id         String   @id @default(cuid())
+  isi        Json
+  dibuatPada DateTime @default(now())
+}
+
+/// Pesanan ke vendor dari WhatsApp (skrip/impor-pesanan-wa.ts). Berasal dari chat pribadi, jadi hanya untuk Superadmin dan
+/// Pemilik (hak grade-event.kelola). Semua baris satu `chat` dalam satu `periode` diganti sekaligus tiap impor.
+model PesananWaPemasok {
+  id            String   @id @default(cuid())
+  periode       String
+  /// Hash chat dari bot, bukan nomor telepon
+  chat          String
+  urutan        Int
+  /// Nama resmi vendor, atau nama kontak bila diSheet = false
+  vendor        String
+  diSheet       Boolean
+  pemasokId     String?
+  pemasok       Pemasok? @relation(fields: [pemasokId], references: [id], onDelete: SetNull)
+  barang        String?
+  jumlah        String?
+  acara         String?
+  status        String?
+  pesanTerakhir String?
+  diimporPada   DateTime @default(now())
+
+  @@unique([periode, chat, urutan])
+  @@index([pemasokId])
 }
 
 /// Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)

@@ -10,6 +10,7 @@ import { buatDataIndukFormulir, hapusDataIndukFormulir } from "@/lib/aksi/dataIn
 import { wajibHak } from "@/lib/otentikasi";
 import { bolehLihatHarga, hakDataInduk, punyaHak } from "@/lib/hakAkses";
 import HalamanKategori from "@/komponen/data-induk/kategori/HalamanKategori";
+import HalamanPemasok from "@/komponen/data-induk/HalamanPemasok";
 import HalamanBarang from "@/komponen/data-induk/barang/HalamanBarang";
 import { lingkupPerusahaan, saringMilikAtauBersama, saringPerusahaan } from "@/lib/perusahaan";
 
@@ -29,6 +30,8 @@ export default async function HalamanDataInduk({
   if (entitas === "barang") return <HalamanBarang pengguna={pengguna} searchParams={searchParams} />;
   // Kategori Barang & Jasa: satu daftar pohon untuk barang dan jasa (Figma 18:3)
   if (entitas === "kelompok-barang") return <HalamanKategori pengguna={pengguna} searchParams={searchParams} />;
+  // Pemasok: bidang usaha, nama lain, dan barangnya ikut tampil dan ikut dicari
+  if (entitas === "pemasok") return <HalamanPemasok pengguna={pengguna} searchParams={searchParams} />;
   const bolehTulis = punyaHak(pengguna, hak.tulis);
   // Gudang tidak menerima harga sama sekali: kolom dan isian harga dibuang sebelum dirender (src/lib/hakAkses.ts)
   const lihatHarga = bolehLihatHarga(pengguna);
@@ -56,11 +59,6 @@ export default async function HalamanDataInduk({
         {entitas === "karyawan" && bolehTulis && (
           <Link href="/sdm/karyawan/impor" className="tombol tombol-garis">
             Impor CSV atau XLSX
-          </Link>
-        )}
-        {entitas === "pemasok" && (
-          <Link href="/data-induk/pemasok/barang" className="tombol tombol-garis">
-            Cari barang per pemasok
           </Link>
         )}
       </div>

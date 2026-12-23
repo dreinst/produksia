@@ -40,6 +40,8 @@ async function main() {
   await db.rancanganEvent.deleteMany();
   await db.acuanEvent.deleteMany();
   await db.barangPemasok.deleteMany();
+  await db.pesananWaPemasok.deleteMany();
+  await db.penyatuanPemasok.deleteMany();
   for (const [kode, margin] of [["A", 20], ["B", 15], ["C", 10], ["D", 5]] as const) {
     await db.gradeEvent.upsert({ where: { kode }, create: { kode, margin }, update: { margin, diubahOlehId: null, diubahOlehNama: null } });
   }
