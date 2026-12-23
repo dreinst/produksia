@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Ikon from "@/komponen/ui/Ikon";
-import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat, type TopikLeo } from "@/lib/leoCari";
+import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat, tawaranLeo, type TopikLeo } from "@/lib/leoCari";
 
 type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string; saran?: string[] };
 type Riwayat = { pesan: Pesan[]; buka: boolean; mini: boolean; topikId: string | null; langkah: number; pandu: boolean };
@@ -151,7 +151,7 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
   function kirim(){
     const q=teks.trim().slice(0,300);if(!q)return;
     const hasil=cariTopikLeo(q,topik), tepat=!!hasil[0] && panduanTepat(q,hasil[0]);setTeks("");
-    const jawab: Pesan[]=tepat?hasil.map(t=>({dari:"leo",teks:t.jawab,topikId:t.id})):[{dari:"leo",teks:`Maaf, belum ada panduannya untuk pertanyaan ini. ${hasil.length?"Topik terdekat":"Topik yang bisa kamu buka"}:`,saran:(hasil.length?hasil:cariTopikLeo("",topik)).map(t=>t.id)}];
+    const jawab: Pesan[]=tepat?hasil.map(t=>({dari:"leo",teks:t.jawab,topikId:t.id})):[{dari:"leo",teks:tawaranLeo(q,topik)??`Maaf, belum ada panduannya untuk pertanyaan ini. ${hasil.length?"Topik terdekat":"Topik yang bisa kamu buka"}:`,saran:(hasil.length?hasil:cariTopikLeo("",topik)).map(t=>t.id)}];
     ubahPesan(v=>({...v,topikId:tepat?hasil[0].id:null,langkah:0,pandu:false,pesan:[...v.pesan,{dari:"kamu" as const,teks:q},...jawab].slice(-30)}));
   }
   function arah(n: number){
@@ -169,7 +169,7 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
       <div className="flex items-center gap-2 p-4 border-b"><b className="flex-1">Leo · Panduan Produksia</b><button className="tombol tombol-kecil" aria-label={s.mini?"Buka panel Leo":"Ciutkan Leo"} onClick={()=>setS(v=>({...v,mini:!v.mini}))}>{s.mini?"Buka":"Ciutkan"}</button><button aria-label="Tutup Leo" className="tombol tombol-kecil" onClick={tutup}>×</button></div>
       {!s.mini && <div ref={obrolan} className="min-h-0 flex-1 p-4 space-y-3 max-h-[48dvh] overflow-y-auto">
         <p className="text-sm text-slate-500">Aku membantu cara memakai Produksia dari panduan, tanpa AI. Aku tidak melihat data transaksi.</p>
-        <div role="log" aria-live="polite" className="space-y-3">{s.pesan.map((p,i)=><div key={i} data-dari={p.dari} className={`rounded-xl p-3 text-sm ${p.dari==="kamu"?"bg-orange-50":"bg-slate-50"}`}><b>{p.dari==="kamu"?"Kamu":"Leo"}</b><p>{p.teks}</p>{p.topikId && topik.some(t=>t.id===p.topikId) && <button className="tombol-tautan mt-2" onClick={()=>setS(v=>({...v,topikId:p.topikId!,langkah:0,pandu:false}))}>Lihat langkah</button>}{p.saran && <div className="mt-2 flex flex-wrap gap-2">{topik.filter(t=>p.saran!.includes(t.id)).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}</div>)}</div>
+        <div role="log" aria-live="polite" className="space-y-3">{s.pesan.map((p,i)=><div key={i} data-dari={p.dari} className={`rounded-xl p-3 text-sm ${p.dari==="kamu"?"bg-orange-50":"bg-slate-50"}`}><b>{p.dari==="kamu"?"Kamu":"Leo"}</b><p>{p.teks}</p>{p.topikId && topik.some(t=>t.id===p.topikId) && <button className="tombol-tautan mt-2" onClick={()=>setS(v=>({...v,topikId:p.topikId!,langkah:0,pandu:false}))}>Lihat langkah</button>}{p.saran && <div className="mt-2 flex flex-wrap gap-2">{p.saran.flatMap(id=>topik.filter(t=>t.id===id)).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}</div>)}</div>
         {!s.pesan.length && <div className="flex flex-wrap gap-2">{cariTopikLeo("",topik).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}
       </div>}
       {aktif && langkah && <div className="p-4 bg-orange-50 text-sm space-y-2"><p className="font-semibold">Langkah {s.langkah+1} dari {aktif.langkah.length}</p><p>{langkah.teks}</p>{s.pandu && !diHalaman && langkah.pola && <p role="status" className="text-xs text-slate-600">Bagian ini ada di halaman dokumennya. Pilih dulu dari daftar, nanti panduannya menyusul.</p>}{s.pandu && diHalaman && belumTampil && <p role="status" className="text-xs text-slate-600">Bagian ini belum tampil di halaman. Bisa jadi belum ada dokumen yang siap untuk langkah ini.</p>}<div className="flex flex-wrap gap-2"><button className="tombol tombol-kecil tombol-utama" onClick={()=>arah(s.langkah)}>Arahkan saya</button>{s.langkah>0&&<button className="tombol tombol-kecil" onClick={()=>arah(s.langkah-1)}>Sebelumnya</button>}{s.langkah<aktif.langkah.length-1?<button className="tombol tombol-kecil" onClick={()=>arah(s.langkah+1)}>Lanjut</button>:<button className="tombol tombol-kecil" onClick={()=>setS(v=>({...v,topikId:null,pandu:false}))}>Selesai</button>}</div></div>}
