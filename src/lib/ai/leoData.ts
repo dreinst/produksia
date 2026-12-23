@@ -212,8 +212,9 @@ const umum = (kini: string): PeriodeData[] => ["bulan ini", "bulan lalu", "tahun
 const tidakYakin = (w: Waktu, kini: string): Tolak => ({ alasan: "Aku belum yakin periode yang kamu maksud, jadi angkanya belum kutampilkan. Pilih periodenya:", pilihan: tawarkan(w, [...w.periode.map((x) => x.induk), ...umum(kini)], kini) });
 
 /** Kata penunjuk waktu menurut Kimi yang tidak terpakai pembaca periode: tanda ada penunjuk waktu yang belum dikenal. */
-function waktuLain(c: Panggilan, w: Waktu): boolean {
-  const pakai = new Set(w.terpakai), biasa = /^(yang|yg|di|pada|dalam|selama|untuk|dari|per|tiap|setiap|bulan|tahun|hari|minggu|sekarang|saat|ini|sudah|belum|masih|nanti|lagi|mana|apa|berapa|paling|terbaru|terlama|terakhir|baru|jatuh|tempo|lewat|sebelumnya|se|\d+)$/;
+function waktuLain(c: Panggilan, w: Waktu, tadi: PeriodeData[] = []): boolean {
+  // pertanyaan lanjutan: Kimi boleh menyalin periode tadi yang ikut dikirim di konteks
+  const pakai = new Set([...w.terpakai, ...tadi.flatMap((x) => bacaWaktu(x.label, "2026-01-15").terpakai)]), biasa = /^(yang|yg|di|pada|dalam|selama|untuk|dari|per|tiap|setiap|bulan|tahun|hari|minggu|sekarang|saat|ini|sudah|belum|masih|nanti|lagi|mana|apa|berapa|paling|terbaru|terlama|terakhir|baru|jatuh|tempo|lewat|sebelumnya|se|\d+)$/;
   // tanggal yang disamarkan sebelum dikirim kembali sebagai "[nomor]"
   const disamarkan = /\[(nomor|disamarkan)\]/.test(c.waktu), u = bacaWaktu(c.waktu.replace(/\S*\[(nomor|disamarkan)\]\S*/g, " "), "2026-01-15");
   if (disamarkan && !w.periode.length) return true;
@@ -231,7 +232,7 @@ export function pilihPeriode(c: Panggilan, w: Waktu, lanjutan: PeriodeData[], s:
   if (!ws.length && c.lanjut && !ramal) ws = lanjutan.map((x) => ({ ...x, bentuk: "rentang", induk: x }));
   const bawaan = !ws.length;
   if (bawaan && !c.lanjut && (!/^(tidak_disebut|hari_ini|tahun_ini)$/.test(c.periode) || waktuLain(c, w)) && !(sifat.waktu === "kini" && !c.waktu)) return tidakYakin(w, kini);
-  if (!bawaan && waktuLain(c, w)) return tidakYakin(w, kini);
+  if (!bawaan && waktuLain(c, w, w.periode.length ? [] : lanjutan)) return tidakYakin(w, kini);
 
   if (sifat.waktu === "kini") {
     const hariIni = ws.every((x) => x.dari === kini && x.sampai === kini) || (c.alat === "stok" && ws.every((x) => x.sampai === kini));

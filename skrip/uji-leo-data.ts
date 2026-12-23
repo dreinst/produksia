@@ -95,6 +95,14 @@ async function utama() {
     assert.ok(!/Rp/.test(h.teks) && !h.tabel && h.pilihan?.length, `${t}: ${h.teks}`);
     for (const x of h.pilihan!) assert.match((await tanya("PEMILIK", x.tanya)).teks, /Rp|Belum ada transaksi/, `${t} > ${x.tanya}`);
   }
+  // lanjutan: Kimi menyalin periode dari konteks ke `waktu`; periode lain yang tidak pernah disebut tetap ditolak
+  balas = pilih({ alat: "laba_rugi", fokus: "laba", waktu: "november 2026" });
+  await tanya("PEMILIK", "laba november 2026 berapa");
+  balas = pilih({ alat: "laba_rugi", fokus: "laba", perusahaan: "smara", lanjut: true, waktu: "November 2026" });
+  assert.match((await tanya("PEMILIK", "kalau SMARA?")).teks, /SMARA, November 2026/);
+  balas = pilih({ alat: "laba_rugi", fokus: "laba", perusahaan: "smara", lanjut: true, waktu: "Oktober 2026" });
+  assert.ok(!/Rp/.test((await tanya("PEMILIK", "kalau SMARA?")).teks), "periode yang tidak disebut");
+  balas = pilih({ alat: "laba_rugi", fokus: "laba", periode: "tahun_ini" });
   assert.match((await tanya("PEMILIK", "laba berapa")).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
 
   /* 1c. ukuran yang diminta berbeda dari alat pilihan Kimi: tanpa angka */
