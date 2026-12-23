@@ -150,8 +150,11 @@ export type OpsiLeo = {
   ai?: boolean;
 };
 
-export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): JawabanLeo {
-  const ada = (...id: string[]) => id.filter((x) => topik.some((t) => t.id === x));
+/** "Siapa yang masih ngutang ke kita" menanyakan piutang, padahal kata "utang" sendiri dicari di Laporan Hutang. */
+const arahkanUtang = (s: string) => s.replace(/\b(ng|ber)?h?utang(nya)? (ke|sama|pada) (kita|kami)\b/gi, "piutang pelanggan");
+
+export function jawabLeo(mentah: string, topik: TopikLeo[], opsi: OpsiLeo = {}): JawabanLeo {
+  const teks = arahkanUtang(mentah), ada = (...id: string[]) => id.filter((x) => topik.some((t) => t.id === x));
   const kelompok = BAGIAN.map(([judul, id]) => ({ judul, saran: ada(...id.split(" ")).slice(0, 3) })).filter((k) => k.saran.length);
   const contoh = kelompok.map((k) => k.saran[0]).slice(0, 5);
   const jawab = (maksud: Maksud, isi: string, saran: string[] = [], lain: Partial<JawabanLeo> = {}): JawabanLeo => ({ maksud, teks: isi, saran: [...new Set(saran)], ...lain });
