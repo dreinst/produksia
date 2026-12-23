@@ -3,6 +3,7 @@ import { topikUntuk } from "@/lib/leo";
 import { kimiAktif } from "@/lib/ai/kimi";
 import { pakaiJatah } from "@/lib/ai/batasLeo";
 import { jawabLeoAi, type PesanLalu } from "@/lib/ai/leoKimi";
+import { sesiPermintaan } from "@/lib/ai/leoData";
 
 /*
  * Pertanyaan untuk Leo yang memakai AI. Hak dan daftar topik selalu dihitung ulang dari sesi, tidak pernah dari badan
@@ -50,10 +51,11 @@ export async function POST(request: Request) {
         langkah: Number.isInteger(isi?.langkah) ? Math.max(0, Number(isi!.langkah)) : 0,
         // halaman ditutup atau permintaannya dibatalkan: panggilan ke Kimi ikut berhenti dan tempatnya langsung kosong
         batal: request.signal,
+        sesi: sesiPermintaan(penggunaSaatIni),
       },
       () => pakaiJatah(pengguna.id),
     );
-    return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran }, { headers: TANPA_SIMPAN });
+    return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran, tabel: hasil.tabel, sumber: hasil.sumber }, { headers: TANPA_SIMPAN });
   } catch (kesalahan) {
     // hanya jenis galatnya, supaya isi pertanyaan tidak ikut tertulis
     console.error("[leo]", kesalahan instanceof Error ? kesalahan.name : "galat tidak dikenal");

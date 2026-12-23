@@ -7,6 +7,7 @@
  * Prompt tidak memuat rahasia: kalaupun bocor, isinya hanya panduan yang memang boleh dilihat penanyanya.
  */
 import { samarkan, saringPercakapan } from "@/lib/ai/samarkan";
+import { bolehTanyaData, jawabData, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";
 import { cariTopikLeo, cocokHalaman, KATA_UMUM, type TopikLeo } from "@/lib/leoCari";
@@ -15,9 +16,9 @@ import { PEMBETULAN } from "@/lib/leoPilihan";
 import { menuBagian } from "@/lib/menu";
 
 export type PesanLalu = { dari: "kamu" | "leo"; teks: string; topikId?: string };
-export type TanyaLeo = { tanya: string; riwayat: PesanLalu[]; path: string; topikTerakhir?: string | null; langkah?: number; batal?: AbortSignal };
+export type TanyaLeo = { tanya: string; riwayat: PesanLalu[]; path: string; topikTerakhir?: string | null; langkah?: number; batal?: AbortSignal; /** diisi rute: sumber sesi untuk alat baca data */ sesi?: SumberSesi };
 /** `cara` hanya untuk pengukuran: dijawab aturan, dijawab Kimi, atau kembali ke cara lama beserta alasannya. */
-export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string };
+export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string; tabel?: JawabanData["tabel"]; sumber?: JawabanData["sumber"] };
 
 const JENIS = ["panduan", "obrolan", "data", "luar", "aturan", "belum"] as const;
 type Jenis = (typeof JENIS)[number];
@@ -322,6 +323,8 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   const bentuk = tanpaBentuk(p.tanya), asli = p.tanya;
   if (bentuk) p = { ...p, tanya: bentuk };
   const j = jawabLeo(p.tanya, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
+  // pemegang alat baca tidak diberi tahu "aku tidak melihat data transaksi"
+  if (p.sesi && bolehTanyaData(pengguna)) j.teks = j.teks.replace("aku tidak melihat data transaksi", "aku bisa membaca angka Produksia tanpa mengubahnya");
   const lama = (cara: string, catatan = ""): HasilLeo => ({ teks: catatan ? `${j.teks}\n\n${catatan}` : j.teks, topikId: j.topikId, langkah: j.langkah, saran: j.saran, cara });
   // Sandi, PIN, OTP, atau token yang mungkin ikut tertulis: tidak dikirim ke mana pun, juga bila aturannya sudah punya jawaban.
   if (saringPercakapan([...p.riwayat.filter((r) => r.dari === "kamu").slice(-1).map((r) => r.teks), asli]).at(-1) === null) {
@@ -329,10 +332,26 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   }
   // jawaban panduan sudah tetap, jadi tidak perlu dirangkai Kimi
   if (bentuk && (j.maksud === "panduan" || j.maksud === "pilihan")) return lama("aturan: bentuk");
+  // Superadmin dan Pemilik: pertanyaan angka dijawab dari alat baca. null berarti ternyata bukan pertanyaan data.
+  const tanyaLalu = p.riwayat.filter((r) => r.dari === "kamu").map((r) => r.teks), sesi = p.sesi && bolehTanyaData(pengguna) ? p.sesi : null;
+  const batasData = (b: "menit" | "hari"): HasilLeo => ({ teks: b === "menit" ? "Kamu bertanya terlalu cepat. Coba lagi semenit lagi." : "Jatah pertanyaan AI-mu hari ini habis. Buka halaman laporannya langsung.", saran: [], cara: "batas" });
+  const data = async (): Promise<HasilLeo | null> => {
+    const r = await jawabData(sesi!, { tanya: p.tanya, sebelumnya: tanyaLalu, batal: p.batal });
+    if (!r) return null;
+    if ("gagal" in r) return { teks: "Aku belum bisa membaca angkanya sekarang. Coba lagi sebentar lagi, atau buka halaman laporannya.", saran: cariTopikLeo(p.tanya, topik).slice(0, 2).map((t) => t.id), cara: `data: gagal ${r.gagal}` };
+    return { ...r, saran: [] };
+  };
+  const sudahData = !!sesi && (j.maksud === "data" || tampakData(p.tanya, tanyaLalu));
+  if (sudahData) {
+    const b = jatah();
+    if (b) return batasData(b);
+    const r = await data();
+    if (r) return r;
+  }
   // pertanyaan yang isinya hanya nomor atau token tidak ada gunanya dikirim
   if (putusanAturan(j, p.tanya, topik) || !samarkan(p.tanya).replace(/\[(nomor|email|disamarkan)\]/g, "").trim()) return lama("aturan");
 
-  const batas = jatah();
+  const batas = sudahData ? null : jatah();
   if (batas) return lama("batas", batas === "menit" ? "(Kamu bertanya terlalu cepat, jadi ini dari panduan biasa. Coba lagi semenit lagi.)" : "(Jatah pertanyaan AI-mu hari ini habis, jadi ini dari panduan biasa.)");
 
   const menu = menuBagian(pengguna).bagian.flatMap((b) => b.grup.flatMap((g) => g.tautan.map((m) => ({ href: m.href, label: m.label, grup: g.judul }))));
@@ -350,6 +369,8 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   const milik = id.map((i) => topik.find((t) => t.id === i)!);
   const tanyaOwner = PEMEGANG_PENUH.has(pengguna.peran) ? "" : " Tanyakan ke Owner.";
   if (x.jenis === "data") {
+    const r = sesi && !sudahData ? await data() : null;
+    if (r) return r;
     const halaman = id.filter((i) => dekat.some((t) => t.id === i) && i !== "cari-dokumen").slice(0, 2);
     return { teks: halaman.length ? "Aku belum bisa membaca angka atau isi data, tetapi halamannya bisa kamu buka:" : `Aku belum bisa membaca angka atau isi data.${tanyaOwner}`, saran: halaman, cara: "kimi: data" };
   }

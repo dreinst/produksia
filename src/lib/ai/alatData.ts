@@ -8,7 +8,6 @@ import type { PrismaClient } from "@/prisma-klien/client";
 import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
 import { punyaHak } from "@/lib/hakAkses";
 import { D, format, jumlahkan, type Desimal } from "@/lib/uang";
-import { samarkan } from "@/lib/ai/samarkan";
 import { labelTanggal, type PeriodeData } from "@/lib/ai/periodeData";
 import { bacaPeriode, hitungLabaRugi } from "@/lib/laporan";
 import { labaRugiKas } from "@/lib/basisKas";
@@ -54,8 +53,14 @@ export const rp = (v: Desimal | number): string => (D(v).lt(0) ? `-Rp ${format(D
 const uangnya = (label: string, v: Desimal | number): Fakta => ({ label, satuan: "Rp", angka: D(v).toNumber(), teks: rp(v) });
 const banyak = (label: string, n: number, satuan: string): Fakta => ({ label, satuan: "", angka: n, teks: `${format(n)} ${satuan}` });
 const persen = (label: string, v: Desimal | null, kosong = "belum bisa dihitung"): Fakta => ({ label, satuan: "%", angka: v ? v.toNumber() : null, teks: v ? `${format(v.toDecimalPlaces(2))}%` : kosong });
-/** Nama dari basis data untuk ditampilkan: nomor, email, sandi, dan alamat web disamarkan. */
-export const bersihNama = (n: string): string => samarkan(n.replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[tautan]")).replace(/\s+/g, " ").trim().slice(0, 80);
+const TANGGAL = /^(?:\d{4}[-./ ]\d{1,2}[-./ ]\d{1,2}|\d{1,2}[-./ ]\d{1,2}[-./ ]\d{4})$/;
+/**
+ * Nama dari basis data untuk ditampilkan ke penanya. Nama tidak pernah dikirim ke Kimi (lihat leoData.ts), jadi di sini
+ * cukup menutup nomor telepon atau rekening, email, dan alamat web. samarkan() tidak dipakai karena menutup seluruh nama
+ * seperti "Pin enamel" atau "Rigging 12000 x 6000".
+ */
+export const bersihNama = (n: string): string =>
+  n.normalize("NFKC").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[tautan]").replace(/[^\s@]+@[^\s@]+/g, "[email]").replace(/\+?\(?\d(?:[ .()/-]{0,2}\d){7,}/g, (x) => (TANGGAL.test(x) ? x : "[nomor]")).replace(/[\s\p{Cc}\p{Cf}]+/gu, " ").trim().slice(0, 80);
 const kata = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const cocok = (nama: string, cari: string) => {
   const n = nama.toLowerCase();
@@ -73,7 +78,7 @@ async function labaRugi(k: KonteksAlat): Promise<IsiAlat> {
   const beban = l.totalBebanPokok.plus(l.totalBebanLain), margin = l.totalPendapatan.gt(0) ? l.labaBersih.div(l.totalPendapatan).mul(100) : null;
   const pilihPendapatan = k.p.fokus === "pendapatan";
   if (k.p.basis === "kas") {
-    const s = await labaRugiKas(k.klien, periode, opsi), masuk = s.totalPendapatan.plus(s.totalPenerimaanLain);
+    const s = await labaRugiKas(k.klien, periode, opsi), masuk = s.surplus.plus(s.totalPengeluaran); // termasuk PPN titipan, sama dengan "diterima" di halamannya
     return {
       fakta: {
         laba: uangnya(s.surplus.lt(0) ? "Defisit basis kas" : "Laba basis kas", s.surplus),
@@ -239,7 +244,7 @@ async function proyek(k: KonteksAlat): Promise<IsiAlat> {
     diterima: ["Sudah diterima", (b) => b.ringkasan.diterima, xs],
     piutang: ["Piutang", (b) => b.ringkasan.piutang, xs],
   };
-  const pilih = NILAI[k.p.fokus] ?? NILAI.kontrak, untuk = satu ? ` proyek ${bersihNama(satu.nama)}` : " semua proyek yang cocok";
+  const pilih = NILAI[k.p.fokus] ?? NILAI.kontrak, untuk = satu && k.p.cari ? ` proyek ${bersihNama(satu.nama)}` : k.p.cari ? " proyek yang cocok" : " proyek";
   const jumlahDari = (kunci: string) => jumlahkan(NILAI[kunci][2].map(NILAI[kunci][1]));
   const dasar = jumlahkan(berAnggaran.map((b) => b.ringkasan.pendapatanRencana)), marginnya = jumlahDari("margin");
   const nama = LABEL_STATUS_PROYEK as Record<string, string>;
