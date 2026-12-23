@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { catatPerubahanRekening, type Rekening } from "@/lib/rekening";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@/prisma-klien/client";
-import { pastikanNamaPemasokBebas } from "@/lib/pemasok";
+import { jagaNamaPemasok } from "@/lib/pemasok";
 import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir } from "@/lib/statusFormulir";
 import { BIDANG_HARGA_BARANG, BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
@@ -568,7 +568,6 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   jagaTambahBarangTerbatas(slug, pengguna, dataFormulir, data);
   await jagaBidangBerhak(config, pengguna, dataFormulir, data, null);
   validasiKhusus(slug, data);
-  if (slug === "pemasok") await pastikanNamaPemasokBebas(db, data.nama, null);
   await periksaPemilik(slug, null, data, null);
   if (slug === "karyawan") {
     // rekening yang diisi saat membuat karyawan juga dicatat dan perlu verifikasi (temuan tinjau T2 no. 4)
@@ -591,6 +590,11 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
       });
     }
     if (diminta) revalidatePath("/persetujuan");
+  } else if (slug === "pemasok") {
+    await db.$transaction(async (tx) => {
+      await jagaNamaPemasok(tx, data.nama, null);
+      await tx.pemasok.create({ data: data as Prisma.PemasokUncheckedCreateInput });
+    });
   } else {
     await delegasi(config.model).create({ data });
   }
@@ -611,7 +615,6 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
   if (slug === "barang") await jagaGantiJenisBarang(id, data, lama);
   if ("indukId" in data && data.indukId === id) throw new Error("Data tidak bisa menjadi induk dirinya sendiri");
   validasiKhusus(slug, data);
-  if (slug === "pemasok") await pastikanNamaPemasokBebas(db, data.nama, id);
   await periksaPemilik(slug, id, data, lama);
   if (slug === "karyawan" && lama) pastikanKolomAbsenTetap(lama as Record<string, unknown>, data);
   if (slug === "proyek" && lama && typeof data.status === "string" && data.status !== lama.status) {
@@ -639,6 +642,11 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
     });
   } else if (slug === "barang") {
     await ubahBarangDenganRiwayatHarga(pengguna, id, data);
+  } else if (slug === "pemasok") {
+    await db.$transaction(async (tx) => {
+      await jagaNamaPemasok(tx, data.nama, id);
+      await tx.pemasok.update({ where: { id }, data: data as Prisma.PemasokUncheckedUpdateInput });
+    });
   } else {
     await delegasi(config.model).update({ where: { id }, data });
   }

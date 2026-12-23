@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@/prisma-klien/client";
+import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { muatBarangPemasok } from "@/lib/barangPemasok";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import { aliasBeda, kunciNamaPemasok } from "@/lib/namaPemasok";
@@ -61,11 +61,26 @@ export async function muatDaftarPemasok(klien: PrismaClient, pengguna: PenggunaS
 }
 
 /**
- * Nama pemasok baru atau yang diganti tidak boleh sama dengan nama lain milik pemasok lain, supaya nama kembar yang sudah
- * disatukan tidak muncul lagi.
+ * Dipanggil di dalam transaksi, sebelum pemasok dibuat atau diubah. Namanya tidak boleh sama dengan nama utama maupun nama
+ * lain pemasok lain, tanpa membedakan huruf besar kecil dan spasi berlebih. Tabelnya dikunci lebih dulu supaya dua simpanan
+ * serentak, atau skrip penyatuan, tidak saling melewati pemeriksaan ini.
+ * Pemasok yang namanya tidak berubah selalu lolos, jadi data lama yang terlanjur kembar tetap bisa diubah teleponnya.
+ * Saat namanya diganti, nama lama dicatat sebagai nama lain: RAB lama masih menyebutnya, dan skrip penyatuan memakainya
+ * untuk mengenali pemasok ini.
  */
-export async function pastikanNamaPemasokBebas(klien: Pick<PrismaClient, "aliasPemasok">, nama: unknown, id: string | null): Promise<void> {
+export async function jagaNamaPemasok(tx: Prisma.TransactionClient, nama: unknown, id: string | null): Promise<void> {
   if (typeof nama !== "string") return;
-  const a = await klien.aliasPemasok.findUnique({ where: { kunci: kunciNamaPemasok(nama) }, select: { pemasokId: true, pemasok: { select: { kode: true, nama: true } } } });
+  await tx.$executeRaw`LOCK TABLE "Pemasok" IN SHARE ROW EXCLUSIVE MODE`;
+  const kunci = kunciNamaPemasok(nama);
+  const semua = await tx.pemasok.findMany({ select: { id: true, kode: true, nama: true }, orderBy: { kode: "asc" } });
+  const lama = semua.find((p) => p.id === id);
+  if (lama && kunciNamaPemasok(lama.nama) === kunci) return;
+  const kembar = semua.find((p) => p.id !== id && kunciNamaPemasok(p.nama) === kunci);
+  if (kembar) throw new Error(`"${nama.trim()}" sudah dipakai pemasok ${kembar.nama} (${kembar.kode}); pakai pemasok itu`);
+  const a = await tx.aliasPemasok.findUnique({ where: { kunci }, select: { pemasokId: true, pemasok: { select: { kode: true, nama: true } } } });
   if (a && a.pemasokId !== id) throw new Error(`"${nama.trim()}" sudah tercatat sebagai nama lain dari ${a.pemasok.nama} (${a.pemasok.kode}); pakai pemasok itu`);
+  if (!lama) return;
+  const kunciLama = kunciNamaPemasok(lama.nama);
+  if (semua.some((p) => p.id !== lama.id && kunciNamaPemasok(p.nama) === kunciLama)) return;
+  await tx.aliasPemasok.createMany({ data: [{ pemasokId: lama.id, nama: lama.nama, kunci: kunciLama }], skipDuplicates: true });
 }

@@ -77,7 +77,9 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
   const alias = new Map((await tx.aliasPemasok.findMany()).map((a) => [a.kunci, a.pemasokId]));
   const kelompok: Kelompok[] = [];
   const log: { nomor: string; keterangan: string; entitasId: string }[] = [];
-  const hilang: string[] = [];
+  const hilang: string[] = [], dilewati: string[] = [];
+  // pemasok hasil penyatuan sebelumnya tetap yang dipertahankan, walau ada nama kembar baru berkode lebih awal
+  const pernahTarget = new Set((await tx.penyatuanPemasok.findMany({ select: { isi: true } })).flatMap((r) => (r.isi as unknown as Kelompok[]).map((k) => k.targetId)));
   const n = { satu: 0, hapus: 0, nama: 0, bidang: 0, acara: 0, alias: 0, pindah: 0, barangKembar: 0 };
 
   for (const v of b.vendor) {
@@ -86,10 +88,16 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
     // sudah disatukan pada jalan sebelumnya: namanya tinggal alias (dan mungkin sudah diganti orang)
     const lewatAlias = new Set([...kunciGabung].flatMap((k) => alias.get(k) ?? []));
     const pemilikAlias = semua.filter((p) => lewatAlias.has(p.id) && !anggota.includes(p));
-    if (pemilikAlias.length + (anggota.length ? 1 : 0) > 1) throw new Error(`${v.nama}: sebagian namanya sudah menjadi nama lain dari ${pemilikAlias.map((p) => `${p.nama} (${p.kode})`).join(", ")}; perbaiki berkas daftarnya`);
+    if (pemilikAlias.length + (anggota.length ? 1 : 0) > 1) {
+      // mis. pemasoknya diganti nama orang; belum tentu masih vendor yang sama, jadi tidak digabung dan vendor lain tetap jalan
+      dilewati.push(`${v.nama}: sebagian namanya sudah menjadi nama lain dari ${pemilikAlias.map((p) => `${p.nama} (${p.kode})`).join(", ")}, sedangkan ${anggota.map((p) => `${p.nama} (${p.kode})`).join(", ")} masih berdiri sendiri`);
+      continue;
+    }
     anggota.push(...pemilikAlias);
     if (anggota.length === 0) { hilang.push(v.nama); continue; }
-    const target = anggota.find((p) => lewatAlias.has(p.id)) ?? anggota.find((p) => kunci(p.nama) === kunci(v.nama)) ?? anggota[0];
+    // urutan pilihan: hasil penyatuan sebelumnya, pemilik nama lain, lalu yang namanya sama dengan vendornya
+    const bobot = (p: (typeof anggota)[number]) => 4 * Number(pernahTarget.has(p.id)) + 2 * Number(lewatAlias.has(p.id)) + Number(kunci(p.nama) === kunci(v.nama));
+    const target = anggota.reduce((a, p) => (bobot(p) > bobot(a) ? p : a));
     const sumber = anggota.filter((p) => p !== target);
 
     const ubah: Record<string, unknown> = {};
@@ -165,7 +173,8 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
   }
 
   if (hilang.length) console.log(`  LEWAT   ${hilang.length} vendor tidak ada di Pemasok: ${hilang.join(", ")}`);
-  const ringkas = `${n.satu} kelompok disatukan, ${n.hapus} nama kembar dilebur, ${n.nama} nama dirapikan, ${n.bidang} bidang diisi, ${n.acara} jumlah acara diisi, ${n.alias} nama lain dicatat, ${n.pindah} rujukan dipindah, ${n.barangKembar} barang kembar digabung`;
+  for (const d of dilewati) console.log(`  PERIKSA ${d}. Tidak digabung.`);
+  const ringkas = `${n.satu} kelompok disatukan, ${n.hapus} nama kembar dilebur, ${n.nama} nama dirapikan, ${n.bidang} bidang diisi, ${n.acara} jumlah acara diisi, ${n.alias} nama lain dicatat, ${n.pindah} rujukan dipindah, ${n.barangKembar} barang kembar digabung${dilewati.length ? `, ${dilewati.length} vendor perlu diperiksa` : ""}`;
   console.log(`Jumlah: ${ringkas}. Pemasok ${semua.length} menjadi ${semua.length - n.hapus}.`);
   if (!terapkan || kelompok.length === 0) return;
   const { id } = await tx.penyatuanPemasok.create({ data: { isi: kelompok as unknown as Prisma.InputJsonValue } });
