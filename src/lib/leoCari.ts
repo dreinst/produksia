@@ -31,34 +31,218 @@ export function langkahUntukHalaman(langkah: LangkahLeo[], sekarang: number, pat
   return lanjut === -1 ? sekarang : lanjut;
 }
 
-const KATA_UMUM = new Set(["cara", "untuk", "yang", "saya", "aku", "bisa", "bagaimana", "gimana", "mau", "ingin", "dan", "dari", "apa", "itu", "dengan", "leo", "tolong", "siapa", "ada", "saja", "gak", "nggak", "supaya", "lalu", "bikin", "langkah", "panduan"]);
-const normal = (s: string) => s.toLocaleLowerCase("id-ID").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+/** Frasa yang artinya berbeda dari gabungan katanya, disatukan sebelum dipecah per kata. */
+const FRASA: [RegExp, string][] = [
+  [/\b(purchase order)\b/g, "po"], [/\b(delivery order|surat jalan)\b/g, "suratjalan"], [/\bsales order\b/g, "pesanan"],
+  [/\b(down ?payment|uang muka)\b/g, "dp"], [/\bfollow ?up\b/g, "fu"], [/\b(stock|stok) opname?\b/g, "opname"],
+  [/\b(cash ?flow|arus kas)\b/g, "aruskas"], [/\b(profit (and )?loss|laba rugi|untung rugi)\b/g, "labarugi"],
+  [/\b(trial balance|neraca saldo)\b/g, "neracasaldo"], [/\bbalance sheet\b/g, "neraca"], [/\b(kata sandi|kata kunci)\b/g, "sandi"],
+  [/\blog ?out\b/g, "logout"], [/\bjatuh tempo\b/g, "jatuhtempo"], [/\brekening koran\b/g, "rekeningkoran"], [/\bbuku besar\b/g, "bukubesar"],
+  [/\btutup buku\b/g, "tutupbuku"], [/\bkas masuk\b/g, "kasmasuk"], [/\bkas keluar\b/g, "kaskeluar"], [/\btanda tangan\b/g, "ttd"],
+  [/\bloading out\b/g, "loadingout"], [/\bloading in\b/g, "loadingin"], [/\btindak lanjut\b/g, "fu"], [/\bperubahan modal\b/g, "perubahanmodal"],
+  [/\b(men)?jadi (so|pesanan|order)\b/g, "konversi pesanan"],
+  [/\bpetty cash\b/g, "kaskeluar"], [/\bantar pt\b/g, "antar perusahaan"],
+];
 
-/** Tindakan yang harus disebut topiknya. "hapus faktur" tidak boleh dijawab seolah-olah itu cara membuat faktur. */
-const TINDAKAN = new Set(["hapus", "batal", "batalkan", "membatalkan", "menghapus", "retur", "ganti", "ubah", "cetak", "kirim", "unduh", "ekspor", "impor", "arsip", "gabung"]);
-const kataPenting = (teks: string) => normal(teks).filter((k) => (k.length > 2 || k === "dp") && !KATA_UMUM.has(k));
-const memuat = (sumber: string[], k: string) => sumber.some((s) => s.startsWith(k) || (k.length > 3 && s.includes(k)));
+/** Kata yang tidak menentukan topik: kata tanya, sapaan, penghubung, dan cara bicara sehari-hari. */
+const KATA_UMUM = new Set(
+  ("cara untuk buat2 yang yg saya aku kamu kita kami bisa bagaimana gimana gmn gmana mau ingin pengen taruh naruh lain per dan dari apa itu ini dengan leo tolong siapa ada saja aja gak ga nggak engga tidak ngga enggak supaya biar lalu langkah panduan " +
+    "dimana mana kemana darimana di ke daerah bagian sebelah letak tempat posisi menu halaman fitur sistem cek check lihat liat ngecek melihat jika kalau kalo kl klo kapan kenapa knp mengapa kok koq ya yah dong sih deh nih tuh kan " +
+    "harus perlu mesti sudah udah udh dah belum blm masih lagi lg abis habis terus trus trs pas saat waktu sebelum sesudah setelah nanti buat pakai pake dipakai lewat oleh pada dalam atau juga jadi cuma hanya " +
+    "mulai mulainya caranya muncul munculnya keluarnya ngapain begini gini gitu begitu tahu tau kasih tahu mohon bantu minta tolongin the how to where is my i want can a an of for in please pls min kak bang mas mbak halo hai no nya berapa mana2 sampai si hari bulan minggu kemarin besok lusa sekarang tadi").split(" "),
+);
 
-/** false bila topiknya hanya kebetulan memuat sebagian kata: separuh kata atau lebih tidak dikenal, atau tindakannya berbeda. */
-export function panduanTepat(teks: string, topik: TopikLeo): boolean {
-  const kata = kataPenting(teks), sumber = [...normal(topik.tanya), ...normal(topik.kata)];
-  const lepas = kata.filter((k) => !memuat(sumber, k));
-  return kata.length > 0 && lepas.length * 2 < kata.length && !lepas.some((k) => TINDAKAN.has(k));
+/** Persamaan kata: kiri kata baku yang dipakai topik, kanan yang biasa ditulis orang. */
+const SINONIM: Record<string, string> = {
+  pelanggan: "customer customers cust client clients klien konsumen buyer pembeli costumer",
+  pemasok: "vendor vendors supplier suppliers suplier suplayer",
+  faktur: "invoice invoices inv infois fakturkan",
+  penawaran: "quotation quotations quote quot proposal",
+  pesanan: "order orderan so pesenan pesan",
+  konversi: "convert konversikan",
+  cetak: "print printing ngeprint nyetak mencetak dicetak printout",
+  pratinjau: "preview priview previu prevew",
+  unduh: "download donlot donlod dowload mengunduh export ekspor",
+  unggah: "upload aplod uplod mengunggah diupload",
+  hapus: "delete remove menghapus dihapus batal batalin batalkan membatalkan dibatalkan cancel buang",
+  ubah: "edit ganti mengganti gantiin mengubah diubah ngubah rubah revisi koreksi update betulin perbaiki memperbaiki membetulkan mengatur atur",
+  tambah: "bikin buat bikinin membuat create nambah nambahin menambah tambahin tambahkan input nginput masukin masukkan memasukkan catat nyatat catet nyatet mencatat dicatat new baru isi ngisi diisi",
+  bayar: "pembayaran payment dibayar bayaran membayar pay",
+  lunas: "pelunasan dilunasi melunasi",
+  tagih: "tagihan nagih menagih penagihan ditagih billing",
+  stok: "stock",
+  barang: "item items brg",
+  proyek: "event events acara project projek",
+  anggaran: "budget",
+  hutang: "utang",
+  kembali: "balik balikin kembalikan pengembalian mengembalikan dikembalikan pulang",
+  pinjam: "minjam minjem pinjem peminjaman meminjam dipinjam",
+  rusak: "kerusakan",
+  laporan: "report lapor laporin melaporkan",
+  setuju: "persetujuan approve approval acc disetujui setujui menyetujui",
+  ajukan: "pengajuan diajukan mengajukan submit",
+  sandi: "password pasword pass pw",
+  kirim: "pengiriman dikirim ngirim mengirim send delivery",
+  terima: "penerimaan diterima menerima nerima",
+  beli: "pembelian membeli purchase beliin",
+  jual: "penjualan menjual sales",
+  impor: "import mengimpor diimpor",
+  perusahaan: "pt company",
+  aset: "asset",
+  labarugi: "laba rugi untung keuntungan profit",
+  pendapatan: "omzet omset revenue income",
+  penyusutan: "depresiasi menyusutkan",
+  telepon: "hp telp telpon phone wa",
+  lead: "leads prospek calon",
+  konten: "content",
+  posting: "postingan post",
+  desain: "design desainer designer",
+  iklan: "ads ad beriklan",
+  kategori: "kelompok category",
+  berkas: "file files",
+  lampiran: "attachment",
+  cari: "nyari mencari search find",
+  pindah: "mindahin pindahin memindah memindahkan geser",
+  pemilik: "owner",
+  rekening: "rek",
+  kwitansi: "kuitansi",
+  opname: "so-fisik",
+  uang: "duit",
+  notifikasi: "notif",
+  pengingat: "reminder",
+  tanggal: "tgl",
+  rekonsiliasi: "cocokin cocokkan mencocokkan rekon",
+  dashboard: "dasbor beranda",
+};
+const BAKU = new Map(Object.entries(SINONIM).flatMap(([baku, lain]) => [[baku, baku], ...lain.split(" ").map((k) => [k, baku])] as [string, string][]));
+
+/** Tindakan yang harus disebut topiknya. "hapus vendor" tidak boleh dijawab seolah-olah itu cara menambah vendor. */
+const TINDAKAN = new Set(["hapus", "ubah", "retur", "cetak", "unduh", "unggah", "kirim", "impor", "arsip", "gabung"]);
+
+const pecah = (teks: string) => {
+  let s = teks.toLocaleLowerCase("id-ID").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ");
+  for (const [pola, ganti] of FRASA) s = s.replace(pola, ganti);
+  return s.split(" ").filter(Boolean);
+};
+
+/** Bentuk lain satu kata sesudah imbuhan yang lazim dilepas: "fakturnya", "ditagihin", "barang2". */
+function* bentuk(k: string) {
+  yield k;
+  const tanpaAngka = k.replace(/2$/, "");
+  const akhir = [tanpaAngka, ...["nya", "kan", "in", "an", "i"].filter((a) => tanpaAngka.endsWith(a) && tanpaAngka.length - a.length >= 4).map((a) => tanpaAngka.slice(0, -a.length))];
+  for (const x of akhir) {
+    yield x;
+    for (const a of ["di", "ke", "ng"]) if (x.startsWith(a) && x.length - a.length >= 4) yield x.slice(a.length);
+  }
 }
 
+/** Salah ketik ringan: satu huruf hilang, lebih, tertukar, atau berbeda (dua untuk kata panjang). Huruf pertama harus sama. */
+function jarak(a: string, b: string, batas: number): number {
+  if (a[0] !== b[0] || Math.abs(a.length - b.length) > batas) return Infinity;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)));
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+type Indeks = { isi: { t: TopikLeo; judul: Set<string>; semua: Set<string> }[]; bobot: Map<string, number>; tidakDikenal: number };
+const baku = (k: string) => BAKU.get(k) ?? k;
+
+function buatIndeks(topik: TopikLeo[]): Indeks {
+  const kata = (s: string) => pecah(s).filter((k) => !KATA_UMUM.has(k)).map(baku);
+  const isi = topik.map((t) => {
+    const judul = new Set(kata(t.tanya));
+    return { t, judul, semua: new Set([...judul, ...kata(t.kata)]) };
+  });
+  const jumlah = new Map<string, number>();
+  for (const x of isi) for (const k of x.semua) jumlah.set(k, (jumlah.get(k) ?? 0) + 1);
+  // kata yang ada di sedikit topik lebih menentukan daripada "tambah" atau "barang"
+  const bobot = new Map([...jumlah].map(([k, n]) => [k, Math.log(1 + isi.length / n)]));
+  return { isi, bobot, tidakDikenal: Math.log(1 + isi.length / 3) };
+}
+
+const indeksDaftar = new WeakMap<TopikLeo[], Indeks>(), indeksTopik = new WeakMap<TopikLeo, Indeks>();
+function indeks(topik: TopikLeo[]): Indeks {
+  let x = indeksDaftar.get(topik);
+  if (!x) {
+    x = buatIndeks(topik);
+    indeksDaftar.set(topik, x);
+    for (const t of topik) indeksTopik.set(t, x);
+  }
+  return x;
+}
+
+/** Kata pertanyaan yang menentukan, dalam bentuk baku. `null` = tidak dikenal topik mana pun. */
+function kataPenting(teks: string, ix: Indeks): (string | null)[] {
+  const hasil: (string | null)[] = [];
+  for (const k of pecah(teks)) {
+    // "buat faktur" berarti membuat, "harga buat klien" berarti untuk
+    if (k === "buat" && !hasil.length && ix.bobot.has("tambah")) {
+      hasil.push("tambah");
+      continue;
+    }
+    if (KATA_UMUM.has(k)) continue;
+    let ketemu: string | null | undefined;
+    for (const b of bentuk(k)) {
+      if (ix.bobot.has(baku(b))) ketemu = baku(b);
+      else if (b !== k && KATA_UMUM.has(b)) ketemu = null;
+      if (ketemu !== undefined) break;
+    }
+    if (ketemu === null) continue;
+    if (!ketemu && k.length < 3) continue;
+    if (!ketemu && k.length > 4 && !BAKU.has(k)) {
+      const batas = k.length > 8 ? 2 : 1;
+      let terdekat = batas + 1;
+      for (const calon of [...ix.bobot.keys(), ...BAKU.keys()]) {
+        if (calon.length < 5 || !ix.bobot.has(baku(calon))) continue;
+        const j = jarak(k, calon, batas);
+        if (j < terdekat) [terdekat, ketemu] = [j, baku(calon)];
+      }
+    }
+    hasil.push(ketemu ?? (TINDAKAN.has(baku(k)) ? baku(k) : null));
+  }
+  return [...new Set(hasil.filter((k) => k !== null)), ...hasil.filter((k) => k === null)];
+}
+
+/** Topik terurut dari yang paling cocok. `yakin` berlaku untuk urutan pertama. */
+function peringkat(teks: string, ix: Indeks) {
+  const kata = kataPenting(teks, ix), bobot = (k: string | null) => (k === null ? ix.tidakDikenal : (ix.bobot.get(k) ?? ix.tidakDikenal));
+  const total = kata.reduce((n, k) => n + bobot(k), 0);
+  const urut = ix.isi
+    .map((x) => {
+      const kena = kata.filter((k): k is string => k !== null && x.semua.has(k)), jumlah = kena.reduce((n, k) => n + bobot(k), 0);
+      const diJudul = kena.filter((k) => x.judul.has(k));
+      return { t: x.t, cakupan: total ? jumlah / total : 0, skor: jumlah + 0.3 * diJudul.reduce((n, k) => n + bobot(k), 0) + (x.judul.size ? diJudul.length / x.judul.size : 0), kurang: kata.some((k) => k !== null && TINDAKAN.has(k) && !x.semua.has(k)) };
+    })
+    .filter((x) => x.cakupan > 0)
+    .sort((a, b) => Number(a.kurang) - Number(b.kurang) || b.skor - a.skor);
+  const [satu, dua] = urut;
+  const kedua = !dua || dua.kurang ? 0 : dua.skor / (satu?.skor || 1);
+  // hampir semua katanya cocok, atau lebih dari separuh dan topik lain tertinggal jauh
+  const yakin = !!satu && !satu.kurang && ((satu.cakupan >= 0.7 && kedua < 0.95) || (satu.cakupan >= 0.55 && kedua < 0.6));
+  return { urut, yakin };
+}
+
+/**
+ * true bila topik ini memang menjawab pertanyaannya. false bila sebagian besar katanya tidak dikenal, tindakannya
+ * berbeda, atau ada topik lain yang sama kuat. Dalam keadaan itu Leo mengaku dan menawarkan yang terdekat.
+ */
+export function panduanTepat(teks: string, topik: TopikLeo): boolean {
+  const { urut, yakin } = peringkat(teks, indeksTopik.get(topik) ?? buatIndeks([topik]));
+  return yakin && urut[0].t === topik;
+}
+
+/**
+ * Satu topik bila yakin. Bila tidak, paling banyak empat topik terdekat untuk ditawarkan. Bila tidak ada yang dekat,
+ * topik pencarian menu, supaya tidak menawarkan panduan yang tidak berhubungan.
+ */
 export function cariTopikLeo(teks: string, topik: TopikLeo[]): TopikLeo[] {
   if (!teks.trim()) return topik.slice(0, 6);
-  const kata = kataPenting(teks);
-  const cocok = topik
-    .map((t) => {
-      const judul = normal(t.tanya), kunci = normal(t.kata);
-      return { t, skor: kata.reduce((n, k) => n + (memuat(judul, k) ? 2 : 0) + (memuat(kunci, k) ? 1 : 0), 0) };
-    })
-    .filter((x) => x.skor > 0)
-    .sort((a, b) => b.skor - a.skor);
-  // yang jauh di bawah hasil teratas biasanya hanya kebetulan memuat satu kata umum, misalnya "barang"
-  return cocok
-    .filter((x) => x.skor > cocok[0].skor * 0.6)
-    .slice(0, 4)
-    .map((x) => x.t);
+  const { urut, yakin } = peringkat(teks, indeks(topik));
+  if (yakin) return [urut[0].t];
+  const dekat = urut.filter((x) => x.cakupan >= 0.25 && x.skor > urut[0].skor * 0.6).slice(0, 4).map((x) => x.t);
+  return dekat.length ? dekat : topik.filter((t) => t.id === "cari-dokumen");
 }

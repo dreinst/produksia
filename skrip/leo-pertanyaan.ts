@@ -5,19 +5,19 @@
  */
 const MENTAH = `
 jika aku ingin cek preview di daerah mana? | pdf
-cara print invoice gimana | pdf
+cara print invoice gimana | pdf-faktur
 donlot pdf penawaran dimana ya | pdf
 mau liat tampilan pdf sebelum dikirim ke customer | pdf
 gmn cara cetak quotation | pdf
-kop surat gantinya di mana | pdf
-ukuran kertas bisa a5 ga | pdf
-invoice kok ga ada ttd nya | pdf
-download faktur | pdf
-stempel sama tanda tangan munculnya darimana | pdf
+kop surat gantinya di mana | pdf-kop
+ukuran kertas bisa a5 ga | pdf-kop
+invoice kok ga ada ttd nya | pdf-kop
+download faktur | pdf-faktur
+stempel sama tanda tangan munculnya darimana | pdf-kop
 simpan pdf ke lampiran | pdf,berkas
-cetak kwitansi pelunasan | pdf
+cetak kwitansi pelunasan | pdf-kwitansi
 print surat penawaran | pdf
-priview invoice | pdf
+priview invoice | pdf-faktur
 export pdf quotation | pdf
 bikin quotation baru | penawaran
 cara buat penawaran buat klien | penawaran
@@ -220,7 +220,67 @@ tambah user baru | -
 tolong bikinin caption | -
 resep nasi goreng | -
 `;
-export const PERTANYAAN = MENTAH.trim().split("\n").map((baris, i) => {
+/**
+ * Uji akhir kedua, ditulis sesudah kegagalan uji akhir pertama dibaca dan sebelum perbaikannya, jadi tetap bersih.
+ * Tidak dipakai menyetel.
+ */
+const MENTAH_KEDUA = `
+mau ngeprint invoice buat dikasih ke klien | pdf-faktur
+liat hasil cetakan penawaran dulu bisa ga | pdf
+download kwitansi dp | pdf-kwitansi
+ganti kop di pdf | pdf-kop
+bikin invoice | faktur
+invoice baru buat event kemarin | faktur
+quotation buat client baru | penawaran
+pesanan dari penawaran gimana caranya | pesanan
+dp klien udah masuk | dp
+klien udah transfer pelunasan | penerimaan
+surat jalan buat barang event | kirim
+retur barang dari customer | retur-jual
+supplier ngirim invoice, input dmn | faktur-beli
+bayar supplier | bayar-vendor
+retur ke vendor | retur-beli
+cek barang di gudang masih ada berapa | stok
+selisih stok fisik | penyesuaian
+minjem sound buat acara | pinjam
+kembaliin barang event | kembali
+lapor barang rusak | rusak
+nambah item baru | barang
+tambah custmer | pelanggan
+suplier baru | tambah-vendor
+ubah no rekening supplier | ubah-vendor
+siapa vendor lighting | cari-vendor
+buat rab | susun-acuan
+beli bensin dicatat dimana | kas
+uang bunga bank | kas-masuk
+laporan laba rugi | laba
+nerca | neraca
+klien yang nunggak | piutang
+utang ke supplier | hutang
+arus kas bulan ini | arus
+tutup buku tahun lalu | tutup-buku
+pph final | pajak
+cocokkan mutasi bank | rekon-bank
+import rekening koran bca | impor-mutasi
+beli laptop kantor masuk aset | aset
+tambah event | proyek
+upload kontrak klien | berkas
+hapus invoice salah input | hapus-dokumen
+edit penawaran | ubah-dokumen
+siapa yang hapus data | log
+lead dari whatsapp | lead
+follow up lead besok | tindak-lanjut
+minta desain banner | desain
+ganti pasword | sandi
+gaji kru dibayar dimana | -
+diskon pajak kendaraan | -
+hapus vendor | -
+lihat margin penawaran | -
+pesan tiket pesawat | -
+`;
+const baca = (mentah: string, akhir: (i: number) => boolean) => mentah.trim().split("\n").map((baris, i) => {
   const [tanya, topik] = baris.split(" | ");
-  return { tanya, benar: topik === "-" ? [] : topik.split(","), akhir: i % 3 === 2 };
+  return { tanya, benar: topik === "-" ? [] : topik.split(","), akhir: akhir(i) };
 });
+export const PERTANYAAN = baca(MENTAH, (i) => i % 3 === 2);
+export const PERTANYAAN_KEDUA = baca(MENTAH_KEDUA, () => true);

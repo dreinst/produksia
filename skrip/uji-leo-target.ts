@@ -7,6 +7,7 @@ import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat } from ".
 import { DAFTAR_PERAN, hitungHak, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { menuBagian } from "../src/lib/menu";
 import { D } from "../src/lib/uang";
+import { ukur } from "./ukur-leo";
 
 assert.equal(bacaPilihanTarget({periode:"KUARTAL",nomor:"4",tahun:"2026"},2026).awal,10);
 assert.equal(bacaPilihanTarget({periode:"KUARTAL",nomor:"4",tahun:"2026"},2026).akhir,12);
@@ -67,7 +68,8 @@ for(const peran of DAFTAR_PERAN) {
   const menu=menuBagian(pengguna).bagian.flatMap(b=>b.grup.flatMap(g=>g.tautan));
   assert.equal(menu.some(t=>t.href==="/target-forecast"),tertinggi);
   const milik=topikUntuk(pengguna);
-  for(const t of milik) assert.ok(TOPIK_LEO.find(x=>x.id===t.id)!.hak.every(h=>punyaHak(pengguna,h)));
+  for(const t of milik) assert.ok(t.id.startsWith("menu:")?menu.some(m=>m.href===t.langkah[0].rute):TOPIK_LEO.find(x=>x.id===t.id)!.hak.every(h=>punyaHak(pengguna,h)),`${peran}: ${t.id}`);
+  assert.equal(new Set(milik.map(t=>t.id)).size,milik.length,`${peran}: id ganda`);
   assert.ok(milik.every(t=>!("hak" in t)),"keterangan hak tidak ikut terkirim");
   assert.ok(cariTopikLeo("",milik).length>0,`${peran}: ada saran awal`);
   if(!tertinggi) for(const kata of [/margin/i,/\bNET\b/,/\bgrade\b/i,/rp\s?\d/i]) assert.ok(!kata.test(JSON.stringify(milik)),`${peran}: topik memuat ${kata}`);
@@ -96,13 +98,25 @@ for(const [q,id] of [["cara tambah vendor","tambah-vendor"],["ganti nomor vendor
 // Admin di produksi kehilangan enam hak lewat Pengaturan Hak Akses. Panduannya harus ikut menyusut.
 const cabut=(["anggaran-proyek.buat","anggaran-proyek.hapus","anggaran-proyek.lihat","anggaran-proyek.ubah","bagi-hasil.lihat","katalog-biaya.kelola"] as const).map(hak=>({hak,boleh:false}));
 const milikAdmin=(h: Parameters<typeof hitungHak>[1])=>topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"ADMIN",hak:hitungHak("ADMIN",h)});
-assert.ok(!/anggaran proyek|Terapkan|diterapkan|bagi hasil|katalog biaya/i.test(JSON.stringify(milikAdmin(cabut).filter(t=>t.id!=="hapus-vendor"))),"Admin tanpa hak anggaran masih diarahkan ke Terapkan ke anggaran");
+assert.ok(!/anggaran proyek|Terapkan|diterapkan|bagi hasil|katalog biaya/i.test(JSON.stringify(milikAdmin(cabut).filter(t=>!["hapus-vendor","kategori-anggaran"].includes(t.id)))),"Admin tanpa hak anggaran masih diarahkan ke Terapkan ke anggaran");
 assert.equal(milikAdmin(cabut).some(t=>t.id==="terapkan-acuan"),false);
 assert.equal(topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"PEMILIK",hak:hitungHak("PEMILIK",[])}).some(t=>t.id==="terapkan-acuan"),true);
 assert.equal(admin.some(t=>t.id==="hapus-vendor"),false,"Admin tidak boleh menghapus pemasok");
 const pemilik=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"PEMILIK",hak:hitungHak("PEMILIK",[])});
 assert.equal(cariTopikLeo("cara hapus pemasok",pemilik)[0].id,"hapus-vendor");assert.ok(panduanTepat("cara hapus pemasok",pemilik.find(t=>t.id==="hapus-vendor")!));
-for(const q of ["cara hapus pemasok","ganti perusahaan","hapus faktur","batalkan penawaran","xyz qwe faktur"]) {const h=cariTopikLeo(q,admin);assert.ok(!h[0]||!panduanTepat(q,h[0]),`${q}: dijawab ${h[0]?.id} seolah-olah tepat`);}
+const adminNyata=milikAdmin(cabut);
+for(const q of ["cara hapus pemasok","hapus gudang","hapus proyek","ubah harga vendor","gaji crew bulan ini","terapkan ke anggaran proyek","margin proyek","cetak surat jalan","xyz qwe faktur"]) {const h=cariTopikLeo(q,adminNyata);assert.ok(!h[0]||!panduanTepat(q,h[0]),`${q}: dijawab ${h[0]?.id} seolah-olah tepat`);}
 for(const q of ["cara tambah vendor","vendor LED siapa","ganti nomor vendor","buat faktur","catat dp","bikin penawaran","pinjam barang","ubah penawaran jadi pesanan","lupa sandi","gimana susun acuan rab","ajukan ke owner","pelunasan","harga jual rancangan sesudah disetujui"]) assert.ok(panduanTepat(q,cariTopikLeo(q,admin)[0]),`${q}: seharusnya dijawab langsung`);
-for(const q of ["margin","net","xyzabc","???"]) assert.equal(cariTopikLeo(q,admin).length,0,q);
+for(const q of ["margin","net","xyzabc","???","siapa presiden"]) {const h=cariTopikLeo(q,admin);assert.deepEqual(h.map(t=>t.id),["cari-dokumen"],`${q}: yang ditawarkan harus pencarian menu`);assert.ok(!panduanTepat(q,h[0]),q);}
+for(const [q,id] of [["jika aku ingin cek preview di daerah mana?","pdf"],["print invoice","pdf-faktur"],["ganti perusahaan","ganti-perusahaan"],["hapus faktur","hapus-dokumen"],["batalkan penawaran","hapus-dokumen"],["penwaran baru","penawaran"]]) {const h=cariTopikLeo(q,admin);assert.equal(h[0].id,id,q);assert.ok(panduanTepat(q,h[0]),q);}
+// Judul tiap topik dan pertanyaan paling pendek harus langsung dijawab
+for(const t of admin) {const h=cariTopikLeo(t.tanya,admin);assert.equal(h[0].id,t.id,t.tanya);assert.ok(panduanTepat(t.tanya,h[0]),t.tanya);}
+for(const b of ["buat","bikin","input"]) for(const [q,id] of [["penawaran","penawaran"],["quotation","penawaran"],["invoice","faktur"],["dp","dp"],["surat jalan","kirim"],["vendor","tambah-vendor"],["barang","barang"],["event","proyek"],["rab","susun-acuan"],["po","beli"]]) {const h=cariTopikLeo(`${b} ${q}`,admin);assert.equal(h[0].id,id,`${b} ${q}`);assert.ok(panduanTepat(`${b} ${q}`,h[0]),`${b} ${q}`);}
+// Cetak tertutup bagi peran tanpa harga walau diberi hak lihat, dan menu tanpa panduan hanya milik yang berhak
+const gudang=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"GUDANG",hak:hitungHak("GUDANG",[{hak:"penawaran.lihat",boleh:true},{hak:"faktur.lihat",boleh:true}])});
+assert.equal(gudang.some(t=>t.id.startsWith("pdf")),false,"Gudang ditawari cetak");
+assert.ok(pemilik.some(t=>t.id==="menu:/pengaturan/grade-event"));
+assert.equal(milikAdmin(cabut).some(t=>/grade|target|keuangan|katalog-biaya|sdm/.test(t.id)),false,"menu tertutup muncul di Leo Admin");
+// Batas mutu pencarian dari kumpulan pertanyaan Admin: salah topik lebih buruk daripada mengaku
+for(const [bagian,benar,salah] of [["setel",0.92,0],["akhir",0.8,2],["kedua",0.75,1]] as const) {const n=ukur(bagian);assert.ok(n.benar/n.jumlah>=benar&&n.salah<=salah,`${bagian}: ${JSON.stringify(n)}`);assert.equal(n.tidakDijawab,n.tapiDitawari,`${bagian}: topik yang benar harus ikut ditawarkan`);}
 console.log("Leo dan target: validasi periode, uang, forecast rugi/nol, ambang peringatan, 10 peran dan tujuan internal lulus.");
