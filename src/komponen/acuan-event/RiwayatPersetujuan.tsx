@@ -21,13 +21,14 @@ export default function RiwayatPersetujuan({ riwayat, berlakuId }: { riwayat: Pe
               <span className="font-semibold text-slate-900">Persetujuan ke-{riwayat.length - i}</span>{" "}
               {p.id === berlakuId ? <span className="lencana lencana-emerald">Berlaku</span> : <span className="lencana lencana-slate">Gugur</span>}
               <span className="mt-1 block text-slate-600">{p.disetujuiOlehNama}, {formatWaktu(p.disetujuiPada)}. Total {rp(p.totalHarga)}, NET {rp(p.totalNet)}, grade {p.gradeKode} margin {Number(p.marginPersen).toLocaleString("id-ID")}% (sebenarnya {nyata.toLocaleString("id-ID", { maximumFractionDigits: 2 })}%).</span>
+              {p.totalFee !== null && p.totalPpn !== null && <span className="mt-1 block text-slate-600">Management Fee {Number(p.feePersen).toLocaleString("id-ID")}% {rp(p.totalFee)}, PPN {Number(p.ppnPersen).toLocaleString("id-ID")}% {rp(p.totalPpn)}, Grand Total {rp(p.totalHarga.plus(p.totalFee).plus(p.totalPpn))}.</span>}
             </summary>
             <div className="bungkus-tabel mt-3">
               <table className="tabel tabel-kartu min-w-[48rem]">
                 <thead><tr><th>Kebutuhan</th><th className="text-right">Jumlah</th><th>Vendor</th><th className="text-right">NET satuan</th><th className="text-right">Harga satuan</th><th className="text-right">Harga</th></tr></thead>
                 <tbody>
                   {butir.map((b) => (
-                    <tr key={b.kunci}><td>{b.nama}</td><td className="text-right angka">{b.jumlah.toLocaleString("id-ID")} {b.satuan}</td><td>{b.vendor || "-"}</td><td className="text-right angka">{rp(b.netSatuan)}</td><td className="text-right angka">{rp(b.hargaSatuan)}</td><td className="text-right angka">{rp(b.hargaJumlah)}</td></tr>
+                    <tr key={b.kunci}><td>{b.nama}{b.ukuran ? ` (${b.ukuran})` : ""}</td><td className="text-right angka">{b.qty === undefined ? `${b.jumlah.toLocaleString("id-ID")} ${b.satuan}` : `${b.qty.toLocaleString("id-ID")} ${b.satuan} x ${b.freq!.toLocaleString("id-ID")} ${b.satuanFreq}`}</td><td>{b.vendor || "-"}</td><td className="text-right angka">{rp(b.netSatuan)}</td><td className="text-right angka">{rp(b.hargaSatuan)}</td><td className="text-right angka">{rp(b.hargaJumlah)}</td></tr>
                   ))}
                 </tbody>
               </table>

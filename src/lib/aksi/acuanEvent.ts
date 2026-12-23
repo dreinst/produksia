@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
-import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
+import { jalankanFormulir, jalankanFormulirHasil, type StatusFormulir } from "@/lib/statusFormulir";
 import { PERUSAHAAN_UTAMA, lingkupPerusahaan, pastikanAksesPerusahaan, pastikanTerakses } from "@/lib/perusahaan";
 import { BATAS_UANG_D5, kunciBarisProyek } from "@/lib/keuanganProyek";
 import { cariAtauBuatKategori, kunciNama } from "@/lib/kategoriAnggaran";
@@ -16,6 +16,9 @@ import { kirimNotifikasi, penggunaDenganHak, tanpaSuperadminKecualiKosong } from
 import { amankanNotifikasi } from "@/lib/notifikasiPersetujuan";
 import { dataAjukan, dataLangsungDisetujui, dataSetujui, dataTolak, idPenggunaTersimpan, type DataTransisi } from "@/lib/persetujuan";
 import { hitungResmi, type ButirPotret } from "@/lib/persetujuanAcuan";
+import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
+import { FEE_BAWAAN, barisTabel, hitungKaki, susunTabel, terimaTabel, type IsiContohRab, type KirimanTabel, type TabelRancangan } from "@/lib/tabelRab";
+import { pencariHarga } from "@/lib/contohRab";
 import { D, format, kali } from "@/lib/uang";
 import { AWALAN_KUNCI_ACUAN, PANJANG_CATATAN_KEMBALI, dasarHargaSah, gabungKiriman, susunButir, type Butir, type DasarHarga, type IsiAcuan, type KirimanButir, type Skala } from "@/lib/acuanEvent";
 
@@ -51,8 +54,13 @@ function bacaKepala(m: { nama?: unknown; peserta?: unknown; hari?: unknown; titi
   if (tanggalAcara && (!/^20\d\d-\d\d-\d\d$/.test(t) || Number.isNaN(tanggalAcara.getTime()) || tanggalAcara.toISOString().slice(0, 10) !== t)) throw new Error("Tanggal hari H tidak sah");
   return { nama, skala, tanggalAcara };
 }
-const json = (b: Butir[]) => b as unknown as Prisma.InputJsonValue;
+const json = (b: Butir[] | TabelRancangan) => b as unknown as Prisma.InputJsonValue;
 
+/**
+ * Isian `contoh` menentukan bentuknya: kunci ContohRab atau teks kosong (tabel kosong) menghasilkan rancangan berbentuk
+ * tabel. Tanpa isian itu yang dibuat bentuk lama yang diringkas per kebutuhan; formulirnya sudah tidak ada, tetapi
+ * jalurnya dipertahankan supaya bentuk lama tetap teruji selama rancangannya masih bisa dibuka.
+ */
 export async function buatRancangan(fd: FormData) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   const { nama, skala, tanggalAcara } = bacaKepala(Object.fromEntries(fd));
@@ -60,13 +68,24 @@ export async function buatRancangan(fd: FormData) {
   if (!acuan) throw new Error("Pilih jenis event");
   const perusahaanId = (await lingkupPerusahaan()).perusahaanId ?? PERUSAHAAN_UTAMA;
   await pastikanAksesPerusahaan(pengguna, perusahaanId);
-  const butir = susunButir(acuan.isi as unknown as IsiAcuan, skala);
+  const pilihan = fd.get("contoh");
+  let isi: { butir: Prisma.InputJsonValue; tabel?: Prisma.InputJsonValue; feePersen?: number; ppnPersen?: Prisma.Decimal };
+  let asal = "";
+  if (pilihan === null) isi = { butir: json(susunButir(acuan.isi as unknown as IsiAcuan, skala)) };
+  else {
+    const kunci = String(pilihan);
+    const contoh = kunci ? await db.contohRab.findUnique({ where: { kunci } }) : null;
+    if (kunci && contoh?.jenis !== acuan.jenis) throw new Error("Pilih RAB contoh dari jenis event yang sama");
+    const { tabel, barang } = susunTabel(contoh && { kunci: contoh.kunci, nama: contoh.nama, skala: { peserta: contoh.peserta, hari: contoh.hari, titik: contoh.titik }, isi: contoh.isi as unknown as IsiContohRab });
+    isi = { butir: json(barang), tabel: json(tabel), feePersen: FEE_BAWAAN, ppnPersen: (await ambilPengaturanPerusahaan(db, perusahaanId)).tarifPpnPersen };
+    asal = contoh ? ` dari RAB ${contoh.nama}, ${barang.length} barang` : " dari tabel kosong";
+  }
   const { id } = await db.$transaction(async (tx) => {
     const r = await tx.rancanganEvent.create({
-      data: { nama, jenis: acuan.jenis, ...skala, tanggalAcara, butir: json(butir), perusahaanId, dibuatOlehId: pengguna.id === "skrip-uji" ? null : pengguna.id, dibuatOlehNama: pengguna.nama },
+      data: { nama, jenis: acuan.jenis, ...skala, tanggalAcara, ...isi, perusahaanId, dibuatOlehId: pengguna.id === "skrip-uji" ? null : pengguna.id, dibuatOlehNama: pengguna.nama },
       select: { id: true },
     });
-    await catatAktivitas(tx, pengguna, { aksi: "BUAT", jenis: JENIS, nomor: nama, keterangan: `Rancangan ${acuan.nama} dibuat: ${skala.peserta} peserta, ${skala.hari} hari, ${skala.titik} titik`, modul: MODUL, entitasId: r.id, perusahaanId });
+    await catatAktivitas(tx, pengguna, { aksi: "BUAT", jenis: JENIS, nomor: nama, keterangan: `Rancangan ${acuan.nama} dibuat${asal}: ${skala.peserta} peserta, ${skala.hari} hari, ${skala.titik} titik`, modul: MODUL, entitasId: r.id, perusahaanId });
     return r;
   });
   revalidatePath(RUTE);
@@ -100,21 +119,24 @@ export type KirimanRancangan = {
   dasarHarga?: string; gradeKode?: string;
 };
 
+/** Dasar harga dan grade hanya dibaca dari pemegang NET; kiriman peran lain diabaikan. */
+function bacaSetelanHarga(k: { dasarHarga?: string; gradeKode?: string }, bolehNet: boolean): { dasarHarga?: DasarHarga; gradeKode?: string | null } {
+  if (!bolehNet) return {};
+  if (!dasarHargaSah(k.dasarHarga)) throw new Error("Pilih dasar harga");
+  if (k.gradeKode && !kodeGradeSah(k.gradeKode)) throw new Error("Grade tidak dikenal");
+  return { dasarHarga: k.dasarHarga, gradeKode: k.gradeKode || null };
+}
+
 export async function simpanRancangan(id: string, k: KirimanRancangan) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   const bolehNet = punyaHak(pengguna, "grade-event.kelola");
   const { nama, skala, tanggalAcara } = bacaKepala(k);
   if (!Array.isArray(k.butir)) throw new Error("Isi rancangan tidak terbaca");
-  const harga: { dasarHarga?: DasarHarga; gradeKode?: string | null } = {};
-  if (bolehNet) {
-    if (!dasarHargaSah(k.dasarHarga)) throw new Error("Pilih dasar harga");
-    if (k.gradeKode && !kodeGradeSah(k.gradeKode)) throw new Error("Grade tidak dikenal");
-    harga.dasarHarga = k.dasarHarga;
-    harga.gradeKode = k.gradeKode || null;
-  }
+  const harga = bacaSetelanHarga(k, bolehNet);
   await db.$transaction(async (tx) => {
     const r = await kunciRancangan(tx, id, k.versi, pengguna);
     pastikanBisaDiubah(r, bolehNet);
+    if (r.tabel) throw new Error("Rancangan ini berbentuk tabel. Muat ulang halaman");
     const isi = r.acuan.isi as unknown as IsiAcuan;
     const skalaBerubah = r.peserta !== skala.peserta || r.hari !== skala.hari || r.titik !== skala.titik;
     const butir = gabungKiriman(r.butir as unknown as Butir[], k.butir, {
@@ -128,6 +150,36 @@ export async function simpanRancangan(id: string, k: KirimanRancangan) {
 }
 export async function simpanRancanganFormulir(id: string, k: KirimanRancangan): Promise<StatusFormulir> {
   return jalankanFormulir(() => simpanRancangan(id, k));
+}
+
+export type KirimanTabelRancangan = Omit<KirimanRancangan, "butir"> & KirimanTabel & { feePersen?: number; ppnPersen?: number };
+
+function bacaPersen(v: unknown, label: string): number {
+  const n = typeof v === "number" ? Math.round(v * 100) / 100 : NaN;
+  if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error(`${label} harus 0 sampai 100 persen`);
+  return n;
+}
+
+/** Menyimpan rancangan berbentuk tabel, lalu mengembalikan versi barunya. Persentase fee dan PPN hanya dari pemegang NET. */
+export async function simpanTabelRancangan(id: string, k: KirimanTabelRancangan): Promise<number> {
+  const pengguna = await wajibHakAksi("acuan-event.kelola");
+  const bolehNet = punyaHak(pengguna, "grade-event.kelola");
+  const { nama, skala, tanggalAcara } = bacaKepala(k);
+  const harga = { ...bacaSetelanHarga(k, bolehNet), ...(bolehNet ? { feePersen: bacaPersen(k.feePersen, "Management Fee"), ppnPersen: bacaPersen(k.ppnPersen, "PPN") } : {}) };
+  const versi = await db.$transaction(async (tx) => {
+    const r = await kunciRancangan(tx, id, k.versi, pengguna);
+    pastikanBisaDiubah(r, bolehNet);
+    if (!r.tabel) throw new Error("Rancangan ini bukan berbentuk tabel. Muat ulang halaman");
+    const { tabel, barang } = terimaTabel(barisTabel(r.butir), r.tabel as unknown as TabelRancangan, k, { bolehNet, cariHarga: await pencariHarga(tx, r.acuan.isi as unknown as IsiAcuan, skala) });
+    const baru = await tx.rancanganEvent.update({ where: { id }, data: { nama, ...skala, tanggalAcara, ...harga, tabel: json(tabel), butir: json(barang), versi: { increment: 1 } }, select: { versi: true } });
+    await catatAktivitas(tx, pengguna, { aksi: "UBAH", jenis: JENIS, nomor: nama, keterangan: `Rancangan disimpan: ${barang.length} barang di ${tabel.bagian.length} bagian`, modul: MODUL, entitasId: id, perusahaanId: r.perusahaanId });
+    return baru.versi;
+  });
+  segarkan(id);
+  return versi;
+}
+export async function simpanTabelRancanganFormulir(id: string, k: KirimanTabelRancangan) {
+  return jalankanFormulirHasil(() => simpanTabelRancangan(id, k));
 }
 
 const KOSONGKAN_TRANSISI: DataTransisi = {
@@ -210,20 +262,26 @@ export async function setujuiRancangan(id: string, versi: number, totalDilihat: 
     if (!r.gradeKode) throw new Error("Pilih grade lalu simpan sebelum menyetujui");
     await tx.$queryRaw`SELECT 1 FROM "GradeEvent" WHERE "kode" = ${r.gradeKode} FOR SHARE`;
     const { margin } = await tx.gradeEvent.findUniqueOrThrow({ where: { kode: r.gradeKode }, select: { margin: true } });
-    const h = hitungResmi(r.butir as unknown as Butir[], r.dasarHarga as DasarHarga, margin);
-    if (h.tanpaHarga.length > 0) throw new Error(`Belum ada harga untuk ${h.tanpaHarga.map((b) => b.nama).join(", ")}. Isi NET atau hapus centangnya dulu`);
+    const h = hitungResmi(r.tabel ? barisTabel(r.butir) : (r.butir as unknown as Butir[]), r.dasarHarga as DasarHarga, margin);
+    if (h.tanpaHarga.length > 0) {
+      const nama = h.tanpaHarga.slice(0, 10).map((b) => b.nama).join(", ") + (h.tanpaHarga.length > 10 ? `, dan ${h.tanpaHarga.length - 10} lagi` : "");
+      throw new Error(`Belum ada harga untuk ${nama}. Isi NET atau ${r.tabel ? "hapus barangnya" : "hapus centangnya"} dulu`);
+    }
     if (h.butir.length === 0) throw new Error("Belum ada kebutuhan yang dipilih");
     if (h.totalHarga.gt(BATAS_UANG_D5)) throw new Error("Total harga melebihi batas Rp 10 triliun");
     if (!h.totalHarga.eq(D(totalDilihat))) throw new Error("Harga berubah sejak halaman ini dibuka, kemungkinan margin grade baru diganti. Muat ulang halaman lalu periksa lagi");
+    const kaki = r.tabel ? hitungKaki(h.totalHarga.toNumber(), Number(r.feePersen), Number(r.ppnPersen)) : null;
+    if (kaki && D(kaki.grandTotal).gt(BATAS_UANG_D5)) throw new Error("Grand Total melebihi batas Rp 10 triliun");
     await tx.persetujuanRancangan.create({
       data: {
         rancanganId: id, versi: r.versi, nama: r.nama, peserta: r.peserta, hari: r.hari, titik: r.titik, tanggalAcara: r.tanggalAcara, dasarHarga: r.dasarHarga, gradeKode: r.gradeKode, marginPersen: margin,
-        butir: h.butir as unknown as Prisma.InputJsonValue, totalNet: h.totalNet, totalHarga: h.totalHarga, disetujuiOlehId: idPenggunaTersimpan(pengguna), disetujuiOlehNama: pengguna.nama,
+        butir: h.butir as unknown as Prisma.InputJsonValue, totalNet: h.totalNet, totalHarga: h.totalHarga,
+        ...(kaki ? { tabel: r.tabel as Prisma.InputJsonValue, feePersen: r.feePersen, ppnPersen: r.ppnPersen, totalFee: kaki.fee, totalPpn: kaki.ppn } : {}), disetujuiOlehId: idPenggunaTersimpan(pengguna), disetujuiOlehNama: pengguna.nama,
       },
     });
     const transisi = r.statusPersetujuan === "MENUNGGU" ? dataSetujui(pengguna) : { ...KOSONGKAN_TRANSISI, ...dataLangsungDisetujui(pengguna) };
     await tx.rancanganEvent.update({ where: { id }, data: { ...transisi, versi: { increment: 1 } } });
-    await catatAktivitas(tx, pengguna, { aksi: "SETUJUI", jenis: JENIS, nomor: r.nama, keterangan: `Disetujui, harga resmi ${h.butir.length} kebutuhan dikunci`, modul: MODUL, entitasId: id, perusahaanId: r.perusahaanId });
+    await catatAktivitas(tx, pengguna, { aksi: "SETUJUI", jenis: JENIS, nomor: r.nama, keterangan: `Disetujui, harga resmi ${h.butir.length} ${r.tabel ? "barang" : "kebutuhan"} dikunci`, modul: MODUL, entitasId: id, perusahaanId: r.perusahaanId });
     await beritahuHasil(tx, r.statusPersetujuan === "MENUNGGU" ? r : { ...r, diajukanOlehId: null }, pengguna, "disetujui", `Disetujui oleh ${pengguna.nama}`);
   });
   segarkan(id);
@@ -249,6 +307,9 @@ export async function revisiRancanganFormulir(id: string, versi: number) {
   return jalankanFormulir(() => revisiRancangan(id, versi));
 }
 
+/** Qty dan freq ditulis terpisah untuk rancangan berbentuk tabel, supaya terbaca seperti di RAB-nya. */
+const volume = (b: ButirPotret) => (b.qty === undefined ? `${b.jumlah.toLocaleString("id-ID")} ${b.satuan}` : `${b.qty.toLocaleString("id-ID")} ${b.satuan} x ${b.freq!.toLocaleString("id-ID")} ${b.satuanFreq}`);
+
 /** Proyek yang boleh menerima rancangan: masih berjalan atau ditunda. */
 const STATUS_PENERIMA = ["BERJALAN", "DITUNDA"];
 
@@ -263,7 +324,8 @@ function segarkanProyek(id: string, proyekId: string | null) {
 }
 
 /**
- * Tiap butir di potret persetujuan menjadi satu baris anggaran proyek, memakai NET dari potret. Satuan, jumlah, dan harga
+ * Tiap butir di potret persetujuan menjadi satu baris anggaran proyek, memakai NET dari potret. Management Fee dan PPN
+ * bukan biaya, jadi tidak menjadi baris, dan Proyek.nilaiKontrak tidak diubah: Pemilik mengisinya sendiri di data proyek. Satuan, jumlah, dan harga
  * satuan ditulis di catatan karena CHECK BarisAnggaranProyek_item_check hanya mengizinkan kolomnya untuk baris item
  * Katalog Biaya. Urutan kunci: rancangan, lalu proyek. Rancangan yang sudah diterapkan ditolak, jadi klik ganda tidak
  * menggandakan baris.
@@ -289,7 +351,7 @@ export async function terapkanRancangan(id: string, versi: number, proyekId: str
       if (rencana.gt(BATAS_UANG_D5)) throw new Error(`Biaya ${b.nama} melebihi batas Rp 10 triliun`);
       return {
         kategoriId: kategori.get(kunciNama(b.kategori))!, deskripsi: [...b.nama].slice(0, 200).join(""), vendor: b.vendor || null, rencana: rencana.toFixed(2),
-        catatan: [b.catatan, `Volume ${b.jumlah.toLocaleString("id-ID")} ${b.satuan}, NET satuan Rp ${format(b.netSatuan)} (${b.asalNet})`].filter(Boolean).join(" | "), kunciSumber: `${AWALAN_KUNCI_ACUAN}${id}:${b.kunci}`.slice(0, 250),
+        catatan: [b.catatan, ...(b.ukuran ? [`Ukuran ${b.ukuran}`] : []), `Volume ${volume(b)}, NET satuan Rp ${format(b.netSatuan)} (${b.asalNet})`].filter(Boolean).join(" | "), kunciSumber: `${AWALAN_KUNCI_ACUAN}${id}:${b.kunci}`.slice(0, 250),
       };
     });
     await tx.barisAnggaranProyek.createMany({ data: baris.map((b) => ({ ...b, proyekId })) });

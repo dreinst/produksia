@@ -1,6 +1,7 @@
 import { Prisma } from "@/prisma-klien/client";
 import { netSatuan, type Butir, type DasarHarga, type HargaResmiTampil } from "@/lib/acuanEvent";
 import { pastikanMarginSah } from "@/lib/gradeEvent";
+import type { Barang } from "@/lib/tabelRab";
 import { D, jumlahkan, kali, uang, type Desimal } from "@/lib/uang";
 
 /*
@@ -29,6 +30,8 @@ export type ButirPotret = {
   asalNet: string;
   hargaSatuan: number;
   hargaJumlah: number;
+  /** Hanya ada di potret rancangan berbentuk tabel. */
+  bagian?: string; ukuran?: string; qty?: number; freq?: number; satuanFreq?: string;
 };
 export type HitunganResmi = { butir: ButirPotret[]; tanpaHarga: { kunci: string; nama: string }[]; totalNet: Desimal; totalHarga: Desimal };
 
@@ -43,8 +46,9 @@ export function hitungResmi(butir: readonly Butir[], dasar: DasarHarga, marginPe
     const harga = hargaResmi(net, marginPersen);
     hasil.push({
       kunci: b.kunci, nama: b.nama, kategori: b.kategori, satuan: b.satuan, jumlah: b.jumlah, vendor: b.vendor, catatan: b.catatan,
-      netSatuan: net, asalNet: b.netIsi !== null ? "diisi manual" : `${dasar} dari ${b.harga!.jumlahData} data`,
+      netSatuan: net, asalNet: b.netIsi !== null ? "diisi manual" : (b as Barang).asal ? "RAB contoh" : `${dasar} dari ${b.harga!.jumlahData} data`,
       hargaSatuan: harga.toNumber(), hargaJumlah: kali(b.jumlah, harga).toNumber(),
+      ...("qty" in b ? (({ bagian, ukuran, qty, freq, satuanFreq }) => ({ bagian, ukuran, qty, freq, satuanFreq }))(b as Barang) : {}),
     });
   }
   return { butir: hasil, tanpaHarga, totalNet: jumlahkan(hasil.map((b) => kali(b.jumlah, b.netSatuan))), totalHarga: jumlahkan(hasil.map((b) => b.hargaJumlah)) };
