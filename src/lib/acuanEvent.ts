@@ -3,7 +3,8 @@
  * komponen klien. Acuan dihitung dari RAB nyata di luar repo dan dimuat lewat skrip/impor-acuan-event.ts.
  *
  * Rancangan = daftar butir. Tiap butir punya jumlah dan tiga harga NET (terendah, median, tertinggi) yang sudah
- * dikalikan skala event. NET, grade, dan harga jual hanya untuk pemegang grade-event.kelola (Superadmin dan Pemilik).
+ * dikalikan skala event. NET, grade, dan margin hanya untuk pemegang grade-event.kelola (Superadmin dan Pemilik).
+ * Penyusun lain (Admin) menerima harga jual saja, dihitung di server lewat jualUntukTim.
  * Peran lain menerima ButirTim dari butirUntukTim, yang disusun dari daftar kolom yang boleh.
  */
 
@@ -145,6 +146,22 @@ export function hargaJualPratinjau(biaya: number, marginPersen: number): number 
   const bawah = BigInt(10000 - Math.round(marginPersen * 100)) * BigInt(100);
   const dua = BigInt(2);
   return Number((dua * atas + bawah) / (dua * bawah));
+}
+
+/** Harga jual untuk penyusun tanpa hak NET. `satuan` null = belum ada harga; `total` dihitung dari total NET supaya sama dengan yang dilihat Pemilik. */
+export type JualTim = { satuan: Record<string, number | null>; total: number; sementara: boolean };
+
+/** Hanya memuat hasil akhir: NET, dasar harga, kode grade, dan margin tidak ikut dikembalikan. `sementara` = grade belum ditetapkan Pemilik. */
+export function jualUntukTim(butir: readonly Butir[], dasar: DasarHarga, marginPersen: number, sementara: boolean): JualTim {
+  return {
+    satuan: Object.fromEntries(butir.map((b) => {
+      const s = netSatuan(b, dasar);
+      // dua desimal supaya harga satuan kecil dengan jumlah besar tidak melenceng
+      return [b.kunci, s === null ? null : hargaJualPratinjau(s * 100, marginPersen) / 100];
+    })),
+    total: hargaJualPratinjau(ringkasRancangan(butir, dasar).total, marginPersen),
+    sementara,
+  };
 }
 
 /** Butir untuk peran tanpa NET: disusun dari kolom yang boleh, jadi kolom baru tidak ikut terkirim tanpa sengaja. */

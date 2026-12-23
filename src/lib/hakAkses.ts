@@ -110,7 +110,7 @@ export const HAK_LAIN = [
   // Grade event: margin per grade A sampai D, grade proyek, dan panel harga jual usulan (src/lib/gradeEvent.ts).
   // HAK_TERTINGGI_SAJA: peran lain tidak melihat grade maupun persentasenya.
   "grade-event.kelola",
-  // Acuan RAB per jenis event: menyusun rancangan (kebutuhan, jumlah, vendor, timeline). NET, grade, dan harga jual di
+  // Acuan RAB per jenis event: menyusun rancangan (kebutuhan, jumlah, vendor, timeline, harga jual). NET, grade, dan margin di
   // halaman yang sama tetap menuntut grade-event.kelola (src/lib/acuanEvent.ts).
   "acuan-event.kelola",
 ] as const;
@@ -144,7 +144,7 @@ export const LABEL_HAK_LAIN: Record<(typeof HAK_LAIN)[number], string> = {
   "katalog.kelola": "Katalog harga · kelola kategori, item, paket, dan harga",
   "katalog-biaya.kelola": "Katalog biaya · tambah item dan ajukan perubahan harga ke Pemilik",
   "grade-event.kelola": "Grade event · atur margin per grade, tetapkan grade proyek, lihat harga jual usulan",
-  "acuan-event.kelola": "Acuan RAB event · susun rancangan kebutuhan, vendor, dan timeline (tanpa NET dan margin)",
+  "acuan-event.kelola": "Acuan RAB event · susun rancangan kebutuhan, vendor, dan timeline (harga jual saja, tanpa NET dan margin)",
 };
 
 export type Hak = HakDokumen | (typeof HAK_LAIN)[number];

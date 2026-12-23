@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import EditorRancangan, { type DataHarga } from "@/komponen/acuan-event/EditorRancangan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
-import { butirUntukTim, tanggalDariHariH, teksHari, type Butir, type DasarHarga, type IsiAcuan } from "@/lib/acuanEvent";
+import { butirUntukTim, jualUntukTim, tanggalDariHariH, teksHari, type Butir, type DasarHarga, type IsiAcuan, type JualTim } from "@/lib/acuanEvent";
 import { db } from "@/lib/db";
 import { punyaHak } from "@/lib/hakAkses";
 import { wajibHak } from "@/lib/otentikasi";
@@ -10,7 +10,8 @@ import { bolehAksesPerusahaan, saringAksesPerusahaan } from "@/lib/perusahaan";
 
 /*
  * Satu rancangan RAB. Yang dikirim ke peramban bergantung pada grade-event.kelola: tanpa hak itu butir dilewatkan
- * butirUntukTim dan bagian harga (NET, grade, margin, total acara nyata, peringatan berisi rupiah) tidak disusun.
+ * butirUntukTim dan bagian harga (NET, grade, margin, total acara nyata, peringatan berisi rupiah) tidak disusun,
+ * diganti harga jual hasil hitungan server. Selama Pemilik belum memilih grade, dipakai margin tertinggi.
  */
 
 const teksTanggal = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -27,6 +28,7 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
   const namaAcara = new Map(isi.proyek.map((p) => [p.kunci, p.nama]));
 
   let harga: DataHarga | null = null;
+  let jual: JualTim | null = null;
   if (lihatNet) {
     const [grade, proyek] = await Promise.all([
       db.gradeEvent.findMany({ orderBy: { kode: "asc" }, select: { kode: true, margin: true } }),
@@ -41,6 +43,10 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
       acaraNyata: isi.proyek.filter((p) => p.totalNet).map((p) => ({ nama: p.nama, peserta: p.skala.peserta, hari: p.skala.hari, titik: p.skala.titik, totalNet: p.totalNet! })),
       butir: Object.fromEntries(butir.map((b) => [b.kunci, { harga: b.harga, netIsi: b.netIsi }])),
     };
+  } else {
+    const grade = await db.gradeEvent.findMany({ select: { kode: true, margin: true } });
+    const margin = r.gradeKode ? grade.find((g) => g.kode === r.gradeKode)?.margin : grade.map((g) => g.margin).sort((a, b) => b.comparedTo(a))[0];
+    if (margin !== undefined) jual = jualUntukTim(butir, r.dasarHarga as DasarHarga, Number(margin), !r.gradeKode);
   }
 
   return (
@@ -61,6 +67,7 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
         kepala={{ nama: r.nama, peserta: r.peserta, hari: r.hari, titik: r.titik, tanggalAcara: hariH ?? "" }}
         butir={butir.map(butirUntukTim)}
         harga={harga}
+        jual={jual}
       />
 
       <div className="kartu kartu-tabel">
