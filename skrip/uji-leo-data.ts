@@ -10,7 +10,9 @@ import { db } from "@/lib/db";
 import { topikUntuk } from "@/lib/leo";
 import { jawabLeoAi, type TanyaLeo } from "@/lib/ai/leoKimi";
 import { bacaPilihan, bacaSaja, jalankanAlat, tampakData, TanpaHak, type SumberSesi } from "@/lib/ai/leoData";
-import { ALAT, bersihNama, SIFAT, type ParamAlat } from "@/lib/ai/alatData";
+import { ALAT, bersihNama, gerakProyek, SIFAT, type ParamAlat } from "@/lib/ai/alatData";
+import { bacaWaktu } from "@/lib/ai/periodeData";
+import { muatTargetKeuangan } from "@/lib/dataTargetKeuangan";
 import { hariIniWib } from "@/lib/waktu";
 import { penggunaUji } from "./ukur-leo-ai";
 import type { PeranUji } from "./leo-ai-pertanyaan";
@@ -73,6 +75,47 @@ async function utama() {
   }
   console.log(`${TANYA_DATA.length - gagal.length} dari ${TANYA_DATA.length} pertanyaan sama dengan SQL`);
   assert.equal(gagal.length, 0, `\n${gagal.join("\n")}`);
+
+  /* 1b. penanda waktu: terbaca seluruhnya, atau dilaporkan sebagai sisa supaya tidak ada angka */
+  const TERBACA: [string, ...string[]][] = [
+    ["laba 5 sampai 20 november 2026", "2026-11-05..2026-11-20"], ["laba tanggal 1-15 oktober 2026", "2026-10-01..2026-10-15"], ["laba sejak oktober 2026", "2026-10-01..2026-12-24"],
+    ["laba 3 bulan terakhir", "2026-10-01..2026-12-24"], ["laba dua bulan terakhir", "2026-11-01..2026-12-24"], ["laba 10/11/2026", "2026-11-10..2026-11-10"], ["laba bulan 11", "2026-11-01..2026-11-30"],
+    ["laba kuartal 4 2025", "2025-10-01..2025-12-31"], ["laba q2 2024", "2024-04-01..2024-06-30"], ["laba semester 1 2025", "2025-01-01..2025-06-30"], ["laba oktober 2025 sampai februari 2026", "2025-10-01..2026-02-28"],
+    ["laba 30 november 2026", "2026-11-30..2026-11-30"], ["laba februari 2024", "2024-02-01..2024-02-29"], ["laba"],
+  ];
+  for (const [tanya, ...harap] of TERBACA) {
+    const w = bacaWaktu(tanya, "2026-12-24");
+    assert.deepEqual([w.periode.map((x) => `${x.dari}..${x.sampai}`), w.sisa], [harap, []], tanya);
+  }
+  for (const t of ["laba pas lebaran", "laba minggu pertama november", "laba 31 februari 2026", "laba 10/11", "laba 1 dan 2 november 2026"]) assert.ok(bacaWaktu(t, "2026-12-24").sisa.length, `harus ada sisa: ${t}`);
+  // sampai ke jawaban: tanpa angka, dengan pilihan yang terbaca utuh oleh pembacanya sendiri
+  balas = pilih({ alat: "laba_rugi", fokus: "laba", periode: "tahun_ini" });
+  for (const t of ["laba pas lebaran berapa", "laba minggu pertama november 2026 berapa", "laba 10/11 berapa"]) {
+    const h = await tanya("PEMILIK", t);
+    assert.ok(!/Rp/.test(h.teks) && !h.tabel && h.pilihan?.length, `${t}: ${h.teks}`);
+    for (const x of h.pilihan!) assert.match((await tanya("PEMILIK", x.tanya)).teks, /Rp|Belum ada transaksi/, `${t} > ${x.tanya}`);
+  }
+  assert.match((await tanya("PEMILIK", "laba berapa")).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
+
+  /* 1c. ukuran yang diminta berbeda dari alat pilihan Kimi: tanpa angka */
+  for (const [t, p] of [
+    ["perkiraan laba bulan depan", { alat: "laba_rugi", fokus: "laba" }], ["target laba tahun ini berapa", { alat: "laba_rugi", fokus: "laba" }], ["total pembelian november 2026", { alat: "pembayaran", fokus: "ke_vendor" }],
+    ["pembayaran ke vendor november 2026", { alat: "pembelian", fokus: "total" }], ["nilai kontrak proyek 2026", { alat: "laba_rugi", fokus: "pendapatan" }], ["berapa biaya november 2026", { alat: "laba_rugi", fokus: "laba" }],
+  ] as const) {
+    balas = pilih(p);
+    const h = await tanya("PEMILIK", t);
+    assert.ok(!/Rp/.test(h.teks) && !h.tabel, `${t}: ${h.teks}`);
+  }
+
+  /* 1d. laba proyek satu tahun sama dengan realisasi di halaman Target & Forecast */
+  for (const pt of ["utama", "smara", null]) for (const tahun of [2025, 2026]) {
+    const [dariLeo, dariHalaman] = await bacaSaja(async (k) => {
+      const g = await gerakProyek({ klien: k, perusahaanId: pt, periode: { dari: `${tahun}-01-01`, sampai: `${tahun}-12-31`, label: "" } }, "");
+      const h = await muatTargetKeuangan(pt, tahun, "PROYEK", new Date(), k);
+      return [g.reduce((n, x) => n + Number(x.pendapatan) - Number(x.biaya), 0), h.bulan.reduce((n, b) => n + Number(b.laba), 0)];
+    });
+    assert.ok(Math.abs(dariLeo - dariHalaman) < 0.011 && dariHalaman !== 0, `laba proyek ${pt} ${tahun}: ${dariLeo} dan ${dariHalaman}`);
+  }
 
   /* 2. peran lain: alat tidak pernah jalan dan tidak pernah disebut ke Kimi */
   const param: ParamAlat = { fokus: "", cari: "", status: "", basis: "kas", daftar: false, urut: "terbesar" }, kini = hariIniWib(), periode = { dari: `${kini.slice(0, 4)}-01-01`, sampai: kini, label: "" };
