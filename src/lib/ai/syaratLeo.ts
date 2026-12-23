@@ -4,9 +4,9 @@
  * "harus" wajib didaftarkan di sini atau di TANPA_SYARAT; skrip/uji-leo-ai.ts memeriksanya.
  */
 export const SYARAT_LEO: Record<string, RegExp[]> = {
-  pinjam: [/foto/i, /ajukan|diajukan/i],
-  kembali: [/foto/i, /ajukan|diajukan/i],
-  rusak: [/foto/i, /ajukan|diajukan/i],
+  pinjam: [/foto/i, /ajukan|diajukan/i, /gudang/i],
+  kembali: [/foto/i, /ajukan|diajukan/i, /gudang/i],
+  rusak: [/foto/i, /ajukan|diajukan/i, /gudang/i],
   penyesuaian: [/setuju|disetujui/i],
   setuju: [/ajukan|diajukan/i, /(pengguna|orang) lain/i],
   "ajukan-acuan": [/ajukan|diajukan/i, /simpan/i],
@@ -16,14 +16,14 @@ export const SYARAT_LEO: Record<string, RegExp[]> = {
   "hapus-vendor": [/tidak bisa (dikembalikan|dibatalkan|kembali)|permanen/i],
   jurnal: [/sama|seimbang/i],
   "rekon-bank": [/impor/i],
-  "tutup-buku-langsung": [/semua perusahaan/i],
+  "tutup-buku-langsung": [/semua perusahaan/i, /terkunci|dikunci/i],
   "kru-event": [/owner/i],
   faktur: [/ajukan|diajukan/i, /setuju|disetujui/i],
   penerimaan: [/setuju|disetujui/i],
   kas: [/ajukan|diajukan/i, /setuju|disetujui/i],
   "bayar-vendor": [/setuju|disetujui/i],
   "dp-vendor": [/owner/i, /jangan|tidak|belum/i],
-  "tutup-buku": [/ajukan|diajukan/i, /setuju|menyetujui/i],
+  "tutup-buku": [/ajukan|diajukan/i, /setuju|menyetujui/i, /terkunci|dikunci/i],
 };
 
 /** Topik bukan soal uang yang menyebut "harus" atau sejenisnya hanya sebagai keterangan, bukan syarat mengerjakannya. */

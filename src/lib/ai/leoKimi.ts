@@ -363,6 +363,8 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   // Kalimatnya ditolak, tetapi topiknya juga ditemukan pencarian kata: tampilkan isi panduannya apa adanya. Topik cari-dokumen
   // selalu muncul saat tidak ada yang dekat, jadi tidak dihitung.
   const cara = `ditolak: ${teks.galat}`;
+  // topik pilihan Kimi yang tidak ditemukan pencarian kata tetap ditawarkan paling depan
+  const tawarkan = (h: HasilLeo): HasilLeo => (TIDAK_YAKIN.has(j.maksud) && !soalUang(utama) && utama.id !== "cari-dokumen" ? { ...h, saran: [...new Set([utama.id, ...h.saran])].slice(0, 4) } : h);
   if (teks.panduanAsli && !soalUang(utama)) return { teks: utama.jawab, topikId: utama.id, langkah: 0, saran: [], cara };
-  return !cocok && !soalUang(utama) && utama.id !== "cari-dokumen" && dekat.includes(utama) ? { teks: utama.jawab, topikId: utama.id, langkah: 0, saran: [], cara } : lama(cara);
+  return !cocok && !soalUang(utama) && utama.id !== "cari-dokumen" && dekat.includes(utama) ? { teks: utama.jawab, topikId: utama.id, langkah: 0, saran: [], cara } : tawarkan(lama(cara));
 }

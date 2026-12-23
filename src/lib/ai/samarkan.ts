@@ -29,7 +29,7 @@ const samakan = (teks: string) =>
 
 /* ---------- sandi, PIN, OTP, token ---------- */
 
-const RAHASIA = /^(?:kata)?(?:sandi|sndi|sandhi|pa?s+wo*r*d|pas+wo*r+d?|pas+wrod|pas+word|pas+w?o?r?t|pas+wd|paswod|paswot|pas+kode|pas+code|pas+phrase|pwd|psw?d|psw|pw|pass|pin|otp|token|secret|kredensial|credential)s?(?:nya|ku|mu|ny|q)?$/;
+const RAHASIA = /^(?:kata)?(?:sandi|sndi|sandhi|pa?s+wo*r*d|pas+wo*r+d?|pas+wrod|pas+word|pas+w?o?r?t|pas+wd|paswod|paswot|pas+kode|pas+code|pas+phrase|pwd|psw?d|psw|pw|pass|pin|otp|token|secret|kredensial|credential)s?(?:nya|ku|mu|ny|ne|na|e|q)?$/;
 /** Dua kata yang bersama-sama berarti rahasia, sesudah tulisan disamakan. */
 const RAHASIA_FRASA = /\b(?:kata ?(?:kunci|sndi|sand[iy]|rahasia)|kunci (?:api|akses|rahasia|masuk|akun)|(?:kode|nomor|angka|no) (?:otp|verif\w*|akses|rahasia|aktivasi|keamanan|masuk|login|pemulihan|unik|cvv|atm)|api ?key|cvv|cvc|(?:frasa|frase) (?:sandi|pemulihan))(?:nya|ku|mu|ne|na|e)?\b/;
 /** Kata yang boleh berada di kalimat tentang sandi. Kata lain dianggap mungkin sandinya. */
@@ -77,6 +77,8 @@ export function memuatRahasia(teks: string): boolean {
   if (/\d/.test(s.replace(/\S+/g, (k) => (/^[^\d]*$/.test(k) || (menyebutRahasia(k) && /^[a-z@$!|0-9]+$/.test(k) && !/\d{2,}$/.test(k)) ? "" : k)))) return true;
   if (/(?:=|:(?!\s*$)|"|'|“|”|‘|’|`)/.test(s)) return true;
   const kata = kataPolos(s.replace(/[-_]/g, " "));
+  // "sandinyasemangka": nilainya menempel di sebutannya
+  if (kata.some((k) => !menyebutRahasia(k) && BAGIAN_SANDI.test(k))) return true;
   // "sandi mawar ditolak", "sandiku itu mawar": kata yang tidak lazim tepat sesudah sebutannya
   const SELIP = /^(saya|aku|ku|gue|gua|gw|kami|itu|tuh|ini|adalah|nya|yang)$/;
   if (kata.some((k, i) => {

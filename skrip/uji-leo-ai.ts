@@ -86,7 +86,7 @@ async function utama() {
   }
   if (process.env.RINCI) console.log(lolos.length, lolos);
   assert.ok(lolos.length <= 6, lolos.join("\n"));
-  for (const teks of ["sandiku semangka", "sandi: admin", "pin-nya 4821 ditolak", "ganti sandi jadi lama", "login: budi / semangka", "passwordnya mawar tapi ditolak"]) assert.ok(memuatRahasia(teks), teks);
+  for (const teks of ["sandiku semangka", "sandi: admin", "pin-nya 4821 ditolak", "ganti sandi jadi lama", "login: budi / semangka", "passwordnya mawar tapi ditolak", "sandine semangka kok ora iso mlebu", "sandinyasemangka kok salah"]) assert.ok(memuatRahasia(teks), teks);
   // pertanyaan wajar: dijawab dari panduan tanpa peringatan, tidak dikirim, dan tidak menahan pertanyaan berikutnya
   for (const teks of WAJAR_SANDI) {
     terakhir = "";
@@ -163,9 +163,9 @@ async function utama() {
   balas = () => keluaran("panduan", "Isi pengambil, barang, dan foto bukti, lalu tekan Catat. Tekan Ajukan supaya diperiksa Gudang. Ada lagi yang mau ditanyakan?", ["pinjam", "margin"]);
   let h = await tanya("ADMIN", aneh);
   assert.deepEqual([h.teks, h.topikId, h.saran], ["Isi pengambil, barang, dan foto bukti, lalu tekan Catat. Tekan Ajukan supaya diperiksa Gudang.", "pinjam", []]);
-  balas = () => keluaran("panduan", "Urutannya: 1. Isi barang dan foto bukti. 2. Tekan Catat. 3. Tekan Ajukan.", ["pinjam"]);
+  balas = () => keluaran("panduan", "Urutannya: 1. Isi barang dan foto bukti. 2. Tekan Catat. 3. Tekan Ajukan supaya diperiksa Gudang.", ["pinjam"]);
   h = await tanya("ADMIN", aneh);
-  assert.equal(h.teks, "Urutannya:\n1. Isi barang dan foto bukti.\n2. Tekan Catat.\n3. Tekan Ajukan.");
+  assert.equal(h.teks, "Urutannya:\n1. Isi barang dan foto bukti.\n2. Tekan Catat.\n3. Tekan Ajukan supaya diperiksa Gudang.");
 
   // nama menu yang terpotong ditulis utuh
   balas = () => keluaran("panduan", "Buka menu Target, lalu pilih dasar laba dan periodenya.", ["target"]);
@@ -217,11 +217,11 @@ async function utama() {
   };
   const log = console.error, tertulis: string[] = [];
   console.error = (...a: unknown[]) => void tertulis.push(a.join(" "));
-  const baik = keluaran("panduan", "Isi barang dan foto bukti, tekan Catat, lalu Ajukan.", ["pinjam"]);
-  assert.deepEqual(await hitung((_, ke) => (ke === 1 ? { status: 503 } : baik)), [2, "Isi barang dan foto bukti, tekan Catat, lalu Ajukan."]);
+  const baik = keluaran("panduan", "Isi barang dan foto bukti, tekan Catat, lalu Ajukan ke Gudang.", ["pinjam"]);
+  assert.deepEqual(await hitung((_, ke) => (ke === 1 ? { status: 503 } : baik)), [2, "Isi barang dan foto bukti, tekan Catat, lalu Ajukan ke Gudang."]);
   assert.deepEqual(await hitung(() => ({ status: 500 })), [2, cadangan]);
   assert.deepEqual(await hitung(() => ({ status: 401 })), [1, cadangan]);
-  assert.deepEqual(await hitung(() => baik), [1, "Isi barang dan foto bukti, tekan Catat, lalu Ajukan."]);
+  assert.deepEqual(await hitung(() => baik), [1, "Isi barang dan foto bukti, tekan Catat, lalu Ajukan ke Gudang."]);
 
   /* 7. batas laju dan serentak */
   const kini = Date.now();
