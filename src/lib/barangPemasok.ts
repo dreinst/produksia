@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/prisma-klien/client";
+import { AWALAN_KUNCI_ACUAN } from "@/lib/acuanEvent";
 import { cocokTeks, loloskanWildcard } from "@/lib/daftar";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { saringAksesPerusahaan } from "@/lib/perusahaan";
@@ -7,6 +8,8 @@ import { saringAksesPerusahaan } from "@/lib/perusahaan";
  * Barang per pemasok menurut RAB, dari dua sumber: BarangPemasok (impor RAB lama, nama vendornya sudah dirapikan) dan
  * BarisAnggaranProyek yang diisi di aplikasi sesudahnya (nama vendor sama persis dengan nama pemasok). Baris anggaran
  * yang sudah diwakili BarangPemasok dilewati supaya tidak ganda.
+ * Baris anggaran dari rancangan acuan event (kunciSumber berawalan "acuan:") juga dilewati: isinya perkiraan, belum
+ * pernah dibeli dari vendor itu.
  * NET 0 berarti belum diisi di RAB, bukan gratis, jadi ditampilkan sebagai belum ada.
  * NET hanya untuk pemegang grade-event.kelola. Bagi peran lain kolom NET tidak dibaca dari basis data.
  */
@@ -41,7 +44,8 @@ export async function muatBarangPemasok(klien: PrismaClient, pengguna: PenggunaS
       select: { id: true, pemasokId: true, nama: true, kategori: true, satuan: true, jumlah: true, namaAcara: true, bersama: true, perluDicek: true, pemasok: { select: { nama: true } }, netSatuan: net, net },
     }),
     klien.barisAnggaranProyek.findMany({
-      where: { AND: kata.map((k) => ({ deskripsi: k })), vendor: { not: null }, barangPemasok: { none: {} }, proyek: akses },
+      // NOT saja membuang baris ber-kunciSumber null, jadi null ditulis tersendiri
+      where: { AND: [...kata.map((k) => ({ deskripsi: k })), { OR: [{ kunciSumber: null }, { NOT: { kunciSumber: { startsWith: AWALAN_KUNCI_ACUAN } } }] }], vendor: { not: null }, barangPemasok: { none: {} }, proyek: akses },
       select: { id: true, vendor: true, deskripsi: true, satuan: true, jumlah: true, kategori: { select: { nama: true } }, proyek: { select: { nama: true } }, hargaSatuan: net, rencana: net },
     }),
     klien.pemasok.findMany({ where: saringan.pemasokId ? { id: saringan.pemasokId } : {}, select: { id: true, nama: true } }),
