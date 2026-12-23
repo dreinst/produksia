@@ -25,6 +25,7 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
     const hasil = await aksi(sebelumnya, data);
     if (hasil.ok && !hasil.galat) {
       umumkanPesanSukses(nilai ? "Perubahan tersimpan." : `Pemasok ${String(data.get("nama")).trim()} ditambahkan.`, alamat);
+      window.scrollTo({ top: 0 }); // pesannya di atas halaman, tombol simpannya di bawah
       if (!nilai) selesai();
     }
     return hasil;
