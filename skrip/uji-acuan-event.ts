@@ -66,8 +66,8 @@ async function main() {
     const adaMenu = (p: PeranPengguna, href: string) => menuTerlihat(sintetis(p)).administrasi.some((g) => g.tautan.some((t) => t.href === href));
     pastikan(adaMenu("ADMIN", "/proyek/acuan-event") && !adaMenu("KASIR", "/proyek/acuan-event") && adaMenu("KASIR", "/data-induk/pemasok/barang") && !adaMenu("GUDANG", "/data-induk/pemasok/barang"), "menu sesuai hak");
     pastikan(tanpaHarga(butir).length > 0 && tanpaHarga(butir.map(butirUntukTim)).length === 0, "butir untuk tim tidak memuat harga");
-    const jt = jualUntukTim(butir, "median", 20, true);
-    pastikan(Object.keys(jt).sort().join() === "satuan,sementara,total" && jt.total === hargaJualPratinjau(ringkasRancangan(butir, "median").total, 20), "harga jual tim: total sama dengan hitungan Pemilik, tanpa NET dan margin");
+    const jt = jualUntukTim(butir, "median", 20);
+    pastikan(Object.keys(jt).sort().join() === "satuan,total" && jt.total === hargaJualPratinjau(ringkasRancangan(butir, "median").total, 20), "harga jual tim: total sama dengan hitungan Pemilik, tanpa NET dan margin");
     pastikan(butir.every((b) => (b.harga === null ? jt.satuan[b.kunci] === null : Math.abs(jt.satuan[b.kunci]! * 0.8 - b.harga.median) < 0.01)), "harga jual satuan per butir, kosong tetap kosong");
 
     console.log("=== 3. Menyusun rancangan ===");

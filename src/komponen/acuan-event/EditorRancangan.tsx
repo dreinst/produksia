@@ -11,7 +11,7 @@ import {
 
 /*
  * Editor rancangan RAB. `harga` null bagi peran tanpa grade-event.kelola: kolom dan kartu harga tidak dirender, dan
- * datanya memang tidak dikirim server. Peran itu menerima `jual` (harga jual saja, hanya dibaca). Isian memakai state, dan simpan memanggil aksi langsung (bukan <form action>)
+ * datanya memang tidak dikirim server. Peran itu menerima `jual` (harga jual saja, hanya dibaca), null selama grade belum dipilih. Isian memakai state, dan simpan memanggil aksi langsung (bukan <form action>)
  * supaya isian tetap utuh saat server menolak. Halaman memasang ulang komponen ini lewat key={versi} sesudah tersimpan.
  */
 
@@ -158,11 +158,18 @@ export default function EditorRancangan({ id, versi, terkunci, kepala: awal, but
         </section>
       )}
 
+      {!harga && !jual && (
+        <section className="kartu" data-panel="menunggu-grade">
+          <h2 className="judul-kartu">Harga jual belum ada</h2>
+          <p className="subjudul-kartu">Harga jual muncul di sini sesudah Pemilik memilih grade untuk rancangan ini. Kebutuhan, jumlah, dan vendor sudah bisa disusun.</p>
+        </section>
+      )}
+
       {jual && (
         <section className="kartu space-y-4" aria-labelledby="judul-jual" data-panel="harga-jual-tim">
           <div>
             <h2 id="judul-jual" className="judul-kartu">Perkiraan harga jual</h2>
-            <p className="subjudul-kartu">{jual.sementara ? "Harga sementara. Angkanya bisa berubah sesudah Pemilik menetapkan grade." : "Dihitung dari grade yang ditetapkan Pemilik."}</p>
+            <p className="subjudul-kartu">Dihitung dari grade yang ditetapkan Pemilik.</p>
           </div>
           <p role="note" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Pakai total ini sebagai gambaran kasar dan minta persetujuan Pemilik sebelum dikirim ke klien.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

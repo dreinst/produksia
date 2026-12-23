@@ -11,7 +11,7 @@ import { bolehAksesPerusahaan, saringAksesPerusahaan } from "@/lib/perusahaan";
 /*
  * Satu rancangan RAB. Yang dikirim ke peramban bergantung pada grade-event.kelola: tanpa hak itu butir dilewatkan
  * butirUntukTim dan bagian harga (NET, grade, margin, total acara nyata, peringatan berisi rupiah) tidak disusun,
- * diganti harga jual hasil hitungan server. Selama Pemilik belum memilih grade, dipakai margin tertinggi.
+ * diganti harga jual hasil hitungan server. Selama Pemilik belum memilih grade, harga jualnya belum ada.
  */
 
 const teksTanggal = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -43,10 +43,9 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
       acaraNyata: isi.proyek.filter((p) => p.totalNet).map((p) => ({ nama: p.nama, peserta: p.skala.peserta, hari: p.skala.hari, titik: p.skala.titik, totalNet: p.totalNet! })),
       butir: Object.fromEntries(butir.map((b) => [b.kunci, { harga: b.harga, netIsi: b.netIsi }])),
     };
-  } else {
-    const grade = await db.gradeEvent.findMany({ select: { kode: true, margin: true } });
-    const margin = r.gradeKode ? grade.find((g) => g.kode === r.gradeKode)?.margin : grade.map((g) => g.margin).sort((a, b) => b.comparedTo(a))[0];
-    if (margin !== undefined) jual = jualUntukTim(butir, r.dasarHarga as DasarHarga, Number(margin), !r.gradeKode);
+  } else if (r.gradeKode) {
+    const grade = await db.gradeEvent.findUniqueOrThrow({ where: { kode: r.gradeKode }, select: { margin: true } });
+    jual = jualUntukTim(butir, r.dasarHarga as DasarHarga, Number(grade.margin));
   }
 
   return (

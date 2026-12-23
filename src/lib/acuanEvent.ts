@@ -149,10 +149,10 @@ export function hargaJualPratinjau(biaya: number, marginPersen: number): number 
 }
 
 /** Harga jual untuk penyusun tanpa hak NET. `satuan` null = belum ada harga; `total` dihitung dari total NET supaya sama dengan yang dilihat Pemilik. */
-export type JualTim = { satuan: Record<string, number | null>; total: number; sementara: boolean };
+export type JualTim = { satuan: Record<string, number | null>; total: number };
 
-/** Hanya memuat hasil akhir: NET, dasar harga, kode grade, dan margin tidak ikut dikembalikan. `sementara` = grade belum ditetapkan Pemilik. */
-export function jualUntukTim(butir: readonly Butir[], dasar: DasarHarga, marginPersen: number, sementara: boolean): JualTim {
+/** Hanya memuat hasil akhir: NET, dasar harga, kode grade, dan margin tidak ikut dikembalikan. */
+export function jualUntukTim(butir: readonly Butir[], dasar: DasarHarga, marginPersen: number): JualTim {
   return {
     satuan: Object.fromEntries(butir.map((b) => {
       const s = netSatuan(b, dasar);
@@ -160,7 +160,6 @@ export function jualUntukTim(butir: readonly Butir[], dasar: DasarHarga, marginP
       return [b.kunci, s === null ? null : hargaJualPratinjau(s * 100, marginPersen) / 100];
     })),
     total: hargaJualPratinjau(ringkasRancangan(butir, dasar).total, marginPersen),
-    sementara,
   };
 }
 
