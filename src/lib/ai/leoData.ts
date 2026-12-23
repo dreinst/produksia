@@ -98,8 +98,8 @@ Alat dan fokusnya:
 - laba_rugi: dipakai juga untuk satu jenis biaya, misalnya bensin, listrik, atau gaji pokok, dengan fokus beban dan cari berisi jenisnya. Fokusnya laba (untung, rugi, profit), pendapatan (omzet total, pemasukan), beban (pengeluaran, biaya), laba_kotor, margin. Daftarnya per akun biaya, atau per akun pendapatan bila fokusnya pendapatan.
 - arus_kas: kenaikan, kas_awal, kas_akhir, operasi, investasi, pendanaan.
 - saldo_kas: saldo (uang kas dan bank yang ada). Daftarnya per akun.
-- piutang: total, jatuh_tempo (lewat tempo, menunggak), jumlah_faktur, jumlah_pihak. Uang yang belum dibayar klien. Daftarnya per klien.
-- utang: total, jatuh_tempo, jumlah_faktur, jumlah_pihak. Uang yang belum kita bayar ke vendor. Daftarnya per vendor.
+- piutang: total, jatuh_tempo (sudah lewat tempo, menunggak), belum_jatuh_tempo, akan_jatuh_tempo (mau jatuh tempo, atau jatuh tempo di satu waktu misalnya bulan depan), jumlah_faktur, jumlah_pihak. Uang yang belum dibayar klien. Daftarnya per klien.
+- utang: total, jatuh_tempo, belum_jatuh_tempo, akan_jatuh_tempo, jumlah_faktur, jumlah_pihak. Uang yang belum kita bayar ke vendor. Daftarnya per vendor.
 - penjualan: total, jumlah_faktur, jumlah_pihak. Pendapatan per klien.
 - pembelian: total, jumlah_faktur, jumlah_pihak. Belanja per vendor.
 - stok: jumlah, nilai, menipis (di batas minimum), jenis. Daftarnya per barang.
@@ -249,6 +249,11 @@ export function pilihPeriode(c: Panggilan, w: Waktu, lanjutan: PeriodeData[], ki
     return { xs: [bawaan ? { dari: kini, sampai: kini, label: "" } : ws[0]], asal: [], bawaan };
   }
   if (bawaan) ws = [{ ...(SEUMUR.has(c.alat) ? { dari: "2000-01-01", sampai: kini, label: SEMUA_WAKTU } : tahunIni), bentuk: "rentang", induk: tahunIni }];
+  if (c.fokus === "akan_jatuh_tempo") {
+    if (!bawaan && (ws.length > 1 || ws[0].bentuk !== "rentang")) return { ...tidakYakin(w, kini), calon: ws.map((x) => x.induk) };
+    const x = bawaan ? { dari: kini, sampai: "2099-12-31", label: `mulai ${labelTanggal(kini)}` } : { dari: ws[0].dari, sampai: ws[0].penuh ?? ws[0].sampai, label: "" };
+    return { xs: [{ ...x, label: x.label || tanggalLengkap(x) }], asal: bawaan ? [] : [ws[0]], bawaan };
+  }
   // acara yang mulai bulan depan sudah tercatat; transaksi dan saldonya belum
   const mulaiNanti = c.alat === "proyek" && /^(jumlah|kontrak|anggaran|margin|margin_persen)$/.test(c.fokus);
   if (!mulaiNanti && ws.some((x) => x.dari > kini)) return { alasan: "Periode itu belum terjadi", calon: umum(kini) };
@@ -260,7 +265,6 @@ export function pilihPeriode(c: Panggilan, w: Waktu, lanjutan: PeriodeData[], ki
     return { xs, asal: xs, bawaan };
   }
   if (sifat.waktu === "titik") {
-    if (c.fokus === "jatuh_tempo" && w.periode.length && ws.some((x) => x.bentuk === "rentang" && x.dari !== x.sampai)) return { alasan: "Tagihan yang jatuh tempo di satu rentang belum bisa kusaring, yang ada hanya yang sudah lewat pada satu tanggal", calon: ws.flatMap((x) => [{ dari: x.sampai, sampai: x.sampai, label: x.label }]) };
     if (ws.some((x) => x.bentuk === "dari" || x.sejak)) return { alasan: "Saldonya hanya bisa kubaca pada satu tanggal", calon: ws.map((x) => ({ dari: x.sampai, sampai: x.sampai, label: x.label })) };
     const xs = ws.map((x) => {
       // saldo awal tahun sama dengan saldo akhir hari sebelumnya
@@ -471,7 +475,8 @@ const waktuDari = (periode: PeriodeData[]): Waktu => ({ periode: periode.map((x)
 /** Isian tombol: semua yang tadinya bawaan ditulis tegas, supaya artinya tidak berubah saat ditekan. */
 function isianDari(c: Panggilan, hp: Exclude<HasilPeriode, Tolak>, h: HakBaca): IsianData {
   const waktu = SIFAT[c.alat].waktu, ramal = c.alat === "target_forecast" && c.fokus.startsWith("forecast");
-  const xs = waktu === "kini" || (ramal && hp.bawaan) ? [] : ramal ? hp.xs : waktu === "titik" && c.banding === "tidak" && c.bagi !== "bulan" ? hp.xs.map((x) => ({ dari: x.sampai, sampai: x.sampai })) : hp.asal.filter((x) => x.label !== SEMUA_WAKTU);
+  const nanti = c.fokus === "akan_jatuh_tempo";
+  const xs = waktu === "kini" || ((ramal || nanti) && hp.bawaan) ? [] : ramal || nanti ? hp.xs : waktu === "titik" && c.banding === "tidak" && c.bagi !== "bulan" ? hp.xs.map((x) => ({ dari: x.sampai, sampai: x.sampai })) : hp.asal.filter((x) => x.label !== SEMUA_WAKTU);
   return { alat: c.alat, fokus: c.fokus, perusahaan: c.perusahaan === "aktif" ? (h.aktif ?? "semua") : c.perusahaan, cari: c.cari, status: c.status, basis: c.basis, daftar: c.daftar, urut: c.urut, batas: c.batas, bagi: c.bagi, banding: c.banding, ...(c.antara ? { antara: c.antara } : {}), periode: xs.map((x) => ({ dari: x.dari, sampai: x.sampai })) };
 }
 
@@ -546,7 +551,12 @@ export async function jawabIsian(sesi: SumberSesi, isian: unknown, kini = hariIn
 const KATA_ACARA = /\b(proyek|project|event|acara)\b/, GABUNGAN = /\b(semua|seluruh|segala|total)( gabungan)? (perusahaan|pt|cv|entitas|grup|group)\b|\b(gabungan|konsolidasi|grup|group)\b/;
 const PER_PT = /\b(per|tiap|setiap|masing masing|antar) (perusahaan|pt|cv|entitas)\b|\b(perusahaan|pt) (yang |yg )?(mana|apa|paling|ter\w+)\b/, PER_BULAN = /\b(per|tiap|setiap|masing masing) bulan\b|\bbulanan\b|\bbulan (yang |yg )?(mana|apa)\b/;
 const PER_NAMA = /\b(per|tiap|setiap|masing masing) (klien|client|pelanggan|customer|vendor|pemasok|supplier|proyek|project|event|acara|barang|item|akun|jenis|kategori|pos)\b/;
+/** Menanyakan perubahan satu angka: tanpa acuan, yang dimaksud periode sebelumnya. */
+const BERUBAH = /\b(naik|turun|kenaikan|penurunan|membaik|memburuk|berubah|perubahan|\w*banding\w*)\b/;
 const BANDINGKAN = /\b(naik|turun|membaik|memburuk|beda\w*|selisih\w*|lebih|vs|versus|\w*banding\w*)\b/;
+
+/** Yang jatuh temponya masih di depan, dan yang sudah lewat. */
+const TEMPO = /\btempo(nya)?\b/, MAU_TEMPO = /\b(mau|akan|bakal|bakalan|hampir|segera|mendekati|mulai|dekat|belum|blm) (lewat )?(jatuh )?tempo/, LEWAT_TEMPO = /\b(lewat|melewati|liwat|sudah|udah|telah)( tanggal)?( jatuh)? tempo|\b(telat|terlambat|overdue|nunggak|menunggak)\b/;
 
 export type TanyaData = { tanya: string; batal?: AbortSignal };
 /** null berarti ini bukan pertanyaan data, jadi dijawab lewat jalur panduan. */
@@ -559,7 +569,10 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   // pertanyaan yang sudah lengkap tidak diberi konteks, supaya perusahaan atau nama dari pertanyaan lama tidak terbawa
   const lalu = !tampakData(t.tanya, false, kini) || /^(kalau|kalo|terus|trus|nah|lalu|yang|yg|dan)\b/.test(rapi(t.tanya)) ? ambilKonteks(kunci) : null;
   const kp = lalu?.panggilan, pertanyaan = samarkan(t.tanya).slice(0, 500), s = rapi(t.tanya), kalimatnya = s.replace(/[-/]/g, " ");
-  const waktu = gabungTotal(bacaWaktu(t.tanya, kini, lalu?.periode.at(-1)), kalimatnya, kini), lanjutan = lalu?.periode ?? [];
+  const waktu = gabungTotal(bacaWaktu(t.tanya, kini, lalu?.periode.at(-1)), kalimatnya, kini);
+  // "mau jatuh tempo bulan ini" dimulai hari ini, tidak dari tanggal satu
+  if (MAU_TEMPO.test(kalimatnya)) waktu.periode = waktu.periode.map((p) => { const akhir = p.penuh ?? p.sampai; return p.bentuk === "rentang" && p.dari < kini && akhir >= kini ? { ...p, dari: kini, sampai: akhir, label: tanggalLengkap({ dari: kini, sampai: akhir, label: "" }) } : p; });
+  const lanjutan = lalu?.periode ?? [];
   const k = await tanyaKimi({
     sistem: `${SISTEM}\n\nPERUSAHAAN:\n${h.daftar.map((p) => `- ${p.id}: ${p.nama}`).join("\n")}`,
     pengguna: JSON.stringify({ pertanyaan, konteks: kp && lalu ? { alat: kp.alat, fokus: kp.fokus, perusahaan: kp.perusahaan, periode: lalu.periode.map((p) => p.label), banding: kp.banding, bagi: kp.bagi, status: kp.status, basis: kp.basis, daftar: kp.daftar, urut: kp.urut, batas: kp.batas } : null }), nama: "pilih_alat", skema: skema(id), batal: t.batal,
@@ -613,7 +626,9 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
       if (waktu.periode.length < 2) c.banding = waktu.banding !== "tidak" ? waktu.banding : !waktu.periode.length || waktu.periode[0].dari.endsWith("-01-01") ? "tahun_sebelumnya" : "sebelumnya";
     } else if (waktu.periode.length > 1) c.banding = "tidak"; // yang dibandingkan sudah ditulis penanya
     else if (waktu.banding !== "tidak") c.banding = waktu.banding;
-    else c.banding = BANDINGKAN.test(kalimatnya) && x.panggilan.length === 1 ? "sebelumnya" : "tidak";
+    else c.banding = BERUBAH.test(kalimatnya) && x.panggilan.length === 1 ? "sebelumnya" : "tidak";
+    // lewat, belum, dan akan jatuh tempo adalah tiga angka yang berbeda, dan kalimatnya sudah menyebut yang mana
+    if ((c.alat === "piutang" || c.alat === "utang") && TEMPO.test(kalimatnya)) c.fokus = MAU_TEMPO.test(kalimatnya) ? (/\b(belum|blm)\b/.test(kalimatnya) && !waktu.periode.length ? "belum_jatuh_tempo" : "akan_jatuh_tempo") : LEWAT_TEMPO.test(kalimatnya) ? "jatuh_tempo" : waktu.periode.some((p) => p.dari !== kini || p.sampai !== kini) || waktu.sisa.length ? "akan_jatuh_tempo" : "jatuh_tempo";
     // "omzet" adalah nilai penjualannya; uang yang masuk hanya bila diminta basis kas
     if (c.alat === "laba_rugi" && c.fokus === "pendapatan" && /\b(omzet|omset|penjualan|jualan|revenue)(nya)?\b/.test(s) && !/\b(kas|uang|masuk)\b/.test(s)) c.basis = "akrual";
     if (c.alat === "menunggu_persetujuan" && /\b(rancangan|rab)\b/.test(s)) Object.assign(c, { alat: "rancangan", fokus: "menunggu", status: "", cari: "" });

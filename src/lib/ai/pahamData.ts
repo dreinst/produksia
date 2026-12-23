@@ -33,11 +33,34 @@ export const NAMA_ALAT: Partial<Record<NamaAlat, JenisNama[]>> = {
 };
 export const jenisNama = (c: Pick<Tafsir, "alat" | "fokus">): JenisNama[] => (c.alat === "pembayaran" ? [c.fokus === "ke_vendor" ? "vendor" : "klien"] : (NAMA_ALAT[c.alat] ?? []));
 
-/** Kata yang hilang pun tidak mengubah angka yang diminta. Kata yang membatasi, mengecualikan, atau menghitung tidak boleh ada di sini. */
-const UMUM = new Set(`berapa brp brapa berapakah berapaan tolong tlg dong donk deh sih ya yaa yah yak nih nah tuh lho loh lah kah kok kan kita kt kami saya sy aku gue gw gua kamu leo min mimin admin kak kakak bos boss pak bu bang gan
-  mau ingin pengen pengin pgn tahu tau lihat liat cek ngecek coba minta kasih beri info infokan informasi kabari tampilkan tunjukkan sebut sebutkan hitung hitungin hitungkan bantu angka angkanya
-  di pada untuk utk dalam dlm selama yang yg itu adalah ialah yaitu ada apakah gimana bagaimana gmn kalau kalo klo terus trus oke ok okay halo hallo hai hi hey permisi makasih terima_kasih thanks thx please pls mohon tanya nanya
-  sudah udah udh telah saja aja aj nya rupiah rp idr the of is what how much sebesar seberapa besarnya jadi jadinya sampean`.split(/\s+/));
+/**
+ * Kata yang boleh lewat tanpa dijelaskan tafsirnya, ditinjau satu per satu. Syaratnya: digabung dengan kata apa pun,
+ * artinya tidak mengubah angka yang diminta, atau kata yang mengubahnya tetap tertinggal dan diperiksa sendiri.
+ * Yang sengaja TIDAK ada di sini karena bisa mengubah arti: mau, ingin, akan, bakal, hampir ("mau jatuh tempo"), sudah,
+ * telah, belum ("sudah dibayar"), jadi ("jadi dua kali"), saya, aku ("gaji saya"), bos, pak, bu, min ("utang bos"),
+ * hanya, cuma, gak, tidak, masih, lagi, terus. Yang wajar dari kata itu punya aturan sendiri di bawah, terikat pada
+ * kata di sebelahnya atau tempatnya di kalimat.
+ */
+const UMUM = new Set([
+  // kata tanya untuk satu angka; "berapa klien" dan "berapa faktur" ditahan aturannya sendiri
+  "berapa brp brapa berapakah seberapa sebesar besarnya apakah gimana bagaimana gmn what how much",
+  // partikel penegas, tidak pernah membawa arti sendiri
+  "tolong tlg dong donk deh sih ya yaa yah yak nih nah tuh lho loh lah kah kok kan nya",
+  // pemilik usahanya; arah uang seperti "utang ke kita" dibaca aturan yang lebih khusus
+  "kita kt kami",
+  // meminta ditampilkan, bukan menyaring; bendanya tetap diperiksa
+  "tahu tau lihat liat cek ngecek coba minta kasih beri info infokan informasi kabari tampilkan tunjukkan sebut sebutkan hitung hitungin hitungkan bantu tanya nanya angka angkanya",
+  // kata depan dan penyambung: "di luar", "dalam juta", "untuk vendor" masih menyisakan kata sesudahnya
+  "di pada untuk utk dalam dlm selama yang yg itu adalah ialah yaitu ada kalau kalo klo of is the",
+  // "omzet SMARA saja" sama dengan "omzet SMARA": yang disebut memang sudah membatasi, dan "selain gaji saja" menyisakan "selain"
+  "saja aja aj doang",
+  // salam dan basa-basi
+  "oke ok okay halo hallo hai hi hey permisi makasih terima_kasih thanks thx please pls mohon",
+  // satuan yang memang dipakai jawabannya
+  "rupiah rp idr",
+].join(" ").split(" "));
+/** Sapaan hanya bila berdiri di tepi kalimat dan tidak menempel pada bendanya: "laba berapa bos", tetapi tidak "utang bos". */
+const SAPAAN = new Set("kamu leo min mimin admin kak kakak bos boss pak bu bang gan sampean".split(" "));
 
 const is = (c: Tafsir, alat: NamaAlat, ...fokus: string[]) => c.alat === alat && (!fokus.length || fokus.includes(c.fokus));
 const kas = (c: Tafsir) => c.basis === "kas";
@@ -49,18 +72,32 @@ const arahMasuk = (c: Tafsir) => is(c, "pembayaran", "dari_klien"), arahKeluar =
 const klienan = (c: Tafsir) => is(c, "piutang") || is(c, "penjualan") || arahMasuk(c), vendoran = (c: Tafsir) => is(c, "utang") || is(c, "pembelian") || arahKeluar(c) || is(c, "vendor_barang");
 /** Satu tabel hanya punya satu rincian: per nama, per bulan, atau per perusahaan. */
 const berdaftar = (c: Tafsir) => (c.daftar && c.bagi === "tidak") || c.bagi !== "tidak" || !!c.antara?.length;
-/** 0 tidak cocok, 1 ikut menjelaskan, 2 menyebut ukurannya. */
-type Nilai = 0 | 1 | 2;
+/** 0 tidak cocok, 1 ikut menjelaskan, 2 menyebut ukurannya, -1 bertentangan: katanya ditahan supaya tidak dijelaskan aturan lain. */
+type Nilai = -1 | 0 | 1 | 2;
 type Aturan = [pola: string, nilai: (c: Tafsir, x: Keadaan, s: string) => Nilai | boolean];
 
 const KLIEN = "(?:klien|client|pelanggan|customer|costumer)", VENDOR = "(?:vendor|pemasok|supplier|suplier)", ACARA = "(?:proyek|project|event|acara)", BARANG = "(?:barang|item)";
-const ANGGAR = "(?:anggaran|budget|budjet|bujet)", FAKTUR = "(?:faktur|invoice|tagihan)", SEMUA = "(?:semua|seluruh|total|segala)", LUNAS = "(?:bayar|dibayar|dibayarkan|terbayar|lunas|dilunasi|melunasi)";
+const ANGGAR = "(?:anggaran|budget|budjet|bujet)", FAKTUR = "(?:faktur|invoice|tagihan)", SEMUA = "(?:semua|seluruh|total|segala)", LUNAS = "(?:bayar|bayarin|dibayar|dibayarkan|dibayarin|terbayar|lunas|lunasi|lunasin|dilunasi|dilunasin|melunasi)";
+const AKU = "(?:aku|saya|sy|gue|gw|gua)", GAK = "(?:gak|ga|nggak|enggak|engga|ngga|gk|kagak|(?:apa|atau) (?:tidak|tdk|belum))", UDAH = "(?:sudah|udah|udh|telah|dah)", NAMA = "(?: •)*";
 const LABA = "(?:laba|untung|keuntungan|profit|cuan)", RUGI = "(?:rugi|kerugian|merugi|boncos|tekor)";
 const OMZET = "(?:omzet|omset|pendapatan|penjualan|jualan|revenue)", BIAYA = "(?:biaya|beban|pengeluaran|ongkos)", RAMAL = "(?:perkiraan|perkirakan|prediksi|proyeksi|ramalan|forecast|estimasi)";
+/** Ada tagihan yang belum lunas di kalimatnya. */
+const BERSISA = /\b(belum|blm|masih|sisa|\w*utang|tempo|nunggak|menunggak|telat|terlambat)(nya)?\b/;
 const labanya = (c: Tafsir): Nilai => (c.cari && c.alat === "laba_rugi" ? 0 : is(c, "laba_rugi", "laba") || is(c, "laba_proyek", "laba") ? 2 : is(c, "laba_proyek", "margin_persen") || is(c, "target_forecast", "realisasi", "target", "capaian", "sisa", "forecast") || is(c, "laba_rugi", "margin") ? 1 : 0);
 
 /** Dari yang paling panjang dan khusus. Kata yang sudah dipakai satu aturan tidak dibaca aturan berikutnya. */
 const ATURAN: Aturan[] = [
+  // kata yang artinya bergantung pada tetangganya
+  [`(?:mau|ingin|pengen|pengin|pingin|pgn) (?:tahu|tau|lihat|liat|cek|ngecek|tanya|nanya|minta|info)`, () => 1],
+  [`${AKU}(?= (?:mau|ingin|pengen|pengin|pingin|pgn|minta|tanya|nanya|butuh)(?: |$))|(?<=(?:^|(?:^| )(?:laba|untung|omzet|omset|pendapatan|saldo|kas|perusahaan|usaha|bisnis|proyek|event|acara|klien|vendor|stok|barang) ))${AKU}`, () => 1],
+  [`${UDAH}(?= (?:berapa|brp|ada|keluar|masuk|habis|abis|kepakai|terpakai|untung|laba|cuan|rugi|boncos|tekor|tercapai|dicapai|selesai|kelar|beres)(?: |$))`, (c) => c.alat !== "target_forecast" || c.fokus !== "target"],
+  // "untung gak", "masih ada tagihan gak": tanda tanya di ujung, bukan pengingkaran
+  [`(?:apa |atau )?${GAK}(?=(?: (?:•|ya|sih|bos|min|kak))*$)`, () => 1],
+  // arah utang: "utang ke kita" selalu piutang
+  [`(?:yang |yg )?(?:masih )?(?:punya |ada )?(?:h?utang|ngutang|berutang|berhutang|hutang)${NAMA} (?:ke|sama|pada|dengan) (?:kita|kami)`, (c) => (is(c, "piutang", "total") ? 2 : is(c, "piutang") ? 1 : -1)],
+  // jatuh tempo punya empat keadaan yang angkanya berbeda
+  [`(?:yang |yg )?(?:masih )?(?:belum|blm) (?:lewat )?(?:jatuh )?tempo`, (c, x) => (!REKANAN.includes(c.alat) ? 0 : c.fokus === (x.berperiode ? "akan_jatuh_tempo" : "belum_jatuh_tempo") ? 2 : -1)],
+  [`(?:yang |yg )?(?:mau|akan|bakal|bakalan|hampir|segera|mendekati|mulai|dekat) (?:jatuh )?tempo`, (c) => (!REKANAN.includes(c.alat) ? 0 : c.fokus === "akan_jatuh_tempo" ? 2 : -1)],
   // perusahaan dan rincian
   [`(?:per|tiap|setiap|masing masing|antar|semua masing masing) (?:perusahaan|pt|cv|entitas)|(?:perusahaan|pt) (?:yang |yg )?(?:mana|apa)(?: saja| aja)?`, (c) => c.bagi === "perusahaan"],
   [`${SEMUA}(?: gabungan)? (?:perusahaan|pt|cv|entitas|grup|group)|gabungan(?: ${SEMUA})?(?: perusahaan)?|konsolidasi|(?:se )?grup`, (c) => c.perusahaan === "semua" || c.bagi === "perusahaan"],
@@ -97,19 +134,18 @@ const ATURAN: Aturan[] = [
   [`(?:sudah |udah |telah )?(?:ditagih|tertagih|ditagihkan)(?: ke ${KLIEN})?`, (c) => (is(c, "proyek", "ditagih") ? 2 : is(c, "penjualan", "total", "jumlah_faktur") ? 1 : 0)],
   [`(?:nilai |total nilai |total )?kontrak`, (c) => (is(c, "proyek", "kontrak") ? 2 : is(c, "proyek", "belum_ditagih", "ditagih"))],
   // jumlah
-  [`(?:ada )?berapa(?: banyak| buah| lembar)? ${ACARA}|(?:jumlah|banyaknya|total) ${ACARA}(?= |$)|ada berapa(?: banyak)? ${ACARA}`, (c) => (is(c, "proyek", "jumlah") && !c.daftar ? 2 : 0)],
-  [`(?:ada )?berapa(?: banyak)? ${KLIEN}|jumlah ${KLIEN}`, (c) => (is(c, "piutang", "jumlah_pihak") || is(c, "penjualan", "jumlah_pihak") ? (c.daftar ? 0 : 2) : 0)],
-  [`(?:ada )?berapa(?: banyak)? ${VENDOR}|jumlah ${VENDOR}`, (c) => (is(c, "utang", "jumlah_pihak") || is(c, "pembelian", "jumlah_pihak") || is(c, "vendor_barang", "jumlah_vendor") ? (c.daftar && c.alat !== "vendor_barang" ? 0 : 2) : 0)],
-  [`ada berapa(?: banyak| buah| lembar)? ${FAKTUR}(?: penjualan| pembelian)?|berapa (?:banyak |buah |lembar )?(?:faktur|invoice)(?: penjualan| pembelian)?|(?:jumlah|banyaknya) (?:faktur|invoice)(?: penjualan| pembelian)?`, (c, _x, s) => (c.fokus === "jumlah_faktur" && !c.daftar && !(/\bpembelian\b/.test(s) && c.alat !== "pembelian" && c.alat !== "utang") && !(/\bpenjualan\b/.test(s) && c.alat !== "penjualan" && c.alat !== "piutang") ? 2 : 0)],
+  [`(?:ada )?berapa(?: banyak| buah| lembar)? ${ACARA}|(?:jumlah|banyaknya|total) ${ACARA}(?= |$)|ada berapa(?: banyak)? ${ACARA}`, (c) => (is(c, "proyek", "jumlah") ? (c.daftar ? 0 : 2) : c.cari || hitungan(c) ? 0 : -1)],
+  [`(?:ada )?berapa(?: banyak)? ${KLIEN}|jumlah ${KLIEN}`, (c, x, s) => ((is(c, "piutang", "jumlah_pihak") && BERSISA.test(s)) || (is(c, "penjualan", "jumlah_pihak") && x.berperiode) ? (c.daftar ? 0 : 2) : -1)],
+  [`(?:ada )?berapa(?: banyak)? ${VENDOR}|jumlah ${VENDOR}`, (c, x, s) => ((is(c, "utang", "jumlah_pihak") && BERSISA.test(s)) || (is(c, "pembelian", "jumlah_pihak") && x.berperiode) || (is(c, "vendor_barang", "jumlah_vendor") && !!c.cari) ? (c.daftar && c.alat !== "vendor_barang" ? 0 : 2) : -1)],
+  [`ada berapa(?: banyak| buah| lembar)? ${FAKTUR}(?: penjualan| pembelian)?|berapa (?:banyak |buah |lembar )?(?:faktur|invoice)(?: penjualan| pembelian)?|(?:jumlah|banyaknya) (?:faktur|invoice)(?: penjualan| pembelian)?`, (c, _x, s) => (c.fokus === "jumlah_faktur" && !c.daftar && (!REKANAN.includes(c.alat) || BERSISA.test(s)) && !(/\bpembelian\b/.test(s) && c.alat !== "pembelian" && c.alat !== "utang") && !(/\bpenjualan\b/.test(s) && c.alat !== "penjualan" && c.alat !== "piutang") ? 2 : c.fokus === "jumlah_faktur" ? 0 : -1)],
   [`(?:(?:ada )?berapa(?: banyak)?|jumlah) (?:jenis|macam)(?: ${BARANG})?|(?:jenis|macam) ${BARANG}`, (c) => (is(c, "stok", "jenis") ? 2 : 0)],
-  [`(?:ada )?berapa(?: banyak)? (?:dokumen)`, (c) => is(c, "menunggu_persetujuan")],
-  [`(?:ada )?berapa(?: banyak)? (?:rancangan|rab)|jumlah (?:rancangan|rab)`, (c) => (is(c, "rancangan", "jumlah", "menunggu") ? 2 : 0)],
+  [`(?:ada )?berapa(?: banyak)? (?:dokumen)`, (c) => (is(c, "menunggu_persetujuan") ? 1 : -1)],
+  [`(?:ada )?berapa(?: banyak)? (?:rancangan|rab)|jumlah (?:rancangan|rab)`, (c) => (is(c, "rancangan", "jumlah", "menunggu") ? 2 : -1)],
   // belum dibayar dan jatuh tempo
-  [`(?:yang |yg )?(?:sudah |udah |telah )?(?:lewat|melewati|liwat)(?: tanggal)?(?: jatuh)? tempo(?:nya)?|(?:yang |yg )?(?:sudah |udah |telah )(?:jatuh tempo|telat|terlambat)(?: (?:bayar|dibayar))?|overdue|nunggak|menunggak|tunggakan|(?:telat|terlambat)(?: (?:bayar|dibayar))?`, (c) => (REKANAN.includes(c.alat) && c.fokus === "jatuh_tempo" ? 2 : 0)],
-  [`jatuh tempo(?:nya)?`, (c, x) => (REKANAN.includes(c.alat) && c.fokus === "jatuh_tempo" && !x.berperiode ? 2 : 0)],
+  [`(?:yang |yg )?(?:sudah |udah |telah )?(?:lewat|melewati|liwat)(?: tanggal)?(?: jatuh)? tempo(?:nya)?|(?:yang |yg )?(?:sudah |udah |telah )(?:jatuh tempo|telat|terlambat)(?: (?:bayar|dibayar))?|overdue|nunggak|menunggak|tunggakan|(?:telat|terlambat)(?: (?:bayar|dibayar))?`, (c) => (!REKANAN.includes(c.alat) ? 0 : c.fokus === "jatuh_tempo" ? 2 : -1)],
+  [`(?:yang |yg )?jatuh tempo(?:nya)?(?: (?:di|pada))?`, (c, x) => (!REKANAN.includes(c.alat) ? 0 : c.fokus === (x.berperiode && !x.sekarang ? "akan_jatuh_tempo" : "jatuh_tempo") ? 2 : -1)],
   [`(?:(?:yang |yg )?(?:masih )?(?:belum|blm) (?:di ?)?(?:kita|kami) ${LUNAS}|(?:kita|kami) (?:yang |yg )?(?:masih )?(?:belum|blm) ${LUNAS}|(?:masih )?(?:belum|blm) ${LUNAS} (?:ke|kepada) ${VENDOR}|(?:harus|perlu|mesti) (?:kita|kami) (?:bayar|lunasi)|(?:kita|kami) (?:harus|perlu|mesti) (?:bayar|lunasi))`, (c) => (is(c, "utang", "total") ? 2 : is(c, "utang"))],
   [`(?:${KLIEN} )?(?:yang |yg )?(?:masih )?(?:belum|blm) (?:kita |kami )?(?:${LUNAS}|tertagih|diterima|masuk|terima)(?: (?:oleh |dari )?${KLIEN})?`, (c, _x, s) => (new RegExp(VENDOR).test(s) ? (is(c, "utang", "total") ? 2 : is(c, "utang")) : new RegExp(KLIEN).test(s) ? (is(c, "piutang", "total") ? 2 : is(c, "piutang")) : is(c, "utang") || is(c, "piutang"))],
-  [`(?:yang |yg )?(?:masih )?(?:punya |ada )?(?:h?utang|ngutang|berutang|berhutang) (?:ke|sama|pada) (?:kita|kami)`, (c) => (is(c, "piutang", "total") ? 2 : is(c, "piutang"))],
   [`(?:sisa |total |jumlah )?piutang(?: usaha)?(?: (?:ke |dari |di )?${KLIEN})?`, (c) => (is(c, "piutang", "total") || is(c, "proyek", "piutang") ? 2 : is(c, "piutang"))],
   [`(?:sisa |total |jumlah )?h?utang(?: usaha| dagang)?(?: (?:kita |kami )?(?:ke |kepada )?${VENDOR})?`, (c) => (is(c, "utang", "total") ? 2 : is(c, "utang"))],
   [`(?:sisa|tinggal|masih|tersisa)`, (c) => is(c, "piutang", "total") || is(c, "utang", "total") || is(c, "saldo_kas") || is(c, "stok", "jumlah")],
@@ -134,7 +170,7 @@ const ATURAN: Aturan[] = [
   [`saldo(?: (?:kas|bank|rekening|uang|tunai))?(?: dan (?:kas|bank))?|(?:uang )?kas (?:dan|sama|plus) bank|(?:uang|duit)(?: (?:kita|kami))?(?: (?:yang|yg))?(?: (?:kita|kami))? (?:ada|tersedia)|uang tunai|tunai|uang kas`, (c, _x, s) => (is(c, "saldo_kas") && !(/\bbank\b/.test(s) && !/\bkas\b/.test(s) && !c.cari) && !(/\btunai\b/.test(s) && c.cari !== "kas") ? 2 : 0)],
   // "kalau kas?" sesudah laba bisa berarti basisnya, bisa saldonya
   [`kas (?:naik|turun)(?: (?:atau|apa) (?:naik|turun))?(?: (?:berapa|brp))?`, (c) => (is(c, "arus_kas", "kenaikan") ? 2 : 0)],
-  [`uang|duit|dana`, (c, x) => (is(c, "saldo_kas") && !x.lanjut ? 2 : is(c, "arus_kas") || c.alat === "pembayaran" || (is(c, "laba_rugi") && kas(c)))],
+  [`uang|duit|dana`, (c, x) => (is(c, "saldo_kas") && !x.lanjut ? (x.berperiode && !x.sekarang ? 1 : 2) : is(c, "arus_kas") || c.alat === "pembayaran" || (is(c, "laba_rugi") && kas(c)))],
   [`kas`, (c, x) => (is(c, "saldo_kas") ? (x.lanjut ? 1 : 2) : is(c, "arus_kas") || ((is(c, "laba_rugi") || c.alat === "pembayaran") && kas(c)) ? 1 : 0)],
   [`(?:di )?(?:rekening|rek)`, (c) => is(c, "saldo_kas") && !!c.cari],
   // laba
@@ -194,14 +230,15 @@ const ATURAN: Aturan[] = [
   [`(?:total|totalnya|jumlah|jumlahnya|keseluruhan|semuanya)`, (c, x) => (beruang(c) || is(c, "stok", "jumlah") || is(c, "proyek", "jumlah") || is(c, "menunggu_persetujuan")) && !x.terpisah && !hitungan({ ...c, fokus: c.fokus === "jumlah" ? "x" : c.fokus })],
   [`nilai|nilainya|nominal|nominalnya`, (c) => beruang(c)],
   [`sekarang|skrg|saat ini|kini|terkini|per hari ini`, (c, x) => x.sekarang && !(c.alat === "laba_rugi" || c.alat === "arus_kas" || c.alat === "penjualan" || c.alat === "pembelian" || c.alat === "pembayaran" || (acaranya(c) && x.berperiode))],
-  [`perusahaan|usaha|bisnis|kantor`, (c) => c.bagi === "perusahaan" || (!c.cari && c.perusahaan !== "semua")],
+  // "biaya kantor" dan "biaya usaha" hanya sebagian dari pengeluaran
+  [`perusahaan|usaha|bisnis`, (c, _x, s) => c.bagi === "perusahaan" || (!c.cari && c.perusahaan !== "semua" && !new RegExp(`${BIAYA}(?:nya)? (?:usaha|bisnis)`).test(s))],
   // kata penghubung ke nama yang sudah dikenali
   [`dari`, (c) => !arahKeluar(c)], [`ke|kepada`, (c) => !arahMasuk(c)], [`oleh|atas nama|milik|punyanya`, (c) => !!c.cari], [`sama|dengan`, (c) => REKANAN.includes(c.alat) || c.daftar || is(c, "pembelian")],
   [`kenapa|mengapa|knp|kok bisa`, () => 1],
 ];
 const POLA = ATURAN.map(([p, f]) => [new RegExp(`(?<=^| )(?:${p})(?= |$)`, "g"), f] as const);
 /** Kosakata yang punya arti sendiri: tidak cukup untuk dianggap nama. */
-const BERARTI = /^(sisa|belum|blm|sudah|tanpa|kecuali|selain|sebelum|setelah|sesudah|per|semua|paling|lebih|kurang|hampir|rata|melebihi|dan|atau|yang|dari|ke|dengan|untuk|data|total|jumlah|nilai|bersih|kotor|minus|plus|hanya|cuma)$/;
+const BERARTI = /^(mau|ingin|akan|bakal|segera|telah|jadi|masih|lagi|sisa|belum|blm|sudah|tanpa|kecuali|selain|sebelum|setelah|sesudah|per|semua|paling|lebih|kurang|hampir|rata|melebihi|dan|atau|yang|dari|ke|dengan|untuk|data|total|jumlah|nilai|bersih|kotor|minus|plus|hanya|cuma)$/;
 
 const angkaBatas = new RegExp(`(?<=^| )(\\d{1,2}) (?=(?:besar |teratas )?(?:${KLIEN}|${VENDOR}|${ACARA}|${BARANG}|akun|${BIAYA}|rancangan|teratas|terbesar|terkecil|perusahaan)(?: |$))|(?<=(?:^| )top )(\\d{1,2})(?= |$)`);
 /** Banyaknya baris yang diminta: "5 klien terbesar", "top 3 vendor". */
@@ -228,7 +265,7 @@ export function pahami(kata: Kata[], c: Tafsir, x: Keadaan, namaPt: Set<number>)
   const awal: number[] = [];
   let s = "";
   for (const t of isi) { if (s) s += " "; awal.push(s.length); s += t.k; }
-  const utuh = s, hapus = (a: number, n: number) => { s = s.slice(0, a) + s.slice(a, a + n).replace(/[^ ]/g, "•") + s.slice(a + n); };
+  const utuh = s, hapus = (a: number, n: number, tanda = "•") => { s = s.slice(0, a) + s.slice(a, a + n).replace(/[^ ]/g, tanda) + s.slice(a + n); };
   const m = s.match(angkaBatas);
   if (m && c.daftar && Number(m[1] ?? m[2]) === c.batas) hapus(m.index!, (m[1] ?? m[2]).length);
   for (const [pola, nilai] of POLA) {
@@ -237,12 +274,14 @@ export function pahami(kata: Kata[], c: Tafsir, x: Keadaan, namaPt: Set<number>)
       const n = Number(nilai(c, x, utuh));
       if (!n) continue;
       if (n === 2) utama = true;
-      hapus(h.index, h[0].length);
+      hapus(h.index, h[0].length, n < 0 ? "#" : "•");
     }
   }
   // angka per acara tidak menggantikan angka perusahaan: acaranya harus disebut, atau dilanjutkan dari pertanyaan sebelumnya
   if (!c.cari && !x.lanjut && !new RegExp(`(?<=^| )${ACARA}(?= |$)`).test(utuh) && (c.alat === "laba_proyek" || (c.alat === "proyek" && /^(aktual|piutang|ditagih|diterima)$/.test(c.fokus)))) utama = false;
-  const sisa = isi.filter((t, j) => { const k = s.slice(awal[j], awal[j] + t.k.length); return !/^•+$/.test(k) && !UMUM.has(k) && !UMUM.has(kata[t.i].k); }).map((t) => t.i);
+  const lewat = isi.map((t, j) => { const k = s.slice(awal[j], awal[j] + t.k.length); return /^•+$/.test(k) || (!k.includes("#") && (UMUM.has(k) || UMUM.has(kata[t.i].k))); });
+  const biasa = isi.map((t) => t.k === "•" || UMUM.has(t.k) || SAPAAN.has(t.k)), menyapa = (j: number) => SAPAAN.has(isi[j].k) && (biasa.slice(0, j).every(Boolean) || (biasa.slice(j).every(Boolean) && biasa[j - 1]));
+  const sisa = isi.filter((_t, j) => !lewat[j] && !menyapa(j)).map((t) => t.i);
   return { sisa, utama };
 }
 
@@ -252,7 +291,7 @@ export const cariSah = (cari: string, kata: Kata[]): boolean => {
   return xs.length > 0 && xs.every((k) => ada.has(k)) && xs.some((k) => /\p{L}/u.test(k) && !BERARTI.test(k) && !UMUM.has(k));
 };
 /** Kata yang punya arti sendiri di sini, jadi tidak ditebak sebagai nama. */
-export const kataDikenal = (k: string): boolean => BERARTI.test(k) || UMUM.has(k) || POLA.some(([p]) => k.replace(p, "") === "") || POLA.some(([p]) => p.source.split(/[^a-z]+/).includes(k));
+export const kataDikenal = (k: string): boolean => BERARTI.test(k) || UMUM.has(k) || SAPAAN.has(k) || POLA.some(([p]) => k.replace(p, "") === "") || POLA.some(([p]) => p.source.split(/[^a-z]+/).includes(k));
 export const cocokAkun = (nama: string, cari: string) => cocokNama(nama, potong(cari).map((k) => SINONIM[k] ?? k).join(" "));
 
 /** Yang memang tidak punya alat, supaya jawabannya menyebut apa yang tidak bisa. Hanya untuk penjelasan, bukan penjaga. */
