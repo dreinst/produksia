@@ -18,6 +18,7 @@ import { KINI, saldo, sisaTotal } from "./leo-data-pertanyaan";
 import { laba, w } from "./leo-data-uji";
 import { angkaUtama, ISIAN, sesiUji } from "./uji-leo-data";
 
+const SEBUTAN: [RegExp, RegExp][] = [[/\bpersen\b/, /^(Margin laba bersih|Persentase laba)/], [/\bbakal\b/, /^Margin rencana/], [/\bberapa klien\b/, /^Klien yang ditagih/], [/\bnunggak\b/, /^(Piutang|Utang) lewat jatuh tempo/], [/\bpiutang acara\b/, /^Piutang proyek/]];
 const KATA = `kecuali selain tanpa melebihi sebelum setelah sesudah sisa belum rata-rata median hampir sekitar kira-kira minus plus kurang lebih separuh setengah sepertiga ganda dua tiga lima 7 12 99 2,5 50% persen kumulatif
   bersih kotor pajak ppn pph diskon retur batal draft pending ditolak uang-muka deposit cicilan pinjaman modal prive aset penyusutan bunga denda komisi bonus gaji lembur karyawan sopir panitia tamu
   klien vendor acara barang gudang cabang kota jakarta bali bandung online tunai transfer giro cek kartu harian mingguan bulanan tahunan kuartalan per tiap setiap masing-masing antar semua sebagian sisanya lainnya
@@ -75,6 +76,8 @@ async function utama() {
     // daftar menyebut yang teratas dulu, lalu total yang sama
     else if (benar !== null && h.teks.includes(`: ${rp(D(benar))}.`)) hitung.sama++;
     else if (/^Belum ada|belum punya angka/.test(h.teks) && !benar) hitung.sama++;
+    // kata sisipan yang menyebut ukuran lain dijawab dengan ukuran itu, bukan ukuran asalnya
+    else if (SEBUTAN.some(([k, p]) => k.test(kalimat) && p.test(h.teks))) hitung.sama++;
     else salah.push(`${kalimat} => ${h.teks.slice(0, 170)} (harusnya ${benar})`);
   };
 

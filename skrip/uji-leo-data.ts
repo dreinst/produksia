@@ -93,17 +93,21 @@ async function utama() {
     ["laba Agustus-2025", "2025-08-01..2025-08-31"], ["laba Q3-2025", "2025-07-01..2025-09-30"], ["laba q3/2025", "2025-07-01..2025-09-30"], ["laba Jan-2026", "2026-01-01..2026-01-31"], ["laba 11-2025", "2025-11-01..2025-11-30"], ["laba 2025-08", "2025-08-01..2025-08-31"],
     ["laba H1 2026", "2026-01-01..2026-06-30"], ["laba h2/2025", "2025-07-01..2025-12-31"], ["laba 3Q25", "2025-07-01..2025-09-30"], ["laba triwulan ketiga 2025", "2025-07-01..2025-09-30"], ["laba paruh pertama 2026", "2026-01-01..2026-06-30"], ["laba tahun buku 2024", "2024-01-01..2024-12-31"],
     ["laba tiga minggu lalu", "2026-11-30..2026-12-06"], ["laba 2 bulan lalu", "2026-10-01..2026-10-31"], ["laba dua tahun lalu", "2024-01-01..2024-12-31"], ["laba setelah agustus 2026", "2026-09-01..2026-12-24"], ["laba minggu pertama november", "2026-11-01..2026-11-07"], ["laba ytd november 2026", "2026-01-01..2026-11-30"], ["laba Sept '25", "2025-09-01..2025-09-30"],
-    ["laba 2025 naik berapa dari 2024", "2024-01-01..2024-12-31", "2025-01-01..2025-12-31"], ["laba agustus sampai oktober 2026", "2026-08-01..2026-10-31"],
+    ["laba 2025 naik berapa dari 2024", "2024-01-01..2024-12-31", "2025-01-01..2025-12-31"],
+    // angka tanggal yang diikuti "bulan lalu" adalah tanggal di bulan itu
+    ["laba tanggal 1 sampai 10 bulan lalu", "2026-11-01..2026-11-10"], ["laba tgl 20-25 bulan lalu", "2026-11-20..2026-11-25"], ["laba tanggal 5 bulan ini", "2026-12-05..2026-12-05"], ["laba tgl 1-15 bulan november 2026", "2026-11-01..2026-11-15"], ["laba setahun ini", "2026-01-01..2026-12-24"], ["laba Q-3 2025", "2025-07-01..2025-09-30"],
+    // yang dibandingkan adalah A dan B
+    ["laba naik berapa dari oktober ke november 2026", "2026-10-01..2026-10-31", "2026-11-01..2026-11-30"], ["laba nov 2025 vs 2026", "2025-11-01..2025-11-30", "2026-11-01..2026-11-30"], ["omzet naik gak dari bulan lalu", "2026-11-01..2026-11-30", "2026-12-01..2026-12-24"], ["laba turun berapa dari 2024 ke 2025", "2024-01-01..2024-12-31", "2025-01-01..2025-12-31"], ["laba agustus sampai oktober 2026", "2026-08-01..2026-10-31"],
     ["laba 30 november 2026", "2026-11-30..2026-11-30"], ["laba februari 2024", "2024-02-01..2024-02-29"], ["laba"],
   ];
   for (const [tanya, ...harap] of TERBACA) {
     const w = bacaWaktu(tanya, "2026-12-24");
     assert.deepEqual([w.periode.map((x) => `${x.dari}..${x.sampai}`), w.sisa], [harap, []], tanya);
   }
-  for (const t of ["laba pas lebaran", "laba Jan-25", "laba 31 februari 2026", "laba 10/11", "laba 1 dan 2 november 2026"]) assert.ok(bacaWaktu(t, "2026-12-24").sisa.length, `harus ada sisa: ${t}`);
+  for (const t of ["laba pas lebaran", "laba Jan-25", "laba 31 februari 2026", "laba 10/11", "laba 1 dan 2 november 2026", "laba 3-6 bulan terakhir", "laba 1 sampai 3 bulan lalu", "laba 1-7 hari terakhir", "laba sebulan ini", "laba naik berapa dari oktober sampai november 2026", "laba november naik dari bulan lalu", "laba november 2026 naik dari tahun lalu"]) assert.ok(bacaWaktu(t, "2026-12-24").sisa.length, `harus ada sisa: ${t}`);
   // sampai ke jawaban: tanpa angka, dengan tombol berisi tafsir lengkap yang memberi angka
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
-  for (const t of ["laba pas lebaran berapa", "laba pas lebaran kemarin berapa", "laba akhir november 2026 berapa", "laba 10/11 berapa", "laba kecuali november 2026 berapa", "laba hampir november 2026", "laba november 2026 rasanya zebra"]) {
+  for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini"]) {
     const h = await tanya("PEMILIK", t);
     assert.ok(!/Rp/.test(h.teks) && !h.tabel && h.pilihan?.length && h.pilihan.length <= 3 && /maksudmu/i.test(h.teks), `${t}: ${h.teks}`);
     for (const x of h.pilihan!) {
@@ -113,6 +117,27 @@ async function utama() {
       assert.equal(kirimanKimi.length, n, "tombol tidak boleh memanggil Kimi");
     }
   }
+  // yang ditanya angka lain: mengaku, tanpa tombol yang menjawab pertanyaan berbeda
+  for (const [t, p] of [
+    ["laba pas lebaran berapa", {}], ["laba pas lebaran kemarin berapa", {}], ["laba kecuali november 2026 berapa", {}], ["laba hampir november 2026", {}], ["laba sebelum gaji november 2026", {}], ["separuh laba 2025", {}], ["laba SMARA bukan Tapussa 2025", {}],
+    ["pengeluaran selain gaji november 2026", { fokus: "beban" }], ["biaya kantor november 2026", { fokus: "beban" }], ["gaji saya berapa", { fokus: "beban", cari: "gaji" }], ["utang bos berapa", { alat: "utang", fokus: "total" }],
+    ["utang ke Kala Cemara berapa", { alat: "utang", fokus: "total", cari: "Kala Cemara" }], ["piutang di atas 100 juta", { alat: "piutang", fokus: "total" }], ["faktur yang belum disetujui ada berapa", { alat: "penjualan", fokus: "jumlah_faktur" }], ["utang acara Zamrud Fair", { alat: "utang", fokus: "total", cari: "Zamrud Fair" }],
+  ] as const) {
+    balas = pilih(Object.assign({ alat: "laba_rugi", fokus: "laba" }, p));
+    const h = await tanya("PEMILIK", t);
+    assert.ok(!/Rp|\d faktur/.test(h.teks) && !h.tabel && !h.pilihan?.length, `${t}: ${h.teks} ${JSON.stringify(h.pilihan ?? "")}`);
+  }
+  // kata yang arahnya jelas dijawab dari ukuran yang ditulis, walau Kimi memilih yang lain
+  for (const [t, p, harap] of [
+    ["utang yang mau jatuh tempo berapa", { alat: "utang", fokus: "jatuh_tempo" }, /^Utang belum lunas yang jatuh tempo .*mulai 24 Desember 2026/], ["utang jatuh tempo bulan depan", { alat: "utang", fokus: "total" }, /1 sampai 31 Januari 2027/], ["piutang yang belum jatuh tempo", { alat: "piutang", fokus: "total" }, /^Piutang yang belum jatuh tempo .*Rp 3\.000\.000/],
+    ["siapa yang masih ngutang ke kita", { alat: "utang", fokus: "total", daftar: true }, /^Piutang terbesar/], ["Rotan Timur masih harus dibayar berapa", { alat: "pembayaran", fokus: "ke_vendor", cari: "Rotan Timur" }, /^Utang UD Rotan Timur /], ["CV Lunas Semua masih ada tagihan gak", { alat: "piutang", fokus: "total", cari: "CV Lunas Semua" }, /^CV Lunas Semua tidak punya piutang/],
+    ["uang keluar bulan lalu berapa", { alat: "arus_kas", fokus: "operasi" }, /^Uang keluar \(basis kas\)/], ["Kirana Expo over budget berapa", { alat: "proyek", fokus: "melebihi_anggaran", cari: "Kirana Expo" }, /^Kelebihan biaya aktual .*Rp 35\.000\.000/], ["laba naik berapa dari oktober ke november 2026", { banding: "tahun_sebelumnya" }, /1 sampai 30 November 2026: .*Oktober 2026/],
+    ["bulan apa yang rugi 2026", {}, /^4 bulan yang rugi .*Maret 2026.*Mei 2026.*Oktober 2026.*Desember 2026/], ["Mega Rugi Show bakal rugi berapa", { alat: "laba_proyek", fokus: "laba", cari: "Mega Rugi Show" }, /^Margin rencana proyek Mega Rugi Show .*-Rp 15\.000\.000/],
+  ] as const) {
+    balas = pilih(Object.assign({ alat: "laba_rugi", fokus: "laba" }, p));
+    assert.match((await tanya("PEMILIK", t)).teks, harap, t);
+  }
+  balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   // isian tombol datang dari peramban: satu nilai di luar daftar membuat semuanya ditolak
   const benar = isian("laba_rugi", "laba", { periode: [{ dari: "2026-11-01", sampai: "2026-11-30" }] });
   assert.match((await tanya("PEMILIK", "x", { isian: benar })).teks, /1 sampai 30 November 2026: -?Rp/);
@@ -131,7 +156,7 @@ async function utama() {
   // nama dicari di klien, vendor, dan acara
   for (const [t, p, harap] of [
     ["piutang acara Kirana Expo berapa", { alat: "piutang", fokus: "total", cari: "Kirana Expo" }, /^Piutang proyek Kirana Expo .*Rp 28\.000\.000/], ["penjualan acara Kirana Expo", { alat: "penjualan", fokus: "total", cari: "Kirana Expo" }, /Kirana Expo .*Rp 48\.000\.000/],
-    ["piutang Kirana Expo berapa", { alat: "piutang", fokus: "total", cari: "Kirana Expo" }, /^Kirana Expo tercatat sebagai acara, maksudmu ini\?$/], ["utang acara Kirana Expo", { alat: "utang", fokus: "total", cari: "Kirana Expo" }, /tidak bisa kusaring menurut acara/],
+    ["piutang Kirana Expo berapa", { alat: "piutang", fokus: "total", cari: "Kirana Expo" }, /^Piutang proyek Kirana Expo .*Rp 28\.000\.000/], ["utang acara Kirana Expo", { alat: "utang", fokus: "total", cari: "Kirana Expo" }, /tidak bisa kusaring menurut acara/],
     ["piutang PT Antah Berantah", { alat: "piutang", fokus: "total", cari: "Antah Berantah" }, /^Tidak ada klien, vendor, acara/], ["sisa anggaran acara Kirana Expo", { alat: "proyek", fokus: "sisa_anggaran", cari: "Kirana Expo" }, /-Rp 35\.000\.000 \(melebihi anggaran\)/],
     ["kontrak acara Kirana Expo yang belum ditagih", { alat: "proyek", fokus: "belum_ditagih", cari: "Kirana Expo" }, /Rp 52\.000\.000/], ["laba acara Topaz Kosong berapa", { alat: "laba_proyek", fokus: "laba", cari: "Topaz Kosong" }, /SMARA/],
     ["acara mana yang rugi", { alat: "laba_proyek", fokus: "rugi", daftar: true }, /nilai kontrak dikurangi biaya aktual/],

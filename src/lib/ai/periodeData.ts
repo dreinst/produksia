@@ -407,7 +407,7 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
       const [tr, br] = pecah(r.dari), setahun = r.dari.endsWith("-01-01") && r.sampai.endsWith("-12-31"), sebulan = a?.jenis === "bulan" || (r.bentuk === "dari" && r.label === bulanPenuh(tr, br, kini).label);
       const kiniNya = setahun ? tahunPenuh(t, kini) : sebulan ? bulanPenuh(t, b, kini) : a?.jenis === "kuartal" ? bulanPenuh(t, (kuartalKini - 1) * 3 + 1, kini, kuartalKini * 3) : /^\d+ \w+ sampai|^\d+ sampai/.test(r.label) && k.slice(mulai, hasil[0].ujung).includes("minggu") ? bacaWaktu("minggu ini", kini).periode[0] : null;
       const lawan = dasar ?? kiniNya, tahunSaja = !!dasar && setahun && !(dasar.dari.endsWith("-01-01") && dasar.sampai.slice(5) >= "12-31");
-      if (lawan && lawan.dari > r.dari && !tahunSaja && !/^(vs|versus|lawan)$/.test(depan.at(-1) ?? "")) { hasil[0].w = { dari: r.dari, sampai: r.sampai, label: r.label, bentuk: "rentang", induk: r.induk }; hasil.push({ w: { ...lawan, bentuk: "rentang", induk: lawan }, ujung: k.length, mulai: k.length, tahunPinjam: false }); }
+      if (lawan && lawan.dari > r.dari && !tahunSaja && !/^(vs|versus|lawan|banding)$/.test(depan.at(-1) ?? "")) { hasil[0].w = { dari: r.dari, sampai: r.sampai, label: r.label, bentuk: "rentang", induk: r.induk }; hasil.push({ w: { ...lawan, bentuk: "rentang", induk: lawan }, ujung: k.length, mulai: k.length, tahunPinjam: false }); }
       else { sisa.push(r.label); if (lawan) calon.push(tahunSaja ? [periodeSebelum(lawan, "tahun_sebelumnya", kini), lawan] : berurut(r, lawan)); }
     }
   }

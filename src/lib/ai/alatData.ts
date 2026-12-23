@@ -23,7 +23,7 @@ import { saringPerusahaan } from "@/lib/perusahaan";
 export const ALAT = ["laba_rugi", "arus_kas", "saldo_kas", "piutang", "utang", "penjualan", "pembelian", "stok", "proyek", "laba_proyek", "pembayaran", "rancangan", "vendor_barang", "target_forecast", "menunggu_persetujuan"] as const;
 export type NamaAlat = (typeof ALAT)[number];
 export const URUT = ["terbesar", "terkecil", "terbaru", "terlama"] as const;
-export type ParamAlat = { fokus: string; cari: string; status: string; basis: "kas" | "akrual"; daftar: boolean; urut: (typeof URUT)[number] };
+export type ParamAlat = { fokus: string; cari: string; status: string; basis: "kas" | "akrual"; daftar: boolean; urut: (typeof URUT)[number]; /** ada nama yang memuat kata carinya persis berurutan, jadi nama lain yang hanya sekata tidak ikut */ tepat?: boolean };
 export type KonteksAlat = { klien: PrismaClient; pengguna: PenggunaSesi; perusahaanId: string | null; periode: PeriodeData; kini: string; p: ParamAlat };
 
 /** `satuan` "Rp" boleh dibandingkan antarperiode; selain itu hanya ditampilkan. `angka` null berarti belum bisa dihitung. */
@@ -71,8 +71,9 @@ export const bersihNama = (n: string): string =>
   n.normalize("NFKC").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[tautan]").replace(/[^\s@]+@[^\s@]+/g, "[email]").replace(/\+?\(?\d(?:[ .()/-]{0,2}\d){7,}/g, (x) => (TANGGAL.test(x) ? x : "[nomor]")).replace(/[\s\p{Cc}\p{Cf}]+/gu, " ").trim().slice(0, 80);
 const kata = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 /** Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal". */
-export const cocokNama = (nama: string, cari: string): boolean => {
+export const cocokNama = (nama: string, cari: string, tepat = false): boolean => {
   const n = kata(nama.normalize("NFKC"));
+  if (tepat) return cari !== "" && ` ${n.join(" ")} `.includes(` ${kata(cari).join(" ")} `);
   return kata(cari).every((k) => n.some((x) => x === k || (k.length >= 3 && x.startsWith(k))));
 };
 const cocok = cocokNama;
@@ -86,7 +87,7 @@ const baris = <T,>(xs: T[], nama: (x: T) => string, nilai: (x: T) => Desimal | n
   xs.map((x) => ({ nama: bersihNama(nama(x)), nilai: D(nilai(x)).toNumber(), teks: teks ? teks(x) : rp(nilai(x)), waktu: waktu?.(x)?.getTime() }));
 
 /** Kata sehari-hari untuk akun biaya yang namanya lain. */
-export const SINONIM: Record<string, string> = { bensin: "bbm", solar: "bbm", pertalite: "bbm", tol: "toll", makan: "konsumsi", makanan: "konsumsi", snack: "konsumsi", internet: "internet", hotel: "akomodasi", transportasi: "transport", ongkir: "ongkos", penginapan: "akomodasi", izin: "perizinan", artis: "talent" };
+export const SINONIM: Record<string, string> = { bensin: "bbm", solar: "bbm", pertalite: "bbm", tol: "toll", makan: "konsumsi", makanan: "konsumsi", snack: "konsumsi", internet: "internet", hotel: "akomodasi", transportasi: "transport", transport: "transport", ongkir: "ongkos", penginapan: "akomodasi", izin: "perizinan", artis: "talent" };
 
 /** Satu akun atau lebih yang namanya dicari, misalnya "bensin" untuk BBM. */
 function akunDicari(k: KonteksAlat, keluar: { nama: string; jumlah: Desimal }[], masuk: { nama: string; jumlah: Desimal }[]): IsiAlat {
@@ -157,7 +158,7 @@ async function arusKas(k: KonteksAlat): Promise<IsiAlat> {
 
 async function saldoKas(k: KonteksAlat): Promise<IsiAlat> {
   const a = await hitungArusKas(k.klien, tanggalPeriode(k.periode), { perusahaanId: k.perusahaanId });
-  const akun = a.daftarKas.filter((x) => cocok(x.nama, k.p.cari));
+  const akun = a.daftarKas.filter((x) => cocok(x.nama, k.p.cari, k.p.tepat));
   if (!akun.length) return { fakta: {}, pendamping: [], kosong: "Tidak ada akun kas atau bank yang cocok" };
   return {
     fakta: { saldo: uangnya(k.p.cari ? (akun.length === 1 ? `Saldo ${bersihNama(akun[0].nama)}` : "Saldo akun yang cocok") : "Saldo kas dan bank", k.p.cari ? jumlahkan(akun.map((x) => x.saldoAkhir)) : a.kasAkhir) },
@@ -172,7 +173,7 @@ function rekanan(arah: "piutang" | "utang") {
     const nanti = k.p.fokus === "akan_jatuh_tempo", rentang = tanggalPeriode(k.periode);
     const l = await (arah === "piutang" ? laporanPiutang : laporanHutang)(k.klien, nanti ? tanggalPeriode({ dari: k.kini, sampai: k.kini, label: "" }).sampai : rentang.sampai, k.perusahaanId);
     const siapa = arah === "piutang" ? "klien" : "vendor", judul = arah === "piutang" ? "Piutang" : "Utang";
-    const pilih = l.kelompok.filter((x) => cocok(x.nama, k.p.cari)), faktur = pilih.flatMap((x) => x.faktur), lewat = faktur.filter((f) => f.umurHari > 0);
+    const pilih = l.kelompok.filter((x) => cocok(x.nama, k.p.cari, k.p.tepat)), faktur = pilih.flatMap((x) => x.faktur), lewat = faktur.filter((f) => f.umurHari > 0);
     const SARING: Record<string, [string, string, (f: (typeof faktur)[number]) => boolean]> = {
       jatuh_tempo: ["lewat jatuh tempo", "Lewat jatuh tempo", (f) => f.umurHari > 0], belum_jatuh_tempo: ["yang belum jatuh tempo", "Belum jatuh tempo", (f) => f.umurHari <= 0],
       akan_jatuh_tempo: ["belum lunas yang jatuh tempo", "Jatuh tempo", (f) => !!f.jatuhTempo && f.jatuhTempo >= rentang.dari && f.jatuhTempo <= rentang.sampai],
@@ -197,7 +198,7 @@ function rekanan(arah: "piutang" | "utang") {
 
 async function penjualan(k: KonteksAlat): Promise<IsiAlat> {
   const r = await ringkasanPendapatan(k.klien, tanggalPeriode(k.periode), { perusahaanId: k.perusahaanId });
-  const pilih = r.perPelanggan.filter((x) => cocok(x.nama, k.p.cari) && (!k.p.cari || x.id !== null)), jumlahFaktur = pilih.reduce((n, x) => n + x.jumlahFaktur, 0);
+  const pilih = r.perPelanggan.filter((x) => cocok(x.nama, k.p.cari, k.p.tepat) && (!k.p.cari || x.id !== null)), jumlahFaktur = pilih.reduce((n, x) => n + x.jumlahFaktur, 0);
   return {
     fakta: {
       total: uangnya(k.p.cari && pilih.length === 1 ? `Pendapatan dari ${bersihNama(pilih[0].nama)}` : k.p.cari ? "Pendapatan dari klien yang cocok" : "Pendapatan menurut faktur", k.p.cari ? jumlahkan(pilih.map((x) => x.bersih)) : r.total),
@@ -216,7 +217,7 @@ async function pembelian(k: KonteksAlat): Promise<IsiAlat> {
     where: { ...saringPerusahaan(k.perusahaanId), statusPersetujuan: "DISETUJUI", status: { not: "DIBATALKAN" }, tanggal: { gte: dari, lte: sampai } },
     select: { total: true, pemasokId: true, pemasok: { select: { nama: true } } },
   });
-  const pilih = faktur.filter((f) => cocok(f.pemasok.nama, k.p.cari)), per = new Map<string, { nama: string; total: Desimal }>();
+  const pilih = faktur.filter((f) => cocok(f.pemasok.nama, k.p.cari, k.p.tepat)), per = new Map<string, { nama: string; total: Desimal }>();
   for (const f of pilih) per.set(f.pemasokId, { nama: f.pemasok.nama, total: (per.get(f.pemasokId)?.total ?? D(0)).plus(f.total) });
   const pihak = [...per.values()];
   return {
@@ -240,7 +241,7 @@ async function stok(k: KonteksAlat): Promise<IsiAlat> {
   type Isi = { nama: string; satuan: string; jumlah: Desimal; nilai: Desimal; minimum: Desimal };
   const per = new Map<string, Isi>();
   for (const s of semua) {
-    if (!cocok(s.barang.nama, k.p.cari)) continue;
+    if (!cocok(s.barang.nama, k.p.cari, k.p.tepat)) continue;
     const b = per.get(s.barang.id) ?? { nama: s.barang.nama, satuan: s.barang.satuan, jumlah: D(0), nilai: D(0), minimum: D(s.barang.stokMinimum) };
     b.jumlah = b.jumlah.plus(s.jumlah);
     if (s.barang.jenis === "BARANG") b.nilai = b.nilai.plus(D(s.jumlah).mul(s.barang.hargaBeli));
@@ -314,7 +315,7 @@ async function labaProyek(k: KonteksAlat): Promise<IsiAlat> {
     const rencanaRugi = d.baris.filter((b) => b.ringkasan.anggaran.gt(0) && b.ringkasan.pendapatanRencana.gt(0) && b.ringkasan.marginRencana.lt(0));
     if (rencanaRugi.length && (k.p.fokus === "rugi" || d.baris.length === 1)) catatan.push(`Menurut anggarannya, ${sebutNama(rencanaRugi.map((b) => b.nama))} akan rugi karena biaya rencananya melebihi nilai kontrak.`);
   }
-  xs = xs.filter((x) => cocok(x.nama, k.p.cari));
+  xs = xs.filter((x) => cocok(x.nama, k.p.cari, k.p.tepat));
   if (k.p.fokus === "rugi" && !per) {
     const g = (await gerakProyek(k, k.p.cari, statusProyek(k))).filter((x) => x.pendapatan.gt(0) && x.pendapatan.lt(x.biaya));
     if (g.length) catatan.push(`Menurut jurnal (akrual), ${g.length} proyek biayanya sudah melebihi pendapatannya: ${sebutNama(g.map((x) => x.nama))}.`);
@@ -363,9 +364,9 @@ async function pembayaran(k: KonteksAlat): Promise<IsiAlat> {
   if (keluar) xs = (await k.klien.pembayaranPembelian.findMany({ where, select: { jumlah: true, pemasok: { select: { nama: true } } } })).map((x) => ({ pihak: x.pemasok.nama, jumlah: D(x.jumlah) }));
   else {
     xs = (await k.klien.penerimaanPenjualan.findMany({ where, select: { jumlah: true, pelanggan: { select: { nama: true } } } })).map((x) => ({ pihak: x.pelanggan.nama, jumlah: D(x.jumlah) }));
-    muka = (await k.klien.uangMukaPelanggan.findMany({ where, select: { jumlah: true, pelanggan: { select: { nama: true } } } })).map((x) => ({ pihak: x.pelanggan.nama, jumlah: D(x.jumlah) })).filter((x) => cocok(x.pihak, k.p.cari));
+    muka = (await k.klien.uangMukaPelanggan.findMany({ where, select: { jumlah: true, pelanggan: { select: { nama: true } } } })).map((x) => ({ pihak: x.pelanggan.nama, jumlah: D(x.jumlah) })).filter((x) => cocok(x.pihak, k.p.cari, k.p.tepat));
   }
-  xs = xs.filter((x) => cocok(x.pihak, k.p.cari));
+  xs = xs.filter((x) => cocok(x.pihak, k.p.cari, k.p.tepat));
   const pihak = new Map<string, Desimal>();
   for (const x of xs) pihak.set(x.pihak, (pihak.get(x.pihak) ?? D(0)).plus(x.jumlah));
   const siapa = keluar ? "vendor" : "klien", satu = k.p.cari && pihak.size === 1 ? bersihNama([...pihak.keys()][0]) : k.p.cari ? `${siapa} yang cocok` : siapa;
@@ -398,7 +399,7 @@ async function proyek(k: KonteksAlat): Promise<IsiAlat> {
   const status = statusProyek(k);
   const d = await daftarKeuanganProyek(k.klien, { status, q: k.p.cari || undefined }, k.perusahaanId);
   const { dari, sampai } = tanggalPeriode(k.periode), semua = semuaWaktu(k);
-  const bernama = d.baris.filter((b) => cocok(b.nama, k.p.cari)), xs = semua ? bernama : bernama.filter((b) => b.tanggalMulai && b.tanggalMulai >= dari && b.tanggalMulai <= sampai), satu = xs.length === 1 ? xs[0] : null;
+  const bernama = d.baris.filter((b) => cocok(b.nama, k.p.cari, k.p.tepat)), xs = semua ? bernama : bernama.filter((b) => b.tanggalMulai && b.tanggalMulai >= dari && b.tanggalMulai <= sampai), satu = xs.length === 1 ? xs[0] : null;
   const berAnggaran = xs.filter((b) => b.ringkasan.anggaran.gt(0)), tanpa = xs.length - berAnggaran.length, lebih = berAnggaran.filter((b) => b.ringkasan.aktual.gt(b.ringkasan.anggaran));
   type R = (typeof xs)[number];
   const NILAI: Record<string, [string, (b: R) => Desimal, R[]]> = {
@@ -426,7 +427,8 @@ async function proyek(k: KonteksAlat): Promise<IsiAlat> {
   fakta.margin_persen = persen(`Persentase margin rencana${untuk}`, berAnggaran.length && dasar.gt(0) ? marginnya.div(dasar).mul(100) : null, belum);
   const sisanya = jumlahDari("sisa_anggaran");
   fakta.sisa_anggaran = !berAnggaran.length ? { label: `Sisa anggaran biaya${untuk}`, satuan: "Rp", angka: null, teks: "belum bisa dihitung karena anggarannya belum diisi" } : sisanya.lt(0) ? { ...uangnya(`Sisa anggaran biaya${untuk}`, sisanya), teks: `${rp(sisanya)} (melebihi anggaran)` } : uangnya(`Sisa anggaran biaya${untuk}`, sisanya);
-  fakta.melebihi_anggaran = banyak("Proyek yang biaya aktualnya melebihi anggaran", lebih.length, "proyek");
+  // satu acara ditanya nominal lebihnya; banyak acara ditanya berapa yang lewat, dengan nominalnya di daftar
+  fakta.melebihi_anggaran = !satu || !k.p.cari ? banyak("Proyek yang biaya aktualnya melebihi anggaran", lebih.length, "proyek") : lebih.length ? uangnya(`Kelebihan biaya aktual dari anggaran${untuk}`, sisanya.neg()) : { ...fakta.sisa_anggaran, label: `Biaya aktual belum melebihi anggaran, sisa anggaran${untuk}` };
   // pendapatan acara tanpa periode sama dengan yang sudah ditagih
   fakta.pendapatan = fakta.ditagih;
   const persennya = k.p.fokus === "margin_persen";
@@ -452,7 +454,7 @@ async function rancangan(k: KonteksAlat): Promise<IsiAlat> {
     orderBy: { diubahPada: "desc" },
     take: 500,
   });
-  const xs = semua.filter((r) => cocok(r.nama, k.p.cari)), sah = xs.filter((r) => r.statusPersetujuan === "DISETUJUI" && r.persetujuan[0]);
+  const xs = semua.filter((r) => cocok(r.nama, k.p.cari, k.p.tepat)), sah = xs.filter((r) => r.statusPersetujuan === "DISETUJUI" && r.persetujuan[0]);
   const fokusUang = k.p.fokus === "net" || k.p.fokus === "harga", ambil = (r: (typeof xs)[number]) => (k.p.fokus === "net" ? r.persetujuan[0].totalNet : r.persetujuan[0].totalHarga);
   const label = xs.length === 1 ? ` rancangan ${bersihNama(xs[0].nama)}` : " rancangan yang disetujui", belum = "belum ada karena rancangannya belum disetujui";
   const jumlahUang = (l: string, f: "totalNet" | "totalHarga"): Fakta => (sah.length ? uangnya(l + label, jumlahkan(sah.map((r) => r.persetujuan[0][f]))) : { label: l + label, satuan: "Rp", angka: null, teks: belum });
@@ -546,7 +548,7 @@ async function menunggu(k: KonteksAlat): Promise<IsiAlat> {
   ];
   const isi: { nama: string; n: number }[] = [];
   for (const [kode, nama, hitung] of jenis) if (boleh(kode)) isi.push({ nama, n: await hitung() });
-  const ada = isi.filter((x) => x.n > 0 && cocok(x.nama, k.p.cari)), total = ada.reduce((n, x) => n + x.n, 0);
+  const ada = isi.filter((x) => x.n > 0 && cocok(x.nama, k.p.cari, k.p.tepat)), total = ada.reduce((n, x) => n + x.n, 0);
   const satu = k.p.cari && ada.length === 1 ? `${ada[0].nama} menunggu persetujuan` : "Dokumen menunggu persetujuan";
   return {
     fakta: { jumlah: banyak(satu, total, "dokumen") },
