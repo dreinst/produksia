@@ -118,7 +118,7 @@ export default async function HalamanPenerimaanPenjualanBaru({
           </div>
         </details>
 
-        <button type="submit" className="tombol tombol-utama">
+        <button type="submit" data-leo="simpan-dokumen" className="tombol tombol-utama">
           Catat Penerimaan
         </button>
       </FormulirAksi>

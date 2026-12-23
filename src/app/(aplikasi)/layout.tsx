@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { topikUntuk } from "@/lib/leo";
 import KerangkaAplikasi from "@/komponen/KerangkaAplikasi";
 import LabelTabelKartu from "@/komponen/ui/LabelTabelKartu";
 import { db } from "@/lib/db";
@@ -39,6 +40,7 @@ export default async function TataLetakAplikasi({ children }: { children: ReactN
     <KerangkaAplikasi
       pengguna={pengguna}
       kunciSesiLeo={sesiLeo?.id ?? pengguna.id}
+      topikLeo={topikUntuk(pengguna)}
       namaPerusahaan={namaPerusahaan}
       tahunBuku={perusahaan.tahunBuku}
       daftarTahun={daftarTahun}

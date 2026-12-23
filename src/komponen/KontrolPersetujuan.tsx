@@ -35,7 +35,7 @@ export default function KontrolPersetujuan({ jenis, kode, id, nomor, status, dia
     <div className="flex flex-wrap items-center gap-2">
       {(status === "DRAFT" || status === "DITOLAK") && bolehAjukan && (
         <FormulirAksi aksi={ajukanDokumenFormulir.bind(null, jenis, id)} className="inline">
-          <button type="submit" className="tombol tombol-garis tombol-kecil">
+          <button type="submit" data-leo="ajukan" className="tombol tombol-garis tombol-kecil">
             {status === "DITOLAK" ? "Ajukan Ulang" : "Ajukan"}
           </button>
         </FormulirAksi>

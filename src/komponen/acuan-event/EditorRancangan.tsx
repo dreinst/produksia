@@ -296,7 +296,7 @@ export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepal
       {galat && <p role="alert" className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{galat}</p>}
       {!terkunci && (
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
+          <button type="button" data-leo="simpan-rancangan" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
           <span role="status" className="text-sm text-slate-500">{berubah ? "Ada perubahan yang belum disimpan." : "Semua perubahan sudah tersimpan."}</span>
           {bolehHapus && <FormulirAksi aksi={hapusRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Hapus rancangan ${awal.nama}?`} className="ml-auto"><button type="submit" className="tombol-tautan-bahaya min-h-11">Hapus rancangan</button></FormulirAksi>}
         </div>

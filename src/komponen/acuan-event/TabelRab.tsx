@@ -413,7 +413,7 @@ export default function TabelRab(p: PropsTabel) {
       {!terkunci && (
         <div className="bilah-simpan">
           {galat && <p role="alert" className="w-full rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{galat}</p>}
-          <button type="button" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
+          <button type="button" data-leo="simpan-rancangan" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
           <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-3">
             <span role="status" data-status-simpan className={`text-sm ${galat ? "font-semibold text-rose-700" : berubah ? "text-amber-800" : "text-slate-500"}`}>{proses ? "Sedang menyimpan." : galat ? "Belum tersimpan." : berubah ? "Ada perubahan yang belum disimpan." : simpanan ? `Tersimpan pukul ${simpanan}.` : "Semua perubahan sudah tersimpan."}</span>
             <span className="text-sm md:ml-auto font-semibold text-slate-900">{adaHarga && <>Grand Total <span className="angka whitespace-nowrap">{rp(kaki.grandTotal)}</span></>}</span>

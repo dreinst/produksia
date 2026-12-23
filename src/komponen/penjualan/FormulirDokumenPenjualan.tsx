@@ -239,7 +239,7 @@ export default function FormulirDokumenPenjualan({
 
       {lead && <input type="hidden" name="leadId" value={lead.id} />}
       <div className="md:col-span-2 flex flex-wrap items-center gap-2">
-        <button type="submit" className="tombol tombol-utama">
+        <button type="submit" data-leo="simpan-dokumen" className="tombol tombol-utama">
           {labelSimpan ?? (penawaran ? "Simpan Penawaran" : "Simpan Pesanan")}
         </button>
         {tombolLain}
@@ -252,7 +252,7 @@ export default function FormulirDokumenPenjualan({
 export function PilihPerusahaanPenerbit({ daftar, href }: { daftar: RingkasPerusahaan[]; href: (id: string) => string }) {
   const aktif = daftar.filter((p) => p.aktif);
   return (
-    <div className="kartu space-y-3 max-w-xl">
+    <div className="kartu space-y-3 max-w-xl" data-leo="pilih-perusahaan">
       <h2 className="judul-kartu">Pilih perusahaan penerbit</h2>
       <p className="redup text-sm">Barang, proyek, kop surat, pajak, dan nomor cetak mengikuti perusahaan yang dipilih.</p>
       <ul className="space-y-2">

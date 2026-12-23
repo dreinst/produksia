@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Leo from "@/komponen/Leo";
+import type { TopikLeo } from "@/lib/leoCari";
 import BilahSamping from "@/komponen/BilahSamping";
 import BilahAtas from "@/komponen/BilahAtas";
 import type { PenggunaSesi } from "@/lib/hakAkses";
@@ -16,6 +17,7 @@ import KakiHalaman from "@/komponen/ui/KakiHalaman";
 export default function KerangkaAplikasi({
   pengguna,
   kunciSesiLeo,
+  topikLeo,
   namaPerusahaan,
   tahunBuku,
   daftarTahun,
@@ -26,6 +28,7 @@ export default function KerangkaAplikasi({
 }: {
   pengguna: PenggunaSesi;
   kunciSesiLeo: string;
+  topikLeo: TopikLeo[];
   namaPerusahaan: string;
   tahunBuku: number;
   daftarTahun: number[];
@@ -39,7 +42,7 @@ export default function KerangkaAplikasi({
 
   return (
     <div className="min-h-screen bg-canvas">
-      <Leo pengguna={pengguna} kunciSesi={kunciSesiLeo} />
+      <Leo topik={topikLeo} penggunaId={pengguna.id} kunciSesi={kunciSesiLeo} />
       <div className="aurora" aria-hidden="true" />
       <BilahSamping
         pengguna={pengguna}

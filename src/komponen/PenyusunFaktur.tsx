@@ -241,7 +241,7 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
           <Link href={p.tautanKembali} className="tombol tombol-garis tombol-kecil">
             <Ikon nama="close" className="!text-[16px]" /> Batal
           </Link>
-          <button type="submit" disabled={!bisaKirim} className="tombol tombol-utama tombol-kecil group">
+          <button type="submit" data-leo="simpan-faktur" disabled={!bisaKirim} className="tombol tombol-utama tombol-kecil group">
             <Ikon nama="check_circle" className="!text-[16px] text-emerald-400" />
             {sedangProses ? "Memproses…" : teks.kirim}
             <kbd className="hidden sm:inline-block bg-white/15 px-1 rounded font-mono text-[10px]">Ctrl+Enter</kbd>
@@ -436,7 +436,7 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
 
           {/* Kanan */}
           <div className="lg:col-span-4 flex flex-col gap-4">
-            <section className="kartu">
+            <section className="kartu" data-leo="ringkasan-faktur">
               <div className="kepala-kartu">
                 <div className="flex items-center gap-2">
                   <Ikon nama="calculate" className="!text-[20px] text-blue-600" />

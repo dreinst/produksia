@@ -101,7 +101,7 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
           </select>
         </div>
         <div className="md:col-span-2">
-          <button type="submit" className="tombol tombol-utama min-h-11">{sedangProses ? "Menyimpan…" : nilai ? "Simpan perubahan" : "Simpan pemasok"}</button>
+          <button type="submit" data-leo="simpan-pemasok" className="tombol tombol-utama min-h-11">{sedangProses ? "Menyimpan…" : nilai ? "Simpan perubahan" : "Simpan pemasok"}</button>
         </div>
       </fieldset>
     </form>

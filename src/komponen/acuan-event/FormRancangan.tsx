@@ -75,7 +75,7 @@ export default function FormRancangan({ jenis, contoh }: { jenis: { jenis: strin
         </div>
       </div>
       <p id="petunjuk-titik" className="text-xs text-slate-500">Titik berarti jumlah lokasi kerja, misalnya water station dan persimpangan di event lari, atau stan di festival.</p>
-      <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Buat rancangan</button>
+      <button type="submit" data-leo="buat-rancangan" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Buat rancangan</button>
     </FormulirAksi>
   );
 }

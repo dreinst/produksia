@@ -143,7 +143,7 @@ export default async function HalamanUangMukaBaru({ searchParams }: { searchPara
               <IsianKwitansi daftarKop={daftarKop} nomorOtomatis={!!formatNomor?.aktif} namaPelanggan={pesanan.pelanggan.nama} />
             </div>
           </details>
-          <button type="submit" className="tombol tombol-utama">
+          <button type="submit" data-leo="simpan-dokumen" className="tombol tombol-utama">
             Catat Uang Muka
           </button>
         </FormulirAksi>

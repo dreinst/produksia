@@ -77,7 +77,7 @@ export default async function HalamanDetailPenawaran({ params }: { params: Promi
             <TombolCetakDokumen jenis="penawaran" id={p.id} pengguna={pengguna} />
             {draf && boleh("pesanan.buat") && (
               <FormulirAksi aksi={konversiPenawaranKePesananFormulir.bind(null, p.id)} pesanKonfirmasi={`Konversi penawaran ${p.nomor} menjadi Pesanan Penjualan?`} className="inline">
-                <button type="submit" className="tombol tombol-utama">
+                <button type="submit" data-leo="konversi-pesanan" className="tombol tombol-utama">
                   Konversi ke Pesanan
                 </button>
               </FormulirAksi>

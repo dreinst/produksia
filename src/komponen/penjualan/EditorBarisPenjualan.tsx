@@ -129,7 +129,7 @@ export default function EditorBarisPenjualan({
   };
 
   return (
-    <div className="md:col-span-2 space-y-2">
+    <div className="md:col-span-2 space-y-2" data-leo="baris-dokumen">
       {event && (
         <datalist id="daftar-seksi">
           {daftarSeksi.map((s) => (

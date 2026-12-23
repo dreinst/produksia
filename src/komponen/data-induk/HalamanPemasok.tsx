@@ -40,7 +40,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
       {/* terlipat supaya kotak cari langsung terlihat di HP */}
       {bolehTulis && (
         <details>
-          <summary className="tombol tombol-utama min-h-11 cursor-pointer">Tambah {config.label}</summary>
+          <summary data-leo="tambah-pemasok" className="tombol tombol-utama min-h-11 cursor-pointer">Tambah {config.label}</summary>
           <div className="mt-4"><FormulirPemasok aksi={buatDataIndukFormulir.bind(null, "pemasok")} opsiMataUang={daftarOpsi.mataUangId ?? []} /></div>
         </details>
       )}

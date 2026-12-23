@@ -55,7 +55,7 @@ export default async function HalamanAcuanEvent() {
         </div>
       )}
 
-      <div className="kartu kartu-tabel">
+      <div className="kartu kartu-tabel" data-leo="rancangan-tersimpan">
         <div className="kepala-kartu"><h2 className="judul-kartu">Rancangan tersimpan</h2></div>
         <div className="bungkus-tabel">
           <table className="tabel tabel-kartu min-w-[44rem]">
