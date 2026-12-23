@@ -2,7 +2,7 @@ import { penggunaSaatIni } from "@/lib/otentikasi";
 import { topikUntuk } from "@/lib/leo";
 import { kimiAktif } from "@/lib/ai/kimi";
 import { pakaiJatah } from "@/lib/ai/batasLeo";
-import { jawabLeoAi, type PesanLalu } from "@/lib/ai/leoKimi";
+import { jawabLeoAi } from "@/lib/ai/leoKimi";
 import { sesiPermintaan } from "@/lib/ai/leoData";
 
 /*
@@ -11,18 +11,12 @@ import { sesiPermintaan } from "@/lib/ai/leoData";
  */
 const TANPA_SIMPAN = { "Cache-Control": "private, no-store" };
 const galat = (status: number, pesan: string) => Response.json({ ok: false, galat: pesan }, { status, headers: TANPA_SIMPAN });
-const PANJANG_BADAN = 32 * 1024, PANJANG_TANYA = 500;
+const PANJANG_BADAN = 8 * 1024, PANJANG_TANYA = 500;
 
 /** Asal halaman yang sah, sama dengan rute unggah berkas: kepala proxy bila ada, selain itu host permintaan. */
 function asalSah(h: Headers): string {
   const satu = (nilai: string | null) => (nilai ?? "").split(",")[0].trim();
   return `${satu(h.get("x-forwarded-proto")) || "http"}://${satu(h.get("x-forwarded-host") ?? h.get("host"))}`;
-}
-
-function bacaRiwayat(x: unknown): PesanLalu[] {
-  if (!Array.isArray(x)) return [];
-  return x.slice(-8).flatMap((p: Partial<PesanLalu> | null) =>
-    p && (p.dari === "kamu" || p.dari === "leo") && typeof p.teks === "string" ? [{ dari: p.dari, teks: p.teks.slice(0, PANJANG_TANYA), ...(typeof p.topikId === "string" ? { topikId: p.topikId } : {}) }] : []);
 }
 
 export async function POST(request: Request) {
@@ -45,10 +39,10 @@ export async function POST(request: Request) {
       topikUntuk(pengguna),
       {
         tanya,
-        riwayat: bacaRiwayat(isi?.riwayat),
         path: typeof isi?.path === "string" ? isi.path.slice(0, 200) : "",
         topikTerakhir: typeof isi?.topikTerakhir === "string" ? isi.topikTerakhir : null,
         langkah: Number.isInteger(isi?.langkah) ? Math.max(0, Number(isi!.langkah)) : 0,
+        sesudahSandi: isi?.sesudahSandi === true,
         // halaman ditutup atau permintaannya dibatalkan: panggilan ke Kimi ikut berhenti dan tempatnya langsung kosong
         batal: request.signal,
         sesi: sesiPermintaan(penggunaSaatIni),

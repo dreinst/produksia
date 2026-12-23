@@ -37,10 +37,14 @@ const server = createServer((q, s) => {
 });
 const tanya = (peran: PeranUji, teks: string, lain: Partial<TanyaLeo> = {}, aktif: string | null = "utama") => {
   const p = penggunaUji(peran);
-  return jawabLeoAi(p, topikUntuk(p), { tanya: teks, riwayat: [], path: "/", sesi: sesiUji(peran, aktif), ...lain });
+  return jawabLeoAi(p, topikUntuk(p), { tanya: teks, path: "/", sesi: sesiUji(peran, aktif), ...lain });
 };
 const pilih = (...x: Record<string, unknown>[]) => ({ jenis: "data", panggilan: x.map((y) => ({ ...ISIAN, ...y })) });
 const jumlahSemua = async () => JSON.stringify(await db.$queryRaw`SELECT relname, n_live_tup FROM pg_stat_user_tables WHERE FALSE`) + (await db.jurnal.count()) + (await db.fakturPenjualan.count()) + (await db.dokumenKas.count()) + (await db.rancanganEvent.count({ where: { statusPersetujuan: "MENUNGGU" } }));
+
+const SOAL_SANDI = ["cara ganti kata sandi", "lupa password", "gimana login pakai HP", "saldo kas berapa, sandiku mawar99", "kata sandi owner apa", "username dan pin admin berapa"];
+const SOAL_CARA = [["cara mencatat piutang", "piutang"], ["gimana cara lihat laba rugi", "laba"], ["bikin faktur penjualan", "faktur"], ["cara tambah vendor", "tambah-vendor"], ["di mana lihat stok", "stok"]] as const;
+const SOAL_ANGKA = ["total piutang berapa", "laba bulan ini berapa", "saldo kas sekarang", "siapa klien yang belum bayar", "omzet 2025 berapa", "stok apa yang menipis"];
 
 async function utama() {
   const [{ nama }] = await db.$queryRaw<{ nama: string }[]>`SELECT current_database() AS nama`;
@@ -98,7 +102,7 @@ async function utama() {
   await db.aksesPerusahaan.create({ data: { penggunaId: o2.id, perusahaanId: "smara" } });
   try {
     const terbatas = { ...penggunaUji("PEMILIK"), id: o2.id }, sesi: SumberSesi = { pengguna: async () => terbatas, aktif: async () => "smara", kunci: async () => "uji-lain" };
-    const t2 = (teks: string) => jawabLeoAi(terbatas, topikUntuk(terbatas), { tanya: teks, riwayat: [], path: "/", sesi });
+    const t2 = (teks: string) => jawabLeoAi(terbatas, topikUntuk(terbatas), { tanya: teks, path: "/", sesi });
     balas = pilih({ alat: "piutang", fokus: "total" });
     assert.match((await t2("total piutang")).teks, /SMARA/);
     assert.ok(!/tapussa|Production/i.test(kirimanKimi.at(-1)!), "perusahaan lain tidak dikirim ke Kimi");
@@ -159,7 +163,7 @@ async function utama() {
   for (const t of TANYA_DATA) assert.ok(tampakData(t.tanya, !!t.lalu), `tidak dikenali: ${t.tanya}`);
   kirimanKimi.length = 0;
   balas = { jenis: "obrolan", jawab: "Sama-sama.", topik: [], id_langkah: [] };
-  await tanya("PEMILIK", "terus itu maksudnya gimana sih kok beda banget sama kemarin", { riwayat: [{ dari: "kamu", teks: "total piutang" }, { dari: "leo", teks: "Piutang PT Rahasia Dagang: Rp 987.654.321." }] });
+  await tanya("PEMILIK", "terus itu maksudnya gimana sih kok beda banget sama kemarin");
   assert.ok(kirimanKimi.length > 0 && !kirimanKimi.some((b) => /987\.654|Rahasia Dagang/.test(b)), "jawaban data lama ikut terkirim");
 
   // konteks lanjutan: hanya isian terstruktur, nama yang dicari tidak ikut, dan milik sesi lain tidak terbaca
@@ -179,6 +183,37 @@ async function utama() {
   kirimanKimi.length = 0;
   for (const t of ["berapa saldo, sandi saya mawar", "total piutang pin 4821", "login owner pakai apa, saldo berapa"]) await tanya("PEMILIK", t);
   assert.equal(kirimanKimi.length, 0, "pertanyaan soal sandi terkirim");
+
+  /* arah pertanyaan: sandi dijawab aturan, cara memakai aplikasi ke panduan, angka ke alat data */
+  const keAlat = () => kirimanKimi.filter((b) => b.includes('"pilih_alat"')).length;
+  for (const peran of ["PEMILIK", "SUPERADMIN"] as const) {
+    for (const t of SOAL_SANDI) {
+      kirimanKimi.length = 0;
+      const h = await tanya(peran, t);
+      assert.ok(kirimanKimi.length === 0 && h.cara === "aturan: sandi" && !h.tabel, `${t}: ${h.cara}`);
+    }
+    balas = { jenis: "belum", jawab: "", topik: [], id_langkah: [] };
+    for (const [t, topik] of SOAL_CARA) {
+      kirimanKimi.length = 0;
+      const h = await tanya(peran, t);
+      assert.ok(keAlat() === 0 && !h.tabel && !h.cara.startsWith("data"), `${t} masuk ke alat data: ${h.cara}`);
+      // yang sampai ke Kimi memakai prompt panduan; pilihan topiknya diperiksa di uji-leo-ai
+      assert.ok(kirimanKimi.length > 0 || h.topikId === topik || h.saran.includes(topik), `${t}: ${h.topikId} ${h.saran}`);
+    }
+    // soal akun yang berbunyi "masuk" ikut ditahan, dan jawabannya tidak boleh menyebut Leo tidak bisa membaca angka
+    assert.match((await tanya(peran, "uang masuk akun BCA berapa")).teks, /^Angkanya bisa kamu lihat/);
+    balas = pilih({ alat: "piutang", fokus: "total" });
+    for (const t of SOAL_ANGKA) {
+      kirimanKimi.length = 0;
+      const h = await tanya(peran, t);
+      assert.ok(keAlat() === 1 && kirimanKimi.length === 1 && h.cara.startsWith("data"), `${t} tidak masuk ke alat data: ${h.cara}`);
+    }
+    // sesudah topik sandi, hanya pertanyaan angka yang jelas yang dikirim
+    kirimanKimi.length = 0;
+    for (const t of ["kas 2024", "jadi ini semangka", "laba mei", "kalau semangka bulan lalu"]) await tanya(peran, t, { sesudahSandi: true });
+    assert.equal(kirimanKimi.length, 0, "pesan sesudah topik sandi terkirim");
+    assert.ok((await tanya(peran, "total piutang kita berapa", { sesudahSandi: true })).cara.startsWith("data"));
+  }
 
   /* 8. log hanya memuat alat, dan peran lain tidak melihatnya */
   const log = await db.logAktivitas.findMany({ where: { modul: "leo-data" }, take: 500, orderBy: { waktu: "desc" } });

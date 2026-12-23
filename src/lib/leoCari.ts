@@ -135,7 +135,7 @@ const BAKU = new Map(Object.entries(SINONIM).flatMap(([baku, lain]) => [[baku, b
 /** Benda yang diubah atau dihapus. "ubah harga di faktur" tidak boleh dijawab cara mengubah harga di katalog. */
 const BENDA = new Set("faktur penawaran pesanan dp penerimaan kwitansi suratjalan jurnal pelanggan pemasok barang gudang proyek akun aset lead rab harga".split(" "));
 /** Kata yang tidak cukup sendirian untuk menentukan topik: "siapa yang mengubah data ini". */
-const KURANG_BERMAKNA = new Set("tambah ubah data dokumen tanggal kru".split(" "));
+const KURANG_BERMAKNA = new Set("tambah ubah data dokumen tanggal kru laporan".split(" "));
 
 /** Tindakan yang harus disebut topiknya. "hapus vendor" tidak boleh dijawab seolah-olah itu cara menambah vendor. */
 const TINDAKAN = new Set(["hapus", "ubah", "retur", "cetak", "unduh", "unggah", "kirim", "impor", "arsip", "gabung"]);

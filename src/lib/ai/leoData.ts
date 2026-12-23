@@ -12,7 +12,7 @@ import { D, format } from "@/lib/uang";
 import { hariIniWib } from "@/lib/waktu";
 import { sesiSaatIni } from "@/lib/otentikasi";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
-import { memuatRahasia, menyebutSandi, samarkan } from "@/lib/ai/samarkan";
+import { menyentuhSandi, samarkan } from "@/lib/ai/samarkan";
 import { bacaPeriodeTanya, bulanDalam, labelTanggal, periodeSebelum, rentang, tahunPenuh, type PeriodeData } from "@/lib/ai/periodeData";
 import { ALAT, rp, SIFAT, URUT, type Baris, type Fakta, type IsiAlat, type KonteksAlat, type NamaAlat, type ParamAlat } from "@/lib/ai/alatData";
 import type { PrismaClient } from "@/prisma-klien/client";
@@ -301,7 +301,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   const pengguna = await sesi.pengguna();
   if (!pengguna || !bolehTanyaData(pengguna)) return null;
   // soal sandi dan masuk akun tidak pernah dikirim
-  if (menyebutSandi(t.tanya) || memuatRahasia(t.tanya) || /\b(log ?in|masuk akun)\b/i.test(t.tanya)) return { teks: TETAP.rahasia, cara: "data: rahasia" };
+  if (menyentuhSandi(t.tanya)) return { teks: TETAP.rahasia, cara: "data: rahasia" };
   const h = await hakBaca(pengguna, await sesi.aktif()), id = h.daftar.map((p) => p.id), kunci = await sesi.kunci();
   // pertanyaan yang sudah lengkap tidak diberi konteks, supaya perusahaan atau nama dari pertanyaan lama tidak terbawa
   const lalu = !tampakData(t.tanya, false, kini) || /^(kalau|kalo|terus|trus|nah|lalu)\b/.test(rapi(t.tanya)) ? ambilKonteks(kunci) : null;
