@@ -164,8 +164,13 @@ async function main() {
     const lama = await terbaru();
     pastikan(lama.tabel === null && (lama.butir as unknown[]).length > 0, "Bentuk lama tidak punya kolom tabel");
     await sebagai("admin", async () => harusDitolak("Simpan tabel ditolak untuk bentuk lama", async () => simpanTabelRancangan(lama.id, { ...(await kirim()), versi: lama.versi }), "bukan berbentuk tabel"));
-    const kabar = JSON.stringify([await db.logAktivitas.findMany({ where: { nomor: { startsWith: AWALAN }, modul: "acuan-event" } }), await db.notifikasi.findMany({ where: { judul: { contains: AWALAN } } })]);
-    pastikan(kabar.length > 500 && !/margin|grade|\bNET\b|Rp/i.test(kabar) && !HARGA_RAHASIA.some((a) => kabar.includes(a)), "Log dan notifikasi tidak memuat harga, NET, grade, atau margin");
+    // id acak (cuid) dan waktu tidak ikut diperiksa: "rp" atau deretan angka bisa muncul di sana secara kebetulan
+    const kabar = JSON.stringify([
+      (await db.logAktivitas.findMany({ where: { nomor: { startsWith: AWALAN }, modul: "acuan-event" } })).map((x) => [x.penggunaNama, x.aksi, x.jenis, x.nomor, x.keterangan, x.meta]),
+      (await db.notifikasi.findMany({ where: { judul: { contains: AWALAN } } })).map((n) => [n.judul, n.isi]),
+    ]);
+    const temuan = [...(kabar.match(/.{0,30}(margin|grade|\bNET\b|Rp).{0,20}/gi) ?? []), ...HARGA_RAHASIA.filter((h) => kabar.includes(h))];
+    pastikan(kabar.length > 500 && temuan.length === 0, `Log dan notifikasi tidak memuat harga, NET, grade, atau margin${temuan.length ? `: ${temuan.join(" | ")}` : ""}`);
 
     // 6. catatan anggaran
     const penuh = "Ukuran: 3*3 M | Volume 1.500 Unit, jual satuan Rp 9.100.000, NET satuan Rp 7.600.000";
