@@ -132,6 +132,8 @@ export type OpsiLeo = {
   topikTerakhir?: string | null;
   /** Langkah yang sedang tampil (mulai 0). */
   langkah?: number;
+  /** true bila pertanyaan diteruskan ke AI, supaya Leo jujur saat ditanya apakah ia AI. */
+  ai?: boolean;
 };
 
 export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): JawabanLeo {
@@ -194,7 +196,7 @@ export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): J
       case "produksia":
         return jawab(m, "Produksia adalah aplikasi untuk mencatat pekerjaan dan keuangan event. Aku Leo, pemandunya.", contoh);
       case "siapa":
-        return jawab(m, "Aku Leo, asisten panduan Produksia. Aku program yang belum memakai AI, dan aku tidak melihat data transaksi.", contoh);
+        return jawab(m, `Aku Leo, asisten panduan Produksia. ${opsi.ai ? "Aku memakai AI Kimi" : "Aku program yang belum memakai AI"}, dan aku tidak melihat data transaksi.`, contoh);
       case "alur":
         if (/\b(beli|pembelian|belanja|vendor)\b/.test(s) && ada("beli", "terima-barang", "faktur-beli", "bayar-vendor").length === 4) {
           return jawab(m, "1) Buat pesanan pembelian. 2) Catat terima barangnya. 3) Catat faktur vendor, lalu ajukan sampai disetujui. 4) Bayar lewat faktur itu.", ["beli", "terima-barang", "faktur-beli", "bayar-vendor"]);
