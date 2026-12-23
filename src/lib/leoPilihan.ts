@@ -47,6 +47,13 @@ const GAJI = himpun("gaji honor upah fee lembur");
 const TERIMA = himpun("terima diterima menerima nerima dapat dapet masuk");
 const MEMBERI = himpun("kasih ngasih kasihin beri memberi serahkan bayar bayarin membayar lunasin lunasi melunasi transfer transferin mentransfer kirim setor nyetor talangin");
 const KITA = himpun("kita kami aku saya gue kantor");
+const MEMINTA = himpun("minta nagih menagih");
+/** Orang di daftar BELANJA yang bisa juga membayar ke kita. */
+const PENGISI = himpun("artis talent mc");
+/** Usaha yang menjadi pelaku bila namanya disebut: "hotel santika bayar sewa booth". */
+const USAHA = himpun("hotel catering katering");
+/** Kata benda di depan "bayar" yang tidak mungkin menjadi pelakunya: "sisa bayar venue". */
+const BUKAN_PELAKU = himpun("sisa kekurangan kurang sebagian setengah separo separuh total biaya beban ongkos harga jumlah nominal pajak pph ppn denda parkir listrik internet pulsa bukti nota struk jadwal tanggal catatan salah telat");
 const TEMPAT = himpun("rekening bank kas bca bri bni mandiri sistem mana gudang sini menu halaman");
 /** Yang lazim dibeli atau disewa, dipakai untuk mengurutkan pilihan saja. */
 const BELANJA = himpun("sewa listrik bensin parkir tol operasional kantor konsumsi catering katering tenda panggung sound lighting lampu genset gedung venue artis talent mc sablon cetak hotel tiket pesawat barang");
@@ -158,19 +165,29 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
   // "kas keluar" dan "kas masuk" nama menunya sendiri. "uang keluar" belum tentu dicatat di sana.
   if ((ada("kaskeluar") !== ada("kasmasuk")) && !ada("uang") && !keOrang && !dariOrang && !dp && !ada("lunas", "transfer", "faktur")) return { buang, jawab: ada("kasmasuk") ? "kas-masuk" : "kas", pilihan: ["kas-masuk", "kas"] };
 
-  const pertama = isi[0]?.asli ?? "", didahuluiOrang = iMemberi > 0 && isi.length > 0 && !MEMBERI.has(pertama) && !(pertama in JENIS) && !KITA.has(pertama) && !ada(...[...BELANJA].filter((b) => b === pertama));
+  const pertama = isi[0]?.asli ?? "", didahuluiOrang = iMemberi > 0 && isi.length > 0 && !MEMBERI.has(pertama) && !BUKAN_PELAKU.has(pertama) && !(pertama in JENIS) && !KITA.has(pertama) && !ada(...[...BELANJA].filter((b) => b === pertama));
   const kitaMemberi = iKita >= 0 && iMemberi > iKita && kata.slice(iKita + 1, iMemberi).every((x) => umum(x.asli));
   const dikasih = kata.some((x) => /^(kasih|ngasih|kasihin|beri|memberi|serahkan)$/.test(x.asli)) && !didahuluiOrang;
-  const pastiMasuk = (salahSatu(TERIMA) || dariOrang || ada("kasmasuk")) && !keOrang && !kitaMemberi && !dikasih;
+  // Pelaku di depan menentukan arahnya: "tenant bayar sewa booth" uang masuk, "fotografer minta dp" uang keluar.
+  const orang = (x: KataTanya) => !umum(x.asli) && !(x.baku in JENIS) && !MEMBERI.has(x.asli) && !KITA.has(x.asli) && !MEMINTA.has(x.asli) && !["tambah", "uang"].includes(x.baku);
+  const pelaku = (i: number) => {
+    const depan = kata.slice(0, i).filter((x) => !umum(x.asli) || KITA.has(x.asli));
+    return depan.length > 0 && orang(depan[0]) && !BUKAN_PELAKU.has(depan[0].asli) && !depan.some((x) => KITA.has(x.asli)) && (!BELANJA.has(depan[0].asli) || PENGISI.has(depan[0].asli) || (USAHA.has(depan[0].asli) && depan.length > 1 && orang(depan[1])));
+  };
+  const iMeminta = kata.findIndex((x) => MEMINTA.has(x.asli));
+  const diaMeminta = iMeminta > 0 && pelaku(iMeminta), kitaMeminta = iMeminta >= 0 && !kata.slice(0, iMeminta).some(orang);
+  const pastiMasuk = (salahSatu(TERIMA) || dariOrang || ada("kasmasuk") || (kitaMeminta && keOrang)) && !(keOrang && !kitaMeminta) && !kitaMemberi && !dikasih;
   const pastiKeluar = !pastiMasuk && (keOrang || kitaMemberi || dikasih || ada("kaskeluar")) && !salahSatu(TERIMA) && !dariOrang;
-  const kiraKeluar = pastiKeluar || (!pastiMasuk && (salahSatu(BELANJA) || (MEMBERI.has(pertama) && isi.length > 1 && !ada("dp", "termin", "lunas"))));
+  const diaMembayar = !diaMeminta && iMemberi > 0 && pelaku(iMemberi);
+  const kiraMasuk = !pastiKeluar && !diaMeminta && (diaMembayar || kitaMeminta);
+  const kiraKeluar = pastiKeluar || (!pastiMasuk && !kiraMasuk && (diaMeminta || salahSatu(BELANJA) || (MEMBERI.has(pertama) && isi.length > 1 && (!ada("dp", "termin", "lunas") || isi.some(orang)))));
 
   const masuk = [dp ? "dp" : "penerimaan", "kas-masuk"], biasa = [dp ? "dp-vendor" : "bayar-vendor", "kas"];
   const keluar = salahSatu(RUTIN) ? biasa.reverse() : biasa;
   if (kembali) {
     const kembaliMasuk = /^(di|ke)/.test(kata.find((x) => KEMBALI.has(x.asli))?.asli ?? "") || dariOrang;
-    return { buang, wajib: true, pilihan: kembaliMasuk && !keOrang ? ["kas-masuk", "refund-dp"] : ["refund-dp", "kas", ...(keOrang || dikasih ? [] : ["kas-masuk"])] };
+    return { buang, wajib: true, pilihan: kembaliMasuk && !keOrang && !diaMeminta ? ["kas-masuk", "refund-dp"] : ["refund-dp", "kas", ...(keOrang || dikasih ? [] : ["kas-masuk"])] };
   }
   if (!uang.perlu && !pastiMasuk && !pastiKeluar) return { buang, pilihan: [...masuk, ...keluar], wajib: true };
-  return { buang, wajib: true, pilihan: pastiMasuk ? masuk : pastiKeluar ? keluar : kiraKeluar ? [...keluar, ...masuk] : didahuluiOrang ? [...masuk, ...keluar] : [masuk[0], keluar[0], masuk[1], keluar[1]] };
+  return { buang, wajib: true, pilihan: pastiMasuk ? masuk : pastiKeluar ? keluar : kiraKeluar ? [...keluar, ...masuk] : kiraMasuk || didahuluiOrang ? [...masuk, ...keluar] : [masuk[0], keluar[0], masuk[1], keluar[1]] };
 }

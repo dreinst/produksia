@@ -5,10 +5,13 @@
 import type { TopikLeo } from "../src/lib/leoCari";
 import { cariTopikLeo, panduanTepat } from "../src/lib/leoCari";
 
-const PIHAK = "sponsor artis panitia tenant mitra partner peserta donatur dinas kampus universitas penyelenggara yayasan sekolah komunitas penonton pengunjung juri bintang tamu;bu rina;pak hendra;pt maju jaya;cv sinar abadi;mas joko;band pengiring;eo sebelah;kementerian;investor;pemda;hotel santika;tetangga;ormas;koperasi;media partner;influencer;penari;fotografer"
+const PIHAK = "sponsor artis panitia tenant mitra partner peserta donatur dinas kampus universitas penyelenggara yayasan sekolah komunitas penonton pengunjung juri bintang tamu;bu rina;pak hendra;pt maju jaya;cv sinar abadi;mas joko;band pengiring;eo sebelah;kementerian;investor;pemda;hotel santika;tetangga;ormas;koperasi;media partner;influencer;penari;fotografer;band;sopir;satpam;ojek;pln;notaris;percetakan"
   .split(";").flatMap((x, i) => (i ? [x] : x.replace(" bintang tamu", ";bintang tamu").split(/[ ;](?!tamu)/)));
 const MASUK = ["terima dp dari X", "terima uang dari X", "uang masuk dari X", "dp dari X udah masuk", "terima pembayaran dari X", "terima transfer dari X", "dapet uang dari X", "pelunasan dari X", "transferan dari X masuk", "catat dp dari X"];
 const KELUAR = ["bayar dp ke X", "transfer ke X", "kirim uang ke X", "kasih dp X", "kasih uang ke X", "kita bayar X", "uang keluar ke X", "termin X belum kita bayar", "transfer pelunasan ke X", "bayar X", "kami transfer X", "setor uang ke X"];
+/** Kedua arah tetap ditawarkan, tetapi pilihan pertamanya harus mengikuti pelaku di kalimatnya. */
+const PELAKU_MEMBAYAR = ["X bayar sewa booth", "X bayar tiket", "X mau bayar sewa tenda", "X bayar dp", "X udah transfer dp sewa booth", "X bayar biaya listrik", "X lunasin sewa booth"];
+const PELAKU_MEMINTA = ["X minta dp", "X udah minta dp 50%", "X minta uang muka", "X minta pelunasan", "X minta termin kedua", "X nagih dp", "bayar dp X", "mau bayar dp X", "bayar uang muka X", "bayar termin X", "bayar pelunasan X"];
 const TIDAK_JELAS = ["X transfer uang", "X kirim uang", "dp X", "pelunasan X", "X bayar", "termin X", "pembayaran X", "X udah transfer", "uang X", "X lunas"];
 const BETUL = ["faktur X salah harga", "hapus faktur X", "invoice X salah", "hapus invoice X", "batalin pesanan X", "ubah harga pesanan X", "dp X salah catat", "batal dp X", "pembayaran X salah input", "hapus pembayaran X", "edit faktur X", "pesanan X salah harga"];
 const TOPIK_MASUK = ["dp", "penerimaan", "kas-masuk", "piutang", "faktur"], TOPIK_KELUAR = ["dp-vendor", "bayar-vendor", "kas", "faktur-beli", "hutang", "refund-dp", "gaji", "gaji-tertutup", "beli"];
@@ -25,7 +28,7 @@ export function ujiPihakAcak(topik: TopikLeo[], rinci = false) {
   const n = { jumlah: 0, dijawab: 0, arahTerbalik: 0, kosong: 0, satuSisi: 0 };
   const catat = (jenis: keyof typeof n, q: string, id: string[]) => { n[jenis]++; if (rinci) console.log(`${jenis}: ${q} => ${id.join(",")}`); };
   for (const x of [...PIHAK, ...namaAcak(60)]) {
-    for (const [pola, lawan] of [[MASUK, TOPIK_KELUAR], [KELUAR, TOPIK_MASUK], [TIDAK_JELAS, null], [BETUL, null]] as const) {
+    for (const [pola, lawan] of [[MASUK, TOPIK_KELUAR], [KELUAR, TOPIK_MASUK], [PELAKU_MEMBAYAR, TOPIK_KELUAR], [PELAKU_MEMINTA, TOPIK_MASUK], [TIDAK_JELAS, null], [BETUL, null]] as const) {
       for (const p of pola) {
         const q = p.replace("X", x), hasil = cariTopikLeo(q, topik), id = hasil.map((t) => t.id);
         n.jumlah++;
@@ -33,7 +36,7 @@ export function ujiPihakAcak(topik: TopikLeo[], rinci = false) {
         else if (!id.length || id[0] === "cari-dokumen") catat("kosong", q, id);
         else if (lawan?.includes(id[0])) catat("arahTerbalik", q, id);
         // tidak jelas berarti kedua arah, atau kedua sisi dokumennya, harus bisa dipilih
-        else if (pola === TIDAK_JELAS && !(id.some((i) => TOPIK_MASUK.includes(i)) && id.some((i) => TOPIK_KELUAR.includes(i)))) catat("satuSisi", q, id);
+        else if ((pola === TIDAK_JELAS || pola === PELAKU_MEMBAYAR || pola === PELAKU_MEMINTA) && !(id.some((i) => TOPIK_MASUK.includes(i)) && id.some((i) => TOPIK_KELUAR.includes(i)))) catat("satuSisi", q, id);
         else if (pola === BETUL && !/^batal/.test(p) && id.length < 2) catat("satuSisi", q, id);
       }
     }
