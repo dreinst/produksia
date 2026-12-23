@@ -32,7 +32,8 @@ async function harusDitolak(label: string, fn: () => Promise<unknown>, potongan:
   pastikan(pesan !== null && pesan.includes(potongan), `${label}: "${pesan}"`);
 }
 const sintetis = (peran: PeranPengguna): PenggunaSesi => ({ id: `sintetis-${peran}`, nama: peran, namaPengguna: `sintetis-${peran}`, email: null, nomorTelepon: null, peran, hak: hitungHak(peran) });
-const tanpaHarga = (v: unknown) => { const t = JSON.stringify(v); return HARGA_RAHASIA.filter((h) => t.includes(h)); };
+// angka utuh saja: id acak bisa kebetulan memuat potongan yang sama (mis. "...9" + "0007")
+const tanpaHarga = (v: unknown) => { const t = JSON.stringify(v); return HARGA_RAHASIA.filter((h) => new RegExp(`(?<![a-z0-9])${h.replaceAll(".", "\\.")}(?![a-z0-9])`).test(t)); };
 
 async function main() {
   await bersihkanAcuanUji();
