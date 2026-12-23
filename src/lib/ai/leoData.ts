@@ -577,6 +577,9 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     // isian yang bisa dibaca pasti dari tulisannya tidak diserahkan ke tebakan
     c.basis = /\b(akrual|accrual|fiskal)(nya)?\b/.test(s) ? "akrual" : c.lanjut && !/\bkas\b/.test(s) ? kp!.basis : "kas";
     c.cari = c.cari.replace(/\b(proyek|project|event|acara|vendor|pemasok|klien|pelanggan|akun|barang|biaya|beban|pengeluaran)\b/gi, " ").replace(/\s+/g, " ").trim();
+    // "Zamrud Fair 2026": tahunnya sudah dibaca sebagai periode
+    const tanpaWaktu = c.cari.split(" ").filter((k) => !kata.some((t) => t.pakai && t.k === k.toLowerCase())).join(" ");
+    if (/\p{L}/u.test(tanpaWaktu)) c.cari = tanpaWaktu;
     // nama perusahaan sendiri bukan kata cari, dan nama yang tidak ditulis penanya tidak dipakai
     if (!jenisNama(c).length || !cariSah(c.cari, kata) || pecahNama(c.cari).every((k) => kataPt.has(k))) c.cari = "";
     const awal = c.cari ? kata.findIndex((t) => t.k === pecahNama(c.cari)[0]) : -1;
@@ -685,12 +688,23 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     // pilihan Kimi sudah sebaik yang lain, jadi yang lain tidak perlu ikut ditawarkan
     const pasti = kabur ? [] : berukuran.filter((k) => k.asli && k.utama && k.n === sedikit);
     const urut = pasti.length ? pasti : berukuran.filter((k) => k.n <= sedikit).sort((a, b) => Number(b.asli) - Number(a.asli));
-    const pilihan = ragu && sedikit > 0 ? [] : await susunPilihan(sesi, klien, h, urut, waktu, lanjutan, kini);
+    const lain = salahNama >= 0 ? [...cocoknya[salahNama]][0] : null;
+    let pilihan = ragu && sedikit > 0 ? [] : await susunPilihan(sesi, klien, h, urut, waktu, lanjutan, kini), saring = "";
+    if (lain && !pilihan.length) {
+      // ukurannya tidak ada untuk jenis nama itu: sebutkan, lalu tawarkan yang paling dekat untuk nama yang sama
+      const c = x.panggilan[salahNama], dekat = ({ klien: ["piutang", "total"], vendor: ["utang", "total"], acara: ["laba_proyek", "laba"] } as Partial<Record<JenisNama, [NamaAlat, string]>>)[lain[0]];
+      saring = `, dan ${kecil(SIFAT[c.alat].halaman)} tidak bisa kusaring menurut ${SEBUTAN_JENIS[lain[0]]}`;
+      if (dekat) {
+        const d: Panggilan = { ...c, alat: dekat[0], fokus: dekat[1], daftar: false, status: "" };
+        pemilik(d, cocoknya[salahNama]);
+        pilihan = await susunPilihan(sesi, klien, h, [{ c: d, nama: namaUntuk(d, cocoknya[salahNama]).map((n) => n.nama) }], waktu, lanjutan, kini);
+      }
+    }
     if (ragu && !pilihan.length) return { teks: ragu, cara: `data: ${x.jenis}` };
 
-    const belum = yangBelumBisa(kalimatnya), asing = [...new Set(sisa.map((i) => kata[i].k))].slice(0, 4).join(" "), lain = salahNama >= 0 ? [...cocoknya[salahNama]][0] : null;
-    const sebab = belum && sisa.length ? `Aku belum bisa membaca ${belum}` : lain ? `${bersihNama(lain[1][0].nama)} tercatat sebagai ${SEBUTAN_JENIS[lain[0]]}` : tolak ? tolak.alasan : kabur ? "Margin acara bisa berarti rencana atau yang sudah terjadi" : asing ? `Kata \u201c${asing}\u201d belum kupahami` : "";
-    const teks = pilihan.length ? (sebab ? `${sebab}, maksudmu ini?` : "Maksudmu ini?") : `${lain && x.panggilan[salahNama] ? `${sebab}, dan ${kecil(SIFAT[x.panggilan[salahNama].alat].halaman)} tidak bisa kusaring menurut ${SEBUTAN_JENIS[lain[0]]}` : sebab || "Pertanyaannya belum kupahami"}, jadi angkanya belum kutampilkan.`;
+    const belum = yangBelumBisa(kalimatnya), asing = [...new Set(sisa.map((i) => kata[i].k))].slice(0, 4).join(" ");
+    const sebab = belum && sisa.length ? `Aku belum bisa membaca ${belum}` : lain ? `${bersihNama(lain[1][0].nama)} tercatat sebagai ${SEBUTAN_JENIS[lain[0]]}${saring}` : tolak ? tolak.alasan : kabur ? "Margin acara bisa berarti rencana atau yang sudah terjadi" : asing ? `Kata \u201c${asing}\u201d belum kupahami` : "";
+    const teks = pilihan.length ? (sebab ? `${sebab}, maksudmu ini?` : "Maksudmu ini?") : `${sebab || "Pertanyaannya belum kupahami"}, jadi angkanya belum kutampilkan.`;
     return { teks, pilihan: pilihan.length ? pilihan : undefined, cara: `data: tafsir (${tolak ? "periode" : lain ? "nama" : asing ? `kata: ${asing}` : "ukuran"}) ${JSON.stringify(x.panggilan)}` };
   });
 }
