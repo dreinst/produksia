@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { catatanTanpaHarga } from "@/lib/catatanAnggaran";
 import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
@@ -324,11 +325,13 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
   const [buat, ubah, hapus] = [boleh("anggaran-proyek.buat"), boleh("anggaran-proyek.ubah"), boleh("anggaran-proyek.hapus")];
   const lihatPnw = boleh("penawaran.lihat");
   const lihatPsj = boleh("pesanan.lihat");
-  const baris = await db.barisAnggaranProyek.findMany({
+  const semuaBaris = await db.barisAnggaranProyek.findMany({
     where: { proyekId: proyek.id },
     orderBy: [{ kategori: { urutan: "asc" } }, { kategori: { nama: "asc" } }, { dibuatPada: "asc" }, { id: "asc" }],
     include: { kategori: { select: { nama: true } }, sumberPenawaran: { select: { nomor: true } }, sumberPesanan: { select: { nomor: true } } },
   });
+  // catatan hasil impor memuat NET dan harga jual per satuan, jadi disaring untuk peran tanpa grade-event.kelola
+  const baris = boleh("grade-event.kelola") ? semuaBaris : semuaBaris.map((b) => ({ ...b, catatan: catatanTanpaHarga(b.catatan) }));
   // kategori dan item Katalog Biaya dimuat sekali untuk semua formulir baris, lalu disaring di klien
   const pilihan = await muatPilihanKatalogBiaya(db, [...new Set(baris.flatMap((b) => (b.itemBiayaId ? [b.itemBiayaId] : [])))]);
   const status = await statusSinkronAnggaran(db, proyek.id);
