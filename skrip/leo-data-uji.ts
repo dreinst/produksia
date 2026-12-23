@@ -6,24 +6,24 @@
 import { akrual, beli, BEBAN, BUKU, di, gerakKas, HARI, jualKe, kas, KASNYA, KINI, LABA, lewat, OPERASI, PENDAPATAN, pt, saldo, sisa, sisaTop, sisaTotal } from "./leo-data-pertanyaan";
 
 export type UjiData = { tanya: string; sql: string | null; aktif: string | null; nama?: boolean; lalu?: string };
-const U = "utama", S = "smara", P = "tapussa";
+export const U = "utama", S = "smara", P = "tapussa";
 type W = [string, string];
-const w = (a: string, z = KINI): W => [a, z];
-const t = (tanya: string, sql: string | null, lain: Partial<UjiData> = {}): UjiData => ({ tanya, sql, aktif: U, ...lain });
-const laba = (x: W, id: string | null = U) => akrual(LABA, x, id), omzet = (x: W, id: string | null = U) => akrual(PENDAPATAN, x, id), beban = (x: W, id: string | null = U) => akrual(BEBAN, x, id);
-const akunKas = (x: W, nama: string, id: string | null = U) => `SELECT COALESCE(SUM(b.debit - b.kredit), 0) AS nilai FROM ${BUKU} WHERE a.nama ILIKE '%${nama}%' AND ${KASNYA} AND ${di("j.tanggal", x)}${pt("j", id)}`;
+export const w = (a: string, z = KINI): W => [a, z];
+export const t = (tanya: string, sql: string | null, lain: Partial<UjiData> = {}): UjiData => ({ tanya, sql, aktif: U, ...lain });
+export const laba = (x: W, id: string | null = U) => akrual(LABA, x, id), omzet = (x: W, id: string | null = U) => akrual(PENDAPATAN, x, id), beban = (x: W, id: string | null = U) => akrual(BEBAN, x, id);
+export const akunKas = (x: W, nama: string, id: string | null = U) => `SELECT COALESCE(SUM(b.debit - b.kredit), 0) AS nilai FROM ${BUKU} WHERE a.nama ILIKE '%${nama}%' AND ${KASNYA} AND ${di("j.tanggal", x)}${pt("j", id)}`;
 /** Nilai kontrak dari pesanan dikurangi biaya nyata dari jurnal. */
-const KONTRAK = `(SELECT COALESCE(SUM(total), 0) FROM "PesananPenjualan" o WHERE o."proyekId" = p.id)`;
-const NYATA = `(SELECT COALESCE(SUM(b.debit - b.kredit), 0) FROM ${BUKU} WHERE b."proyekId" = p.id AND a.jenis = 'BEBAN' AND j.sumber <> 'PENUTUP')`;
-const RENCANA = `(SELECT COALESCE(SUM(rencana), 0) FROM "BarisAnggaranProyek" r WHERE r."proyekId" = p.id)`;
-const acara = (isi: string, syarat: string, urut = "") => `SELECT p.nama, ${isi} AS nilai FROM "Proyek" p WHERE ${syarat} ${urut}`;
-const labaAcara = (nama: string) => acara(`${KONTRAK} - ${NYATA}`, `p.nama = '${nama}'`);
-const urutLaba = (id: string, arah: string, lain = "") => acara(`${KONTRAK} - ${NYATA}`, `p."perusahaanId" = '${id}' AND ${NYATA} > 0${lain}`, `ORDER BY 2 ${arah} LIMIT 1`);
-const jurnalProyek = (isi: string, x: W, id: string | null = U) => `SELECT COALESCE(SUM(${isi}), 0) AS nilai FROM ${BUKU} WHERE b."proyekId" IS NOT NULL AND j.sumber <> 'PENUTUP' AND ${di("j.tanggal", x)}${pt("j", id)}`;
-const bayar = (x: W, id: string | null = U, lain = "") => `SELECT COALESCE(SUM(x.jumlah), 0) AS nilai FROM "PembayaranPembelian" x JOIN "Pemasok" p ON p.id = x."pemasokId" WHERE ${di("x.tanggal", x)}${pt("x", id)}${lain}`;
-const terima = (x: W, id: string | null = U, lain = "") => `SELECT COALESCE(SUM(x.jumlah), 0) AS nilai FROM "PenerimaanPenjualan" x JOIN "Pelanggan" p ON p.id = x."pelangganId" WHERE ${di("x.tanggal", x)}${pt("x", id)}${lain}`;
-const belanja = (x: W, id: string | null = U, lain = "") => `SELECT COALESCE(SUM(f.total), 0) AS nilai ${beli(x, id, `${lain} AND f.status <> 'DIBATALKAN'`)}`;
-const puncak = (x: W, arah = "MAX", id = U) => `SELECT ${arah}(n) AS nilai FROM (SELECT SUM(${LABA}) AS n FROM ${BUKU} WHERE j.sumber <> 'PENUTUP' AND ${di("j.tanggal", x)}${pt("j", id)} GROUP BY date_trunc('month', ${HARI("j.tanggal")})) x`;
+export const KONTRAK = `(SELECT COALESCE(SUM(total), 0) FROM "PesananPenjualan" o WHERE o."proyekId" = p.id)`;
+export const NYATA = `(SELECT COALESCE(SUM(b.debit - b.kredit), 0) FROM ${BUKU} WHERE b."proyekId" = p.id AND a.jenis = 'BEBAN' AND j.sumber <> 'PENUTUP')`;
+export const RENCANA = `(SELECT COALESCE(SUM(rencana), 0) FROM "BarisAnggaranProyek" r WHERE r."proyekId" = p.id)`;
+export const acara = (isi: string, syarat: string, urut = "") => `SELECT p.nama, ${isi} AS nilai FROM "Proyek" p WHERE ${syarat} ${urut}`;
+export const labaAcara = (nama: string) => acara(`${KONTRAK} - ${NYATA}`, `p.nama = '${nama}'`);
+export const urutLaba = (id: string, arah: string, lain = "") => acara(`${KONTRAK} - ${NYATA}`, `p."perusahaanId" = '${id}' AND ${NYATA} > 0${lain}`, `ORDER BY 2 ${arah} LIMIT 1`);
+export const jurnalProyek = (isi: string, x: W, id: string | null = U) => `SELECT COALESCE(SUM(${isi}), 0) AS nilai FROM ${BUKU} WHERE b."proyekId" IS NOT NULL AND j.sumber <> 'PENUTUP' AND ${di("j.tanggal", x)}${pt("j", id)}`;
+export const bayar = (x: W, id: string | null = U, lain = "") => `SELECT COALESCE(SUM(x.jumlah), 0) AS nilai FROM "PembayaranPembelian" x JOIN "Pemasok" p ON p.id = x."pemasokId" WHERE ${di("x.tanggal", x)}${pt("x", id)}${lain}`;
+export const terima = (x: W, id: string | null = U, lain = "") => `SELECT COALESCE(SUM(x.jumlah), 0) AS nilai FROM "PenerimaanPenjualan" x JOIN "Pelanggan" p ON p.id = x."pelangganId" WHERE ${di("x.tanggal", x)}${pt("x", id)}${lain}`;
+export const belanja = (x: W, id: string | null = U, lain = "") => `SELECT COALESCE(SUM(f.total), 0) AS nilai ${beli(x, id, `${lain} AND f.status <> 'DIBATALKAN'`)}`;
+export const puncak = (x: W, arah = "MAX", id = U) => `SELECT ${arah}(n) AS nilai FROM (SELECT SUM(${LABA}) AS n FROM ${BUKU} WHERE j.sumber <> 'PENUTUP' AND ${di("j.tanggal", x)}${pt("j", id)} GROUP BY date_trunc('month', ${HARI("j.tanggal")})) x`;
 
 export const TERBUKA: UjiData[] = [
   // penanda waktu
