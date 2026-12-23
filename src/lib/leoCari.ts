@@ -54,7 +54,7 @@ const FRASA: [RegExp, string][] = [
 ];
 
 /** Kata yang tidak menentukan topik: kata tanya, sapaan, penghubung, dan cara bicara sehari-hari. */
-const KATA_UMUM = new Set(
+export const KATA_UMUM = new Set(
   ("cara untuk buat2 yang yg saya aku kamu kita kami bisa bagaimana gimana gmn gmana mau ingin pengen taruh naruh lain per dan dari apa itu ini dengan leo tolong siapa ada saja aja gak ga nggak engga tidak ngga enggak supaya biar lalu langkah panduan " +
     "dimana mana kemana darimana di ke daerah bagian sebelah letak tempat posisi menu halaman fitur sistem cek check lihat liat ngecek melihat jika kalau kalo kl klo kapan kenapa knp mengapa kok koq ya yah dong sih deh nih tuh kan " +
     "harus perlu mesti sudah udah udh dah belum blm masih lagi lg abis habis terus trus trs pas saat waktu sebelum sesudah setelah nanti buat pakai pake dipakai lewat oleh pada dalam atau juga jadi cuma hanya " +

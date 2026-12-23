@@ -7,8 +7,11 @@ import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat, tawaranL
 import { DAFTAR_PERAN, hitungHak, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { menuBagian } from "../src/lib/menu";
 import { D } from "../src/lib/uang";
+import { ARAH_UANG } from "./leo-arah-uang";
 import { ujiPihakAcak } from "./leo-pihak-acak";
+import { jawabLeo } from "../src/lib/leoObrolan";
 import { ukur, ukurArah } from "./ukur-leo";
+import { topikPeran, ukurObrolan } from "./ukur-obrolan";
 
 assert.equal(bacaPilihanTarget({periode:"KUARTAL",nomor:"4",tahun:"2026"},2026).awal,10);
 assert.equal(bacaPilihanTarget({periode:"KUARTAL",nomor:"4",tahun:"2026"},2026).akhir,12);
@@ -145,6 +148,17 @@ for(const t of topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nom
 // "pesanan pembelian" dan "faktur vendor" tidak pernah dijawab atau ditawari dokumen penjualan
 for(const benda of ["pesanan pembelian","po","purchase order","faktur pembelian","faktur vendor","invoice supplier","pembayaran vendor","retur pembelian"]) for(const pola of ["X","buat X","cek X","X salah","hapus X","ubah harga X","X dimana","lihat X","X belum disetujui"]) for(const t of cariTopikLeo(pola.replace("X",benda),adminNyata)) assert.ok(!t.langkah[0].rute.startsWith("/penjualan"),`${pola.replace("X",benda)} => ${t.id}`);
 for(const milik of [adminNyata,topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"PEMILIK",hak:hitungHak("PEMILIK",[])})]) {const n=ujiPihakAcak(milik);assert.ok(n.jumlah>4000);assert.deepEqual({...n,jumlah:0},{jumlah:0,dijawab:0,arahTerbalik:0,kosong:0,satuSisi:0});}
+// Obrolan umum: maksudnya benar, jawabannya pendek, tidak bertanya balik, dan tombolnya hanya topik yang dimiliki perannya.
+for(const b of ["setel","kedua","ketiga"] as const) {const n=ukurObrolan(b,true);assert.equal(n.benar,n.jumlah,`obrolan ${b}`);}
+for(const peran of DAFTAR_PERAN) {const milik=topikPeran(peran), punya=new Set(milik.map(t=>t.id));
+  for(const terakhir of [null,...milik]) for(const q of terakhir?["ga ngerti","lanjut","ulangi","oke"]:["kamu bisa apa saja","ini apa","kamu siapa","halo","makasih","maaf","oke","ga ngerti","ulangi","lanjut","error terus","ga bisa login","lemot","ngaco","mau ngomong sama admin","admin baru","omzet bulan ini berapa","stok LED sisa berapa","cuaca besok","apa itu","blablabla xyz"]) for(const langkah of terakhir?[0,terakhir.langkah.length-1]:[0]) {
+    const j=jawabLeo(q,milik,{topikTerakhir:terakhir?.id,langkah});
+    assert.ok(j.teks&&j.saran.every(x=>punya.has(x))&&(!j.topikId||punya.has(j.topikId)),`${peran}: ${q}`);
+    if(q==="ulangi"&&terakhir) assert.equal(j.teks,terakhir.jawab);else assert.ok(j.teks.split(/\s+/).length<=60&&!j.teks.includes("?"),`${peran}: ${q}: ${j.teks}`);
+    if(!terakhir) assert.ok(j.maksud==="alur"||(j.teks.match(/[.:](\s|$)/g)??[]).length<=3,`${q}: ${j.teks}`);
+    if(terakhir&&(q==="ga ngerti"||q==="ulangi")) assert.equal(j.topikId,terakhir.id);}}
+// Aturan uang dan pembetulan tidak berubah saat lewat pintu jawabLeo
+for(const {tanya} of ARAH_UANG) {const h=cariTopikLeo(tanya,adminNyata), j=jawabLeo(tanya,adminNyata);if(panduanTepat(tanya,h[0])) assert.equal(j.maksud==="data"?h[0].id:j.topikId,h[0].id,tanya);else assert.deepEqual([j.topikId,j.saran],[undefined,h.map(t=>t.id)],tanya);}
 // Batas mutu pencarian dari kumpulan pertanyaan Admin: salah topik lebih buruk daripada mengaku
 for(const [bagian,benar,salah] of [["setel",0.96,0],["akhir",0.91,0],["kedua",0.86,0]] as const) {const n=ukur(bagian);assert.ok(n.benar/n.jumlah>=benar&&n.salah<=salah,`${bagian}: ${JSON.stringify(n)}`);assert.equal(n.tidakDijawab,n.tapiDitawari,`${bagian}: topik yang benar harus ikut ditawarkan`);}
 console.log("Leo dan target: validasi periode, uang, forecast rugi/nol, ambang peringatan, 10 peran dan tujuan internal lulus.");
