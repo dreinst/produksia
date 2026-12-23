@@ -58,6 +58,14 @@ export function umumkanPesanSukses(teks: string | null, alamatAwal?: string, sal
   return kini;
 }
 
+/** Pesan untuk halaman yang akan dibuka, dipakai aksi yang mengalihkan (mis. hapus dari halaman ubah). */
+let titipan: Pesan = null;
+
+/** Menitipkan pesan sukses ke `tujuan` (jalur, tanpa query); tampil sekali saat halaman itu terbuka, dan dibuang bila pengguna membuka halaman lain. */
+export function titipPesanSukses(teks: string, tujuan: string) {
+  titipan = { teks, alamat: alamat(tujuan, ""), saluran: "" };
+}
+
 function langgan(f: () => void) {
   pendengar.add(f);
   return () => {
@@ -80,6 +88,12 @@ export default function PesanSuksesHalaman({ className = "" }: { className?: str
     if (pesan && pesan.alamat !== alamatKini) ganti(null);
   }, [pesan, alamatKini]);
   useEffect(() => () => ganti(null), []);
+  // sesudah efek di atas: pesan titipan baru diambil begitu alamat tujuannya terbuka
+  useEffect(() => {
+    const pesanTitipan = titipan;
+    titipan = null;
+    if (pesanTitipan?.alamat === alamatKini) ganti(pesanTitipan);
+  }, [alamatKini]);
   if (!pesan || pesan.alamat !== alamatKini || pesan.saluran !== saluran) return null;
   return (
     <div role="status" className={`muncul rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ${className}`}>

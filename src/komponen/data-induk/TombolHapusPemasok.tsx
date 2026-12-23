@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { umumkanPesanSukses } from "@/komponen/PesanSuksesHalaman";
+import { titipPesanSukses, umumkanPesanSukses } from "@/komponen/PesanSuksesHalaman";
 import type { StatusFormulir } from "@/lib/statusFormulir";
 
 type Props = {
@@ -22,8 +22,11 @@ export default function TombolHapusPemasok({ aksi, pemasok, alihkanKe }: Props) 
     const hasil = await aksi(sebelumnya, data);
     if (hasil.ok && !hasil.galat) {
       dialog.current?.close();
-      if (alihkanKe) router.push(alihkanKe);
-      else umumkanPesanSukses(`Pemasok ${pemasok.nama} dihapus.`, alamat);
+      const pesan = `Pemasok ${pemasok.nama} dihapus.`;
+      if (alihkanKe) {
+        titipPesanSukses(pesan, alihkanKe);
+        router.push(alihkanKe);
+      } else umumkanPesanSukses(pesan, alamat);
     }
     return hasil;
   }, { galat: null });
