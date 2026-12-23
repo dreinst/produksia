@@ -91,12 +91,12 @@ export default function LoncengNotifikasi() {
   return (
     <details ref={refPanel} className="relative" onToggle={(e) => (e.currentTarget.open ? void muat() : undefined)}>
       <summary
-        className="relative flex items-center list-none cursor-pointer select-none rounded-lg p-1.5 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
+        className="relative flex size-10 items-center justify-center list-none cursor-pointer select-none rounded-lg p-1.5 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
         aria-label={`Notifikasi, ${belumDibaca} belum dibaca`}
       >
         <Ikon nama="notifications" className="!text-[22px] text-slate-600" />
         {belumDibaca > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold leading-4 text-center">{labelAngka}</span>
+          <span className="absolute top-0 right-0 min-w-4 h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold leading-4 text-center">{labelAngka}</span>
         )}
       </summary>
       <div className="absolute right-0 mt-2 w-[340px] max-w-[90vw] rounded-xl border border-slate-200 bg-white p-1.5 z-40" style={{ boxShadow: "var(--shadow-pop)" }}>

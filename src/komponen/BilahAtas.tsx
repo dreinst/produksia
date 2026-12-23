@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Ikon from "@/komponen/ui/Ikon";
 import LoncengNotifikasi from "@/komponen/notifikasi/LoncengNotifikasi";
 import { keluar } from "@/lib/aksi/otentikasi";
@@ -24,15 +25,27 @@ const tautanTransaksiBaru: { href: string; label: string; kode: string; ikon: st
 export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSesi; saatMenu: () => void }) {
   const router = useRouter();
   const refCari = useRef<HTMLInputElement>(null);
+  const refTombolCari = useRef<HTMLButtonElement>(null);
+  // Di bawah 1024 px kotak cari dilipat menjadi tombol ikon, lalu terbuka selebar bilah atas.
+  const [cariTerbuka, setCariTerbuka] = useState(false);
   const [menuTransaksi, setMenuTransaksi] = useState(false);
   const tautanBoleh = tautanTransaksiBaru.filter((l) => punyaHak(pengguna, l.hak));
+
+  const bukaCari = () => {
+    flushSync(() => setCariTerbuka(true)); // isian harus sudah tampil sebelum bisa difokuskan
+    refCari.current?.focus();
+  };
+  const tutupCari = () => {
+    flushSync(() => setCariTerbuka(false));
+    refTombolCari.current?.focus();
+  };
 
   // ⌘K / Ctrl+K memfokuskan kotak pencarian
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        refCari.current?.focus();
+        bukaCari();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -46,31 +59,55 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
           type="button"
           onClick={saatMenu}
           aria-label="Buka menu"
-          className="md:hidden rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+          className="md:hidden inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
         >
           <Ikon nama="menu" className="!text-[20px]" />
         </button>
 
+        <button
+          ref={refTombolCari}
+          type="button"
+          onClick={bukaCari}
+          aria-label="Buka pencarian"
+          title="Cari"
+          className="lg:hidden inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+        >
+          <Ikon nama="search" className="!text-[20px]" />
+        </button>
+
         <form
           role="search"
-          className="relative w-full"
+          className={`items-center gap-2 lg:relative lg:flex lg:w-full lg:p-0 ${cariTerbuka ? "flex max-lg:absolute max-lg:inset-0 max-lg:z-50 max-lg:bg-white max-lg:px-4 max-lg:md:px-8" : "hidden"}`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && cariTerbuka) {
+              e.preventDefault();
+              tutupCari();
+            }
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             const q = refCari.current?.value.trim();
-            if (q) router.push(`/cari?q=${encodeURIComponent(q)}`);
+            if (!q) return;
+            setCariTerbuka(false);
+            router.push(`/cari?q=${encodeURIComponent(q)}`);
           }}
         >
+          <div className="relative min-w-0 flex-1">
           <Ikon nama="search" className="absolute left-3 top-1/2 -translate-y-1/2 !text-[18px] text-slate-400" />
           <input
             ref={refCari}
             name="q"
             type="search"
             placeholder="Cari nomor transaksi, rekanan, lead, konten, atau berkas..."
-            className="w-full h-9 pl-9 pr-14 bg-slate-50 text-slate-900 placeholder:text-slate-400 text-sm rounded-lg border border-transparent focus:border-slate-300 focus:bg-white focus:outline-none transition-all"
+            className="w-full h-10 pl-9 pr-3 xl:pr-14 bg-slate-50 text-slate-900 placeholder:text-slate-400 text-sm rounded-lg border border-transparent focus:border-slate-300 focus:bg-white focus:outline-none transition-all"
           />
-          <kbd className="hidden sm:block absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
+          <kbd className="hidden xl:block absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
             ⌘K
           </kbd>
+          </div>
+          <button type="button" onClick={tutupCari} aria-label="Tutup pencarian" className="lg:hidden inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <Ikon nama="close" className="!text-[20px]" />
+          </button>
         </form>
       </div>
 
@@ -89,7 +126,8 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
           >
             <button
               type="button"
-              className="tombol tombol-utama"
+              className="tombol tombol-utama !h-10 max-sm:w-10 max-sm:!px-0"
+              aria-label="Transaksi Baru"
               aria-haspopup="menu"
               aria-expanded={menuTransaksi}
               onClick={() => setMenuTransaksi((v) => !v)}
@@ -124,20 +162,20 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
         )}
 
         {/* Tombol Tanya Leo dipasang di sini oleh Leo.tsx, supaya tidak melayang di atas isi halaman. */}
-        <span id="tempat-leo" className="inline-flex min-w-9 lg:min-w-[7.5rem] justify-end" />
+        <span id="tempat-leo" className="inline-flex min-w-10 xl:min-w-[7.5rem] justify-end" />
         <LoncengNotifikasi />
 
         <div className="hidden md:block h-6 w-px bg-slate-200" />
 
         <details className="relative">
           <summary
-            className="flex items-center gap-3 list-none cursor-pointer select-none rounded-lg px-1 py-0.5 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
+            className="flex min-h-10 items-center gap-3 list-none cursor-pointer select-none rounded-lg px-1 py-0.5 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
             aria-label="Menu akun"
           >
             <span className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center text-xs font-bold ring-2 ring-slate-100">
               {inisialNama(pengguna.nama)}
             </span>
-            <span className="hidden md:flex flex-col text-left">
+            <span className="hidden xl:flex flex-col text-left">
               <span className="text-xs font-semibold text-slate-900 leading-tight max-w-[10rem] truncate">{pengguna.nama}</span>
               <span className="text-[11px] text-slate-500 leading-normal">{labelPeranPengguna(pengguna)}</span>
             </span>

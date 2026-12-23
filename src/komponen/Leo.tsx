@@ -146,7 +146,7 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
   }
   const tempat=siap?document.getElementById("tempat-leo"):null;
   return <>
-    {tempat && createPortal(<button ref={tombol} type="button" className="tombol tombol-garis max-lg:!px-2.5" aria-label="Tanya Leo" title="Tanya Leo" aria-expanded={s.buka} onClick={()=>setS(v=>({...v,buka:!v.buka}))}><Ikon nama="menu_book" className="!text-[18px]"/><span className="hidden lg:inline">Tanya Leo</span></button>,tempat)}
+    {tempat && createPortal(<button ref={tombol} type="button" className="tombol tombol-garis !h-10 max-xl:w-10 max-xl:!px-0" aria-label="Tanya Leo" title="Tanya Leo" aria-expanded={s.buka} onClick={()=>setS(v=>({...v,buka:!v.buka}))}><Ikon nama="menu_book" className="!text-[18px]"/><span className="hidden xl:inline">Tanya Leo</span></button>,tempat)}
     {s.buka && <section ref={kotak} data-leo-panel aria-label="Panduan Leo" className="fixed right-4 z-[25] flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-orange-200 bg-white shadow-xl print:hidden" onKeyDown={e=>{if(e.key==="Escape")tutup();}}>
       <div className="flex items-center gap-2 p-4 border-b"><b className="flex-1">Leo · Panduan Produksia</b><button className="tombol tombol-kecil" aria-label={s.mini?"Buka panel Leo":"Ciutkan Leo"} onClick={()=>setS(v=>({...v,mini:!v.mini}))}>{s.mini?"Buka":"Ciutkan"}</button><button aria-label="Tutup Leo" className="tombol tombol-kecil" onClick={tutup}>×</button></div>
       {!s.mini && <div ref={obrolan} className="min-h-0 flex-1 p-4 space-y-3 max-h-[48dvh] overflow-y-auto">
