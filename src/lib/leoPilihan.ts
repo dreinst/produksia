@@ -69,6 +69,16 @@ const UANGKU = /^(uang|duit)(ku|gue|saya)$/;
 /** "harganya mau diturunin" berarti mengubah dokumennya. */
 const GESER_HARGA = /^(ku|di|me|nge)?(n?urunin|turunin|turunkan|nurunkan|n?aikin|naikkan|n?aikkan|kurangin|kurangi|ngurangin|potong|murahin|mahalin)$/;
 
+/** Orang yang uangnya masuk sebagai modal atau titipan bila ia memberi, bukan biaya usaha. */
+const PEMODAL = himpun("pemilik owner bos boss investor pemodal direktur komisaris");
+const MENAMBAH_UANG = /^(ng?|di)?(kasih|asih|asihin|kasihin|beri|tambah|tambahin|ambah|ambahin|tambahkan|suntik|yuntik|setor|yetor|titip|itip|isi|gisi|transfer|kirim|kucurin|modalin)$/;
+const WADAH_UANG = himpun("uang duit dana kas saldo modal");
+/** Benda yang dicatat sebagai aset bila dibeli atau dimiliki, kecuali kalimatnya soal biaya memakainya. */
+const BENDA_ASET = himpun("mobil motor truk kendaraan laptop komputer pc printer kamera ac mesin proyektor gedung bangunan tanah inventaris lemari");
+const BIAYA_PAKAI = /^(servis|service|serpis|bensin|solar|parkir|tol|sewa|nyewa|menyewa|disewa|rental|pajak|stnk|cuci|oli|ban|bayar|bayarin|rusak|pinjam|pinjem|minjam|minjem|dipinjam|jual|dijual|ongkos|biaya|listrik)$/;
+/** Membaca laporan, jadi tidak ada uang yang perlu dicatat. */
+const MEMBACA = /^(di|mem)?(banding(in|kan)?|laporan(nya)?|rekap(an|nya)?|grafik|ringkasan|rangkuman)$/;
+
 export type Saringan = {
   /** Topik yang tidak boleh ikut dinilai, misalnya pesanan penjualan untuk pertanyaan soal pesanan pembelian. */
   buang: (id: string, sisi: Sisi) => boolean;
@@ -101,7 +111,8 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
   const kembali = salahSatu(KEMBALI) || (ada("kelebihan", "lebih") && jenis.every((j) => j === "bayar"));
   const batal = kata.some((x) => /batal|cancel/.test(x.asli)), geser = jenis.length > 0 && salahSatu(NILAI) && kata.some((x) => GESER_HARGA.test(x.asli));
   const membetulkan = ada("ubah", "hapus") || salahSatu(SALAH) || geser;
-  const perlengkapan = ada("ttd", "logo", "template", "tampilan", "rekening", "alamat");
+  // "salah rekening pas catat pembayaran" soal catatannya; "rekening di faktur salah" soal kop dokumennya
+  const perlengkapan = ada("ttd", "logo", "template", "tampilan", "rekening", "alamat") && !(jenis.length > 0 && jenis.every((j) => j === "bayar") && ada("rekening"));
 
   const sampai = kata.some((x) => /^(datang|dateng|nyampe|nyampai|sampe|sampai|tiba)$/.test(x.asli)), punya = (r: RegExp) => kata.some((x) => r.test(x.asli));
   // "barang dari vendor udah nyampe" dan "yang datang kurang dari pesanan" dicatat di penerimaan barang; pesanannya tidak diubah
@@ -111,6 +122,19 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
   if (iSiapa >= 0 && (!ada("data") || jual || beli || ada("barang", "gudang") || jenis.length > 0) && !punya(/^(bisa|boleh|berhak|harus)$/) && kata.slice(iSiapa + 1, iSiapa + 3).some((x) => /^(ubah|hapus)$/.test(x.baku) || /^(ng|meng|nge)?(ubah|rubah|ganti|gantiin|hapus|apus|edit|input|nginput)$/.test(x.asli))) return { buang, jawab: "log" };
   // dua perusahaan disebut, yang satu membayar untuk yang lain
   if (kata.filter((x) => /^(pt|cv)$/.test(x.asli)).length > 1 && punya(/bayar|talang|nalang|pinjam|minjam|pinjem|minjem|transfer|lunas/)) return { buang, pilihan: ["antar-perusahaan", "penerimaan", "bayar-vendor"], wajib: true };
+  // menanyakan arti atau perbedaan, dan membandingkan atau membaca laporan, bukan soal mencatat uang atau membetulkan dokumen
+  const mengubahDokumen = ada("ubah", "hapus") || salahSatu(SALAH);
+  if (punya(/^(beda|bedanya|bedain|perbedaan|perbedaannya|arti|artinya|definisi)$/) && !mengubahDokumen) return { buang };
+  if (punya(MEMBACA) && !mengubahDokumen && !punya(/bayar|lunas|transfer/)) return { buang };
+  if (salahSatu(BENDA_ASET) && punya(/^(baru|beli|dibeli|kebeli|punya|milik|daftar|daftarin|didaftarin|inventaris|catat|dicatat|nyatet|nyatat)$/) && !punya(BIAYA_PAKAI) && !pelanggan && !pemasok && !mengubahDokumen && jenis.length === 0) {
+    return ada("beli") && !punya(/^aset(nya)?$/) ? { buang, pilihan: ["aset", "beli"], wajib: true } : { buang, jawab: "aset" };
+  }
+  const pemodalMemberi = kata.some((x, i) => PEMODAL.has(x.asli) && !/^(ke|kepada|buat|untuk|sama)$/.test(kata[i - 1]?.asli ?? ""));
+  if ((pemodalMemberi || (salahSatu(WADAH_UANG) && punya(/^(suntik|nyuntik|suntikan)$/))) && salahSatu(WADAH_UANG) && punya(MENAMBAH_UANG) && !pelanggan && !pemasok && !kru && !gaji && !kembali && !mengubahDokumen && !punya(/^(ambil|ngambil|minta|narik|tarik|bayar|bayarin|prive)$/)) {
+    return { buang, pilihan: ["kas-masuk", "kas"], wajib: true };
+  }
+  if (punya(/^(pusat|cabang|grup)$/) && punya(/bayar|talang|nalang|pinjam|minjam|pinjem|minjem|transfer|lunas/) && !pelanggan && !pemasok && !ada("barang")) return { buang, pilihan: ["antar-perusahaan", "kas-masuk", "kas"], wajib: true };
+  if (ada("pajak") && punya(/setor|bayar|lapor/) && !pelanggan && !pemasok && !mengubahDokumen) return { buang, pilihan: ["kas", "pajak", "menu:/sdm/setoran-pph21"], wajib: true };
   const uangSendiri = punya(UANGKU) || kata.some((x, i) => /^(uang|duit)$/.test(x.asli) && /^(sendiri|pribadi|aku|saya|gue|gw)$/.test(kata[i + 1]?.asli ?? ""));
   if (!ada("perusahaan", "antar") && !pelanggan && !punya(/^(ambil|ngambil|tarik|narik|balik|balikin)$/) && ((punya(TALANG) && (uangSendiri || salahSatu(KITA) || gaji || salahSatu(RUTIN))) || (uangSendiri && punya(/^(bayar|bayarin|beli|beliin|belanja|pake|pakai)$/)))) {
     return { buang, pilihan: gaji ? ["gaji", "gaji-tertutup", "kas-masuk", "kas"] : pemasok ? ["bayar-vendor", "kas-masuk", "kas"] : ["kas", "kas-masuk"], wajib: true };
