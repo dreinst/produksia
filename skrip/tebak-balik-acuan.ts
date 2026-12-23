@@ -2,13 +2,17 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { susunButir, type DasarHarga, type IsiAcuan, type Skala } from "../src/lib/acuanEvent";
 import { hargaTampil, hitungResmi } from "../src/lib/persetujuanAcuan";
+import { susunTabel, type IsiContohRab } from "../src/lib/tabelRab";
 import { D } from "../src/lib/uang";
 
 /*
  * Uji tebak balik: seberapa sering Admin bisa menebak margin dari harga resmi yang ia terima. Bukan uji lolos atau gagal,
  * hasilnya angka untuk dibaca manusia, jadi namanya tidak berawalan uji-. Berkas acuan (harga asli) ada di luar repo:
  *
- *   npx tsx skrip/tebak-balik-acuan.ts --acuan=<folder>
+ *   npx tsx skrip/tebak-balik-acuan.ts --acuan=<folder> [--rab=<folder RAB contoh>]
+ *
+ * Dengan --rab yang diuji adalah rancangan berbentuk tabel: tiap RAB contoh ber-NET menjadi satu bahan, semua barangnya
+ * disimpan apa adanya. Serangan 4 tidak berlaku untuk barang contoh karena skala dan qty tidak mengubah harga satuannya.
  *
  * Penyerang hanya menerima keluaran hargaTampil, dengan semua kebutuhan dicentang (Admin memang bisa melakukannya).
  *  1. Kelipatan Rp500: margin yang membuat paling banyak harga kembali menjadi kelipatan Rp500 (audit S4).
@@ -21,6 +25,14 @@ import { D } from "../src/lib/uang";
 const folder = process.argv.find((a) => a.startsWith("--acuan="))?.slice(8);
 if (!folder) throw new Error("Isi --acuan=<folder>");
 const ACUAN = readdirSync(folder).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(folder, f), "utf8")) as IsiAcuan).filter((a) => Array.isArray(a?.kebutuhan));
+const folderRab = process.argv.find((a) => a.startsWith("--rab="))?.slice(6);
+/** Bentuk tabel: harga satuan per barang, sudah tanpa barang yang belum ber-NET. */
+const TABEL = folderRab
+  ? readdirSync(folderRab).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(folderRab, f), "utf8"))).map((o) => ({
+      nama: o.kunci as string,
+      barang: susunTabel({ kunci: o.kunci, nama: o.nama, skala: o.skala, isi: { bagian: o.bagian.map((b: { judul: string; barang: { deskripsi: string; pakai: { qty: number; freq: number; satuan: string; netSatuan: number | null } }[] }) => ({ judul: b.judul, barang: b.barang.map((x) => ({ deskripsi: x.deskripsi, ukuran: "", qty: x.pakai.qty, satuan: x.pakai.satuan, freq: x.pakai.freq, satuanFreq: "Event", vendor: "", kategori: "", catatan: "", netSatuan: x.pakai.netSatuan || null, jualLama: null, cek: "" })) })) } as IsiContohRab }).barang,
+    })).filter((o) => o.barang.some((b) => b.harga))
+  : [];
 const DASAR: DasarHarga[] = ["terendah", "median", "tertinggi"];
 const MARGIN = [5, 10, 15, 20, 17.5, 22.35];
 const EMPAT = [5, 10, 15, 20];
@@ -55,6 +67,43 @@ type Hitung = { benar: number; dekat: number; uji: number };
 const catat = (h: Hitung, tebakan: number, asli: number) => { h.uji++; if (Math.abs(tebakan - asli) < 0.005) h.benar++; if (Math.abs(tebakan - asli) <= 0.5) h.dekat++; };
 const baru = (): Hitung => ({ benar: 0, dekat: 0, uji: 0 });
 
+const pas = (A: number[], B: number[], x: number, y: number) => A.every((h, i) => {
+  // NET yang sama harus ada di kedua interval; toleransi Rp1 untuk pembulatan ke rupiah sebelum dua angka penting
+  const f = 1 - x / 100, g = 1 - y / 100;
+  return Math.max(sebelum(h) * f, sebelum(B[i]) * g) < Math.min(h * f, B[i] * g) + 1e-6;
+});
+
+if (folderRab) {
+  const hargaTabel = (o: (typeof TABEL)[number], m: number) => Object.values(hargaTampil(hitungResmi(o.barang, "median", m)).satuan).filter((h): h is number => !!h);
+  console.log(`Tabel rinci: ${TABEL.length} RAB contoh ber-NET x ${MARGIN.length} margin`);
+  const bebas: Record<string, Hitung> = {}, empat: Record<string, Hitung> = {};
+  const perRab: string[] = [];
+  for (const o of TABEL) {
+    const rab = { b: baru(), e: baru() };
+    for (const m of MARGIN) {
+      const P = hargaTabel(o, m);
+      for (const [nama, skor] of [["1 kelipatan Rp500", kelipatan500(P)], ["2a interval, NET bulat terbanyak", hitungBulat(P)], ["2b interval, kemungkinan terbesar", peluang(P)]] as const) {
+        const t = terbaik(GRID, skor);
+        catat((bebas[nama] ??= baru()), t, m);
+        if (nama.startsWith("2b")) catat(rab.b, t, m);
+        if (EMPAT.includes(m)) { const u = terbaik(EMPAT, skor); catat((empat[nama] ??= baru()), u, m); if (nama.startsWith("2b")) catat(rab.e, u, m); }
+      }
+    }
+    perRab.push(`  ${o.nama} (${hargaTabel(o, 10).length} harga): dalam 0,5 poin ${persen(rab.b.dekat, rab.b.uji)}, dari empat pilihan ${persen(rab.e.benar, rab.e.uji)}`);
+  }
+  for (const [n, h] of Object.entries(bebas)) console.log(`  ${n}: tanpa daftar grade tepat ${persen(h.benar, h.uji)}, dalam 0,5 poin ${persen(h.dekat, h.uji)}; dari empat pilihan ${persen(empat[n].benar, empat[n].uji)}`);
+  console.log("Serangan 2b per RAB\n" + perRab.join("\n"));
+  let satu = 0, kasus = 0, tebak = 0;
+  for (const o of TABEL) for (const x of EMPAT) for (const y of EMPAT) if (x !== y) {
+    const A = hargaTabel(o, x), B = hargaTabel(o, y);
+    const cocok = EMPAT.flatMap((p) => EMPAT.filter((q) => q !== p && pas(A, B, p, q)));
+    kasus++; tebak += 1 / cocok.length; if (cocok.length === 1) satu++;
+  }
+  console.log(`3 ganti grade: ${persen(satu, kasus)} tersisa satu pasangan, tebakan benar rata-rata ${((100 * tebak) / kasus).toFixed(1)}%`);
+  for (const o of TABEL) { const naik = MARGIN.map((m) => { const h = hitungResmi(o.barang, "median", m); return h.totalHarga.div(h.totalNet.mul(100).div(D(100).minus(m))).minus(1).mul(100).toNumber(); }).sort((a, b) => a - b); console.log(`  kenaikan total karena pembulatan ${o.nama}: median ${((naik[2] + naik[3]) / 2).toFixed(2)}%, terburuk ${naik[5].toFixed(2)}%`); }
+  process.exit(0);
+}
+
 console.log(`${ACUAN.length} jenis acuan x 3 dasar x ${MARGIN.length} margin, skala ${SKALA.peserta} peserta, ${SKALA.hari} hari, ${SKALA.titik} titik`);
 const bebas: Record<string, Hitung> = {}, pilih4: Record<string, Hitung> = {};
 for (const a of ACUAN) for (const d of DASAR) for (const m of MARGIN) {
@@ -70,11 +119,6 @@ for (const [n, h] of Object.entries(bebas)) console.log(`  ${n}: tepat ${persen(
 console.log("Penyerang yang memilih dari 5, 10, 15, 20 (peluang acak 25%)");
 for (const [n, h] of Object.entries(pilih4)) console.log(`  ${n}: tepat ${persen(h.benar, h.uji)}`);
 
-const pas = (A: number[], B: number[], x: number, y: number) => A.every((h, i) => {
-  // NET yang sama harus ada di kedua interval; toleransi Rp1 untuk pembulatan ke rupiah sebelum dua angka penting
-  const f = 1 - x / 100, g = 1 - y / 100;
-  return Math.max(sebelum(h) * f, sebelum(B[i]) * g) < Math.min(h * f, B[i] * g) + 1e-6;
-});
 let tunggal = 0, sisa = 0, tebak = 0, kasus = 0;
 const lebar: number[] = [];
 for (const a of ACUAN) for (const d of DASAR) for (const x of EMPAT) for (const y of EMPAT) {

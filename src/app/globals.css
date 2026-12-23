@@ -414,10 +414,7 @@ body {
     .tabel-rab,
     .tabel-rab tbody,
     .tabel-rab tr,
-    .tabel-rab tbody .baris-tambah td {
-    @apply px-4;
-  }
-  .tabel-rab .kepala-bagian th {
+    .tabel-rab .kepala-bagian th {
       @apply block w-full;
     }
     .tabel-rab tbody tr[data-barang] {
