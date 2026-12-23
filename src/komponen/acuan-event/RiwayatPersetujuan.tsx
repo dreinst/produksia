@@ -28,7 +28,7 @@ export default function RiwayatPersetujuan({ riwayat, berlakuId }: { riwayat: Pe
                 <thead><tr><th>Kebutuhan</th><th className="text-right">Jumlah</th><th>Vendor</th><th className="text-right">NET satuan</th><th className="text-right">Harga satuan</th><th className="text-right">Harga</th></tr></thead>
                 <tbody>
                   {butir.map((b) => (
-                    <tr key={b.kunci}><td>{b.nama}{b.ukuran ? ` (${b.ukuran})` : ""}</td><td className="text-right angka">{b.qty === undefined ? `${b.jumlah.toLocaleString("id-ID")} ${b.satuan}` : `${b.qty.toLocaleString("id-ID")} ${b.satuan} x ${b.freq!.toLocaleString("id-ID")} ${b.satuanFreq}`}</td><td>{b.vendor || "-"}</td><td className="text-right angka">{rp(b.netSatuan)}</td><td className="text-right angka">{rp(b.hargaSatuan)}</td><td className="text-right angka">{rp(b.hargaJumlah)}</td></tr>
+                    <tr key={b.kunci}><td data-label="Kebutuhan">{b.nama}{b.ukuran ? ` (${b.ukuran})` : ""}</td><td data-label="Jumlah" className="text-right angka">{b.qty === undefined ? `${b.jumlah.toLocaleString("id-ID")} ${b.satuan}` : `${b.qty.toLocaleString("id-ID")} ${b.satuan} x ${b.freq!.toLocaleString("id-ID")} ${b.satuanFreq}`}</td><td data-label="Vendor">{b.vendor || "-"}</td><td data-label="NET satuan" className="text-right angka">{rp(b.netSatuan)}</td><td data-label="Harga satuan" className="text-right angka">{rp(b.hargaSatuan)}</td><td data-label="Harga" className="text-right angka">{rp(b.hargaJumlah)}</td></tr>
                   ))}
                 </tbody>
               </table>

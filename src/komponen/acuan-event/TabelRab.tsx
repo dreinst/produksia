@@ -162,7 +162,7 @@ export default function TabelRab(p: PropsTabel) {
   };
   const tambahBagian = () => {
     const b = { id: kunciBaru("b"), judul: "" };
-    fokus.current = `[data-bagian="${b.id}"] input`;
+    fokus.current = `[data-bagian="${b.id}"] textarea`;
     kirim({ jenis: "tambah", barang: [], bagian: b });
   };
   const bukaMenu = useCallback((kunci: string, tombol: HTMLElement) => {
@@ -188,7 +188,7 @@ export default function TabelRab(p: PropsTabel) {
     if (!kolom) return;
     if (e.key === "Enter") {
       e.preventDefault();
-      const sekolom = [...e.currentTarget.querySelectorAll<HTMLInputElement>(`[data-kol="${kolom}"]`)].filter((x) => x.offsetParent !== null);
+      const sekolom = [...e.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[data-kol="${kolom}"]`)].filter((x) => x.offsetParent !== null);
       const tujuan = sekolom[sekolom.indexOf(el as HTMLInputElement) + (e.shiftKey ? -1 : 1)];
       tujuan?.focus();
       tujuan?.select();
@@ -289,13 +289,6 @@ export default function TabelRab(p: PropsTabel) {
         </section>
       )}
 
-      {!harga && (
-        <section className="kartu" data-panel={resmi ? "harga-jual-tim" : "menunggu-grade"}>
-          <h2 className="judul-kartu flex flex-wrap items-center gap-2">{resmi ? <>Harga jual {lencanaHarga}</> : "Harga jual belum ada"}</h2>
-          <p className="subjudul-kartu">{!resmi ? "Harga jual muncul di tabel sesudah Pemilik memilih grade. Barang, qty, dan vendor sudah bisa disusun dan diajukan." : disetujui ? "Harga ini sudah dikunci Pemilik." : `Harga masih bisa berubah sampai Pemilik menyetujui rancangan ini, jadi jangan dikirim ke klien dulu.${tanpaHarga.length ? ` ${tanpaHarga.length} barang belum berharga dan belum masuk total.` : ""}`}</p>
-        </section>
-      )}
-
       <div role="tablist" aria-label="Bagian rancangan" className="flex flex-wrap gap-1 border-b border-slate-200">
         {[{ kunci: "tabel", label: "Tabel RAB" }, ...p.tab].map((t) => (
           <button key={t.kunci} type="button" role="tab" id={`tab-${t.kunci}`} aria-selected={tabAktif === t.kunci} aria-controls={`isi-${t.kunci}`} onClick={() => setTabAktif(t.kunci)} className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 py-2 text-sm font-semibold ${tabAktif === t.kunci ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"}`}>{t.label}</button>
@@ -325,6 +318,12 @@ export default function TabelRab(p: PropsTabel) {
                 </div>
               )}
             </div>
+            {!harga && (
+              <p className="text-sm text-slate-700" data-panel={resmi ? "harga-jual-tim" : "menunggu-grade"}>
+                {resmi && <>{lencanaHarga} </>}
+                {!resmi ? "Harga jual belum ada. Harganya muncul sesudah Pemilik memilih grade, sedangkan barang, qty, dan vendor sudah bisa disusun dan diajukan." : disetujui ? "Harga ini sudah dikunci Pemilik." : `Harga masih bisa berubah sampai Pemilik menyetujui rancangan ini, jadi jangan dikirim ke klien dulu.${tanpaHarga.length ? ` ${tanpaHarga.length} barang belum berharga dan belum masuk total.` : ""}`}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2" role="group" aria-label="Saring menurut kategori">
               {[["", { n: hitung.length, jual: totalJual }] as const, ...perKategori].map(([k, v]) => {
                 const aktif = (saringKategori ?? "") === k;
@@ -353,8 +352,8 @@ export default function TabelRab(p: PropsTabel) {
           <div className="geser-rab">
             <table className="tabel-rab" data-net={harga ? "" : undefined}>
               <colgroup>
-                <col className="hanya-hp" /><col className="hanya-lebar w-9" /><col /><col className="w-[6.5rem]" /><col className="w-[7.25rem]" /><col className="w-[6.5rem]" />
-                {harga && <col className="w-[6.75rem]" />}<col className="w-[6.75rem]" /><col className="w-[7.25rem]" /><col className="w-[6.5rem]" /><col className="w-[6.5rem]" />{!terkunci && <col className="w-9" />}
+                <col className="hanya-hp" /><col className="hanya-lebar w-9" /><col /><col className={harga ? "w-[5.75rem]" : "w-[7rem]"} /><col className="w-[7rem]" /><col className="w-[6rem]" />
+                {harga && <col className="w-[6.25rem]" />}<col className="w-[6.25rem]" /><col className="w-[7rem]" /><col className="w-[7rem]" /><col className={harga ? "w-[5.25rem]" : "w-[7rem]"} />{!terkunci && <col className="w-9" />}
               </colgroup>
               <thead>
                 <tr><th className="hanya-hp" /><th className="hanya-lebar text-right">No</th><th>Item</th><th>Ukuran</th><th>Qty</th><th>Freq</th>{harga && <th className="text-right">NET satuan</th>}<th className="text-right">Harga satuan</th><th className="text-right">Jumlah</th><th>Vendor</th><th>Catatan</th>{!terkunci && <th><span className="sr-only">Tindakan</span></th>}</tr>
@@ -373,8 +372,8 @@ export default function TabelRab(p: PropsTabel) {
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <button type="button" className="tombol-baris" aria-expanded={!tutup} aria-label={`${tutup ? "Buka" : "Lipat"} bagian ${huruf}`} onClick={() => setLipat((s) => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; })}><svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" className={tutup ? "-rotate-90" : ""}><path d="M3 6l5 5 5-5" /></svg></button>
                           <span className="font-heading text-sm font-bold text-slate-900">{huruf}</span>
-                          {terkunci ? <span className="min-w-0 flex-1 text-sm font-bold text-slate-900">{g.judul}</span> : <input className="sel min-w-0 flex-1 basis-40 !text-sm font-bold text-slate-900" maxLength={PANJANG.judul} value={g.judul} placeholder="Nama bagian" aria-label={`Nama bagian ${huruf}`} onChange={(e) => kirim({ jenis: "judul", id: g.id, judul: e.target.value })} />}
-                          <span className="text-xs font-normal text-slate-500">{daftar.length} barang</span>
+                          {terkunci ? <span className="min-w-0 flex-1 text-sm font-bold text-slate-900">{g.judul}</span> : <textarea rows={1} className="sel sel-panjang min-w-0 flex-1 basis-40 !text-sm font-bold text-slate-900 max-md:basis-[calc(100%-6rem)]" maxLength={PANJANG.judul} value={g.judul} placeholder="Nama bagian" aria-label={`Nama bagian ${huruf}`} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} onChange={(e) => kirim({ jenis: "judul", id: g.id, judul: e.target.value.replace(/\s*\n\s*/g, " ") })} />}
+                          <span className="text-xs font-normal text-slate-500 max-md:pl-3">{daftar.length} barang</span>
                           {!terkunci && (
                             <span className="flex">
                               <button type="button" className="tombol-baris" disabled={i === 0} aria-label={`Naikkan bagian ${huruf}`} onClick={() => kirim({ jenis: "geserBagian", id: g.id, arah: -1 })}><svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 13V3M4 7l4-4 4 4" /></svg></button>
@@ -414,12 +413,14 @@ export default function TabelRab(p: PropsTabel) {
       {!terkunci && (
         <div className="bilah-simpan">
           <button type="button" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
-          <span role="status" data-status-simpan className={`text-sm ${galat ? "font-semibold text-rose-700" : berubah ? "text-amber-800" : "text-slate-500"}`}>{proses ? "Sedang menyimpan." : galat ? "Belum tersimpan, lihat pesan di atas." : berubah ? "Ada perubahan yang belum disimpan." : simpanan ? `Tersimpan pukul ${simpanan}.` : "Semua perubahan sudah tersimpan."}</span>
-          {hapusanTerakhir && <button type="button" className="tombol tombol-garis min-h-11 min-w-0 max-w-full" onClick={() => kirim({ jenis: "urungkan" })}><span className="truncate">Urungkan hapus {hapusanTerakhir.nama}</span></button>}
-          <span className="ml-auto text-sm font-semibold text-slate-900">{adaHarga && <>Grand Total <span className="angka">{rp(kaki.grandTotal)}</span></>}</span>
-          {p.bolehHapus && <FormulirAksi aksi={hapusRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Hapus rancangan ${p.kepala.nama}?`}><button type="submit" className="tombol-tautan-bahaya min-h-11">Hapus rancangan</button></FormulirAksi>}
+          <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-3">
+            <span role="status" data-status-simpan className={`text-sm ${galat ? "font-semibold text-rose-700" : berubah ? "text-amber-800" : "text-slate-500"}`}>{proses ? "Sedang menyimpan." : galat ? "Belum tersimpan, lihat pesan di atas." : berubah ? "Ada perubahan yang belum disimpan." : simpanan ? `Tersimpan pukul ${simpanan}.` : "Semua perubahan sudah tersimpan."}</span>
+            <span className="text-sm md:ml-auto font-semibold text-slate-900">{adaHarga && <>Grand Total <span className="angka">{rp(kaki.grandTotal)}</span></>}</span>
+          </div>
+          {hapusanTerakhir && <button type="button" className="tombol tombol-garis min-h-11 min-w-0 max-w-full max-md:order-last max-md:w-full" onClick={() => kirim({ jenis: "urungkan" })}><span className="truncate">Urungkan hapus {hapusanTerakhir.nama}</span></button>}
         </div>
       )}
+      {!terkunci && p.bolehHapus && <FormulirAksi aksi={hapusRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Hapus rancangan ${p.kepala.nama}?`}><button type="submit" className="tombol-tautan-bahaya min-h-11">Hapus rancangan</button></FormulirAksi>}
 
       {menu && barisMenu && (
         <div role="menu" data-menu-barang aria-label={`Tindakan untuk ${barisMenu.nama || "barang baru"}`} className="fixed z-50 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg" style={{ left: menu.x, top: menu.y }} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setMenu(null); } }}>

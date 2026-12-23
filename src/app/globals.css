@@ -323,7 +323,7 @@ body {
     @apply bg-slate-50/60;
   }
   .tabel-rab td.hanya-lebar {
-    @apply px-1.5 pt-2;
+    @apply px-1.5 pt-2 leading-4;
   }
   .tabel-rab td[data-label="Harga satuan"],
   .tabel-rab td[data-label="Jumlah"] {
@@ -333,7 +333,12 @@ body {
     @apply border-y border-slate-200 bg-slate-100/80 px-2 py-1.5;
   }
   .sel {
-    @apply h-8 w-full min-w-0 rounded border border-transparent bg-transparent px-1.5 text-[13px] text-ellipsis placeholder:text-slate-400 hover:border-slate-300;
+    @apply h-7 w-full min-w-0 rounded border border-transparent bg-transparent px-1.5 text-[13px] text-ellipsis placeholder:text-slate-400 hover:border-slate-300;
+  }
+  .sel-panjang {
+    @apply block h-auto resize-none overflow-hidden py-1 leading-[1.125rem];
+    field-sizing: content;
+    min-height: 1.75rem;
   }
   .sel:focus {
     @apply border-navy-terang bg-white outline-none ring-2 ring-navy-terang/20;
@@ -342,7 +347,7 @@ body {
     @apply border-rose-400 bg-rose-50;
   }
   .sel-teks {
-    @apply block min-w-0 break-words px-1.5 py-1.5;
+    @apply block min-w-0 break-words px-1.5 py-1 leading-5;
   }
   input.sel[type="number"] {
     appearance: textfield;
@@ -431,6 +436,9 @@ body {
     }
     .tabel-rab .sel {
       @apply h-11 border-slate-300 bg-white;
+    }
+    .tabel-rab .sel-panjang {
+      @apply h-auto min-h-11 py-3;
     }
     .tabel-rab .sel-teks {
       @apply py-2.5 text-left;

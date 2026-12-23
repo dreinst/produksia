@@ -89,6 +89,7 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
 
   const terkunci = !!r.diterapkanPada || r.statusPersetujuan === "DISETUJUI" || (r.statusPersetujuan === "MENUNGGU" && !lihatNet);
   const kepala = { nama: r.nama, peserta: r.peserta, hari: r.hari, titik: r.titik, tanggalAcara: hariH ?? "" };
+  // data-label ditulis di sini, tidak menunggu LabelTabelKartu, karena isi tab ikut dihidrasi bersama TabelRab
   const timeline = (
     <div className="kartu kartu-tabel">
       <div className="kepala-kartu">
@@ -101,12 +102,12 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
           <tbody>
             {isi.timeline.map((t, i) => (
               <tr key={i}>
-                <td>{t.tahap}</td>
-                <td className="whitespace-nowrap">{teksHari(t.hMulai)}{t.hSelesai !== t.hMulai ? ` sampai ${teksHari(t.hSelesai)}` : ""}</td>
-                {hariH && <td>{teksTanggal(tanggalDariHariH(hariH, t.hMulai))}{t.hSelesai !== t.hMulai ? ` sampai ${teksTanggal(tanggalDariHariH(hariH, t.hSelesai))}` : ""}</td>}
-                <td>{t.jam ?? "-"}</td>
-                <td>{t.penanggungJawab ?? "-"}</td>
-                <td>{t.dasar === "fakta" ? `Acara ${namaAcara.get(t.proyek ?? "") ?? "nyata"}` : <span className="lencana lencana-slate">Usulan</span>}</td>
+                <td data-label="Tahap">{t.tahap}</td>
+                <td data-label="Waktu" className="whitespace-nowrap">{teksHari(t.hMulai)}{t.hSelesai !== t.hMulai ? ` sampai ${teksHari(t.hSelesai)}` : ""}</td>
+                {hariH && <td data-label="Tanggal">{teksTanggal(tanggalDariHariH(hariH, t.hMulai))}{t.hSelesai !== t.hMulai ? ` sampai ${teksTanggal(tanggalDariHariH(hariH, t.hSelesai))}` : ""}</td>}
+                <td data-label="Jam">{t.jam ?? "-"}</td>
+                <td data-label="Penanggung jawab (usulan)">{t.penanggungJawab ?? "-"}</td>
+                <td data-label="Dasar">{t.dasar === "fakta" ? `Acara ${namaAcara.get(t.proyek ?? "") ?? "nyata"}` : <span className="lencana lencana-slate">Usulan</span>}</td>
               </tr>
             ))}
             {isi.timeline.length === 0 && <tr><td colSpan={hariH ? 6 : 5} className="kosong">Belum ada data timeline untuk jenis event ini.</td></tr>}

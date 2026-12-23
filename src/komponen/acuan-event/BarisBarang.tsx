@@ -43,6 +43,11 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
   const teksHarga = !adaHarga ? "-" : typeof resmi === "number" ? angkaId(resmi) : resmi === null ? "Belum ada" : "Simpan dulu";
   const margin = net && net.satuan !== null && typeof resmi === "number" && resmi > 0 ? (1 - net.satuan / resmi) * 100 : null;
 
+  /** Teks panjang membungkus ke bawah seperti di Excel. Nama barang baru tetap input satu baris karena butuh daftar saran. */
+  const panjang = (kolom: "nama" | "ukuran" | "catatan", label: string, batas: number, className = "") =>
+    terkunci ? <span className={`sel-teks ${className}`}>{b[kolom]}</span> : (
+      <textarea data-kol={kolom} rows={1} className={`sel sel-panjang ${className}`} maxLength={batas} value={b[kolom]} aria-label={`${label} ${sebutan}`} onChange={(e) => ubah({ [kolom]: e.target.value.replace(/\s*\n\s*/g, " ") })} />
+    );
   const sel = (kolom: "nama" | "ukuran" | "satuan" | "satuanFreq" | "vendor" | "catatan", label: string, batas: number, lain?: { list?: string; placeholder?: string; className?: string }) =>
     terkunci ? <span className={`sel-teks ${lain?.className ?? ""}`}>{b[kolom]}</span> : (
       <input data-kol={kolom} className={`sel ${lain?.className ?? ""}`} list={lain?.list} placeholder={lain?.placeholder} maxLength={batas} value={b[kolom]} title={b[kolom] || undefined} aria-label={`${label} ${sebutan}`} onChange={(e) => (kolom === "nama" ? kirim({ jenis: "nama", kunci: b.kunci, nama: e.target.value }) : ubah({ [kolom]: e.target.value }))} />
@@ -67,7 +72,7 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
       <td className="hanya-lebar angka text-right text-xs text-slate-500">{no}</td>
       <td data-label="Item">
         <div className="min-w-0 flex-1">
-          {sel("nama", "Nama", PANJANG.nama, { list: b.asal ? undefined : "saran-barang", placeholder: "Nama barang", className: "font-medium text-slate-900" })}
+          {b.asal ? panjang("nama", "Nama", PANJANG.nama, "font-medium text-slate-900") : sel("nama", "Nama", PANJANG.nama, { list: "saran-barang", placeholder: "Nama barang", className: "font-medium text-slate-900" })}
           <div className="flex flex-wrap items-center gap-x-2 px-1.5 text-[11px] leading-4 text-slate-500">
             {pilihKategori && !terkunci ? (
               <select autoFocus className="rounded border border-slate-300 bg-white text-[11px]" value={b.kategori} aria-label={`Kategori ${sebutan}`} onBlur={() => setPilihKategori(false)} onChange={(e) => { ubah({ kategori: e.target.value }); setPilihKategori(false); }}>{kategori.map((k) => <option key={k}>{k}</option>)}</select>
@@ -76,14 +81,14 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
           </div>
         </div>
       </td>
-      <td data-label="Ukuran">{sel("ukuran", "Ukuran", PANJANG.ukuran)}</td>
+      <td data-label="Ukuran">{panjang("ukuran", "Ukuran", PANJANG.ukuran)}</td>
       <td data-label="Qty"><div className="pasangan">{selAngka("teksQty", "Qty")}{sel("satuan", "Satuan", PANJANG.satuan)}</div></td>
       <td data-label="Freq"><div className="pasangan">{selAngka("teksFreq", "Freq")}{sel("satuanFreq", "Satuan freq", PANJANG.satuan)}</div></td>
       {net && (
         <td data-label="NET satuan">
           <div className="min-w-0 flex-1">
             {terkunci ? <span className="sel-teks angka text-right">{net.satuan === null ? "Belum ada" : angkaId(net.satuan)}</span> : (
-              <input data-kol="teksNet" type="number" min={0} step="any" inputMode="decimal" className={`sel angka text-right ${net.satuan === null ? "!border-amber-300 bg-amber-50" : ""}`} value={b.teksNet} placeholder={net.satuan === null ? "Isi NET" : angkaId(net.satuan)} aria-label={`NET satuan ${sebutan}`} onChange={(e) => ubah({ teksNet: e.target.value })} onWheel={(e) => e.currentTarget.blur()} />
+              <input data-kol="teksNet" type="number" min={0} step="any" inputMode="decimal" className={`sel angka text-right ${net.satuan === null ? "!border-amber-300 bg-amber-50" : "placeholder:text-slate-700"}`} value={b.teksNet} placeholder={net.satuan === null ? "Isi NET" : angkaId(net.satuan)} aria-label={`NET satuan ${sebutan}`} onChange={(e) => ubah({ teksNet: e.target.value })} onWheel={(e) => e.currentTarget.blur()} />
             )}
             <div className="angka px-1.5 text-right text-[11px] leading-4 text-slate-500">{net.satuan !== null ? angkaId(Math.round(net.satuan * volume * 100) / 100) : ""}</div>
           </div>
@@ -102,7 +107,7 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
         </div>
       </td>
       <td data-label="Vendor">{sel("vendor", "Vendor", PANJANG.vendor, { list: "saran-vendor" })}</td>
-      <td data-label="Catatan">{sel("catatan", "Catatan", PANJANG.catatan)}</td>
+      <td data-label="Catatan">{panjang("catatan", "Catatan", PANJANG.catatan)}</td>
       {!terkunci && <td data-label="Tindakan"><button type="button" className="tombol-baris" aria-haspopup="menu" aria-label={`Tindakan untuk ${sebutan}`} onClick={(e) => bukaMenu(b.kunci, e.currentTarget)}><svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.4" /><circle cx="8" cy="8" r="1.4" /><circle cx="13" cy="8" r="1.4" /></svg></button></td>}
     </tr>
   );
