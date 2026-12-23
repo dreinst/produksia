@@ -222,11 +222,11 @@ export const bacaSaja = <T,>(kerja: (klien: PrismaClient) => Promise<T>): Promis
 const SEMUA_WAKTU = "semua waktu";
 /** Alat proyek menghitung seumur proyeknya bila periodenya tidak disebut. */
 const SEUMUR = new Set<NamaAlat>(["proyek", "laba_proyek"]);
-type Tolak = { alasan: string; /** periode yang mungkin dimaksud */ calon: PeriodeData[] };
+type Tolak = { alasan: string; /** periode yang mungkin dimaksud */ calon: PeriodeData[]; /** cara baca kalimat waktunya; satu isi bisa dua periode yang dibandingkan */ bacaan?: PeriodeData[][] };
 export type HasilPeriode = { xs: PeriodeData[]; /** periode sebelum dipecah per bulan atau diberi pembanding */ asal: PeriodeData[]; bawaan: boolean } | Tolak;
 
 const umum = (kini: string): PeriodeData[] => ["bulan ini", "bulan lalu", "tahun ini"].flatMap((x) => bacaWaktu(x, kini).periode);
-const tidakYakin = (w: Waktu, kini: string): Tolak => ({ alasan: "Periodenya belum kubaca dengan pasti", calon: w.periode.length ? w.periode.map((x) => x.induk) : umum(kini) });
+const tidakYakin = (w: Waktu, kini: string): Tolak => ({ alasan: "Periodenya belum kubaca dengan pasti", calon: w.periode.length ? w.periode.map((x) => x.induk) : umum(kini), ...(w.calon?.length ? { bacaan: w.calon } : {}) });
 
 /**
  * Periode yang dipakai alat, dari yang paling lama, dibaca dari tulisan penanya. Bila tidak cocok dengan kemampuan
@@ -482,7 +482,7 @@ async function susunPilihan(sesi: SumberSesi, klien: PrismaClient, h: HakBaca, c
   for (const { c, nama } of calon) {
     const hp = pilihPeriode(c, w, lanjutan, kini), lain = "alasan" in hp;
     // periode yang terbaca ("kemarin" di "lebaran kemarin") bisa kosong datanya; sesudah itu baru yang umum
-    const calonWaktu = lain ? (hp.calon.length ? [...hp.calon, null, ...umum(kini)].map((x) => x && [x]) : [[]]) : [null];
+    const calonWaktu = lain ? hp.bacaan ?? (hp.calon.length ? [...hp.calon, null, ...umum(kini)].map((x) => x && [x]) : [[]]) : [null];
     for (const p of calonWaktu) {
       if (lain && !p) {
         if (hasil.length) break;
@@ -611,8 +611,9 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     if (soalPertumbuhan(kalimatnya)) {
       if (c.alat === "target_forecast") Object.assign(c, { alat: "laba_rugi", fokus: /\b(laba|untung|profit)\b/.test(s) ? "laba" : "pendapatan" });
       if (waktu.periode.length < 2) c.banding = waktu.banding !== "tidak" ? waktu.banding : !waktu.periode.length || waktu.periode[0].dari.endsWith("-01-01") ? "tahun_sebelumnya" : "sebelumnya";
-    } else if (waktu.banding !== "tidak") c.banding = waktu.banding;
-    else if (!BANDINGKAN.test(kalimatnya)) c.banding = "tidak";
+    } else if (waktu.periode.length > 1) c.banding = "tidak"; // yang dibandingkan sudah ditulis penanya
+    else if (waktu.banding !== "tidak") c.banding = waktu.banding;
+    else c.banding = BANDINGKAN.test(kalimatnya) && x.panggilan.length === 1 ? "sebelumnya" : "tidak";
     // "omzet" adalah nilai penjualannya; uang yang masuk hanya bila diminta basis kas
     if (c.alat === "laba_rugi" && c.fokus === "pendapatan" && /\b(omzet|omset|penjualan|jualan|revenue)(nya)?\b/.test(s) && !/\b(kas|uang|masuk)\b/.test(s)) c.basis = "akrual";
     if (c.alat === "menunggu_persetujuan" && /\b(rancangan|rab)\b/.test(s)) Object.assign(c, { alat: "rancangan", fokus: "menunggu", status: "", cari: "" });

@@ -5,7 +5,7 @@
  * Kata yang terpakai ditandai di `kata`. Selebihnya diperiksa pahamData.ts: kata yang tidak dimengerti siapa pun
  * membuat jawabannya berupa pilihan, bukan angka. Penunjuk waktu yang terbaca setengah masuk `sisa`.
  */
-export type PeriodeData = { dari: string; sampai: string; label: string };
+export type PeriodeData = { dari: string; sampai: string; label: string; /** akhir yang sebenarnya bila `sampai` dipotong di hari ini, misalnya 31 Desember untuk "bulan ini" */ penuh?: string };
 
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const SINGKAT = ["jan(?:uari)?|januwari", "[fp]eb(?:ruari|uari)?", "mar(?:et)?|mrt", "apr(?:il)?", "mei|may", "jun[iy]?|june", "jul[iy]?", "ag(?:u|s|t|st|stus|ustus|ts)|aug|august", "sep(?:t|tember)?", "o[kc]t(?:ober)?", "no[vp](?:ember)?", "de[sc](?:ember)?"];
@@ -36,7 +36,7 @@ export function rentang(dari: string, sampai: string, kini: string): PeriodeData
   if (dari === akhir) label = labelTanggal(dari);
   else if (h === 1 && t === t2 && h2 === akhirBulan(t2, b2)) label = b === b2 ? `${BULAN[b - 1]} ${t}` : b === 1 && b2 === 12 ? `tahun ${t}` : `${BULAN[b - 1]} sampai ${BULAN[b2 - 1]} ${t}`;
   else if (t === t2) label = b === b2 ? `${h} sampai ${labelTanggal(akhir)}` : `${h} ${BULAN[b - 1]} sampai ${labelTanggal(akhir)}`;
-  return { dari, sampai: akhir, label };
+  return { dari, sampai: akhir, label, ...(akhir === sampai ? {} : { penuh: sampai }) };
 }
 const bulanPenuh = (t: number, b: number, kini: string, sampaiB = b) => {
   const mulai = new Date(Date.UTC(t, b - 1, 1)), akhir = new Date(Date.UTC(t, sampaiB - 1, 1));
@@ -71,8 +71,10 @@ export function bulanDalam(p: PeriodeData, kini: string): PeriodeData[] {
 export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari"; /** periode yang disebut utuh, misalnya tahun 2026 untuk "awal tahun 2026" */ induk: PeriodeData; /** ditulis dengan "sejak" atau "setelah", jadi bukan keadaan pada satu tanggal */ sejak?: true };
 export type Waktu = {
   periode: SatuWaktu[];
-  /** kata penunjuk waktu yang tidak dimengerti */
+  /** kata penunjuk waktu yang tidak dimengerti, atau yang punya lebih dari satu cara baca */
   sisa: string[];
+  /** cara baca yang mungkin untuk `sisa`; satu isi bisa dua periode yang dibandingkan */
+  calon?: PeriodeData[][];
   banding: "tidak" | "sebelumnya" | "tahun_sebelumnya";
   /** semua kata di pertanyaan; `pakai` berarti sudah dimengerti sebagai waktu */
   kata: { k: string; pakai: boolean }[];
@@ -90,9 +92,9 @@ const RUTIN: [RegExp, string | ((...x: string[]) => string)][] = [
   [new RegExp(`\\bminggu (?:ke ?)?(pertama|kedua|ketiga|keempat|[1-4]) (?:di |bulan |pada )*(?=(?:${NAMA_BULAN})\\b)`, "g"), (_, n) => { const i = Number(URUTAN[n] ?? n); return `${i * 7 - 6} sampai ${i * 7} `; }],
   [new RegExp(`\\b(${NAMA_BULAN}|(?:19|20)\\d\\d|q[1-4]) ?, ?(?=(?:dan )?(?:${NAMA_BULAN}|(?:19|20)\\d\\d|q[1-4])\\b)(?:dan )?`, "g"), "$1 dan "],
   [/\bs ?[/.] ?d\b\.?|\bsd\b|\bsampe\b|\bsampek\b|\bsmp\b|\bhingga\b|\buntil\b/g, " sampai "], [/[–—]/g, "-"], [/\b(taun|thn|th)\b/g, "tahun"], [/\b(bln|wulan|sasi)\b/g, "bulan"], [/\b(tgl|tggl)\b/g, "tanggal"], [/\b(kemaren|kmrn|wingi)\b/g, "kemarin"],
-  [/\b(kwartal|quarter|triwulan|tw)\b/g, "kuartal"], [/\bq ?([1-4])\b/g, " kuartal $1 "], [/\b(smt|sem)\b/g, "semester"], [/\bdua belas\b/g, "12"], [/\bsetengah tahun\b/g, "6 bulan"],
-  [/\bse(hari|minggu|bulan|tahun)\b(?! (?:sekali|penuh))/g, "1 $1"], // "tiga bulan september" bukan tanggal 3 September
-  [new RegExp(`\\b(\\d{1,2}|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas) bulan (?=(?:${NAMA_BULAN})\\b)`, "g"), "$1 buah bulan "],
+  [/\b(kwartal|quarter|triwulan|tw)\b/g, "kuartal"], [/\bq ?-? ?([1-4])\b/g, " kuartal $1 "], [/\b(smt|sem)\b/g, "semester"], [/\bdua belas\b/g, "12"], [/\bsetengah tahun\b/g, "6 bulan"],
+  [/\bse(hari|minggu|bulan|tahun)\b(?! (?:sekali|penuh))/g, "1 $1"], // "tiga bulan september" bukan tanggal 3 September, sedangkan "tanggal 3 bulan september" dan "1-15 bulan november" memang tanggal
+  [new RegExp(`(?<!(?:tanggal|sampai|-) ?)\\b(\\d{1,2}|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas) bulan (?=(?:${NAMA_BULAN})\\b)`, "g"), "$1 buah bulan "],
   [/\b(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)\b(?= (?:hari|minggu|bulan|tahun|kuartal|triwulan|semester)\b)/g, "@$1"], [/\b(?<=(?:tanggal|tgl) )(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)\b/g, "@$1"],
   [/\b(last|previous) (month|year|week)\b/g, "$2 lalu"], [/\bthis (month|year|week)\b/g, "$1 ini"], [/\bnext (month|year|week)\b/g, "$1 depan"], [/\bmonth\b/g, "bulan"], [/\byear\b/g, "tahun"], [/\bweek\b/g, "minggu"], [/\btoday\b/g, "hari ini"], [/\byesterday\b/g, "kemarin"],
   [/\b(ytd|year to date|tahun berjalan)\b/g, "tahun ini"], [/\bbulan berjalan\b/g, "bulan ini"], [/\byang lalu\b|\byg lalu\b/g, "lalu"], [/\bbelakangan ini\b|\bbelakangan\b/g, "terakhir"],
@@ -123,6 +125,8 @@ type Jenis = "hari" | "bulan" | "kuartal" | "semester" | "tahun" | "lain";
 /** Satu penunjuk waktu. `tahun` 0 berarti tidak ditulis, `bulan` 0 berarti baru tanggalnya ("5" pada "5 sampai 20 November"). */
 type Atom = { jenis: Jenis; tahun: number; bulan: number; hari: number; tetap?: PeriodeData; depan?: boolean; relatif?: "bulan" | "tahun" | "lain"; sejajar?: boolean; lanjut: number };
 
+/** Kata yang membandingkan dua periode atau menanyakan perubahannya. */
+export const MEMBANDINGKAN = /^(naik\w*|turun\w*|kenaikan|penurunan|membaik|memburuk|beda|bedanya|perbedaan|selisih|selisihnya|lebih|berubah|perubahan\w*|pertumbuhan|tumbuh|bertumbuh|growth|gedean|besaran|\w*banding\w*|vs|versus|lawan|daripada)$/;
 const SAMBUNG = /^(dan|vs|versus|lawan|dibanding|dibandingkan|banding|dengan|sama|atau|terhadap|serta|sm|ama|&)$/;
 const HARI_KE = /^(senin|selasa|rabu|kamis|jumat|sabtu|ahad)$/;
 /** Kata yang menunjuk waktu. Bila tidak terpakai, periodenya belum jelas. */
@@ -149,9 +153,14 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
   };
   const atom = (jenis: Jenis, tahun: number, bulan: number, hari: number, lanjut: number, lain: Partial<Atom> = {}): Atom => ({ jenis, tahun, bulan, hari, lanjut, ...lain });
   const pasti = (p: PeriodeData, lanjut: number, lain: Partial<Atom> = {}): Atom => atom("lain", 0, 0, 0, lanjut, { tetap: p, ...lain });
+  const rentangMaju = (n: number, satuan: string): PeriodeData => {
+    const [, , hh] = pecah(kini), sampai = satuan === "bulan" ? isoUtc(new Date(Math.min(Date.UTC(t, b - 1 + n, hh), Date.UTC(t, b + n, 0)))) : geserHari(kini, satuan === "minggu" ? 7 * n : n);
+    return { dari: kini, sampai, label: `${labelTanggal(kini)} sampai ${labelTanggal(sampai)}` };
+  };
   const mundur = (x: string | undefined) => (x === "ini" || x === "sekarang" ? 0 : x === "lalu" || x === "kemarin" ? -1 : x === "depan" ? 1 : null);
 
-  const bacaAtom = (i: number, bolehHari = false): Atom | null => {
+  /** `bertanggal`: angkanya sudah ditulis sebagai tanggal, jadi "10 bulan lalu" berarti tanggal 10 di bulan lalu */
+  const bacaAtom = (i: number, bolehHari = false, bertanggal = false): Atom | null => {
     const x = k[i], y = k[i + 1], z = k[i + 2];
     if (!x) return null;
     if (x.startsWith("#")) {
@@ -160,13 +169,16 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
       if (n[1] > 100) return n[0] >= 1 && n[0] <= 12 ? atom("bulan", n[1], n[0], 0, i + 1) : null;
       return null; // "10/11" bisa tanggal, bisa pecahan
     }
-    if (x === "tanggal") { const a = bacaAtom(i + 1, true); return a?.jenis === "hari" ? a : null; }
+    if (x === "tanggal") { const a = bacaAtom(i + 1, true, true); return a?.jenis === "hari" ? a : null; }
     // "5 November 2026"
     if (angka(x, 31)) {
       const m = k[i + 1] === "bulan" ? i + 2 : i + 1, bln = nomorBulan(k[m]) || (m === i + 2 ? angka(k[m], 12) : 0);
       if (bln) { const [th, n] = bacaTahun(m + 1); return atom("hari", th, bln, Number(x), n); }
     }
+    if (bertanggal && angka(x, 31) && y === "bulan" && mundur(z) !== null) { const [tt, bb] = pecah(isoUtc(new Date(Date.UTC(t, b - 1 + mundur(z)!, 1)))); return atom("hari", tt, bb, Number(x), i + 3); }
     const jumlah = angka(x);
+    // "7 hari ke depan" mulai hari ini
+    if (jumlah && /^(hari|minggu|bulan)$/.test(y ?? "") && (z === "depan" || (z === "ke" && k[i + 3] === "depan"))) return pasti(rentangMaju(jumlah, y!), i + (z === "ke" ? 4 : 3), { depan: true });
     if (jumlah && /^(hari|minggu|bulan|tahun)$/.test(y ?? "")) {
       const mulaiBulan = (n: number, tt = t, bb = b) => isoUtc(new Date(Date.UTC(tt, bb - 1 - n, 1)));
       if (z === "terakhir") {
@@ -232,7 +244,13 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
   };
 
   // "2025 naik berapa dari 2024": dua periode yang dibandingkan, bukan awal rentang
-  const dibandingkan = k.some((x) => /^(naik|turun|beda|bedanya|selisih|selisihnya|lebih|\w*banding\w*)$/.test(x));
+  const dibandingkan = k.some((x, i) => MEMBANDINGKAN.test(x) || (x === "kurang" && k[i + 1] === "dari"));
+  const calon: PeriodeData[][] = [], ragu = (a: number, z: number, xs: (PeriodeData | null)[][]) => {
+    sisa.push(k.slice(a, z).join(" "));
+    tandai(a, z);
+    calon.push(...xs.filter((x): x is PeriodeData[] => x.every((p) => p && p.dari <= p.sampai)));
+  };
+  const berurut = (x: PeriodeData, y: PeriodeData) => (x.dari <= y.dari ? [x, y] : [y, x]);
   for (let i = 0; i < k.length; ) {
     // "periode yang sama tahun lalu" adalah pembanding
     const sama = k.slice(i, i + 6).join(" ").match(/^(?:(?:periode|bulan|rentang|waktu|tanggal) )?(?:(?:yang|yg) )?sama (?:(?:di|pada) )?tahun (?:lalu|kemarin|sebelumnya)/);
@@ -240,9 +258,22 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
     const semua = k.slice(i, i + 3).join(" ").match(/^(?:selama ini|sepanjang (?:waktu|masa)|semua waktu|(?:sejak|dari) awal(?! (?:bulan|tahun|kuartal|semester|\d|#)))/);
     if (semua && !nomorBulan(k[i + 2])) { const n = semua[0].split(" ").length; simpan({ dari: "2000-01-01", sampai: kini, label: "semua waktu" }, i, i + n); i += n; continue; }
 
+    // "setahun ini" bisa tahun berjalan, bisa dua belas bulan terakhir
+    if (k[i] === "1" && /^(minggu|bulan|tahun)$/.test(k[i + 1] ?? "") && k[i + 2] === "ini") {
+      const [x, y] = [`${k[i + 1]} ini`, `1 ${k[i + 1]} terakhir`].map((c) => bacaWaktu(c, kini).periode[0]);
+      if (x.dari === y.dari) simpan(x, i, i + 3); else ragu(i, i + 3, [[x], [y]]);
+      i += 3;
+      continue;
+    }
+
     let n = i, awalan = "";
     if (/^(sejak|semenjak|mulai|dari|antara|sampai|per|sebelum|setelah|sesudah|selepas)$/.test(k[n])) awalan = k[n++];
     if (awalan === "dari" && dibandingkan && hasil.length) { tandai(i, n); i = n; awalan = ""; }
+    // "naik berapa dari Oktober ke November": dua periode yang dibandingkan, bukan rentang
+    if (awalan === "dari" && dibandingkan) {
+      const x = bacaAtom(n), z = x && !x.relatif && /^(ke|jadi|menjadi)$/.test(k[x.lanjut] ?? "") ? bacaAtom(x.lanjut + 1) : null;
+      if (z && !z.relatif && z.jenis !== "hari") { tandai(i, n); i = n; awalan = ""; }
+    }
     while (/^(pada|di|dalam|selama|sepanjang)$/.test(k[n] ?? "") && awalan) n++;
     let tepi = "";
     if (/^(awal|akhir)$/.test(k[n] ?? "")) tepi = k[n++];
@@ -257,12 +288,25 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
 
     // rentang: awal sampai akhir
     const penghubung = k[a.lanjut] === "sampai" || k[a.lanjut] === "-" || (awalan === "antara" && k[a.lanjut] === "dan") || (awalan === "dari" && k[a.lanjut] === "ke");
+    // "3-6 bulan terakhir" dan "1 sampai 10 bulan lalu" punya lebih dari satu cara baca
+    if (penghubung && a.jenis === "hari" && !a.bulan) {
+      const m = k[a.lanjut + 1] === "dengan" ? a.lanjut + 2 : a.lanjut + 1, satuan = k[m + 1] ?? "", ekor = k[m + 2] ?? "", dariN = a.hari, sampaiN = angka(k[m]);
+      if (sampaiN && !(k[n] === "tanggal" && satuan === "bulan") && /^(hari|minggu|bulan|tahun)$/.test(satuan) && /^(lalu|ini|terakhir|kemarin|depan|ke)$/.test(ekor)) {
+        const baca = (x: string) => bacaWaktu(x, kini).periode[0] ?? null, tua = baca(`${sampaiN} ${satuan} ${ekor}`), muda = baca(`${dariN} ${satuan} ${ekor}`);
+        ragu(i, m + (ekor === "ke" ? 4 : 3), [
+          ...(satuan === "bulan" && mundur(ekor) !== null ? [bacaWaktu(`tanggal ${dariN} sampai ${sampaiN} bulan ${ekor}`, kini).periode] : k[n] === "tanggal" && satuan === "minggu" && ekor === "ini" ? [bacaWaktu(`tanggal ${dariN} sampai ${sampaiN} bulan ini`, kini).periode] : []),
+          ...(ekor === "lalu" && tua && muda ? [[rentang(tua.dari, muda.sampai, kini)]] : ekor === "terakhir" ? [[muda], [tua]] : []),
+        ].filter((x) => x.length));
+        i = m + (ekor === "ke" ? 4 : 3);
+        continue;
+      }
+    }
     if (penghubung && !/^(sampai|sebelum|setelah|sesudah|selepas)$/.test(awalan)) {
       let m = a.lanjut + 1, tepi2 = "";
       if (k[m] === "dengan") m++;
       const kiniAkhir = /^(sekarang|kini|saat|hari)$/.test(k[m] ?? "") && (!/^(saat|hari)$/.test(k[m]) || k[m + 1] === "ini");
       if (/^(awal|akhir)$/.test(k[m] ?? "")) tepi2 = k[m++];
-      let z = kiniAkhir ? null : bacaAtom(m, true);
+      let z = kiniAkhir ? null : bacaAtom(m, true, a.jenis === "hari" && !a.bulan && k[n] === "tanggal");
       if (!z && tepi2 === "akhir" && k[m] === "tahun") z = atom("tahun", a.tahun || t, 0, 0, m + 1);
       if (kiniAkhir || (z && !z.relatif && tepi2 !== "awal")) {
         const ujung = kiniAkhir ? m + (/^(saat|hari)$/.test(k[m]) ? 2 : 1) : z!.lanjut;
@@ -276,6 +320,8 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
           let p = c.tahun || c.tetap || c.jenis === "tahun" ? jadi(c) : jadi(c, kiniAkhir ? 0 : ta);
           // "25 Desember sampai 5 Januari 2026": awalnya di tahun sebelumnya
           if (p && p.dari > akhirnya && !c.tahun && !c.tetap) p = jadi(c, ta - 1);
+          // "naik berapa dari Oktober sampai November" bisa satu rentang, bisa dua periode yang dibandingkan
+          if (p && p.dari <= akhirnya && dibandingkan && !hasil.length && a.jenis !== "hari" && q && !k.slice(ujung).some((x) => SAMBUNG.test(x))) { ragu(i, ujung, [berurut(p, q), [rentang(p.dari, akhirnya, kini)]]); i = ujung; continue; }
           if (p && p.dari <= akhirnya) { simpan(rentang(tepi === "akhir" ? p.sampai : p.dari, akhirnya, kini), i, ujung); i = ujung; continue; }
         }
         q = null;
@@ -287,7 +333,7 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
     }
 
     // "dibanding bulan sebelumnya" memakai periode sebelum ini, atau periode pertanyaan sebelumnya
-    const lalu = hasil.at(-1), jarak = lalu ? k.slice(lalu.ujung, i) : [], bersambung = !!lalu && jarak.length > 0 && jarak.length <= 3 && jarak.some((x) => SAMBUNG.test(x)) && jarak.every((x) => SAMBUNG.test(x) || /^(di|pada|bulan|yang|nya)$/.test(x));
+    const lalu = hasil.at(-1), jarak = lalu ? k.slice(lalu.ujung, i) : [], bersambung = !!lalu && jarak.length > 0 && jarak.length <= 3 && jarak.some((x) => SAMBUNG.test(x) || (dibandingkan && /^(ke|jadi|menjadi)$/.test(x))) && jarak.every((x) => SAMBUNG.test(x) || /^(di|pada|bulan|yang|nya|ke|jadi|menjadi)$/.test(x));
     if (a.relatif) {
       const acuan = lalu?.w ?? dasar, cara = a.relatif === "tahun" ? "tahun_sebelumnya" as const : "sebelumnya" as const;
       if (lalu) { banding = cara; tandai(i, a.lanjut); }
@@ -346,16 +392,39 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
       : x === "depan" ? sebelum !== "di"
       : x === "terakhir" || x === "pertama" ? !/^(faktur|proyek|event|acara|transaksi|vendor|klien|rancangan|dokumen)$/.test(sebelum)
       : /^(akhir|awal)$/.test(x) ? !/^(saldo|kas|hasil|tugas)$/.test(sebelum)
-      : x === "dulu" ? false
+      : x === "dulu" || (x === "sampai" && /^(target|tercapai|capai)/.test(sesudah)) ? false
       : PENANDA.test(x) || HARI_KE.test(x) || nomorBulan(x) > 0 && x.length > 3;
     // "1 dan 2 November": tanggal pertama tidak ikut terbaca
     const tanggalLepas = angka(x, 31) > 0 && sesudah === "dan" && hasil.some((r) => r.atom?.jenis === "hari" && r.mulai === i + 2);
     if (tahan || tanggalLepas) { sisa.push(x); pakai.add(i); }
   });
   // dua periode tanpa kata penghubung ("laba 2025 untuk acara November") tidak jelas mana yang dimaksud
+  // "naik berapa dari bulan lalu": yang satu lagi adalah waktu berjalan, atau periode pertanyaan sebelumnya
+  if (dibandingkan && hasil.length === 1 && banding === "tidak" && !sisa.length) {
+    const { w: r, atom: a, mulai } = hasil[0], depan = k.slice(Math.max(0, mulai - 3), mulai);
+    const acuan = k[mulai] === "dari" || /^(dari|daripada|dibanding|dibandingkan|dibandingin|banding|vs|versus|lawan)$/.test(depan.at(-1) ?? "") || (/^(dengan|sama|ke)$/.test(depan.at(-1) ?? "") && /banding|beda|selisih/.test(depan.at(-2) ?? ""));
+    if (acuan) {
+      const [tr, br] = pecah(r.dari), setahun = r.dari.endsWith("-01-01") && r.sampai.endsWith("-12-31"), sebulan = a?.jenis === "bulan" || (r.bentuk === "dari" && r.label === bulanPenuh(tr, br, kini).label);
+      const kiniNya = setahun ? tahunPenuh(t, kini) : sebulan ? bulanPenuh(t, b, kini) : a?.jenis === "kuartal" ? bulanPenuh(t, (kuartalKini - 1) * 3 + 1, kini, kuartalKini * 3) : /^\d+ \w+ sampai|^\d+ sampai/.test(r.label) && k.slice(mulai, hasil[0].ujung).includes("minggu") ? bacaWaktu("minggu ini", kini).periode[0] : null;
+      const lawan = dasar ?? kiniNya, tahunSaja = !!dasar && setahun && !(dasar.dari.endsWith("-01-01") && dasar.sampai.slice(5) >= "12-31");
+      if (lawan && lawan.dari > r.dari && !tahunSaja && !/^(vs|versus|lawan)$/.test(depan.at(-1) ?? "")) { hasil[0].w = { dari: r.dari, sampai: r.sampai, label: r.label, bentuk: "rentang", induk: r.induk }; hasil.push({ w: { ...lawan, bentuk: "rentang", induk: lawan }, ujung: k.length, mulai: k.length, tahunPinjam: false }); }
+      else { sisa.push(r.label); if (lawan) calon.push(tahunSaja ? [periodeSebelum(lawan, "tahun_sebelumnya", kini), lawan] : berurut(r, lawan)); }
+    }
+  }
+  // "November naik dari tahun lalu": sebulan dibanding setahun penuh jarang yang dimaksud
+  if (dibandingkan && hasil.length === 2 && !sisa.length) {
+    const hari = (p: PeriodeData) => (Date.parse(p.penuh ?? p.sampai) - Date.parse(p.dari)) / 86_400_000 + 1, [x, y] = hasil.map((r) => r.w).sort((p, q) => hari(p) - hari(q));
+    if (hari(y) > 1.5 * hari(x) && x.bentuk === "rentang" && y.bentuk === "rentang") {
+      sisa.push(`${x.label} dan ${y.label}`);
+      if (y.dari.endsWith("-01-01") && Number(y.dari.slice(0, 4)) === Number(x.dari.slice(0, 4)) - 1) calon.push([periodeSebelum(x, "tahun_sebelumnya", kini), x]);
+      calon.push(berurut(x, y));
+    }
+  }
+  // "November naik berapa dari bulan lalu": dua sebutan untuk bulan yang sama
+  if (dibandingkan && hasil.length > 1 && hasil.every((r) => r.w.dari === hasil[0].w.dari && r.w.sampai === hasil[0].w.sampai)) { const p = hasil[0].w; sisa.push(p.label); calon.push([periodeSebelum(p, "sebelumnya", kini), p]); }
   hasil.forEach((r, i) => { if (i && !dibandingkan && !k.slice(hasil[i - 1].ujung, r.mulai).some((x) => SAMBUNG.test(x))) sisa.push(r.w.label); });
   const unik = hasil.map((r) => r.w).filter((p, i, xs) => xs.findIndex((y) => y.dari === p.dari && y.sampai === p.sampai) === i).sort((x, y) => (x.dari < y.dari ? -1 : x.dari > y.dari ? 1 : x.sampai < y.sampai ? -1 : 1));
-  return { periode: unik, sisa, banding, kata: k.map((x, i) => ({ k: x, pakai: pakai.has(i) })) };
+  return { periode: unik, sisa, banding, ...(calon.length ? { calon } : {}), kata: k.map((x, i) => ({ k: x, pakai: pakai.has(i) })) };
 }
 
 /** Semua periode yang disebut, dari yang paling lama. Kosong bila tidak ada yang disebut. */
