@@ -33,7 +33,7 @@ export default function TombolHapusPemasok({ aksi, pemasok, alihkanKe }: Props) 
 
   return (
     <>
-      <button type="button" className="tombol tombol-bahaya max-md:min-h-11" aria-label={`Hapus ${pemasok.nama}`} onClick={() => { startTransition(() => kirim(null)); dialog.current?.showModal(); }}>Hapus</button>
+      <button type="button" data-leo="hapus-pemasok" className="tombol tombol-bahaya max-md:min-h-11" aria-label={`Hapus ${pemasok.nama}`} onClick={() => { startTransition(() => kirim(null)); dialog.current?.showModal(); }}>Hapus</button>
       <dialog
         ref={dialog}
         aria-label={`Hapus ${pemasok.nama}`}

@@ -31,17 +31,28 @@ export function langkahUntukHalaman(langkah: LangkahLeo[], sekarang: number, pat
   return lanjut === -1 ? sekarang : lanjut;
 }
 
-const KATA_UMUM = new Set(["cara", "untuk", "yang", "saya", "aku", "bisa", "bagaimana", "gimana", "mau", "ingin", "dan", "dari", "apa", "itu", "dengan", "leo", "tolong"]);
+const KATA_UMUM = new Set(["cara", "untuk", "yang", "saya", "aku", "bisa", "bagaimana", "gimana", "mau", "ingin", "dan", "dari", "apa", "itu", "dengan", "leo", "tolong", "siapa", "ada", "saja", "gak", "nggak", "supaya", "lalu", "bikin", "langkah", "panduan"]);
 const normal = (s: string) => s.toLocaleLowerCase("id-ID").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+
+/** Tindakan yang harus disebut topiknya. "hapus faktur" tidak boleh dijawab seolah-olah itu cara membuat faktur. */
+const TINDAKAN = new Set(["hapus", "batal", "batalkan", "membatalkan", "menghapus", "retur", "ganti", "ubah", "cetak", "kirim", "unduh", "ekspor", "impor", "arsip", "gabung"]);
+const kataPenting = (teks: string) => normal(teks).filter((k) => (k.length > 2 || k === "dp") && !KATA_UMUM.has(k));
+const memuat = (sumber: string[], k: string) => sumber.some((s) => s.startsWith(k) || (k.length > 3 && s.includes(k)));
+
+/** false bila topiknya hanya kebetulan memuat sebagian kata: separuh kata atau lebih tidak dikenal, atau tindakannya berbeda. */
+export function panduanTepat(teks: string, topik: TopikLeo): boolean {
+  const kata = kataPenting(teks), sumber = [...normal(topik.tanya), ...normal(topik.kata)];
+  const lepas = kata.filter((k) => !memuat(sumber, k));
+  return kata.length > 0 && lepas.length * 2 < kata.length && !lepas.some((k) => TINDAKAN.has(k));
+}
 
 export function cariTopikLeo(teks: string, topik: TopikLeo[]): TopikLeo[] {
   if (!teks.trim()) return topik.slice(0, 6);
-  const kata = normal(teks).filter((k) => (k.length > 2 || k === "dp") && !KATA_UMUM.has(k));
-  const nilai = (sumber: string[], k: string) => sumber.some((s) => s.startsWith(k) || (k.length > 3 && s.includes(k)));
+  const kata = kataPenting(teks);
   const cocok = topik
     .map((t) => {
       const judul = normal(t.tanya), kunci = normal(t.kata);
-      return { t, skor: kata.reduce((n, k) => n + (nilai(judul, k) ? 2 : 0) + (nilai(kunci, k) ? 1 : 0), 0) };
+      return { t, skor: kata.reduce((n, k) => n + (memuat(judul, k) ? 2 : 0) + (memuat(kunci, k) ? 1 : 0), 0) };
     })
     .filter((x) => x.skor > 0)
     .sort((a, b) => b.skor - a.skor);

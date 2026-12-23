@@ -34,7 +34,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Periksa ringkasan nilai, lalu tekan Simpan Penawaran. Baca sekali lagi di kotak pemeriksaan yang muncul, lalu simpan.", rute: `${PENAWARAN}/baru`, penanda: "[data-leo='pilih-perusahaan'], [data-leo='simpan-dokumen']" },
     { teks: "Penawaran yang tersimpan ada di daftar. Tekan nomornya untuk mengunduh PDF atau mengisi status klien.", rute: PENAWARAN, penanda: "main table" },
   ]),
-  panduan("pesanan", "Penawaran menjadi pesanan", "pesanan kontrak order konversi deal", "Buka penawaran yang diterima klien, lalu tekan Konversi ke Pesanan. Barang, harga, dan eventnya ikut terbawa.", ["penawaran.lihat", "pesanan.buat"], [
+  panduan("pesanan", "Penawaran menjadi pesanan", "ubah jadi pesanan kontrak order konversi deal", "Buka penawaran yang diterima klien, lalu tekan Konversi ke Pesanan. Barang, harga, dan eventnya ikut terbawa.", ["penawaran.lihat", "pesanan.buat"], [
     { teks: "Tekan nomor penawaran yang sudah diterima klien.", rute: PENAWARAN, penanda: "main table" },
     { teks: "Periksa isinya, lalu tekan Konversi ke Pesanan. Penawaran yang sudah dikonversi tidak menampilkan tombol ini lagi.", rute: PENAWARAN, pola: `${PENAWARAN}/:id`, penanda: "[data-leo='konversi-pesanan']" },
     { teks: "Pesanan baru muncul di daftar Pesanan. Dari sini kamu bisa mencatat uang muka atau membuat faktur.", rute: PESANAN, penanda: "main table" },
@@ -60,7 +60,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Periksa sekali lagi, lalu tekan Catat Penerimaan.", rute: FAKTUR, pola: `${PENERIMAAN}/baru`, penanda: "[data-leo='simpan-dokumen']" },
     { teks: "Penerimaan yang tercatat ada di daftar ini.", rute: PENERIMAAN, penanda: "main table" },
   ]),
-  panduan("cari-vendor", "Mencari vendor per barang", "vendor pemasok supplier cari barang siapa sedia sewa", "Buka Barang per Pemasok, lalu ketik nama barangnya, misalnya LED atau genset. Yang tampil adalah pemasok yang pernah menyediakannya menurut RAB acara lama.", ["data-induk.lihat"], [
+  panduan("cari-vendor", "Mencari vendor per barang", "vendor pemasok supplier cari barang siapa sedia sewa led genset tenda sound", "Buka Barang per Pemasok, lalu ketik nama barangnya, misalnya LED atau genset. Yang tampil adalah pemasok yang pernah menyediakannya menurut RAB acara lama.", ["data-induk.lihat"], [
     { teks: "Ketik nama barang di kotak cari, lalu tekan Enter.", rute: `${PEMASOK}/barang`, penanda: "main input[name='q']" },
     { teks: "Hasilnya berisi barang dan pemasoknya. Daftar ini berasal dari rencana di RAB, jadi tanyakan lagi ketersediaannya ke vendor.", rute: `${PEMASOK}/barang`, penanda: "main table" },
   ]),
@@ -70,6 +70,10 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Isi bidang usahanya, misalnya LED, lighting. Tambahkan juga nama kontak dan teleponnya.", rute: PEMASOK, penanda: "#tambah-pemasok-bidang" },
     { teks: "Kalau vendor ini punya ejaan lain di RAB, isi di Nama lain lalu tekan Tambahkan.", rute: PEMASOK, penanda: "#tambah-pemasok-alias" },
     { teks: "Tekan Simpan pemasok.", rute: PEMASOK, penanda: "[data-leo='simpan-pemasok']" },
+  ]),
+  panduan("hapus-vendor", "Menghapus vendor", "vendor pemasok supplier hapus buang", "Buka vendornya di halaman Pemasok, tekan Hapus, lalu baca dulu jumlah barang tercatat yang ikut terhapus. Vendor yang dihapus tidak bisa dikembalikan. Anggaran proyek dan RAB tidak berubah.", ["data-induk.lihat", "pemasok.hapus"], [
+    { teks: "Cari vendornya, lalu buka namanya.", rute: PEMASOK, penanda: "main table" },
+    { teks: "Tekan Hapus. Jendela pemeriksaan muncul lebih dulu, jadi belum ada yang terhapus sampai kamu menekan Ya, hapus.", rute: PEMASOK, pola: `${PEMASOK}/:id`, penanda: "[data-leo='hapus-pemasok']" },
   ]),
   panduan("ubah-vendor", "Mengubah data vendor", "vendor pemasok supplier ubah ganti edit telepon kontak", "Cari vendornya di halaman Pemasok, tekan Ubah, betulkan isiannya, lalu simpan.", ["data-induk.lihat", "data-induk.tulis"], [
     { teks: "Cari nama vendornya, lalu tekan Ubah di baris itu.", rute: PEMASOK, penanda: "main input[name='q']" },
@@ -88,10 +92,14 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Buka rancangan yang mau diajukan.", rute: ACUAN, penanda: "[data-leo='rancangan-tersimpan']" },
     { teks: "Tekan Ajukan ke owner di bagian ini. Kalau dikembalikan, catatan dari Owner juga muncul di sini. Betulkan, simpan, lalu ajukan lagi.", rute: ACUAN, pola: `${ACUAN}/:id`, penanda: "[data-panel='persetujuan']" },
   ], "grade-event.kelola"),
-  panduan("lihat-acuan", "Yang terlihat sebelum dan sesudah rancangan disetujui", "harga jual acuan rab rancangan terlihat admin disetujui sebelum sesudah", "Sebelum Owner menetapkan harga, kamu melihat barang, jumlah, vendor, timeline, dan ceklis. Harga jual yang muncul sebelum disetujui masih sementara, jadi jangan dikirim ke klien. Sesudah disetujui, harga jual dan totalnya terkunci dan rancangan bisa diterapkan ke anggaran proyek.", ["acuan-event.kelola"], [
+  panduan("lihat-acuan", "Yang terlihat sebelum dan sesudah rancangan disetujui", "harga jual acuan rab rancangan terlihat admin disetujui sebelum sesudah", "Sebelum Owner menetapkan harga, kamu melihat barang, jumlah, vendor, timeline, dan ceklis. Harga jual yang muncul sebelum disetujui masih sementara, jadi jangan dikirim ke klien. Sesudah disetujui, harga jual dan totalnya terkunci.", ["acuan-event.kelola"], [
     { teks: "Kolom Status menunjukkan rancangan mana yang masih draf, menunggu, dikembalikan, atau disetujui. Buka salah satunya.", rute: ACUAN, penanda: "[data-leo='rancangan-tersimpan']" },
-    { teks: "Bagian ini menunjukkan status rancangan. Kalau sudah disetujui, tombol Terapkan ke anggaran muncul di sini.", rute: ACUAN, pola: `${ACUAN}/:id`, penanda: "[data-panel='persetujuan']" },
+    { teks: "Bagian ini menunjukkan status rancangan. Kalau sudah disetujui, harga jual yang tampil sudah tetap.", rute: ACUAN, pola: `${ACUAN}/:id`, penanda: "[data-panel='persetujuan']" },
   ], "grade-event.kelola"),
+  panduan("terapkan-acuan", "Menerapkan rancangan ke anggaran proyek", "terapkan rancangan acuan rab anggaran proyek", "Buka rancangan yang sudah disetujui, pilih proyeknya, lalu tekan Terapkan ke anggaran. Satu rancangan hanya bisa diterapkan sekali.", ["acuan-event.kelola", "anggaran-proyek.buat"], [
+    { teks: "Buka rancangan yang statusnya disetujui dan belum diterapkan.", rute: ACUAN, penanda: "[data-leo='rancangan-tersimpan']" },
+    { teks: "Pilih proyeknya di bagian ini, lalu tekan Terapkan ke anggaran.", rute: ACUAN, pola: `${ACUAN}/:id`, penanda: "[data-panel='persetujuan']" },
+  ]),
   panduan("setujui-acuan", "Menyetujui rancangan Acuan RAB", "setujui rancangan acuan rab grade kembalikan persetujuan harga", "Buka rancangannya, pilih grade, simpan, lalu periksa harganya. Tekan Setujui untuk mengunci harga, atau Kembalikan dengan catatan. Admin tidak melihat NET dan margin.", ["acuan-event.kelola", "grade-event.kelola"], [
     { teks: "Buka rancangan yang menunggu persetujuan.", rute: ACUAN, penanda: "[data-leo='rancangan-tersimpan']" },
     { teks: "Pilih grade, simpan, lalu periksa harganya.", rute: ACUAN, pola: `${ACUAN}/:id`, penanda: "#r-grade" },
@@ -112,7 +120,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("piutang", "Tagihan yang belum lunas", "piutang pelanggan jatuh tempo", "Laporan Piutang menampilkan sisa faktur yang disetujui sesudah uang muka, penerimaan, potongan, dan retur.", "buku-besar.lihat", "/laporan/piutang"),
   topik("hutang", "Utang kepada pemasok", "hutang utang pemasok vendor", "Laporan Hutang menampilkan faktur pembelian yang belum lunas per pemasok beserta umur jatuh temponya.", "buku-besar.lihat", "/laporan/hutang"),
   topik("arus", "Membaca arus kas", "arus kas bank uang masuk keluar", "Laporan Arus Kas memisahkan operasi, investasi, dan pendanaan. Kas akhirnya harus cocok dengan saldo buku besar.", "buku-besar.lihat", "/buku-besar/arus-kas"),
-  topik("lpj", "Laporan pertanggungjawaban event", "lpj rekonsiliasi event proyek", "Pilih event untuk membandingkan rencana, faktur, penerimaan, dan biaya. Dokumen tanpa tanda event tidak masuk laporan event itu.", "rekonsiliasi.lihat", "/rekonsiliasi"),
+  topik("lpj", "Laporan pertanggungjawaban event", "lpj rekonsiliasi event proyek", "Pilih event untuk membandingkan penawaran, pesanan, faktur, penerimaan, dan biayanya. Dokumen tanpa tanda event tidak masuk laporan event itu.", "rekonsiliasi.lihat", "/rekonsiliasi"),
   topik("setuju", "Mengajukan dan menyetujui dokumen", "persetujuan draf ajukan ditolak setujui", "Periksa draf, lalu tekan Ajukan. Yang menyetujui harus pengguna lain yang berhak. Dokumen yang ditolak diperbaiki sesuai catatan, lalu tekan Ajukan Ulang.", "faktur.lihat", "/persetujuan"),
   topik("target", "Mengatur target keuntungan", "target forecast proyeksi margin", "Pilih dasar laba proyek atau laba bersih perusahaan, lalu periodenya. Forecast adalah perkiraan dari data yang sudah dibukukan.", "target-keuangan.kelola", "/target-forecast"),
   topik("sandi", "Mengganti kata sandi", "password sandi profil lupa", "Ganti kata sandi dari Profil. Kalau lupa, tekan Lupa kata sandi di halaman masuk, lalu minta tautan barunya ke Superadmin, Pemilik, atau Admin.", null, "/profil"),

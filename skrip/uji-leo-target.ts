@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { angkaTarget, bacaPilihanTarget, peringatanTarget, proyeksiBulanan } from "../src/lib/targetKeuangan";
+import { angkaTarget, bacaPilihanTarget, forecastKas, peringatanTarget, potensiProyek, proyeksiBulanan, ringkasProyek, susunRiwayat, type BulanRiwayat } from "../src/lib/targetKeuangan";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { TOPIK_LEO, topikUntuk } from "../src/lib/leo";
-import { cariTopikLeo, cocokHalaman, langkahUntukHalaman } from "../src/lib/leoCari";
+import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat } from "../src/lib/leoCari";
 import { DAFTAR_PERAN, hitungHak, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { menuBagian } from "../src/lib/menu";
 import { D } from "../src/lib/uang";
@@ -14,11 +14,46 @@ for(const p of [{tahun:"NaN"},{periode:"BULAN",nomor:"13"},{periode:"TAHUN",nomo
 assert.equal(angkaTarget("100,25","Laba").toString(),"100.25");
 for(const x of ["", "-1", "NaN", "1.000.000", "1e9", "1.234", "Infinity"]) assert.throws(()=>angkaTarget(x,"Laba"));
 assert.throws(()=>angkaTarget("100","Margin",true));
-assert.equal(proyeksiBulanan([],[]).bulan.length,0);
-const p=proyeksiBulanan([D(0),D(30),D(60)],[]);
-assert.equal(p.rata.toString(),"30");assert.equal(p.bulan[0].nilai.toString(),"30");
-assert.equal(p.bulan[0].bawah.toString(),"-10");assert.equal(p.bulan[0].atas.toString(),"70");
-assert.equal(proyeksiBulanan([D(-20),D(-20),D(-20)],[]).bulan[0].nilai.toString(),"-20");
+// Forecast laba: lintas tahun, sejak transaksi pertama, minimal tiga bulan bertransaksi
+const br=(tahun: number,bulan: number,laba: number,transaksi=2): BulanRiwayat=>({tahun,bulan,laba:D(laba),transaksi});
+const jan27={tahun:2027,bulan:1};
+const nol=proyeksiBulanan([],jan27);
+assert.equal(nol.cukup,false);assert.equal(nol.kurang,3);assert.equal(nol.bulan.length,0);
+const lintas=proyeksiBulanan(susunRiwayat([br(2026,12,60),br(2026,10,0),br(2026,11,30),br(2027,1,999)],jan27),jan27);
+assert.equal(lintas.cukup,true,"Januari memakai Oktober sampai Desember tahun lalu");
+assert.equal(lintas.rata.toString(),"30","bulan berjalan tidak ikut");
+assert.equal(lintas.bulan[0].nilai.toString(),"30");assert.equal(lintas.bulan[0].bawah.toString(),"-10");assert.equal(lintas.bulan[0].atas.toString(),"70");
+assert.deepEqual([lintas.bulan[0].tahun,lintas.bulan[0].bulan,lintas.bulan[5].bulan],[2027,1,6]);
+const des26={tahun:2026,bulan:12};
+const baru=proyeksiBulanan(susunRiwayat([br(2026,10,90),br(2026,11,30)],des26),des26);
+assert.equal(baru.cukup,false,"dua bulan bertransaksi belum cukup");assert.equal(baru.kurang,1);assert.equal(baru.bulan.length,0);
+assert.equal(susunRiwayat([br(2026,10,90),br(2026,11,30)],des26).length,2,"bulan sebelum transaksi pertama tidak menjadi nol");
+const bolong=susunRiwayat([br(2026,7,10),br(2026,8,20),br(2026,9,60),br(2026,11,30)],des26);
+assert.deepEqual(bolong.map(b=>`${b.bulan}:${b.laba}`),["7:10","8:20","9:60","10:0","11:30"],"bulan kosong di tengah tetap nol");
+assert.equal(proyeksiBulanan(bolong,des26).rata.toString(),"30");
+assert.equal(proyeksiBulanan(susunRiwayat([br(2026,1,10),br(2026,2,20),br(2026,3,60)],des26),des26).cukup,false,"tiga bulan terakhir kosong tidak menjadi perkiraan nol");
+assert.equal(proyeksiBulanan([br(2026,9,-20),br(2026,10,-20),br(2026,11,-20)],des26).bulan[0].nilai.toString(),"-20");
+const setahun=Array.from({length:12},(_,i)=>br(i<1?2025:2026,i<1?12:i,i<1?400:100));
+const musim=proyeksiBulanan(setahun,des26);
+assert.equal(musim.musiman,true);assert.equal(musim.bulan[0].nilai.toString(),"150","Desember dibatasi 1,5 kali");
+assert.equal(musim.bulan[1].nilai.toString(),"80","Januari 100 dibagi rata-rata 125");
+
+// Forecast kas: utang lewat tempo keluar di minggu pertama, piutang lewat tempo tidak masuk
+const h0=new Date("2026-12-23T00:00:00+07:00"), hari=(n: number)=>new Date(h0.getTime()+n*86400000);
+const kas=forecastKas(D(1000),h0,[{jatuhTempo:hari(-5),sisa:D(500)},{jatuhTempo:hari(8),sisa:D(70)},{jatuhTempo:null,sisa:D(9)}],[{jatuhTempo:hari(-1),sisa:D(300)},{jatuhTempo:hari(-90),sisa:D(100)},{jatuhTempo:hari(0),sisa:D(50)},{jatuhTempo:hari(60),sisa:D(1)}]);
+assert.equal(kas.utangLewatTempo.toString(),"400");assert.equal(kas.saldoSesudahLewatTempo.toString(),"600");
+assert.equal(kas.piutangLewatTempo.toString(),"500");
+assert.deepEqual(kas.minggu.map(m=>m.saldo.toString()),["550","620","620","620","620","620","620","620"]);
+
+// Proyek tanpa anggaran biaya tidak pernah tampak bermargin 100%
+const pr=(pendapatan: number,anggaran: number,ditagih=0,sumber="KONTRAK")=>({pendapatanRencana:D(pendapatan),anggaran:D(anggaran),ditagih:D(ditagih),marginRencana:D(pendapatan-anggaran),marginPerkiraan:D(pendapatan-anggaran),sumberPendapatan:sumber});
+assert.equal(potensiProyek(pr(1000,0)).laba,null);
+assert.equal(potensiProyek(pr(1000,800,500)).laba!.toString(),"100");
+assert.equal(potensiProyek(pr(1000,800,0,"PENAWARAN")).laba!.toString(),"60");
+const rk=ringkasProyek([pr(1000,800,500),pr(5000,0),pr(3000,0)]);
+assert.equal(rk.potensi.toString(),"100");assert.equal(rk.margin!.toString(),"20");assert.equal(rk.tanpaAnggaran,2);assert.equal(rk.nilaiTanpaAnggaran.toString(),"8000");
+assert.equal(ringkasProyek([pr(5000,0)]).margin,null,"margin 100% palsu");
+assert.equal(peringatanTarget(D(0),D(0),1,[],D(0),null).length,0,"tanpa target tidak ada peringatan kas");
 assert.equal(peringatanTarget(D(30),D(100),0.5,[D(3),D(2),D(1)],D(149),D(150)).length,3);
 assert.equal(peringatanTarget(D(40),D(100),0.5,[D(3),D(2),D(2)],D(150),D(150)).length,0);
 assert.equal(peringatanTarget(D(0),D(0),1,[],D(0),D(0)).length,0);
@@ -56,5 +91,16 @@ assert.equal(langkahUntukHalaman(fj,3,"/penjualan/faktur"),4);
 assert.equal(langkahUntukHalaman(fj,3,"/profil"),3);
 const admin=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"ADMIN",hak:hitungHak("ADMIN",[])});
 for(const [q,id] of [["cara tambah vendor","tambah-vendor"],["ganti nomor vendor","ubah-vendor"],["vendor LED siapa","cari-vendor"],["gimana susun acuan rab","susun-acuan"],["ajukan ke owner","ajukan-acuan"],["buat faktur","faktur"],["catat dp","dp"],["pelunasan","penerimaan"],["bikin penawaran","penawaran"],["pinjam barang","pinjam"],["harga jual rancangan sesudah disetujui","lihat-acuan"],["ubah penawaran jadi pesanan","pesanan"],["lupa sandi","sandi"]]) assert.equal(cariTopikLeo(q,admin)[0]?.id,id,q);
+// Admin di produksi kehilangan enam hak lewat Pengaturan Hak Akses. Panduannya harus ikut menyusut.
+const cabut=(["anggaran-proyek.buat","anggaran-proyek.hapus","anggaran-proyek.lihat","anggaran-proyek.ubah","bagi-hasil.lihat","katalog-biaya.kelola"] as const).map(hak=>({hak,boleh:false}));
+const milikAdmin=(h: Parameters<typeof hitungHak>[1])=>topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"ADMIN",hak:hitungHak("ADMIN",h)});
+assert.ok(!/anggaran proyek|Terapkan|diterapkan|bagi hasil|katalog biaya/i.test(JSON.stringify(milikAdmin(cabut).filter(t=>t.id!=="hapus-vendor"))),"Admin tanpa hak anggaran masih diarahkan ke Terapkan ke anggaran");
+assert.equal(milikAdmin(cabut).some(t=>t.id==="terapkan-acuan"),false);
+assert.equal(topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"PEMILIK",hak:hitungHak("PEMILIK",[])}).some(t=>t.id==="terapkan-acuan"),true);
+assert.equal(admin.some(t=>t.id==="hapus-vendor"),false,"Admin tidak boleh menghapus pemasok");
+const pemilik=topikUntuk({id:"uji",nama:"Uji",namaPengguna:"uji",email:null,nomorTelepon:null,peran:"PEMILIK",hak:hitungHak("PEMILIK",[])});
+assert.equal(cariTopikLeo("cara hapus pemasok",pemilik)[0].id,"hapus-vendor");assert.ok(panduanTepat("cara hapus pemasok",pemilik.find(t=>t.id==="hapus-vendor")!));
+for(const q of ["cara hapus pemasok","ganti perusahaan","hapus faktur","batalkan penawaran","xyz qwe faktur"]) {const h=cariTopikLeo(q,admin);assert.ok(!h[0]||!panduanTepat(q,h[0]),`${q}: dijawab ${h[0]?.id} seolah-olah tepat`);}
+for(const q of ["cara tambah vendor","vendor LED siapa","ganti nomor vendor","buat faktur","catat dp","bikin penawaran","pinjam barang","ubah penawaran jadi pesanan","lupa sandi","gimana susun acuan rab","ajukan ke owner","pelunasan","harga jual rancangan sesudah disetujui"]) assert.ok(panduanTepat(q,cariTopikLeo(q,admin)[0]),`${q}: seharusnya dijawab langsung`);
 for(const q of ["margin","net","xyzabc","???"]) assert.equal(cariTopikLeo(q,admin).length,0,q);
 console.log("Leo dan target: validasi periode, uang, forecast rugi/nol, ambang peringatan, 10 peran dan tujuan internal lulus.");
