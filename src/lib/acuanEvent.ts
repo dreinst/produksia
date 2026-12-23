@@ -4,7 +4,7 @@
  *
  * Rancangan = daftar butir. Tiap butir punya jumlah dan tiga harga NET (terendah, median, tertinggi) yang sudah
  * dikalikan skala event. NET, grade, dan margin hanya untuk pemegang grade-event.kelola (Superadmin dan Pemilik).
- * Penyusun lain (Admin) menerima harga jual saja, dihitung di server lewat jualUntukTim.
+ * Penyusun lain (Admin) hanya menerima harga resmi yang sudah dibulatkan, dihitung di src/lib/persetujuanAcuan.ts.
  * Peran lain menerima ButirTim dari butirUntukTim, yang disusun dari daftar kolom yang boleh.
  */
 
@@ -112,7 +112,8 @@ export function susunButir(acuan: IsiAcuan, skala: Skala): Butir[] {
 
 /** NET satuan yang berlaku: isian Pemilik, lalu harga acuan menurut dasar yang dipilih. null = belum ada harga. */
 export function netSatuan(b: Pick<Butir, "harga" | "netIsi">, dasar: DasarHarga): number | null {
-  return b.netIsi ?? b.harga?.[dasar] ?? null;
+  const n = b.netIsi ?? b.harga?.[dasar] ?? null;
+  return n === null ? null : bulat2(n);
 }
 
 export function netButir(b: Pick<Butir, "harga" | "netIsi" | "jumlah">, dasar: DasarHarga): number | null {
@@ -138,30 +139,22 @@ export function ringkasRancangan(butir: readonly Butir[], dasar: DasarHarga): Ri
 }
 
 /**
- * Pratinjau harga jual usulan di peramban. Rumus dan pembulatannya sama dengan hitungHargaJualUsulan
- * (src/lib/gradeEvent.ts, setengah ke atas), dihitung dengan BigInt karena Prisma.Decimal tidak dibawa ke klien.
+ * Pratinjau harga resmi satuan di peramban selagi Pemilik mengedit: NET / (1 - margin), dibulatkan ke atas menjadi dua
+ * angka penting (di bawah Rp100: rupiah bulat). Hasilnya sama dengan hargaResmi di src/lib/persetujuanAcuan.ts, yang
+ * menjadi sumber angka tersimpan; di sini dihitung dengan BigInt karena Prisma.Decimal tidak dibawa ke klien.
  */
-export function hargaJualPratinjau(biaya: number, marginPersen: number): number {
-  const atas = BigInt(Math.round(biaya * 100)) * BigInt(10000);
-  const bawah = BigInt(10000 - Math.round(marginPersen * 100)) * BigInt(100);
-  const dua = BigInt(2);
-  return Number((dua * atas + bawah) / (dua * bawah));
+export function hargaResmiPratinjau(net: number, marginPersen: number): number {
+  const atas = BigInt(Math.round(net * 100)) * BigInt(100);
+  const bawah = BigInt(10000 - Math.round(marginPersen * 100));
+  const satu = BigInt(1);
+  const naik = (a: bigint, b: bigint) => (a + b - satu) / b;
+  const rupiah = naik(atas, bawah);
+  const langkah = BigInt(10) ** BigInt(Math.max(0, rupiah.toString().length - 2));
+  return Number(naik(rupiah, langkah) * langkah);
 }
 
-/** Harga jual untuk penyusun tanpa hak NET. `satuan` null = belum ada harga; `total` dihitung dari total NET supaya sama dengan yang dilihat Pemilik. */
-export type JualTim = { satuan: Record<string, number | null>; total: number };
-
-/** Hanya memuat hasil akhir: NET, dasar harga, kode grade, dan margin tidak ikut dikembalikan. */
-export function jualUntukTim(butir: readonly Butir[], dasar: DasarHarga, marginPersen: number): JualTim {
-  return {
-    satuan: Object.fromEntries(butir.map((b) => {
-      const s = netSatuan(b, dasar);
-      // dua desimal supaya harga satuan kecil dengan jumlah besar tidak melenceng
-      return [b.kunci, s === null ? null : hargaJualPratinjau(s * 100, marginPersen) / 100];
-    })),
-    total: hargaJualPratinjau(ringkasRancangan(butir, dasar).total, marginPersen),
-  };
-}
+/** Harga resmi untuk ditampilkan. `satuan` hanya berisi butir terpilih; null = belum ada harga dan tidak masuk total. */
+export type HargaResmiTampil = { satuan: Record<string, number | null>; total: number };
 
 /** Butir untuk peran tanpa NET: disusun dari kolom yang boleh, jadi kolom baru tidak ikut terkirim tanpa sengaja. */
 export function butirUntukTim(b: Butir): ButirTim {
@@ -178,6 +171,10 @@ export function tanggalDariHariH(hariH: string, selisih: number): string {
   return d.toISOString().slice(0, 10);
 }
 export const teksHari = (h: number) => (h === 0 ? "Hari H" : h < 0 ? `H-${-h}` : `H+${h}`);
+
+/** Awalan BarisAnggaranProyek.kunciSumber untuk baris hasil penerapan rancangan: acuan:<id rancangan>:<kunci butir>. */
+export const AWALAN_KUNCI_ACUAN = "acuan:";
+export const PANJANG_CATATAN_KEMBALI = 500;
 
 export const BATAS_BUTIR = 400;
 export const PANJANG_NAMA_BUTIR = 200;
