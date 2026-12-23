@@ -5,6 +5,7 @@
  */
 import "dotenv/config";
 import { db } from "../src/lib/db";
+import { isiTepi } from "./isi-tepi-data-leo";
 
 let benih = 20261224;
 const acak = () => {
@@ -120,5 +121,6 @@ async function utama() {
   }
   for (const [lingkup, perusahaanId] of [["semua", null], ["utama", "utama"]] as const) for (const dasar of ["PROYEK", "BERSIH"]) await db.targetKeuangan.create({ data: { lingkup, perusahaanId, tahun: 2026, periode: "TAHUN", nomorPeriode: 1, dasar, laba: 1_200_000_000, margin: 25, batasKas: 50_000_000 } });
   console.log(`${ke} proyek, ${no} jurnal, ${dk} kas keluar`);
+  await isiTepi();
 }
 if (process.argv[1]?.endsWith("isi-contoh-data-leo.ts")) utama().catch((e) => { console.error(String(e.message).slice(-900)); process.exitCode = 1; }).finally(() => db.$disconnect());
