@@ -55,7 +55,7 @@ export default function KerangkaAplikasi({
         open={lacaTerbuka}
         saatTutup={() => setLacaTerbuka(false)}
       />
-      <div className="md:pl-64 min-h-screen flex flex-col">
+      <div data-isi-aplikasi className="md:pl-64 min-h-screen flex flex-col">
         <BilahAtas pengguna={pengguna} saatMenu={() => setLacaTerbuka(true)} />
         <main className="animasi-masuk w-full max-w-7xl mx-auto flex-1 px-4 md:px-8 py-5 md:py-7 space-y-6 min-w-0">{children}</main>
         <KakiHalaman className="px-4 md:px-8 pb-6" />

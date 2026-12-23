@@ -821,12 +821,13 @@ body {
 /* Sorotan langkah panduan Leo, dibersihkan saat pindah langkah atau menutup panel. */
 [data-leo-sorot="true"] { outline: 3px solid #f97316; outline-offset: 5px; scroll-margin-block: 8rem; }
 
-/* Ruang gulir supaya bagian terbawah halaman tidak tertutup panel selama panduan berjalan. */
-body:has([data-leo-panduan="aktif"]) main { padding-bottom: 24rem; }
+/* Panel Leo. Tinggi panel dan bilah simpan diukur di Leo.tsx, lalu halaman diberi ruang supaya semua isinya
+   bisa digulir keluar dari balik panel. Di layar lebar halamannya menepi, jadi panel tidak menutup apa pun. */
+[data-leo-panel] { bottom: calc(var(--leo-dasar, 0px) + 1rem); max-height: calc(100dvh - 6rem - var(--leo-dasar, 0px)); overflow-y: auto; }
+body:has([data-leo-panel]) [data-isi-aplikasi] { padding-bottom: calc(var(--leo-tinggi, 24rem) + var(--leo-dasar, 0px) + 2rem); }
+@media (min-width: 1536px) {
+  body:has([data-leo-panel]) [data-isi-aplikasi] { padding-right: 26rem; padding-bottom: 0; }
+}
 
 /* Dialog pemeriksaan dan laci harus bisa ditekan penuh, jadi Leo menyingkir sampai dialognya ditutup. */
-body:has([aria-modal="true"]) [data-leo-wadah] { visibility: hidden; }
-/* Di HP, bilah simpan yang menempel di bawah layar tidak boleh tertutup tombol Leo. */
-@media (max-width: 640px) {
-  body:has(.bilah-simpan) [data-leo-wadah] { bottom: 6rem; }
-}
+body:has([aria-modal="true"]) [data-leo-panel] { visibility: hidden; }
