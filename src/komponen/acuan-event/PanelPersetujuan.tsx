@@ -52,7 +52,7 @@ function Terapkan({ id, versi, terap, terpilih }: { id: string; versi: number; t
       )}
       {tujuan && tujuan.baris > 0 && <p role="note" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Proyek ini sudah punya anggaran. Baris lama tidak diubah, jadi totalnya bertambah.</p>}
       {terap.grade && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="pasangGrade" defaultChecked className="h-5 w-5" />Tetapkan juga grade {terap.grade} untuk proyek ini</label>}
-      <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto">Terapkan ke anggaran</button>
+      <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Terapkan ke anggaran</button>
     </FormulirAksi>
   );
 }
@@ -84,12 +84,12 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
         <>
           {bisaAjukan && (
             <FormulirAksi aksi={ajukanRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Ajukan ${terpilih} kebutuhan ke owner? Selama diperiksa, rancangan tidak bisa diubah.`}>
-              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto">{status === "DITOLAK" ? "Ajukan lagi ke owner" : "Ajukan ke owner"}</button>
+              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">{status === "DITOLAK" ? "Ajukan lagi ke owner" : "Ajukan ke owner"}</button>
             </FormulirAksi>
           )}
           {bisaSetujui && (total === null ? <p className="redup">Pilih grade di bawah lalu simpan. Tombol setujui muncul sesudah itu.</p> : (
             <FormulirAksi aksi={setujuiRancanganFormulir.bind(null, id, versi, total)} pesanKonfirmasi={`Setujui dengan total harga jual ${rp(total)}? Harga ini dikunci dan terlihat oleh Admin.`}>
-              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto">Setujui, {rp(total)}</button>
+              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Setujui, {rp(total)}</button>
             </FormulirAksi>
           ))}
         </>
@@ -97,7 +97,7 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
 
       {!diterapkan && status === "MENUNGGU" && !pemeriksa && (
         <FormulirAksi aksi={tarikRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi="Tarik kembali pengajuan ini supaya bisa diubah lagi?">
-          <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto">Tarik kembali</button>
+          <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto sm:self-start">Tarik kembali</button>
         </FormulirAksi>
       )}
       {!diterapkan && status === "MENUNGGU" && pemeriksa && !berubah && (
@@ -107,7 +107,7 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
             <textarea id="catatan-kembali" name="catatan" rows={2} required maxLength={PANJANG_CATATAN_KEMBALI} className="isian" placeholder="Misalnya: tambah genset cadangan" />
             <p className="petunjuk">Catatan ini dibaca Admin dan masuk log, jadi jangan tulis NET atau margin.</p>
           </div>
-          <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto">Kembalikan</button>
+          <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto sm:self-start">Kembalikan</button>
         </FormulirAksi>
       )}
 
@@ -118,13 +118,13 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
             <Terapkan id={id} versi={versi} terap={terap} terpilih={terpilih} />
           </div>
           <FormulirAksi aksi={revisiRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi="Buka untuk revisi? Persetujuan ini gugur dan rancangan harus disetujui lagi. Riwayatnya tetap tersimpan." className="border-t border-slate-200 pt-4">
-            <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto">Buka untuk revisi</button>
+            <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto sm:self-start">Buka untuk revisi</button>
           </FormulirAksi>
         </>
       )}
       {diterapkan && terap?.bisaDibatalkan && (
         <FormulirAksi aksi={batalkanPenerapanFormulir.bind(null, id, versi)} pesanKonfirmasi={`Batalkan penerapan? ${terap.jumlahBaris} baris dari rancangan ini dihapus dari anggaran proyek.`}>
-          <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto">Batalkan penerapan</button>
+          <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto sm:self-start">Batalkan penerapan</button>
           <p className="petunjuk mt-2">Hanya bisa selama barisnya belum diubah. Sesudah batal, rancangan kembali berstatus disetujui.</p>
         </FormulirAksi>
       )}

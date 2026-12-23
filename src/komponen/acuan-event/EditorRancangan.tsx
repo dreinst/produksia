@@ -15,7 +15,8 @@ import {
  * datanya memang tidak dikirim server. `resmi` = harga resmi hitungan server untuk butir terpilih, null selama grade
  * belum dipilih; peran tanpa `harga` hanya membacanya. Isian memakai state, dan simpan memanggil aksi langsung (bukan
  * <form action>) supaya isian tetap utuh saat server menolak. Halaman memasang ulang komponen ini lewat key={versi}
- * sesudah tersimpan.
+ * sesudah tersimpan. data-label ditulis di sini (teksnya sama dengan judul kolom) supaya label isian di HP sudah ada
+ * sejak HTML pertama, tidak menunggu LabelTabelKartu.
  */
 
 export type DataHarga = {
@@ -222,7 +223,7 @@ export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepal
           )}
         </div>
         <div className="bungkus-tabel">
-          <table className={`tabel tabel-kartu ${harga ? "min-w-[72rem]" : resmi ? "min-w-[66rem]" : "min-w-[56rem]"}`}>
+          <table className={`tabel tabel-kartu ${harga ? "min-w-[69rem]" : resmi ? "min-w-[66rem]" : "min-w-[56rem]"}`}>
             <thead><tr><th>Kebutuhan</th><th>Jumlah</th>{harga && <><th>NET satuan (Rp)</th><th className="text-right">NET</th></>}{kolomHarga && <><th className="text-right">Harga jual satuan</th><th className="text-right">Harga jual</th></>}<th>Vendor</th><th>Catatan</th></tr></thead>
             {kategori.map((kat) => (
               <tbody key={kat}>
@@ -233,7 +234,7 @@ export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepal
                   const sebutan = b.nama || "baris baru";
                   return (
                     <tr key={b.kunci} data-butir={b.kunci} className={b.pilih ? undefined : "opacity-60"}>
-                      <td>
+                      <td data-label="Kebutuhan">
                         <div className="flex w-full items-start gap-3 text-left">
                           <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" disabled={terkunci} checked={b.pilih} onChange={(e) => ubah(b.kunci, { pilih: e.target.checked })} aria-label={`Pilih ${sebutan}`} />
                           {b.sifat === "tambahan" && !terkunci ? (
@@ -253,7 +254,7 @@ export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepal
                           )}
                         </div>
                       </td>
-                      <td>
+                      <td data-label="Jumlah">
                         <div className="text-left">
                           <div className="flex items-center gap-2"><input type="number" min={0.01} step="any" className="isian min-h-11 w-20" disabled={terkunci} value={b.teksJumlah} onChange={(e) => ubah(b.kunci, { teksJumlah: e.target.value })} aria-label={`Jumlah ${sebutan}`} /><span className="text-sm text-slate-600">{b.satuan}</span></div>
                           {b.caraJumlah && <div className="mt-1 text-xs text-slate-500">{b.caraJumlah}</div>}
@@ -261,28 +262,28 @@ export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepal
                       </td>
                       {harga && (
                         <>
-                          <td>
+                          <td data-label="NET satuan (Rp)">
                             <div className="text-left">
                               <input type="number" min={0} step="any" className="isian min-h-11 w-32" disabled={terkunci} value={b.teksNet} placeholder={b.harga ? String(b.harga[dasar]) : "Isi harga"} onChange={(e) => ubah(b.kunci, { teksNet: e.target.value })} aria-label={`NET satuan ${sebutan}`} />
                               <div className="mt-1 text-xs text-slate-500">{b.harga ? (b.harga.jumlahData === 1 ? `Acuan ${rp(b.harga.median)}, 1 data` : `Acuan ${rp(b.harga.terendah)} sampai ${rp(b.harga.tertinggi)}, ${b.harga.jumlahData} data`) : "Belum ada harga"}</div>
                             </div>
                           </td>
-                          <td className="text-right angka whitespace-nowrap">{net === null ? "-" : rp(net)}</td>
+                          <td data-label="NET" className="text-right angka whitespace-nowrap">{net === null ? "-" : rp(net)}</td>
                         </>
                       )}
                       {kolomHarga && (
                         <>
-                          <td className="text-right angka whitespace-nowrap">{!b.pilih || !adaHarga ? "-" : typeof satuan === "number" ? rp(satuan) : satuan === null ? "Belum ada harga" : "Simpan dulu"}</td>
-                          <td className="text-right angka whitespace-nowrap">{b.pilih && adaHarga && jumlahResmi(b) !== null ? rp(jumlahResmi(b)!) : "-"}</td>
+                          <td data-label="Harga jual satuan" className="text-right angka whitespace-nowrap">{!b.pilih || !adaHarga ? "-" : typeof satuan === "number" ? rp(satuan) : satuan === null ? "Belum ada harga" : "Simpan dulu"}</td>
+                          <td data-label="Harga jual" className="text-right angka whitespace-nowrap">{b.pilih && adaHarga && jumlahResmi(b) !== null ? rp(jumlahResmi(b)!) : "-"}</td>
                         </>
                       )}
-                      <td>
+                      <td data-label="Vendor">
                         <div className="w-full text-left">
                           <input className="isian min-h-11 min-w-28" list={`v-${b.kunci}`} maxLength={PANJANG_VENDOR_BUTIR} disabled={terkunci} value={b.vendor} placeholder="Pilih atau ketik" onChange={(e) => ubah(b.kunci, { vendor: e.target.value })} aria-label={`Vendor ${sebutan}`} />
                           {b.opsiVendor.length > 0 && <><datalist id={`v-${b.kunci}`}>{b.opsiVendor.map((v) => <option key={v.nama} value={v.nama}>{v.acara}</option>)}</datalist><div className="mt-1 text-xs text-slate-500">Pernah dipakai: {b.opsiVendor.slice(0, 4).map((v) => v.nama).join(", ")}{b.opsiVendor.length > 4 ? ` dan ${b.opsiVendor.length - 4} lagi` : ""}</div></>}
                         </div>
                       </td>
-                      <td><input className="isian min-h-11 min-w-28" maxLength={PANJANG_CATATAN_BUTIR} disabled={terkunci} value={b.catatan} onChange={(e) => ubah(b.kunci, { catatan: e.target.value })} aria-label={`Catatan ${sebutan}`} /></td>
+                      <td data-label="Catatan"><input className="isian min-h-11 min-w-28" maxLength={PANJANG_CATATAN_BUTIR} disabled={terkunci} value={b.catatan} onChange={(e) => ubah(b.kunci, { catatan: e.target.value })} aria-label={`Catatan ${sebutan}`} /></td>
                     </tr>
                   );
                 })}
