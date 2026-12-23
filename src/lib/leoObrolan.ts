@@ -4,11 +4,11 @@
  * Pilihan soal uang dan pembetulan dokumen selalu diperiksa lebih dulu daripada obrolan dan pertanyaan angka.
  * Obrolan hanya dikenali bila SELURUH kalimatnya obrolan, jadi "halo, cara buat faktur" tetap dijawab dengan panduan.
  */
-import { cariTopikLeo, KATA_UMUM, panduanTepat, tawaranLeo, type TopikLeo } from "@/lib/leoCari";
+import { cariTopikLeo, KATA_UMUM, panduanTepat, pembetulanTertutup, tawaranLeo, type TopikLeo } from "@/lib/leoCari";
 import { PEMBETULAN } from "@/lib/leoPilihan";
 
 export type Maksud =
-  | "panduan" | "pilihan" | "belum" | "data" | "luar" | "kemampuan" | "siapa" | "produksia" | "alur" | "sapaan" | "terima-kasih"
+  | "panduan" | "pilihan" | "tertutup" | "belum" | "data" | "luar" | "kemampuan" | "siapa" | "produksia" | "alur" | "sapaan" | "terima-kasih"
   | "oke" | "maaf" | "bingung" | "ulangi" | "lanjut" | "keluhan-galat" | "keluhan-masuk" | "keluhan-lambat" | "keluhan-hilang" | "kecewa" | "keamanan" | "akun-baru" | "orang" | "kurang-jelas";
 
 export type JawabanLeo = {
@@ -92,6 +92,7 @@ const HITUNG = /^(berapa |hitung(in|kan)? |hasil )*\d+ ?[x+*/-] ?\d+( berapa)?$/
 
 /** Pertanyaan yang meminta angka atau isi data, dan halaman tempat jawabannya. Urut dari yang paling khusus. */
 const HALAMAN_DATA: [RegExp, string][] = [
+  [/\b(di)?(sewa|beli|ambil|pesan|sedia)\w* (dari|ke|sama|di) (siapa|mana)\b/, "cari-vendor"],
   [/\b(target|forecast|proyeksi|prediksi)\b/, "target"],
   [/\b(piutang|nunggak|tagihan klien)\b/, "piutang faktur"],
   [/\b(hutang|utang)\b/, "hutang bayar-vendor"],
@@ -115,7 +116,7 @@ const HALAMAN_DATA: [RegExp, string][] = [
 ];
 const WAKTU = "(hari|minggu|bulan|tahun|kemarin|besok|semester|kuartal)";
 const MINTA_DATA = new RegExp(
-  `\\b(berapa|brp|brapa|berapaan|ada berapa)\\b|\\b(terbesar|terbanyak|terlaris|paling (banyak|besar|laku|laris|sering|untung|rugi)|total|rekap|rangkuman|ringkasan)\\b.*\\b${WAKTU}\\b|\\b(event|acara|proyek|klien|penjualan) apa( aja| saja)? (yang )?(ada )?(di )?${WAKTU}\\b|\\bada (event|acara) apa\\b|\\b(paling (banyak|besar|laku|laris|sering|untung)|terlaris|terbesar|terbanyak)\\b|\\b(udah|sudah) (untung|capai|tercapai|nyampe|balik modal)\\b|\\b(untung|rugi) (ga|atau|apa)\\b|\\bmasih (ada|sisa|cukup) (ga|gak|nggak)\\b`,
+  `\\b(berapa|brp|brapa|berapaan|ada berapa)\\b|\\b(terbesar|terbanyak|terlaris|paling (banyak|besar|laku|laris|sering|untung|rugi)|total|rekap|rangkuman|ringkasan)\\b.*\\b${WAKTU}\\b|\\b(event|acara|proyek|klien|penjualan) apa( aja| saja)? (yang )?(ada )?(di )?${WAKTU}\\b|\\bada (event|acara) apa\\b|\\b(paling (banyak|besar|laku|laris|sering|untung)|terlaris|terbesar|terbanyak)\\b|\\b(udah|sudah) (untung|capai|tercapai|(nyampe|sampai) target|balik modal)\\b|\\b(untung|rugi) (ga|atau|apa)\\b|\\bmasih (ada|sisa|cukup) (ga|gak|nggak)\\b`,
 );
 const RINGKAS = new RegExp(`^(omzet|penjualan|pendapatan|laba|pengeluaran|pemasukan)(nya)? ${WAKTU}\\b`);
 /** "berapa" yang menanyakan cara atau aturan, jadi tetap dicari di panduan. */
@@ -182,6 +183,7 @@ export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): J
     return angkaUang();
   }
   if (maksud && !HITUNG.test(s)) return obrolan(maksud);
+  if (pembetulanTertutup(dicari, topik)) return jawab("tertutup", "Membetulkan atau menghapus dokumen itu tidak terbuka untuk peranmu. Catat nomornya, lalu sampaikan ke Owner.");
 
   if (HITUNG.test(s) || (LUAR.test(s) && !tepat && !tawaran && !/\b(sewa|rental|beli|bayar|lampu|barang|stok)\b/.test(s))) {
     return jawab("luar", "Maaf, aku hanya bisa membantu soal cara memakai Produksia.", contoh);
