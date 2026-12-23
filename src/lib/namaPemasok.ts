@@ -1,5 +1,10 @@
 /** Kunci pembanding nama pemasok: huruf kecil, spasi dirapikan. Dipakai AliasPemasok.kunci dan skrip impor. */
-export const kunciNamaPemasok = (nama: string) => nama.trim().replace(/\s+/g, " ").toLowerCase();
+export const kunciNamaPemasok = (nama: string) => rapikanTeks(nama.normalize("NFKC")).toLowerCase();
+
+/** Membuang karakter tak terlihat (mis. U+200B dari hasil salin tempel) dan spasi berlebih. */
+export function rapikanTeks(teks: string): string {
+  return teks.replace(/\p{Default_Ignorable_Code_Point}/gu, "").replace(/[\s\p{Cc}]+/gu, " ").trim();
+}
 
 /** Nama lain yang perlu ditampilkan: tanpa yang hanya beda huruf besar kecil atau spasi dari nama pemasoknya. */
 export const aliasBeda = (nama: string, alias: readonly { nama: string }[]) => alias.map((a) => a.nama).filter((a) => kunciNamaPemasok(a) !== kunciNamaPemasok(nama));

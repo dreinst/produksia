@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { db } from "../src/lib/db";
 import { buatDataInduk, hapusDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
+import { kunciNamaPemasok } from "../src/lib/namaPemasok";
 import { DAFTAR_PERAN, hakDataInduk, hitungHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { PILIH_PEMASOK, muatDaftarPemasok, tandaPemasok } from "../src/lib/pemasok";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
@@ -56,6 +57,15 @@ async function main() {
       ["kode terpakai", baru(`${AWALAN} X`, [], { kode: b.kode.toLowerCase() }), "sudah dipakai"], ["nama terlalu panjang", baru(AWALAN.repeat(60)), "paling panjang"],
     ] as const) await sebagai("admin", () => harusDitolak(label, () => buatDataInduk("pemasok", f), pesan));
 
+    // karakter tak terlihat, huruf lebar penuh, spasi khusus, dan aksen terurai tidak membuat pemasok kedua
+    for (const nama of [`${AWALAN} De\u200Blta`, `\uFEFF${AWALAN}\u00A0Delta\u200D`, `${AWALAN} De\u00ADlta`, `${AWALAN} \uFF24elta`, `\u202A${AWALAN} Delta\u202C`]) await sebagai("admin", () => harusDitolak(`nama tersamar ${JSON.stringify(nama).replace(/[^ -~]/g, "?")}`, () => buatDataInduk("pemasok", baru(nama)), `${AWALAN}-4`));
+    await sebagai("admin", () => harusDitolak("nama lain tersamar", () => buatDataInduk("pemasok", baru(`${AWALAN} X`, [`${AWALAN} de\u200Blta`])), `${AWALAN}-4`));
+    await sebagai("admin", () => harusDitolak("nama hanya karakter tak terlihat", () => buatDataInduk("pemasok", baru("\u200B\u2060")), "Nama wajib diisi"));
+    pastikan(kunciNamaPemasok("Cafe\u0301 A") === kunciNamaPemasok("CAF\u00C9  a") && kunciNamaPemasok(" CC+jasa  Pasang ") === "cc+jasa pasang", "aksen terurai disamakan, nama biasa tidak berubah");
+    const kunciLama = (n: string) => n.trim().replace(/\s+/g, " ").toLowerCase();
+    const nama = [...(await db.pemasok.findMany()).map((p) => p.nama), ...(await db.aliasPemasok.findMany()).map((a) => a.nama)];
+    pastikan(nama.every((n) => kunciNamaPemasok(n) === kunciLama(n)) && (await db.aliasPemasok.findMany()).every((a) => kunciNamaPemasok(a.nama) === a.kunci), `kunci ${nama.length} nama yang sudah tersimpan tidak berubah`);
+
     console.log("=== 2. Ubah ===");
     await sebagai("admin", async () => jalankan("ganti nama", async () => ubahDataInduk("pemasok", b.id, isian(await muat(b.id), { nama: `${AWALAN} Ganti` }))));
     pastikan((await muat(b.id)).alias.map((a) => a.nama).join("|") === `${AWALAN} Baru|${AWALAN} Lama`, "nama utama lama menjadi nama lain");
@@ -73,18 +83,18 @@ async function main() {
     const kini = await muat(b.id), balapan = await sebagai("admin", () => Promise.allSettled(["a", "b", "c"].map((x) => ubahDataInduk("pemasok", b.id, isian(kini, { bidang: x })))));
     pastikan(kini.bidang === "pertama" && balapan.filter((x) => x.status === "rejected" && String(x.reason).includes("sudah diubah orang lain")).length === 2, "tiga simpanan serentak: satu masuk, dua ditolak");
     await sebagai("admin", () => harusDitolak("ubah tanpa tanda halaman", async () => ubahDataInduk("pemasok", b.id, isian(await muat(b.id), { tanda: "" })), "sudah diubah orang lain"));
-    await sebagai("admin", () => harusDitolak("hapus dari halaman lama", () => hapusDataInduk("pemasok", b.id, formulir({ tanda: tandaPemasok(dilihat), jumlahBarang: "0" })), "sudah diubah orang lain"));
+    await sebagai("owner", () => harusDitolak("hapus dari halaman lama", () => hapusDataInduk("pemasok", b.id, formulir({ tanda: tandaPemasok(dilihat), jumlahBarang: "0" })), "sudah diubah orang lain"));
 
     console.log("=== 4. Hapus ===");
-    await sebagai("admin", () => harusDitolak("dipakai faktur dan pembayaran", async () => hapusDataInduk("pemasok", u.panel, await isianHapus(u.panel)), "1 faktur pembelian, 1 pembayaran pembelian"));
-    await sebagai("admin", () => harusDitolak("dipakai pesanan", async () => hapusDataInduk("pemasok", u.trans, await isianHapus(u.trans)), "1 pesanan pembelian"));
-    await sebagai("admin", () => harusDitolak("jumlah barang berbeda dari dialog", async () => hapusDataInduk("pemasok", u.delta, await isianHapus(u.delta, 1)), "sudah diubah orang lain"));
+    await sebagai("owner", () => harusDitolak("dipakai faktur dan pembayaran", async () => hapusDataInduk("pemasok", u.panel, await isianHapus(u.panel)), "1 faktur pembelian, 1 pembayaran pembelian"));
+    await sebagai("owner", () => harusDitolak("dipakai pesanan", async () => hapusDataInduk("pemasok", u.trans, await isianHapus(u.trans)), "1 pesanan pembelian"));
+    await sebagai("owner", () => harusDitolak("jumlah barang berbeda dari dialog", async () => hapusDataInduk("pemasok", u.delta, await isianHapus(u.delta, 1)), "sudah diubah orang lain"));
     await db.pesananWaPemasok.updateMany({ where: { chat: `${AWALAN}h0` }, data: { pemasokId: u.delta } });
     const anggaran = JSON.stringify(await db.barisAnggaranProyek.findMany({ orderBy: { id: "asc" } }));
-    await sebagai("admin", () => jalankan("hapus pemasok berbarang", async () => hapusDataInduk("pemasok", u.delta, await isianHapus(u.delta))));
+    await sebagai("owner", () => jalankan("hapus pemasok berbarang", async () => hapusDataInduk("pemasok", u.delta, await isianHapus(u.delta))));
     const wa = await db.pesananWaPemasok.findFirstOrThrow({ where: { chat: `${AWALAN}h0` } });
     pastikan((await db.barangPemasok.count({ where: { pemasokId: u.delta } })) === 0 && wa.pemasokId === null && wa.barang === "pesananrahasiaujsp" && JSON.stringify(await db.barisAnggaranProyek.findMany({ orderBy: { id: "asc" } })) === anggaran, "barang ikut terhapus, pesanan WhatsApp dan anggaran tetap ada");
-    await sebagai("admin", () => harusDitolak("hapus dua kali", () => hapusDataInduk("pemasok", u.delta, formulir({})), "sudah dihapus orang lain"));
+    await sebagai("owner", () => harusDitolak("hapus dua kali", () => hapusDataInduk("pemasok", u.delta, formulir({})), "sudah dihapus orang lain"));
     const semuaLog = JSON.stringify([await log("BUAT"), await log("UBAH"), await log("HAPUS")]);
     pastikan((await log("BUAT")).length === 2 && (await log("HAPUS")).length === 1 && semuaLog.includes("bersama 2 barang") && !NET_RAHASIA.some((x) => semuaLog.includes(x)) && !semuaLog.includes("pesananrahasia"), "tambah, ubah, dan hapus tercatat tanpa NET dan tanpa isi pesanan");
 

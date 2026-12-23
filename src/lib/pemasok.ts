@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { muatBarangPemasok } from "@/lib/barangPemasok";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import { catatAktivitas, type PelakuLog } from "@/lib/log";
-import { aliasBeda, kunciNamaPemasok } from "@/lib/namaPemasok";
+import { aliasBeda, kunciNamaPemasok, rapikanTeks } from "@/lib/namaPemasok";
 
 /*
  * Daftar pemasok dengan usaha, bidang, nama lain, jumlah acara, dan barangnya. NET tidak pernah ikut di sini, untuk peran
@@ -86,14 +86,14 @@ const PANJANG_ISIAN = 200, BATAS_ALIAS = 50;
 
 function bacaIsianPemasok(f: FormData): IsianPemasok {
   const teks = (nama: string, label: string) => {
-    const t = String(f.get(nama) ?? "").trim().replace(/\s+/g, " ");
+    const t = rapikanTeks(String(f.get(nama) ?? ""));
     if (t.length > PANJANG_ISIAN) throw new Error(`${label} paling panjang ${PANJANG_ISIAN} huruf`);
     return t;
   };
   const kolom = (k: keyof typeof LABEL_KOLOM) => teks(k, LABEL_KOLOM[k]) || null;
   const nama = kolom("nama");
   if (!nama) throw new Error("Nama wajib diisi");
-  const alias = f.getAll("namaLain").map((a) => String(a).trim().replace(/\s+/g, " ")).filter(Boolean);
+  const alias = f.getAll("namaLain").map((a) => rapikanTeks(String(a))).filter(Boolean);
   if (alias.some((a) => a.length > PANJANG_ISIAN)) throw new Error(`Nama lain paling panjang ${PANJANG_ISIAN} huruf`);
   if (alias.length > BATAS_ALIAS) throw new Error(`Nama lain paling banyak ${BATAS_ALIAS}`);
   return { kode: kolom("kode") ?? "", nama, usaha: kolom("usaha"), kontak: kolom("kontak"), bidang: kolom("bidang"), telepon: kolom("telepon"), alamat: kolom("alamat"), mataUangId: kolom("mataUangId"), alias };
