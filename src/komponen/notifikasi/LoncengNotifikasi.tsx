@@ -89,7 +89,7 @@ export default function LoncengNotifikasi() {
   const labelAngka = belumDibaca > 9 ? "9+" : String(belumDibaca);
 
   return (
-    <details ref={refPanel} className="relative" onToggle={(e) => (e.currentTarget.open ? void muat() : undefined)}>
+    <details ref={refPanel} className="sm:relative" onToggle={(e) => (e.currentTarget.open ? void muat() : undefined)}>
       <summary
         className="relative flex size-10 items-center justify-center list-none cursor-pointer select-none rounded-lg p-1.5 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
         aria-label={`Notifikasi, ${belumDibaca} belum dibaca`}
@@ -99,7 +99,7 @@ export default function LoncengNotifikasi() {
           <span className="absolute top-0 right-0 min-w-4 h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold leading-4 text-center">{labelAngka}</span>
         )}
       </summary>
-      <div className="absolute right-0 mt-2 w-[340px] max-w-[90vw] rounded-xl border border-slate-200 bg-white p-1.5 z-40" style={{ boxShadow: "var(--shadow-pop)" }}>
+      <div className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-2rem)] max-sm:right-4 max-sm:top-[52px] rounded-xl border border-slate-200 bg-white p-1.5 z-40" style={{ boxShadow: "var(--shadow-pop)" }}>
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 mb-1">
           <span className="text-sm font-semibold text-slate-900">Notifikasi</span>
           {belumDibaca > 0 && (

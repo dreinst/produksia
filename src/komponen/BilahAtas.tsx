@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Ikon from "@/komponen/ui/Ikon";
@@ -29,6 +29,14 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
   // Di bawah 1024 px kotak cari dilipat menjadi tombol ikon, lalu terbuka selebar bilah atas.
   const [cariTerbuka, setCariTerbuka] = useState(false);
   const [menuTransaksi, setMenuTransaksi] = useState(false);
+  // Pindah halaman, termasuk lewat tombol mundur browser, menutup kotak cari dan menu yang terbuka.
+  const jalur = usePathname();
+  const [jalurTerakhir, setJalurTerakhir] = useState(jalur);
+  if (jalur !== jalurTerakhir) {
+    setJalurTerakhir(jalur);
+    setCariTerbuka(false);
+    setMenuTransaksi(false);
+  }
   const tautanBoleh = tautanTransaksiBaru.filter((l) => punyaHak(pengguna, l.hak));
 
   const bukaCari = () => {
@@ -114,7 +122,7 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
       <div className="flex items-center gap-2 md:gap-4 shrink-0">
         {tautanBoleh.length > 0 && (
           <div
-            className="relative group"
+            className="group sm:relative"
             onMouseLeave={() => setMenuTransaksi(false)}
             onBlur={(e) => {
               // fokus keluar dari tombol dan menu (tab/klik di tempat lain) → tutup
@@ -135,10 +143,11 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
               <Ikon nama="add" className="!text-[18px]" />
               <span className="hidden sm:inline">Transaksi Baru</span>
             </button>
+            {/* Di bawah 640 px menu menempel ke tepi kanan bilah atas, karena tombolnya terlalu ke kiri untuk menu selebar ini. */}
             {/* pt-2 menjembatani celah antara tombol dan menu supaya hover tidak terputus */}
             <div
               role="menu"
-              className={`absolute right-0 top-full pt-2 w-64 z-40 transition-all duration-150 ${
+              className={`absolute right-0 top-full pt-2 w-64 z-40 max-sm:right-4 max-sm:top-[52px] transition-all duration-150 ${
                 menuTransaksi ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1"
               } group-hover:visible group-hover:opacity-100 group-hover:translate-y-0`}
             >
