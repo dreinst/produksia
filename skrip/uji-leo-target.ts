@@ -46,10 +46,12 @@ assert.equal(kas.piutangLewatTempo.toString(),"500");
 assert.deepEqual(kas.minggu.map(m=>m.saldo.toString()),["550","620","620","620","620","620","620","620"]);
 
 // Proyek tanpa anggaran biaya tidak pernah tampak bermargin 100%
-const pr=(pendapatan: number,anggaran: number,ditagih=0,sumber="KONTRAK")=>({pendapatanRencana:D(pendapatan),anggaran:D(anggaran),ditagih:D(ditagih),marginRencana:D(pendapatan-anggaran),marginPerkiraan:D(pendapatan-anggaran),sumberPendapatan:sumber});
+const pr=(pendapatan: number,anggaran: number,ditagih=0,sumber="KONTRAK",biaya=anggaran)=>({pendapatanRencana:D(pendapatan),anggaran:D(anggaran),ditagih:D(ditagih),marginRencana:D(pendapatan-anggaran),marginPerkiraan:D(pendapatan-biaya),sumberPendapatan:sumber});
 assert.equal(potensiProyek(pr(1000,0)).laba,null);
 assert.equal(potensiProyek(pr(1000,800,500)).laba!.toString(),"100");
 assert.equal(potensiProyek(pr(1000,800,0,"PENAWARAN")).laba!.toString(),"60");
+assert.equal(potensiProyek(pr(1000,800,500,"KONTRAK",900)).laba!.toString(),"50","biaya di atas anggaran menurunkan potensi");
+assert.equal(potensiProyek(pr(1000,800,500,"KONTRAK",1200)).laba!.toString(),"-100","biaya di atas pendapatan membuat potensi minus");
 const rk=ringkasProyek([pr(1000,800,500),pr(5000,0),pr(3000,0)]);
 assert.equal(rk.potensi.toString(),"100");assert.equal(rk.margin!.toString(),"20");assert.equal(rk.tanpaAnggaran,2);assert.equal(rk.nilaiTanpaAnggaran.toString(),"8000");
 assert.equal(ringkasProyek([pr(5000,0)]).margin,null,"margin 100% palsu");

@@ -77,15 +77,16 @@ export function forecastKas(kasAwal: Desimal, hariMulai: Date, piutang: { jatuhT
   return { minggu, utangLewatTempo, saldoSesudahLewatTempo, piutangLewatTempo: antara(piutang, null, hariMulai) };
 }
 
-type AngkaProyek = { anggaran: Desimal; pendapatanRencana: Desimal; ditagih: Desimal; marginRencana: Desimal; marginPerkiraan: Desimal; sumberPendapatan: string };
+type AngkaProyek = { anggaran: Desimal; pendapatanRencana: Desimal; ditagih: Desimal; marginPerkiraan: Desimal; sumberPendapatan: string };
 /** Tanpa anggaran biaya, margin rencana selalu tampak 100%, jadi labanya tidak dihitung. */
 export const adaAnggaran = (r: { anggaran: Desimal }) => r.anggaran.gt(0);
-/** Potensi laba dari sisa yang belum ditagih. null = anggaran biaya belum diisi, jadi belum bisa dihitung. */
+/** Potensi laba dari sisa yang belum ditagih, memakai marginPerkiraan: tiap kategori memakai yang lebih besar antara
+ * anggaran dan biaya tercatat, jadi biaya yang melewati anggaran menurunkan potensi sampai minus. null = anggaran biaya belum diisi, jadi belum bisa dihitung. */
 export function potensiProyek(r: AngkaProyek) {
   const peluang = r.sumberPendapatan === "PENAWARAN" ? D("0.3") : r.sumberPendapatan === "TIDAK_ADA" ? D(0) : D(1);
   if (!adaAnggaran(r)) return { peluang, laba: null };
   const sisa = r.pendapatanRencana.minus(r.ditagih);
-  return { peluang, laba: r.pendapatanRencana.gt(0) && sisa.gt(0) ? sisa.mul(r.marginRencana.div(r.pendapatanRencana)).mul(peluang) : D(0) };
+  return { peluang, laba: r.pendapatanRencana.gt(0) && sisa.gt(0) ? sisa.mul(r.marginPerkiraan.div(r.pendapatanRencana)).mul(peluang) : D(0) };
 }
 /** Ringkasan sekelompok proyek: yang tanpa anggaran dikeluarkan dari laba dan margin, lalu disebut jumlah dan nilainya. */
 export function ringkasProyek(proyek: AngkaProyek[]) {

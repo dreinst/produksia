@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { db } from "../src/lib/db";
 import { muatTargetKeuangan } from "../src/lib/dataTargetKeuangan";
 import { hitungLabaRugiBulanan } from "../src/lib/laporan";
+import { potensiProyek } from "../src/lib/targetKeuangan";
 import { D, jumlahkan } from "../src/lib/uang";
 import { simpanTargetKeuangan } from "../src/lib/aksi/targetKeuangan";
 import { formulir } from "./bantuan";
@@ -25,6 +26,15 @@ async function main(){
     const januari=await muatTargetKeuangan(perusahaan.id,2199,"PROYEK",new Date("2199-01-15T12:00:00Z"));
     assert.equal(januari.proyeksi.bulan.length,6,"forecast Januari memakai riwayat tahun lalu");
     assert.equal(januari.proyeksi.rata.toString(),"30");
+    // Biaya tercatat melewati anggaran: potensi ikut turun
+    const kategori=await db.kategoriAnggaran.upsert({where:{namaKunci:"uji target"},update:{},create:{nama:"Uji target",namaKunci:"uji target"}});
+    await db.proyek.update({where:{id:proyek.id},data:{nilaiKontrak:1000}});
+    await db.barisAnggaranProyek.create({data:{proyekId:proyek.id,kategoriId:kategori.id,deskripsi:"Uji",rencana:800}});
+    const potensi=async()=>potensiProyek((await muatTargetKeuangan(perusahaan.id,2199,"PROYEK",new Date("2199-04-15T12:00:00Z"))).proyek.find(x=>x.id===proyek.id)!.ringkasan).laba!.toString();
+    assert.equal(await potensi(),"200");
+    const beban=await db.akun.findFirstOrThrow({where:{jenis:"BEBAN",kelompok:false}});
+    const jb=await db.jurnal.create({data:{nomor:`${kode}-B`,tanggal:new Date("2198-01-15T05:00:00Z"),perusahaanId:perusahaan.id,baris:{create:[{akunId:beban.id,debit:1500,proyekId:proyek.id},{akunId:kas.id,kredit:1500}]}}});lama.push(jb.id);
+    assert.ok(Number(await potensi())<=-500,"biaya 1500 di atas anggaran 800 membuat potensi minus");
     const data=await muatTargetKeuangan(perusahaan.id,2199,"PROYEK",new Date("2199-04-15T12:00:00Z"));
     assert.equal(data.bulan[0].laba.toString(),"0","31 Jan UTC sore masuk Februari WIB");
     assert.equal(data.bulan[1].laba.toString(),"100.25");
@@ -75,6 +85,7 @@ async function main(){
     await db.barisJurnal.deleteMany({where:{jurnalId:{in:[jurnal.id,...lama]}}});
     await db.jurnal.deleteMany({where:{id:{in:[jurnal.id,...lama]}}});
     await db.proyek.delete({where:{id:proyek.id}});
+    await db.kategoriAnggaran.deleteMany({where:{namaKunci:"uji target"}});
   }
 }
 main().finally(()=>db.$disconnect());
