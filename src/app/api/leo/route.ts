@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       },
       () => pakaiJatah(pengguna.id),
     );
-    return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran, tabel: hasil.tabel, sumber: hasil.sumber }, { headers: TANPA_SIMPAN });
+    return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran, tabel: hasil.tabel, sumber: hasil.sumber, pilihan: hasil.pilihan }, { headers: TANPA_SIMPAN });
   } catch (kesalahan) {
     // hanya jenis galatnya, supaya isi pertanyaan tidak ikut tertulis
     console.error("[leo]", kesalahan instanceof Error ? kesalahan.name : "galat tidak dikenal");

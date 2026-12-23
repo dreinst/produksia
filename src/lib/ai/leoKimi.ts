@@ -19,7 +19,7 @@ import { menuBagian } from "@/lib/menu";
 /** `sesudahSandi`: jawaban Leo tepat sebelum ini soal sandi atau masuk akun, jadi pesannya mungkin berisi sandinya. */
 export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudahSandi?: boolean; batal?: AbortSignal; /** diisi rute: sumber sesi untuk alat baca data */ sesi?: SumberSesi };
 /** `cara` hanya untuk pengukuran: dijawab aturan, dijawab Kimi, atau kembali ke cara lama beserta alasannya. */
-export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string; tabel?: JawabanData["tabel"]; sumber?: JawabanData["sumber"] };
+export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string; tabel?: JawabanData["tabel"]; sumber?: JawabanData["sumber"]; pilihan?: JawabanData["pilihan"] };
 
 const JENIS = ["panduan", "obrolan", "data", "luar", "aturan", "belum"] as const;
 type Jenis = (typeof JENIS)[number];

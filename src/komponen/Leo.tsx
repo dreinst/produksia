@@ -8,21 +8,27 @@ import { jawabLeo } from "@/lib/leoObrolan";
 
 type Tabel = { kepala: string[]; baris: string[][] };
 type Sumber = { label: string; href: string };
-type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string; saran?: string[]; tabel?: Tabel; sumber?: Sumber[] };
+/** Pertanyaan siap tekan dari server, misalnya periode yang mungkin dimaksud. */
+type Pilihan = { label: string; tanya: string };
+type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string; saran?: string[]; tabel?: Tabel; sumber?: Sumber[]; pilihan?: Pilihan[] };
 type Riwayat = { pesan: Pesan[]; buka: boolean; mini: boolean; topikId: string | null; langkah: number; pandu: boolean };
 const AWAL: Riwayat = {pesan:[],buka:false,mini:false,topikId:null,langkah:0,pandu:false};
 function bacaRiwayat(d: unknown): Riwayat | null {
   const x=d as Partial<Riwayat> | null;
   if(!x || !Array.isArray(x.pesan) || !x.pesan.every(p=>p && ["kamu","leo"].includes(p.dari) && typeof p.teks==="string" && (p.saran===undefined || Array.isArray(p.saran))) || !Number.isInteger(x.langkah) || Number(x.langkah)<0) return null;
-  return {...AWAL,...x,pesan:x.pesan.slice(-30).map(p=>({...p,tabel:tabelSah(p.tabel),sumber:sumberSah(p.sumber)}))};
+  return {...AWAL,...x,pesan:x.pesan.slice(-30).map(p=>({...p,tabel:tabelSah(p.tabel),sumber:sumberSah(p.sumber),pilihan:pilihanSah(p.pilihan)}))};
 }
 /** Tabel dan tautan dari server atau dari penyimpanan tab: bentuk yang tidak dikenal dibuang, tautan hanya ke dalam aplikasi. */
 function tabelSah(x: unknown): Tabel | undefined {
   const t=x as Partial<Tabel> | null | undefined, teks=(b: unknown)=>Array.isArray(b) && b.length>0 && b.every(k=>typeof k==="string");
-  return t && teks(t.kepala) && Array.isArray(t.baris) && t.baris.every(teks) ? {kepala:t.kepala!,baris:t.baris.slice(0,5)} : undefined;
+  return t && teks(t.kepala) && Array.isArray(t.baris) && t.baris.every(teks) ? {kepala:t.kepala!,baris:t.baris.slice(0,12)} : undefined;
 }
 function sumberSah(x: unknown): Sumber[] | undefined {
   const xs=Array.isArray(x) ? (x as Partial<Sumber>[]).filter((k): k is Sumber=>typeof k?.label==="string" && typeof k.href==="string" && /^\/(?![/\\])/.test(k.href)).slice(0,2) : [];
+  return xs.length ? xs : undefined;
+}
+function pilihanSah(x: unknown): Pilihan[] | undefined {
+  const xs=Array.isArray(x) ? (x as Partial<Pilihan>[]).filter((k): k is Pilihan=>typeof k?.label==="string" && typeof k.tanya==="string" && k.tanya.length<=500).slice(0,4) : [];
   return xs.length ? xs : undefined;
 }
 /** Lipatan (details) tertutup yang menyembunyikan elemen ini. Judul lipatannya sendiri tetap tampil. */
@@ -170,26 +176,26 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false, pembuka}: {
     const t=topik.find(t=>t.id===id);if(!t)return;
     ubahPesan(v=>({...v,topikId:id,langkah:0,pandu:false,pesan:[...v.pesan,{dari:"kamu",teks:t.tanya},{dari:"leo",teks:t.jawab,topikId:id}].slice(-30) as Pesan[]}));
   }
-  type Jawaban = { teks: string; topikId?: string; langkah?: number; saran: string[]; tabel?: Tabel; sumber?: Sumber[] };
+  type Jawaban = { teks: string; topikId?: string; langkah?: number; saran: string[]; tabel?: Tabel; sumber?: Sumber[]; pilihan?: Pilihan[] };
   /** Menaruh jawaban tepat di bawah pertanyaannya. Bila percakapannya sudah dihapus, jawabannya dibuang. */
   function taruhJawaban(q: string, j: Jawaban, bukaLangkah: boolean){
     ubahPesan(v=>{
       const i=v.pesan.findLastIndex(p=>p.dari==="kamu" && p.teks===q);
       if(i<0) return v;
-      const pesan=[...v.pesan.slice(0,i+1),{dari:"leo" as const,teks:j.teks,topikId:j.topikId,saran:j.saran.length?j.saran:undefined,tabel:j.tabel,sumber:j.sumber},...v.pesan.slice(i+1)].slice(-30);
+      const pesan=[...v.pesan.slice(0,i+1),{dari:"leo" as const,teks:j.teks,topikId:j.topikId,saran:j.saran.length?j.saran:undefined,tabel:j.tabel,sumber:j.sumber,pilihan:j.pilihan},...v.pesan.slice(i+1)].slice(-30);
       // Pengguna yang sudah memilih topik lain sambil menunggu tidak dipindahkan.
       if(i<v.pesan.length-1) return {...v,pesan};
       const sama=!bukaLangkah && (!j.topikId || j.topikId===v.topikId);
       return {...v,pesan,...(sama?{}:{topikId:bukaLangkah?j.topikId??null:null,langkah:bukaLangkah&&j.langkah!==undefined?j.langkah:j.topikId?0:v.langkah,pandu:false})};
     });
   }
-  async function kirim(){
-    const q=teks.trim().slice(0,ai?500:300);if(!q || menunggu)return;
+  async function kirim(isi=teks){
+    const q=isi.trim().slice(0,ai?500:300);if(!q || menunggu)return;
     // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan, walau panelnya sudah tertutup.
     const topikTerakhir=[...s.pesan].reverse().find(p=>p.topikId)?.topikId;
     const opsi={topikTerakhir,langkah:!s.topikId||topikTerakhir===s.topikId?s.langkah:0};
     const jawabanAkhir=s.pesan.at(-1), sesudahSandi=jawabanAkhir?.dari==="leo" && (jawabanAkhir.topikId==="sandi" || !!jawabanAkhir.saran?.includes("sandi"));
-    setTeks("");
+    if(isi===teks) setTeks("");
     ubahPesan(v=>({...v,pesan:[...v.pesan,{dari:"kamu" as const,teks:q}].slice(-30)}));
     if(!ai) return taruhJawaban(q,jawabLeo(q,topik,opsi),true);
     setMenunggu(true);
@@ -198,7 +204,7 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false, pembuka}: {
       // sedikit lebih lama dari batas server, supaya jawaban cadangan server tetap sempat sampai
       const r=await fetch("/api/leo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tanya:q,path,sesudahSandi,...opsi}),signal:AbortSignal.timeout(28_000)});
       const d=await r.json() as Partial<Jawaban> & {ok?: boolean};
-      if(r.ok && d.ok && typeof d.teks==="string" && Array.isArray(d.saran)) j={teks:d.teks,topikId:d.topikId,langkah:d.langkah,saran:d.saran,tabel:tabelSah(d.tabel),sumber:sumberSah(d.sumber)};
+      if(r.ok && d.ok && typeof d.teks==="string" && Array.isArray(d.saran)) j={teks:d.teks,topikId:d.topikId,langkah:d.langkah,saran:d.saran,tabel:tabelSah(d.tabel),sumber:sumberSah(d.sumber),pilihan:pilihanSah(d.pilihan)};
     } catch { /* Jaringan putus atau terlalu lama: dijawab dari panduan di bawah. */ }
     taruhJawaban(q,j??jawabLeo(q,topik,{...opsi,ai}),!!j?.langkah);
     setMenunggu(false);
@@ -219,7 +225,8 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false, pembuka}: {
       {!s.mini && <div ref={obrolan} className="min-h-0 flex-1 p-4 space-y-3 max-h-[48dvh] overflow-y-auto">
         <p className="text-sm text-slate-500">{pembuka??(ai?"Aku memakai AI Kimi untuk menjawab cara memakai Produksia. Pertanyaanmu dikirim ke sana, jadi jangan menulis data rahasia. Aku tidak melihat data transaksi.":"Aku membantu cara memakai Produksia dari panduan, tanpa AI. Aku tidak melihat data transaksi.")}</p>
         <div role="log" aria-live="polite" className="space-y-3">{s.pesan.map((p,i)=><div key={i} data-dari={p.dari} className={`rounded-xl p-3 text-sm ${p.dari==="kamu"?"bg-orange-50":"bg-slate-50"}`}><b>{p.dari==="kamu"?"Kamu":"Leo"}</b><p className="whitespace-pre-line break-words">{p.teks}</p>
-          {p.tabel && <table className="mt-2 w-full text-left"><thead><tr>{p.tabel.kepala.map((k,n)=><th key={n} scope="col" className={`border-b border-slate-300 py-1 font-semibold ${n?"pl-3 text-right":""}`}>{k}</th>)}</tr></thead><tbody>{p.tabel.baris.map((b,m)=><tr key={m}>{b.map((k,n)=><td key={n} className={`border-b border-slate-200 py-1 align-top ${n?"pl-3 text-right tabular-nums whitespace-nowrap":"break-words"}`}>{k}</td>)}</tr>)}</tbody></table>}
+          {p.tabel && <table className="mt-2 w-full text-left"><thead><tr>{p.tabel.kepala.map((k,n)=><th key={n} scope="col" className={`border-b border-slate-300 py-1 font-semibold ${n?"pl-3 text-right":""}`}>{k}</th>)}</tr></thead><tbody>{p.tabel.baris.map((b,m)=><tr key={m}>{b.map((k,n)=><td key={n} className={`border-b border-slate-200 py-1 align-top ${n?"pl-3 text-right tabular-nums whitespace-nowrap":"[overflow-wrap:anywhere]"}`}>{k}</td>)}</tr>)}</tbody></table>}
+          {p.pilihan && <div className="mt-2 flex flex-wrap gap-2" data-leo-pilihan>{p.pilihan.map(k=><button key={k.label} type="button" className="tombol tombol-garis tombol-kecil" disabled={menunggu} onClick={()=>void kirim(k.tanya)}>{k.label}</button>)}</div>}
           {p.sumber && <p className="mt-2 flex flex-wrap gap-x-3">{p.sumber.map(k=><Link key={k.href} href={k.href} className="tombol-tautan" onClick={()=>setS(v=>({...v,mini:true}))}>Buka {k.label}</Link>)}</p>}
           {p.topikId && topik.some(t=>t.id===p.topikId) && <button className="tombol-tautan mt-2" onClick={()=>setS(v=>({...v,topikId:p.topikId!,langkah:0,pandu:false}))}>Lihat langkah</button>}{p.saran && <div className="mt-2 flex flex-wrap gap-2">{p.saran.flatMap(id=>topik.filter(t=>t.id===id)).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}</div>)}{menunggu && <p role="status" data-leo-mengetik className="px-3 text-sm text-slate-500 motion-safe:animate-pulse">Leo sedang mengetik…</p>}</div>
         {!s.pesan.length && <div className="flex flex-wrap gap-2">{cariTopikLeo("",topik).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}
