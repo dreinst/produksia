@@ -8,7 +8,7 @@ import { DAFTAR_PERAN, hitungHak, punyaHak, type PenggunaSesi } from "../src/lib
 import { menuBagian } from "../src/lib/menu";
 import { D } from "../src/lib/uang";
 import { ARAH_UANG } from "./leo-arah-uang";
-import { ujiPihakAcak } from "./leo-pihak-acak";
+import { ujiAngkaUang, ujiPihakAcak } from "./leo-pihak-acak";
 import { jawabLeo } from "../src/lib/leoObrolan";
 import { ukur, ukurArah } from "./ukur-leo";
 import { topikPeran, ukurObrolan } from "./ukur-obrolan";
@@ -159,6 +159,12 @@ for(const peran of DAFTAR_PERAN) {const milik=topikPeran(peran), punya=new Set(m
     if(terakhir&&(q==="ga ngerti"||q==="ulangi")) assert.equal(j.topikId,terakhir.id);}}
 // Aturan uang dan pembetulan tidak berubah saat lewat pintu jawabLeo
 for(const {tanya} of ARAH_UANG) {const h=cariTopikLeo(tanya,adminNyata), j=jawabLeo(tanya,adminNyata);if(panduanTepat(tanya,h[0])) assert.equal(j.maksud==="data"?h[0].id:j.topikId,h[0].id,tanya);else assert.deepEqual([j.topikId,j.saran],[undefined,h.map(t=>t.id)],tanya);}
+// Kalimat uang yang ditambah "berapa", "total", atau "sisa" tetap mengikuti aturan uang
+for(const peran of ["ADMIN","KASIR"] as const) {const n=ujiAngkaUang(topikPeran(peran),true);assert.ok(n.jumlah>15000);assert.deepEqual({...n,jumlah:0},{jumlah:0,hilang:0,sisiLain:0,terlaluYakin:0,bukanUang:0},peran);}
+for(const [q,harap] of Object.entries({"vendor belum dibayar berapa":"hutang,bayar-vendor","faktur vendor belum lunas berapa":"hutang,bayar-vendor","berapa tagihan vendor yang belum dibayar":"hutang,bayar-vendor,faktur-beli","berapa sisa tagihan vendor":"hutang,faktur-beli","total bayar vendor bulan ini":"bayar-vendor,hutang,dp-vendor","sisa bayar vendor berapa":"hutang,bayar-vendor,dp-vendor","berapa dp klien":"dp,piutang","berapa refund klien":"refund-dp","sisa bayar klien berapa":"piutang,penerimaan,refund-dp","salah nominal faktur berapa":"ubah-faktur,ubah-faktur-beli","transaksi salah":"ubah-faktur,ubah-faktur-beli,hapus-dokumen"})) assert.equal(jawabLeo(q,adminNyata).saran.join(","),harap,q);
+for(const [q,maksud] of Object.entries({"rusak":"panduan","aplikasinya rusak":"keluhan-galat","login pegawai baru":"akun-baru","sewa film":"belum","bola lampu":"belum","skor bola":"luar","siapa yang bikin kamu":"siapa","siapa yang buat faktur":"panduan","datanya aman ga":"keamanan"})) assert.equal(jawabLeo(q,adminNyata).maksud,maksud,q);
+assert.equal(jawabLeo("siapa yang bikin kamu",adminNyata).teks,"Aku dibuat untuk tim D'Production.");
+for(const [q,peran] of [["berapa laba","SOSMED"],["target tahun ini berapa","ADMIN"]] as const) assert.match(jawabLeo(q,topikPeran(peran)).teks,/tidak terbuka untuk peranmu/);
 // Batas mutu pencarian dari kumpulan pertanyaan Admin: salah topik lebih buruk daripada mengaku
 for(const [bagian,benar,salah] of [["setel",0.96,0],["akhir",0.91,0],["kedua",0.86,0]] as const) {const n=ukur(bagian);assert.ok(n.benar/n.jumlah>=benar&&n.salah<=salah,`${bagian}: ${JSON.stringify(n)}`);assert.equal(n.tidakDijawab,n.tapiDitawari,`${bagian}: topik yang benar harus ikut ditawarkan`);}
 console.log("Leo dan target: validasi periode, uang, forecast rugi/nol, ambang peringatan, 10 peran dan tujuan internal lulus.");
