@@ -77,7 +77,7 @@ export default async function HalamanNotifikasi({ searchParams }: { searchParams
                           <span className={`text-sm text-slate-900 ${n.dibaca ? "" : "font-semibold"}`}>{n.judul}</span>
                           <span className={jenis.cls}>{jenis.label}</span>
                         </span>
-                        {n.isi && <span className="block text-sm text-slate-600">{n.isi}</span>}
+                        {n.isi && <span className="block whitespace-pre-line text-sm text-slate-600">{n.isi}</span>}
                         <span className="block text-xs text-slate-400">
                           {formatWaktu(n.dibuatPada)}
                           {n.perusahaan ? ` · ${n.perusahaan.nama}` : ""}
