@@ -156,10 +156,10 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
   }
   function kirim(){
     const q=teks.trim().slice(0,300);if(!q)return;
-    // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan, walau panelnya sudah tertutup.
+    // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan. Obrolan di antaranya tidak mengulang langkahnya.
     const topikTerakhir=[...s.pesan].reverse().find(p=>p.topikId)?.topikId;
-    const j=jawabLeo(q,topik,{topikTerakhir,langkah:topikTerakhir===s.topikId?s.langkah:0});setTeks("");
-    ubahPesan(v=>({...v,topikId:j.topikId??null,langkah:j.langkah??0,pandu:false,pesan:[...v.pesan,{dari:"kamu" as const,teks:q},{dari:"leo" as const,teks:j.teks,topikId:j.topikId,saran:j.saran.length?j.saran:undefined}].slice(-30)}));
+    const j=jawabLeo(q,topik,{topikTerakhir,langkah:!s.topikId||topikTerakhir===s.topikId?s.langkah:0});setTeks("");
+    ubahPesan(v=>({...v,topikId:j.topikId??null,langkah:j.langkah??(j.topikId?0:v.langkah),pandu:false,pesan:[...v.pesan,{dari:"kamu" as const,teks:q},{dari:"leo" as const,teks:j.teks,topikId:j.topikId,saran:j.saran.length?j.saran:undefined}].slice(-30)}));
   }
   function arah(n: number){
     if(!aktif)return;
