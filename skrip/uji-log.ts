@@ -286,7 +286,7 @@ async function main() {
   pastikan(["Waktu", "Pengguna", "Aksi", "Dokumen", "Keterangan"].every((k) => teksPemilik.includes(k)) && teksPemilik.includes("Tingkat sistem"), "kolom lama tampil dan saringan perusahaan tersedia di gabungan");
   const hAdmin = await bukaHalaman("ADMIN", "semua");
   const harapanAdmin = await db.logAktivitas.count({ where: syaratLogTerlihat(admin, null) });
-  pastikan(hAdmin.total === harapanAdmin && hAdmin.total === semuaSekarang - (await db.logAktivitas.count({ where: { modul: { in: ["pengguna", "sdm", "grade-event", "pesanan-wa", "target-keuangan"] } } })) && hAdmin.total < semuaSekarang, "ADMIN gabungan: semua kecuali modul pengguna, sdm, grade-event, pesanan-wa, dan target-keuangan (tanpa pengguna.kelola, sdm.lihat, dan grade-event.kelola)");
+  pastikan(hAdmin.total === harapanAdmin && hAdmin.total === semuaSekarang - (await db.logAktivitas.count({ where: { modul: { in: ["pengguna", "sdm", "grade-event", "pesanan-wa", "target-keuangan", "leo-data"] } } })) && hAdmin.total < semuaSekarang, "ADMIN gabungan: semua kecuali modul pengguna, sdm, grade-event, pesanan-wa, target-keuangan, dan leo-data (tanpa pengguna.kelola, sdm.lihat, dan grade-event.kelola)");
   const hCrm = await bukaHalaman("PEMILIK", "semua", { q: AWALAN, modul: "crm" });
   pastikan(hCrm.total === 1 && hCrm.tambahan.modul === "crm", "saringan modul dari query dan dipertahankan paginasi");
   const hAksi = await bukaHalaman("ADMIN", "semua", { q: AWALAN, aksi: "UNGGAH" });

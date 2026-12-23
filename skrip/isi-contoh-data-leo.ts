@@ -41,7 +41,9 @@ async function utama() {
   for (const [i, n] of ["CV Tenda Makmur", "PT Sound Nusantara", "UD Genset Jaya", "CV Dekor Indah", "Panggung Sentosa", ...NAMA_JAHAT.vendor].entries())
     pemasok.push(await db.pemasok.create({ data: { kode: `LD-PM${i}`, nama: n, telepon: `0813000${String(i).padStart(4, "0")}`, bidang: pilih(["Tenda", "Sound", "Dekorasi"]) } }));
   for (const nama of ["Produksi", "Vendor", "Logistik"]) await db.kategoriAnggaran.upsert({ where: { namaKunci: nama.toLowerCase() }, update: {}, create: { nama, namaKunci: nama.toLowerCase() } });
-  const jasa = await db.barang.create({ data: { kode: "LD-JASA", nama: "Jasa acara contoh", jenis: "JASA", satuan: "paket" } });
+  // satu jasa per perusahaan: baris dokumen tidak boleh memakai barang perusahaan lain (BARANG_BARIS)
+  const jasa: Record<string, string> = {};
+  for (const [i, perusahaanId] of ["utama", "smara", "tapussa"].entries()) jasa[perusahaanId] = (await db.barang.create({ data: { kode: i ? `LD-JASA-${i}` : "LD-JASA", nama: "Jasa acara contoh", jenis: "JASA", satuan: "paket", perusahaanId } })).id;
   const kategori = await db.kategoriAnggaran.findMany({ take: 5, orderBy: { nama: "asc" } });
 
   const proyek: { id: string; pt: string; klien: string; t: number; b: number; kontrak: number }[] = [];
@@ -64,7 +66,7 @@ async function utama() {
 
     // faktur: yang paling akhir masih menunggu atau belum lunas
     const menunggu = t === 2026 && b === 12, bayar = menunggu ? 0 : ke % 6 === 0 ? 0 : ke % 4 === 0 ? Math.round(kontrak * 0.4) : kontrak;
-    const f = { nomor: `LD-FJ-${ke}`, tanggal: tgl(t, b, 14), jatuhTempo: tgl(t, b, 28), pelangganId: k.id, pesananId: so.id, total: kontrak, dpp: kontrak, perusahaanId: pt, baris: { create: [{ barangId: jasa.id, jumlah: 1, harga: kontrak, subtotal: kontrak }] } };
+    const f = { nomor: `LD-FJ-${ke}`, tanggal: tgl(t, b, 14), jatuhTempo: tgl(t, b, 28), pelangganId: k.id, pesananId: so.id, total: kontrak, dpp: kontrak, perusahaanId: pt, baris: { create: [{ barangId: jasa[pt], jumlah: 1, harga: kontrak, subtotal: kontrak }] } };
     if (menunggu) await db.fakturPenjualan.create({ data: { ...f, status: "DRAF", statusPersetujuan: "MENUNGGU" } });
     else {
       const jid = await jurnal(f.tanggal, pt, "PENJUALAN", [{ akunId: pa.piutangUsahaId!, debit: kontrak }, { akunId: id(pilih(["4-1100", "4-1200", "4-2100", "4-3100"])), kredit: kontrak, proyekId: p.id }]);
