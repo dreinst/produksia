@@ -58,7 +58,7 @@ export default function FilterProyek({
         onChange={(e) => {
           if (!dariPapanKetik.current) e.currentTarget.form?.requestSubmit();
         }}
-        className="isian isian-kecil w-auto max-w-xs"
+        className="isian isian-kecil w-auto min-w-0 max-w-xs flex-1 sm:flex-none"
       >
         <option value="">Semua proyek</option>
         <option value={FILTER_TANPA_PROYEK}>Tanpa proyek</option>
