@@ -286,6 +286,9 @@ export type PenggunaWhereInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
+  ajukanRancanganEvent?: Prisma.RancanganEventListRelationFilter
+  setujuiRancanganEvent?: Prisma.RancanganEventListRelationFilter
+  tolakRancanganEvent?: Prisma.RancanganEventListRelationFilter
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
   tolakPphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
@@ -413,6 +416,9 @@ export type PenggunaOrderByWithRelationInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanOrderByRelationAggregateInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanOrderByRelationAggregateInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanOrderByRelationAggregateInput
+  ajukanRancanganEvent?: Prisma.RancanganEventOrderByRelationAggregateInput
+  setujuiRancanganEvent?: Prisma.RancanganEventOrderByRelationAggregateInput
+  tolakRancanganEvent?: Prisma.RancanganEventOrderByRelationAggregateInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananOrderByRelationAggregateInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananOrderByRelationAggregateInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananOrderByRelationAggregateInput
@@ -543,6 +549,9 @@ export type PenggunaWhereUniqueInput = Prisma.AtLeast<{
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanListRelationFilter
+  ajukanRancanganEvent?: Prisma.RancanganEventListRelationFilter
+  setujuiRancanganEvent?: Prisma.RancanganEventListRelationFilter
+  tolakRancanganEvent?: Prisma.RancanganEventListRelationFilter
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
   tolakPphFinalBulanan?: Prisma.PphFinalBulananListRelationFilter
@@ -702,6 +711,9 @@ export type PenggunaCreateInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -829,6 +841,9 @@ export type PenggunaUncheckedCreateInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -956,6 +971,9 @@ export type PenggunaUpdateInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -1083,6 +1101,9 @@ export type PenggunaUncheckedUpdateInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -2732,6 +2753,54 @@ export type PenggunaUpdateOneWithoutBuatTindakLanjutNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutBuatTindakLanjutInput, Prisma.PenggunaUpdateWithoutBuatTindakLanjutInput>, Prisma.PenggunaUncheckedUpdateWithoutBuatTindakLanjutInput>
 }
 
+export type PenggunaCreateNestedOneWithoutAjukanRancanganEventInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutAjukanRancanganEventInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutAjukanRancanganEventInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiRancanganEventInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutSetujuiRancanganEventInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaCreateNestedOneWithoutTolakRancanganEventInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutTolakRancanganEventInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutTolakRancanganEventInput
+  connect?: Prisma.PenggunaWhereUniqueInput
+}
+
+export type PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutAjukanRancanganEventInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutAjukanRancanganEventInput
+  upsert?: Prisma.PenggunaUpsertWithoutAjukanRancanganEventInput
+  disconnect?: Prisma.PenggunaWhereInput | boolean
+  delete?: Prisma.PenggunaWhereInput | boolean
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutAjukanRancanganEventInput, Prisma.PenggunaUpdateWithoutAjukanRancanganEventInput>, Prisma.PenggunaUncheckedUpdateWithoutAjukanRancanganEventInput>
+}
+
+export type PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiRancanganEventInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutSetujuiRancanganEventInput
+  upsert?: Prisma.PenggunaUpsertWithoutSetujuiRancanganEventInput
+  disconnect?: Prisma.PenggunaWhereInput | boolean
+  delete?: Prisma.PenggunaWhereInput | boolean
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutSetujuiRancanganEventInput, Prisma.PenggunaUpdateWithoutSetujuiRancanganEventInput>, Prisma.PenggunaUncheckedUpdateWithoutSetujuiRancanganEventInput>
+}
+
+export type PenggunaUpdateOneWithoutTolakRancanganEventNestedInput = {
+  create?: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutTolakRancanganEventInput>
+  connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutTolakRancanganEventInput
+  upsert?: Prisma.PenggunaUpsertWithoutTolakRancanganEventInput
+  disconnect?: Prisma.PenggunaWhereInput | boolean
+  delete?: Prisma.PenggunaWhereInput | boolean
+  connect?: Prisma.PenggunaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PenggunaUpdateToOneWithWhereWithoutTolakRancanganEventInput, Prisma.PenggunaUpdateWithoutTolakRancanganEventInput>, Prisma.PenggunaUncheckedUpdateWithoutTolakRancanganEventInput>
+}
+
 export type PenggunaCreateNestedOneWithoutCatatTalanganMitraInput = {
   create?: Prisma.XOR<Prisma.PenggunaCreateWithoutCatatTalanganMitraInput, Prisma.PenggunaUncheckedCreateWithoutCatatTalanganMitraInput>
   connectOrCreate?: Prisma.PenggunaCreateOrConnectWithoutCatatTalanganMitraInput
@@ -3146,6 +3215,9 @@ export type PenggunaCreateWithoutSesiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -3272,6 +3344,9 @@ export type PenggunaUncheckedCreateWithoutSesiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -3414,6 +3489,9 @@ export type PenggunaUpdateWithoutSesiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -3540,6 +3618,9 @@ export type PenggunaUncheckedUpdateWithoutSesiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -3667,6 +3748,9 @@ export type PenggunaCreateWithoutCatatAntarPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -3793,6 +3877,9 @@ export type PenggunaUncheckedCreateWithoutCatatAntarPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -3935,6 +4022,9 @@ export type PenggunaUpdateWithoutCatatAntarPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -4061,6 +4151,9 @@ export type PenggunaUncheckedUpdateWithoutCatatAntarPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -4186,6 +4279,9 @@ export type PenggunaCreateWithoutKaryawanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -4312,6 +4408,9 @@ export type PenggunaUncheckedCreateWithoutKaryawanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -4454,6 +4553,9 @@ export type PenggunaUpdateWithoutKaryawanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -4580,6 +4682,9 @@ export type PenggunaUncheckedUpdateWithoutKaryawanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -4706,6 +4811,9 @@ export type PenggunaCreateWithoutAksesPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -4832,6 +4940,9 @@ export type PenggunaUncheckedCreateWithoutAksesPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -4974,6 +5085,9 @@ export type PenggunaUpdateWithoutAksesPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -5100,6 +5214,9 @@ export type PenggunaUncheckedUpdateWithoutAksesPerusahaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -5226,6 +5343,9 @@ export type PenggunaCreateWithoutAjukanPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -5352,6 +5472,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -5483,6 +5606,9 @@ export type PenggunaCreateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -5609,6 +5735,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -5740,6 +5869,9 @@ export type PenggunaCreateWithoutTolakPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -5866,6 +5998,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -6008,6 +6143,9 @@ export type PenggunaUpdateWithoutAjukanPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -6134,6 +6272,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -6271,6 +6412,9 @@ export type PenggunaUpdateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -6397,6 +6541,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -6534,6 +6681,9 @@ export type PenggunaUpdateWithoutTolakPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -6660,6 +6810,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenawaranPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -6786,6 +6939,9 @@ export type PenggunaCreateWithoutAjukanPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -6912,6 +7068,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -7043,6 +7202,9 @@ export type PenggunaCreateWithoutSetujuiPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -7169,6 +7331,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -7300,6 +7465,9 @@ export type PenggunaCreateWithoutTolakPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -7426,6 +7594,9 @@ export type PenggunaUncheckedCreateWithoutTolakPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -7568,6 +7739,9 @@ export type PenggunaUpdateWithoutAjukanPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -7694,6 +7868,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -7831,6 +8008,9 @@ export type PenggunaUpdateWithoutSetujuiPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -7957,6 +8137,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -8094,6 +8277,9 @@ export type PenggunaUpdateWithoutTolakPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -8220,6 +8406,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPesananPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -8346,6 +8535,9 @@ export type PenggunaCreateWithoutAjukanPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -8472,6 +8664,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -8603,6 +8798,9 @@ export type PenggunaCreateWithoutSetujuiPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -8729,6 +8927,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -8860,6 +9061,9 @@ export type PenggunaCreateWithoutTolakPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -8986,6 +9190,9 @@ export type PenggunaUncheckedCreateWithoutTolakPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -9128,6 +9335,9 @@ export type PenggunaUpdateWithoutAjukanPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -9254,6 +9464,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -9391,6 +9604,9 @@ export type PenggunaUpdateWithoutSetujuiPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -9517,6 +9733,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -9654,6 +9873,9 @@ export type PenggunaUpdateWithoutTolakPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -9780,6 +10002,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPengirimanPesananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -9906,6 +10131,9 @@ export type PenggunaCreateWithoutAjukanFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -10032,6 +10260,9 @@ export type PenggunaUncheckedCreateWithoutAjukanFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -10163,6 +10394,9 @@ export type PenggunaCreateWithoutSetujuiFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -10289,6 +10523,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -10420,6 +10657,9 @@ export type PenggunaCreateWithoutTolakFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -10546,6 +10786,9 @@ export type PenggunaUncheckedCreateWithoutTolakFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -10688,6 +10931,9 @@ export type PenggunaUpdateWithoutAjukanFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -10814,6 +11060,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -10951,6 +11200,9 @@ export type PenggunaUpdateWithoutSetujuiFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -11077,6 +11329,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -11214,6 +11469,9 @@ export type PenggunaUpdateWithoutTolakFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -11340,6 +11598,9 @@ export type PenggunaUncheckedUpdateWithoutTolakFakturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -11466,6 +11727,9 @@ export type PenggunaCreateWithoutAjukanUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -11592,6 +11856,9 @@ export type PenggunaUncheckedCreateWithoutAjukanUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -11723,6 +11990,9 @@ export type PenggunaCreateWithoutSetujuiUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -11849,6 +12119,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -11980,6 +12253,9 @@ export type PenggunaCreateWithoutTolakUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -12106,6 +12382,9 @@ export type PenggunaUncheckedCreateWithoutTolakUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -12248,6 +12527,9 @@ export type PenggunaUpdateWithoutAjukanUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -12374,6 +12656,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -12511,6 +12796,9 @@ export type PenggunaUpdateWithoutSetujuiUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -12637,6 +12925,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -12774,6 +13065,9 @@ export type PenggunaUpdateWithoutTolakUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -12900,6 +13194,9 @@ export type PenggunaUncheckedUpdateWithoutTolakUangMukaPelangganInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -13026,6 +13323,9 @@ export type PenggunaCreateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -13152,6 +13452,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -13283,6 +13586,9 @@ export type PenggunaCreateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -13409,6 +13715,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -13540,6 +13849,9 @@ export type PenggunaCreateWithoutTolakPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -13666,6 +13978,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -13808,6 +14123,9 @@ export type PenggunaUpdateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -13934,6 +14252,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -14071,6 +14392,9 @@ export type PenggunaUpdateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -14197,6 +14521,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -14334,6 +14661,9 @@ export type PenggunaUpdateWithoutTolakPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -14460,6 +14790,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenerimaanPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -14586,6 +14919,9 @@ export type PenggunaCreateWithoutAjukanReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -14712,6 +15048,9 @@ export type PenggunaUncheckedCreateWithoutAjukanReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -14843,6 +15182,9 @@ export type PenggunaCreateWithoutSetujuiReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -14969,6 +15311,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -15100,6 +15445,9 @@ export type PenggunaCreateWithoutTolakReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -15226,6 +15574,9 @@ export type PenggunaUncheckedCreateWithoutTolakReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -15368,6 +15719,9 @@ export type PenggunaUpdateWithoutAjukanReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -15494,6 +15848,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -15631,6 +15988,9 @@ export type PenggunaUpdateWithoutSetujuiReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -15757,6 +16117,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -15894,6 +16257,9 @@ export type PenggunaUpdateWithoutTolakReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -16020,6 +16386,9 @@ export type PenggunaUncheckedUpdateWithoutTolakReturPenjualanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -16146,6 +16515,9 @@ export type PenggunaCreateWithoutAjukanPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -16272,6 +16644,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -16403,6 +16778,9 @@ export type PenggunaCreateWithoutSetujuiPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -16529,6 +16907,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -16660,6 +17041,9 @@ export type PenggunaCreateWithoutTolakPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -16786,6 +17170,9 @@ export type PenggunaUncheckedCreateWithoutTolakPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -16928,6 +17315,9 @@ export type PenggunaUpdateWithoutAjukanPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -17054,6 +17444,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -17191,6 +17584,9 @@ export type PenggunaUpdateWithoutSetujuiPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -17317,6 +17713,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -17454,6 +17853,9 @@ export type PenggunaUpdateWithoutTolakPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -17580,6 +17982,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPesananPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -17706,6 +18111,9 @@ export type PenggunaCreateWithoutAjukanPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -17832,6 +18240,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -17963,6 +18374,9 @@ export type PenggunaCreateWithoutSetujuiPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -18089,6 +18503,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -18220,6 +18637,9 @@ export type PenggunaCreateWithoutTolakPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -18346,6 +18766,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -18488,6 +18911,9 @@ export type PenggunaUpdateWithoutAjukanPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -18614,6 +19040,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -18751,6 +19180,9 @@ export type PenggunaUpdateWithoutSetujuiPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -18877,6 +19309,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -19014,6 +19449,9 @@ export type PenggunaUpdateWithoutTolakPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -19140,6 +19578,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenerimaanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -19266,6 +19707,9 @@ export type PenggunaCreateWithoutAjukanFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -19392,6 +19836,9 @@ export type PenggunaUncheckedCreateWithoutAjukanFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -19523,6 +19970,9 @@ export type PenggunaCreateWithoutSetujuiFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -19649,6 +20099,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -19780,6 +20233,9 @@ export type PenggunaCreateWithoutTolakFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -19906,6 +20362,9 @@ export type PenggunaUncheckedCreateWithoutTolakFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -20048,6 +20507,9 @@ export type PenggunaUpdateWithoutAjukanFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -20174,6 +20636,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -20311,6 +20776,9 @@ export type PenggunaUpdateWithoutSetujuiFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -20437,6 +20905,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -20574,6 +21045,9 @@ export type PenggunaUpdateWithoutTolakFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -20700,6 +21174,9 @@ export type PenggunaUncheckedUpdateWithoutTolakFakturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -20826,6 +21303,9 @@ export type PenggunaCreateWithoutAjukanPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -20952,6 +21432,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -21083,6 +21566,9 @@ export type PenggunaCreateWithoutSetujuiPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -21209,6 +21695,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -21340,6 +21829,9 @@ export type PenggunaCreateWithoutTolakPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -21466,6 +21958,9 @@ export type PenggunaUncheckedCreateWithoutTolakPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -21608,6 +22103,9 @@ export type PenggunaUpdateWithoutAjukanPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -21734,6 +22232,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -21871,6 +22372,9 @@ export type PenggunaUpdateWithoutSetujuiPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -21997,6 +22501,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -22134,6 +22641,9 @@ export type PenggunaUpdateWithoutTolakPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -22260,6 +22770,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPembayaranPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -22386,6 +22899,9 @@ export type PenggunaCreateWithoutAjukanReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -22512,6 +23028,9 @@ export type PenggunaUncheckedCreateWithoutAjukanReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -22643,6 +23162,9 @@ export type PenggunaCreateWithoutSetujuiReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -22769,6 +23291,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -22900,6 +23425,9 @@ export type PenggunaCreateWithoutTolakReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -23026,6 +23554,9 @@ export type PenggunaUncheckedCreateWithoutTolakReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -23168,6 +23699,9 @@ export type PenggunaUpdateWithoutAjukanReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -23294,6 +23828,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -23431,6 +23968,9 @@ export type PenggunaUpdateWithoutSetujuiReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -23557,6 +24097,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -23694,6 +24237,9 @@ export type PenggunaUpdateWithoutTolakReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -23820,6 +24366,9 @@ export type PenggunaUncheckedUpdateWithoutTolakReturPembelianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -23946,6 +24495,9 @@ export type PenggunaCreateWithoutAjukanJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -24072,6 +24624,9 @@ export type PenggunaUncheckedCreateWithoutAjukanJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -24203,6 +24758,9 @@ export type PenggunaCreateWithoutSetujuiJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -24329,6 +24887,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -24460,6 +25021,9 @@ export type PenggunaCreateWithoutTolakJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -24586,6 +25150,9 @@ export type PenggunaUncheckedCreateWithoutTolakJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -24728,6 +25295,9 @@ export type PenggunaUpdateWithoutAjukanJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -24854,6 +25424,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -24991,6 +25564,9 @@ export type PenggunaUpdateWithoutSetujuiJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -25117,6 +25693,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -25254,6 +25833,9 @@ export type PenggunaUpdateWithoutTolakJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -25380,6 +25962,9 @@ export type PenggunaUncheckedUpdateWithoutTolakJurnalInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -25507,6 +26092,9 @@ export type PenggunaCreateWithoutAjukanDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -25633,6 +26221,9 @@ export type PenggunaUncheckedCreateWithoutAjukanDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -25764,6 +26355,9 @@ export type PenggunaCreateWithoutSetujuiDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -25890,6 +26484,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -26021,6 +26618,9 @@ export type PenggunaCreateWithoutTolakDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -26147,6 +26747,9 @@ export type PenggunaUncheckedCreateWithoutTolakDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -26289,6 +26892,9 @@ export type PenggunaUpdateWithoutAjukanDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -26415,6 +27021,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -26552,6 +27161,9 @@ export type PenggunaUpdateWithoutSetujuiDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -26678,6 +27290,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -26815,6 +27430,9 @@ export type PenggunaUpdateWithoutTolakDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -26941,6 +27559,9 @@ export type PenggunaUncheckedUpdateWithoutTolakDokumenKasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -27066,6 +27687,9 @@ export type PenggunaCreateWithoutAjukanAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -27192,6 +27816,9 @@ export type PenggunaUncheckedCreateWithoutAjukanAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -27323,6 +27950,9 @@ export type PenggunaCreateWithoutSetujuiAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -27449,6 +28079,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -27580,6 +28213,9 @@ export type PenggunaCreateWithoutTolakAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -27706,6 +28342,9 @@ export type PenggunaUncheckedCreateWithoutTolakAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -27848,6 +28487,9 @@ export type PenggunaUpdateWithoutAjukanAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -27974,6 +28616,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -28111,6 +28756,9 @@ export type PenggunaUpdateWithoutSetujuiAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -28237,6 +28885,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -28374,6 +29025,9 @@ export type PenggunaUpdateWithoutTolakAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -28500,6 +29154,9 @@ export type PenggunaUncheckedUpdateWithoutTolakAsetTetapInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -28626,6 +29283,9 @@ export type PenggunaCreateWithoutAjukanPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -28752,6 +29412,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -28883,6 +29546,9 @@ export type PenggunaCreateWithoutSetujuiPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -29009,6 +29675,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -29140,6 +29809,9 @@ export type PenggunaCreateWithoutTolakPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -29266,6 +29938,9 @@ export type PenggunaUncheckedCreateWithoutTolakPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -29408,6 +30083,9 @@ export type PenggunaUpdateWithoutAjukanPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -29534,6 +30212,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -29671,6 +30352,9 @@ export type PenggunaUpdateWithoutSetujuiPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -29797,6 +30481,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -29934,6 +30621,9 @@ export type PenggunaUpdateWithoutTolakPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -30060,6 +30750,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPelepasanAsetInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -30186,6 +30879,9 @@ export type PenggunaCreateWithoutAjukanPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -30312,6 +31008,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -30443,6 +31142,9 @@ export type PenggunaCreateWithoutSetujuiPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -30569,6 +31271,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -30700,6 +31405,9 @@ export type PenggunaCreateWithoutTolakPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -30826,6 +31534,9 @@ export type PenggunaUncheckedCreateWithoutTolakPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -30968,6 +31679,9 @@ export type PenggunaUpdateWithoutAjukanPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -31094,6 +31808,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -31231,6 +31948,9 @@ export type PenggunaUpdateWithoutSetujuiPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -31357,6 +32077,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -31494,6 +32217,9 @@ export type PenggunaUpdateWithoutTolakPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -31620,6 +32346,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPindahBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -31746,6 +32475,9 @@ export type PenggunaCreateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -31872,6 +32604,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -32003,6 +32738,9 @@ export type PenggunaCreateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -32129,6 +32867,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -32260,6 +33001,9 @@ export type PenggunaCreateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -32386,6 +33130,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -32528,6 +33275,9 @@ export type PenggunaUpdateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -32654,6 +33404,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -32791,6 +33544,9 @@ export type PenggunaUpdateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -32917,6 +33673,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -33054,6 +33813,9 @@ export type PenggunaUpdateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -33180,6 +33942,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenyesuaianPersediaanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -33306,6 +34071,9 @@ export type PenggunaCreateWithoutFotoProfilInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -33432,6 +34200,9 @@ export type PenggunaUncheckedCreateWithoutFotoProfilInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -33574,6 +34345,9 @@ export type PenggunaUpdateWithoutFotoProfilInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -33700,6 +34474,9 @@ export type PenggunaUncheckedUpdateWithoutFotoProfilInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -33827,6 +34604,9 @@ export type PenggunaCreateWithoutCatatPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -33953,6 +34733,9 @@ export type PenggunaUncheckedCreateWithoutCatatPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -34084,6 +34867,9 @@ export type PenggunaCreateWithoutAjukanPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -34210,6 +34996,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -34341,6 +35130,9 @@ export type PenggunaCreateWithoutSetujuiPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -34467,6 +35259,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -34598,6 +35393,9 @@ export type PenggunaCreateWithoutTolakPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -34724,6 +35522,9 @@ export type PenggunaUncheckedCreateWithoutTolakPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -34866,6 +35667,9 @@ export type PenggunaUpdateWithoutCatatPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -34992,6 +35796,9 @@ export type PenggunaUncheckedUpdateWithoutCatatPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -35129,6 +35936,9 @@ export type PenggunaUpdateWithoutAjukanPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -35255,6 +36065,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -35392,6 +36205,9 @@ export type PenggunaUpdateWithoutSetujuiPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -35518,6 +36334,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -35655,6 +36474,9 @@ export type PenggunaUpdateWithoutTolakPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -35781,6 +36603,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPeminjamanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -35907,6 +36732,9 @@ export type PenggunaCreateWithoutCatatKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -36033,6 +36861,9 @@ export type PenggunaUncheckedCreateWithoutCatatKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -36164,6 +36995,9 @@ export type PenggunaCreateWithoutAjukanKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -36290,6 +37124,9 @@ export type PenggunaUncheckedCreateWithoutAjukanKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -36421,6 +37258,9 @@ export type PenggunaCreateWithoutSetujuiKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -36547,6 +37387,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -36678,6 +37521,9 @@ export type PenggunaCreateWithoutTolakKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -36804,6 +37650,9 @@ export type PenggunaUncheckedCreateWithoutTolakKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -36946,6 +37795,9 @@ export type PenggunaUpdateWithoutCatatKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -37072,6 +37924,9 @@ export type PenggunaUncheckedUpdateWithoutCatatKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -37209,6 +38064,9 @@ export type PenggunaUpdateWithoutAjukanKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -37335,6 +38193,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -37472,6 +38333,9 @@ export type PenggunaUpdateWithoutSetujuiKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -37598,6 +38462,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -37735,6 +38602,9 @@ export type PenggunaUpdateWithoutTolakKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -37861,6 +38731,9 @@ export type PenggunaUncheckedUpdateWithoutTolakKerusakanBarangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -37986,6 +38859,9 @@ export type PenggunaCreateWithoutAjukanTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -38112,6 +38988,9 @@ export type PenggunaUncheckedCreateWithoutAjukanTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -38243,6 +39122,9 @@ export type PenggunaCreateWithoutSetujuiTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -38369,6 +39251,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -38500,6 +39385,9 @@ export type PenggunaCreateWithoutTolakTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -38626,6 +39514,9 @@ export type PenggunaUncheckedCreateWithoutTolakTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -38768,6 +39659,9 @@ export type PenggunaUpdateWithoutAjukanTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -38894,6 +39788,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -39031,6 +39928,9 @@ export type PenggunaUpdateWithoutSetujuiTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -39157,6 +40057,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -39294,6 +40197,9 @@ export type PenggunaUpdateWithoutTolakTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -39420,6 +40326,9 @@ export type PenggunaUncheckedUpdateWithoutTolakTutupBukuInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -39547,6 +40456,9 @@ export type PenggunaCreateWithoutAjukanPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
   ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
@@ -39673,6 +40585,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -39804,6 +40719,9 @@ export type PenggunaCreateWithoutSetujuiPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
   ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
@@ -39930,6 +40848,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -40061,6 +40982,9 @@ export type PenggunaCreateWithoutTolakPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
@@ -40187,6 +41111,9 @@ export type PenggunaUncheckedCreateWithoutTolakPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
@@ -40329,6 +41256,9 @@ export type PenggunaUpdateWithoutAjukanPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
   ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
@@ -40455,6 +41385,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -40592,6 +41525,9 @@ export type PenggunaUpdateWithoutSetujuiPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
   ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
@@ -40718,6 +41654,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -40855,6 +41794,9 @@ export type PenggunaUpdateWithoutTolakPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
@@ -40981,6 +41923,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPphFinalBulananInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -41106,6 +42051,9 @@ export type PenggunaCreateWithoutPermintaanAturUlangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -41232,6 +42180,9 @@ export type PenggunaUncheckedCreateWithoutPermintaanAturUlangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -41374,6 +42325,9 @@ export type PenggunaUpdateWithoutPermintaanAturUlangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -41500,6 +42454,9 @@ export type PenggunaUncheckedUpdateWithoutPermintaanAturUlangInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -41626,6 +42583,9 @@ export type PenggunaCreateWithoutAjukanPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -41752,6 +42712,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -41883,6 +42846,9 @@ export type PenggunaCreateWithoutSetujuiPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -42009,6 +42975,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -42140,6 +43109,9 @@ export type PenggunaCreateWithoutTolakPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -42266,6 +43238,9 @@ export type PenggunaUncheckedCreateWithoutTolakPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -42408,6 +43383,9 @@ export type PenggunaUpdateWithoutAjukanPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -42534,6 +43512,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -42671,6 +43652,9 @@ export type PenggunaUpdateWithoutSetujuiPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -42797,6 +43781,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -42934,6 +43921,9 @@ export type PenggunaUpdateWithoutTolakPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -43060,6 +44050,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPriveInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -43186,6 +44179,9 @@ export type PenggunaCreateWithoutAjukanPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -43312,6 +44308,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -43443,6 +44442,9 @@ export type PenggunaCreateWithoutSetujuiPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -43569,6 +44571,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -43700,6 +44705,9 @@ export type PenggunaCreateWithoutTolakPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -43826,6 +44834,9 @@ export type PenggunaUncheckedCreateWithoutTolakPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -43968,6 +44979,9 @@ export type PenggunaUpdateWithoutAjukanPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -44094,6 +45108,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -44231,6 +45248,9 @@ export type PenggunaUpdateWithoutSetujuiPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -44357,6 +45377,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -44494,6 +45517,9 @@ export type PenggunaUpdateWithoutTolakPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -44620,6 +45646,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPenggajianInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -44747,6 +45776,9 @@ export type PenggunaCreateWithoutUnggahBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -44873,6 +45905,9 @@ export type PenggunaUncheckedCreateWithoutUnggahBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -45004,6 +46039,9 @@ export type PenggunaCreateWithoutBuangBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -45130,6 +46168,9 @@ export type PenggunaUncheckedCreateWithoutBuangBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -45272,6 +46313,9 @@ export type PenggunaUpdateWithoutUnggahBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -45398,6 +46442,9 @@ export type PenggunaUncheckedUpdateWithoutUnggahBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -45535,6 +46582,9 @@ export type PenggunaUpdateWithoutBuangBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -45661,6 +46711,9 @@ export type PenggunaUncheckedUpdateWithoutBuangBerkasInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -45787,6 +46840,9 @@ export type PenggunaCreateWithoutBuatTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -45913,6 +46969,9 @@ export type PenggunaUncheckedCreateWithoutBuatTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -46044,6 +47103,9 @@ export type PenggunaCreateWithoutCabutTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -46170,6 +47232,9 @@ export type PenggunaUncheckedCreateWithoutCabutTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -46312,6 +47377,9 @@ export type PenggunaUpdateWithoutBuatTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -46438,6 +47506,9 @@ export type PenggunaUncheckedUpdateWithoutBuatTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -46575,6 +47646,9 @@ export type PenggunaUpdateWithoutCabutTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -46701,6 +47775,9 @@ export type PenggunaUncheckedUpdateWithoutCabutTautanBagiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -46827,6 +47904,9 @@ export type PenggunaCreateWithoutUbahAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -46953,6 +48033,9 @@ export type PenggunaUncheckedCreateWithoutUbahAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -47095,6 +48178,9 @@ export type PenggunaUpdateWithoutUbahAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -47221,6 +48307,9 @@ export type PenggunaUncheckedUpdateWithoutUbahAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -47347,6 +48436,9 @@ export type PenggunaCreateWithoutAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -47473,6 +48565,9 @@ export type PenggunaUncheckedCreateWithoutAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -47615,6 +48710,9 @@ export type PenggunaUpdateWithoutAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -47741,6 +48839,9 @@ export type PenggunaUncheckedUpdateWithoutAksesBerkasProyekInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -47867,6 +48968,9 @@ export type PenggunaCreateWithoutNotifikasiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -47993,6 +49097,9 @@ export type PenggunaUncheckedCreateWithoutNotifikasiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -48135,6 +49242,9 @@ export type PenggunaUpdateWithoutNotifikasiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -48261,6 +49371,9 @@ export type PenggunaUncheckedUpdateWithoutNotifikasiInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -48387,6 +49500,9 @@ export type PenggunaCreateWithoutPicLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -48513,6 +49629,9 @@ export type PenggunaUncheckedCreateWithoutPicLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -48644,6 +49763,9 @@ export type PenggunaCreateWithoutBuatLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -48770,6 +49892,9 @@ export type PenggunaUncheckedCreateWithoutBuatLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -48901,6 +50026,9 @@ export type PenggunaCreateWithoutArsipkanLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -49027,6 +50155,9 @@ export type PenggunaUncheckedCreateWithoutArsipkanLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -49169,6 +50300,9 @@ export type PenggunaUpdateWithoutPicLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -49295,6 +50429,9 @@ export type PenggunaUncheckedUpdateWithoutPicLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -49432,6 +50569,9 @@ export type PenggunaUpdateWithoutBuatLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -49558,6 +50698,9 @@ export type PenggunaUncheckedUpdateWithoutBuatLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -49695,6 +50838,9 @@ export type PenggunaUpdateWithoutArsipkanLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -49821,6 +50967,9 @@ export type PenggunaUncheckedUpdateWithoutArsipkanLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -49947,6 +51096,9 @@ export type PenggunaCreateWithoutAktivitasLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -50073,6 +51225,9 @@ export type PenggunaUncheckedCreateWithoutAktivitasLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -50215,6 +51370,9 @@ export type PenggunaUpdateWithoutAktivitasLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -50341,6 +51499,9 @@ export type PenggunaUncheckedUpdateWithoutAktivitasLeadInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -50467,6 +51628,9 @@ export type PenggunaCreateWithoutTindakLanjutDitugaskanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -50593,6 +51757,9 @@ export type PenggunaUncheckedCreateWithoutTindakLanjutDitugaskanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -50724,6 +51891,9 @@ export type PenggunaCreateWithoutBuatTindakLanjutInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -50850,6 +52020,9 @@ export type PenggunaUncheckedCreateWithoutBuatTindakLanjutInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -50992,6 +52165,9 @@ export type PenggunaUpdateWithoutTindakLanjutDitugaskanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -51118,6 +52294,9 @@ export type PenggunaUncheckedUpdateWithoutTindakLanjutDitugaskanInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -51255,6 +52434,9 @@ export type PenggunaUpdateWithoutBuatTindakLanjutInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -51381,6 +52563,9 @@ export type PenggunaUncheckedUpdateWithoutBuatTindakLanjutInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -51408,6 +52593,1602 @@ export type PenggunaUncheckedUpdateWithoutBuatTindakLanjutInput = {
   arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
   aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
   tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaCreateWithoutAjukanRancanganEventInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutAjukanRancanganEventInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutAjukanRancanganEventInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutAjukanRancanganEventInput>
+}
+
+export type PenggunaCreateWithoutSetujuiRancanganEventInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutSetujuiRancanganEventInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutSetujuiRancanganEventInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiRancanganEventInput>
+}
+
+export type PenggunaCreateWithoutTolakRancanganEventInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaUncheckedCreateWithoutTolakRancanganEventInput = {
+  id?: string
+  namaPengguna: string
+  email?: string | null
+  nomorTelepon?: string | null
+  nama: string
+  kataSandiHash: string
+  peran?: $Enums.PeranPengguna
+  aktif?: boolean
+  peranTambahan?: Prisma.PenggunaCreateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Date | string
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPenggunaInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPenggunaInput
+  fotoProfil?: Prisma.FotoUncheckedCreateNestedOneWithoutPenggunaInput
+  sesi?: Prisma.SesiUncheckedCreateNestedManyWithoutPenggunaInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedCreateNestedManyWithoutPenggunaInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakJurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPrive?: Prisma.PriveUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutDicatatOlehInput
+  unggahBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDiunggahOlehInput
+  buangBerkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutDihapusOlehInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDibuatOlehInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedCreateNestedManyWithoutDicabutOlehInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedCreateNestedManyWithoutDiubahOlehInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedCreateNestedManyWithoutPenggunaInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPenggunaInput
+  picLead?: Prisma.LeadUncheckedCreateNestedManyWithoutPicInput
+  buatLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDibuatOlehInput
+  arsipkanLead?: Prisma.LeadUncheckedCreateNestedManyWithoutDihapusOlehInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedCreateNestedManyWithoutPenggunaInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDitugaskanKeInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutDibuatOlehInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutDitolakOlehInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDicatatOlehInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutDitolakOlehInput
+  kontenSmm?: Prisma.KontenUncheckedCreateNestedManyWithoutSmmInput
+  kontenDesainer?: Prisma.KontenUncheckedCreateNestedManyWithoutDesainerInput
+  kontenDibuat?: Prisma.KontenUncheckedCreateNestedManyWithoutDibuatOlehInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutDesainerInput
+}
+
+export type PenggunaCreateOrConnectWithoutTolakRancanganEventInput = {
+  where: Prisma.PenggunaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutTolakRancanganEventInput>
+}
+
+export type PenggunaUpsertWithoutAjukanRancanganEventInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutAjukanRancanganEventInput, Prisma.PenggunaUncheckedUpdateWithoutAjukanRancanganEventInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutAjukanRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutAjukanRancanganEventInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutAjukanRancanganEventInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutAjukanRancanganEventInput, Prisma.PenggunaUncheckedUpdateWithoutAjukanRancanganEventInput>
+}
+
+export type PenggunaUpdateWithoutAjukanRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutAjukanRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUpsertWithoutSetujuiRancanganEventInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutSetujuiRancanganEventInput, Prisma.PenggunaUncheckedUpdateWithoutSetujuiRancanganEventInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutSetujuiRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutSetujuiRancanganEventInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutSetujuiRancanganEventInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutSetujuiRancanganEventInput, Prisma.PenggunaUncheckedUpdateWithoutSetujuiRancanganEventInput>
+}
+
+export type PenggunaUpdateWithoutSetujuiRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutSetujuiRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUncheckedUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUncheckedUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUncheckedUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUpsertWithoutTolakRancanganEventInput = {
+  update: Prisma.XOR<Prisma.PenggunaUpdateWithoutTolakRancanganEventInput, Prisma.PenggunaUncheckedUpdateWithoutTolakRancanganEventInput>
+  create: Prisma.XOR<Prisma.PenggunaCreateWithoutTolakRancanganEventInput, Prisma.PenggunaUncheckedCreateWithoutTolakRancanganEventInput>
+  where?: Prisma.PenggunaWhereInput
+}
+
+export type PenggunaUpdateToOneWithWhereWithoutTolakRancanganEventInput = {
+  where?: Prisma.PenggunaWhereInput
+  data: Prisma.XOR<Prisma.PenggunaUpdateWithoutTolakRancanganEventInput, Prisma.PenggunaUncheckedUpdateWithoutTolakRancanganEventInput>
+}
+
+export type PenggunaUpdateWithoutTolakRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutDibuatOlehNestedInput
+  catatTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDiajukanOlehNestedInput
+  ajukanSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDiajukanOlehNestedInput
+  setujuiSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDisetujuiOlehNestedInput
+  tolakSetoranPph21?: Prisma.SetoranPph21UpdateManyWithoutDitolakOlehNestedInput
+  ajukanAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAlokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutDitolakOlehNestedInput
+  setujuiTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTalanganMitra?: Prisma.TalanganMitraUpdateManyWithoutDitolakOlehNestedInput
+  catatPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutDitolakOlehNestedInput
+  kontenSmm?: Prisma.KontenUpdateManyWithoutSmmNestedInput
+  kontenDesainer?: Prisma.KontenUpdateManyWithoutDesainerNestedInput
+  kontenDibuat?: Prisma.KontenUpdateManyWithoutDibuatOlehNestedInput
+  tugasDesainSaya?: Prisma.TugasDesainUpdateManyWithoutDesainerNestedInput
+}
+
+export type PenggunaUncheckedUpdateWithoutTolakRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  namaPengguna?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorTelepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  kataSandiHash?: Prisma.StringFieldUpdateOperationsInput | string
+  peran?: Prisma.EnumPeranPenggunaFieldUpdateOperationsInput | $Enums.PeranPengguna
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  peranTambahan?: Prisma.PenggunaUpdateperanTambahanInput | $Enums.PeranPengguna[]
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPenggunaNestedInput
+  aksesPerusahaan?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPenggunaNestedInput
+  fotoProfil?: Prisma.FotoUncheckedUpdateOneWithoutPenggunaNestedInput
+  sesi?: Prisma.SesiUncheckedUpdateManyWithoutPenggunaNestedInput
+  permintaanAturUlang?: Prisma.PermintaanAturUlangUncheckedUpdateManyWithoutPenggunaNestedInput
+  ajukanPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakUangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakFakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakReturPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakJurnal?: Prisma.JurnalUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakAsetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPelepasanAset?: Prisma.PelepasanAsetUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPrive?: Prisma.PriveUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPrive?: Prisma.PriveUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPrive?: Prisma.PriveUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPenggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakDokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakPeminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  ajukanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  catatAntarPerusahaan?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutDicatatOlehNestedInput
+  unggahBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDiunggahOlehNestedInput
+  buangBerkas?: Prisma.BerkasUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  buatTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  cabutTautanBagi?: Prisma.TautanBagiBerkasUncheckedUpdateManyWithoutDicabutOlehNestedInput
+  ubahAksesBerkasProyek?: Prisma.AksesBerkasProyekUncheckedUpdateManyWithoutDiubahOlehNestedInput
+  aksesBerkasProyek?: Prisma.AksesBerkasProyekPenggunaUncheckedUpdateManyWithoutPenggunaNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPenggunaNestedInput
+  picLead?: Prisma.LeadUncheckedUpdateManyWithoutPicNestedInput
+  buatLead?: Prisma.LeadUncheckedUpdateManyWithoutDibuatOlehNestedInput
+  arsipkanLead?: Prisma.LeadUncheckedUpdateManyWithoutDihapusOlehNestedInput
+  aktivitasLead?: Prisma.AktivitasLeadUncheckedUpdateManyWithoutPenggunaNestedInput
+  tindakLanjutDitugaskan?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDitugaskanKeNestedInput
+  buatTindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutDibuatOlehNestedInput
   catatTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDicatatOlehNestedInput
   ajukanTalanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   ajukanSetoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutDiajukanOlehNestedInput
@@ -51507,6 +54288,9 @@ export type PenggunaCreateWithoutCatatTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -51633,6 +54417,9 @@ export type PenggunaUncheckedCreateWithoutCatatTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -51764,6 +54551,9 @@ export type PenggunaCreateWithoutAjukanTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -51890,6 +54680,9 @@ export type PenggunaUncheckedCreateWithoutAjukanTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -52021,6 +54814,9 @@ export type PenggunaCreateWithoutSetujuiTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -52147,6 +54943,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -52278,6 +55077,9 @@ export type PenggunaCreateWithoutTolakTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -52404,6 +55206,9 @@ export type PenggunaUncheckedCreateWithoutTolakTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -52546,6 +55351,9 @@ export type PenggunaUpdateWithoutCatatTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -52672,6 +55480,9 @@ export type PenggunaUncheckedUpdateWithoutCatatTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -52809,6 +55620,9 @@ export type PenggunaUpdateWithoutAjukanTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -52935,6 +55749,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -53072,6 +55889,9 @@ export type PenggunaUpdateWithoutSetujuiTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -53198,6 +56018,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -53335,6 +56158,9 @@ export type PenggunaUpdateWithoutTolakTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -53461,6 +56287,9 @@ export type PenggunaUncheckedUpdateWithoutTolakTalanganMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -53587,6 +56416,9 @@ export type PenggunaCreateWithoutCatatPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -53713,6 +56545,9 @@ export type PenggunaUncheckedCreateWithoutCatatPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -53844,6 +56679,9 @@ export type PenggunaCreateWithoutAjukanPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -53970,6 +56808,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -54101,6 +56942,9 @@ export type PenggunaCreateWithoutSetujuiPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -54227,6 +57071,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -54358,6 +57205,9 @@ export type PenggunaCreateWithoutTolakPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -54484,6 +57334,9 @@ export type PenggunaUncheckedCreateWithoutTolakPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -54626,6 +57479,9 @@ export type PenggunaUpdateWithoutCatatPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -54752,6 +57608,9 @@ export type PenggunaUncheckedUpdateWithoutCatatPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -54889,6 +57748,9 @@ export type PenggunaUpdateWithoutAjukanPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -55015,6 +57877,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -55152,6 +58017,9 @@ export type PenggunaUpdateWithoutSetujuiPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -55278,6 +58146,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -55415,6 +58286,9 @@ export type PenggunaUpdateWithoutTolakPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -55541,6 +58415,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPembayaranMitraInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -55667,6 +58544,9 @@ export type PenggunaCreateWithoutKontenSmmInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -55793,6 +58673,9 @@ export type PenggunaUncheckedCreateWithoutKontenSmmInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -55924,6 +58807,9 @@ export type PenggunaCreateWithoutKontenDesainerInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -56050,6 +58936,9 @@ export type PenggunaUncheckedCreateWithoutKontenDesainerInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -56181,6 +59070,9 @@ export type PenggunaCreateWithoutKontenDibuatInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -56307,6 +59199,9 @@ export type PenggunaUncheckedCreateWithoutKontenDibuatInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -56449,6 +59344,9 @@ export type PenggunaUpdateWithoutKontenSmmInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -56575,6 +59473,9 @@ export type PenggunaUncheckedUpdateWithoutKontenSmmInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -56712,6 +59613,9 @@ export type PenggunaUpdateWithoutKontenDesainerInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -56838,6 +59742,9 @@ export type PenggunaUncheckedUpdateWithoutKontenDesainerInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -56975,6 +59882,9 @@ export type PenggunaUpdateWithoutKontenDibuatInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -57101,6 +60011,9 @@ export type PenggunaUncheckedUpdateWithoutKontenDibuatInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -57227,6 +60140,9 @@ export type PenggunaCreateWithoutTugasDesainSayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -57353,6 +60269,9 @@ export type PenggunaUncheckedCreateWithoutTugasDesainSayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -57495,6 +60414,9 @@ export type PenggunaUpdateWithoutTugasDesainSayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -57621,6 +60543,9 @@ export type PenggunaUncheckedUpdateWithoutTugasDesainSayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -57747,6 +60672,9 @@ export type PenggunaCreateWithoutAjukanSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -57873,6 +60801,9 @@ export type PenggunaUncheckedCreateWithoutAjukanSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -58004,6 +60935,9 @@ export type PenggunaCreateWithoutSetujuiSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -58130,6 +61064,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -58261,6 +61198,9 @@ export type PenggunaCreateWithoutTolakSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -58387,6 +61327,9 @@ export type PenggunaUncheckedCreateWithoutTolakSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -58529,6 +61472,9 @@ export type PenggunaUpdateWithoutAjukanSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -58655,6 +61601,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -58792,6 +61741,9 @@ export type PenggunaUpdateWithoutSetujuiSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -58918,6 +61870,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -59055,6 +62010,9 @@ export type PenggunaUpdateWithoutTolakSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -59181,6 +62139,9 @@ export type PenggunaUncheckedUpdateWithoutTolakSetoranPph21Input = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -59307,6 +62268,9 @@ export type PenggunaCreateWithoutAjukanAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -59433,6 +62397,9 @@ export type PenggunaUncheckedCreateWithoutAjukanAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -59564,6 +62531,9 @@ export type PenggunaCreateWithoutSetujuiAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -59690,6 +62660,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -59821,6 +62794,9 @@ export type PenggunaCreateWithoutTolakAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -59947,6 +62923,9 @@ export type PenggunaUncheckedCreateWithoutTolakAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -60089,6 +63068,9 @@ export type PenggunaUpdateWithoutAjukanAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -60215,6 +63197,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -60352,6 +63337,9 @@ export type PenggunaUpdateWithoutSetujuiAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -60478,6 +63466,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -60615,6 +63606,9 @@ export type PenggunaUpdateWithoutTolakAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -60741,6 +63735,9 @@ export type PenggunaUncheckedUpdateWithoutTolakAlokasiBiayaInput = {
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -60866,6 +63863,9 @@ export type PenggunaCreateWithoutAjukanPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -60992,6 +63992,9 @@ export type PenggunaUncheckedCreateWithoutAjukanPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -61123,6 +64126,9 @@ export type PenggunaCreateWithoutSetujuiPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -61249,6 +64255,9 @@ export type PenggunaUncheckedCreateWithoutSetujuiPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDitolakOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -61380,6 +64389,9 @@ export type PenggunaCreateWithoutTolakPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuCreateNestedManyWithoutDitolakOlehInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutDisetujuiOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutDitolakOlehInput
@@ -61506,6 +64518,9 @@ export type PenggunaUncheckedCreateWithoutTolakPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDiajukanOlehInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDisetujuiOlehInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutDitolakOlehInput
@@ -61648,6 +64663,9 @@ export type PenggunaUpdateWithoutAjukanPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -61774,6 +64792,9 @@ export type PenggunaUncheckedUpdateWithoutAjukanPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -61911,6 +64932,9 @@ export type PenggunaUpdateWithoutSetujuiPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -62037,6 +65061,9 @@ export type PenggunaUncheckedUpdateWithoutSetujuiPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   tolakPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDitolakOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -62174,6 +65201,9 @@ export type PenggunaUpdateWithoutTolakPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUpdateManyWithoutDitolakOlehNestedInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutDisetujuiOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutDitolakOlehNestedInput
@@ -62300,6 +65330,9 @@ export type PenggunaUncheckedUpdateWithoutTolakPengajuanPerubahanInput = {
   tolakTutupBuku?: Prisma.TutupBukuUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  ajukanRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput
+  setujuiRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
+  tolakRancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput
   ajukanPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDiajukanOlehNestedInput
   setujuiPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDisetujuiOlehNestedInput
   tolakPphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutDitolakOlehNestedInput
@@ -62421,6 +65454,9 @@ export type PenggunaCountOutputType = {
   ajukanPengajuanPerubahan: number
   setujuiPengajuanPerubahan: number
   tolakPengajuanPerubahan: number
+  ajukanRancanganEvent: number
+  setujuiRancanganEvent: number
+  tolakRancanganEvent: number
   ajukanPphFinalBulanan: number
   setujuiPphFinalBulanan: number
   tolakPphFinalBulanan: number
@@ -62537,6 +65573,9 @@ export type PenggunaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   ajukanPengajuanPerubahan?: boolean | PenggunaCountOutputTypeCountAjukanPengajuanPerubahanArgs
   setujuiPengajuanPerubahan?: boolean | PenggunaCountOutputTypeCountSetujuiPengajuanPerubahanArgs
   tolakPengajuanPerubahan?: boolean | PenggunaCountOutputTypeCountTolakPengajuanPerubahanArgs
+  ajukanRancanganEvent?: boolean | PenggunaCountOutputTypeCountAjukanRancanganEventArgs
+  setujuiRancanganEvent?: boolean | PenggunaCountOutputTypeCountSetujuiRancanganEventArgs
+  tolakRancanganEvent?: boolean | PenggunaCountOutputTypeCountTolakRancanganEventArgs
   ajukanPphFinalBulanan?: boolean | PenggunaCountOutputTypeCountAjukanPphFinalBulananArgs
   setujuiPphFinalBulanan?: boolean | PenggunaCountOutputTypeCountSetujuiPphFinalBulananArgs
   tolakPphFinalBulanan?: boolean | PenggunaCountOutputTypeCountTolakPphFinalBulananArgs
@@ -63067,6 +66106,27 @@ export type PenggunaCountOutputTypeCountTolakPengajuanPerubahanArgs<ExtArgs exte
 /**
  * PenggunaCountOutputType without action
  */
+export type PenggunaCountOutputTypeCountAjukanRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RancanganEventWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
+export type PenggunaCountOutputTypeCountSetujuiRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RancanganEventWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
+export type PenggunaCountOutputTypeCountTolakRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RancanganEventWhereInput
+}
+
+/**
+ * PenggunaCountOutputType without action
+ */
 export type PenggunaCountOutputTypeCountAjukanPphFinalBulananArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PphFinalBulananWhereInput
 }
@@ -63466,6 +66526,9 @@ export type PenggunaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   ajukanPengajuanPerubahan?: boolean | Prisma.Pengguna$ajukanPengajuanPerubahanArgs<ExtArgs>
   setujuiPengajuanPerubahan?: boolean | Prisma.Pengguna$setujuiPengajuanPerubahanArgs<ExtArgs>
   tolakPengajuanPerubahan?: boolean | Prisma.Pengguna$tolakPengajuanPerubahanArgs<ExtArgs>
+  ajukanRancanganEvent?: boolean | Prisma.Pengguna$ajukanRancanganEventArgs<ExtArgs>
+  setujuiRancanganEvent?: boolean | Prisma.Pengguna$setujuiRancanganEventArgs<ExtArgs>
+  tolakRancanganEvent?: boolean | Prisma.Pengguna$tolakRancanganEventArgs<ExtArgs>
   ajukanPphFinalBulanan?: boolean | Prisma.Pengguna$ajukanPphFinalBulananArgs<ExtArgs>
   setujuiPphFinalBulanan?: boolean | Prisma.Pengguna$setujuiPphFinalBulananArgs<ExtArgs>
   tolakPphFinalBulanan?: boolean | Prisma.Pengguna$tolakPphFinalBulananArgs<ExtArgs>
@@ -63624,6 +66687,9 @@ export type PenggunaInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   ajukanPengajuanPerubahan?: boolean | Prisma.Pengguna$ajukanPengajuanPerubahanArgs<ExtArgs>
   setujuiPengajuanPerubahan?: boolean | Prisma.Pengguna$setujuiPengajuanPerubahanArgs<ExtArgs>
   tolakPengajuanPerubahan?: boolean | Prisma.Pengguna$tolakPengajuanPerubahanArgs<ExtArgs>
+  ajukanRancanganEvent?: boolean | Prisma.Pengguna$ajukanRancanganEventArgs<ExtArgs>
+  setujuiRancanganEvent?: boolean | Prisma.Pengguna$setujuiRancanganEventArgs<ExtArgs>
+  tolakRancanganEvent?: boolean | Prisma.Pengguna$tolakRancanganEventArgs<ExtArgs>
   ajukanPphFinalBulanan?: boolean | Prisma.Pengguna$ajukanPphFinalBulananArgs<ExtArgs>
   setujuiPphFinalBulanan?: boolean | Prisma.Pengguna$setujuiPphFinalBulananArgs<ExtArgs>
   tolakPphFinalBulanan?: boolean | Prisma.Pengguna$tolakPphFinalBulananArgs<ExtArgs>
@@ -63752,6 +66818,9 @@ export type $PenggunaPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     ajukanPengajuanPerubahan: Prisma.$PengajuanPerubahanPayload<ExtArgs>[]
     setujuiPengajuanPerubahan: Prisma.$PengajuanPerubahanPayload<ExtArgs>[]
     tolakPengajuanPerubahan: Prisma.$PengajuanPerubahanPayload<ExtArgs>[]
+    ajukanRancanganEvent: Prisma.$RancanganEventPayload<ExtArgs>[]
+    setujuiRancanganEvent: Prisma.$RancanganEventPayload<ExtArgs>[]
+    tolakRancanganEvent: Prisma.$RancanganEventPayload<ExtArgs>[]
     ajukanPphFinalBulanan: Prisma.$PphFinalBulananPayload<ExtArgs>[]
     setujuiPphFinalBulanan: Prisma.$PphFinalBulananPayload<ExtArgs>[]
     tolakPphFinalBulanan: Prisma.$PphFinalBulananPayload<ExtArgs>[]
@@ -64283,6 +67352,9 @@ export interface Prisma__PenggunaClient<T, Null = never, ExtArgs extends runtime
   ajukanPengajuanPerubahan<T extends Prisma.Pengguna$ajukanPengajuanPerubahanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$ajukanPengajuanPerubahanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanPerubahanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   setujuiPengajuanPerubahan<T extends Prisma.Pengguna$setujuiPengajuanPerubahanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$setujuiPengajuanPerubahanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanPerubahanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tolakPengajuanPerubahan<T extends Prisma.Pengguna$tolakPengajuanPerubahanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$tolakPengajuanPerubahanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanPerubahanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ajukanRancanganEvent<T extends Prisma.Pengguna$ajukanRancanganEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$ajukanRancanganEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RancanganEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  setujuiRancanganEvent<T extends Prisma.Pengguna$setujuiRancanganEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$setujuiRancanganEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RancanganEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tolakRancanganEvent<T extends Prisma.Pengguna$tolakRancanganEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$tolakRancanganEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RancanganEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ajukanPphFinalBulanan<T extends Prisma.Pengguna$ajukanPphFinalBulananArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$ajukanPphFinalBulananArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PphFinalBulananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   setujuiPphFinalBulanan<T extends Prisma.Pengguna$setujuiPphFinalBulananArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$setujuiPphFinalBulananArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PphFinalBulananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tolakPphFinalBulanan<T extends Prisma.Pengguna$tolakPphFinalBulananArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pengguna$tolakPphFinalBulananArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PphFinalBulananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -66385,6 +69457,78 @@ export type Pengguna$tolakPengajuanPerubahanArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.PengajuanPerubahanScalarFieldEnum | Prisma.PengajuanPerubahanScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.ajukanRancanganEvent
+ */
+export type Pengguna$ajukanRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RancanganEvent
+   */
+  select?: Prisma.RancanganEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RancanganEvent
+   */
+  omit?: Prisma.RancanganEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RancanganEventInclude<ExtArgs> | null
+  where?: Prisma.RancanganEventWhereInput
+  orderBy?: Prisma.RancanganEventOrderByWithRelationInput | Prisma.RancanganEventOrderByWithRelationInput[]
+  cursor?: Prisma.RancanganEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RancanganEventScalarFieldEnum | Prisma.RancanganEventScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.setujuiRancanganEvent
+ */
+export type Pengguna$setujuiRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RancanganEvent
+   */
+  select?: Prisma.RancanganEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RancanganEvent
+   */
+  omit?: Prisma.RancanganEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RancanganEventInclude<ExtArgs> | null
+  where?: Prisma.RancanganEventWhereInput
+  orderBy?: Prisma.RancanganEventOrderByWithRelationInput | Prisma.RancanganEventOrderByWithRelationInput[]
+  cursor?: Prisma.RancanganEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RancanganEventScalarFieldEnum | Prisma.RancanganEventScalarFieldEnum[]
+}
+
+/**
+ * Pengguna.tolakRancanganEvent
+ */
+export type Pengguna$tolakRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RancanganEvent
+   */
+  select?: Prisma.RancanganEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RancanganEvent
+   */
+  omit?: Prisma.RancanganEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RancanganEventInclude<ExtArgs> | null
+  where?: Prisma.RancanganEventWhereInput
+  orderBy?: Prisma.RancanganEventOrderByWithRelationInput | Prisma.RancanganEventOrderByWithRelationInput[]
+  cursor?: Prisma.RancanganEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RancanganEventScalarFieldEnum | Prisma.RancanganEventScalarFieldEnum[]
 }
 
 /**

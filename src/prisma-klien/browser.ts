@@ -649,6 +649,13 @@ export type AcuanEvent = Prisma.AcuanEventModel
  */
 export type RancanganEvent = Prisma.RancanganEventModel
 /**
+ * Model PersetujuanRancangan
+ * Potret rancangan saat disetujui, satu baris per persetujuan. Tidak pernah diubah atau dihapus: dijaga trigger
+ * persetujuan_rancangan_tetap di migrasi 20261223090000. Tanpa FK ke Pengguna, Proyek, atau GradeEvent supaya data
+ * lain tidak bisa mengubahnya. `butir`, gradeKode, marginPersen, dan totalNet hanya untuk Superadmin dan Pemilik.
+ */
+export type PersetujuanRancangan = Prisma.PersetujuanRancanganModel
+/**
  * Model BarangPemasok
  * Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
  * Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.

@@ -60,6 +60,14 @@ export type RancanganEventMinAggregateOutputType = {
   dibuatOlehNama: string | null
   dibuatPada: Date | null
   diubahPada: Date | null
+  statusPersetujuan: $Enums.StatusPersetujuan | null
+  diajukanOlehId: string | null
+  diajukanPada: Date | null
+  disetujuiOlehId: string | null
+  disetujuiPada: Date | null
+  ditolakOlehId: string | null
+  ditolakPada: Date | null
+  catatanPenolakan: string | null
 }
 
 export type RancanganEventMaxAggregateOutputType = {
@@ -81,6 +89,14 @@ export type RancanganEventMaxAggregateOutputType = {
   dibuatOlehNama: string | null
   dibuatPada: Date | null
   diubahPada: Date | null
+  statusPersetujuan: $Enums.StatusPersetujuan | null
+  diajukanOlehId: string | null
+  diajukanPada: Date | null
+  disetujuiOlehId: string | null
+  disetujuiPada: Date | null
+  ditolakOlehId: string | null
+  ditolakPada: Date | null
+  catatanPenolakan: string | null
 }
 
 export type RancanganEventCountAggregateOutputType = {
@@ -99,10 +115,19 @@ export type RancanganEventCountAggregateOutputType = {
   proyekId: number
   diterapkanPada: number
   diterapkanOlehNama: number
+  penerapan: number
   dibuatOlehId: number
   dibuatOlehNama: number
   dibuatPada: number
   diubahPada: number
+  statusPersetujuan: number
+  diajukanOlehId: number
+  diajukanPada: number
+  disetujuiOlehId: number
+  disetujuiPada: number
+  ditolakOlehId: number
+  ditolakPada: number
+  catatanPenolakan: number
   _all: number
 }
 
@@ -140,6 +165,14 @@ export type RancanganEventMinAggregateInputType = {
   dibuatOlehNama?: true
   dibuatPada?: true
   diubahPada?: true
+  statusPersetujuan?: true
+  diajukanOlehId?: true
+  diajukanPada?: true
+  disetujuiOlehId?: true
+  disetujuiPada?: true
+  ditolakOlehId?: true
+  ditolakPada?: true
+  catatanPenolakan?: true
 }
 
 export type RancanganEventMaxAggregateInputType = {
@@ -161,6 +194,14 @@ export type RancanganEventMaxAggregateInputType = {
   dibuatOlehNama?: true
   dibuatPada?: true
   diubahPada?: true
+  statusPersetujuan?: true
+  diajukanOlehId?: true
+  diajukanPada?: true
+  disetujuiOlehId?: true
+  disetujuiPada?: true
+  ditolakOlehId?: true
+  ditolakPada?: true
+  catatanPenolakan?: true
 }
 
 export type RancanganEventCountAggregateInputType = {
@@ -179,10 +220,19 @@ export type RancanganEventCountAggregateInputType = {
   proyekId?: true
   diterapkanPada?: true
   diterapkanOlehNama?: true
+  penerapan?: true
   dibuatOlehId?: true
   dibuatOlehNama?: true
   dibuatPada?: true
   diubahPada?: true
+  statusPersetujuan?: true
+  diajukanOlehId?: true
+  diajukanPada?: true
+  disetujuiOlehId?: true
+  disetujuiPada?: true
+  ditolakOlehId?: true
+  ditolakPada?: true
+  catatanPenolakan?: true
   _all?: true
 }
 
@@ -288,10 +338,19 @@ export type RancanganEventGroupByOutputType = {
   proyekId: string | null
   diterapkanPada: Date | null
   diterapkanOlehNama: string | null
+  penerapan: runtime.JsonValue | null
   dibuatOlehId: string | null
   dibuatOlehNama: string
   dibuatPada: Date
   diubahPada: Date
+  statusPersetujuan: $Enums.StatusPersetujuan
+  diajukanOlehId: string | null
+  diajukanPada: Date | null
+  disetujuiOlehId: string | null
+  disetujuiPada: Date | null
+  ditolakOlehId: string | null
+  ditolakPada: Date | null
+  catatanPenolakan: string | null
   _count: RancanganEventCountAggregateOutputType | null
   _avg: RancanganEventAvgAggregateOutputType | null
   _sum: RancanganEventSumAggregateOutputType | null
@@ -333,14 +392,27 @@ export type RancanganEventWhereInput = {
   proyekId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   diterapkanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
   diterapkanOlehNama?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  penerapan?: Prisma.JsonNullableFilter<"RancanganEvent">
   dibuatOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   dibuatOlehNama?: Prisma.StringFilter<"RancanganEvent"> | string
   dibuatPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"RancanganEvent"> | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  diajukanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  disetujuiOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  disetujuiPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  ditolakOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  ditolakPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  catatanPenolakan?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   acuan?: Prisma.XOR<Prisma.AcuanEventScalarRelationFilter, Prisma.AcuanEventWhereInput>
   grade?: Prisma.XOR<Prisma.GradeEventNullableScalarRelationFilter, Prisma.GradeEventWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
+  diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  disetujuiOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  ditolakOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  persetujuan?: Prisma.PersetujuanRancanganListRelationFilter
 }
 
 export type RancanganEventOrderByWithRelationInput = {
@@ -359,14 +431,27 @@ export type RancanganEventOrderByWithRelationInput = {
   proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
   diterapkanPada?: Prisma.SortOrderInput | Prisma.SortOrder
   diterapkanOlehNama?: Prisma.SortOrderInput | Prisma.SortOrder
+  penerapan?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatOlehNama?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
+  statusPersetujuan?: Prisma.SortOrder
+  diajukanOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
+  diajukanPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
+  disetujuiPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  ditolakOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
   acuan?: Prisma.AcuanEventOrderByWithRelationInput
   grade?: Prisma.GradeEventOrderByWithRelationInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
   proyek?: Prisma.ProyekOrderByWithRelationInput
+  diajukanOleh?: Prisma.PenggunaOrderByWithRelationInput
+  disetujuiOleh?: Prisma.PenggunaOrderByWithRelationInput
+  ditolakOleh?: Prisma.PenggunaOrderByWithRelationInput
+  persetujuan?: Prisma.PersetujuanRancanganOrderByRelationAggregateInput
 }
 
 export type RancanganEventWhereUniqueInput = Prisma.AtLeast<{
@@ -388,14 +473,27 @@ export type RancanganEventWhereUniqueInput = Prisma.AtLeast<{
   proyekId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   diterapkanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
   diterapkanOlehNama?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  penerapan?: Prisma.JsonNullableFilter<"RancanganEvent">
   dibuatOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   dibuatOlehNama?: Prisma.StringFilter<"RancanganEvent"> | string
   dibuatPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
   diubahPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"RancanganEvent"> | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  diajukanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  disetujuiOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  disetujuiPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  ditolakOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  ditolakPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  catatanPenolakan?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   acuan?: Prisma.XOR<Prisma.AcuanEventScalarRelationFilter, Prisma.AcuanEventWhereInput>
   grade?: Prisma.XOR<Prisma.GradeEventNullableScalarRelationFilter, Prisma.GradeEventWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
   proyek?: Prisma.XOR<Prisma.ProyekNullableScalarRelationFilter, Prisma.ProyekWhereInput> | null
+  diajukanOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  disetujuiOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  ditolakOleh?: Prisma.XOR<Prisma.PenggunaNullableScalarRelationFilter, Prisma.PenggunaWhereInput> | null
+  persetujuan?: Prisma.PersetujuanRancanganListRelationFilter
 }, "id">
 
 export type RancanganEventOrderByWithAggregationInput = {
@@ -414,10 +512,19 @@ export type RancanganEventOrderByWithAggregationInput = {
   proyekId?: Prisma.SortOrderInput | Prisma.SortOrder
   diterapkanPada?: Prisma.SortOrderInput | Prisma.SortOrder
   diterapkanOlehNama?: Prisma.SortOrderInput | Prisma.SortOrder
+  penerapan?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatOlehNama?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
+  statusPersetujuan?: Prisma.SortOrder
+  diajukanOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
+  diajukanPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
+  disetujuiPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  ditolakOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
+  catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RancanganEventCountOrderByAggregateInput
   _avg?: Prisma.RancanganEventAvgOrderByAggregateInput
   _max?: Prisma.RancanganEventMaxOrderByAggregateInput
@@ -444,10 +551,19 @@ export type RancanganEventScalarWhereWithAggregatesInput = {
   proyekId?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
   diterapkanPada?: Prisma.DateTimeNullableWithAggregatesFilter<"RancanganEvent"> | Date | string | null
   diterapkanOlehNama?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
+  penerapan?: Prisma.JsonNullableWithAggregatesFilter<"RancanganEvent">
   dibuatOlehId?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
   dibuatOlehNama?: Prisma.StringWithAggregatesFilter<"RancanganEvent"> | string
   dibuatPada?: Prisma.DateTimeWithAggregatesFilter<"RancanganEvent"> | Date | string
   diubahPada?: Prisma.DateTimeWithAggregatesFilter<"RancanganEvent"> | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanWithAggregatesFilter<"RancanganEvent"> | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
+  diajukanPada?: Prisma.DateTimeNullableWithAggregatesFilter<"RancanganEvent"> | Date | string | null
+  disetujuiOlehId?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
+  disetujuiPada?: Prisma.DateTimeNullableWithAggregatesFilter<"RancanganEvent"> | Date | string | null
+  ditolakOlehId?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
+  ditolakPada?: Prisma.DateTimeNullableWithAggregatesFilter<"RancanganEvent"> | Date | string | null
+  catatanPenolakan?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
 }
 
 export type RancanganEventCreateInput = {
@@ -462,14 +578,24 @@ export type RancanganEventCreateInput = {
   versi?: number
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventUncheckedCreateInput = {
@@ -488,10 +614,20 @@ export type RancanganEventUncheckedCreateInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventUpdateInput = {
@@ -506,14 +642,24 @@ export type RancanganEventUpdateInput = {
   versi?: Prisma.IntFieldUpdateOperationsInput | number
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateInput = {
@@ -532,10 +678,20 @@ export type RancanganEventUncheckedUpdateInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventCreateManyInput = {
@@ -554,10 +710,19 @@ export type RancanganEventCreateManyInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
 }
 
 export type RancanganEventUpdateManyMutationInput = {
@@ -572,10 +737,16 @@ export type RancanganEventUpdateManyMutationInput = {
   versi?: Prisma.IntFieldUpdateOperationsInput | number
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RancanganEventUncheckedUpdateManyInput = {
@@ -594,10 +765,19 @@ export type RancanganEventUncheckedUpdateManyInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RancanganEventListRelationFilter = {
@@ -626,10 +806,19 @@ export type RancanganEventCountOrderByAggregateInput = {
   proyekId?: Prisma.SortOrder
   diterapkanPada?: Prisma.SortOrder
   diterapkanOlehNama?: Prisma.SortOrder
+  penerapan?: Prisma.SortOrder
   dibuatOlehId?: Prisma.SortOrder
   dibuatOlehNama?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
+  statusPersetujuan?: Prisma.SortOrder
+  diajukanOlehId?: Prisma.SortOrder
+  diajukanPada?: Prisma.SortOrder
+  disetujuiOlehId?: Prisma.SortOrder
+  disetujuiPada?: Prisma.SortOrder
+  ditolakOlehId?: Prisma.SortOrder
+  ditolakPada?: Prisma.SortOrder
+  catatanPenolakan?: Prisma.SortOrder
 }
 
 export type RancanganEventAvgOrderByAggregateInput = {
@@ -658,6 +847,14 @@ export type RancanganEventMaxOrderByAggregateInput = {
   dibuatOlehNama?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
+  statusPersetujuan?: Prisma.SortOrder
+  diajukanOlehId?: Prisma.SortOrder
+  diajukanPada?: Prisma.SortOrder
+  disetujuiOlehId?: Prisma.SortOrder
+  disetujuiPada?: Prisma.SortOrder
+  ditolakOlehId?: Prisma.SortOrder
+  ditolakPada?: Prisma.SortOrder
+  catatanPenolakan?: Prisma.SortOrder
 }
 
 export type RancanganEventMinOrderByAggregateInput = {
@@ -679,6 +876,14 @@ export type RancanganEventMinOrderByAggregateInput = {
   dibuatOlehNama?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
   diubahPada?: Prisma.SortOrder
+  statusPersetujuan?: Prisma.SortOrder
+  diajukanOlehId?: Prisma.SortOrder
+  diajukanPada?: Prisma.SortOrder
+  disetujuiOlehId?: Prisma.SortOrder
+  disetujuiPada?: Prisma.SortOrder
+  ditolakOlehId?: Prisma.SortOrder
+  ditolakPada?: Prisma.SortOrder
+  catatanPenolakan?: Prisma.SortOrder
 }
 
 export type RancanganEventSumOrderByAggregateInput = {
@@ -686,6 +891,137 @@ export type RancanganEventSumOrderByAggregateInput = {
   hari?: Prisma.SortOrder
   titik?: Prisma.SortOrder
   versi?: Prisma.SortOrder
+}
+
+export type RancanganEventScalarRelationFilter = {
+  is?: Prisma.RancanganEventWhereInput
+  isNot?: Prisma.RancanganEventWhereInput
+}
+
+export type RancanganEventCreateNestedManyWithoutDiajukanOlehInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput> | Prisma.RancanganEventCreateWithoutDiajukanOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDiajukanOlehInputEnvelope
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+}
+
+export type RancanganEventCreateNestedManyWithoutDisetujuiOlehInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput> | Prisma.RancanganEventCreateWithoutDisetujuiOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDisetujuiOlehInputEnvelope
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+}
+
+export type RancanganEventCreateNestedManyWithoutDitolakOlehInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput> | Prisma.RancanganEventCreateWithoutDitolakOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDitolakOlehInputEnvelope
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+}
+
+export type RancanganEventUncheckedCreateNestedManyWithoutDiajukanOlehInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput> | Prisma.RancanganEventCreateWithoutDiajukanOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDiajukanOlehInputEnvelope
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+}
+
+export type RancanganEventUncheckedCreateNestedManyWithoutDisetujuiOlehInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput> | Prisma.RancanganEventCreateWithoutDisetujuiOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDisetujuiOlehInputEnvelope
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+}
+
+export type RancanganEventUncheckedCreateNestedManyWithoutDitolakOlehInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput> | Prisma.RancanganEventCreateWithoutDitolakOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDitolakOlehInputEnvelope
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+}
+
+export type RancanganEventUpdateManyWithoutDiajukanOlehNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput> | Prisma.RancanganEventCreateWithoutDiajukanOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput[]
+  upsert?: Prisma.RancanganEventUpsertWithWhereUniqueWithoutDiajukanOlehInput | Prisma.RancanganEventUpsertWithWhereUniqueWithoutDiajukanOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDiajukanOlehInputEnvelope
+  set?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  disconnect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  delete?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  update?: Prisma.RancanganEventUpdateWithWhereUniqueWithoutDiajukanOlehInput | Prisma.RancanganEventUpdateWithWhereUniqueWithoutDiajukanOlehInput[]
+  updateMany?: Prisma.RancanganEventUpdateManyWithWhereWithoutDiajukanOlehInput | Prisma.RancanganEventUpdateManyWithWhereWithoutDiajukanOlehInput[]
+  deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+}
+
+export type RancanganEventUpdateManyWithoutDisetujuiOlehNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput> | Prisma.RancanganEventCreateWithoutDisetujuiOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput[]
+  upsert?: Prisma.RancanganEventUpsertWithWhereUniqueWithoutDisetujuiOlehInput | Prisma.RancanganEventUpsertWithWhereUniqueWithoutDisetujuiOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDisetujuiOlehInputEnvelope
+  set?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  disconnect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  delete?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  update?: Prisma.RancanganEventUpdateWithWhereUniqueWithoutDisetujuiOlehInput | Prisma.RancanganEventUpdateWithWhereUniqueWithoutDisetujuiOlehInput[]
+  updateMany?: Prisma.RancanganEventUpdateManyWithWhereWithoutDisetujuiOlehInput | Prisma.RancanganEventUpdateManyWithWhereWithoutDisetujuiOlehInput[]
+  deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+}
+
+export type RancanganEventUpdateManyWithoutDitolakOlehNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput> | Prisma.RancanganEventCreateWithoutDitolakOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput[]
+  upsert?: Prisma.RancanganEventUpsertWithWhereUniqueWithoutDitolakOlehInput | Prisma.RancanganEventUpsertWithWhereUniqueWithoutDitolakOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDitolakOlehInputEnvelope
+  set?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  disconnect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  delete?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  update?: Prisma.RancanganEventUpdateWithWhereUniqueWithoutDitolakOlehInput | Prisma.RancanganEventUpdateWithWhereUniqueWithoutDitolakOlehInput[]
+  updateMany?: Prisma.RancanganEventUpdateManyWithWhereWithoutDitolakOlehInput | Prisma.RancanganEventUpdateManyWithWhereWithoutDitolakOlehInput[]
+  deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+}
+
+export type RancanganEventUncheckedUpdateManyWithoutDiajukanOlehNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput> | Prisma.RancanganEventCreateWithoutDiajukanOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDiajukanOlehInput[]
+  upsert?: Prisma.RancanganEventUpsertWithWhereUniqueWithoutDiajukanOlehInput | Prisma.RancanganEventUpsertWithWhereUniqueWithoutDiajukanOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDiajukanOlehInputEnvelope
+  set?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  disconnect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  delete?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  update?: Prisma.RancanganEventUpdateWithWhereUniqueWithoutDiajukanOlehInput | Prisma.RancanganEventUpdateWithWhereUniqueWithoutDiajukanOlehInput[]
+  updateMany?: Prisma.RancanganEventUpdateManyWithWhereWithoutDiajukanOlehInput | Prisma.RancanganEventUpdateManyWithWhereWithoutDiajukanOlehInput[]
+  deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+}
+
+export type RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput> | Prisma.RancanganEventCreateWithoutDisetujuiOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDisetujuiOlehInput[]
+  upsert?: Prisma.RancanganEventUpsertWithWhereUniqueWithoutDisetujuiOlehInput | Prisma.RancanganEventUpsertWithWhereUniqueWithoutDisetujuiOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDisetujuiOlehInputEnvelope
+  set?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  disconnect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  delete?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  update?: Prisma.RancanganEventUpdateWithWhereUniqueWithoutDisetujuiOlehInput | Prisma.RancanganEventUpdateWithWhereUniqueWithoutDisetujuiOlehInput[]
+  updateMany?: Prisma.RancanganEventUpdateManyWithWhereWithoutDisetujuiOlehInput | Prisma.RancanganEventUpdateManyWithWhereWithoutDisetujuiOlehInput[]
+  deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+}
+
+export type RancanganEventUncheckedUpdateManyWithoutDitolakOlehNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput> | Prisma.RancanganEventCreateWithoutDitolakOlehInput[] | Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput[]
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput | Prisma.RancanganEventCreateOrConnectWithoutDitolakOlehInput[]
+  upsert?: Prisma.RancanganEventUpsertWithWhereUniqueWithoutDitolakOlehInput | Prisma.RancanganEventUpsertWithWhereUniqueWithoutDitolakOlehInput[]
+  createMany?: Prisma.RancanganEventCreateManyDitolakOlehInputEnvelope
+  set?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  disconnect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  delete?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  connect?: Prisma.RancanganEventWhereUniqueInput | Prisma.RancanganEventWhereUniqueInput[]
+  update?: Prisma.RancanganEventUpdateWithWhereUniqueWithoutDitolakOlehInput | Prisma.RancanganEventUpdateWithWhereUniqueWithoutDitolakOlehInput[]
+  updateMany?: Prisma.RancanganEventUpdateManyWithWhereWithoutDitolakOlehInput | Prisma.RancanganEventUpdateManyWithWhereWithoutDitolakOlehInput[]
+  deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
 }
 
 export type RancanganEventCreateNestedManyWithoutPerusahaanInput = {
@@ -856,6 +1192,318 @@ export type RancanganEventUncheckedUpdateManyWithoutAcuanNestedInput = {
   deleteMany?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
 }
 
+export type RancanganEventCreateNestedOneWithoutPersetujuanInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutPersetujuanInput, Prisma.RancanganEventUncheckedCreateWithoutPersetujuanInput>
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutPersetujuanInput
+  connect?: Prisma.RancanganEventWhereUniqueInput
+}
+
+export type RancanganEventUpdateOneRequiredWithoutPersetujuanNestedInput = {
+  create?: Prisma.XOR<Prisma.RancanganEventCreateWithoutPersetujuanInput, Prisma.RancanganEventUncheckedCreateWithoutPersetujuanInput>
+  connectOrCreate?: Prisma.RancanganEventCreateOrConnectWithoutPersetujuanInput
+  upsert?: Prisma.RancanganEventUpsertWithoutPersetujuanInput
+  connect?: Prisma.RancanganEventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RancanganEventUpdateToOneWithWhereWithoutPersetujuanInput, Prisma.RancanganEventUpdateWithoutPersetujuanInput>, Prisma.RancanganEventUncheckedUpdateWithoutPersetujuanInput>
+}
+
+export type RancanganEventCreateWithoutDiajukanOlehInput = {
+  id?: string
+  nama: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
+  grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
+  perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
+}
+
+export type RancanganEventUncheckedCreateWithoutDiajukanOlehInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
+}
+
+export type RancanganEventCreateOrConnectWithoutDiajukanOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput>
+}
+
+export type RancanganEventCreateManyDiajukanOlehInputEnvelope = {
+  data: Prisma.RancanganEventCreateManyDiajukanOlehInput | Prisma.RancanganEventCreateManyDiajukanOlehInput[]
+  skipDuplicates?: boolean
+}
+
+export type RancanganEventCreateWithoutDisetujuiOlehInput = {
+  id?: string
+  nama: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
+  grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
+  perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
+}
+
+export type RancanganEventUncheckedCreateWithoutDisetujuiOlehInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
+}
+
+export type RancanganEventCreateOrConnectWithoutDisetujuiOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput>
+}
+
+export type RancanganEventCreateManyDisetujuiOlehInputEnvelope = {
+  data: Prisma.RancanganEventCreateManyDisetujuiOlehInput | Prisma.RancanganEventCreateManyDisetujuiOlehInput[]
+  skipDuplicates?: boolean
+}
+
+export type RancanganEventCreateWithoutDitolakOlehInput = {
+  id?: string
+  nama: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
+  grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
+  perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
+}
+
+export type RancanganEventUncheckedCreateWithoutDitolakOlehInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
+}
+
+export type RancanganEventCreateOrConnectWithoutDitolakOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput>
+}
+
+export type RancanganEventCreateManyDitolakOlehInputEnvelope = {
+  data: Prisma.RancanganEventCreateManyDitolakOlehInput | Prisma.RancanganEventCreateManyDitolakOlehInput[]
+  skipDuplicates?: boolean
+}
+
+export type RancanganEventUpsertWithWhereUniqueWithoutDiajukanOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.RancanganEventUpdateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedUpdateWithoutDiajukanOlehInput>
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDiajukanOlehInput>
+}
+
+export type RancanganEventUpdateWithWhereUniqueWithoutDiajukanOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateWithoutDiajukanOlehInput, Prisma.RancanganEventUncheckedUpdateWithoutDiajukanOlehInput>
+}
+
+export type RancanganEventUpdateManyWithWhereWithoutDiajukanOlehInput = {
+  where: Prisma.RancanganEventScalarWhereInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateManyMutationInput, Prisma.RancanganEventUncheckedUpdateManyWithoutDiajukanOlehInput>
+}
+
+export type RancanganEventScalarWhereInput = {
+  AND?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+  OR?: Prisma.RancanganEventScalarWhereInput[]
+  NOT?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
+  id?: Prisma.StringFilter<"RancanganEvent"> | string
+  nama?: Prisma.StringFilter<"RancanganEvent"> | string
+  jenis?: Prisma.StringFilter<"RancanganEvent"> | string
+  peserta?: Prisma.IntFilter<"RancanganEvent"> | number
+  hari?: Prisma.IntFilter<"RancanganEvent"> | number
+  titik?: Prisma.IntFilter<"RancanganEvent"> | number
+  tanggalAcara?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  dasarHarga?: Prisma.StringFilter<"RancanganEvent"> | string
+  gradeKode?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  butir?: Prisma.JsonFilter<"RancanganEvent">
+  versi?: Prisma.IntFilter<"RancanganEvent"> | number
+  perusahaanId?: Prisma.StringFilter<"RancanganEvent"> | string
+  proyekId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  diterapkanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  diterapkanOlehNama?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  penerapan?: Prisma.JsonNullableFilter<"RancanganEvent">
+  dibuatOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  dibuatOlehNama?: Prisma.StringFilter<"RancanganEvent"> | string
+  dibuatPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
+  diubahPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFilter<"RancanganEvent"> | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  diajukanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  disetujuiOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  disetujuiPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  ditolakOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  ditolakPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
+  catatanPenolakan?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+}
+
+export type RancanganEventUpsertWithWhereUniqueWithoutDisetujuiOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.RancanganEventUpdateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedUpdateWithoutDisetujuiOlehInput>
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDisetujuiOlehInput>
+}
+
+export type RancanganEventUpdateWithWhereUniqueWithoutDisetujuiOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateWithoutDisetujuiOlehInput, Prisma.RancanganEventUncheckedUpdateWithoutDisetujuiOlehInput>
+}
+
+export type RancanganEventUpdateManyWithWhereWithoutDisetujuiOlehInput = {
+  where: Prisma.RancanganEventScalarWhereInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateManyMutationInput, Prisma.RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehInput>
+}
+
+export type RancanganEventUpsertWithWhereUniqueWithoutDitolakOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.RancanganEventUpdateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedUpdateWithoutDitolakOlehInput>
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedCreateWithoutDitolakOlehInput>
+}
+
+export type RancanganEventUpdateWithWhereUniqueWithoutDitolakOlehInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateWithoutDitolakOlehInput, Prisma.RancanganEventUncheckedUpdateWithoutDitolakOlehInput>
+}
+
+export type RancanganEventUpdateManyWithWhereWithoutDitolakOlehInput = {
+  where: Prisma.RancanganEventScalarWhereInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateManyMutationInput, Prisma.RancanganEventUncheckedUpdateManyWithoutDitolakOlehInput>
+}
+
 export type RancanganEventCreateWithoutPerusahaanInput = {
   id?: string
   nama: string
@@ -868,13 +1516,23 @@ export type RancanganEventCreateWithoutPerusahaanInput = {
   versi?: number
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventUncheckedCreateWithoutPerusahaanInput = {
@@ -892,10 +1550,20 @@ export type RancanganEventUncheckedCreateWithoutPerusahaanInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventCreateOrConnectWithoutPerusahaanInput = {
@@ -924,31 +1592,6 @@ export type RancanganEventUpdateManyWithWhereWithoutPerusahaanInput = {
   data: Prisma.XOR<Prisma.RancanganEventUpdateManyMutationInput, Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanInput>
 }
 
-export type RancanganEventScalarWhereInput = {
-  AND?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
-  OR?: Prisma.RancanganEventScalarWhereInput[]
-  NOT?: Prisma.RancanganEventScalarWhereInput | Prisma.RancanganEventScalarWhereInput[]
-  id?: Prisma.StringFilter<"RancanganEvent"> | string
-  nama?: Prisma.StringFilter<"RancanganEvent"> | string
-  jenis?: Prisma.StringFilter<"RancanganEvent"> | string
-  peserta?: Prisma.IntFilter<"RancanganEvent"> | number
-  hari?: Prisma.IntFilter<"RancanganEvent"> | number
-  titik?: Prisma.IntFilter<"RancanganEvent"> | number
-  tanggalAcara?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
-  dasarHarga?: Prisma.StringFilter<"RancanganEvent"> | string
-  gradeKode?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
-  butir?: Prisma.JsonFilter<"RancanganEvent">
-  versi?: Prisma.IntFilter<"RancanganEvent"> | number
-  perusahaanId?: Prisma.StringFilter<"RancanganEvent"> | string
-  proyekId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
-  diterapkanPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
-  diterapkanOlehNama?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
-  dibuatOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
-  dibuatOlehNama?: Prisma.StringFilter<"RancanganEvent"> | string
-  dibuatPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
-  diubahPada?: Prisma.DateTimeFilter<"RancanganEvent"> | Date | string
-}
-
 export type RancanganEventCreateWithoutProyekInput = {
   id?: string
   nama: string
@@ -961,13 +1604,23 @@ export type RancanganEventCreateWithoutProyekInput = {
   versi?: number
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventUncheckedCreateWithoutProyekInput = {
@@ -985,10 +1638,20 @@ export type RancanganEventUncheckedCreateWithoutProyekInput = {
   perusahaanId: string
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventCreateOrConnectWithoutProyekInput = {
@@ -1029,13 +1692,23 @@ export type RancanganEventCreateWithoutGradeInput = {
   versi?: number
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventUncheckedCreateWithoutGradeInput = {
@@ -1053,10 +1726,20 @@ export type RancanganEventUncheckedCreateWithoutGradeInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventCreateOrConnectWithoutGradeInput = {
@@ -1097,13 +1780,23 @@ export type RancanganEventCreateWithoutAcuanInput = {
   versi?: number
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+  persetujuan?: Prisma.PersetujuanRancanganCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventUncheckedCreateWithoutAcuanInput = {
@@ -1121,10 +1814,20 @@ export type RancanganEventUncheckedCreateWithoutAcuanInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
 export type RancanganEventCreateOrConnectWithoutAcuanInput = {
@@ -1153,6 +1856,512 @@ export type RancanganEventUpdateManyWithWhereWithoutAcuanInput = {
   data: Prisma.XOR<Prisma.RancanganEventUpdateManyMutationInput, Prisma.RancanganEventUncheckedUpdateManyWithoutAcuanInput>
 }
 
+export type RancanganEventCreateWithoutPersetujuanInput = {
+  id?: string
+  nama: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+  acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
+  grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
+  perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
+  proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
+  diajukanOleh?: Prisma.PenggunaCreateNestedOneWithoutAjukanRancanganEventInput
+  disetujuiOleh?: Prisma.PenggunaCreateNestedOneWithoutSetujuiRancanganEventInput
+  ditolakOleh?: Prisma.PenggunaCreateNestedOneWithoutTolakRancanganEventInput
+}
+
+export type RancanganEventUncheckedCreateWithoutPersetujuanInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type RancanganEventCreateOrConnectWithoutPersetujuanInput = {
+  where: Prisma.RancanganEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutPersetujuanInput, Prisma.RancanganEventUncheckedCreateWithoutPersetujuanInput>
+}
+
+export type RancanganEventUpsertWithoutPersetujuanInput = {
+  update: Prisma.XOR<Prisma.RancanganEventUpdateWithoutPersetujuanInput, Prisma.RancanganEventUncheckedUpdateWithoutPersetujuanInput>
+  create: Prisma.XOR<Prisma.RancanganEventCreateWithoutPersetujuanInput, Prisma.RancanganEventUncheckedCreateWithoutPersetujuanInput>
+  where?: Prisma.RancanganEventWhereInput
+}
+
+export type RancanganEventUpdateToOneWithWhereWithoutPersetujuanInput = {
+  where?: Prisma.RancanganEventWhereInput
+  data: Prisma.XOR<Prisma.RancanganEventUpdateWithoutPersetujuanInput, Prisma.RancanganEventUncheckedUpdateWithoutPersetujuanInput>
+}
+
+export type RancanganEventUpdateWithoutPersetujuanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
+  grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+}
+
+export type RancanganEventUncheckedUpdateWithoutPersetujuanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type RancanganEventCreateManyDiajukanOlehInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type RancanganEventCreateManyDisetujuiOlehInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type RancanganEventCreateManyDitolakOlehInput = {
+  id?: string
+  nama: string
+  jenis: string
+  peserta: number
+  hari: number
+  titik: number
+  tanggalAcara?: Date | string | null
+  dasarHarga?: string
+  gradeKode?: string | null
+  butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: number
+  perusahaanId: string
+  proyekId?: string | null
+  diterapkanPada?: Date | string | null
+  diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: string | null
+  dibuatOlehNama: string
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
+}
+
+export type RancanganEventUpdateWithoutDiajukanOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
+  grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
+}
+
+export type RancanganEventUncheckedUpdateWithoutDiajukanOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
+}
+
+export type RancanganEventUncheckedUpdateManyWithoutDiajukanOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type RancanganEventUpdateWithoutDisetujuiOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
+  grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
+}
+
+export type RancanganEventUncheckedUpdateWithoutDisetujuiOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
+}
+
+export type RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type RancanganEventUpdateWithoutDitolakOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
+  grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
+  perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
+  proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
+}
+
+export type RancanganEventUncheckedUpdateWithoutDitolakOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
+}
+
+export type RancanganEventUncheckedUpdateManyWithoutDitolakOlehInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  peserta?: Prisma.IntFieldUpdateOperationsInput | number
+  hari?: Prisma.IntFieldUpdateOperationsInput | number
+  titik?: Prisma.IntFieldUpdateOperationsInput | number
+  tanggalAcara?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dasarHarga?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeKode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  versi?: Prisma.IntFieldUpdateOperationsInput | number
+  perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
+  proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type RancanganEventCreateManyPerusahaanInput = {
   id?: string
   nama: string
@@ -1168,10 +2377,19 @@ export type RancanganEventCreateManyPerusahaanInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
 }
 
 export type RancanganEventUpdateWithoutPerusahaanInput = {
@@ -1186,13 +2404,23 @@ export type RancanganEventUpdateWithoutPerusahaanInput = {
   versi?: Prisma.IntFieldUpdateOperationsInput | number
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateWithoutPerusahaanInput = {
@@ -1210,10 +2438,20 @@ export type RancanganEventUncheckedUpdateWithoutPerusahaanInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateManyWithoutPerusahaanInput = {
@@ -1231,10 +2469,19 @@ export type RancanganEventUncheckedUpdateManyWithoutPerusahaanInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RancanganEventCreateManyProyekInput = {
@@ -1252,10 +2499,19 @@ export type RancanganEventCreateManyProyekInput = {
   perusahaanId: string
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
 }
 
 export type RancanganEventUpdateWithoutProyekInput = {
@@ -1270,13 +2526,23 @@ export type RancanganEventUpdateWithoutProyekInput = {
   versi?: Prisma.IntFieldUpdateOperationsInput | number
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateWithoutProyekInput = {
@@ -1294,10 +2560,20 @@ export type RancanganEventUncheckedUpdateWithoutProyekInput = {
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateManyWithoutProyekInput = {
@@ -1315,10 +2591,19 @@ export type RancanganEventUncheckedUpdateManyWithoutProyekInput = {
   perusahaanId?: Prisma.StringFieldUpdateOperationsInput | string
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RancanganEventCreateManyGradeInput = {
@@ -1336,10 +2621,19 @@ export type RancanganEventCreateManyGradeInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
 }
 
 export type RancanganEventUpdateWithoutGradeInput = {
@@ -1354,13 +2648,23 @@ export type RancanganEventUpdateWithoutGradeInput = {
   versi?: Prisma.IntFieldUpdateOperationsInput | number
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateWithoutGradeInput = {
@@ -1378,10 +2682,20 @@ export type RancanganEventUncheckedUpdateWithoutGradeInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateManyWithoutGradeInput = {
@@ -1399,10 +2713,19 @@ export type RancanganEventUncheckedUpdateManyWithoutGradeInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RancanganEventCreateManyAcuanInput = {
@@ -1420,10 +2743,19 @@ export type RancanganEventCreateManyAcuanInput = {
   proyekId?: string | null
   diterapkanPada?: Date | string | null
   diterapkanOlehNama?: string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: string | null
   dibuatOlehNama: string
   dibuatPada?: Date | string
   diubahPada?: Date | string
+  statusPersetujuan?: $Enums.StatusPersetujuan
+  diajukanOlehId?: string | null
+  diajukanPada?: Date | string | null
+  disetujuiOlehId?: string | null
+  disetujuiPada?: Date | string | null
+  ditolakOlehId?: string | null
+  ditolakPada?: Date | string | null
+  catatanPenolakan?: string | null
 }
 
 export type RancanganEventUpdateWithoutAcuanInput = {
@@ -1438,13 +2770,23 @@ export type RancanganEventUpdateWithoutAcuanInput = {
   versi?: Prisma.IntFieldUpdateOperationsInput | number
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
+  diajukanOleh?: Prisma.PenggunaUpdateOneWithoutAjukanRancanganEventNestedInput
+  disetujuiOleh?: Prisma.PenggunaUpdateOneWithoutSetujuiRancanganEventNestedInput
+  ditolakOleh?: Prisma.PenggunaUpdateOneWithoutTolakRancanganEventNestedInput
+  persetujuan?: Prisma.PersetujuanRancanganUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateWithoutAcuanInput = {
@@ -1462,10 +2804,20 @@ export type RancanganEventUncheckedUpdateWithoutAcuanInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
 export type RancanganEventUncheckedUpdateManyWithoutAcuanInput = {
@@ -1483,12 +2835,50 @@ export type RancanganEventUncheckedUpdateManyWithoutAcuanInput = {
   proyekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   diterapkanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   diterapkanOlehNama?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penerapan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   dibuatOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusPersetujuan?: Prisma.EnumStatusPersetujuanFieldUpdateOperationsInput | $Enums.StatusPersetujuan
+  diajukanOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diajukanPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+
+/**
+ * Count Type RancanganEventCountOutputType
+ */
+
+export type RancanganEventCountOutputType = {
+  persetujuan: number
+}
+
+export type RancanganEventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  persetujuan?: boolean | RancanganEventCountOutputTypeCountPersetujuanArgs
+}
+
+/**
+ * RancanganEventCountOutputType without action
+ */
+export type RancanganEventCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RancanganEventCountOutputType
+   */
+  select?: Prisma.RancanganEventCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * RancanganEventCountOutputType without action
+ */
+export type RancanganEventCountOutputTypeCountPersetujuanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PersetujuanRancanganWhereInput
+}
 
 
 export type RancanganEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1507,14 +2897,28 @@ export type RancanganEventSelect<ExtArgs extends runtime.Types.Extensions.Intern
   proyekId?: boolean
   diterapkanPada?: boolean
   diterapkanOlehNama?: boolean
+  penerapan?: boolean
   dibuatOlehId?: boolean
   dibuatOlehNama?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
+  statusPersetujuan?: boolean
+  diajukanOlehId?: boolean
+  diajukanPada?: boolean
+  disetujuiOlehId?: boolean
+  disetujuiPada?: boolean
+  ditolakOlehId?: boolean
+  ditolakPada?: boolean
+  catatanPenolakan?: boolean
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.RancanganEvent$proyekArgs<ExtArgs>
+  diajukanOleh?: boolean | Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>
+  disetujuiOleh?: boolean | Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>
+  ditolakOleh?: boolean | Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>
+  persetujuan?: boolean | Prisma.RancanganEvent$persetujuanArgs<ExtArgs>
+  _count?: boolean | Prisma.RancanganEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rancanganEvent"]>
 
 export type RancanganEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1533,14 +2937,26 @@ export type RancanganEventSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   proyekId?: boolean
   diterapkanPada?: boolean
   diterapkanOlehNama?: boolean
+  penerapan?: boolean
   dibuatOlehId?: boolean
   dibuatOlehNama?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
+  statusPersetujuan?: boolean
+  diajukanOlehId?: boolean
+  diajukanPada?: boolean
+  disetujuiOlehId?: boolean
+  disetujuiPada?: boolean
+  ditolakOlehId?: boolean
+  ditolakPada?: boolean
+  catatanPenolakan?: boolean
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.RancanganEvent$proyekArgs<ExtArgs>
+  diajukanOleh?: boolean | Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>
+  disetujuiOleh?: boolean | Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>
+  ditolakOleh?: boolean | Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>
 }, ExtArgs["result"]["rancanganEvent"]>
 
 export type RancanganEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1559,14 +2975,26 @@ export type RancanganEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   proyekId?: boolean
   diterapkanPada?: boolean
   diterapkanOlehNama?: boolean
+  penerapan?: boolean
   dibuatOlehId?: boolean
   dibuatOlehNama?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
+  statusPersetujuan?: boolean
+  diajukanOlehId?: boolean
+  diajukanPada?: boolean
+  disetujuiOlehId?: boolean
+  disetujuiPada?: boolean
+  ditolakOlehId?: boolean
+  ditolakPada?: boolean
+  catatanPenolakan?: boolean
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.RancanganEvent$proyekArgs<ExtArgs>
+  diajukanOleh?: boolean | Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>
+  disetujuiOleh?: boolean | Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>
+  ditolakOleh?: boolean | Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>
 }, ExtArgs["result"]["rancanganEvent"]>
 
 export type RancanganEventSelectScalar = {
@@ -1585,30 +3013,50 @@ export type RancanganEventSelectScalar = {
   proyekId?: boolean
   diterapkanPada?: boolean
   diterapkanOlehNama?: boolean
+  penerapan?: boolean
   dibuatOlehId?: boolean
   dibuatOlehNama?: boolean
   dibuatPada?: boolean
   diubahPada?: boolean
+  statusPersetujuan?: boolean
+  diajukanOlehId?: boolean
+  diajukanPada?: boolean
+  disetujuiOlehId?: boolean
+  disetujuiPada?: boolean
+  ditolakOlehId?: boolean
+  ditolakPada?: boolean
+  catatanPenolakan?: boolean
 }
 
-export type RancanganEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "jenis" | "peserta" | "hari" | "titik" | "tanggalAcara" | "dasarHarga" | "gradeKode" | "butir" | "versi" | "perusahaanId" | "proyekId" | "diterapkanPada" | "diterapkanOlehNama" | "dibuatOlehId" | "dibuatOlehNama" | "dibuatPada" | "diubahPada", ExtArgs["result"]["rancanganEvent"]>
+export type RancanganEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "jenis" | "peserta" | "hari" | "titik" | "tanggalAcara" | "dasarHarga" | "gradeKode" | "butir" | "versi" | "perusahaanId" | "proyekId" | "diterapkanPada" | "diterapkanOlehNama" | "penerapan" | "dibuatOlehId" | "dibuatOlehNama" | "dibuatPada" | "diubahPada" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["rancanganEvent"]>
 export type RancanganEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.RancanganEvent$proyekArgs<ExtArgs>
+  diajukanOleh?: boolean | Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>
+  disetujuiOleh?: boolean | Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>
+  ditolakOleh?: boolean | Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>
+  persetujuan?: boolean | Prisma.RancanganEvent$persetujuanArgs<ExtArgs>
+  _count?: boolean | Prisma.RancanganEventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RancanganEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.RancanganEvent$proyekArgs<ExtArgs>
+  diajukanOleh?: boolean | Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>
+  disetujuiOleh?: boolean | Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>
+  ditolakOleh?: boolean | Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>
 }
 export type RancanganEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
   proyek?: boolean | Prisma.RancanganEvent$proyekArgs<ExtArgs>
+  diajukanOleh?: boolean | Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>
+  disetujuiOleh?: boolean | Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>
+  ditolakOleh?: boolean | Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>
 }
 
 export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1618,6 +3066,10 @@ export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
     grade: Prisma.$GradeEventPayload<ExtArgs> | null
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     proyek: Prisma.$ProyekPayload<ExtArgs> | null
+    diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
+    disetujuiOleh: Prisma.$PenggunaPayload<ExtArgs> | null
+    ditolakOleh: Prisma.$PenggunaPayload<ExtArgs> | null
+    persetujuan: Prisma.$PersetujuanRancanganPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1638,10 +3090,27 @@ export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
     proyekId: string | null
     diterapkanPada: Date | null
     diterapkanOlehNama: string | null
+    /**
+     * Yang ditulis saat diterapkan (baris anggaran dan grade proyek), pembanding saat penerapan dibatalkan. Null = belum
+     * diterapkan, atau diterapkan sebelum alur persetujuan ada (tidak bisa dibatalkan sekaligus)
+     */
+    penerapan: runtime.JsonValue | null
     dibuatOlehId: string | null
     dibuatOlehNama: string
     dibuatPada: Date
     diubahPada: Date
+    /**
+     * Persetujuan Pemilik (src/lib/aksi/acuanEvent.ts). DITOLAK = dikembalikan dengan catatan, boleh diubah lagi.
+     * DISETUJUI selalu punya baris PersetujuanRancangan; yang berlaku adalah versi terbesar.
+     */
+    statusPersetujuan: $Enums.StatusPersetujuan
+    diajukanOlehId: string | null
+    diajukanPada: Date | null
+    disetujuiOlehId: string | null
+    disetujuiPada: Date | null
+    ditolakOlehId: string | null
+    ditolakPada: Date | null
+    catatanPenolakan: string | null
   }, ExtArgs["result"]["rancanganEvent"]>
   composites: {}
 }
@@ -2040,6 +3509,10 @@ export interface Prisma__RancanganEventClient<T, Null = never, ExtArgs extends r
   grade<T extends Prisma.RancanganEvent$gradeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RancanganEvent$gradeArgs<ExtArgs>>): Prisma.Prisma__GradeEventClient<runtime.Types.Result.GetResult<Prisma.$GradeEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   perusahaan<T extends Prisma.PerusahaanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerusahaanDefaultArgs<ExtArgs>>): Prisma.Prisma__PerusahaanClient<runtime.Types.Result.GetResult<Prisma.$PerusahaanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   proyek<T extends Prisma.RancanganEvent$proyekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RancanganEvent$proyekArgs<ExtArgs>>): Prisma.Prisma__ProyekClient<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  diajukanOleh<T extends Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RancanganEvent$diajukanOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  disetujuiOleh<T extends Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RancanganEvent$disetujuiOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ditolakOleh<T extends Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RancanganEvent$ditolakOlehArgs<ExtArgs>>): Prisma.Prisma__PenggunaClient<runtime.Types.Result.GetResult<Prisma.$PenggunaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  persetujuan<T extends Prisma.RancanganEvent$persetujuanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RancanganEvent$persetujuanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersetujuanRancanganPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2084,10 +3557,19 @@ export interface RancanganEventFieldRefs {
   readonly proyekId: Prisma.FieldRef<"RancanganEvent", 'String'>
   readonly diterapkanPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
   readonly diterapkanOlehNama: Prisma.FieldRef<"RancanganEvent", 'String'>
+  readonly penerapan: Prisma.FieldRef<"RancanganEvent", 'Json'>
   readonly dibuatOlehId: Prisma.FieldRef<"RancanganEvent", 'String'>
   readonly dibuatOlehNama: Prisma.FieldRef<"RancanganEvent", 'String'>
   readonly dibuatPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
   readonly diubahPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
+  readonly statusPersetujuan: Prisma.FieldRef<"RancanganEvent", 'StatusPersetujuan'>
+  readonly diajukanOlehId: Prisma.FieldRef<"RancanganEvent", 'String'>
+  readonly diajukanPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
+  readonly disetujuiOlehId: Prisma.FieldRef<"RancanganEvent", 'String'>
+  readonly disetujuiPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
+  readonly ditolakOlehId: Prisma.FieldRef<"RancanganEvent", 'String'>
+  readonly ditolakPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
+  readonly catatanPenolakan: Prisma.FieldRef<"RancanganEvent", 'String'>
 }
     
 
@@ -2524,6 +4006,87 @@ export type RancanganEvent$proyekArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.ProyekInclude<ExtArgs> | null
   where?: Prisma.ProyekWhereInput
+}
+
+/**
+ * RancanganEvent.diajukanOleh
+ */
+export type RancanganEvent$diajukanOlehArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Pengguna
+   */
+  select?: Prisma.PenggunaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Pengguna
+   */
+  omit?: Prisma.PenggunaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PenggunaInclude<ExtArgs> | null
+  where?: Prisma.PenggunaWhereInput
+}
+
+/**
+ * RancanganEvent.disetujuiOleh
+ */
+export type RancanganEvent$disetujuiOlehArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Pengguna
+   */
+  select?: Prisma.PenggunaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Pengguna
+   */
+  omit?: Prisma.PenggunaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PenggunaInclude<ExtArgs> | null
+  where?: Prisma.PenggunaWhereInput
+}
+
+/**
+ * RancanganEvent.ditolakOleh
+ */
+export type RancanganEvent$ditolakOlehArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Pengguna
+   */
+  select?: Prisma.PenggunaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Pengguna
+   */
+  omit?: Prisma.PenggunaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PenggunaInclude<ExtArgs> | null
+  where?: Prisma.PenggunaWhereInput
+}
+
+/**
+ * RancanganEvent.persetujuan
+ */
+export type RancanganEvent$persetujuanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PersetujuanRancangan
+   */
+  select?: Prisma.PersetujuanRancanganSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PersetujuanRancangan
+   */
+  omit?: Prisma.PersetujuanRancanganOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PersetujuanRancanganInclude<ExtArgs> | null
+  where?: Prisma.PersetujuanRancanganWhereInput
+  orderBy?: Prisma.PersetujuanRancanganOrderByWithRelationInput | Prisma.PersetujuanRancanganOrderByWithRelationInput[]
+  cursor?: Prisma.PersetujuanRancanganWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PersetujuanRancanganScalarFieldEnum | Prisma.PersetujuanRancanganScalarFieldEnum[]
 }
 
 /**
