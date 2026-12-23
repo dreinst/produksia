@@ -170,6 +170,9 @@ async function utama() {
   const lanjut = await tanya("PEMILIK", "kalau tahun lalu?");
   assert.match(lanjut.teks, /Bintang Selatan.*31 Desember|cocok.*31 Desember/);
   assert.ok(kirimanKimi.length === 1 && !/Bintang|Rp /.test(kirimanKimi[0].slice(kirimanKimi[0].indexOf('"role":"user"'))), "konteks memuat nama atau angka");
+  // pertanyaan lengkap tidak terpengaruh konteks, walau Kimi mengaku melanjutkan
+  balas = pilih({ alat: "piutang", fokus: "total", lanjut: true });
+  assert.ok(!/Bintang/.test((await tanya("PEMILIK", "total piutang berapa")).teks), "konteks terbawa ke pertanyaan lengkap");
   kirimanKimi.length = 0;
   await tanya("SUPERADMIN", "kalau tahun lalu?", { sesi: { ...sesiUji("SUPERADMIN"), kunci: async () => "sesi-baru" } });
   assert.ok(!kirimanKimi.some((b) => /konteks\\":\{/.test(b)), "konteks sesi lain terbaca");

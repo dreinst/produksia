@@ -69,7 +69,10 @@ const cocok = (nama: string, cari: string) => {
   return kata(cari).every((k) => n.includes(k));
 };
 const tanggalPeriode = (p: PeriodeData) => bacaPeriode({ dari: p.dari, sampai: p.sampai });
-const q = (o: Record<string, string>) => `?${new URLSearchParams(Object.entries(o).filter(([, v]) => v))}`;
+const q = (o: Record<string, string>) => {
+  const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
+  return s && `?${s}`;
+};
 const rentangTautan = (k: KonteksAlat) => ({ dari: k.periode.dari, sampai: k.periode.sampai });
 const baris = <T,>(xs: T[], nama: (x: T) => string, nilai: (x: T) => Desimal | number, teks?: (x: T) => string, waktu?: (x: T) => Date | null): Baris[] =>
   xs.map((x) => ({ nama: bersihNama(nama(x)), nilai: D(nilai(x)).toNumber(), teks: teks ? teks(x) : rp(nilai(x)), waktu: waktu?.(x)?.getTime() }));
@@ -182,12 +185,12 @@ async function penjualan(k: KonteksAlat): Promise<IsiAlat> {
   const pilih = r.perPelanggan.filter((x) => cocok(x.nama, k.p.cari) && (!k.p.cari || x.id !== null)), jumlahFaktur = pilih.reduce((n, x) => n + x.jumlahFaktur, 0);
   return {
     fakta: {
-      total: uangnya(k.p.cari && pilih.length === 1 ? `Pendapatan dari ${bersihNama(pilih[0].nama)}` : k.p.cari ? "Pendapatan dari klien yang cocok" : "Pendapatan penjualan", k.p.cari ? jumlahkan(pilih.map((x) => x.bersih)) : r.total),
+      total: uangnya(k.p.cari && pilih.length === 1 ? `Pendapatan dari ${bersihNama(pilih[0].nama)}` : k.p.cari ? "Pendapatan dari klien yang cocok" : "Pendapatan menurut faktur", k.p.cari ? jumlahkan(pilih.map((x) => x.bersih)) : r.total),
       jumlah_faktur: banyak("Faktur penjualan", k.p.cari ? jumlahFaktur : r.jumlahFaktur, "faktur"),
       jumlah_pihak: banyak("Klien yang ditagih", pilih.filter((x) => x.id !== null && x.jumlahFaktur > 0).length, "klien"),
     },
     pendamping: ["jumlah_faktur", "jumlah_pihak"],
-    daftar: { judul: "Pendapatan", kepala: ["Klien", "Pendapatan"], baris: baris(pilih.filter((x) => x.id !== null), (x) => x.nama, (x) => x.bersih) },
+    daftar: { judul: "Pendapatan menurut faktur", kepala: ["Klien", "Pendapatan"], baris: baris(pilih.filter((x) => x.id !== null), (x) => x.nama, (x) => x.bersih) },
     kosong: pilih.length ? undefined : k.p.cari ? "Tidak ada penjualan ke klien yang cocok" : "Belum ada penjualan yang tercatat",
   };
 }
@@ -395,7 +398,7 @@ export const SIFAT: Record<NamaAlat, SifatAlat> = {
   saldo_kas: { hak: HAK_BUKU, halaman: "Arus Kas", waktu: "titik", perPerusahaan: true, fokus: ["saldo"], tautan: (k) => `/buku-besar/arus-kas${q(rentangTautan(k))}`, jalan: saldoKas },
   piutang: { hak: HAK_BUKU, halaman: "Laporan Piutang", waktu: "titik", perPerusahaan: true, fokus: ["total", "jatuh_tempo", "jumlah_faktur", "jumlah_pihak"], tautan: (k) => `/laporan/piutang${q({ sampai: k.periode.sampai })}`, jalan: rekanan("piutang") },
   utang: { hak: HAK_BUKU, halaman: "Laporan Hutang", waktu: "titik", perPerusahaan: true, fokus: ["total", "jatuh_tempo", "jumlah_faktur", "jumlah_pihak"], tautan: (k) => `/laporan/hutang${q({ sampai: k.periode.sampai })}`, jalan: rekanan("utang") },
-  penjualan: { hak: HAK_BUKU, halaman: "Ringkasan Pendapatan", waktu: "rentang", perPerusahaan: true, fokus: ["total", "jumlah_faktur", "jumlah_pihak"], tautan: (k) => `/laporan/pendapatan${q(rentangTautan(k))}`, jalan: penjualan },
+  penjualan: { hak: HAK_BUKU, halaman: "Ringkasan Pendapatan", waktu: "rentang", perPerusahaan: true, fokus: ["total", "jumlah_faktur", "jumlah_pihak"], tautan: (k) => `/laporan/pendapatan${q({ ...rentangTautan(k), basis: "akrual" })}`, jalan: penjualan },
   pembelian: { hak: ["faktur-pembelian.lihat"], halaman: "Faktur Pembelian", waktu: "rentang", perPerusahaan: true, fokus: ["total", "jumlah_faktur", "jumlah_pihak"], tautan: () => "/pembelian/faktur", jalan: pembelian },
   stok: { hak: ["persediaan.lihat", "buku-besar.lihat"], halaman: "Stok per Gudang", waktu: "kini", perPerusahaan: true, fokus: ["jumlah", "nilai", "menipis", "jenis"], tautan: (k) => `/persediaan${q({ q: k.p.cari })}`, jalan: stok },
   proyek: { hak: ["anggaran-proyek.lihat"], halaman: "Keuangan Proyek", waktu: "rentang", perPerusahaan: true, fokus: ["jumlah", "kontrak", "anggaran", "aktual", "margin", "margin_persen", "ditagih", "diterima", "piutang"], tautan: (k) => `/proyek/keuangan${q({ q: k.p.cari, status: k.p.status })}`, jalan: proyek },

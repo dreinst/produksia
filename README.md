@@ -95,6 +95,8 @@ Database: `produksia`, koneksi diatur lewat `.env` (`DATABASE_URL`). Tidak ada k
 
 Leo bisa memakai AI Kimi bila `KIMI_URL` (alamat jembatan bergaya OpenAI, tanpa `/v1`) dan `KIMI_KUNCI` diisi di server. Tanpa salah satunya, Leo menjawab dari panduan saja. Yang dikirim ke Kimi hanya percakapan yang sudah disamarkan dan panduan menurut hak penanya, tanpa data transaksi. Batasnya 10 pertanyaan per menit dan 150 per hari untuk tiap pengguna, dan tiga permintaan bersamaan. Uji: `npx tsx skrip/uji-leo-ai.ts` (server tiruan), ukur dengan Kimi sungguhan: `skrip/ukur-leo-ai.ts`.
 
+Superadmin dan Pemilik juga bisa bertanya angka ke Leo ("laba bulan ini berapa"). Kimi hanya memilih alat baca dari daftar tetap (`src/lib/ai/alatData.ts`); server memeriksa hak dan perusahaan, membacanya di transaksi hanya baca, lalu menulis angka dan tautannya sendiri. Hasil alat tidak dikirim ke Kimi. Pemakaiannya tercatat di Log Aktivitas (modul Leo membaca data) tanpa isi percakapan. Uji: isi basis data yang namanya memuat `leo_data` dengan `npx tsx skrip/isi-contoh-data-leo.ts`, lalu `npx tsx skrip/uji-leo-data.ts`.
+
 ### Menjalankan
 
 ```bash
