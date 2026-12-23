@@ -84,6 +84,26 @@ async function main() {
     pastikan(skrip("satukan-pemasok", "--batal").kode === 0 && (await potret()) === sesudah, "rencana batal tidak menulis");
     pastikan(skrip("satukan-pemasok", "--batal", "--terapkan").kode === 0 && (await potret()) === awal, "batal mengembalikan semua baris persis");
 
+    console.log("=== 4a. Batal sebagian dan dokumen baru ===");
+    const dua = [...DAFTAR, { nama: `${AWALAN} Delta`, bidang: "tenda", gabung: [`${AWALAN} Delta`] }];
+    skrip("satukan-pemasok", daftar(dua), "--terapkan");
+    await db.pemasok.update({ where: { id: u.delta }, data: { telepon: "0877" } });
+    await db.fakturPembelian.create({ data: { nomor: `${AWALAN}-FB2`, pemasokId: u.omega } });
+    const sebelumRencana = await potret(), rencanaBatal = skrip("satukan-pemasok", "--batal");
+    pastikan(rencanaBatal.kode === 0 && /TERHALANG UJSP-4 .*sudah diubah sesudah penyatuan \(telepon\)/.test(rencanaBatal.teks) && (await potret()) === sebelumRencana, "rencana batal menyebut pemasok yang terhalang dan alasannya");
+    pastikan(/PERINGATAN UJSP-2 .*1 FakturPembelian baru \(UJSP-FB2\).*OMEGA \+ Trans/.test(rencanaBatal.teks) && !rencanaBatal.teks.includes("PesananPembelian baru"), "rencana batal memperingatkan faktur baru saja, bukan dokumen lama");
+    const sebagian = skrip("satukan-pemasok", "--batal", "--terapkan"), delta = await db.pemasok.findUniqueOrThrow({ where: { id: u.delta } });
+    pastikan(sebagian.kode === 0 && (await db.pemasok.count({ where: { kode: { startsWith: AWALAN } } })) === 4 && delta.telepon === "0877" && delta.bidang === "tenda", "yang lain dikembalikan, ubahan orang tidak ditimpa");
+    await db.fakturPembelian.delete({ where: { nomor: `${AWALAN}-FB2` } });
+    await db.pemasok.update({ where: { id: u.delta }, data: { telepon: null } });
+    pastikan(skrip("satukan-pemasok", "--batal", "--terapkan").kode === 0 && (await potret()) === awal, "sisanya bisa dibatalkan sesudah penghalangnya hilang, isinya kembali persis");
+    skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
+    const pemakaiKode = await db.pemasok.create({ data: { kode: `${AWALAN}-3`, nama: `${AWALAN} Pemakai Kode` } }), kodeTerpakai = skrip("satukan-pemasok", "--batal", "--terapkan");
+    pastikan(kodeTerpakai.kode === 1 && kodeTerpakai.teks.includes(`kode lama ${AWALAN}-3 sudah dipakai`), "kode lama yang sudah dipakai disebut sebagai penghalang, tanpa galat mentah");
+    await db.pemasok.delete({ where: { id: pemakaiKode.id } });
+    skrip("satukan-pemasok", "--batal", "--terapkan");
+    pastikan((await potret()) === awal, "keadaan awal kembali");
+
     console.log("=== 4b. Nama kembar lewat formulir dan ganti nama ===");
     const isian = (n: string, nama: string, lain: Record<string, string> = {}) => formulir({ kode: `${AWALAN}-${n}`, nama, ...lain });
     const namaKembar = async (nama: string) => (await db.pemasok.findMany({ where: { kode: { startsWith: AWALAN } } })).filter((p) => kunciNamaPemasok(p.nama) === kunciNamaPemasok(nama)).length;
