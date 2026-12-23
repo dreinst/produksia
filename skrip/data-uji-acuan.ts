@@ -2,6 +2,7 @@ import type { Prisma } from "../src/prisma-klien/client";
 import { db } from "../src/lib/db";
 import { formulir } from "./bantuan";
 import type { IsiAcuan } from "../src/lib/acuanEvent";
+import type { IsiContohRab } from "../src/lib/tabelRab";
 
 /*
  * Data buatan untuk uji acuan event (uji-acuan-event.ts, uji-persetujuan-acuan.ts, dan asap-acuan-event.ts). Semua angka karangan dan sengaja
@@ -32,9 +33,26 @@ export const ACUAN_UJI: IsiAcuan = {
   ceklis: [{ teks: "Ceklis uji", dasar: "usulan" }],
 };
 /** Teks harga yang tidak boleh muncul di respons peran tanpa NET (angka mentah dan yang sudah diformat). */
+/** Id cuid bisa memuat deretan angka yang kebetulan sama dengan harga uji, jadi dibuang sebelum harga dicari di respons. */
+export const tanpaId = (teks: string) => teks.replace(/\bc[a-z0-9]{24}\b/g, "[id]");
 export const HARGA_RAHASIA = ["70013", "71027", "72041", "90007", "700031", "1400062", "2100093", "7700013", "77000171", "616161", "626262", "636363", "646464"].flatMap((a) => [a, Number(a).toLocaleString("id-ID"), Number(a).toLocaleString("en-US")]);
 
 export const formRancangan = (nama = `${AWALAN} Rancangan`) => formulir({ jenis: JENIS_UJI, nama, peserta: 1000, hari: 2, titik: 5, tanggalAcara: "2027-05-09" });
+
+/** RAB contoh karangan: empat barang, satu tanpa NET, satu ber-NET 0 yang sudah menjadi null, dan satu yang perlu dicek. */
+export const KUNCI_CONTOH = "ujae-contoh";
+const barang = (deskripsi: string, qty: number, satuan: string, freq: number, satuanFreq: string, netSatuan: number | null, jualLama: number | null, lain: Partial<IsiContohRab["bagian"][number]["barang"][number]> = {}) => ({ deskripsi, ukuran: "", qty, satuan, freq, satuanFreq, vendor: "", kategori: `${AWALAN} Produksi`, catatan: "", netSatuan, jualLama, cek: "", ...lain });
+export const CONTOH_UJI: IsiContohRab = {
+  bagian: [
+    { judul: "Area start uji", barang: [barang("Gerbang rigging uji", 2, "Unit", 3, "Hari", 616161, 646464, { ukuran: "6*4 M", vendor: `${AWALAN} Vendor Satu`, cek: "NET sel uji 7700013 perlu dicek" }), barang("Medali finisher uji", 1000, "Pcs", 1, "Event", 70013, 90007)] },
+    { judul: "Kru uji", barang: [barang("Marshal rute uji", 12, "Orang", 2.5, "Hari", 71027, null, { kategori: `${AWALAN} Kru`, catatan: "Isi: 10 rute, 2 cadangan" }), barang("Medis siaga uji", 1, "Paket", 1, "Event", null, null)] },
+  ],
+};
+export async function isiContohUji() {
+  const dasar = { jenis: JENIS_UJI, tanggal: "2026-03", peserta: 1000, hari: 3, titik: 10, sidik: "uji" };
+  await db.contohRab.create({ data: { ...dasar, kunci: KUNCI_CONTOH, nama: `${AWALAN} RAB Contoh`, jumlahBarang: 4, barangBerNet: 3, tanda: "Tanda uji rahasia", isi: CONTOH_UJI } });
+}
+export const formTabel = (contoh: string, nama = `${AWALAN} Tabel`) => formulir({ jenis: JENIS_UJI, contoh, nama, peserta: 500, hari: 2, titik: 5, tanggalAcara: "2027-05-09" });
 
 export async function bersihkanAcuanUji() {
   const proyek = (await db.proyek.findMany({ where: { kode: { startsWith: AWALAN } }, select: { id: true } })).map((p) => p.id);
@@ -46,6 +64,7 @@ export async function bersihkanAcuanUji() {
   });
   await db.notifikasi.deleteMany({ where: { judul: { contains: AWALAN } } });
   await db.rancanganEvent.deleteMany({ where: { jenis: JENIS_UJI } });
+  await db.contohRab.deleteMany({ where: { kunci: { startsWith: KUNCI_CONTOH } } });
   await db.acuanEvent.deleteMany({ where: { jenis: JENIS_UJI } });
   await db.pemasok.deleteMany({ where: { kode: { startsWith: AWALAN } } });
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { startsWith: AWALAN } }, { entitasId: { in: proyek } }] } });

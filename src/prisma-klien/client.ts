@@ -685,6 +685,13 @@ export type GradeProyek = Prisma.GradeProyekModel
  */
 export type AcuanEvent = Prisma.AcuanEventModel
 /**
+ * Model ContohRab
+ * RAB acara lama baris per baris (src/lib/tabelRab.ts), titik awal rancangan berbentuk tabel. `isi` memuat NET dan harga
+ * jual lama, dan `tanda` serta `barangBerNet` memuat keterangan harga, jadi ketiganya hanya untuk pemegang
+ * grade-event.kelola. Dimuat dari berkas di luar repo lewat skrip/impor-contoh-rab.ts.
+ */
+export type ContohRab = Prisma.ContohRabModel
+/**
  * Model RancanganEvent
  * Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
  * peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.

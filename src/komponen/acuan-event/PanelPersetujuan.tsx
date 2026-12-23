@@ -12,7 +12,7 @@ import { PANJANG_CATATAN_KEMBALI } from "@/lib/acuanEvent";
  * `terap` hanya dikirim server ke pemegang grade-event.kelola, karena memuat total anggaran proyek dan grade.
  */
 
-export type ProyekTujuan = { id: string; kode: string; nama: string; baris: number; total: number };
+export type ProyekTujuan = { id: string; kode: string; nama: string; baris: number; total: number; nilaiKontrak: number | null };
 export type Persetujuan = {
   status: "DRAFT" | "MENUNGGU" | "DISETUJUI" | "DITOLAK";
   /** "Nama, 23 Des 2026 14.05"; null = belum pernah */
@@ -26,7 +26,7 @@ export type Persetujuan = {
 
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
 
-function Terapkan({ id, versi, terap, terpilih }: { id: string; versi: number; terap: NonNullable<Persetujuan["terap"]>; terpilih: number }) {
+function Terapkan({ id, versi, terap, terpilih, grandTotal }: { id: string; versi: number; terap: NonNullable<Persetujuan["terap"]>; terpilih: number; grandTotal?: number }) {
   const [pilihan, setPilihan] = useState("");
   const tujuan = terap.proyek.find((p) => p.id === pilihan);
   if (terap.proyek.length === 0) return <p className="redup">Belum ada proyek {terap.perusahaan} yang berjalan atau ditunda, jadi rancangan ini belum bisa diterapkan.</p>;
@@ -51,13 +51,18 @@ function Terapkan({ id, versi, terap, terpilih }: { id: string; versi: number; t
         </dl>
       )}
       {tujuan && tujuan.baris > 0 && <p role="note" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Proyek ini sudah punya anggaran. Baris lama tidak diubah, jadi totalnya bertambah.</p>}
+      {tujuan && grandTotal !== undefined && (
+        <p role="note" className="text-sm text-slate-700" data-panel="nilai-kontrak">
+          Yang masuk anggaran hanya biaya tiap barang, tanpa Management Fee dan PPN. Nilai kontrak tidak diubah: di proyek ini {tujuan.nilaiKontrak === null ? "belum diisi" : rp(tujuan.nilaiKontrak)}, sedangkan Grand Total rancangan {rp(grandTotal)}.
+        </p>
+      )}
       {terap.grade && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="pasangGrade" defaultChecked className="h-5 w-5" />Tetapkan juga grade {terap.grade} untuk proyek ini</label>}
       <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Terapkan ke anggaran</button>
     </FormulirAksi>
   );
 }
 
-export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, pemeriksa, total }: { id: string; versi: number; data: Persetujuan; berubah: boolean; terpilih: number; pemeriksa: boolean; total: number | null }) {
+export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, pemeriksa, total, grandTotal, sebutan = "kebutuhan" }: { id: string; versi: number; data: Persetujuan; berubah: boolean; terpilih: number; pemeriksa: boolean; total: number | null; /** Hanya untuk rancangan berbentuk tabel. */ grandTotal?: number; sebutan?: string }) {
   const { status, diterapkan, terap } = data;
   const lama = !!diterapkan && status !== "DISETUJUI";
   const [judul, teks] = diterapkan
@@ -65,7 +70,7 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
     : status === "DISETUJUI"
       ? ["Disetujui", `Disetujui ${data.disetujui}. Harga dan isinya terkunci.`]
       : status === "MENUNGGU"
-        ? ["Menunggu persetujuan Pemilik", pemeriksa ? `Diajukan ${data.diajukan}. Periksa kebutuhan dan harganya, lalu setujui atau kembalikan.` : `Diajukan ${data.diajukan}. Selama diperiksa, isinya tidak bisa diubah.`]
+        ? ["Menunggu persetujuan Pemilik", pemeriksa ? `Diajukan ${data.diajukan}. Periksa ${sebutan} dan harganya, lalu setujui atau kembalikan.` : `Diajukan ${data.diajukan}. Selama diperiksa, isinya tidak bisa diubah.`]
         : status === "DITOLAK"
           ? ["Dikembalikan Pemilik", `Dikembalikan ${data.dikembalikan}. Betulkan sesuai catatan, lalu ajukan lagi.`]
           : ["Draf", pemeriksa ? "Pilih grade dan periksa harganya, lalu setujui." : "Kalau sudah lengkap, ajukan ke owner untuk disetujui."];
@@ -83,13 +88,13 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
       {berubah && (bisaAjukan || bisaSetujui) ? <p className="redup">Simpan perubahan dulu, sesudah itu rancangan bisa {pemeriksa ? "disetujui" : "diajukan"}.</p> : (
         <>
           {bisaAjukan && (
-            <FormulirAksi aksi={ajukanRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Ajukan ${terpilih} kebutuhan ke owner? Selama diperiksa, rancangan tidak bisa diubah.`}>
+            <FormulirAksi aksi={ajukanRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Ajukan ${terpilih} ${sebutan} ke owner? Selama diperiksa, rancangan tidak bisa diubah.`}>
               <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">{status === "DITOLAK" ? "Ajukan lagi ke owner" : "Ajukan ke owner"}</button>
             </FormulirAksi>
           )}
           {bisaSetujui && (total === null ? <p className="redup">Pilih grade di bawah lalu simpan. Tombol setujui muncul sesudah itu.</p> : (
-            <FormulirAksi aksi={setujuiRancanganFormulir.bind(null, id, versi, total)} pesanKonfirmasi={`Setujui dengan total harga jual ${rp(total)}? Harga ini dikunci dan terlihat oleh Admin.`}>
-              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Setujui, {rp(total)}</button>
+            <FormulirAksi aksi={setujuiRancanganFormulir.bind(null, id, versi, total)} pesanKonfirmasi={`Setujui dengan total harga jual ${rp(total)}${grandTotal === undefined ? "" : `, Grand Total ${rp(grandTotal)}`}? Harga ini dikunci dan terlihat oleh Admin.`}>
+              <button type="submit" className="tombol tombol-utama min-h-11 w-full sm:w-auto sm:self-start">Setujui, {rp(grandTotal ?? total)}</button>
             </FormulirAksi>
           ))}
         </>
@@ -115,7 +120,7 @@ export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, p
         <>
           <div className="space-y-3 border-t border-slate-200 pt-4" data-panel="terapkan">
             <h3 className="text-sm font-semibold text-slate-900">Terapkan ke anggaran proyek</h3>
-            <Terapkan id={id} versi={versi} terap={terap} terpilih={terpilih} />
+            <Terapkan id={id} versi={versi} terap={terap} terpilih={terpilih} grandTotal={grandTotal} />
           </div>
           <FormulirAksi aksi={revisiRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi="Buka untuk revisi? Persetujuan ini gugur dan rancangan harus disetujui lagi. Riwayatnya tetap tersimpan." className="border-t border-slate-200 pt-4">
             <button type="submit" className="tombol tombol-garis min-h-11 w-full sm:w-auto sm:self-start">Buka untuk revisi</button>

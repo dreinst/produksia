@@ -36,6 +36,10 @@ export type PersetujuanRancanganAvgAggregateOutputType = {
   marginPersen: runtime.Decimal | null
   totalNet: runtime.Decimal | null
   totalHarga: runtime.Decimal | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
+  totalFee: runtime.Decimal | null
+  totalPpn: runtime.Decimal | null
 }
 
 export type PersetujuanRancanganSumAggregateOutputType = {
@@ -46,6 +50,10 @@ export type PersetujuanRancanganSumAggregateOutputType = {
   marginPersen: runtime.Decimal | null
   totalNet: runtime.Decimal | null
   totalHarga: runtime.Decimal | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
+  totalFee: runtime.Decimal | null
+  totalPpn: runtime.Decimal | null
 }
 
 export type PersetujuanRancanganMinAggregateOutputType = {
@@ -62,6 +70,10 @@ export type PersetujuanRancanganMinAggregateOutputType = {
   marginPersen: runtime.Decimal | null
   totalNet: runtime.Decimal | null
   totalHarga: runtime.Decimal | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
+  totalFee: runtime.Decimal | null
+  totalPpn: runtime.Decimal | null
   disetujuiOlehId: string | null
   disetujuiOlehNama: string | null
   disetujuiPada: Date | null
@@ -81,6 +93,10 @@ export type PersetujuanRancanganMaxAggregateOutputType = {
   marginPersen: runtime.Decimal | null
   totalNet: runtime.Decimal | null
   totalHarga: runtime.Decimal | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
+  totalFee: runtime.Decimal | null
+  totalPpn: runtime.Decimal | null
   disetujuiOlehId: string | null
   disetujuiOlehNama: string | null
   disetujuiPada: Date | null
@@ -101,6 +117,11 @@ export type PersetujuanRancanganCountAggregateOutputType = {
   butir: number
   totalNet: number
   totalHarga: number
+  tabel: number
+  feePersen: number
+  ppnPersen: number
+  totalFee: number
+  totalPpn: number
   disetujuiOlehId: number
   disetujuiOlehNama: number
   disetujuiPada: number
@@ -116,6 +137,10 @@ export type PersetujuanRancanganAvgAggregateInputType = {
   marginPersen?: true
   totalNet?: true
   totalHarga?: true
+  feePersen?: true
+  ppnPersen?: true
+  totalFee?: true
+  totalPpn?: true
 }
 
 export type PersetujuanRancanganSumAggregateInputType = {
@@ -126,6 +151,10 @@ export type PersetujuanRancanganSumAggregateInputType = {
   marginPersen?: true
   totalNet?: true
   totalHarga?: true
+  feePersen?: true
+  ppnPersen?: true
+  totalFee?: true
+  totalPpn?: true
 }
 
 export type PersetujuanRancanganMinAggregateInputType = {
@@ -142,6 +171,10 @@ export type PersetujuanRancanganMinAggregateInputType = {
   marginPersen?: true
   totalNet?: true
   totalHarga?: true
+  feePersen?: true
+  ppnPersen?: true
+  totalFee?: true
+  totalPpn?: true
   disetujuiOlehId?: true
   disetujuiOlehNama?: true
   disetujuiPada?: true
@@ -161,6 +194,10 @@ export type PersetujuanRancanganMaxAggregateInputType = {
   marginPersen?: true
   totalNet?: true
   totalHarga?: true
+  feePersen?: true
+  ppnPersen?: true
+  totalFee?: true
+  totalPpn?: true
   disetujuiOlehId?: true
   disetujuiOlehNama?: true
   disetujuiPada?: true
@@ -181,6 +218,11 @@ export type PersetujuanRancanganCountAggregateInputType = {
   butir?: true
   totalNet?: true
   totalHarga?: true
+  tabel?: true
+  feePersen?: true
+  ppnPersen?: true
+  totalFee?: true
+  totalPpn?: true
   disetujuiOlehId?: true
   disetujuiOlehNama?: true
   disetujuiPada?: true
@@ -288,6 +330,11 @@ export type PersetujuanRancanganGroupByOutputType = {
   butir: runtime.JsonValue
   totalNet: runtime.Decimal
   totalHarga: runtime.Decimal
+  tabel: runtime.JsonValue | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
+  totalFee: runtime.Decimal | null
+  totalPpn: runtime.Decimal | null
   disetujuiOlehId: string | null
   disetujuiOlehNama: string
   disetujuiPada: Date
@@ -331,6 +378,11 @@ export type PersetujuanRancanganWhereInput = {
   butir?: Prisma.JsonFilter<"PersetujuanRancangan">
   totalNet?: Prisma.DecimalFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.JsonNullableFilter<"PersetujuanRancangan">
+  feePersen?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"PersetujuanRancangan"> | string | null
   disetujuiOlehNama?: Prisma.StringFilter<"PersetujuanRancangan"> | string
   disetujuiPada?: Prisma.DateTimeFilter<"PersetujuanRancangan"> | Date | string
@@ -352,6 +404,11 @@ export type PersetujuanRancanganOrderByWithRelationInput = {
   butir?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  tabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePersen?: Prisma.SortOrderInput | Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalFee?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalPpn?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehNama?: Prisma.SortOrder
   disetujuiPada?: Prisma.SortOrder
@@ -377,6 +434,11 @@ export type PersetujuanRancanganWhereUniqueInput = Prisma.AtLeast<{
   butir?: Prisma.JsonFilter<"PersetujuanRancangan">
   totalNet?: Prisma.DecimalFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.JsonNullableFilter<"PersetujuanRancangan">
+  feePersen?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"PersetujuanRancangan"> | string | null
   disetujuiOlehNama?: Prisma.StringFilter<"PersetujuanRancangan"> | string
   disetujuiPada?: Prisma.DateTimeFilter<"PersetujuanRancangan"> | Date | string
@@ -398,6 +460,11 @@ export type PersetujuanRancanganOrderByWithAggregationInput = {
   butir?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  tabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePersen?: Prisma.SortOrderInput | Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalFee?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalPpn?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   disetujuiOlehNama?: Prisma.SortOrder
   disetujuiPada?: Prisma.SortOrder
@@ -426,6 +493,11 @@ export type PersetujuanRancanganScalarWhereWithAggregatesInput = {
   butir?: Prisma.JsonWithAggregatesFilter<"PersetujuanRancangan">
   totalNet?: Prisma.DecimalWithAggregatesFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalWithAggregatesFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.JsonNullableWithAggregatesFilter<"PersetujuanRancangan">
+  feePersen?: Prisma.DecimalNullableWithAggregatesFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.DecimalNullableWithAggregatesFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.DecimalNullableWithAggregatesFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.DecimalNullableWithAggregatesFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.StringNullableWithAggregatesFilter<"PersetujuanRancangan"> | string | null
   disetujuiOlehNama?: Prisma.StringWithAggregatesFilter<"PersetujuanRancangan"> | string
   disetujuiPada?: Prisma.DateTimeWithAggregatesFilter<"PersetujuanRancangan"> | Date | string
@@ -445,6 +517,11 @@ export type PersetujuanRancanganCreateInput = {
   butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: string | null
   disetujuiOlehNama: string
   disetujuiPada?: Date | string
@@ -466,6 +543,11 @@ export type PersetujuanRancanganUncheckedCreateInput = {
   butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: string | null
   disetujuiOlehNama: string
   disetujuiPada?: Date | string
@@ -485,6 +567,11 @@ export type PersetujuanRancanganUpdateInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -506,6 +593,11 @@ export type PersetujuanRancanganUncheckedUpdateInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -526,6 +618,11 @@ export type PersetujuanRancanganCreateManyInput = {
   butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: string | null
   disetujuiOlehNama: string
   disetujuiPada?: Date | string
@@ -545,6 +642,11 @@ export type PersetujuanRancanganUpdateManyMutationInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -565,6 +667,11 @@ export type PersetujuanRancanganUncheckedUpdateManyInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -600,6 +707,11 @@ export type PersetujuanRancanganCountOrderByAggregateInput = {
   butir?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  tabel?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
+  totalFee?: Prisma.SortOrder
+  totalPpn?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
   disetujuiOlehNama?: Prisma.SortOrder
   disetujuiPada?: Prisma.SortOrder
@@ -613,6 +725,10 @@ export type PersetujuanRancanganAvgOrderByAggregateInput = {
   marginPersen?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
+  totalFee?: Prisma.SortOrder
+  totalPpn?: Prisma.SortOrder
 }
 
 export type PersetujuanRancanganMaxOrderByAggregateInput = {
@@ -629,6 +745,10 @@ export type PersetujuanRancanganMaxOrderByAggregateInput = {
   marginPersen?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
+  totalFee?: Prisma.SortOrder
+  totalPpn?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
   disetujuiOlehNama?: Prisma.SortOrder
   disetujuiPada?: Prisma.SortOrder
@@ -648,6 +768,10 @@ export type PersetujuanRancanganMinOrderByAggregateInput = {
   marginPersen?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
+  totalFee?: Prisma.SortOrder
+  totalPpn?: Prisma.SortOrder
   disetujuiOlehId?: Prisma.SortOrder
   disetujuiOlehNama?: Prisma.SortOrder
   disetujuiPada?: Prisma.SortOrder
@@ -661,6 +785,10 @@ export type PersetujuanRancanganSumOrderByAggregateInput = {
   marginPersen?: Prisma.SortOrder
   totalNet?: Prisma.SortOrder
   totalHarga?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
+  totalFee?: Prisma.SortOrder
+  totalPpn?: Prisma.SortOrder
 }
 
 export type PersetujuanRancanganCreateNestedManyWithoutRancanganInput = {
@@ -719,6 +847,11 @@ export type PersetujuanRancanganCreateWithoutRancanganInput = {
   butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: string | null
   disetujuiOlehNama: string
   disetujuiPada?: Date | string
@@ -738,6 +871,11 @@ export type PersetujuanRancanganUncheckedCreateWithoutRancanganInput = {
   butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: string | null
   disetujuiOlehNama: string
   disetujuiPada?: Date | string
@@ -787,6 +925,11 @@ export type PersetujuanRancanganScalarWhereInput = {
   butir?: Prisma.JsonFilter<"PersetujuanRancangan">
   totalNet?: Prisma.DecimalFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.JsonNullableFilter<"PersetujuanRancangan">
+  feePersen?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.DecimalNullableFilter<"PersetujuanRancangan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.StringNullableFilter<"PersetujuanRancangan"> | string | null
   disetujuiOlehNama?: Prisma.StringFilter<"PersetujuanRancangan"> | string
   disetujuiPada?: Prisma.DateTimeFilter<"PersetujuanRancangan"> | Date | string
@@ -806,6 +949,11 @@ export type PersetujuanRancanganCreateManyRancanganInput = {
   butir: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: string | null
   disetujuiOlehNama: string
   disetujuiPada?: Date | string
@@ -825,6 +973,11 @@ export type PersetujuanRancanganUpdateWithoutRancanganInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -844,6 +997,11 @@ export type PersetujuanRancanganUncheckedUpdateWithoutRancanganInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -863,6 +1021,11 @@ export type PersetujuanRancanganUncheckedUpdateManyWithoutRancanganInput = {
   butir?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   totalNet?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalHarga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  ppnPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalPpn?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   disetujuiOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disetujuiOlehNama?: Prisma.StringFieldUpdateOperationsInput | string
   disetujuiPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -885,6 +1048,11 @@ export type PersetujuanRancanganSelect<ExtArgs extends runtime.Types.Extensions.
   butir?: boolean
   totalNet?: boolean
   totalHarga?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
+  totalFee?: boolean
+  totalPpn?: boolean
   disetujuiOlehId?: boolean
   disetujuiOlehNama?: boolean
   disetujuiPada?: boolean
@@ -906,6 +1074,11 @@ export type PersetujuanRancanganSelectCreateManyAndReturn<ExtArgs extends runtim
   butir?: boolean
   totalNet?: boolean
   totalHarga?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
+  totalFee?: boolean
+  totalPpn?: boolean
   disetujuiOlehId?: boolean
   disetujuiOlehNama?: boolean
   disetujuiPada?: boolean
@@ -927,6 +1100,11 @@ export type PersetujuanRancanganSelectUpdateManyAndReturn<ExtArgs extends runtim
   butir?: boolean
   totalNet?: boolean
   totalHarga?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
+  totalFee?: boolean
+  totalPpn?: boolean
   disetujuiOlehId?: boolean
   disetujuiOlehNama?: boolean
   disetujuiPada?: boolean
@@ -948,12 +1126,17 @@ export type PersetujuanRancanganSelectScalar = {
   butir?: boolean
   totalNet?: boolean
   totalHarga?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
+  totalFee?: boolean
+  totalPpn?: boolean
   disetujuiOlehId?: boolean
   disetujuiOlehNama?: boolean
   disetujuiPada?: boolean
 }
 
-export type PersetujuanRancanganOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rancanganId" | "versi" | "nama" | "peserta" | "hari" | "titik" | "tanggalAcara" | "dasarHarga" | "gradeKode" | "marginPersen" | "butir" | "totalNet" | "totalHarga" | "disetujuiOlehId" | "disetujuiOlehNama" | "disetujuiPada", ExtArgs["result"]["persetujuanRancangan"]>
+export type PersetujuanRancanganOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rancanganId" | "versi" | "nama" | "peserta" | "hari" | "titik" | "tanggalAcara" | "dasarHarga" | "gradeKode" | "marginPersen" | "butir" | "totalNet" | "totalHarga" | "tabel" | "feePersen" | "ppnPersen" | "totalFee" | "totalPpn" | "disetujuiOlehId" | "disetujuiOlehNama" | "disetujuiPada", ExtArgs["result"]["persetujuanRancangan"]>
 export type PersetujuanRancanganInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rancangan?: boolean | Prisma.RancanganEventDefaultArgs<ExtArgs>
 }
@@ -990,6 +1173,14 @@ export type $PersetujuanRancanganPayload<ExtArgs extends runtime.Types.Extension
     butir: runtime.JsonValue
     totalNet: runtime.Decimal
     totalHarga: runtime.Decimal
+    /**
+     * Lima kolom berikut hanya terisi untuk rancangan berbentuk tabel
+     */
+    tabel: runtime.JsonValue | null
+    feePersen: runtime.Decimal | null
+    ppnPersen: runtime.Decimal | null
+    totalFee: runtime.Decimal | null
+    totalPpn: runtime.Decimal | null
     disetujuiOlehId: string | null
     disetujuiOlehNama: string
     disetujuiPada: Date
@@ -1431,6 +1622,11 @@ export interface PersetujuanRancanganFieldRefs {
   readonly butir: Prisma.FieldRef<"PersetujuanRancangan", 'Json'>
   readonly totalNet: Prisma.FieldRef<"PersetujuanRancangan", 'Decimal'>
   readonly totalHarga: Prisma.FieldRef<"PersetujuanRancangan", 'Decimal'>
+  readonly tabel: Prisma.FieldRef<"PersetujuanRancangan", 'Json'>
+  readonly feePersen: Prisma.FieldRef<"PersetujuanRancangan", 'Decimal'>
+  readonly ppnPersen: Prisma.FieldRef<"PersetujuanRancangan", 'Decimal'>
+  readonly totalFee: Prisma.FieldRef<"PersetujuanRancangan", 'Decimal'>
+  readonly totalPpn: Prisma.FieldRef<"PersetujuanRancangan", 'Decimal'>
   readonly disetujuiOlehId: Prisma.FieldRef<"PersetujuanRancangan", 'String'>
   readonly disetujuiOlehNama: Prisma.FieldRef<"PersetujuanRancangan", 'String'>
   readonly disetujuiPada: Prisma.FieldRef<"PersetujuanRancangan", 'DateTime'>

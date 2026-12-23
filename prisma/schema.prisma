@@ -4040,6 +4040,33 @@ model AcuanEvent {
   sidik           String
   diimporPada     DateTime         @default(now())
   rancangan       RancanganEvent[]
+  contohRab       ContohRab[]
+}
+
+/// RAB acara lama baris per baris (src/lib/tabelRab.ts), titik awal rancangan berbentuk tabel. `isi` memuat NET dan harga
+/// jual lama, dan `tanda` serta `barangBerNet` memuat keterangan harga, jadi ketiganya hanya untuk pemegang
+/// grade-event.kelola. Dimuat dari berkas di luar repo lewat skrip/impor-contoh-rab.ts.
+model ContohRab {
+  kunci        String     @id
+  jenis        String
+  acuan        AcuanEvent @relation(fields: [jenis], references: [jenis], onDelete: Restrict)
+  nama         String
+  /// Teks YYYY-MM atau YYYY-MM-DD, karena tidak semua RAB lama mencatat harinya
+  tanggal      String?
+  peserta      Int?
+  hari         Int?
+  titik        Int?
+  jumlahBarang Int
+  barangBerNet Int
+  /// Sumbernya belum pasti: tetap bisa dipilih, tetapi tidak pernah menjadi pilihan awal
+  ditahan      Boolean    @default(false)
+  tanda        String?
+  urut         Int        @default(0)
+  isi          Json
+  sidik        String
+  diimporPada  DateTime   @default(now())
+
+  @@index([jenis])
 }
 
 /// Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
@@ -4085,6 +4112,11 @@ model RancanganEvent {
   ditolakOleh        Pengguna?              @relation("TolakRancanganEvent", fields: [ditolakOlehId], references: [id], onDelete: SetNull)
   ditolakPada        DateTime?
   catatanPenolakan   String?
+  /// Bagian berhuruf dan contoh asal rancangan berbentuk tabel (TabelRancangan di src/lib/tabelRab.ts). Null = rancangan
+  /// bentuk lama yang diringkas per kebutuhan
+  tabel              Json?
+  feePersen          Decimal                @default(10) @db.Decimal(5, 2)
+  ppnPersen          Decimal                @default(11) @db.Decimal(5, 2)
   persetujuan        PersetujuanRancangan[]
 
   @@index([perusahaanId])
@@ -4113,6 +4145,12 @@ model PersetujuanRancangan {
   butir             Json
   totalNet          Decimal        @db.Decimal(18, 2)
   totalHarga        Decimal        @db.Decimal(18, 2)
+  /// Lima kolom berikut hanya terisi untuk rancangan berbentuk tabel
+  tabel             Json?
+  feePersen         Decimal?       @db.Decimal(5, 2)
+  ppnPersen         Decimal?       @db.Decimal(5, 2)
+  totalFee          Decimal?       @db.Decimal(18, 2)
+  totalPpn          Decimal?       @db.Decimal(18, 2)
   disetujuiOlehId   String?
   disetujuiOlehNama String
   disetujuiPada     DateTime       @default(now())

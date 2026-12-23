@@ -163,6 +163,7 @@ export const ModelName = {
   GradeEvent: 'GradeEvent',
   GradeProyek: 'GradeProyek',
   AcuanEvent: 'AcuanEvent',
+  ContohRab: 'ContohRab',
   RancanganEvent: 'RancanganEvent',
   PersetujuanRancangan: 'PersetujuanRancangan',
   BarangPemasok: 'BarangPemasok',
@@ -2336,6 +2337,27 @@ export const AcuanEventScalarFieldEnum = {
 export type AcuanEventScalarFieldEnum = (typeof AcuanEventScalarFieldEnum)[keyof typeof AcuanEventScalarFieldEnum]
 
 
+export const ContohRabScalarFieldEnum = {
+  kunci: 'kunci',
+  jenis: 'jenis',
+  nama: 'nama',
+  tanggal: 'tanggal',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  jumlahBarang: 'jumlahBarang',
+  barangBerNet: 'barangBerNet',
+  ditahan: 'ditahan',
+  tanda: 'tanda',
+  urut: 'urut',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type ContohRabScalarFieldEnum = (typeof ContohRabScalarFieldEnum)[keyof typeof ContohRabScalarFieldEnum]
+
+
 export const RancanganEventScalarFieldEnum = {
   id: 'id',
   nama: 'nama',
@@ -2364,7 +2386,10 @@ export const RancanganEventScalarFieldEnum = {
   disetujuiPada: 'disetujuiPada',
   ditolakOlehId: 'ditolakOlehId',
   ditolakPada: 'ditolakPada',
-  catatanPenolakan: 'catatanPenolakan'
+  catatanPenolakan: 'catatanPenolakan',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen'
 } as const
 
 export type RancanganEventScalarFieldEnum = (typeof RancanganEventScalarFieldEnum)[keyof typeof RancanganEventScalarFieldEnum]
@@ -2385,6 +2410,11 @@ export const PersetujuanRancanganScalarFieldEnum = {
   butir: 'butir',
   totalNet: 'totalNet',
   totalHarga: 'totalHarga',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen',
+  totalFee: 'totalFee',
+  totalPpn: 'totalPpn',
   disetujuiOlehId: 'disetujuiOlehId',
   disetujuiOlehNama: 'disetujuiOlehNama',
   disetujuiPada: 'disetujuiPada'

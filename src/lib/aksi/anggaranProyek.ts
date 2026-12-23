@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { gabungCatatan } from "@/lib/catatanAnggaran";
 import { db } from "@/lib/db";
+import { punyaHak } from "@/lib/hakAkses";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
 import { catatAktivitas } from "@/lib/log";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
@@ -158,7 +160,7 @@ export async function tambahBarisAnggaranFormulir(proyekId: string, _sebelumnya:
 async function ambilBaris(proyekId: string, barisId: string) {
   const b = await db.barisAnggaranProyek.findUnique({
     where: { id: String(barisId ?? "") },
-    select: { id: true, proyekId: true, deskripsi: true, rencana: true, itemBiayaId: true, satuan: true, hargaSatuan: true },
+    select: { id: true, proyekId: true, deskripsi: true, rencana: true, itemBiayaId: true, satuan: true, hargaSatuan: true, catatan: true },
   });
   if (!b || b.proyekId !== proyekId) throw new Error("Baris anggaran tidak ditemukan di proyek ini");
   return b;
@@ -173,9 +175,11 @@ export async function ubahBarisAnggaran(proyekId: string, barisId: string, dataF
   await db.$transaction(async (tx) => {
     const kategori = await selesaikanKategori(tx, isian);
     const salinan = await selesaikanItem(tx, isian, kategori.id, lama);
+    // peran tanpa NET hanya melihat sebagian catatan; potongan yang tersembunyi tidak boleh hilang karena simpanannya
+    const catatan = punyaHak(pengguna, "grade-event.kelola") ? isian.catatan : gabungCatatan(lama.catatan, isian.catatan);
     const { count } = await tx.barisAnggaranProyek.updateMany({
       where: { id: lama.id, proyekId: proyek.id },
-      data: { kategoriId: kategori.id, vendor: isian.vendor, catatan: isian.catatan, ...salinan },
+      data: { kategoriId: kategori.id, vendor: isian.vendor, catatan, ...salinan },
     });
     if (count !== 1) throw new Error("Baris anggaran tidak ditemukan di proyek ini");
     await catatAktivitas(tx, pengguna, {

@@ -32,6 +32,8 @@ export type RancanganEventAvgAggregateOutputType = {
   hari: number | null
   titik: number | null
   versi: number | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
 }
 
 export type RancanganEventSumAggregateOutputType = {
@@ -39,6 +41,8 @@ export type RancanganEventSumAggregateOutputType = {
   hari: number | null
   titik: number | null
   versi: number | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
 }
 
 export type RancanganEventMinAggregateOutputType = {
@@ -68,6 +72,8 @@ export type RancanganEventMinAggregateOutputType = {
   ditolakOlehId: string | null
   ditolakPada: Date | null
   catatanPenolakan: string | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
 }
 
 export type RancanganEventMaxAggregateOutputType = {
@@ -97,6 +103,8 @@ export type RancanganEventMaxAggregateOutputType = {
   ditolakOlehId: string | null
   ditolakPada: Date | null
   catatanPenolakan: string | null
+  feePersen: runtime.Decimal | null
+  ppnPersen: runtime.Decimal | null
 }
 
 export type RancanganEventCountAggregateOutputType = {
@@ -128,6 +136,9 @@ export type RancanganEventCountAggregateOutputType = {
   ditolakOlehId: number
   ditolakPada: number
   catatanPenolakan: number
+  tabel: number
+  feePersen: number
+  ppnPersen: number
   _all: number
 }
 
@@ -137,6 +148,8 @@ export type RancanganEventAvgAggregateInputType = {
   hari?: true
   titik?: true
   versi?: true
+  feePersen?: true
+  ppnPersen?: true
 }
 
 export type RancanganEventSumAggregateInputType = {
@@ -144,6 +157,8 @@ export type RancanganEventSumAggregateInputType = {
   hari?: true
   titik?: true
   versi?: true
+  feePersen?: true
+  ppnPersen?: true
 }
 
 export type RancanganEventMinAggregateInputType = {
@@ -173,6 +188,8 @@ export type RancanganEventMinAggregateInputType = {
   ditolakOlehId?: true
   ditolakPada?: true
   catatanPenolakan?: true
+  feePersen?: true
+  ppnPersen?: true
 }
 
 export type RancanganEventMaxAggregateInputType = {
@@ -202,6 +219,8 @@ export type RancanganEventMaxAggregateInputType = {
   ditolakOlehId?: true
   ditolakPada?: true
   catatanPenolakan?: true
+  feePersen?: true
+  ppnPersen?: true
 }
 
 export type RancanganEventCountAggregateInputType = {
@@ -233,6 +252,9 @@ export type RancanganEventCountAggregateInputType = {
   ditolakOlehId?: true
   ditolakPada?: true
   catatanPenolakan?: true
+  tabel?: true
+  feePersen?: true
+  ppnPersen?: true
   _all?: true
 }
 
@@ -351,6 +373,9 @@ export type RancanganEventGroupByOutputType = {
   ditolakOlehId: string | null
   ditolakPada: Date | null
   catatanPenolakan: string | null
+  tabel: runtime.JsonValue | null
+  feePersen: runtime.Decimal
+  ppnPersen: runtime.Decimal
   _count: RancanganEventCountAggregateOutputType | null
   _avg: RancanganEventAvgAggregateOutputType | null
   _sum: RancanganEventSumAggregateOutputType | null
@@ -405,6 +430,9 @@ export type RancanganEventWhereInput = {
   ditolakOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   ditolakPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  tabel?: Prisma.JsonNullableFilter<"RancanganEvent">
+  feePersen?: Prisma.DecimalFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.XOR<Prisma.AcuanEventScalarRelationFilter, Prisma.AcuanEventWhereInput>
   grade?: Prisma.XOR<Prisma.GradeEventNullableScalarRelationFilter, Prisma.GradeEventWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
@@ -444,6 +472,9 @@ export type RancanganEventOrderByWithRelationInput = {
   ditolakOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
+  tabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
   acuan?: Prisma.AcuanEventOrderByWithRelationInput
   grade?: Prisma.GradeEventOrderByWithRelationInput
   perusahaan?: Prisma.PerusahaanOrderByWithRelationInput
@@ -486,6 +517,9 @@ export type RancanganEventWhereUniqueInput = Prisma.AtLeast<{
   ditolakOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   ditolakPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  tabel?: Prisma.JsonNullableFilter<"RancanganEvent">
+  feePersen?: Prisma.DecimalFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.XOR<Prisma.AcuanEventScalarRelationFilter, Prisma.AcuanEventWhereInput>
   grade?: Prisma.XOR<Prisma.GradeEventNullableScalarRelationFilter, Prisma.GradeEventWhereInput> | null
   perusahaan?: Prisma.XOR<Prisma.PerusahaanScalarRelationFilter, Prisma.PerusahaanWhereInput>
@@ -525,6 +559,9 @@ export type RancanganEventOrderByWithAggregationInput = {
   ditolakOlehId?: Prisma.SortOrderInput | Prisma.SortOrder
   ditolakPada?: Prisma.SortOrderInput | Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrderInput | Prisma.SortOrder
+  tabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
   _count?: Prisma.RancanganEventCountOrderByAggregateInput
   _avg?: Prisma.RancanganEventAvgOrderByAggregateInput
   _max?: Prisma.RancanganEventMaxOrderByAggregateInput
@@ -564,6 +601,9 @@ export type RancanganEventScalarWhereWithAggregatesInput = {
   ditolakOlehId?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
   ditolakPada?: Prisma.DateTimeNullableWithAggregatesFilter<"RancanganEvent"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableWithAggregatesFilter<"RancanganEvent"> | string | null
+  tabel?: Prisma.JsonNullableWithAggregatesFilter<"RancanganEvent">
+  feePersen?: Prisma.DecimalWithAggregatesFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalWithAggregatesFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateInput = {
@@ -588,6 +628,9 @@ export type RancanganEventCreateInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
@@ -627,6 +670,9 @@ export type RancanganEventUncheckedCreateInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -652,6 +698,9 @@ export type RancanganEventUpdateInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
@@ -691,6 +740,9 @@ export type RancanganEventUncheckedUpdateInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -723,6 +775,9 @@ export type RancanganEventCreateManyInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateManyMutationInput = {
@@ -747,6 +802,9 @@ export type RancanganEventUpdateManyMutationInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUncheckedUpdateManyInput = {
@@ -778,6 +836,9 @@ export type RancanganEventUncheckedUpdateManyInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventListRelationFilter = {
@@ -819,6 +880,9 @@ export type RancanganEventCountOrderByAggregateInput = {
   ditolakOlehId?: Prisma.SortOrder
   ditolakPada?: Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrder
+  tabel?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
 }
 
 export type RancanganEventAvgOrderByAggregateInput = {
@@ -826,6 +890,8 @@ export type RancanganEventAvgOrderByAggregateInput = {
   hari?: Prisma.SortOrder
   titik?: Prisma.SortOrder
   versi?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
 }
 
 export type RancanganEventMaxOrderByAggregateInput = {
@@ -855,6 +921,8 @@ export type RancanganEventMaxOrderByAggregateInput = {
   ditolakOlehId?: Prisma.SortOrder
   ditolakPada?: Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
 }
 
 export type RancanganEventMinOrderByAggregateInput = {
@@ -884,6 +952,8 @@ export type RancanganEventMinOrderByAggregateInput = {
   ditolakOlehId?: Prisma.SortOrder
   ditolakPada?: Prisma.SortOrder
   catatanPenolakan?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
 }
 
 export type RancanganEventSumOrderByAggregateInput = {
@@ -891,6 +961,8 @@ export type RancanganEventSumOrderByAggregateInput = {
   hari?: Prisma.SortOrder
   titik?: Prisma.SortOrder
   versi?: Prisma.SortOrder
+  feePersen?: Prisma.SortOrder
+  ppnPersen?: Prisma.SortOrder
 }
 
 export type RancanganEventScalarRelationFilter = {
@@ -1228,6 +1300,9 @@ export type RancanganEventCreateWithoutDiajukanOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
@@ -1265,6 +1340,9 @@ export type RancanganEventUncheckedCreateWithoutDiajukanOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1300,6 +1378,9 @@ export type RancanganEventCreateWithoutDisetujuiOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
@@ -1337,6 +1418,9 @@ export type RancanganEventUncheckedCreateWithoutDisetujuiOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1372,6 +1456,9 @@ export type RancanganEventCreateWithoutDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
@@ -1409,6 +1496,9 @@ export type RancanganEventUncheckedCreateWithoutDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1470,6 +1560,9 @@ export type RancanganEventScalarWhereInput = {
   ditolakOlehId?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
   ditolakPada?: Prisma.DateTimeNullableFilter<"RancanganEvent"> | Date | string | null
   catatanPenolakan?: Prisma.StringNullableFilter<"RancanganEvent"> | string | null
+  tabel?: Prisma.JsonNullableFilter<"RancanganEvent">
+  feePersen?: Prisma.DecimalFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFilter<"RancanganEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpsertWithWhereUniqueWithoutDisetujuiOlehInput = {
@@ -1526,6 +1619,9 @@ export type RancanganEventCreateWithoutPerusahaanInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
@@ -1563,6 +1659,9 @@ export type RancanganEventUncheckedCreateWithoutPerusahaanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1614,6 +1713,9 @@ export type RancanganEventCreateWithoutProyekInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
@@ -1651,6 +1753,9 @@ export type RancanganEventUncheckedCreateWithoutProyekInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1702,6 +1807,9 @@ export type RancanganEventCreateWithoutGradeInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
@@ -1739,6 +1847,9 @@ export type RancanganEventUncheckedCreateWithoutGradeInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1790,6 +1901,9 @@ export type RancanganEventCreateWithoutAcuanInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
   proyek?: Prisma.ProyekCreateNestedOneWithoutRancanganEventInput
@@ -1827,6 +1941,9 @@ export type RancanganEventUncheckedCreateWithoutAcuanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedCreateNestedManyWithoutRancanganInput
 }
 
@@ -1878,6 +1995,9 @@ export type RancanganEventCreateWithoutPersetujuanInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan: Prisma.AcuanEventCreateNestedOneWithoutRancanganInput
   grade?: Prisma.GradeEventCreateNestedOneWithoutRancanganInput
   perusahaan: Prisma.PerusahaanCreateNestedOneWithoutRancanganEventInput
@@ -1916,6 +2036,9 @@ export type RancanganEventUncheckedCreateWithoutPersetujuanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateOrConnectWithoutPersetujuanInput = {
@@ -1956,6 +2079,9 @@ export type RancanganEventUpdateWithoutPersetujuanInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
@@ -1994,6 +2120,9 @@ export type RancanganEventUncheckedUpdateWithoutPersetujuanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyDiajukanOlehInput = {
@@ -2024,6 +2153,9 @@ export type RancanganEventCreateManyDiajukanOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyDisetujuiOlehInput = {
@@ -2054,6 +2186,9 @@ export type RancanganEventCreateManyDisetujuiOlehInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyDitolakOlehInput = {
@@ -2084,6 +2219,9 @@ export type RancanganEventCreateManyDitolakOlehInput = {
   disetujuiPada?: Date | string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutDiajukanOlehInput = {
@@ -2108,6 +2246,9 @@ export type RancanganEventUpdateWithoutDiajukanOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
@@ -2145,6 +2286,9 @@ export type RancanganEventUncheckedUpdateWithoutDiajukanOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2176,6 +2320,9 @@ export type RancanganEventUncheckedUpdateManyWithoutDiajukanOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutDisetujuiOlehInput = {
@@ -2200,6 +2347,9 @@ export type RancanganEventUpdateWithoutDisetujuiOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
@@ -2237,6 +2387,9 @@ export type RancanganEventUncheckedUpdateWithoutDisetujuiOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2268,6 +2421,9 @@ export type RancanganEventUncheckedUpdateManyWithoutDisetujuiOlehInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutDitolakOlehInput = {
@@ -2292,6 +2448,9 @@ export type RancanganEventUpdateWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
@@ -2329,6 +2488,9 @@ export type RancanganEventUncheckedUpdateWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2360,6 +2522,9 @@ export type RancanganEventUncheckedUpdateManyWithoutDitolakOlehInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyPerusahaanInput = {
@@ -2390,6 +2555,9 @@ export type RancanganEventCreateManyPerusahaanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutPerusahaanInput = {
@@ -2414,6 +2582,9 @@ export type RancanganEventUpdateWithoutPerusahaanInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
@@ -2451,6 +2622,9 @@ export type RancanganEventUncheckedUpdateWithoutPerusahaanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2482,6 +2656,9 @@ export type RancanganEventUncheckedUpdateManyWithoutPerusahaanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyProyekInput = {
@@ -2512,6 +2689,9 @@ export type RancanganEventCreateManyProyekInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutProyekInput = {
@@ -2536,6 +2716,9 @@ export type RancanganEventUpdateWithoutProyekInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
@@ -2573,6 +2756,9 @@ export type RancanganEventUncheckedUpdateWithoutProyekInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2604,6 +2790,9 @@ export type RancanganEventUncheckedUpdateManyWithoutProyekInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyGradeInput = {
@@ -2634,6 +2823,9 @@ export type RancanganEventCreateManyGradeInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutGradeInput = {
@@ -2658,6 +2850,9 @@ export type RancanganEventUpdateWithoutGradeInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   acuan?: Prisma.AcuanEventUpdateOneRequiredWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
@@ -2695,6 +2890,9 @@ export type RancanganEventUncheckedUpdateWithoutGradeInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2726,6 +2924,9 @@ export type RancanganEventUncheckedUpdateManyWithoutGradeInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventCreateManyAcuanInput = {
@@ -2756,6 +2957,9 @@ export type RancanganEventCreateManyAcuanInput = {
   ditolakOlehId?: string | null
   ditolakPada?: Date | string | null
   catatanPenolakan?: string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type RancanganEventUpdateWithoutAcuanInput = {
@@ -2780,6 +2984,9 @@ export type RancanganEventUpdateWithoutAcuanInput = {
   disetujuiPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   grade?: Prisma.GradeEventUpdateOneWithoutRancanganNestedInput
   perusahaan?: Prisma.PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput
   proyek?: Prisma.ProyekUpdateOneWithoutRancanganEventNestedInput
@@ -2817,6 +3024,9 @@ export type RancanganEventUncheckedUpdateWithoutAcuanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   persetujuan?: Prisma.PersetujuanRancanganUncheckedUpdateManyWithoutRancanganNestedInput
 }
 
@@ -2848,6 +3058,9 @@ export type RancanganEventUncheckedUpdateManyWithoutAcuanInput = {
   ditolakOlehId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ditolakPada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   catatanPenolakan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabel?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  feePersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ppnPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 
@@ -2910,6 +3123,9 @@ export type RancanganEventSelect<ExtArgs extends runtime.Types.Extensions.Intern
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -2950,6 +3166,9 @@ export type RancanganEventSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -2988,6 +3207,9 @@ export type RancanganEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
   perusahaan?: boolean | Prisma.PerusahaanDefaultArgs<ExtArgs>
@@ -3026,9 +3248,12 @@ export type RancanganEventSelectScalar = {
   ditolakOlehId?: boolean
   ditolakPada?: boolean
   catatanPenolakan?: boolean
+  tabel?: boolean
+  feePersen?: boolean
+  ppnPersen?: boolean
 }
 
-export type RancanganEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "jenis" | "peserta" | "hari" | "titik" | "tanggalAcara" | "dasarHarga" | "gradeKode" | "butir" | "versi" | "perusahaanId" | "proyekId" | "diterapkanPada" | "diterapkanOlehNama" | "penerapan" | "dibuatOlehId" | "dibuatOlehNama" | "dibuatPada" | "diubahPada" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan", ExtArgs["result"]["rancanganEvent"]>
+export type RancanganEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "jenis" | "peserta" | "hari" | "titik" | "tanggalAcara" | "dasarHarga" | "gradeKode" | "butir" | "versi" | "perusahaanId" | "proyekId" | "diterapkanPada" | "diterapkanOlehNama" | "penerapan" | "dibuatOlehId" | "dibuatOlehNama" | "dibuatPada" | "diubahPada" | "statusPersetujuan" | "diajukanOlehId" | "diajukanPada" | "disetujuiOlehId" | "disetujuiPada" | "ditolakOlehId" | "ditolakPada" | "catatanPenolakan" | "tabel" | "feePersen" | "ppnPersen", ExtArgs["result"]["rancanganEvent"]>
 export type RancanganEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   acuan?: boolean | Prisma.AcuanEventDefaultArgs<ExtArgs>
   grade?: boolean | Prisma.RancanganEvent$gradeArgs<ExtArgs>
@@ -3111,6 +3336,13 @@ export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
+    /**
+     * Bagian berhuruf dan contoh asal rancangan berbentuk tabel (TabelRancangan di src/lib/tabelRab.ts). Null = rancangan
+     * bentuk lama yang diringkas per kebutuhan
+     */
+    tabel: runtime.JsonValue | null
+    feePersen: runtime.Decimal
+    ppnPersen: runtime.Decimal
   }, ExtArgs["result"]["rancanganEvent"]>
   composites: {}
 }
@@ -3570,6 +3802,9 @@ export interface RancanganEventFieldRefs {
   readonly ditolakOlehId: Prisma.FieldRef<"RancanganEvent", 'String'>
   readonly ditolakPada: Prisma.FieldRef<"RancanganEvent", 'DateTime'>
   readonly catatanPenolakan: Prisma.FieldRef<"RancanganEvent", 'String'>
+  readonly tabel: Prisma.FieldRef<"RancanganEvent", 'Json'>
+  readonly feePersen: Prisma.FieldRef<"RancanganEvent", 'Decimal'>
+  readonly ppnPersen: Prisma.FieldRef<"RancanganEvent", 'Decimal'>
 }
     
 

@@ -234,6 +234,7 @@ export type AcuanEventWhereInput = {
   sidik?: Prisma.StringFilter<"AcuanEvent"> | string
   diimporPada?: Prisma.DateTimeFilter<"AcuanEvent"> | Date | string
   rancangan?: Prisma.RancanganEventListRelationFilter
+  contohRab?: Prisma.ContohRabListRelationFilter
 }
 
 export type AcuanEventOrderByWithRelationInput = {
@@ -245,6 +246,7 @@ export type AcuanEventOrderByWithRelationInput = {
   sidik?: Prisma.SortOrder
   diimporPada?: Prisma.SortOrder
   rancangan?: Prisma.RancanganEventOrderByRelationAggregateInput
+  contohRab?: Prisma.ContohRabOrderByRelationAggregateInput
 }
 
 export type AcuanEventWhereUniqueInput = Prisma.AtLeast<{
@@ -259,6 +261,7 @@ export type AcuanEventWhereUniqueInput = Prisma.AtLeast<{
   sidik?: Prisma.StringFilter<"AcuanEvent"> | string
   diimporPada?: Prisma.DateTimeFilter<"AcuanEvent"> | Date | string
   rancangan?: Prisma.RancanganEventListRelationFilter
+  contohRab?: Prisma.ContohRabListRelationFilter
 }, "jenis">
 
 export type AcuanEventOrderByWithAggregationInput = {
@@ -298,6 +301,7 @@ export type AcuanEventCreateInput = {
   sidik: string
   diimporPada?: Date | string
   rancangan?: Prisma.RancanganEventCreateNestedManyWithoutAcuanInput
+  contohRab?: Prisma.ContohRabCreateNestedManyWithoutAcuanInput
 }
 
 export type AcuanEventUncheckedCreateInput = {
@@ -309,6 +313,7 @@ export type AcuanEventUncheckedCreateInput = {
   sidik: string
   diimporPada?: Date | string
   rancangan?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutAcuanInput
+  contohRab?: Prisma.ContohRabUncheckedCreateNestedManyWithoutAcuanInput
 }
 
 export type AcuanEventUpdateInput = {
@@ -320,6 +325,7 @@ export type AcuanEventUpdateInput = {
   sidik?: Prisma.StringFieldUpdateOperationsInput | string
   diimporPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rancangan?: Prisma.RancanganEventUpdateManyWithoutAcuanNestedInput
+  contohRab?: Prisma.ContohRabUpdateManyWithoutAcuanNestedInput
 }
 
 export type AcuanEventUncheckedUpdateInput = {
@@ -331,6 +337,7 @@ export type AcuanEventUncheckedUpdateInput = {
   sidik?: Prisma.StringFieldUpdateOperationsInput | string
   diimporPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rancangan?: Prisma.RancanganEventUncheckedUpdateManyWithoutAcuanNestedInput
+  contohRab?: Prisma.ContohRabUncheckedUpdateManyWithoutAcuanNestedInput
 }
 
 export type AcuanEventCreateManyInput = {
@@ -406,6 +413,20 @@ export type AcuanEventScalarRelationFilter = {
   isNot?: Prisma.AcuanEventWhereInput
 }
 
+export type AcuanEventCreateNestedOneWithoutContohRabInput = {
+  create?: Prisma.XOR<Prisma.AcuanEventCreateWithoutContohRabInput, Prisma.AcuanEventUncheckedCreateWithoutContohRabInput>
+  connectOrCreate?: Prisma.AcuanEventCreateOrConnectWithoutContohRabInput
+  connect?: Prisma.AcuanEventWhereUniqueInput
+}
+
+export type AcuanEventUpdateOneRequiredWithoutContohRabNestedInput = {
+  create?: Prisma.XOR<Prisma.AcuanEventCreateWithoutContohRabInput, Prisma.AcuanEventUncheckedCreateWithoutContohRabInput>
+  connectOrCreate?: Prisma.AcuanEventCreateOrConnectWithoutContohRabInput
+  upsert?: Prisma.AcuanEventUpsertWithoutContohRabInput
+  connect?: Prisma.AcuanEventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AcuanEventUpdateToOneWithWhereWithoutContohRabInput, Prisma.AcuanEventUpdateWithoutContohRabInput>, Prisma.AcuanEventUncheckedUpdateWithoutContohRabInput>
+}
+
 export type AcuanEventCreateNestedOneWithoutRancanganInput = {
   create?: Prisma.XOR<Prisma.AcuanEventCreateWithoutRancanganInput, Prisma.AcuanEventUncheckedCreateWithoutRancanganInput>
   connectOrCreate?: Prisma.AcuanEventCreateOrConnectWithoutRancanganInput
@@ -420,6 +441,66 @@ export type AcuanEventUpdateOneRequiredWithoutRancanganNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AcuanEventUpdateToOneWithWhereWithoutRancanganInput, Prisma.AcuanEventUpdateWithoutRancanganInput>, Prisma.AcuanEventUncheckedUpdateWithoutRancanganInput>
 }
 
+export type AcuanEventCreateWithoutContohRabInput = {
+  jenis: string
+  nama: string
+  jumlahContoh: number
+  contohDenganNet: number
+  isi: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sidik: string
+  diimporPada?: Date | string
+  rancangan?: Prisma.RancanganEventCreateNestedManyWithoutAcuanInput
+}
+
+export type AcuanEventUncheckedCreateWithoutContohRabInput = {
+  jenis: string
+  nama: string
+  jumlahContoh: number
+  contohDenganNet: number
+  isi: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sidik: string
+  diimporPada?: Date | string
+  rancangan?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutAcuanInput
+}
+
+export type AcuanEventCreateOrConnectWithoutContohRabInput = {
+  where: Prisma.AcuanEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.AcuanEventCreateWithoutContohRabInput, Prisma.AcuanEventUncheckedCreateWithoutContohRabInput>
+}
+
+export type AcuanEventUpsertWithoutContohRabInput = {
+  update: Prisma.XOR<Prisma.AcuanEventUpdateWithoutContohRabInput, Prisma.AcuanEventUncheckedUpdateWithoutContohRabInput>
+  create: Prisma.XOR<Prisma.AcuanEventCreateWithoutContohRabInput, Prisma.AcuanEventUncheckedCreateWithoutContohRabInput>
+  where?: Prisma.AcuanEventWhereInput
+}
+
+export type AcuanEventUpdateToOneWithWhereWithoutContohRabInput = {
+  where?: Prisma.AcuanEventWhereInput
+  data: Prisma.XOR<Prisma.AcuanEventUpdateWithoutContohRabInput, Prisma.AcuanEventUncheckedUpdateWithoutContohRabInput>
+}
+
+export type AcuanEventUpdateWithoutContohRabInput = {
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jumlahContoh?: Prisma.IntFieldUpdateOperationsInput | number
+  contohDenganNet?: Prisma.IntFieldUpdateOperationsInput | number
+  isi?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sidik?: Prisma.StringFieldUpdateOperationsInput | string
+  diimporPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rancangan?: Prisma.RancanganEventUpdateManyWithoutAcuanNestedInput
+}
+
+export type AcuanEventUncheckedUpdateWithoutContohRabInput = {
+  jenis?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  jumlahContoh?: Prisma.IntFieldUpdateOperationsInput | number
+  contohDenganNet?: Prisma.IntFieldUpdateOperationsInput | number
+  isi?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  sidik?: Prisma.StringFieldUpdateOperationsInput | string
+  diimporPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rancangan?: Prisma.RancanganEventUncheckedUpdateManyWithoutAcuanNestedInput
+}
+
 export type AcuanEventCreateWithoutRancanganInput = {
   jenis: string
   nama: string
@@ -428,6 +509,7 @@ export type AcuanEventCreateWithoutRancanganInput = {
   isi: Prisma.JsonNullValueInput | runtime.InputJsonValue
   sidik: string
   diimporPada?: Date | string
+  contohRab?: Prisma.ContohRabCreateNestedManyWithoutAcuanInput
 }
 
 export type AcuanEventUncheckedCreateWithoutRancanganInput = {
@@ -438,6 +520,7 @@ export type AcuanEventUncheckedCreateWithoutRancanganInput = {
   isi: Prisma.JsonNullValueInput | runtime.InputJsonValue
   sidik: string
   diimporPada?: Date | string
+  contohRab?: Prisma.ContohRabUncheckedCreateNestedManyWithoutAcuanInput
 }
 
 export type AcuanEventCreateOrConnectWithoutRancanganInput = {
@@ -464,6 +547,7 @@ export type AcuanEventUpdateWithoutRancanganInput = {
   isi?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   sidik?: Prisma.StringFieldUpdateOperationsInput | string
   diimporPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contohRab?: Prisma.ContohRabUpdateManyWithoutAcuanNestedInput
 }
 
 export type AcuanEventUncheckedUpdateWithoutRancanganInput = {
@@ -474,6 +558,7 @@ export type AcuanEventUncheckedUpdateWithoutRancanganInput = {
   isi?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   sidik?: Prisma.StringFieldUpdateOperationsInput | string
   diimporPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contohRab?: Prisma.ContohRabUncheckedUpdateManyWithoutAcuanNestedInput
 }
 
 
@@ -483,10 +568,12 @@ export type AcuanEventUncheckedUpdateWithoutRancanganInput = {
 
 export type AcuanEventCountOutputType = {
   rancangan: number
+  contohRab: number
 }
 
 export type AcuanEventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rancangan?: boolean | AcuanEventCountOutputTypeCountRancanganArgs
+  contohRab?: boolean | AcuanEventCountOutputTypeCountContohRabArgs
 }
 
 /**
@@ -506,6 +593,13 @@ export type AcuanEventCountOutputTypeCountRancanganArgs<ExtArgs extends runtime.
   where?: Prisma.RancanganEventWhereInput
 }
 
+/**
+ * AcuanEventCountOutputType without action
+ */
+export type AcuanEventCountOutputTypeCountContohRabArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContohRabWhereInput
+}
+
 
 export type AcuanEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   jenis?: boolean
@@ -516,6 +610,7 @@ export type AcuanEventSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   sidik?: boolean
   diimporPada?: boolean
   rancangan?: boolean | Prisma.AcuanEvent$rancanganArgs<ExtArgs>
+  contohRab?: boolean | Prisma.AcuanEvent$contohRabArgs<ExtArgs>
   _count?: boolean | Prisma.AcuanEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["acuanEvent"]>
 
@@ -552,6 +647,7 @@ export type AcuanEventSelectScalar = {
 export type AcuanEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"jenis" | "nama" | "jumlahContoh" | "contohDenganNet" | "isi" | "sidik" | "diimporPada", ExtArgs["result"]["acuanEvent"]>
 export type AcuanEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rancangan?: boolean | Prisma.AcuanEvent$rancanganArgs<ExtArgs>
+  contohRab?: boolean | Prisma.AcuanEvent$contohRabArgs<ExtArgs>
   _count?: boolean | Prisma.AcuanEventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AcuanEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -561,6 +657,7 @@ export type $AcuanEventPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "AcuanEvent"
   objects: {
     rancangan: Prisma.$RancanganEventPayload<ExtArgs>[]
+    contohRab: Prisma.$ContohRabPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     jenis: string
@@ -968,6 +1065,7 @@ readonly fields: AcuanEventFieldRefs;
 export interface Prisma__AcuanEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   rancangan<T extends Prisma.AcuanEvent$rancanganArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcuanEvent$rancanganArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RancanganEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contohRab<T extends Prisma.AcuanEvent$contohRabArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcuanEvent$contohRabArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContohRabPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1418,6 +1516,30 @@ export type AcuanEvent$rancanganArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.RancanganEventScalarFieldEnum | Prisma.RancanganEventScalarFieldEnum[]
+}
+
+/**
+ * AcuanEvent.contohRab
+ */
+export type AcuanEvent$contohRabArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContohRab
+   */
+  select?: Prisma.ContohRabSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContohRab
+   */
+  omit?: Prisma.ContohRabOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContohRabInclude<ExtArgs> | null
+  where?: Prisma.ContohRabWhereInput
+  orderBy?: Prisma.ContohRabOrderByWithRelationInput | Prisma.ContohRabOrderByWithRelationInput[]
+  cursor?: Prisma.ContohRabWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContohRabScalarFieldEnum | Prisma.ContohRabScalarFieldEnum[]
 }
 
 /**

@@ -509,6 +509,7 @@ export const ModelName = {
   GradeEvent: 'GradeEvent',
   GradeProyek: 'GradeProyek',
   AcuanEvent: 'AcuanEvent',
+  ContohRab: 'ContohRab',
   RancanganEvent: 'RancanganEvent',
   PersetujuanRancangan: 'PersetujuanRancangan',
   BarangPemasok: 'BarangPemasok',
@@ -548,7 +549,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "aliasPemasok" | "penyatuanPemasok" | "pesananWaPemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "gradeEvent" | "gradeProyek" | "acuanEvent" | "rancanganEvent" | "persetujuanRancangan" | "barangPemasok" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan"
+    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "aliasPemasok" | "penyatuanPemasok" | "pesananWaPemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "gradeEvent" | "gradeProyek" | "acuanEvent" | "contohRab" | "rancanganEvent" | "persetujuanRancangan" | "barangPemasok" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -8840,6 +8841,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ContohRab: {
+      payload: Prisma.$ContohRabPayload<ExtArgs>
+      fields: Prisma.ContohRabFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContohRabFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContohRabFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        findFirst: {
+          args: Prisma.ContohRabFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContohRabFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        findMany: {
+          args: Prisma.ContohRabFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>[]
+        }
+        create: {
+          args: Prisma.ContohRabCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        createMany: {
+          args: Prisma.ContohRabCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContohRabCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>[]
+        }
+        delete: {
+          args: Prisma.ContohRabDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        update: {
+          args: Prisma.ContohRabUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContohRabDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContohRabUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContohRabUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContohRabUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        aggregate: {
+          args: Prisma.ContohRabAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContohRab>
+        }
+        groupBy: {
+          args: Prisma.ContohRabGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContohRabGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContohRabCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContohRabCountAggregateOutputType> | number
+        }
+      }
+    }
     RancanganEvent: {
       payload: Prisma.$RancanganEventPayload<ExtArgs>
       fields: Prisma.RancanganEventFieldRefs
@@ -12786,6 +12861,27 @@ export const AcuanEventScalarFieldEnum = {
 export type AcuanEventScalarFieldEnum = (typeof AcuanEventScalarFieldEnum)[keyof typeof AcuanEventScalarFieldEnum]
 
 
+export const ContohRabScalarFieldEnum = {
+  kunci: 'kunci',
+  jenis: 'jenis',
+  nama: 'nama',
+  tanggal: 'tanggal',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  jumlahBarang: 'jumlahBarang',
+  barangBerNet: 'barangBerNet',
+  ditahan: 'ditahan',
+  tanda: 'tanda',
+  urut: 'urut',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type ContohRabScalarFieldEnum = (typeof ContohRabScalarFieldEnum)[keyof typeof ContohRabScalarFieldEnum]
+
+
 export const RancanganEventScalarFieldEnum = {
   id: 'id',
   nama: 'nama',
@@ -12814,7 +12910,10 @@ export const RancanganEventScalarFieldEnum = {
   disetujuiPada: 'disetujuiPada',
   ditolakOlehId: 'ditolakOlehId',
   ditolakPada: 'ditolakPada',
-  catatanPenolakan: 'catatanPenolakan'
+  catatanPenolakan: 'catatanPenolakan',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen'
 } as const
 
 export type RancanganEventScalarFieldEnum = (typeof RancanganEventScalarFieldEnum)[keyof typeof RancanganEventScalarFieldEnum]
@@ -12835,6 +12934,11 @@ export const PersetujuanRancanganScalarFieldEnum = {
   butir: 'butir',
   totalNet: 'totalNet',
   totalHarga: 'totalHarga',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen',
+  totalFee: 'totalFee',
+  totalPpn: 'totalPpn',
   disetujuiOlehId: 'disetujuiOlehId',
   disetujuiOlehNama: 'disetujuiOlehNama',
   disetujuiPada: 'disetujuiPada'
@@ -14320,6 +14424,7 @@ export type GlobalOmitConfig = {
   gradeEvent?: Prisma.GradeEventOmit
   gradeProyek?: Prisma.GradeProyekOmit
   acuanEvent?: Prisma.AcuanEventOmit
+  contohRab?: Prisma.ContohRabOmit
   rancanganEvent?: Prisma.RancanganEventOmit
   persetujuanRancangan?: Prisma.PersetujuanRancanganOmit
   barangPemasok?: Prisma.BarangPemasokOmit
