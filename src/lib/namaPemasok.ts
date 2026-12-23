@@ -5,6 +5,13 @@ export const kunciNamaPemasok = (nama: string) => nama.trim().replace(/\s+/g, " 
 export const aliasBeda = (nama: string, alias: readonly { nama: string }[]) => alias.map((a) => a.nama).filter((a) => kunciNamaPemasok(a) !== kunciNamaPemasok(nama));
 
 /**
+ * Jumlah acara menurut RAB, atau null bila belum diketahui: belum pernah dihitung, atau tercatat 0 padahal pemasoknya punya
+ * barang (acaranya dihitung di tahun lain).
+ */
+export const teksJumlahAcara = (p: { jumlahAcara: number | null; tahunAcara: number | null }, jumlahBarang: number): string | null =>
+  p.jumlahAcara === null || (p.jumlahAcara === 0 && jumlahBarang > 0) ? null : `${p.jumlahAcara} acara${p.tahunAcara ? ` di ${p.tahunAcara}` : ""}`;
+
+/**
  * Baris barang impor per pemasok. Satu baris RAB untuk beberapa vendor ditulis sebagai beberapa baris berkunciSumber sama;
  * sesudah nama kembar disatukan, sebagian jatuh ke pemasok yang sama. Yang kembar dijadikan satu, dan tanda `bersama`
  * tinggal bila masih ada pemasok lain di baris RAB itu.

@@ -9,7 +9,7 @@ import { db } from "../src/lib/db";
 import { buatDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
 import { DAFTAR_PERAN, hitungHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { menuTerlihat } from "../src/lib/menu";
-import { gabungBarisKembar, kunciNamaPemasok } from "../src/lib/namaPemasok";
+import { gabungBarisKembar, kunciNamaPemasok, teksJumlahAcara } from "../src/lib/namaPemasok";
 import { muatBarangPemasok } from "../src/lib/barangPemasok";
 import { muatDaftarPemasok } from "../src/lib/pemasok";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
@@ -43,6 +43,9 @@ async function main() {
     pastikan(kunciNamaPemasok("  AB   Contoh ") === "ab contoh", "kunci nama: huruf kecil, spasi dirapikan");
     const g = gabungBarisKembar([{ pemasokId: "a", kunciSumber: "1", bersama: false }, { pemasokId: "a", kunciSumber: "1", bersama: true }, { pemasokId: "a", kunciSumber: "2", bersama: false }, { pemasokId: "a", kunciSumber: "2", bersama: true }, { pemasokId: "b", kunciSumber: "2", bersama: true }, { pemasokId: "b", kunciSumber: "3", bersama: true }]);
     pastikan(g.length === 4 && !g[0].bersama && g[1].bersama && g[2].bersama && g[3].bersama, "baris kembar jadi satu, tanda bersama hilang hanya bila tidak ada pemasok lain");
+
+    const acara = (jumlahAcara: number | null, barang: number) => teksJumlahAcara({ jumlahAcara, tahunAcara: 2026 }, barang);
+    pastikan(acara(0, 1) === null && acara(null, 0) === null && acara(0, 0) === "0 acara di 2026" && acara(3, 9) === "3 acara di 2026", "0 acara pada pemasok yang punya barang dianggap belum diketahui");
 
     console.log("=== 2. Terapkan ===");
     const u = await isiPemasokUji();

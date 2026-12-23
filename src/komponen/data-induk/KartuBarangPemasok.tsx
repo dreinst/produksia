@@ -3,7 +3,7 @@ import TabelBarangPemasok from "@/komponen/data-induk/TabelBarangPemasok";
 import { bolehLihatNetBarang, muatBarangPemasok } from "@/lib/barangPemasok";
 import { db } from "@/lib/db";
 import type { PenggunaSesi } from "@/lib/hakAkses";
-import { aliasBeda } from "@/lib/namaPemasok";
+import { aliasBeda, teksJumlahAcara } from "@/lib/namaPemasok";
 
 const BATAS = 20;
 
@@ -14,6 +14,7 @@ export default async function KartuBarangPemasok({ pemasokId, pengguna }: { pema
     db.pemasok.findUnique({ where: { id: pemasokId }, select: { nama: true, jumlahAcara: true, tahunAcara: true, alias: { select: { nama: true }, orderBy: { nama: "asc" } } } }),
   ]);
   const alias = pemasok ? aliasBeda(pemasok.nama, pemasok.alias) : [];
+  const acara = pemasok ? teksJumlahAcara(pemasok, baris.length) : null;
   return (
     <div className="kartu kartu-tabel" id="barang">
       <div className="kepala-kartu">
@@ -23,7 +24,7 @@ export default async function KartuBarangPemasok({ pemasokId, pengguna }: { pema
             {baris.length > BATAS ? `Menampilkan ${BATAS} dari ${baris.length} baris RAB. ` : "Menurut RAB acara yang pernah dikerjakan. "}
             {baris.length > 0 && <Link href={`/data-induk/pemasok/barang?pemasok=${pemasokId}`} className="tombol-tautan">Lihat semua dan cari</Link>}
           </p>
-          {pemasok?.jumlahAcara != null && <p className="subjudul-kartu">{pemasok.jumlahAcara} acara{pemasok.tahunAcara ? ` di ${pemasok.tahunAcara}` : ""} menurut rencana RAB, belum tentu semuanya dipakai.</p>}
+          <p className="subjudul-kartu">{acara ? `${acara} menurut rencana RAB, belum tentu semuanya dipakai.` : "Jumlah acara di RAB belum diketahui."}</p>
           {alias.length > 0 && <p className="subjudul-kartu">Di RAB juga tertulis: {alias.join(", ")}</p>}
         </div>
       </div>

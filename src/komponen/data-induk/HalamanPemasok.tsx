@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { hakDataInduk, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { muatDaftarPemasok } from "@/lib/pemasok";
+import { teksJumlahAcara } from "@/lib/namaPemasok";
 
 /** Daftar pemasok: bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
 export default async function HalamanPemasok({ pengguna, searchParams }: { pengguna: PenggunaSesi; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -55,7 +56,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
                     </div>
                   </td>
                   <td>{p.bidang ?? "-"}</td>
-                  <td className="whitespace-nowrap">{p.jumlahAcara === null ? "Belum dihitung" : `${p.jumlahAcara} acara${p.tahunAcara ? ` di ${p.tahunAcara}` : ""}`}</td>
+                  <td className="whitespace-nowrap">{teksJumlahAcara(p, p.jumlahBarang) ?? "Belum diketahui"}</td>
                   <td className="break-words">
                     {p.jumlahBarang === 0 ? "-" : (
                       <div>
