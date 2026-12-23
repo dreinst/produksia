@@ -25,9 +25,10 @@ export const PEMBUKA_DATA = "Tanya cara memakai Produksia atau angkanya, misalny
 
 /* ---------- mengenali pertanyaan data ---------- */
 
-const BENDA = /\b(laba|rugi|labanya|untung|keuntungan|profit|cuan|omzet|omset|pendapatan|pemasukan|pengeluaran|biaya|beban|kas|saldo|bank|duit|uang|arus|piutang|h?utang|tagihan|faktur|invoice|penjualan|jualan|pembelian|belanja|stok|stock|barang|persediaan|proyek|project|event|acara|anggaran|kontrak|net|margin|rancangan|rab|vendor|pemasok|supplier|klien|client|pelanggan|customer|target|forecast|perkiraan|proyeksi|persetujuan|disetujui|dokumen|jatuh tempo|menunggak|nunggak)(nya)?\b/;
-const MINTA = /\b(berapa|sekarang|saat ini|gabungan|(semua|per) perusahaan|brp|brapa|siapa|mana|paling|total|jumlah|bandingkan|banding|dibanding(kan)?|vs|daftar|list|naik|turun|sisa|belum|apa saja|apa aja|rekap|ringkasan|top|tercapai|capaian|menipis|menunggu|nunggu|habis|cukup|sehat|kondisi|posisi|tampilkan|sebutkan|kasih tahu|cek|kenapa|nunggak|ter(besar|kecil|banyak|sedikit|tinggi|rendah|mahal|murah|baru|lama|laris))\b/;
-const CARA = /\b(cara(nya)?|langkah(nya)?|gimana (kalau|kalo|biar|supaya|nyatat|catat)|apa itu|apa arti|artinya|maksud(nya)?|bedanya|tombol|menu|bikin|membuat|buat|tambah|menambah|input|catat|nyatat|mencatat|ubah|mengubah|edit|hapus|cetak|kirim|setujui|batalkan|harus (ke|di|pakai)|lihat(nya)? di ?mana|di ?mana (lihat|liat|cek))\b/;
+const BENDA = /\b(laba|rugi|labanya|untung|keuntungan|profit|cuan|omzet|omset|pendapatan|pemasukan|pengeluaran|biaya|beban|bensin|listrik|boncos|kas|saldo|bank|duit|uang|arus|piutang|h?utang|tagihan|faktur|invoice|penjualan|jualan|pembelian|belanja|stok|stock|barang|persediaan|proyek|project|event|acara|anggaran|kontrak|net|margin|rancangan|rab|vendor|pemasok|supplier|klien|client|pelanggan|customer|target|forecast|perkiraan|proyeksi|persetujuan|disetujui|dokumen|jatuh tempo|(belum|blm) (di)?(bayar|lunas)|menunggak|nunggak)(nya)?\b/;
+const MINTA = /\b(berapa|sekarang|saat ini|gabungan|(semua|per) perusahaan|brp|brapa|siapa|mana|paling|total|jumlah|bandingkan|banding|dibanding(kan)?|vs|daftar|list|naik|turun|sisa|belum|blm|perkiraan|prediksi|proyeksi|bulan depan|boncos|abis|bandingin|apa saja|apa aja|rekap|ringkasan|top|tercapai|capaian|menipis|menunggu|nunggu|habis|cukup|sehat|kondisi|posisi|tampilkan|sebutkan|kasih tahu|cek|kenapa|nunggak|ter(besar|kecil|banyak|sedikit|tinggi|rendah|mahal|murah|baru|lama|laris))\b/;
+const CARA = /\b(cara(nya)?|langkah(nya)?|gimana (kalau|kalo|biar|supaya|nyatat|catat)|apa itu|apa arti|artinya|maksud(nya)?|bedanya|tombol|menu|bikin|membuat|buat(?! (bayar|beli|belanja|nutup|gaji|bulan|tahun|event|proyek))|tambah|menambah|input|catat|nyatat|mencatat|ubah|mengubah|edit|hapus|cetak|kirim|setujui|batalkan|harus (ke|di|pakai)|lihat(nya)? di ?mana|di ?mana (lihat|liat|cek))\b/;
+const DAFTAR = /\b(siapa|sapa|mana|apa|apanya|aja|saja|daftar|list|rincian|rinci|sebutkan|tampilkan|top|paling|kenapa|baru|ter(besar|kecil|banyak|sedikit|tinggi|rendah|mahal|murah|baru|lama|laris))\b/;
 const rapi = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}/-]+/gu, " ").trim();
 
 export function tampakData(tanya: string, sebelumnya: string[] = [], kini = hariIniWib()): boolean {
@@ -61,7 +62,7 @@ Pilih "jenis":
 Selain "data", isi "panggilan" dengan daftar kosong.
 
 Alat dan fokusnya:
-- laba_rugi: laba (untung, rugi, profit), pendapatan (omzet total, pemasukan), beban (pengeluaran, biaya), laba_kotor, margin. Daftarnya per akun biaya, atau per akun pendapatan bila fokusnya pendapatan.
+- laba_rugi: dipakai juga untuk satu jenis biaya, misalnya bensin, dengan fokus beban dan cari berisi jenisnya. Fokusnya laba (untung, rugi, profit), pendapatan (omzet total, pemasukan), beban (pengeluaran, biaya), laba_kotor, margin. Daftarnya per akun biaya, atau per akun pendapatan bila fokusnya pendapatan.
 - arus_kas: kenaikan, kas_awal, kas_akhir, operasi, investasi, pendanaan.
 - saldo_kas: saldo (uang kas dan bank yang ada). Daftarnya per akun.
 - piutang: total, jatuh_tempo (lewat tempo, menunggak), jumlah_faktur, jumlah_pihak. Uang yang belum dibayar klien. Daftarnya per klien.
@@ -73,15 +74,15 @@ Alat dan fokusnya:
 - rancangan: jumlah, menunggu, net, harga. Rancangan RAB event yang belum menjadi proyek.
 - vendor_barang: jumlah_vendor, jumlah_barang, termurah, termahal. Siapa vendor yang menyediakan suatu barang dan harga NET satuannya.
 - target_forecast: realisasi, target, capaian, sisa, forecast (perkiraan laba bulan depan), forecast_kas.
-- menunggu_persetujuan: jumlah. Dokumen yang menunggu disetujui.
+- menunggu_persetujuan: jumlah. Dokumen yang menunggu disetujui. Khusus rancangan atau RAB, pakai alat rancangan dengan fokus menunggu.
 
 Isian panggilan (satu panggilan; dua hanya bila yang ditanya memang dua hal berbeda, misalnya kas dan utang):
 - fokus: satu kata dari daftar alat itu.
-- perusahaan: "aktif" bila tidak disebut; "semua" bila diminta semua atau gabungan; id dari PERUSAHAAN bila disebut; "lain" bila nama perusahaannya tidak ada di sana.
+- perusahaan: "aktif" bila tidak disebut; "semua" bila diminta semua atau gabungan; id dari PERUSAHAAN bila disebut; "lain" hanya bila yang ditanya laporan perusahaan sendiri yang tidak ada di sana. PT, CV, dan toko yang menjadi klien atau vendor bukan perusahaan sendiri: isi "aktif" dan tulis namanya di cari.
 - periode: "tidak_disebut" bila tidak ada; "lanjutan" bila meneruskan pertanyaan sebelumnya tanpa menyebut periode baru.
 - banding: "sebelumnya" bila bertanya naik, turun, atau dibanding periode sebelumnya; "tahun_sebelumnya" bila dibanding waktu yang sama tahun lalu.
 - bagi: "bulan" bila bertanya per bulan atau bulan mana yang ter-; "perusahaan" bila bertanya per perusahaan atau perusahaan mana.
-- cari: nama klien, vendor, barang, proyek, atau akun yang disebut, disalin persis dari pertanyaan. Kosong bila tidak ada. Jangan isi dengan nama perusahaan sendiri, kata umum seperti "vendor", atau nama alat.
+- cari: untuk saldo_kas "bank" bila hanya uang di bank, "kas" bila hanya uang tunai. Selain itu nama klien, vendor, barang, proyek, atau jenis biaya (misalnya bensin, listrik) yang disebut, disalin persis dari pertanyaan. Kosong bila tidak ada. Jangan isi dengan nama perusahaan sendiri, kata umum seperti "vendor", atau nama alat.
 - status: hanya bila disebut. Proyek: BERJALAN, DITUNDA, SELESAI, DIARSIP, BATAL. Rancangan: DRAFT, MENUNGGU, DISETUJUI, DITOLAK.
 - basis: "akrual" hanya bila disebut akrual atau fiskal; selain itu "kas".
 - daftar: true bila bertanya siapa, mana, apa saja, rincian, atau yang ter-(besar, kecil, banyak). false bila hanya bertanya satu angka.
@@ -99,7 +100,7 @@ const skema = (perusahaan: string[]) => {
   return { type: "object", additionalProperties: false, required: ["jenis", "panggilan"], properties: { jenis: enumnya(JENIS), panggilan: { type: "array", items: { type: "object", additionalProperties: false, required: Object.keys(isian), properties: isian } } } };
 };
 
-type Panggilan = ParamAlat & { alat: NamaAlat; perusahaan: string; periode: (typeof PERIODE)[number]; banding: (typeof BANDING)[number]; bagi: (typeof BAGI)[number]; batas: number };
+type Panggilan = ParamAlat & { alat: NamaAlat; perusahaan: string; periode: (typeof PERIODE)[number]; banding: (typeof BANDING)[number]; bagi: (typeof BAGI)[number]; batas: number; /** perusahaan yang disebut untuk dibandingkan */ antara?: string[] };
 type Pilihan = { jenis: (typeof JENIS)[number]; panggilan: Panggilan[] };
 
 /** Keluaran Kimi tidak dipercaya: tiap isian harus ada di daftarnya, selain itu dipakai nilai bawaan atau ditolak. */
@@ -191,7 +192,8 @@ const NAMA_URUT = { terbesar: "terbesar", terkecil: "terkecil", terbaru: "terbar
 
 function selisih(baru: Fakta, lama: Fakta, label: string): string {
   if (baru.angka === null || lama.angka === null) return `Untuk ${label} ${lama.teks}, jadi belum bisa dibandingkan.`;
-  const beda = D(baru.angka).minus(lama.angka), arah = beda.gt(0) ? "Naik" : "Turun";
+  // "naik" di sebelah angka rugi mudah disalahartikan sebagai ruginya yang naik
+  const beda = D(baru.angka).minus(lama.angka), rugi = baru.angka < 0 || lama.angka < 0, arah = beda.gt(0) ? (rugi ? "Membaik" : "Naik") : rugi ? "Memburuk" : "Turun";
   if (beda.isZero()) return `Sama dengan ${label}.`;
   if (baru.satuan === "%") return `${arah} ${format(beda.abs().toDecimalPlaces(2))} poin dari ${lama.teks} pada ${label}.`;
   if (baru.satuan !== "Rp") return `${arah} ${format(beda.abs())} dari ${lama.teks} pada ${label}.`;
@@ -211,14 +213,15 @@ async function kerjakan(sesi: SumberSesi, klien: PrismaClient, c: Panggilan, h: 
   const sifat = SIFAT[c.alat], perusahaanId = c.perusahaan === "aktif" ? h.aktif : c.perusahaan === "semua" ? null : c.perusahaan;
   const namaPt = (id: string | null) => (id === null ? "semua perusahaan" : (h.daftar.find((p) => p.id === id)?.nama ?? id));
   const periode = pilihPeriode(c, disebut, lanjutan, kini), perPt = c.bagi === "perusahaan" && sifat.perPerusahaan && h.daftar.length > 1;
-  const jalan: { label: string; pt: string | null; periode: PeriodeData }[] = perPt ? h.daftar.map((p) => ({ label: p.nama, pt: p.id, periode: periode.at(-1)! })) : periode.map((x) => ({ label: x.label, pt: sifat.perPerusahaan ? perusahaanId : h.aktif, periode: x }));
+  const jalan: { label: string; pt: string | null; periode: PeriodeData }[] = perPt ? (c.antara?.length ? h.daftar.filter((p) => c.antara!.includes(p.id)) : h.daftar).map((p) => ({ label: p.nama, pt: p.id, periode: periode.at(-1)! })) : periode.map((x) => ({ label: x.label, pt: sifat.perPerusahaan ? perusahaanId : h.aktif, periode: x }));
   const hasil: { label: string; isi: IsiAlat; href: string; f: Fakta | undefined }[] = [];
   for (const j of jalan) {
     const r = await jalankanAlat(sesi, klien, c.alat, c, j.pt, j.periode, kini);
     hasil.push({ label: j.label, ...r, f: r.isi.fakta[c.fokus] ?? Object.values(r.isi.fakta)[0] });
   }
-  const akhir = hasil.at(-1)!, waktu = jalan.at(-1)!.periode.label, pt = sifat.perPerusahaan ? namaPt(perusahaanId) : "di semua RAB yang bisa kamu buka";
+  const akhir = hasil.at(-1)!, waktu = akhir.isi.waktu ?? jalan.at(-1)!.periode.label, pt = sifat.perPerusahaan ? namaPt(perusahaanId) : "di semua RAB yang bisa kamu buka";
   const sumber = { label: sifat.halaman, href: akhir.href }, catatan: string[] = akhir.isi.catatan ? [akhir.isi.catatan] : [];
+  if (c.cari && (c.alat === "arus_kas" || c.alat === "target_forecast")) catatan.push("Angkanya belum disaring menurut nama yang kamu sebut.");
   if (sifat.waktu === "kini" && disebut.length && disebut.at(-1)!.sampai < kini) catatan.push("Yang bisa kubaca hanya keadaan sekarang.");
   if (sifat.waktu === "tahun" && disebut.some((x) => !x.label.startsWith("tahun") && x.sampai !== kini)) catatan.push("Angkanya untuk setahun, tidak per bulan.");
   if (sifat.perPerusahaan && !perPt && perusahaanId !== h.aktif) catatan.push(`Di halaman sumbernya, pilih ${namaPt(perusahaanId)} dulu.`);
@@ -248,12 +251,12 @@ async function kerjakan(sesi: SumberSesi, klien: PrismaClient, c: Panggilan, h: 
   }
   const d = akhir.isi.daftar;
   if (c.daftar && d) {
-    const xs = urutkan(d.baris.filter((b) => b.nilai !== 0 || d.baris.every((y) => y.nilai === 0)), c.urut), polos = d.baris.every((b) => b.nilai === 0);
-    if (!xs.length) return { kalimat: [angka, "Tidak ada yang bisa didaftar."], catatan, sumber, utama: null };
-    const tabel = xs.length > 1 && c.batas > 1 ? { kepala: [...d.kepala], baris: xs.slice(0, Math.min(5, c.batas)).map((b) => [b.nama, b.teks]) } : undefined;
+    const polos = !!d.polos, menurutWaktu = c.urut === "terbaru" || c.urut === "terlama", xs = polos && !menurutWaktu ? d.baris : urutkan(d.baris.filter((b) => b.nilai !== 0), c.urut);
+    if (!xs.length) return { kalimat: [angka], catatan, sumber, utama: null };
+    const tabel = polos || (xs.length > 1 && c.batas > 1) ? { kepala: [...d.kepala], baris: xs.slice(0, polos ? 5 : c.batas).map((b) => [b.nama, b.teks]) } : undefined;
     // satu nama yang dicari sudah terjawab oleh angkanya
-    if (polos || (c.cari && xs.length === 1)) return { kalimat: [angka], catatan, sumber, utama: null, tabel };
-    return { kalimat: [`${d.judul} ${NAMA_URUT[c.urut]} ${pt}, ${waktu}: ${xs[0].nama} (${xs[0].teks}).`, tabel && xs.length > tabel.baris.length ? `${tabel.baris.length} teratas dari ${format(xs.length)}. ${f.label}: ${f.teks}.` : `${f.label}: ${f.teks}.`], catatan, sumber, utama: null, tabel };
+    if (polos || (c.cari && xs.length === 1)) return { kalimat: [angka, ...(xs.length > 5 ? [`Lima yang tampil dari ${format(xs.length)}.`] : [])], catatan, sumber, utama: null, tabel };
+    return { kalimat: [`${menurutWaktu ? d.kepala[0] : d.judul} ${NAMA_URUT[c.urut]} ${pt}, ${waktu}: ${xs[0].nama} (${xs[0].teks}).`, tabel && xs.length > tabel.baris.length ? `${tabel.baris.length} teratas dari ${format(xs.length)}. ${f.label}: ${f.teks}.` : `${f.label}: ${f.teks}.`], catatan, sumber, utama: null, tabel };
   }
   const pendamping = akhir.isi.pendamping.filter((x) => x !== c.fokus && akhir.isi.fakta[x]).map((x) => sebut(akhir.isi.fakta[x]));
   return { kalimat: [angka, ...(pendamping.length ? [`${besar(pendamping.join(", "))}.`] : [])], catatan, sumber, utama: f };
@@ -282,6 +285,20 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   if (!x) return { gagal: "bentuk" };
   if (x.jenis === "bukan_data") return null;
   if (x.jenis !== "data") return { teks: TETAP[x.jenis], cara: `data: ${x.jenis}` };
+  // nama perusahaan sendiri bukan kata cari, dan rancangan punya alatnya sendiri
+  const kataTanya = new Set(rapi(t.tanya).split(" ")), namaDepan = (p: Perusahaan) => rapi(p.nama).split(" ").find((k) => k.length > 3) ?? p.id;
+  const sendiri = new Set(h.daftar.flatMap((p) => [p.id, namaDepan(p)]));
+  for (const c of x.panggilan) {
+    if (rapi(c.cari).split(" ").some((k) => sendiri.has(k))) c.cari = "";
+    if (c.alat === "menunggu_persetujuan" && /\b(rancangan|rab)\b/.test(rapi(t.tanya))) Object.assign(c, { alat: "rancangan", fokus: "menunggu", status: "", cari: "" });
+    // "PT Garuda Pangan" adalah klien yang dicari, dan daftar hanya bila memang diminta
+    if (c.perusahaan === "lain" && c.cari && /^(piutang|utang|penjualan|pembelian|proyek|vendor_barang)$/.test(c.alat)) c.perusahaan = "aktif";
+    if (!DAFTAR.test(rapi([...t.sebelumnya.slice(-1), t.tanya].join(" ")))) c.daftar = false;
+  }
+  // "bandingkan SMARA dan Tapussa": satu perbandingan antarperusahaan yang disebut
+  const disebutPt = h.daftar.filter((p) => kataTanya.has(p.id) || kataTanya.has(namaDepan(p))).map((p) => p.id);
+  if (disebutPt.length > 1) x.panggilan = [{ ...x.panggilan[0], bagi: "perusahaan", perusahaan: "aktif", antara: disebutPt }];
+  if (x.panggilan.length === 2 && JSON.stringify(x.panggilan[0]) === JSON.stringify(x.panggilan[1])) x.panggilan.pop();
   if (x.panggilan.some((c) => c.perusahaan === "lain")) return { teks: "Perusahaan itu tidak ada di daftar yang bisa kamu buka.", cara: "data: perusahaan lain" };
   if (x.panggilan.some((c) => c.perusahaan === "semua") && !h.bolehGabungan) return { teks: "Angka gabungan semua perusahaan tidak terbuka untuk akunmu. Sebutkan satu perusahaan.", cara: "data: tanpa gabungan" };
 
@@ -297,7 +314,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
       return xs;
     });
     const dua = hasil.length === 2, [a, b] = hasil, kalimat = dua ? hasil.map((r) => r.kalimat[0]) : a.kalimat;
-    if (dua && a.utama?.satuan === "Rp" && b.utama?.satuan === "Rp" && a.utama.angka !== null && b.utama.angka !== null) kalimat.push(`Selisihnya ${rp(D(a.utama.angka).minus(b.utama.angka).abs())}.`);
+    if (dua && /\b(cukup|selisih|beda|banding|bandingkan|lebih|kurang|nutup)\b/.test(rapi(t.tanya)) && a.utama?.satuan === "Rp" && b.utama?.satuan === "Rp" && a.utama.angka !== null && b.utama.angka !== null) kalimat.push(`Selisihnya ${rp(D(a.utama.angka).minus(b.utama.angka).abs())}.`);
     return { teks: [...kalimat, ...new Set(hasil.flatMap((r) => r.catatan))].join(" "), tabel: hasil.find((r) => r.tabel)?.tabel, sumber: hasil.map((r) => r.sumber).filter((s, i, xs) => xs.findIndex((y) => y.href === s.href) === i), cara };
   } catch (galat) {
     if (galat instanceof TanpaHak) return { teks: "Data itu tidak terbuka untuk akunmu.", cara: "data: tanpa hak" };

@@ -33,8 +33,10 @@ export type IsiAlat = {
   fakta: Record<string, Fakta>;
   /** kunci fakta yang ikut disebut di kalimat kedua */
   pendamping: string[];
-  daftar?: { judul: string; kepala: [string, string]; baris: Baris[] };
+  daftar?: { judul: string; kepala: [string, string]; baris: Baris[]; /** sekadar daftar, tidak ada yang perlu disebut terbesar */ polos?: boolean };
   catatan?: string;
+  /** pengganti label periode, bila angkanya bukan untuk periode yang ditanya */
+  waktu?: string;
   /** diisi bila tidak ada datanya; menggantikan seluruh jawaban */
   kosong?: string;
 };
@@ -72,13 +74,27 @@ const rentangTautan = (k: KonteksAlat) => ({ dari: k.periode.dari, sampai: k.per
 const baris = <T,>(xs: T[], nama: (x: T) => string, nilai: (x: T) => Desimal | number, teks?: (x: T) => string, waktu?: (x: T) => Date | null): Baris[] =>
   xs.map((x) => ({ nama: bersihNama(nama(x)), nilai: D(nilai(x)).toNumber(), teks: teks ? teks(x) : rp(nilai(x)), waktu: waktu?.(x)?.getTime() }));
 
+/** Kata sehari-hari untuk akun biaya yang namanya lain. */
+const SINONIM: Record<string, string> = { bensin: "bbm", solar: "bbm", pertalite: "bbm", tol: "toll", makan: "konsumsi", makanan: "konsumsi", snack: "konsumsi", internet: "internet", hotel: "akomodasi", penginapan: "akomodasi", izin: "perizinan", artis: "talent" };
+
+/** Satu akun atau lebih yang namanya dicari, misalnya "bensin" untuk BBM. */
+function akunDicari(k: KonteksAlat, keluar: { nama: string; jumlah: Desimal }[], masuk: { nama: string; jumlah: Desimal }[]): IsiAlat {
+  const cari = kata(k.p.cari).map((x) => SINONIM[x] ?? x).join(" "), kas = k.p.basis === "kas";
+  const a = keluar.filter((x) => cocok(x.nama, cari)), xs = a.length ? a : masuk.filter((x) => cocok(x.nama, cari));
+  const jenis = a.length ? (kas ? "Uang keluar" : "Beban akrual") : kas ? "Uang masuk" : "Pendapatan akrual";
+  const f = uangnya(`${jenis} ${xs.length === 1 ? bersihNama(xs[0].nama) : "akun yang cocok"}`, jumlahkan(xs.map((x) => x.jumlah)));
+  return { fakta: { laba: f, beban: f, pendapatan: f }, pendamping: [], daftar: { judul: jenis, kepala: ["Akun", "Jumlah"], baris: baris(xs, (x) => x.nama, (x) => x.jumlah) }, kosong: xs.length ? undefined : "Tidak ada transaksi di akun yang cocok dengan nama itu" };
+}
+
 async function labaRugi(k: KonteksAlat): Promise<IsiAlat> {
   const periode = tanggalPeriode(k.periode), opsi = { perusahaanId: k.perusahaanId };
   const l = await hitungLabaRugi(k.klien, periode, opsi);
   const beban = l.totalBebanPokok.plus(l.totalBebanLain), margin = l.totalPendapatan.gt(0) ? l.labaBersih.div(l.totalPendapatan).mul(100) : null;
   const pilihPendapatan = k.p.fokus === "pendapatan";
   if (k.p.basis === "kas") {
-    const s = await labaRugiKas(k.klien, periode, opsi), masuk = s.surplus.plus(s.totalPengeluaran); // termasuk PPN titipan, sama dengan "diterima" di halamannya
+    const s = await labaRugiKas(k.klien, periode, opsi);
+    if (k.p.cari) return akunDicari(k, s.pengeluaran, [...s.pendapatan.filter((b) => !b.kelompok), ...s.penerimaanLain]);
+    const masuk = s.surplus.plus(s.totalPengeluaran); // termasuk PPN titipan, sama dengan "diterima" di halamannya
     return {
       fakta: {
         laba: uangnya(s.surplus.lt(0) ? "Defisit basis kas" : "Laba basis kas", s.surplus),
@@ -95,6 +111,7 @@ async function labaRugi(k: KonteksAlat): Promise<IsiAlat> {
       kosong: masuk.isZero() && s.totalPengeluaran.isZero() && l.totalPendapatan.isZero() && beban.isZero() ? "Belum ada transaksi yang tercatat" : undefined,
     };
   }
+  if (k.p.cari) return akunDicari(k, [...l.bebanPokok, ...l.bebanLain].filter((b) => !b.kelompok), l.pendapatan.filter((b) => !b.kelompok));
   return {
     fakta: {
       laba: uangnya(l.labaBersih.lt(0) ? "Rugi bersih akrual" : "Laba bersih akrual", l.labaBersih),
@@ -286,7 +303,7 @@ async function rancangan(k: KonteksAlat): Promise<IsiAlat> {
     pendamping: fokusUang ? [k.p.fokus === "net" ? "harga" : "net"] : k.p.status ? [] : ["menunggu"],
     daftar: fokusUang
       ? { judul: "Rancangan", kepala: ["Rancangan", k.p.fokus === "net" ? "Total NET" : "Harga jual"], baris: baris(sah, (r) => r.nama, ambil, undefined, (r) => r.diubahPada) }
-      : { judul: "Rancangan", kepala: ["Rancangan", "Status"], baris: baris(xs, (r) => r.nama, () => 0, (r) => LABEL_SETUJU[r.statusPersetujuan], (r) => r.diubahPada) },
+      : { judul: "Rancangan", kepala: ["Rancangan", "Status"], baris: baris(xs, (r) => r.nama, () => 0, (r) => LABEL_SETUJU[r.statusPersetujuan], (r) => r.diubahPada), polos: true },
     kosong: xs.length ? undefined : "Tidak ada rancangan yang cocok",
   };
 }
@@ -308,8 +325,8 @@ async function vendorBarang(k: KonteksAlat): Promise<IsiAlat> {
     },
     pendamping: soalHarga ? ["jumlah_vendor"] : ["termurah", "termahal"],
     daftar: soalHarga
-      ? { judul: "NET satuan", kepala: ["Barang dan vendor", "NET satuan"], baris: baris(berharga, (b) => `${bersihNama(b.nama)}, ${bersihNama(b.pemasok)}`, (b) => b.harga!.netSatuan!) }
-      : { judul: "Vendor", kepala: ["Vendor", "Baris barang"], baris: baris([...vendor.values()], (v) => v.nama, (v) => v.n, (v) => `${v.n} baris`) },
+      ? { judul: "NET satuan", kepala: ["Barang dan vendor", "NET satuan"], baris: baris(k.p.fokus === "termahal" ? [...berharga].reverse() : berharga, (b) => `${bersihNama(b.nama)}, ${bersihNama(b.pemasok)}`, (b) => b.harga!.netSatuan!), polos: true }
+      : { judul: "Vendor", kepala: ["Vendor", "Baris barang"], baris: baris([...vendor.values()].sort((a, b) => b.n - a.n), (v) => v.nama, (v) => v.n, (v) => `${v.n} baris`), polos: !!k.p.cari },
     kosong: xs.length ? undefined : "Tidak ada barang vendor yang cocok",
   };
 }
@@ -329,11 +346,12 @@ async function target(k: KonteksAlat): Promise<IsiAlat> {
       target: t ? uangnya("Target laba proyek", t.laba) : tiada("Target laba proyek", "belum diatur"),
       capaian: persen("Capaian target laba proyek", t?.laba.gt(0) ? laba.div(t.laba).mul(100) : null, "belum bisa dihitung karena targetnya belum diatur"),
       sisa: t ? uangnya(laba.gte(t.laba) ? "Kelebihan dari target laba proyek" : "Kekurangan dari target laba proyek", t.laba.minus(laba).abs()) : tiada("Kekurangan dari target", "belum bisa dihitung karena targetnya belum diatur"),
-      forecast: pr.cukup ? uangnya(`Perkiraan laba proyek ${namaBulan(pr.bulan[0])}`, pr.bulan[0].nilai) : tiada("Perkiraan laba proyek", "belum bisa dihitung karena riwayatnya kurang"),
+      forecast: pr.cukup ? uangnya(`Perkiraan laba proyek ${namaBulan(pr.bulan[1])}`, pr.bulan[1].nilai) : tiada("Perkiraan laba proyek", "belum bisa dihitung karena riwayatnya kurang"),
       forecast_kas: uangnya("Perkiraan saldo kas delapan minggu lagi", akhir.saldo),
     },
     pendamping: k.p.fokus.startsWith("forecast") ? [] : k.p.fokus === "target" ? ["realisasi", "capaian"] : ["target", "capaian"],
     ...(k.p.fokus === "forecast" && pr.cukup ? { daftar: { judul: "Perkiraan laba proyek", kepala: ["Bulan", "Perkiraan"] as [string, string], baris: pr.bulan.map((b, i) => ({ nama: namaBulan(b), nilai: b.nilai.toNumber(), teks: rp(b.nilai), waktu: -i })) } } : {}),
+    waktu: k.p.fokus.startsWith("forecast") ? `dihitung per ${labelTanggal(k.kini)}` : undefined,
     catatan: k.p.fokus.startsWith("forecast") ? "Ini perkiraan, bukan catatan transaksi." : undefined,
   };
 }
@@ -365,7 +383,7 @@ async function menunggu(k: KonteksAlat): Promise<IsiAlat> {
   return {
     fakta: { jumlah: banyak(satu, total, "dokumen") },
     pendamping: [],
-    daftar: { judul: "Menunggu persetujuan", kepala: ["Dokumen", "Jumlah"], baris: baris(ada, (x) => x.nama, (x) => x.n, (x) => String(x.n)) },
+    daftar: { judul: "Menunggu persetujuan", kepala: ["Dokumen", "Jumlah"], baris: baris([...ada].sort((a, b) => b.n - a.n), (x) => x.nama, (x) => x.n, (x) => String(x.n)), polos: true },
     kosong: total ? undefined : "Tidak ada dokumen yang menunggu persetujuan",
   };
 }
