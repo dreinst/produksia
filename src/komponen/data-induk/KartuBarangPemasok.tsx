@@ -25,7 +25,7 @@ export default async function KartuBarangPemasok({ pemasokId, pengguna }: { pema
             {baris.length > 0 && <Link href={`/data-induk/pemasok/barang?pemasok=${pemasokId}`} className="tombol-tautan">Lihat semua dan cari</Link>}
           </p>
           <p className="subjudul-kartu">{acara ? `${acara} menurut rencana RAB, belum tentu semuanya dipakai.` : "Jumlah acara di RAB belum diketahui."}</p>
-          {alias.length > 0 && <p className="subjudul-kartu">Di RAB juga tertulis: {alias.join(", ")}</p>}
+          {alias.length > 0 && <p className="subjudul-kartu">Nama lain di RAB: {alias.join(", ")}</p>}
         </div>
       </div>
       <TabelBarangPemasok baris={baris.slice(0, BATAS)} denganNet={bolehLihatNetBarang(pengguna)} denganPemasok={false} kosong="Belum ada barang tercatat dari pemasok ini." />
