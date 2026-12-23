@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat, tawaranLeo, type TopikLeo } from "@/lib/leoCari";
+import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, type TopikLeo } from "@/lib/leoCari";
+import { jawabLeo } from "@/lib/leoObrolan";
 
 type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string; saran?: string[] };
 type Riwayat = { pesan: Pesan[]; buka: boolean; mini: boolean; topikId: string | null; langkah: number; pandu: boolean };
@@ -155,9 +156,10 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
   }
   function kirim(){
     const q=teks.trim().slice(0,300);if(!q)return;
-    const hasil=cariTopikLeo(q,topik), tepat=!!hasil[0] && panduanTepat(q,hasil[0]);setTeks("");
-    const jawab: Pesan[]=tepat?hasil.map(t=>({dari:"leo",teks:t.jawab,topikId:t.id})):[{dari:"leo",teks:tawaranLeo(q,topik)??`Maaf, belum ada panduannya untuk pertanyaan ini. ${hasil.length?"Topik terdekat":"Topik yang bisa kamu buka"}:`,saran:(hasil.length?hasil:cariTopikLeo("",topik)).map(t=>t.id)}];
-    ubahPesan(v=>({...v,topikId:tepat?hasil[0].id:null,langkah:0,pandu:false,pesan:[...v.pesan,{dari:"kamu" as const,teks:q},...jawab].slice(-30)}));
+    // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan, walau panelnya sudah tertutup.
+    const topikTerakhir=[...s.pesan].reverse().find(p=>p.topikId)?.topikId;
+    const j=jawabLeo(q,topik,{topikTerakhir,langkah:topikTerakhir===s.topikId?s.langkah:0});setTeks("");
+    ubahPesan(v=>({...v,topikId:j.topikId??null,langkah:j.langkah??0,pandu:false,pesan:[...v.pesan,{dari:"kamu" as const,teks:q},{dari:"leo" as const,teks:j.teks,topikId:j.topikId,saran:j.saran.length?j.saran:undefined}].slice(-30)}));
   }
   function arah(n: number){
     if(!aktif)return;
