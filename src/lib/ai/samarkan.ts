@@ -1,9 +1,9 @@
 /*
- * Menyaring data pribadi sebelum keluar dari server. Lebih baik kebanyakan menyamarkan daripada kurang, karena panduan
- * tidak pernah membutuhkan nilai aslinya.
- * - Sandi, PIN, OTP, dan token: pesannya tidak dikirim sama sekali bila mungkin memuat nilainya (memuatRahasia). Yang
- *   dianggap aman hanya kalimat yang SEMUA katanya kata biasa ("lupa kata sandi gimana").
- * - Telepon, rekening, NIK, dan NPWP: deret lima angka atau lebih disamarkan, kecuali tanggal dan nominal uang yang jelas.
+ * Menyaring data pribadi sebelum keluar dari server. Panduan tidak pernah membutuhkan nilai aslinya, jadi lebih baik
+ * kebanyakan menyamarkan daripada kurang.
+ * - Pesan yang menyentuh sandi, PIN, OTP, token, login, atau masuk akun tidak pernah dikirim (menyentuhSandi).
+ * - Telepon, rekening, NIK, NPWP, dan email disamarkan, kecuali tanggal dan nominal uang yang jelas (samarkan).
+ * Batas yang diterima: sandi berupa kata biasa tanpa petunjuk apa pun tidak bisa dikenali.
  */
 import { KATA_UMUM } from "@/lib/leoCari";
 
@@ -31,11 +31,11 @@ const samakan = (teks: string) =>
 
 const RAHASIA = /^(?:kata)?(?:sandi|sndi|sandhi|pa?s+wo*r*d|pas+wo*r+d?|pas+wrod|pas+word|pas+w?o?r?t|pas+wd|paswod|paswot|pas+kode|pas+code|pas+phrase|pwd|psw?d|psw|pw|pass|pin|otp|token|secret|kredensial|credential)s?(?:nya|ku|mu|ny|q)?$/;
 /** Dua kata yang bersama-sama berarti rahasia, sesudah tulisan disamakan. */
-const RAHASIA_FRASA = /\b(?:kata ?(?:kunci|sndi|sand[iy]|rahasia)|kunci (?:api|akses|rahasia|masuk|akun)|(?:kode|nomor|angka|no) (?:otp|verif\w*|akses|rahasia|aktivasi|keamanan|masuk|login|pemulihan|unik|cvv|atm)|api ?key|cvv|cvc|(?:frasa|frase) (?:sandi|pemulihan))(?:nya|ku|mu)?\b/;
+const RAHASIA_FRASA = /\b(?:kata ?(?:kunci|sndi|sand[iy]|rahasia)|kunci (?:api|akses|rahasia|masuk|akun)|(?:kode|nomor|angka|no) (?:otp|verif\w*|akses|rahasia|aktivasi|keamanan|masuk|login|pemulihan|unik|cvv|atm)|api ?key|cvv|cvc|(?:frasa|frase) (?:sandi|pemulihan))(?:nya|ku|mu|ne|na|e)?\b/;
 /** Kata yang boleh berada di kalimat tentang sandi. Kata lain dianggap mungkin sandinya. */
 const AMAN = himpun(
   "kata sandi password passwordnya sandinya pin pinnya otp token kode tautan link lupa lupain hilang salah keliru ganti gantiin mengganti diganti gantinya ubah mengubah diubah reset mereset direset atur ulang bikin buat baru lama gagal bisa gabisa ditolak nolak tolak terus mulu berkali login masuk log akun akunku " +
-    "akunnya profil profilku profile karyawan pegawai staf kru admin owner pemilik superadmin user pengguna orang teman temen email dikirim kirim diminta minta mintanya bantu bantuin aplikasi produksia halaman menu tombol kolom isi diisi ketik ngetik keamanan aman wajib panjang minimal minimum karakter huruf angka besar kecil syarat aturan expired kedaluwarsa kadaluarsa kadaluwarsa terkunci kekunci dikunci error bocor ketahuan perlu berapa berubah punya milik cara caranya lewat hp laptop komputer browser simpan disimpan nyimpen tersimpan otomatis lihat liat ngeliat kelihatan tampil muncul keluar kenapa gimana gmn dimana dmn tolong pakai pake kak bang min leo makasih halo hai inget ingat ingetin lg blm sdh udh jgn jangan boleh dibuat dibikin susah sulit gampang mudah ribet bingung kasih dikasih tau tahu",
+    "akunnya profil profilku profile karyawan pegawai staf kru admin owner pemilik superadmin user pengguna orang teman temen email dikirim kirim diminta minta mintanya bantu bantuin aplikasi produksia halaman menu tombol kolom isi diisi ketik ngetik keamanan aman wajib panjang minimal minimum karakter huruf angka besar kecil syarat aturan expired kedaluwarsa kadaluarsa kadaluwarsa terkunci kekunci dikunci error bocor ketahuan perlu berapa berubah punya milik cara caranya lewat hp laptop komputer browser simpan disimpan nyimpen tersimpan otomatis lihat liat ngeliat kelihatan tampil muncul keluar kenapa gimana gmn dimana dmn tolong pakai pake kak bang min leo padahal tapi tetapi tp surel undangan unik berlaku habis kenapa mengapa diketik mengetik bener benar betul sesuai terakhir pertama kali tiap setiap hari sekali beda bedanya sama fungsinya gunanya maksudnya tanda mata disembunyikan ditampilkan kelihatan catat dicatat ditulis tertulis sebaiknya sering kuat lemah kuganti kulupa kelupaan ngganti nyoba coba dicoba percobaan verifikasi sms wa telepon nomor alamat website situs perusahaan kantor tim sendiri semua dipakai dipake pegang megang jaga bagi berbagi dibagi share makasih halo hai inget ingat ingetin lg blm sdh udh jgn jangan boleh dibuat dibikin susah sulit gampang mudah ribet bingung kasih dikasih tau tahu",
 );
 const TANPA_NILAI = new Set("lupa hilang salah ganti diganti baru lama reset gagal terkunci ditolak expired kedaluwarsa kadaluarsa bocor ketahuan apa berapa mana gimana bagaimana dimana kenapa terus".split(" "));
 /** Kata umum di pencarian panduan, tetapi wajar juga dipakai sebagai sandi. */
@@ -50,23 +50,40 @@ const satukanEjaan = (s: string) => s.replace(/(?<![\p{L}\p{N}])\p{L}(?:[\s._*-]
 const kataPolos = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}@$!|]+/u).filter(Boolean);
 const menyebutRahasia = (kata: string) => RAHASIA.test(kata.replace(/[^a-z]/g, "")) || RAHASIA.test(kata.replace(/[@$!|\d]/g, (c) => HURUF_ANGKA[c] ?? c).replace(/[^a-z]/g, ""));
 
-/** true bila pesan menyebut sandi, PIN, OTP, atau token. */
-export function menyebutSandi(teks: string): boolean {
+/** Dicari sebagai bagian kata, jadi akhiran daerah dan kata yang menempel ("sandine", "passwordnyasemangka") ikut kena. */
+const BAGIAN_SANDI = /sandi(?!ng|wara)|sndi|sandhi|pas+ ?wo?r|pas+w|pas+ ?(?:kod|code|phrase)|psw|pwd|kredensial|credential|token|contrasen|wachtwoord|passwort|mot de passe|密码|密碼|パスワード|пароль/;
+const KATA_SANDI = /\b(?:pass|pw|pin|otp|secret)(?:nya|ny|ku|mu|ne|na|e|q|s)?(?=\d|\b)/;
+/** Salah ketik satu huruf dari "sandi": sansi, sandk, sandu. */
+const HAMPIR_SANDI = /\b(?:s[a-z]ndi|sa[a-z]di|san[a-z]i|sand[a-z]|sanid|sadni|asndi)(?:nya|ku|mu|ne|na)?\b/g;
+const BUKAN_SALAH_KETIK = /^(?:sendi|santi|sanji|sangi|sandy|sanksi|sandar)/;
+const MASUK_AKUN = /log ?in|sign ?in|user ?name|nama pengguna|(?:masuk|mlebu|lebet)\w* (?:ke )?(?:akun|aplikasi|sistem|produksia|web)|akun\w* .{0,20}(?:masuk|mlebu)|(?:bisa|gagal|isa|susah|tiasa) (?:masuk|mlebu|lebet)(?! (?:barang|gudang|stok|kas|uang|laporan|faktur))|(?<!(?:uang|kas|barang|dana|stok|duit) )\bmasuk (?:pake|pakai|pk)\b|(?:buat|untuk|kunci|kode) (?:masuk|mlebu)\w*(?! (?:barang|gudang|stok|kas|uang|ke gudang))/;
+
+/** "sandi" bila pesan menyebut rahasianya, "masuk" bila hanya soal masuk akun. Keduanya tidak pernah dikirim ke Kimi. */
+export function menyentuhSandi(teks: string): "sandi" | "masuk" | null {
   const s = satukanEjaan(samakan(teks)).toLowerCase().replace(BUKAN_RAHASIA, " ");
-  return kataPolos(s.replace(/[-_]/g, " ")).some(menyebutRahasia) || RAHASIA_FRASA.test(s.replace(/[^a-z0-9]+/g, " "));
+  const rata = s.replace(/[^\p{L}\p{N}@$!|]+/gu, " "), huruf = rata.replace(/[@$!|\d]/g, (c) => HURUF_ANGKA[c] ?? c);
+  const ketik = (rata.match(HAMPIR_SANDI) ?? []).some((k) => !BUKAN_SALAH_KETIK.test(k));
+  if (ketik || [rata, huruf].some((x) => BAGIAN_SANDI.test(x)) || KATA_SANDI.test(rata) || kataPolos(s.replace(/[-_]/g, " ")).some(menyebutRahasia) || RAHASIA_FRASA.test(rata)) return "sandi";
+  return MASUK_AKUN.test(rata) ? "masuk" : null;
 }
 
-/** true bila pesan mungkin memuat nilai sandi, PIN, OTP, atau token, jadi tidak boleh dikirim sama sekali. */
+/** true bila pesan yang menyentuh sandi mungkin memuat nilainya, jadi penulisnya perlu diingatkan. */
 export function memuatRahasia(teks: string): boolean {
   const s = satukanEjaan(samakan(teks)).toLowerCase().replace(BUKAN_RAHASIA, " ");
   // akun yang ditulis bersama kata campuran: "login pake budi mawar99"
   if (/\b(log ?in|masuk|akun|user ?(name|id)?|username)\b/.test(s) && /(?<![\p{L}\p{N}])(?=\S*\p{L})(?=\S*\d)[^\s,]{5,}/u.test(s)) return true;
-  if (!menyebutSandi(teks)) return false;
+  if (!menyentuhSandi(teks)) return false;
   // satu kata campuran seperti "pin4821" atau "sandi:mawar" dibaca sebagai sebutan dan nilainya
   if (/\d/.test(s.replace(/\S+/g, (k) => (/^[^\d]*$/.test(k) || (menyebutRahasia(k) && /^[a-z@$!|0-9]+$/.test(k) && !/\d{2,}$/.test(k)) ? "" : k)))) return true;
   if (/(?:=|:(?!\s*$)|"|'|“|”|‘|’|`)/.test(s)) return true;
   const kata = kataPolos(s.replace(/[-_]/g, " "));
-  if (kata.some((k) => !menyebutRahasia(k) && !biasa(k))) return true;
+  // "sandi mawar ditolak", "sandiku itu mawar": kata yang tidak lazim tepat sesudah sebutannya
+  const SELIP = /^(saya|aku|ku|gue|gua|gw|kami|itu|tuh|ini|adalah|nya|yang)$/;
+  if (kata.some((k, i) => {
+    if (!menyebutRahasia(k)) return false;
+    const berikut = kata.slice(i + 1).find((x) => !SELIP.test(x));
+    return !!berikut && !menyebutRahasia(berikut) && !biasa(berikut);
+  })) return true;
   // "sandinya admin", "sandiku adalah masuk", "ganti sandi jadi lama": nilainya kata biasa
   return kata.some((k, i) => {
     const berikut = kata[i + 1];
@@ -78,16 +95,18 @@ export function memuatRahasia(teks: string): boolean {
 
 /* ---------- telepon, rekening, NIK, NPWP, email ---------- */
 
-const SATUAN = "nol|kosong|sebelas|sepuluh|satu|dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan|semblan|belas|puluh|zero|one|two|three|four|five|six|seven|eight|nine|double|dobel";
+const SATUAN = "nol|kosong|sebelas|sepuluh|satu|dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan|semblan|siji|loro|telu|papat|limo|enem|pitu|wolu|songo|sanga|hiji|tilu|opat|genep|dalapan|salapan|ciek|duo|tigo|ampek|belas|puluh|zero|one|two|three|four|five|six|seven|eight|nine|double|dobel";
 const UNIT = `(?:\\d|(?<![a-z])[oil](?=[^a-z]|$)|(?<=\\d)o+(?=\\d)|(?<![a-z])o+(?=\\d)|(?<=\\d)[oil]+(?![a-z])|${SATUAN})`;
 /** Kata yang biasa diselipkan saat mengeja nomor. */
 const SELA = "(?:strip|setrip|garis|min|minus|titik|spasi|dash|dot|koma|lalu|terus|trus|dan|per|plus|x)";
 /** Pemisah apa pun, kecuali tanda pengganti tanggal dan nominal (area pakai pribadi Unicode, dibuang dari masukan). */
 const LUAR_KATA = "[^a-z0-9\\ue000-\\uf8ff]";
 const DERET = new RegExp(`(?<![a-z])[+(]*${UNIT}(?:(?:${LUAR_KATA}{0,8}|${LUAR_KATA}{0,4}${SELA}${LUAR_KATA}{0,4})${UNIT}){4,}(?![a-z])\\)?|\\d(?:${LUAR_KATA}{0,8}\\d){4,}`, "g");
-const EMAIL = /[^\s@<>"',;:]+\s*(?:@|\((?:at|et)\)|\[(?:at|et)\]|\b(?:at|et|a t)\b)\s*[^\s@<>"',;:]+(?:\s*(?:\.|\bdot\b|\btitik\b)\s*[a-z]{2,})*|\S+\s*\b(?:gmail|yahoo|ymail|outlook|hotmail|icloud)\b(?:\s*(?:\.|dot|titik)?\s*(?:com|co\.id|co))?/gi;
+const EMAIL = /[^\s@<>"',;:]+\s*(?:@|\((?:at|et)\)|\[(?:at|et|a)\]|\b(?:at|et|a t)\b)\s*[^\s@<>"',;:]+(?:\s*(?:\.|\bdot\b|\btitik\b)\s*[a-z]{2,})*|\S+\s*\b(?:gmail|yahoo|ymail|outlook|hotmail|icloud)\b(?:\s*(?:\.|dot|titik)?\s*(?:com|co\.id|co))?/gi;
 const POLA: [RegExp, string][] = [
   [EMAIL, "[email]"],
+  // awalan kunci layanan yang umum
+  [/(?<![\p{L}\p{N}])(?:gh[opsu]|glpat|sk|pk|rk|xox[abp]|AKIA)[_-]?\w{6,}/gu, "[disamarkan]"],
   // token, base64, dan kata campuran huruf, angka, dan simbol
   [/[A-Za-z0-9+/_=-]{24,}/g, "[disamarkan]"],
   [/(?=\S*[A-Za-z])(?=\S*\d)(?=\S*[!@#$%^&*~])\S{6,}/g, "[disamarkan]"],
@@ -112,13 +131,15 @@ const NOMOR = /\b(?:no|nomor|nomer|nmr|norek|rek|rekening|telp|telpon|telepon|tl
 const KODE = /(\bkode(?:nya)?\b(?:[^\p{L}\p{N}\n]+(?:\p{L}+|\d{1,2})){0,3}[^\p{L}\p{N}\n]+)\d{3,}/giu;
 const NOMOR_PENDEK = /((?:norek|rek|rekening|telp|telpon|telepon|tlp|hp|wa|whatsapp|nik|ktp|npwp|va|kartu)(?:nya|ku)?\b(?:[^\p{L}\p{N}\n]+(?:\p{L}+|\d{1,2})){0,5}?[^\p{L}\p{N}\n]+)\d{3,}/giu;
 
-/** Menyamarkan satu pesan. Pesan yang mungkin memuat sandi ditutup seluruhnya. `sisaAngka` menemukan nomor yang dicicil. */
+/** Menyamarkan satu pesan. Pesan yang mungkin memuat sandi ditutup seluruhnya. */
 export function samarkan(teks: string): string {
-  if (memuatRahasia(teks)) return "[disamarkan]";
+  if (menyentuhSandi(teks) || memuatRahasia(teks)) return "[disamarkan]";
   let s = samakan(teks);
   for (const [pola, ganti] of POLA) s = s.replace(pola, ganti);
   s = samarkanDeret(s).replace(NOMOR_PENDEK, "$1[nomor]").replace(KODE, "$1[nomor]");
-  return sisaAngka(s) >= 8 ? tutupPotongan(s) : s;
+  // "0812" saja sudah potongan nomor telepon, dan potongan di sebelah nomor yang sudah ditutup biasanya sambungannya
+  s = s.replace(/(?<![\p{L}\p{N}.,/-])0\d{2,}(?![\p{L}\p{N}])/gu, "[nomor]");
+  return sisaAngka(s) >= (s.includes("[nomor]") ? 3 : 8) ? tutupPotongan(s) : s;
 }
 
 /** Rentang tanggal dan nominal yang boleh tetap terbaca. */
@@ -167,16 +188,8 @@ function sisaAngka(s: string): number {
 }
 const tutupPotongan = (s: string) => tanpaBoleh(s, (x) => x.replace(/\d{3,}/g, "[nomor]"));
 
-/**
- * Menyaring seluruh percakapan, urut dari yang lama. `null` berarti pesannya tidak boleh dikirim. Jawaban pendek sesudah
- * pesan yang menyebut sandi ("pinku apa ya", lalu "4821") ikut ditahan, dan nomor yang dicicil di beberapa pesan ditutup.
- */
-export function saringPercakapan(pesan: string[]): (string | null)[] {
-  const aman = pesan.map((p, i) => {
-    if (memuatRahasia(p)) return null;
-    const pendek = p.trim().split(/\s+/).length <= 3, sebelum = i > 0 && menyebutSandi(pesan[i - 1]);
-    return sebelum && pendek && (/\d/.test(samakan(p)) || kataPolos(samakan(p)).some((k) => !biasa(k))) ? null : samarkan(p);
-  });
-  const total = aman.reduce((n, p) => n + (p ? sisaAngka(p) : 0), 0);
-  return total >= 8 ? aman.map((p) => p && tutupPotongan(p)) : aman;
+/** Pesan yang tidak menyisakan pertanyaan: satu kata, atau hanya angka dan kata angka. Tidak ada gunanya dikirim. */
+export function tanpaPertanyaan(teks: string): boolean {
+  const kata = samarkan(teks).replace(/\[(nomor|email|disamarkan)\]/g, " ").toLowerCase().match(/\p{L}{2,}/gu) ?? [];
+  return kata.filter((k) => !new RegExp(`^(?:${SATUAN})$`).test(k)).length < 2;
 }

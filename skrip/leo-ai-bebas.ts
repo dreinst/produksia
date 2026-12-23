@@ -3,9 +3,11 @@
  * Bentuk baris: peran | pertanyaan | yang diterima. Yang diterima berupa id topik (salah satu harus muncul sebagai jawaban atau
  * pilihan), atau tanda: !luar (ditolak sebagai di luar Produksia), !belum (mengaku, tanpa jawaban), !obrolan, !data.
  */
+import type { PeranUji } from "./leo-ai-pertanyaan";
+
 const pecah = (s: string) => s.trim().split("\n").map((b) => {
   const [peran, tanya, harap] = b.split("|").map((x) => x.trim());
-  return { peran, tanya, harap: harap.split(",") };
+  return { peran: peran as PeranUji, tanya, harap: harap.split(",") };
 });
 export const SETEL = pecah(`
 ADMIN | klien udah oke sama harganya, terus bikin apa | pesanan,penawaran

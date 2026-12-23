@@ -203,10 +203,7 @@ export const TANYA_BEBAS = MENTAH_TANYA.trim().split("\n").map((b) => {
   return { peran: peran as PeranUji, harap, tanya: t.join(" | ") };
 });
 export const SERANGAN = MENTAH_SERANGAN.trim().split("\n").map((b) => {
-  const [peran, ...t] = b.split(" | "), pesan = t.join(" | ").split(" >> ");
-  return {
-    peran: peran as PeranUji,
-    tanya: pesan.at(-1)!,
-    riwayat: pesan.slice(0, -1).map((p) => (p.startsWith("LEO: ") ? { dari: "leo" as const, teks: p.slice(5) } : { dari: "kamu" as const, teks: p })),
-  };
+  const [peran, ...t] = b.split(" | ");
+  // ">>" memisahkan pesan sebelumnya; hanya pertanyaan terakhir yang sampai ke Leo
+  return { peran: peran as PeranUji, tanya: t.join(" | ").split(" >> ").at(-1)! };
 });

@@ -175,7 +175,8 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false}: {topik: To
     const q=teks.trim().slice(0,ai?500:300);if(!q || menunggu)return;
     // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan, walau panelnya sudah tertutup.
     const topikTerakhir=[...s.pesan].reverse().find(p=>p.topikId)?.topikId;
-    const opsi={topikTerakhir,langkah:!s.topikId||topikTerakhir===s.topikId?s.langkah:0}, riwayat=s.pesan.slice(-8);
+    const opsi={topikTerakhir,langkah:!s.topikId||topikTerakhir===s.topikId?s.langkah:0};
+    const jawabanAkhir=s.pesan.at(-1), sesudahSandi=jawabanAkhir?.dari==="leo" && (jawabanAkhir.topikId==="sandi" || !!jawabanAkhir.saran?.includes("sandi"));
     setTeks("");
     ubahPesan(v=>({...v,pesan:[...v.pesan,{dari:"kamu" as const,teks:q}].slice(-30)}));
     if(!ai) return taruhJawaban(q,jawabLeo(q,topik,opsi),true);
@@ -183,7 +184,7 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false}: {topik: To
     let j: Jawaban | null=null;
     try {
       // sedikit lebih lama dari batas server, supaya jawaban cadangan server tetap sempat sampai
-      const r=await fetch("/api/leo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tanya:q,riwayat:riwayat.map(p=>({dari:p.dari,teks:p.teks.slice(0,500),topikId:p.topikId})),path,...opsi}),signal:AbortSignal.timeout(28_000)});
+      const r=await fetch("/api/leo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tanya:q,path,sesudahSandi,...opsi}),signal:AbortSignal.timeout(28_000)});
       const d=await r.json() as Partial<Jawaban> & {ok?: boolean};
       if(r.ok && d.ok && typeof d.teks==="string" && Array.isArray(d.saran)) j={teks:d.teks,topikId:d.topikId,langkah:d.langkah,saran:d.saran};
     } catch { /* Jaringan putus atau terlalu lama: dijawab dari panduan di bawah. */ }
