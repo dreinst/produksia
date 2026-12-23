@@ -168,14 +168,14 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false}: {topik: To
       // Pengguna yang sudah memilih topik lain sambil menunggu tidak dipindahkan.
       if(i<v.pesan.length-1) return {...v,pesan};
       const sama=!bukaLangkah && (!j.topikId || j.topikId===v.topikId);
-      return {...v,pesan,...(sama?{}:{topikId:bukaLangkah?j.topikId??null:null,langkah:bukaLangkah?j.langkah??0:0,pandu:false})};
+      return {...v,pesan,...(sama?{}:{topikId:bukaLangkah?j.topikId??null:null,langkah:bukaLangkah&&j.langkah!==undefined?j.langkah:j.topikId?0:v.langkah,pandu:false})};
     });
   }
   async function kirim(){
     const q=teks.trim().slice(0,ai?500:300);if(!q || menunggu)return;
     // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan, walau panelnya sudah tertutup.
     const topikTerakhir=[...s.pesan].reverse().find(p=>p.topikId)?.topikId;
-    const opsi={topikTerakhir,langkah:topikTerakhir===s.topikId?s.langkah:0}, riwayat=s.pesan.slice(-8);
+    const opsi={topikTerakhir,langkah:!s.topikId||topikTerakhir===s.topikId?s.langkah:0}, riwayat=s.pesan.slice(-8);
     setTeks("");
     ubahPesan(v=>({...v,pesan:[...v.pesan,{dari:"kamu" as const,teks:q}].slice(-30)}));
     if(!ai) return taruhJawaban(q,jawabLeo(q,topik,opsi),true);
