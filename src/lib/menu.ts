@@ -154,12 +154,15 @@ export const GRUP_DATA_INDUK: Grup = {
   tautan: [
     { href: "/data-induk/pelanggan", label: "Pelanggan", hak: "data-induk.lihat" },
     { href: "/data-induk/pemasok", label: "Pemasok", hak: "data-induk.lihat" },
+    { href: "/data-induk/pemasok/barang", label: "Barang per Pemasok", hak: "data-induk.lihat" },
+    { href: "/data-induk/pemasok/pesanan-wa", label: "Pesanan WhatsApp", hak: "grade-event.kelola" },
     { href: "/data-induk/barang", label: "Barang & Jasa", hak: "stok-induk.lihat" },
     { href: "/data-induk/kelompok-barang", label: "Kategori Barang", hak: "stok-induk.lihat" },
     { href: "/data-induk/gudang", label: "Gudang", hak: "stok-induk.lihat" },
     { href: "/data-induk/akun", label: "Bagan Akun", hak: "data-induk.lihat" },
     { href: "/data-induk/proyek", label: "Proyek", hak: "data-induk.lihat" },
     { href: "/data-induk/katalog-biaya", label: "Katalog Biaya", hak: "anggaran-proyek.lihat" },
+    { href: "/proyek/acuan-event", label: "Acuan RAB Event", hak: "acuan-event.kelola" },
   ],
 };
 
@@ -293,6 +296,7 @@ export function aktifDi(href: string, pathname: string): boolean {
   if (href === "/proyek") return pathname === "/proyek" || (/^\/proyek\/[^/]+$/.test(pathname) && pathname !== "/proyek/keuangan");
   if (href === "/proyek/keuangan") return pathname === "/proyek/keuangan" || /^\/proyek\/[^/]+\/keuangan(\/|$)/.test(pathname);
   if (href === "/aset-tetap") return pathname === "/aset-tetap" || pathname === "/aset-tetap/baru" || /^\/aset-tetap\/[^/]+\/lepas$/.test(pathname);
+  if (href === "/data-induk/pemasok" && (pathname === "/data-induk/pemasok/barang" || pathname === "/data-induk/pemasok/pesanan-wa")) return false; // punya tautan menu sendiri
   if (href === "/rekonsiliasi") return pathname === "/rekonsiliasi" || pathname.startsWith("/rekonsiliasi/event");
   return pathname === href || pathname.startsWith(href + "/");
 }

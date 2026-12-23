@@ -177,6 +177,7 @@ export default async function HalamanUbahDataInduk({
         </div>
       )}
 
+
       {config.slug === "karyawan" && <PanelKaryawan id={id} pengguna={pengguna} />}
 
       {bolehLaporKerusakan && (

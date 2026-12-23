@@ -145,6 +145,7 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
     bidang: [
       { nama: "kode", label: "Kode", jenis: "text", wajib: true },
       { nama: "nama", label: "Nama", jenis: "text", wajib: true },
+      { nama: "bidang", label: "Bidang usaha", jenis: "text", petunjuk: "Pisahkan dengan koma, misalnya LED, lighting" },
       { nama: "alamat", label: "Alamat", jenis: "text" },
       { nama: "telepon", label: "Telepon", jenis: "text" },
       {
@@ -157,6 +158,7 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
     kolom: [
       { key: "kode", label: "Kode" },
       { key: "nama", label: "Nama" },
+      { key: "bidang", label: "Bidang usaha" },
       { key: "telepon", label: "Telepon" },
       { key: "mataUang.kode", label: "Mata uang" },
     ],

@@ -45,7 +45,7 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
         boleh("retur-pembelian.lihat") ? db.returPembelian.findMany({ where: dan({ nomor: ci }), include: { faktur: { include: { pemasok: true } } }, take: 10 }) : [],
         boleh("jurnal.lihat") ? db.jurnal.findMany({ where: dan({ OR: [{ nomor: ci }, { keterangan: ci }] }), take: 10 }) : [],
         boleh("data-induk.lihat") ? db.pelanggan.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
-        boleh("data-induk.lihat") ? db.pemasok.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
+        boleh("data-induk.lihat") ? db.pemasok.findMany({ where: { OR: [{ kode: ci }, { nama: ci }, { bidang: ci }, { usaha: ci }, { kontak: ci }, { alias: { some: { nama: ci } } }] }, take: 10 }) : [],
         boleh("stok-induk.lihat") ? db.barang.findMany({ where: { AND: [aksesBersama, { OR: [{ kode: ci }, { nama: ci }] }] }, take: 10 }) : [],
         boleh("data-induk.lihat") ? db.akun.findMany({ where: { AND: [aksesBersama, { OR: [{ kode: ci }, { nama: ci }] }] }, take: 10 }) : [],
       ])

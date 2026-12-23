@@ -143,6 +143,24 @@ export type Pelanggan = Prisma.PelangganModel
  */
 export type Pemasok = Prisma.PemasokModel
 /**
+ * Model AliasPemasok
+ * Nama lain pemasok: ejaan asli di RAB dan nama kembar yang sudah disatukan (skrip/satukan-pemasok.ts). `kunci` = nama
+ * huruf kecil dengan spasi dirapikan (kunciNamaPemasok), unik supaya satu nama hanya merujuk satu pemasok.
+ */
+export type AliasPemasok = Prisma.AliasPemasokModel
+/**
+ * Model PenyatuanPemasok
+ * Keadaan sebelum tiap penyatuan pemasok, dipakai skrip/satukan-pemasok.ts --batal. `isi` bisa memuat NET, jadi tidak
+ * boleh dibaca halaman mana pun.
+ */
+export type PenyatuanPemasok = Prisma.PenyatuanPemasokModel
+/**
+ * Model PesananWaPemasok
+ * Pesanan ke vendor dari WhatsApp (skrip/impor-pesanan-wa.ts). Berasal dari chat pribadi, jadi hanya untuk Superadmin dan
+ * Pemilik (hak grade-event.kelola). Semua baris satu `chat` dalam satu `periode` diganti sekaligus tiap impor.
+ */
+export type PesananWaPemasok = Prisma.PesananWaPemasokModel
+/**
  * Model Proyek
  * Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)
  */
@@ -660,6 +678,38 @@ export type GradeEvent = Prisma.GradeEventModel
  * menggeser Proyek.diubahPada yang dipakai sinkron dproabsent. Usulan harga jual dihitung saat dilihat, tidak disimpan.
  */
 export type GradeProyek = Prisma.GradeProyekModel
+/**
+ * Model AcuanEvent
+ * Acuan kebutuhan per jenis event (src/lib/acuanEvent.ts), satu baris per jenis. `isi` memuat NET dan harga jual, jadi
+ * tidak boleh dikirim utuh ke peramban. Dimuat dari berkas di luar repo lewat skrip/impor-acuan-event.ts.
+ */
+export type AcuanEvent = Prisma.AcuanEventModel
+/**
+ * Model ContohRab
+ * RAB acara lama baris per baris (src/lib/tabelRab.ts), titik awal rancangan berbentuk tabel. `isi` memuat NET dan harga
+ * jual lama, dan `tanda` serta `barangBerNet` memuat keterangan harga, jadi ketiganya hanya untuk pemegang
+ * grade-event.kelola. Dimuat dari berkas di luar repo lewat skrip/impor-contoh-rab.ts.
+ */
+export type ContohRab = Prisma.ContohRabModel
+/**
+ * Model RancanganEvent
+ * Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
+ * peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
+ */
+export type RancanganEvent = Prisma.RancanganEventModel
+/**
+ * Model PersetujuanRancangan
+ * Potret rancangan saat disetujui, satu baris per persetujuan. Tidak pernah diubah atau dihapus: dijaga trigger
+ * persetujuan_rancangan_tetap di migrasi 20261223090000. Tanpa FK ke Pengguna, Proyek, atau GradeEvent supaya data
+ * lain tidak bisa mengubahnya. `butir`, gradeKode, marginPersen, dan totalNet hanya untuk Superadmin dan Pemilik.
+ */
+export type PersetujuanRancangan = Prisma.PersetujuanRancanganModel
+/**
+ * Model BarangPemasok
+ * Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
+ * Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.
+ */
+export type BarangPemasok = Prisma.BarangPemasokModel
 /**
  * Model MitraProyek
  * Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di

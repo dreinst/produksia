@@ -414,6 +414,9 @@ export const ModelName = {
   AksesPerusahaan: 'AksesPerusahaan',
   Pelanggan: 'Pelanggan',
   Pemasok: 'Pemasok',
+  AliasPemasok: 'AliasPemasok',
+  PenyatuanPemasok: 'PenyatuanPemasok',
+  PesananWaPemasok: 'PesananWaPemasok',
   Proyek: 'Proyek',
   Gudang: 'Gudang',
   KelompokBarang: 'KelompokBarang',
@@ -505,6 +508,11 @@ export const ModelName = {
   BarisAnggaranProyek: 'BarisAnggaranProyek',
   GradeEvent: 'GradeEvent',
   GradeProyek: 'GradeProyek',
+  AcuanEvent: 'AcuanEvent',
+  ContohRab: 'ContohRab',
+  RancanganEvent: 'RancanganEvent',
+  PersetujuanRancangan: 'PersetujuanRancangan',
+  BarangPemasok: 'BarangPemasok',
   MitraProyek: 'MitraProyek',
   TalanganMitra: 'TalanganMitra',
   PembayaranMitra: 'PembayaranMitra',
@@ -542,7 +550,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "gradeEvent" | "gradeProyek" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan" | "targetKeuangan"
+    modelProps: "pengguna" | "sesi" | "percobaanMasuk" | "perusahaan" | "tutupBukuPerusahaan" | "transaksiAntarPerusahaan" | "mataUang" | "kursMataUang" | "departemen" | "karyawan" | "penugasanProyek" | "tautanAcaraAbsen" | "arsipHonorLama" | "mitra" | "aksesPerusahaan" | "pelanggan" | "pemasok" | "aliasPemasok" | "penyatuanPemasok" | "pesananWaPemasok" | "proyek" | "gudang" | "kelompokBarang" | "barang" | "stokBarang" | "penawaranPenjualan" | "barisPenawaranPenjualan" | "pesananPenjualan" | "barisPesananPenjualan" | "pengirimanPesanan" | "barisPengiriman" | "konsumsiSuratJalan" | "fakturPenjualan" | "barisFakturPenjualan" | "uangMukaPelanggan" | "pemakaianUangMuka" | "penerimaanPenjualan" | "returPenjualan" | "barisReturPenjualan" | "pesananPembelian" | "barisPesananPembelian" | "penerimaanBarang" | "barisPenerimaanBarang" | "fakturPembelian" | "barisFakturPembelian" | "pembayaranPembelian" | "returPembelian" | "barisReturPembelian" | "akun" | "pemetaanAkun" | "jurnal" | "barisJurnal" | "dokumenKas" | "asetTetap" | "pelepasanAset" | "penyusutanAset" | "pindahBarang" | "barisPindahBarang" | "penyesuaianPersediaan" | "barisPenyesuaianPersediaan" | "foto" | "peminjamanBarang" | "barisPeminjamanBarang" | "laporanKerusakanBarang" | "barisKerusakanBarang" | "pengaturanPerusahaan" | "tutupBuku" | "pphFinalBulanan" | "hakAksesPeran" | "permintaanAturUlang" | "mutasiBank" | "prive" | "penggajian" | "barisPenggajian" | "komponenGaji" | "tarifBpjs" | "lapisanTarifPph" | "parameterPph21" | "rekapKehadiranMasuk" | "barisRekapKehadiran" | "kunciIdempotensi" | "statusIntegrasi" | "pemetaanAkunTambahan" | "logAktivitas" | "folderBerkas" | "berkas" | "isiBerkas" | "tautanBagiBerkas" | "aksesBerkasProyek" | "aksesBerkasProyekPengguna" | "notifikasi" | "rencanaTermin" | "formatNomor" | "penghitungNomor" | "pengaturanDokumenPenjualan" | "kopSurat" | "templateCetak" | "asetKopSurat" | "tahapLead" | "sumberLead" | "lead" | "aktivitasLead" | "tindakLanjut" | "kategoriAnggaran" | "itemBiaya" | "kategoriItemBiaya" | "riwayatHargaItemBiaya" | "akunKategoriAnggaran" | "barisAnggaranProyek" | "gradeEvent" | "gradeProyek" | "acuanEvent" | "contohRab" | "rancanganEvent" | "persetujuanRancangan" | "barangPemasok" | "mitraProyek" | "talanganMitra" | "pembayaranMitra" | "konten" | "riwayatPersetujuanKonten" | "tugasDesain" | "revisiDesain" | "kampanye" | "setIklan" | "iklan" | "metrikIklan" | "pengaturanPemasaran" | "logRekeningKaryawan" | "rekapKehadiranDitolak" | "setoranPph21" | "komponenPaketBarang" | "riwayatHargaBarang" | "rincianProyekDokumenKas" | "alokasiBiayaProyek" | "barisAlokasiBiayaProyek" | "pengajuanPerubahan" | "targetKeuangan"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1801,6 +1809,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PemasokCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PemasokCountAggregateOutputType> | number
+        }
+      }
+    }
+    AliasPemasok: {
+      payload: Prisma.$AliasPemasokPayload<ExtArgs>
+      fields: Prisma.AliasPemasokFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AliasPemasokFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AliasPemasokFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>
+        }
+        findFirst: {
+          args: Prisma.AliasPemasokFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AliasPemasokFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>
+        }
+        findMany: {
+          args: Prisma.AliasPemasokFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>[]
+        }
+        create: {
+          args: Prisma.AliasPemasokCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>
+        }
+        createMany: {
+          args: Prisma.AliasPemasokCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AliasPemasokCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>[]
+        }
+        delete: {
+          args: Prisma.AliasPemasokDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>
+        }
+        update: {
+          args: Prisma.AliasPemasokUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>
+        }
+        deleteMany: {
+          args: Prisma.AliasPemasokDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AliasPemasokUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AliasPemasokUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>[]
+        }
+        upsert: {
+          args: Prisma.AliasPemasokUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AliasPemasokPayload>
+        }
+        aggregate: {
+          args: Prisma.AliasPemasokAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAliasPemasok>
+        }
+        groupBy: {
+          args: Prisma.AliasPemasokGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AliasPemasokGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AliasPemasokCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AliasPemasokCountAggregateOutputType> | number
+        }
+      }
+    }
+    PenyatuanPemasok: {
+      payload: Prisma.$PenyatuanPemasokPayload<ExtArgs>
+      fields: Prisma.PenyatuanPemasokFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PenyatuanPemasokFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PenyatuanPemasokFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>
+        }
+        findFirst: {
+          args: Prisma.PenyatuanPemasokFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PenyatuanPemasokFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>
+        }
+        findMany: {
+          args: Prisma.PenyatuanPemasokFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>[]
+        }
+        create: {
+          args: Prisma.PenyatuanPemasokCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>
+        }
+        createMany: {
+          args: Prisma.PenyatuanPemasokCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PenyatuanPemasokCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>[]
+        }
+        delete: {
+          args: Prisma.PenyatuanPemasokDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>
+        }
+        update: {
+          args: Prisma.PenyatuanPemasokUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>
+        }
+        deleteMany: {
+          args: Prisma.PenyatuanPemasokDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PenyatuanPemasokUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PenyatuanPemasokUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>[]
+        }
+        upsert: {
+          args: Prisma.PenyatuanPemasokUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PenyatuanPemasokPayload>
+        }
+        aggregate: {
+          args: Prisma.PenyatuanPemasokAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePenyatuanPemasok>
+        }
+        groupBy: {
+          args: Prisma.PenyatuanPemasokGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PenyatuanPemasokGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PenyatuanPemasokCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PenyatuanPemasokCountAggregateOutputType> | number
+        }
+      }
+    }
+    PesananWaPemasok: {
+      payload: Prisma.$PesananWaPemasokPayload<ExtArgs>
+      fields: Prisma.PesananWaPemasokFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PesananWaPemasokFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PesananWaPemasokFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>
+        }
+        findFirst: {
+          args: Prisma.PesananWaPemasokFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PesananWaPemasokFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>
+        }
+        findMany: {
+          args: Prisma.PesananWaPemasokFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>[]
+        }
+        create: {
+          args: Prisma.PesananWaPemasokCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>
+        }
+        createMany: {
+          args: Prisma.PesananWaPemasokCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PesananWaPemasokCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>[]
+        }
+        delete: {
+          args: Prisma.PesananWaPemasokDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>
+        }
+        update: {
+          args: Prisma.PesananWaPemasokUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>
+        }
+        deleteMany: {
+          args: Prisma.PesananWaPemasokDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PesananWaPemasokUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PesananWaPemasokUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>[]
+        }
+        upsert: {
+          args: Prisma.PesananWaPemasokUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesananWaPemasokPayload>
+        }
+        aggregate: {
+          args: Prisma.PesananWaPemasokAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePesananWaPemasok>
+        }
+        groupBy: {
+          args: Prisma.PesananWaPemasokGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PesananWaPemasokGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PesananWaPemasokCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PesananWaPemasokCountAggregateOutputType> | number
         }
       }
     }
@@ -8538,6 +8768,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AcuanEvent: {
+      payload: Prisma.$AcuanEventPayload<ExtArgs>
+      fields: Prisma.AcuanEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AcuanEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AcuanEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>
+        }
+        findFirst: {
+          args: Prisma.AcuanEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AcuanEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>
+        }
+        findMany: {
+          args: Prisma.AcuanEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>[]
+        }
+        create: {
+          args: Prisma.AcuanEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>
+        }
+        createMany: {
+          args: Prisma.AcuanEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AcuanEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>[]
+        }
+        delete: {
+          args: Prisma.AcuanEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>
+        }
+        update: {
+          args: Prisma.AcuanEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.AcuanEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AcuanEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AcuanEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.AcuanEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcuanEventPayload>
+        }
+        aggregate: {
+          args: Prisma.AcuanEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAcuanEvent>
+        }
+        groupBy: {
+          args: Prisma.AcuanEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AcuanEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AcuanEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AcuanEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    ContohRab: {
+      payload: Prisma.$ContohRabPayload<ExtArgs>
+      fields: Prisma.ContohRabFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContohRabFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContohRabFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        findFirst: {
+          args: Prisma.ContohRabFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContohRabFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        findMany: {
+          args: Prisma.ContohRabFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>[]
+        }
+        create: {
+          args: Prisma.ContohRabCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        createMany: {
+          args: Prisma.ContohRabCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContohRabCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>[]
+        }
+        delete: {
+          args: Prisma.ContohRabDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        update: {
+          args: Prisma.ContohRabUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContohRabDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContohRabUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContohRabUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContohRabUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContohRabPayload>
+        }
+        aggregate: {
+          args: Prisma.ContohRabAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContohRab>
+        }
+        groupBy: {
+          args: Prisma.ContohRabGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContohRabGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContohRabCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContohRabCountAggregateOutputType> | number
+        }
+      }
+    }
+    RancanganEvent: {
+      payload: Prisma.$RancanganEventPayload<ExtArgs>
+      fields: Prisma.RancanganEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RancanganEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RancanganEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>
+        }
+        findFirst: {
+          args: Prisma.RancanganEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RancanganEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>
+        }
+        findMany: {
+          args: Prisma.RancanganEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>[]
+        }
+        create: {
+          args: Prisma.RancanganEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>
+        }
+        createMany: {
+          args: Prisma.RancanganEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RancanganEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>[]
+        }
+        delete: {
+          args: Prisma.RancanganEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>
+        }
+        update: {
+          args: Prisma.RancanganEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.RancanganEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RancanganEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RancanganEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.RancanganEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RancanganEventPayload>
+        }
+        aggregate: {
+          args: Prisma.RancanganEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRancanganEvent>
+        }
+        groupBy: {
+          args: Prisma.RancanganEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RancanganEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RancanganEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RancanganEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    PersetujuanRancangan: {
+      payload: Prisma.$PersetujuanRancanganPayload<ExtArgs>
+      fields: Prisma.PersetujuanRancanganFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PersetujuanRancanganFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PersetujuanRancanganFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>
+        }
+        findFirst: {
+          args: Prisma.PersetujuanRancanganFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PersetujuanRancanganFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>
+        }
+        findMany: {
+          args: Prisma.PersetujuanRancanganFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>[]
+        }
+        create: {
+          args: Prisma.PersetujuanRancanganCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>
+        }
+        createMany: {
+          args: Prisma.PersetujuanRancanganCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PersetujuanRancanganCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>[]
+        }
+        delete: {
+          args: Prisma.PersetujuanRancanganDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>
+        }
+        update: {
+          args: Prisma.PersetujuanRancanganUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>
+        }
+        deleteMany: {
+          args: Prisma.PersetujuanRancanganDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PersetujuanRancanganUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PersetujuanRancanganUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>[]
+        }
+        upsert: {
+          args: Prisma.PersetujuanRancanganUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersetujuanRancanganPayload>
+        }
+        aggregate: {
+          args: Prisma.PersetujuanRancanganAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePersetujuanRancangan>
+        }
+        groupBy: {
+          args: Prisma.PersetujuanRancanganGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersetujuanRancanganGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PersetujuanRancanganCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersetujuanRancanganCountAggregateOutputType> | number
+        }
+      }
+    }
+    BarangPemasok: {
+      payload: Prisma.$BarangPemasokPayload<ExtArgs>
+      fields: Prisma.BarangPemasokFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BarangPemasokFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BarangPemasokFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>
+        }
+        findFirst: {
+          args: Prisma.BarangPemasokFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BarangPemasokFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>
+        }
+        findMany: {
+          args: Prisma.BarangPemasokFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>[]
+        }
+        create: {
+          args: Prisma.BarangPemasokCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>
+        }
+        createMany: {
+          args: Prisma.BarangPemasokCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BarangPemasokCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>[]
+        }
+        delete: {
+          args: Prisma.BarangPemasokDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>
+        }
+        update: {
+          args: Prisma.BarangPemasokUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>
+        }
+        deleteMany: {
+          args: Prisma.BarangPemasokDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BarangPemasokUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BarangPemasokUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>[]
+        }
+        upsert: {
+          args: Prisma.BarangPemasokUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BarangPemasokPayload>
+        }
+        aggregate: {
+          args: Prisma.BarangPemasokAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBarangPemasok>
+        }
+        groupBy: {
+          args: Prisma.BarangPemasokGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BarangPemasokGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BarangPemasokCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BarangPemasokCountAggregateOutputType> | number
+        }
+      }
+    }
     MitraProyek: {
       payload: Prisma.$MitraProyekPayload<ExtArgs>
       fields: Prisma.MitraProyekFieldRefs
@@ -10478,10 +11078,54 @@ export const PemasokScalarFieldEnum = {
   alamat: 'alamat',
   telepon: 'telepon',
   mataUangId: 'mataUangId',
-  dibuatPada: 'dibuatPada'
+  dibuatPada: 'dibuatPada',
+  usaha: 'usaha',
+  kontak: 'kontak',
+  bidang: 'bidang',
+  jumlahAcara: 'jumlahAcara',
+  tahunAcara: 'tahunAcara'
 } as const
 
 export type PemasokScalarFieldEnum = (typeof PemasokScalarFieldEnum)[keyof typeof PemasokScalarFieldEnum]
+
+
+export const AliasPemasokScalarFieldEnum = {
+  id: 'id',
+  pemasokId: 'pemasokId',
+  nama: 'nama',
+  kunci: 'kunci',
+  dibuatPada: 'dibuatPada'
+} as const
+
+export type AliasPemasokScalarFieldEnum = (typeof AliasPemasokScalarFieldEnum)[keyof typeof AliasPemasokScalarFieldEnum]
+
+
+export const PenyatuanPemasokScalarFieldEnum = {
+  id: 'id',
+  isi: 'isi',
+  dibuatPada: 'dibuatPada'
+} as const
+
+export type PenyatuanPemasokScalarFieldEnum = (typeof PenyatuanPemasokScalarFieldEnum)[keyof typeof PenyatuanPemasokScalarFieldEnum]
+
+
+export const PesananWaPemasokScalarFieldEnum = {
+  id: 'id',
+  periode: 'periode',
+  chat: 'chat',
+  urutan: 'urutan',
+  vendor: 'vendor',
+  diSheet: 'diSheet',
+  pemasokId: 'pemasokId',
+  barang: 'barang',
+  jumlah: 'jumlah',
+  acara: 'acara',
+  status: 'status',
+  pesanTerakhir: 'pesanTerakhir',
+  diimporPada: 'diimporPada'
+} as const
+
+export type PesananWaPemasokScalarFieldEnum = (typeof PesananWaPemasokScalarFieldEnum)[keyof typeof PesananWaPemasokScalarFieldEnum]
 
 
 export const ProyekScalarFieldEnum = {
@@ -12279,6 +12923,127 @@ export const GradeProyekScalarFieldEnum = {
 export type GradeProyekScalarFieldEnum = (typeof GradeProyekScalarFieldEnum)[keyof typeof GradeProyekScalarFieldEnum]
 
 
+export const AcuanEventScalarFieldEnum = {
+  jenis: 'jenis',
+  nama: 'nama',
+  jumlahContoh: 'jumlahContoh',
+  contohDenganNet: 'contohDenganNet',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type AcuanEventScalarFieldEnum = (typeof AcuanEventScalarFieldEnum)[keyof typeof AcuanEventScalarFieldEnum]
+
+
+export const ContohRabScalarFieldEnum = {
+  kunci: 'kunci',
+  jenis: 'jenis',
+  nama: 'nama',
+  tanggal: 'tanggal',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  jumlahBarang: 'jumlahBarang',
+  barangBerNet: 'barangBerNet',
+  ditahan: 'ditahan',
+  tanda: 'tanda',
+  urut: 'urut',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type ContohRabScalarFieldEnum = (typeof ContohRabScalarFieldEnum)[keyof typeof ContohRabScalarFieldEnum]
+
+
+export const RancanganEventScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  jenis: 'jenis',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  tanggalAcara: 'tanggalAcara',
+  dasarHarga: 'dasarHarga',
+  gradeKode: 'gradeKode',
+  butir: 'butir',
+  versi: 'versi',
+  perusahaanId: 'perusahaanId',
+  proyekId: 'proyekId',
+  diterapkanPada: 'diterapkanPada',
+  diterapkanOlehNama: 'diterapkanOlehNama',
+  penerapan: 'penerapan',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada',
+  statusPersetujuan: 'statusPersetujuan',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen'
+} as const
+
+export type RancanganEventScalarFieldEnum = (typeof RancanganEventScalarFieldEnum)[keyof typeof RancanganEventScalarFieldEnum]
+
+
+export const PersetujuanRancanganScalarFieldEnum = {
+  id: 'id',
+  rancanganId: 'rancanganId',
+  versi: 'versi',
+  nama: 'nama',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  tanggalAcara: 'tanggalAcara',
+  dasarHarga: 'dasarHarga',
+  gradeKode: 'gradeKode',
+  marginPersen: 'marginPersen',
+  butir: 'butir',
+  totalNet: 'totalNet',
+  totalHarga: 'totalHarga',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen',
+  totalFee: 'totalFee',
+  totalPpn: 'totalPpn',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiOlehNama: 'disetujuiOlehNama',
+  disetujuiPada: 'disetujuiPada'
+} as const
+
+export type PersetujuanRancanganScalarFieldEnum = (typeof PersetujuanRancanganScalarFieldEnum)[keyof typeof PersetujuanRancanganScalarFieldEnum]
+
+
+export const BarangPemasokScalarFieldEnum = {
+  id: 'id',
+  pemasokId: 'pemasokId',
+  nama: 'nama',
+  kategori: 'kategori',
+  satuan: 'satuan',
+  jumlah: 'jumlah',
+  netSatuan: 'netSatuan',
+  net: 'net',
+  namaAcara: 'namaAcara',
+  proyekId: 'proyekId',
+  barisAnggaranId: 'barisAnggaranId',
+  kunciSumber: 'kunciSumber',
+  tertulisDiRab: 'tertulisDiRab',
+  bersama: 'bersama',
+  perluDicek: 'perluDicek',
+  diimporPada: 'diimporPada'
+} as const
+
+export type BarangPemasokScalarFieldEnum = (typeof BarangPemasokScalarFieldEnum)[keyof typeof BarangPemasokScalarFieldEnum]
+
+
 export const MitraProyekScalarFieldEnum = {
   id: 'id',
   proyekId: 'proyekId',
@@ -12723,19 +13488,19 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
-
-
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -12885,6 +13650,20 @@ export type EnumJenisKaryawanFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'JenisKaryawan[]'
  */
 export type ListEnumJenisKaryawanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JenisKaryawan[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -13081,20 +13860,6 @@ export type EnumJenisPenggajianFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'JenisPenggajian[]'
  */
 export type ListEnumJenisPenggajianFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JenisPenggajian[]'>
-    
-
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -13657,6 +14422,9 @@ export type GlobalOmitConfig = {
   aksesPerusahaan?: Prisma.AksesPerusahaanOmit
   pelanggan?: Prisma.PelangganOmit
   pemasok?: Prisma.PemasokOmit
+  aliasPemasok?: Prisma.AliasPemasokOmit
+  penyatuanPemasok?: Prisma.PenyatuanPemasokOmit
+  pesananWaPemasok?: Prisma.PesananWaPemasokOmit
   proyek?: Prisma.ProyekOmit
   gudang?: Prisma.GudangOmit
   kelompokBarang?: Prisma.KelompokBarangOmit
@@ -13748,6 +14516,11 @@ export type GlobalOmitConfig = {
   barisAnggaranProyek?: Prisma.BarisAnggaranProyekOmit
   gradeEvent?: Prisma.GradeEventOmit
   gradeProyek?: Prisma.GradeProyekOmit
+  acuanEvent?: Prisma.AcuanEventOmit
+  contohRab?: Prisma.ContohRabOmit
+  rancanganEvent?: Prisma.RancanganEventOmit
+  persetujuanRancangan?: Prisma.PersetujuanRancanganOmit
+  barangPemasok?: Prisma.BarangPemasokOmit
   mitraProyek?: Prisma.MitraProyekOmit
   talanganMitra?: Prisma.TalanganMitraOmit
   pembayaranMitra?: Prisma.PembayaranMitraOmit

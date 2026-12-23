@@ -394,6 +394,7 @@ export type PerusahaanWhereInput = {
   akun?: Prisma.AkunListRelationFilter
   gudang?: Prisma.GudangListRelationFilter
   barang?: Prisma.BarangListRelationFilter
+  rancanganEvent?: Prisma.RancanganEventListRelationFilter
   proyek?: Prisma.ProyekListRelationFilter
   karyawan?: Prisma.KaryawanListRelationFilter
   jurnal?: Prisma.JurnalListRelationFilter
@@ -477,6 +478,7 @@ export type PerusahaanOrderByWithRelationInput = {
   akun?: Prisma.AkunOrderByRelationAggregateInput
   gudang?: Prisma.GudangOrderByRelationAggregateInput
   barang?: Prisma.BarangOrderByRelationAggregateInput
+  rancanganEvent?: Prisma.RancanganEventOrderByRelationAggregateInput
   proyek?: Prisma.ProyekOrderByRelationAggregateInput
   karyawan?: Prisma.KaryawanOrderByRelationAggregateInput
   jurnal?: Prisma.JurnalOrderByRelationAggregateInput
@@ -563,6 +565,7 @@ export type PerusahaanWhereUniqueInput = Prisma.AtLeast<{
   akun?: Prisma.AkunListRelationFilter
   gudang?: Prisma.GudangListRelationFilter
   barang?: Prisma.BarangListRelationFilter
+  rancanganEvent?: Prisma.RancanganEventListRelationFilter
   proyek?: Prisma.ProyekListRelationFilter
   karyawan?: Prisma.KaryawanListRelationFilter
   jurnal?: Prisma.JurnalListRelationFilter
@@ -712,6 +715,7 @@ export type PerusahaanCreateInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -795,6 +799,7 @@ export type PerusahaanUncheckedCreateInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -878,6 +883,7 @@ export type PerusahaanUpdateInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -961,6 +967,7 @@ export type PerusahaanUncheckedUpdateInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -1840,6 +1847,20 @@ export type PerusahaanUpdateOneRequiredWithoutTindakLanjutNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PerusahaanUpdateToOneWithWhereWithoutTindakLanjutInput, Prisma.PerusahaanUpdateWithoutTindakLanjutInput>, Prisma.PerusahaanUncheckedUpdateWithoutTindakLanjutInput>
 }
 
+export type PerusahaanCreateNestedOneWithoutRancanganEventInput = {
+  create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutRancanganEventInput, Prisma.PerusahaanUncheckedCreateWithoutRancanganEventInput>
+  connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutRancanganEventInput
+  connect?: Prisma.PerusahaanWhereUniqueInput
+}
+
+export type PerusahaanUpdateOneRequiredWithoutRancanganEventNestedInput = {
+  create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutRancanganEventInput, Prisma.PerusahaanUncheckedCreateWithoutRancanganEventInput>
+  connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutRancanganEventInput
+  upsert?: Prisma.PerusahaanUpsertWithoutRancanganEventInput
+  connect?: Prisma.PerusahaanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerusahaanUpdateToOneWithWhereWithoutRancanganEventInput, Prisma.PerusahaanUpdateWithoutRancanganEventInput>, Prisma.PerusahaanUncheckedUpdateWithoutRancanganEventInput>
+}
+
 export type PerusahaanCreateNestedOneWithoutTalanganMitraInput = {
   create?: Prisma.XOR<Prisma.PerusahaanCreateWithoutTalanganMitraInput, Prisma.PerusahaanUncheckedCreateWithoutTalanganMitraInput>
   connectOrCreate?: Prisma.PerusahaanCreateOrConnectWithoutTalanganMitraInput
@@ -2015,6 +2036,7 @@ export type PerusahaanCreateWithoutSesiAktifInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -2097,6 +2119,7 @@ export type PerusahaanUncheckedCreateWithoutSesiAktifInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2195,6 +2218,7 @@ export type PerusahaanUpdateWithoutSesiAktifInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -2277,6 +2301,7 @@ export type PerusahaanUncheckedUpdateWithoutSesiAktifInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -2360,6 +2385,7 @@ export type PerusahaanCreateWithoutTutupBukuInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -2442,6 +2468,7 @@ export type PerusahaanUncheckedCreateWithoutTutupBukuInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2540,6 +2567,7 @@ export type PerusahaanUpdateWithoutTutupBukuInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -2622,6 +2650,7 @@ export type PerusahaanUncheckedUpdateWithoutTutupBukuInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -2704,6 +2733,7 @@ export type PerusahaanCreateWithoutAntarSebagaiPemberiInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -2786,6 +2816,7 @@ export type PerusahaanUncheckedCreateWithoutAntarSebagaiPemberiInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -2873,6 +2904,7 @@ export type PerusahaanCreateWithoutAntarSebagaiPenerimaInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -2955,6 +2987,7 @@ export type PerusahaanUncheckedCreateWithoutAntarSebagaiPenerimaInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3053,6 +3086,7 @@ export type PerusahaanUpdateWithoutAntarSebagaiPemberiInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -3135,6 +3169,7 @@ export type PerusahaanUncheckedUpdateWithoutAntarSebagaiPemberiInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3228,6 +3263,7 @@ export type PerusahaanUpdateWithoutAntarSebagaiPenerimaInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -3310,6 +3346,7 @@ export type PerusahaanUncheckedUpdateWithoutAntarSebagaiPenerimaInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3392,6 +3429,7 @@ export type PerusahaanCreateWithoutKaryawanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutPerusahaanInput
@@ -3474,6 +3512,7 @@ export type PerusahaanUncheckedCreateWithoutKaryawanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3572,6 +3611,7 @@ export type PerusahaanUpdateWithoutKaryawanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutPerusahaanNestedInput
@@ -3654,6 +3694,7 @@ export type PerusahaanUncheckedUpdateWithoutKaryawanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -3735,6 +3776,7 @@ export type PerusahaanCreateWithoutAksesPenggunaInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -3817,6 +3859,7 @@ export type PerusahaanUncheckedCreateWithoutAksesPenggunaInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -3915,6 +3958,7 @@ export type PerusahaanUpdateWithoutAksesPenggunaInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -3997,6 +4041,7 @@ export type PerusahaanUncheckedUpdateWithoutAksesPenggunaInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4080,6 +4125,7 @@ export type PerusahaanCreateWithoutProyekInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutPerusahaanInput
@@ -4162,6 +4208,7 @@ export type PerusahaanUncheckedCreateWithoutProyekInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4260,6 +4307,7 @@ export type PerusahaanUpdateWithoutProyekInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutPerusahaanNestedInput
@@ -4342,6 +4390,7 @@ export type PerusahaanUncheckedUpdateWithoutProyekInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4423,6 +4472,7 @@ export type PerusahaanCreateWithoutGudangInput = {
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -4505,6 +4555,7 @@ export type PerusahaanUncheckedCreateWithoutGudangInput = {
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4603,6 +4654,7 @@ export type PerusahaanUpdateWithoutGudangInput = {
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -4685,6 +4737,7 @@ export type PerusahaanUncheckedUpdateWithoutGudangInput = {
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -4767,6 +4820,7 @@ export type PerusahaanCreateWithoutBarangInput = {
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -4849,6 +4903,7 @@ export type PerusahaanUncheckedCreateWithoutBarangInput = {
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -4947,6 +5002,7 @@ export type PerusahaanUpdateWithoutBarangInput = {
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -5029,6 +5085,7 @@ export type PerusahaanUncheckedUpdateWithoutBarangInput = {
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5112,6 +5169,7 @@ export type PerusahaanCreateWithoutPenawaranPenjualanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -5194,6 +5252,7 @@ export type PerusahaanUncheckedCreateWithoutPenawaranPenjualanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5292,6 +5351,7 @@ export type PerusahaanUpdateWithoutPenawaranPenjualanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -5374,6 +5434,7 @@ export type PerusahaanUncheckedUpdateWithoutPenawaranPenjualanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5456,6 +5517,7 @@ export type PerusahaanCreateWithoutPesananPenjualanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -5538,6 +5600,7 @@ export type PerusahaanUncheckedCreateWithoutPesananPenjualanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5636,6 +5699,7 @@ export type PerusahaanUpdateWithoutPesananPenjualanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -5718,6 +5782,7 @@ export type PerusahaanUncheckedUpdateWithoutPesananPenjualanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -5800,6 +5865,7 @@ export type PerusahaanCreateWithoutPengirimanPesananInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -5882,6 +5948,7 @@ export type PerusahaanUncheckedCreateWithoutPengirimanPesananInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -5980,6 +6047,7 @@ export type PerusahaanUpdateWithoutPengirimanPesananInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -6062,6 +6130,7 @@ export type PerusahaanUncheckedUpdateWithoutPengirimanPesananInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6144,6 +6213,7 @@ export type PerusahaanCreateWithoutFakturPenjualanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -6226,6 +6296,7 @@ export type PerusahaanUncheckedCreateWithoutFakturPenjualanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6324,6 +6395,7 @@ export type PerusahaanUpdateWithoutFakturPenjualanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -6406,6 +6478,7 @@ export type PerusahaanUncheckedUpdateWithoutFakturPenjualanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6488,6 +6561,7 @@ export type PerusahaanCreateWithoutUangMukaPelangganInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -6570,6 +6644,7 @@ export type PerusahaanUncheckedCreateWithoutUangMukaPelangganInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -6668,6 +6743,7 @@ export type PerusahaanUpdateWithoutUangMukaPelangganInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -6750,6 +6826,7 @@ export type PerusahaanUncheckedUpdateWithoutUangMukaPelangganInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -6832,6 +6909,7 @@ export type PerusahaanCreateWithoutPenerimaanPenjualanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -6914,6 +6992,7 @@ export type PerusahaanUncheckedCreateWithoutPenerimaanPenjualanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7012,6 +7091,7 @@ export type PerusahaanUpdateWithoutPenerimaanPenjualanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -7094,6 +7174,7 @@ export type PerusahaanUncheckedUpdateWithoutPenerimaanPenjualanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7176,6 +7257,7 @@ export type PerusahaanCreateWithoutReturPenjualanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -7258,6 +7340,7 @@ export type PerusahaanUncheckedCreateWithoutReturPenjualanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7356,6 +7439,7 @@ export type PerusahaanUpdateWithoutReturPenjualanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -7438,6 +7522,7 @@ export type PerusahaanUncheckedUpdateWithoutReturPenjualanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7520,6 +7605,7 @@ export type PerusahaanCreateWithoutPesananPembelianInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -7602,6 +7688,7 @@ export type PerusahaanUncheckedCreateWithoutPesananPembelianInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -7700,6 +7787,7 @@ export type PerusahaanUpdateWithoutPesananPembelianInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -7782,6 +7870,7 @@ export type PerusahaanUncheckedUpdateWithoutPesananPembelianInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -7864,6 +7953,7 @@ export type PerusahaanCreateWithoutPenerimaanBarangInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -7946,6 +8036,7 @@ export type PerusahaanUncheckedCreateWithoutPenerimaanBarangInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8044,6 +8135,7 @@ export type PerusahaanUpdateWithoutPenerimaanBarangInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -8126,6 +8218,7 @@ export type PerusahaanUncheckedUpdateWithoutPenerimaanBarangInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8208,6 +8301,7 @@ export type PerusahaanCreateWithoutFakturPembelianInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -8290,6 +8384,7 @@ export type PerusahaanUncheckedCreateWithoutFakturPembelianInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8388,6 +8483,7 @@ export type PerusahaanUpdateWithoutFakturPembelianInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -8470,6 +8566,7 @@ export type PerusahaanUncheckedUpdateWithoutFakturPembelianInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8552,6 +8649,7 @@ export type PerusahaanCreateWithoutPembayaranPembelianInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -8634,6 +8732,7 @@ export type PerusahaanUncheckedCreateWithoutPembayaranPembelianInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -8732,6 +8831,7 @@ export type PerusahaanUpdateWithoutPembayaranPembelianInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -8814,6 +8914,7 @@ export type PerusahaanUncheckedUpdateWithoutPembayaranPembelianInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -8896,6 +8997,7 @@ export type PerusahaanCreateWithoutReturPembelianInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -8978,6 +9080,7 @@ export type PerusahaanUncheckedCreateWithoutReturPembelianInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9076,6 +9179,7 @@ export type PerusahaanUpdateWithoutReturPembelianInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -9158,6 +9262,7 @@ export type PerusahaanUncheckedUpdateWithoutReturPembelianInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9239,6 +9344,7 @@ export type PerusahaanCreateWithoutAkunInput = {
   sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -9321,6 +9427,7 @@ export type PerusahaanUncheckedCreateWithoutAkunInput = {
   sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9419,6 +9526,7 @@ export type PerusahaanUpdateWithoutAkunInput = {
   sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -9501,6 +9609,7 @@ export type PerusahaanUncheckedUpdateWithoutAkunInput = {
   sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9584,6 +9693,7 @@ export type PerusahaanCreateWithoutJurnalInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutPerusahaanInput
@@ -9666,6 +9776,7 @@ export type PerusahaanUncheckedCreateWithoutJurnalInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -9764,6 +9875,7 @@ export type PerusahaanUpdateWithoutJurnalInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutPerusahaanNestedInput
@@ -9846,6 +9958,7 @@ export type PerusahaanUncheckedUpdateWithoutJurnalInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -9928,6 +10041,7 @@ export type PerusahaanCreateWithoutDokumenKasInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -10010,6 +10124,7 @@ export type PerusahaanUncheckedCreateWithoutDokumenKasInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10108,6 +10223,7 @@ export type PerusahaanUpdateWithoutDokumenKasInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -10190,6 +10306,7 @@ export type PerusahaanUncheckedUpdateWithoutDokumenKasInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10272,6 +10389,7 @@ export type PerusahaanCreateWithoutAsetTetapInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -10354,6 +10472,7 @@ export type PerusahaanUncheckedCreateWithoutAsetTetapInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10452,6 +10571,7 @@ export type PerusahaanUpdateWithoutAsetTetapInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -10534,6 +10654,7 @@ export type PerusahaanUncheckedUpdateWithoutAsetTetapInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10616,6 +10737,7 @@ export type PerusahaanCreateWithoutPindahBarangInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -10698,6 +10820,7 @@ export type PerusahaanUncheckedCreateWithoutPindahBarangInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -10796,6 +10919,7 @@ export type PerusahaanUpdateWithoutPindahBarangInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -10878,6 +11002,7 @@ export type PerusahaanUncheckedUpdateWithoutPindahBarangInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -10960,6 +11085,7 @@ export type PerusahaanCreateWithoutPenyesuaianPersediaanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -11042,6 +11168,7 @@ export type PerusahaanUncheckedCreateWithoutPenyesuaianPersediaanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11140,6 +11267,7 @@ export type PerusahaanUpdateWithoutPenyesuaianPersediaanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -11222,6 +11350,7 @@ export type PerusahaanUncheckedUpdateWithoutPenyesuaianPersediaanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11304,6 +11433,7 @@ export type PerusahaanCreateWithoutPeminjamanBarangInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -11386,6 +11516,7 @@ export type PerusahaanUncheckedCreateWithoutPeminjamanBarangInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11484,6 +11615,7 @@ export type PerusahaanUpdateWithoutPeminjamanBarangInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -11566,6 +11698,7 @@ export type PerusahaanUncheckedUpdateWithoutPeminjamanBarangInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11648,6 +11781,7 @@ export type PerusahaanCreateWithoutLaporanKerusakanBarangInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -11730,6 +11864,7 @@ export type PerusahaanUncheckedCreateWithoutLaporanKerusakanBarangInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -11828,6 +11963,7 @@ export type PerusahaanUpdateWithoutLaporanKerusakanBarangInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -11910,6 +12046,7 @@ export type PerusahaanUncheckedUpdateWithoutLaporanKerusakanBarangInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -11991,6 +12128,7 @@ export type PerusahaanCreateWithoutPengaturanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -12073,6 +12211,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12171,6 +12310,7 @@ export type PerusahaanUpdateWithoutPengaturanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -12253,6 +12393,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12336,6 +12477,7 @@ export type PerusahaanCreateWithoutPphFinalBulananInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -12418,6 +12560,7 @@ export type PerusahaanUncheckedCreateWithoutPphFinalBulananInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12516,6 +12659,7 @@ export type PerusahaanUpdateWithoutPphFinalBulananInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -12598,6 +12742,7 @@ export type PerusahaanUncheckedUpdateWithoutPphFinalBulananInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -12680,6 +12825,7 @@ export type PerusahaanCreateWithoutPriveInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -12762,6 +12908,7 @@ export type PerusahaanUncheckedCreateWithoutPriveInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -12860,6 +13007,7 @@ export type PerusahaanUpdateWithoutPriveInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -12942,6 +13090,7 @@ export type PerusahaanUncheckedUpdateWithoutPriveInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13024,6 +13173,7 @@ export type PerusahaanCreateWithoutPenggajianInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -13106,6 +13256,7 @@ export type PerusahaanUncheckedCreateWithoutPenggajianInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13204,6 +13355,7 @@ export type PerusahaanUpdateWithoutPenggajianInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -13286,6 +13438,7 @@ export type PerusahaanUncheckedUpdateWithoutPenggajianInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13368,6 +13521,7 @@ export type PerusahaanCreateWithoutBerkasInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -13450,6 +13604,7 @@ export type PerusahaanUncheckedCreateWithoutBerkasInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13548,6 +13703,7 @@ export type PerusahaanUpdateWithoutBerkasInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -13630,6 +13786,7 @@ export type PerusahaanUncheckedUpdateWithoutBerkasInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -13712,6 +13869,7 @@ export type PerusahaanCreateWithoutNotifikasiInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -13794,6 +13952,7 @@ export type PerusahaanUncheckedCreateWithoutNotifikasiInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -13892,6 +14051,7 @@ export type PerusahaanUpdateWithoutNotifikasiInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -13974,6 +14134,7 @@ export type PerusahaanUncheckedUpdateWithoutNotifikasiInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14056,6 +14217,7 @@ export type PerusahaanCreateWithoutRencanaTerminInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -14138,6 +14300,7 @@ export type PerusahaanUncheckedCreateWithoutRencanaTerminInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14236,6 +14399,7 @@ export type PerusahaanUpdateWithoutRencanaTerminInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -14318,6 +14482,7 @@ export type PerusahaanUncheckedUpdateWithoutRencanaTerminInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14400,6 +14565,7 @@ export type PerusahaanCreateWithoutFormatNomorInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -14482,6 +14648,7 @@ export type PerusahaanUncheckedCreateWithoutFormatNomorInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14580,6 +14747,7 @@ export type PerusahaanUpdateWithoutFormatNomorInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -14662,6 +14830,7 @@ export type PerusahaanUncheckedUpdateWithoutFormatNomorInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -14744,6 +14913,7 @@ export type PerusahaanCreateWithoutPenghitungNomorInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -14826,6 +14996,7 @@ export type PerusahaanUncheckedCreateWithoutPenghitungNomorInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -14924,6 +15095,7 @@ export type PerusahaanUpdateWithoutPenghitungNomorInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -15006,6 +15178,7 @@ export type PerusahaanUncheckedUpdateWithoutPenghitungNomorInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15088,6 +15261,7 @@ export type PerusahaanCreateWithoutPengaturanDokumenPenjualanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -15170,6 +15344,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanDokumenPenjualanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15268,6 +15443,7 @@ export type PerusahaanUpdateWithoutPengaturanDokumenPenjualanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -15350,6 +15526,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanDokumenPenjualanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15432,6 +15609,7 @@ export type PerusahaanCreateWithoutKopSuratInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -15514,6 +15692,7 @@ export type PerusahaanUncheckedCreateWithoutKopSuratInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15612,6 +15791,7 @@ export type PerusahaanUpdateWithoutKopSuratInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -15694,6 +15874,7 @@ export type PerusahaanUncheckedUpdateWithoutKopSuratInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -15776,6 +15957,7 @@ export type PerusahaanCreateWithoutTahapLeadInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -15858,6 +16040,7 @@ export type PerusahaanUncheckedCreateWithoutTahapLeadInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -15956,6 +16139,7 @@ export type PerusahaanUpdateWithoutTahapLeadInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -16038,6 +16222,7 @@ export type PerusahaanUncheckedUpdateWithoutTahapLeadInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16120,6 +16305,7 @@ export type PerusahaanCreateWithoutSumberLeadInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -16202,6 +16388,7 @@ export type PerusahaanUncheckedCreateWithoutSumberLeadInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16300,6 +16487,7 @@ export type PerusahaanUpdateWithoutSumberLeadInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -16382,6 +16570,7 @@ export type PerusahaanUncheckedUpdateWithoutSumberLeadInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16464,6 +16653,7 @@ export type PerusahaanCreateWithoutLeadInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -16546,6 +16736,7 @@ export type PerusahaanUncheckedCreateWithoutLeadInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16644,6 +16835,7 @@ export type PerusahaanUpdateWithoutLeadInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -16726,6 +16918,7 @@ export type PerusahaanUncheckedUpdateWithoutLeadInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -16808,6 +17001,7 @@ export type PerusahaanCreateWithoutTindakLanjutInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -16890,6 +17084,7 @@ export type PerusahaanUncheckedCreateWithoutTindakLanjutInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -16988,6 +17183,7 @@ export type PerusahaanUpdateWithoutTindakLanjutInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -17070,6 +17266,7 @@ export type PerusahaanUncheckedUpdateWithoutTindakLanjutInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17118,6 +17315,354 @@ export type PerusahaanUncheckedUpdateWithoutTindakLanjutInput = {
   pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedUpdateOneWithoutPerusahaanNestedInput
 }
 
+export type PerusahaanCreateWithoutRancanganEventInput = {
+  id?: string
+  kode: string
+  nama: string
+  namaLegal?: string | null
+  jenis?: $Enums.JenisPerusahaan
+  industri?: string | null
+  alamat?: string | null
+  kota?: string | null
+  telepon?: string | null
+  email?: string | null
+  website?: string | null
+  instagram?: string | null
+  npwp?: string | null
+  infoPajak?: string | null
+  namaBank?: string | null
+  cabangBank?: string | null
+  nomorRekening?: string | null
+  atasNamaRekening?: string | null
+  penandaTangan?: string | null
+  jabatanPenandaTangan?: string | null
+  warna?: string | null
+  catatan?: string | null
+  aktif?: boolean
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  targetKeuangan?: Prisma.TargetKeuanganCreateNestedManyWithoutPerusahaanInput
+  aksesPengguna?: Prisma.AksesPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengaturan?: Prisma.PengaturanPerusahaanCreateNestedOneWithoutPerusahaanInput
+  sesiAktif?: Prisma.SesiCreateNestedManyWithoutPerusahaanAktifInput
+  akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
+  gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
+  barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
+  karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
+  jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanCreateNestedManyWithoutPerusahaanInput
+  pesananPenjualan?: Prisma.PesananPenjualanCreateNestedManyWithoutPerusahaanInput
+  pengirimanPesanan?: Prisma.PengirimanPesananCreateNestedManyWithoutPerusahaanInput
+  fakturPenjualan?: Prisma.FakturPenjualanCreateNestedManyWithoutPerusahaanInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganCreateNestedManyWithoutPerusahaanInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanCreateNestedManyWithoutPerusahaanInput
+  returPenjualan?: Prisma.ReturPenjualanCreateNestedManyWithoutPerusahaanInput
+  pesananPembelian?: Prisma.PesananPembelianCreateNestedManyWithoutPerusahaanInput
+  penerimaanBarang?: Prisma.PenerimaanBarangCreateNestedManyWithoutPerusahaanInput
+  fakturPembelian?: Prisma.FakturPembelianCreateNestedManyWithoutPerusahaanInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianCreateNestedManyWithoutPerusahaanInput
+  returPembelian?: Prisma.ReturPembelianCreateNestedManyWithoutPerusahaanInput
+  dokumenKas?: Prisma.DokumenKasCreateNestedManyWithoutPerusahaanInput
+  asetTetap?: Prisma.AsetTetapCreateNestedManyWithoutPerusahaanInput
+  pindahBarang?: Prisma.PindahBarangCreateNestedManyWithoutPerusahaanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanCreateNestedManyWithoutPerusahaanInput
+  peminjamanBarang?: Prisma.PeminjamanBarangCreateNestedManyWithoutPerusahaanInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangCreateNestedManyWithoutPerusahaanInput
+  prive?: Prisma.PriveCreateNestedManyWithoutPerusahaanInput
+  penggajian?: Prisma.PenggajianCreateNestedManyWithoutPerusahaanInput
+  pphFinalBulanan?: Prisma.PphFinalBulananCreateNestedManyWithoutPerusahaanInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanCreateNestedManyWithoutPerusahaanInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanCreateNestedManyWithoutPenerimaInput
+  berkas?: Prisma.BerkasCreateNestedManyWithoutPerusahaanInput
+  notifikasi?: Prisma.NotifikasiCreateNestedManyWithoutPerusahaanInput
+  rencanaTermin?: Prisma.RencanaTerminCreateNestedManyWithoutPerusahaanInput
+  formatNomor?: Prisma.FormatNomorCreateNestedManyWithoutPerusahaanInput
+  penghitungNomor?: Prisma.PenghitungNomorCreateNestedManyWithoutPerusahaanInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanCreateNestedOneWithoutPerusahaanInput
+  kopSurat?: Prisma.KopSuratCreateNestedManyWithoutPerusahaanInput
+  lead?: Prisma.LeadCreateNestedManyWithoutPerusahaanInput
+  tahapLead?: Prisma.TahapLeadCreateNestedManyWithoutPerusahaanInput
+  sumberLead?: Prisma.SumberLeadCreateNestedManyWithoutPerusahaanInput
+  tindakLanjut?: Prisma.TindakLanjutCreateNestedManyWithoutPerusahaanInput
+  setoranPph21?: Prisma.SetoranPph21CreateNestedManyWithoutPerusahaanInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekCreateNestedManyWithoutPerusahaanInput
+  talanganMitra?: Prisma.TalanganMitraCreateNestedManyWithoutPerusahaanInput
+  pembayaranMitra?: Prisma.PembayaranMitraCreateNestedManyWithoutPerusahaanInput
+  konten?: Prisma.KontenCreateNestedManyWithoutPerusahaanInput
+  tugasDesain?: Prisma.TugasDesainCreateNestedManyWithoutPerusahaanInput
+  kampanye?: Prisma.KampanyeCreateNestedManyWithoutPerusahaanInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranCreateNestedOneWithoutPerusahaanInput
+}
+
+export type PerusahaanUncheckedCreateWithoutRancanganEventInput = {
+  id?: string
+  kode: string
+  nama: string
+  namaLegal?: string | null
+  jenis?: $Enums.JenisPerusahaan
+  industri?: string | null
+  alamat?: string | null
+  kota?: string | null
+  telepon?: string | null
+  email?: string | null
+  website?: string | null
+  instagram?: string | null
+  npwp?: string | null
+  infoPajak?: string | null
+  namaBank?: string | null
+  cabangBank?: string | null
+  nomorRekening?: string | null
+  atasNamaRekening?: string | null
+  penandaTangan?: string | null
+  jabatanPenandaTangan?: string | null
+  warna?: string | null
+  catatan?: string | null
+  aktif?: boolean
+  urutan?: number
+  dibuatPada?: Date | string
+  diubahPada?: Date | string
+  targetKeuangan?: Prisma.TargetKeuanganUncheckedCreateNestedManyWithoutPerusahaanInput
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturan?: Prisma.PengaturanPerusahaanUncheckedCreateNestedOneWithoutPerusahaanInput
+  sesiAktif?: Prisma.SesiUncheckedCreateNestedManyWithoutPerusahaanAktifInput
+  akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
+  gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
+  barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
+  karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
+  jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pesananPenjualan?: Prisma.PesananPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUncheckedCreateNestedManyWithoutPerusahaanInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedCreateNestedManyWithoutPerusahaanInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  returPembelian?: Prisma.ReturPembelianUncheckedCreateNestedManyWithoutPerusahaanInput
+  dokumenKas?: Prisma.DokumenKasUncheckedCreateNestedManyWithoutPerusahaanInput
+  asetTetap?: Prisma.AsetTetapUncheckedCreateNestedManyWithoutPerusahaanInput
+  pindahBarang?: Prisma.PindahBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  prive?: Prisma.PriveUncheckedCreateNestedManyWithoutPerusahaanInput
+  penggajian?: Prisma.PenggajianUncheckedCreateNestedManyWithoutPerusahaanInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUncheckedCreateNestedManyWithoutPerusahaanInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedCreateNestedManyWithoutPerusahaanInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPemberiInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedCreateNestedManyWithoutPenerimaInput
+  berkas?: Prisma.BerkasUncheckedCreateNestedManyWithoutPerusahaanInput
+  notifikasi?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutPerusahaanInput
+  rencanaTermin?: Prisma.RencanaTerminUncheckedCreateNestedManyWithoutPerusahaanInput
+  formatNomor?: Prisma.FormatNomorUncheckedCreateNestedManyWithoutPerusahaanInput
+  penghitungNomor?: Prisma.PenghitungNomorUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUncheckedCreateNestedOneWithoutPerusahaanInput
+  kopSurat?: Prisma.KopSuratUncheckedCreateNestedManyWithoutPerusahaanInput
+  lead?: Prisma.LeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  tahapLead?: Prisma.TahapLeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  sumberLead?: Prisma.SumberLeadUncheckedCreateNestedManyWithoutPerusahaanInput
+  tindakLanjut?: Prisma.TindakLanjutUncheckedCreateNestedManyWithoutPerusahaanInput
+  setoranPph21?: Prisma.SetoranPph21UncheckedCreateNestedManyWithoutPerusahaanInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedCreateNestedManyWithoutPerusahaanInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedCreateNestedManyWithoutPerusahaanInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedCreateNestedManyWithoutPerusahaanInput
+  konten?: Prisma.KontenUncheckedCreateNestedManyWithoutPerusahaanInput
+  tugasDesain?: Prisma.TugasDesainUncheckedCreateNestedManyWithoutPerusahaanInput
+  kampanye?: Prisma.KampanyeUncheckedCreateNestedManyWithoutPerusahaanInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedCreateNestedOneWithoutPerusahaanInput
+}
+
+export type PerusahaanCreateOrConnectWithoutRancanganEventInput = {
+  where: Prisma.PerusahaanWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerusahaanCreateWithoutRancanganEventInput, Prisma.PerusahaanUncheckedCreateWithoutRancanganEventInput>
+}
+
+export type PerusahaanUpsertWithoutRancanganEventInput = {
+  update: Prisma.XOR<Prisma.PerusahaanUpdateWithoutRancanganEventInput, Prisma.PerusahaanUncheckedUpdateWithoutRancanganEventInput>
+  create: Prisma.XOR<Prisma.PerusahaanCreateWithoutRancanganEventInput, Prisma.PerusahaanUncheckedCreateWithoutRancanganEventInput>
+  where?: Prisma.PerusahaanWhereInput
+}
+
+export type PerusahaanUpdateToOneWithWhereWithoutRancanganEventInput = {
+  where?: Prisma.PerusahaanWhereInput
+  data: Prisma.XOR<Prisma.PerusahaanUpdateWithoutRancanganEventInput, Prisma.PerusahaanUncheckedUpdateWithoutRancanganEventInput>
+}
+
+export type PerusahaanUpdateWithoutRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jenis?: Prisma.EnumJenisPerusahaanFieldUpdateOperationsInput | $Enums.JenisPerusahaan
+  industri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kota?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  infoPajak?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  atasNamaRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatanPenandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  targetKeuangan?: Prisma.TargetKeuanganUpdateManyWithoutPerusahaanNestedInput
+  aksesPengguna?: Prisma.AksesPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengaturan?: Prisma.PengaturanPerusahaanUpdateOneWithoutPerusahaanNestedInput
+  sesiAktif?: Prisma.SesiUpdateManyWithoutPerusahaanAktifNestedInput
+  akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
+  gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
+  barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
+  karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
+  jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pesananPenjualan?: Prisma.PesananPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUpdateManyWithoutPerusahaanNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUpdateManyWithoutPerusahaanNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUpdateManyWithoutPerusahaanNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUpdateManyWithoutPerusahaanNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUpdateManyWithoutPerusahaanNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUpdateManyWithoutPerusahaanNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUpdateManyWithoutPerusahaanNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUpdateManyWithoutPerusahaanNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUpdateManyWithoutPerusahaanNestedInput
+  returPembelian?: Prisma.ReturPembelianUpdateManyWithoutPerusahaanNestedInput
+  dokumenKas?: Prisma.DokumenKasUpdateManyWithoutPerusahaanNestedInput
+  asetTetap?: Prisma.AsetTetapUpdateManyWithoutPerusahaanNestedInput
+  pindahBarang?: Prisma.PindahBarangUpdateManyWithoutPerusahaanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUpdateManyWithoutPerusahaanNestedInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUpdateManyWithoutPerusahaanNestedInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUpdateManyWithoutPerusahaanNestedInput
+  prive?: Prisma.PriveUpdateManyWithoutPerusahaanNestedInput
+  penggajian?: Prisma.PenggajianUpdateManyWithoutPerusahaanNestedInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUpdateManyWithoutPerusahaanNestedInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUpdateManyWithoutPerusahaanNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUpdateManyWithoutPenerimaNestedInput
+  berkas?: Prisma.BerkasUpdateManyWithoutPerusahaanNestedInput
+  notifikasi?: Prisma.NotifikasiUpdateManyWithoutPerusahaanNestedInput
+  rencanaTermin?: Prisma.RencanaTerminUpdateManyWithoutPerusahaanNestedInput
+  formatNomor?: Prisma.FormatNomorUpdateManyWithoutPerusahaanNestedInput
+  penghitungNomor?: Prisma.PenghitungNomorUpdateManyWithoutPerusahaanNestedInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUpdateOneWithoutPerusahaanNestedInput
+  kopSurat?: Prisma.KopSuratUpdateManyWithoutPerusahaanNestedInput
+  lead?: Prisma.LeadUpdateManyWithoutPerusahaanNestedInput
+  tahapLead?: Prisma.TahapLeadUpdateManyWithoutPerusahaanNestedInput
+  sumberLead?: Prisma.SumberLeadUpdateManyWithoutPerusahaanNestedInput
+  tindakLanjut?: Prisma.TindakLanjutUpdateManyWithoutPerusahaanNestedInput
+  setoranPph21?: Prisma.SetoranPph21UpdateManyWithoutPerusahaanNestedInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekUpdateManyWithoutPerusahaanNestedInput
+  talanganMitra?: Prisma.TalanganMitraUpdateManyWithoutPerusahaanNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUpdateManyWithoutPerusahaanNestedInput
+  konten?: Prisma.KontenUpdateManyWithoutPerusahaanNestedInput
+  tugasDesain?: Prisma.TugasDesainUpdateManyWithoutPerusahaanNestedInput
+  kampanye?: Prisma.KampanyeUpdateManyWithoutPerusahaanNestedInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUpdateOneWithoutPerusahaanNestedInput
+}
+
+export type PerusahaanUncheckedUpdateWithoutRancanganEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kode?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  namaLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jenis?: Prisma.EnumJenisPerusahaanFieldUpdateOperationsInput | $Enums.JenisPerusahaan
+  industri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kota?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  npwp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  infoPajak?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namaBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangBank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nomorRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  atasNamaRekening?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  penandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jabatanPenandaTangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warna?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catatan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aktif?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  urutan?: Prisma.IntFieldUpdateOperationsInput | number
+  dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  diubahPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  targetKeuangan?: Prisma.TargetKeuanganUncheckedUpdateManyWithoutPerusahaanNestedInput
+  aksesPengguna?: Prisma.AksesPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturan?: Prisma.PengaturanPerusahaanUncheckedUpdateOneWithoutPerusahaanNestedInput
+  sesiAktif?: Prisma.SesiUncheckedUpdateManyWithoutPerusahaanAktifNestedInput
+  akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
+  gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
+  karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penawaranPenjualan?: Prisma.PenawaranPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pesananPenjualan?: Prisma.PesananPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengirimanPesanan?: Prisma.PengirimanPesananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  fakturPenjualan?: Prisma.FakturPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  uangMukaPelanggan?: Prisma.UangMukaPelangganUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penerimaanPenjualan?: Prisma.PenerimaanPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  returPenjualan?: Prisma.ReturPenjualanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pesananPembelian?: Prisma.PesananPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penerimaanBarang?: Prisma.PenerimaanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  fakturPembelian?: Prisma.FakturPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pembayaranPembelian?: Prisma.PembayaranPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  returPembelian?: Prisma.ReturPembelianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  dokumenKas?: Prisma.DokumenKasUncheckedUpdateManyWithoutPerusahaanNestedInput
+  asetTetap?: Prisma.AsetTetapUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pindahBarang?: Prisma.PindahBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penyesuaianPersediaan?: Prisma.PenyesuaianPersediaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  peminjamanBarang?: Prisma.PeminjamanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  laporanKerusakanBarang?: Prisma.LaporanKerusakanBarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  prive?: Prisma.PriveUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penggajian?: Prisma.PenggajianUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pphFinalBulanan?: Prisma.PphFinalBulananUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tutupBuku?: Prisma.TutupBukuPerusahaanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengajuanPerubahan?: Prisma.PengajuanPerubahanUncheckedUpdateManyWithoutPerusahaanNestedInput
+  antarSebagaiPemberi?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPemberiNestedInput
+  antarSebagaiPenerima?: Prisma.TransaksiAntarPerusahaanUncheckedUpdateManyWithoutPenerimaNestedInput
+  berkas?: Prisma.BerkasUncheckedUpdateManyWithoutPerusahaanNestedInput
+  notifikasi?: Prisma.NotifikasiUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rencanaTermin?: Prisma.RencanaTerminUncheckedUpdateManyWithoutPerusahaanNestedInput
+  formatNomor?: Prisma.FormatNomorUncheckedUpdateManyWithoutPerusahaanNestedInput
+  penghitungNomor?: Prisma.PenghitungNomorUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturanDokumenPenjualan?: Prisma.PengaturanDokumenPenjualanUncheckedUpdateOneWithoutPerusahaanNestedInput
+  kopSurat?: Prisma.KopSuratUncheckedUpdateManyWithoutPerusahaanNestedInput
+  lead?: Prisma.LeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tahapLead?: Prisma.TahapLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  sumberLead?: Prisma.SumberLeadUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tindakLanjut?: Prisma.TindakLanjutUncheckedUpdateManyWithoutPerusahaanNestedInput
+  setoranPph21?: Prisma.SetoranPph21UncheckedUpdateManyWithoutPerusahaanNestedInput
+  alokasiBiaya?: Prisma.AlokasiBiayaProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
+  talanganMitra?: Prisma.TalanganMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pembayaranMitra?: Prisma.PembayaranMitraUncheckedUpdateManyWithoutPerusahaanNestedInput
+  konten?: Prisma.KontenUncheckedUpdateManyWithoutPerusahaanNestedInput
+  tugasDesain?: Prisma.TugasDesainUncheckedUpdateManyWithoutPerusahaanNestedInput
+  kampanye?: Prisma.KampanyeUncheckedUpdateManyWithoutPerusahaanNestedInput
+  pengaturanPemasaran?: Prisma.PengaturanPemasaranUncheckedUpdateOneWithoutPerusahaanNestedInput
+}
+
 export type PerusahaanCreateWithoutTalanganMitraInput = {
   id?: string
   kode: string
@@ -17152,6 +17697,7 @@ export type PerusahaanCreateWithoutTalanganMitraInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -17234,6 +17780,7 @@ export type PerusahaanUncheckedCreateWithoutTalanganMitraInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17332,6 +17879,7 @@ export type PerusahaanUpdateWithoutTalanganMitraInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -17414,6 +17962,7 @@ export type PerusahaanUncheckedUpdateWithoutTalanganMitraInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17496,6 +18045,7 @@ export type PerusahaanCreateWithoutPembayaranMitraInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -17578,6 +18128,7 @@ export type PerusahaanUncheckedCreateWithoutPembayaranMitraInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -17676,6 +18227,7 @@ export type PerusahaanUpdateWithoutPembayaranMitraInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -17758,6 +18310,7 @@ export type PerusahaanUncheckedUpdateWithoutPembayaranMitraInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -17840,6 +18393,7 @@ export type PerusahaanCreateWithoutKontenInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -17922,6 +18476,7 @@ export type PerusahaanUncheckedCreateWithoutKontenInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -18020,6 +18575,7 @@ export type PerusahaanUpdateWithoutKontenInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -18102,6 +18658,7 @@ export type PerusahaanUncheckedUpdateWithoutKontenInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -18184,6 +18741,7 @@ export type PerusahaanCreateWithoutTugasDesainInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -18266,6 +18824,7 @@ export type PerusahaanUncheckedCreateWithoutTugasDesainInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -18364,6 +18923,7 @@ export type PerusahaanUpdateWithoutTugasDesainInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -18446,6 +19006,7 @@ export type PerusahaanUncheckedUpdateWithoutTugasDesainInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -18528,6 +19089,7 @@ export type PerusahaanCreateWithoutKampanyeInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -18610,6 +19172,7 @@ export type PerusahaanUncheckedCreateWithoutKampanyeInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -18708,6 +19271,7 @@ export type PerusahaanUpdateWithoutKampanyeInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -18790,6 +19354,7 @@ export type PerusahaanUncheckedUpdateWithoutKampanyeInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -18872,6 +19437,7 @@ export type PerusahaanCreateWithoutPengaturanPemasaranInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -18954,6 +19520,7 @@ export type PerusahaanUncheckedCreateWithoutPengaturanPemasaranInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -19052,6 +19619,7 @@ export type PerusahaanUpdateWithoutPengaturanPemasaranInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -19134,6 +19702,7 @@ export type PerusahaanUncheckedUpdateWithoutPengaturanPemasaranInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -19216,6 +19785,7 @@ export type PerusahaanCreateWithoutSetoranPph21Input = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -19298,6 +19868,7 @@ export type PerusahaanUncheckedCreateWithoutSetoranPph21Input = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -19396,6 +19967,7 @@ export type PerusahaanUpdateWithoutSetoranPph21Input = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -19478,6 +20050,7 @@ export type PerusahaanUncheckedUpdateWithoutSetoranPph21Input = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -19560,6 +20133,7 @@ export type PerusahaanCreateWithoutAlokasiBiayaInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -19642,6 +20216,7 @@ export type PerusahaanUncheckedCreateWithoutAlokasiBiayaInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -19740,6 +20315,7 @@ export type PerusahaanUpdateWithoutAlokasiBiayaInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -19822,6 +20398,7 @@ export type PerusahaanUncheckedUpdateWithoutAlokasiBiayaInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -19904,6 +20481,7 @@ export type PerusahaanCreateWithoutPengajuanPerubahanInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -19986,6 +20564,7 @@ export type PerusahaanUncheckedCreateWithoutPengajuanPerubahanInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -20084,6 +20663,7 @@ export type PerusahaanUpdateWithoutPengajuanPerubahanInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -20166,6 +20746,7 @@ export type PerusahaanUncheckedUpdateWithoutPengajuanPerubahanInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -20247,6 +20828,7 @@ export type PerusahaanCreateWithoutTargetKeuanganInput = {
   akun?: Prisma.AkunCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalCreateNestedManyWithoutPerusahaanInput
@@ -20329,6 +20911,7 @@ export type PerusahaanUncheckedCreateWithoutTargetKeuanganInput = {
   akun?: Prisma.AkunUncheckedCreateNestedManyWithoutPerusahaanInput
   gudang?: Prisma.GudangUncheckedCreateNestedManyWithoutPerusahaanInput
   barang?: Prisma.BarangUncheckedCreateNestedManyWithoutPerusahaanInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedCreateNestedManyWithoutPerusahaanInput
   proyek?: Prisma.ProyekUncheckedCreateNestedManyWithoutPerusahaanInput
   karyawan?: Prisma.KaryawanUncheckedCreateNestedManyWithoutPerusahaanInput
   jurnal?: Prisma.JurnalUncheckedCreateNestedManyWithoutPerusahaanInput
@@ -20427,6 +21010,7 @@ export type PerusahaanUpdateWithoutTargetKeuanganInput = {
   akun?: Prisma.AkunUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUpdateManyWithoutPerusahaanNestedInput
@@ -20509,6 +21093,7 @@ export type PerusahaanUncheckedUpdateWithoutTargetKeuanganInput = {
   akun?: Prisma.AkunUncheckedUpdateManyWithoutPerusahaanNestedInput
   gudang?: Prisma.GudangUncheckedUpdateManyWithoutPerusahaanNestedInput
   barang?: Prisma.BarangUncheckedUpdateManyWithoutPerusahaanNestedInput
+  rancanganEvent?: Prisma.RancanganEventUncheckedUpdateManyWithoutPerusahaanNestedInput
   proyek?: Prisma.ProyekUncheckedUpdateManyWithoutPerusahaanNestedInput
   karyawan?: Prisma.KaryawanUncheckedUpdateManyWithoutPerusahaanNestedInput
   jurnal?: Prisma.JurnalUncheckedUpdateManyWithoutPerusahaanNestedInput
@@ -20570,6 +21155,7 @@ export type PerusahaanCountOutputType = {
   akun: number
   gudang: number
   barang: number
+  rancanganEvent: number
   proyek: number
   karyawan: number
   jurnal: number
@@ -20624,6 +21210,7 @@ export type PerusahaanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   akun?: boolean | PerusahaanCountOutputTypeCountAkunArgs
   gudang?: boolean | PerusahaanCountOutputTypeCountGudangArgs
   barang?: boolean | PerusahaanCountOutputTypeCountBarangArgs
+  rancanganEvent?: boolean | PerusahaanCountOutputTypeCountRancanganEventArgs
   proyek?: boolean | PerusahaanCountOutputTypeCountProyekArgs
   karyawan?: boolean | PerusahaanCountOutputTypeCountKaryawanArgs
   jurnal?: boolean | PerusahaanCountOutputTypeCountJurnalArgs
@@ -20721,6 +21308,13 @@ export type PerusahaanCountOutputTypeCountGudangArgs<ExtArgs extends runtime.Typ
  */
 export type PerusahaanCountOutputTypeCountBarangArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BarangWhereInput
+}
+
+/**
+ * PerusahaanCountOutputType without action
+ */
+export type PerusahaanCountOutputTypeCountRancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RancanganEventWhereInput
 }
 
 /**
@@ -21073,6 +21667,7 @@ export type PerusahaanSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   akun?: boolean | Prisma.Perusahaan$akunArgs<ExtArgs>
   gudang?: boolean | Prisma.Perusahaan$gudangArgs<ExtArgs>
   barang?: boolean | Prisma.Perusahaan$barangArgs<ExtArgs>
+  rancanganEvent?: boolean | Prisma.Perusahaan$rancanganEventArgs<ExtArgs>
   proyek?: boolean | Prisma.Perusahaan$proyekArgs<ExtArgs>
   karyawan?: boolean | Prisma.Perusahaan$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.Perusahaan$jurnalArgs<ExtArgs>
@@ -21219,6 +21814,7 @@ export type PerusahaanInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   akun?: boolean | Prisma.Perusahaan$akunArgs<ExtArgs>
   gudang?: boolean | Prisma.Perusahaan$gudangArgs<ExtArgs>
   barang?: boolean | Prisma.Perusahaan$barangArgs<ExtArgs>
+  rancanganEvent?: boolean | Prisma.Perusahaan$rancanganEventArgs<ExtArgs>
   proyek?: boolean | Prisma.Perusahaan$proyekArgs<ExtArgs>
   karyawan?: boolean | Prisma.Perusahaan$karyawanArgs<ExtArgs>
   jurnal?: boolean | Prisma.Perusahaan$jurnalArgs<ExtArgs>
@@ -21281,6 +21877,7 @@ export type $PerusahaanPayload<ExtArgs extends runtime.Types.Extensions.Internal
     akun: Prisma.$AkunPayload<ExtArgs>[]
     gudang: Prisma.$GudangPayload<ExtArgs>[]
     barang: Prisma.$BarangPayload<ExtArgs>[]
+    rancanganEvent: Prisma.$RancanganEventPayload<ExtArgs>[]
     proyek: Prisma.$ProyekPayload<ExtArgs>[]
     karyawan: Prisma.$KaryawanPayload<ExtArgs>[]
     jurnal: Prisma.$JurnalPayload<ExtArgs>[]
@@ -21787,6 +22384,7 @@ export interface Prisma__PerusahaanClient<T, Null = never, ExtArgs extends runti
   akun<T extends Prisma.Perusahaan$akunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$akunArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AkunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gudang<T extends Prisma.Perusahaan$gudangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$gudangArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GudangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   barang<T extends Prisma.Perusahaan$barangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$barangArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rancanganEvent<T extends Prisma.Perusahaan$rancanganEventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$rancanganEventArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RancanganEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   proyek<T extends Prisma.Perusahaan$proyekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$proyekArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProyekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   karyawan<T extends Prisma.Perusahaan$karyawanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$karyawanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KaryawanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   jurnal<T extends Prisma.Perusahaan$jurnalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Perusahaan$jurnalArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JurnalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -22442,6 +23040,30 @@ export type Perusahaan$barangArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.BarangScalarFieldEnum | Prisma.BarangScalarFieldEnum[]
+}
+
+/**
+ * Perusahaan.rancanganEvent
+ */
+export type Perusahaan$rancanganEventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RancanganEvent
+   */
+  select?: Prisma.RancanganEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RancanganEvent
+   */
+  omit?: Prisma.RancanganEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RancanganEventInclude<ExtArgs> | null
+  where?: Prisma.RancanganEventWhereInput
+  orderBy?: Prisma.RancanganEventOrderByWithRelationInput | Prisma.RancanganEventOrderByWithRelationInput[]
+  cursor?: Prisma.RancanganEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RancanganEventScalarFieldEnum | Prisma.RancanganEventScalarFieldEnum[]
 }
 
 /**

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { catatPerubahanRekening, type Rekening } from "@/lib/rekening";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@/prisma-klien/client";
+import { hapusPemasok, simpanPemasok } from "@/lib/pemasok";
 import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir } from "@/lib/statusFormulir";
 import { BIDANG_HARGA_BARANG, BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
@@ -558,6 +559,11 @@ async function jagaGantiJenisBarang(id: string, data: Record<string, unknown>, l
 
 export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  if (slug === "pemasok") {
+    await simpanPemasok(db, pengguna, null, dataFormulir);
+    revalidatePath("/data-induk/pemasok");
+    return;
+  }
   jagaTambahBarangTerbatas(slug, pengguna, dataFormulir, null);
   const kodeOtomatis = slug === "barang" && !String(dataFormulir.get("kode") ?? "").trim();
   if (kodeOtomatis) dataFormulir.set("kode", "-");
@@ -598,6 +604,11 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
 
 export async function ubahDataInduk(slug: string, id: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  if (slug === "pemasok") {
+    await simpanPemasok(db, pengguna, String(id ?? ""), dataFormulir);
+    revalidatePath("/data-induk/pemasok");
+    return;
+  }
   const lama = ENTITAS_BERPEMILIK.has(slug) ? ((await delegasiBacaSatu(config.model).findUnique({ where: { id } })) as DataLama | null) : null;
   // data milik perusahaan lain diperlakukan seperti data yang tidak ada (temuan tinjau T1 no. 1)
   if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses(lama, PESAN_DATA_TIDAK_ADA);
@@ -757,8 +768,14 @@ async function hapusProyek(id: string) {
   }
 }
 
-export async function hapusDataInduk(slug: string, id: string) {
+export async function hapusDataInduk(slug: string, id: string, dataFormulir?: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  if (slug === "pemasok") {
+    await wajibHakAksi("pemasok.hapus"); // Admin dan Kasir boleh menambah dan mengubah, tidak menghapus
+    await hapusPemasok(db, pengguna, String(id ?? ""), dataFormulir ?? new FormData());
+    revalidatePath("/data-induk/pemasok");
+    return;
+  }
   if (slug === "barang" && hanyaTambahBarang(pengguna)) throw new Error(PESAN_BARANG_HANYA_TAMBAH);
   if (ENTITAS_BERPEMILIK.has(slug)) await pastikanTerakses((await delegasiBacaSatu(config.model).findUnique({ where: { id: String(id ?? "") } })) as DataLama | null, PESAN_DATA_TIDAK_ADA);
   // Ambil identitas akun sebelum dihapus agar jejak audit tetap bermakna
@@ -778,8 +795,8 @@ export async function ubahDataIndukFormulir(slug: string, id: string, _sebelumny
   return jalankanFormulir(() => ubahDataInduk(slug, id, dataFormulir));
 }
 // Dipakai lewat .bind(null, slug, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
-export async function hapusDataIndukFormulir(slug: string, id: string) {
-  return jalankanFormulir(() => hapusDataInduk(slug, id));
+export async function hapusDataIndukFormulir(slug: string, id: string, _sebelumnya?: StatusFormulir, dataFormulir?: FormData) {
+  return jalankanFormulir(() => hapusDataInduk(slug, id, dataFormulir));
 }
 
 // ---------- Foto barang (galeri di halaman ubah Barang & Jasa) ----------

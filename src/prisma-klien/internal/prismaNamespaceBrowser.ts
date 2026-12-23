@@ -68,6 +68,9 @@ export const ModelName = {
   AksesPerusahaan: 'AksesPerusahaan',
   Pelanggan: 'Pelanggan',
   Pemasok: 'Pemasok',
+  AliasPemasok: 'AliasPemasok',
+  PenyatuanPemasok: 'PenyatuanPemasok',
+  PesananWaPemasok: 'PesananWaPemasok',
   Proyek: 'Proyek',
   Gudang: 'Gudang',
   KelompokBarang: 'KelompokBarang',
@@ -159,6 +162,11 @@ export const ModelName = {
   BarisAnggaranProyek: 'BarisAnggaranProyek',
   GradeEvent: 'GradeEvent',
   GradeProyek: 'GradeProyek',
+  AcuanEvent: 'AcuanEvent',
+  ContohRab: 'ContohRab',
+  RancanganEvent: 'RancanganEvent',
+  PersetujuanRancangan: 'PersetujuanRancangan',
+  BarangPemasok: 'BarangPemasok',
   MitraProyek: 'MitraProyek',
   TalanganMitra: 'TalanganMitra',
   PembayaranMitra: 'PembayaranMitra',
@@ -472,10 +480,54 @@ export const PemasokScalarFieldEnum = {
   alamat: 'alamat',
   telepon: 'telepon',
   mataUangId: 'mataUangId',
-  dibuatPada: 'dibuatPada'
+  dibuatPada: 'dibuatPada',
+  usaha: 'usaha',
+  kontak: 'kontak',
+  bidang: 'bidang',
+  jumlahAcara: 'jumlahAcara',
+  tahunAcara: 'tahunAcara'
 } as const
 
 export type PemasokScalarFieldEnum = (typeof PemasokScalarFieldEnum)[keyof typeof PemasokScalarFieldEnum]
+
+
+export const AliasPemasokScalarFieldEnum = {
+  id: 'id',
+  pemasokId: 'pemasokId',
+  nama: 'nama',
+  kunci: 'kunci',
+  dibuatPada: 'dibuatPada'
+} as const
+
+export type AliasPemasokScalarFieldEnum = (typeof AliasPemasokScalarFieldEnum)[keyof typeof AliasPemasokScalarFieldEnum]
+
+
+export const PenyatuanPemasokScalarFieldEnum = {
+  id: 'id',
+  isi: 'isi',
+  dibuatPada: 'dibuatPada'
+} as const
+
+export type PenyatuanPemasokScalarFieldEnum = (typeof PenyatuanPemasokScalarFieldEnum)[keyof typeof PenyatuanPemasokScalarFieldEnum]
+
+
+export const PesananWaPemasokScalarFieldEnum = {
+  id: 'id',
+  periode: 'periode',
+  chat: 'chat',
+  urutan: 'urutan',
+  vendor: 'vendor',
+  diSheet: 'diSheet',
+  pemasokId: 'pemasokId',
+  barang: 'barang',
+  jumlah: 'jumlah',
+  acara: 'acara',
+  status: 'status',
+  pesanTerakhir: 'pesanTerakhir',
+  diimporPada: 'diimporPada'
+} as const
+
+export type PesananWaPemasokScalarFieldEnum = (typeof PesananWaPemasokScalarFieldEnum)[keyof typeof PesananWaPemasokScalarFieldEnum]
 
 
 export const ProyekScalarFieldEnum = {
@@ -2273,6 +2325,127 @@ export const GradeProyekScalarFieldEnum = {
 export type GradeProyekScalarFieldEnum = (typeof GradeProyekScalarFieldEnum)[keyof typeof GradeProyekScalarFieldEnum]
 
 
+export const AcuanEventScalarFieldEnum = {
+  jenis: 'jenis',
+  nama: 'nama',
+  jumlahContoh: 'jumlahContoh',
+  contohDenganNet: 'contohDenganNet',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type AcuanEventScalarFieldEnum = (typeof AcuanEventScalarFieldEnum)[keyof typeof AcuanEventScalarFieldEnum]
+
+
+export const ContohRabScalarFieldEnum = {
+  kunci: 'kunci',
+  jenis: 'jenis',
+  nama: 'nama',
+  tanggal: 'tanggal',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  jumlahBarang: 'jumlahBarang',
+  barangBerNet: 'barangBerNet',
+  ditahan: 'ditahan',
+  tanda: 'tanda',
+  urut: 'urut',
+  isi: 'isi',
+  sidik: 'sidik',
+  diimporPada: 'diimporPada'
+} as const
+
+export type ContohRabScalarFieldEnum = (typeof ContohRabScalarFieldEnum)[keyof typeof ContohRabScalarFieldEnum]
+
+
+export const RancanganEventScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  jenis: 'jenis',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  tanggalAcara: 'tanggalAcara',
+  dasarHarga: 'dasarHarga',
+  gradeKode: 'gradeKode',
+  butir: 'butir',
+  versi: 'versi',
+  perusahaanId: 'perusahaanId',
+  proyekId: 'proyekId',
+  diterapkanPada: 'diterapkanPada',
+  diterapkanOlehNama: 'diterapkanOlehNama',
+  penerapan: 'penerapan',
+  dibuatOlehId: 'dibuatOlehId',
+  dibuatOlehNama: 'dibuatOlehNama',
+  dibuatPada: 'dibuatPada',
+  diubahPada: 'diubahPada',
+  statusPersetujuan: 'statusPersetujuan',
+  diajukanOlehId: 'diajukanOlehId',
+  diajukanPada: 'diajukanPada',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiPada: 'disetujuiPada',
+  ditolakOlehId: 'ditolakOlehId',
+  ditolakPada: 'ditolakPada',
+  catatanPenolakan: 'catatanPenolakan',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen'
+} as const
+
+export type RancanganEventScalarFieldEnum = (typeof RancanganEventScalarFieldEnum)[keyof typeof RancanganEventScalarFieldEnum]
+
+
+export const PersetujuanRancanganScalarFieldEnum = {
+  id: 'id',
+  rancanganId: 'rancanganId',
+  versi: 'versi',
+  nama: 'nama',
+  peserta: 'peserta',
+  hari: 'hari',
+  titik: 'titik',
+  tanggalAcara: 'tanggalAcara',
+  dasarHarga: 'dasarHarga',
+  gradeKode: 'gradeKode',
+  marginPersen: 'marginPersen',
+  butir: 'butir',
+  totalNet: 'totalNet',
+  totalHarga: 'totalHarga',
+  tabel: 'tabel',
+  feePersen: 'feePersen',
+  ppnPersen: 'ppnPersen',
+  totalFee: 'totalFee',
+  totalPpn: 'totalPpn',
+  disetujuiOlehId: 'disetujuiOlehId',
+  disetujuiOlehNama: 'disetujuiOlehNama',
+  disetujuiPada: 'disetujuiPada'
+} as const
+
+export type PersetujuanRancanganScalarFieldEnum = (typeof PersetujuanRancanganScalarFieldEnum)[keyof typeof PersetujuanRancanganScalarFieldEnum]
+
+
+export const BarangPemasokScalarFieldEnum = {
+  id: 'id',
+  pemasokId: 'pemasokId',
+  nama: 'nama',
+  kategori: 'kategori',
+  satuan: 'satuan',
+  jumlah: 'jumlah',
+  netSatuan: 'netSatuan',
+  net: 'net',
+  namaAcara: 'namaAcara',
+  proyekId: 'proyekId',
+  barisAnggaranId: 'barisAnggaranId',
+  kunciSumber: 'kunciSumber',
+  tertulisDiRab: 'tertulisDiRab',
+  bersama: 'bersama',
+  perluDicek: 'perluDicek',
+  diimporPada: 'diimporPada'
+} as const
+
+export type BarangPemasokScalarFieldEnum = (typeof BarangPemasokScalarFieldEnum)[keyof typeof BarangPemasokScalarFieldEnum]
+
+
 export const MitraProyekScalarFieldEnum = {
   id: 'id',
   proyekId: 'proyekId',
@@ -2717,19 +2890,19 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
-
-
-export const JsonNullValueInput = {
-  JsonNull: JsonNull
-} as const
-
-export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
