@@ -5,9 +5,9 @@
 const BATAS_WAKTU_MS = 20_000, BATAS_KELUARAN = 700, SERENTAK = 3, TUNGGU_GILIRAN_MS = 4_000;
 const GAGAL_BERUNTUN = 3, JEDA_GAGAL_MS = 60_000;
 
-export type GagalKimi = "mati" | "penuh" | "waktu" | "gagal";
+export type GagalKimi = "mati" | "penuh" | "waktu" | "gagal" | "batal";
 export type HasilKimi = { ok: true; isi: string } | { ok: false; sebab: GagalKimi };
-export type PermintaanKimi = { sistem: string; pengguna: string; nama: string; skema: object };
+export type PermintaanKimi = { sistem: string; pengguna: string; nama: string; skema: object; /** Dibatalkan penanya, misalnya halamannya ditutup. */ batal?: AbortSignal };
 
 export const kimiAktif = (): boolean => !!process.env.KIMI_URL?.trim() && !!process.env.KIMI_KUNCI?.trim();
 
@@ -17,7 +17,7 @@ const wadah = globalThis as typeof globalThis & { __kimi?: Keadaan };
 const keadaan = (wadah.__kimi ??= { jalan: 0, antre: [], gagal: 0, jedaSampai: 0 });
 
 /** Mengambil satu dari tiga tempat. false bila sampai batas tunggu belum ada yang kosong. */
-function ambilTempat(): Promise<boolean> {
+function ambilTempat(batal?: AbortSignal): Promise<boolean> {
   if (keadaan.jalan < SERENTAK) {
     keadaan.jalan++;
     return Promise.resolve(true);
@@ -25,12 +25,17 @@ function ambilTempat(): Promise<boolean> {
   return new Promise((selesai) => {
     const maju = () => {
       clearTimeout(habis);
+      batal?.removeEventListener("abort", mundur);
       selesai(true); // tempatnya diserahkan langsung oleh lepasTempat
     };
-    const habis = setTimeout(() => {
+    const mundur = () => {
+      clearTimeout(habis);
+      batal?.removeEventListener("abort", mundur);
       keadaan.antre = keadaan.antre.filter((x) => x !== maju);
       selesai(false);
-    }, TUNGGU_GILIRAN_MS);
+    };
+    const habis = setTimeout(mundur, TUNGGU_GILIRAN_MS);
+    batal?.addEventListener("abort", mundur);
     keadaan.antre.push(maju);
   });
 }
@@ -70,12 +75,14 @@ async function sekali(p: PermintaanKimi, sinyal: AbortSignal): Promise<{ isi: st
 export async function tanyaKimi(p: PermintaanKimi): Promise<HasilKimi> {
   // Sesudah tiga kegagalan beruntun Kimi tidak dipanggil semenit, supaya orang tidak menunggu 20 detik setiap bertanya.
   if (!kimiAktif() || Date.now() < keadaan.jedaSampai) return { ok: false, sebab: "mati" };
-  if (!(await ambilTempat())) return { ok: false, sebab: "penuh" };
-  const sinyal = AbortSignal.timeout(BATAS_WAKTU_MS);
+  if (p.batal?.aborted) return { ok: false, sebab: "batal" };
+  if (!(await ambilTempat(p.batal))) return { ok: false, sebab: p.batal?.aborted ? "batal" : "penuh" };
+  const waktu = AbortSignal.timeout(BATAS_WAKTU_MS), sinyal = p.batal ? AbortSignal.any([waktu, p.batal]) : waktu;
   let sebab = "";
   try {
     for (let ke = 0; ke < 2; ke++) {
       if (ke) await new Promise((r) => setTimeout(r, 500));
+      if (sinyal.aborted) break;
       let sementara = true;
       try {
         const h = await sekali(p, sinyal);
@@ -92,6 +99,8 @@ export async function tanyaKimi(p: PermintaanKimi): Promise<HasilKimi> {
   } finally {
     lepasTempat();
   }
+  // pembatalan oleh penanya bukan kegagalan Kimi
+  if (p.batal?.aborted) return { ok: false, sebab: "batal" };
   if (++keadaan.gagal >= GAGAL_BERUNTUN) {
     keadaan.jedaSampai = Date.now() + JEDA_GAGAL_MS;
     keadaan.gagal = 0;

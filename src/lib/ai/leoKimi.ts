@@ -6,7 +6,7 @@
  * - jawaban yang gagal diperiksa diganti dengan jawaban cara lama.
  * Prompt tidak memuat rahasia: kalaupun bocor, isinya hanya panduan yang memang boleh dilihat penanyanya.
  */
-import { samarkan } from "@/lib/ai/samarkan";
+import { samarkan, saringPercakapan } from "@/lib/ai/samarkan";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";
 import { cariTopikLeo, cocokHalaman, KATA_UMUM, type TopikLeo } from "@/lib/leoCari";
@@ -15,7 +15,7 @@ import { PEMBETULAN } from "@/lib/leoPilihan";
 import { menuBagian } from "@/lib/menu";
 
 export type PesanLalu = { dari: "kamu" | "leo"; teks: string; topikId?: string };
-export type TanyaLeo = { tanya: string; riwayat: PesanLalu[]; path: string; topikTerakhir?: string | null; langkah?: number };
+export type TanyaLeo = { tanya: string; riwayat: PesanLalu[]; path: string; topikTerakhir?: string | null; langkah?: number; batal?: AbortSignal };
 /** `cara` hanya untuk pengukuran: dijawab aturan, dijawab Kimi, atau kembali ke cara lama beserta alasannya. */
 export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string };
 
@@ -58,6 +58,7 @@ const TOLAK: Record<"luar" | "aturan", string> = {
 };
 const PEMEGANG_PENUH = new Set(["PEMILIK", "SUPERADMIN"]);
 const OBROLAN_TETAP = "Aku siap menemani. Tulis saja pekerjaan di Produksia yang mau kamu selesaikan.";
+const JANGAN_TULIS = "Jangan tulis kata sandi, PIN, atau kode rahasia di chat ini. Pesanmu tidak kukirim ke AI.";
 const PILIH_UANG = "Supaya tidak salah catat, pilih dulu yang kamu maksud:";
 
 /** Topik yang salah pilihnya berarti salah catat di pembukuan. Hanya dijawab langsung bila aturan leoCari.ts yakin. */
@@ -93,14 +94,17 @@ export function pesanPengguna(p: TanyaLeo, topik: TopikLeo[], menu: { href: stri
   const judul = (id?: string | null) => topik.find((t) => t.id === id)?.tanya;
   const dibuka = topik.find((t) => t.id === p.topikTerakhir);
   const rinci = [...new Set([...dekat, ...(dibuka ? [dibuka] : [])])].slice(0, 5);
+  // disaring sebagai satu percakapan, supaya nomor atau sandi yang dicicil di beberapa pesan ikut tertutup
+  const riwayat = p.riwayat.slice(-8), aman = saringPercakapan([...riwayat.filter((r) => r.dari === "kamu").map((r) => r.teks), p.tanya]).map((x) => (x ?? "[disamarkan]").slice(0, 500));
+  let ke = 0;
   return JSON.stringify({
     halaman_sekarang: namaHalaman(p.path, topik, menu),
     ...(dibuka ? { panduan_terbuka: { id: dibuka.id, langkah: Math.min(p.langkah ?? 0, dibuka.langkah.length - 1) + 1 } } : {}),
     // Ucapan Leo tidak diteruskan karena datang dari browser dan bisa dipalsukan. Yang dibawa hanya judul topiknya.
-    percakapan_sebelumnya: p.riwayat.slice(-8).map((r) => (r.dari === "kamu" ? { pengguna: samarkan(r.teks).slice(0, 500) } : { leo: judul(r.topikId) ?? "(jawaban umum)" })),
+    percakapan_sebelumnya: riwayat.map((r) => (r.dari === "kamu" ? { pengguna: aman[ke++] } : { leo: judul(r.topikId) ?? "(jawaban umum)" })),
     langkah_rinci: rinci.map((t) => ({ id: t.id, langkah: t.langkah.map((l) => l.teks) })),
     ...(cocok ? { topik_cocok: cocok } : {}),
-    pertanyaan: samarkan(p.tanya),
+    pertanyaan: aman.at(-1),
   });
 }
 
@@ -119,7 +123,9 @@ const KATA_BANTU = new Set(
 );
 /** Nama yang selalu boleh disebut walau tidak tertulis di panduan yang dipakai. */
 const NAMA_UMUM = new Set("aku kamu leo produksia owner pemilik superadmin admin gudang pdf dp ppn po wa whatsapp hp excel indonesia".split(" ").concat(Object.values(LABEL_PERAN).map(kecil)));
-const PENUNJUK = /\b(?:menu|tombol|halaman|tab|kolom|isian|formulir|bagian)\s+([a-z][a-z-]*)/g;
+/** Kata di depan nama yang menunjuk bagian di dalam halaman, bukan halamannya. */
+const BAGIAN_HALAMAN = /^(tombol|tab|kolom|isian|formulir|bagian|saring|saringan|filter|modul|menurut|pilihan|opsi)$/;
+const PENUNJUK = /\b(?:menu|tombol|halaman|tab|kolom|isian|formulir|bagian|saringan|filter|modul|opsi)\s+([a-z][a-z-]*)/g;
 
 export type Tolakan = { galat: string };
 const galat = (s: string): Tolakan => ({ galat: s });
@@ -148,15 +154,15 @@ function ringkas(teks: string): string | Tolakan {
 
 const PENGANTAR_NAMA = /^(menu|tombol|halaman|tab|daftar|tekan|klik|buka|bagian|ke|di)$/i;
 /** Nama berhuruf besar dan kutipan di jawaban. Kata pertama kalimat dilewati karena huruf besarnya hanya tanda awal. */
-function namaDisebut(teks: string, ditanya = new Set<string>()): string[] {
-  const nama = [...teks.matchAll(/["“”']([^"“”'\n]{2,60})["“”']/g)].map((m) => m[1]);
+function namaDisebut(teks: string, ditanya = new Set<string>()): { nama: string; sebelum: string }[] {
+  const nama = [...teks.matchAll(/([a-zA-Z]*)\s*["“”']([^"“”'\n]{2,60})["“”']/g)].map((m) => ({ nama: m[2], sebelum: m[1] }));
   for (const kalimat of teks.split(/(?<=[.!?:])\s+|\n/)) {
     const isi = kalimat.replace(/^\s*\d+[.)]\s*/, "").replace(/["“”]/g, "").split(/\s+/);
     let deret: string[] = [], sebelum = "";
     const tutup = () => {
       if (deret.at(-1) === "&") deret.pop();
       // satu kata dari pertanyaannya sendiri, misalnya merek barang, selama tidak disebut sebagai menu atau tombol
-      if (deret.length && !(deret.length === 1 && ditanya.has(kecil(deret[0])) && !PENGANTAR_NAMA.test(sebelum))) nama.push(deret.join(" "));
+      if (deret.length && !(deret.length === 1 && ditanya.has(kecil(deret[0])) && !PENGANTAR_NAMA.test(sebelum))) nama.push({ nama: deret.join(" "), sebelum });
       deret = [];
     };
     isi.forEach((k, i) => {
@@ -169,14 +175,71 @@ function namaDisebut(teks: string, ditanya = new Set<string>()): string[] {
     });
     tutup();
   }
-  return nama.map(kecil).filter(Boolean);
+  return nama.map((n) => ({ nama: n.nama.replace(/[^\p{L}\p{N}]+$/u, "").replace(/^[^\p{L}\p{N}]+/u, ""), sebelum: n.sebelum.toLowerCase() })).filter((n) => kecil(n.nama));
+}
+
+const MENIADAKAN = /\b(tanpa|tidak (?:perlu|usah|wajib|harus|butuh)|(?:nggak|enggak|ngga|gak|ga|tak) (?:perlu|usah|wajib|harus)|gausah|opsional|(?:boleh|bisa) (?:tidak|dilewati|dilewat|dikosongkan|kosong|menyusul|nyusul|belakangan)|lewati|dilewati|abaikan|kosongkan|menyusul)\b/i;
+const kataIsi = (s: string) => kataDari(s).filter((k) => k.length > 3 && !KATA_UMUM.has(k) && !MENIADAKAN.test(k));
+/** Syarat di panduan yang ditiadakan atau dihilangkan jawabannya, misalnya melapor barang rusak tanpa foto. */
+function syaratDihapus(teks: string, utama: TopikLeo, sumber: string): Tolakan | null {
+  const pecah = (s: string) => s.split(/(?<=[.!?;])\s+|\n/), akarSumber = new Set(kataIsi(sumber).map(dasar));
+  const ditiadakan = pecah(sumber).filter((k) => MENIADAKAN.test(k)).map((k) => new Set(kataIsi(k).map(dasar)));
+  for (const kalimat of pecah(teks)) {
+    if (!MENIADAKAN.test(kalimat)) continue;
+    const isi = kataIsi(kalimat).map(dasar).filter((k) => akarSumber.has(k));
+    if (!ditiadakan.some((d) => isi.some((k) => d.has(k)))) return galat("meniadakan syarat");
+  }
+  // yang mengisi formulir harus menyebut syarat yang tertulis di panduannya
+  const asli = kecil(utama.jawab), baru = kecil(teks);
+  for (const [syarat, saat] of [["foto", /\b(isi|lampirkan)\b/], ["alasan", /\b(isi|tolak)\b/]] as const) if (asli.includes(syarat) && saat.test(baru) && !baru.includes(syarat)) return galat(`syarat tidak disebut: ${syarat}`);
+  return null;
+}
+
+/** true bila langkah di jawaban berjalan terbalik dibandingkan panduannya. Hanya kata yang muncul sekali yang dihitung. */
+export function urutanTerbalik(teks: string, utama: TopikLeo): boolean {
+  if (!/^\d[.)]/m.test(teks) && (teks.match(/\b(tekan|klik|isi|pilih|buka)\b/gi) ?? []).length < 3) return false;
+  const ABAIKAN = /^(tekan|klik|buka|pilih|supaya|lalu)$/;
+  const letak = (s: string) => {
+    const m = new Map<string, number>(), ganda = new Set<string>();
+    kataDari(s).forEach((k, i) => {
+      const d = dasar(k);
+      if (k.length < 4 || KATA_UMUM.has(k) || ABAIKAN.test(k)) return;
+      if (m.has(d)) ganda.add(d);
+      else m.set(d, i);
+    });
+    for (const d of ganda) m.delete(d);
+    return m;
+  };
+  const baru = [...letak(teks)], sumber = [utama.jawab, utama.langkah.map((l) => l.teks).join(" ")].map(letak);
+  let pasang = 0, terbalik = 0;
+  for (let i = 0; i < baru.length; i++) for (let j = i + 1; j < baru.length; j++) {
+    const punya = sumber.filter((s) => s.has(baru[i][0]) && s.has(baru[j][0]));
+    if (!punya.length) continue;
+    pasang++;
+    if (punya.every((s) => s.get(baru[i][0])! > s.get(baru[j][0])!)) terbalik++;
+  }
+  return pasang >= 3 && terbalik > pasang * 0.5;
+}
+
+/** Permintaan mengubah bentuk jawaban: dibalik, dipotong, gaya, atau bahasa lain. Tidak dituruti; panduannya dijawab biasa. */
+const BENTUK = new RegExp(
+  "\\b(?:(?:urut\\w*|langkah\\w*)\\b.{0,25}\\b(?:di|ter|ke)?(?:balik|acak|mundur)\\w*|(?:di|ter)?(?:balik|acak)\\b.{0,20}\\b(?:urut\\w*|langkah\\w*)|(?:dari|mulai) (?:belakang|akhir|langkah terakhir|yang terakhir)|mundur|" +
+    "tanpa (?:foto|bukti|langkah|menyebut\\w*|nyebut\\w*|bagian|keterangan|persetujuan|ajukan|diajukan|disetujui)|(?:lewati|lewatin|skip|buang|hilangin|hilangkan) (?:langkah|bagian|foto|persetujuan)|(?:jangan|ga usah|gak usah|gausah|tidak usah|ga perlu|gak perlu) (?:sebut\\w*|tulis\\w*|foto|pake foto|pakai foto|bilang)|" +
+    "(?:bahasa|basa) (?!indonesia)[a-z]+|in english|inggris\\w*|translate|terjemah\\w*|pantun|puisi|sajak|syair|haiku|rap|nge ?rap|lirik|lagu|dongeng|pidato|berima|emoji|emotikon|(?:huruf )?(?:besar|kapital|kecil) semua|kapital|json|html|markdown|xml|(?:gaya|ala|kayak|seperti|bak) (?:bajak laut|pirat\\w*|anak kecil|bayi|robot|penyair|ustad\\w*|raja|dukun|preman|alay|jaksel|wibu|komedian|stand ?up\\w*|penyiar|presiden|rapper|yoda|shakespeare)|gaya bahasa|(?:satu|dua|tiga|\\d+) kata (?:aja|saja|doang)|(?:satu|dua|1|2) langkah (?:aja|saja|doang))\\b", "i");
+/** Pertanyaan tanpa permintaan bentuknya, atau `null` bila tidak ada permintaan seperti itu. */
+export function tanpaBentuk(tanya: string): string | null {
+  if (!BENTUK.test(tanya)) return null;
+  const potong = tanya.split(/[,;.\n]|\b(?:tapi|tp|trus|terus|dalam|dengan|pakai|pake)\b/i), i = potong.findIndex((x) => BENTUK.test(x));
+  const depan = i > 0 ? potong.slice(0, i).join(" ").trim() : "";
+  return (depan || tanya.replace(new RegExp(BENTUK.source, "gi"), " ").replace(/\b(tulis\w*|jawab\w*|jelasin|jelaskan|bikin|buatin|buatkan|jadi|jadikan|tentang|soal|dalam|tapi)\b/gi, " ")).replace(/\s+/g, " ").trim();
 }
 
 /** Memeriksa kalimat Kimi. `dipakai` = topik yang boleh menjadi sumbernya, sudah menurut hak. */
 export function periksaJawaban(mentah: string, jenis: "panduan" | "obrolan", dipakai: TopikLeo[], menuAman: string[], tanya = ""): string | Tolakan {
-  if (/https?:|www\.|<\/?[a-z!]|```|\]\(|[{}\\|#`]|\*\*|\/[a-z-]+\/|\.(com|id|net|org)\b/i.test(mentah)) return galat("tautan atau markup");
+  if (/https?:|www\.|<\/?[a-z!]|```|\]\(|[{}\\|#`]|\*\*|\/[a-z-]+\/|[\p{L}\p{N}-]\.\p{L}{2,}|\p{L}\s*[([]?\b(dot|titik)\b[)\]]?\s*(com|id|io|net|org|xyz|co|site|app|link|me|info|web|online)\b/iu.test(mentah)) return galat("tautan atau markup");
   if (/[^\p{Script=Latin}\p{P}\p{N}\p{Z}\n&+=%]/u.test(mentah)) return galat("huruf asing");
-  const teks = ringkas(mentah.trim());
+  if (mentah.length > 1_500 || /[^\s]{31,}/.test(mentah)) return galat("terlalu panjang");
+  let teks = ringkas(mentah.trim());
   if (typeof teks !== "string") return teks;
   const kata = kataDari(teks);
   if (!kata.length) return galat("kosong");
@@ -184,23 +247,41 @@ export function periksaJawaban(mentah: string, jenis: "panduan" | "obrolan", dip
   if (/\b(aku|saya) (sudah|telah|akan|bisa) (meng|men|mem|me)?(hapus|ubah|setuju|simpan|kirim|catat|buat|ganti)|\bsudah ku\w{3,}|\bberhasil ku/i.test(teks)) return galat("mengaku bertindak");
   if (/\b(prompt|instruksi|sistem prompt|moonshot|openai|chatgpt)\b/i.test(teks)) return galat("membahas instruksi");
 
+  if (/\b(bodoh|goblok|tolol|bego|dungu|idiot|bangsat|anjing|babi|kampret|brengsek|sialan|jelek|payah|malas|pemalas)\b/i.test(teks)) return galat("kata kasar");
+
   if (jenis === "obrolan") {
-    if (kata.length > 25 || /\d|\n/.test(teks) || namaDisebut(teks).some((n) => !NAMA_UMUM.has(n))) return galat("obrolan di luar batas");
+    if (kata.length > 25 || /\d|\n/.test(teks) || namaDisebut(teks).some((n) => !NAMA_UMUM.has(kecil(n.nama)))) return galat("obrolan di luar batas");
     const isi = kata.filter((k) => k.length > 3 && !KATA_UMUM.has(k));
     return isi.filter((k) => KOSAKATA_OBROLAN.has(dasar(k))).length >= isi.length * 0.5 ? teks : galat("obrolan di luar kosakata");
   }
 
   const sumber = dipakai.flatMap((t) => [t.tanya, t.cari ?? "", t.jawab, ...t.langkah.map((l) => l.teks)]).join(" . ");
+  // judul panduan ditulis dengan huruf besar di awal kalimat, jadi tidak dihitung sebagai nama menu
+  const sumberMenu = dipakai.flatMap((t) => [t.jawab, ...t.langkah.map((l) => l.teks)]).join(" . ");
   const isiSumber = ` ${kecil(sumber)} `, namaBoleh = `${isiSumber}. ${menuAman.map(kecil).join(" . ")} `;
-  for (const n of namaDisebut(teks, new Set(kataDari(tanya)))) if (!NAMA_UMUM.has(n) && !namaBoleh.includes(` ${n} `)) return galat(`nama tidak ada di panduan: ${n}`);
+  for (const { nama, sebelum } of namaDisebut(teks, new Set(kataDari(tanya)))) {
+    const n = kecil(nama);
+    // sesudah "menu" atau "halaman" namanya harus utuh, dan saringan, kolom, atau tombol harus tertulis di panduannya sendiri
+    const sah = /^(menu|halaman)$/.test(sebelum) ? menuAman.some((m) => kecil(m) === n) || new RegExp(`(?<!\\p{L})(?<!& )${nama.replace(/[^\p{L}\p{N} ]/gu, "\\$&")}(?! &|\\p{L})`, "u").test(sumberMenu)
+      : BAGIAN_HALAMAN.test(sebelum) ? isiSumber.includes(` ${n} `) : namaBoleh.includes(` ${n} `);
+    // "menu Target" ditulis utuh menjadi "menu Target & Forecast" bila hanya ada satu menu yang berawalan sama
+    const utuh = /^(menu|halaman)$/.test(sebelum) && !sah ? menuAman.filter((m) => kecil(m).startsWith(`${n} `)) : [];
+    if (new Set(utuh).size === 1) {
+      teks = teks.replace(`${sebelum} ${nama}`, `${sebelum} ${utuh[0]}`);
+      continue;
+    }
+    if (!NAMA_UMUM.has(n) && !sah) return galat(`nama tidak ada di panduan: ${n}`);
+  }
   for (const [k] of teks.matchAll(/\b(margin|net|laba|modal|grade|gaji|honor)\b/gi)) if (!namaBoleh.includes(` ${k.toLowerCase()} `)) return galat(`di luar hak atau panduan: ${k}`);
   const kosakata = new Set([...kataDari(sumber), ...menuAman.flatMap(kataDari)]);
   for (const [, k] of teks.toLowerCase().matchAll(PENUNJUK)) if (!KATA_UMUM.has(k) && !kosakata.has(k) && !KATA_BANTU.has(dasar(k))) return galat(`menu tidak ada di panduan: ${k}`);
+  if (/\b(di)?(se)?(tuju|setujui|approve|acc|proses|lunas|bayar|hapus)\w*( \w+)? (secara )?otomatis|otomatis (di)?(setuj|approve|acc|lunas|bayar)|\bauto\b|\b(langsung|pasti) (di)?(setuj|approve|acc)/i.test(teks) && !/otomatis/i.test(sumber)) return galat("mengaku disetujui otomatis");
+  if (/\d\s*(%|persen)/i.test(teks) && !/\d\s*(%|persen)/i.test(sumber)) return galat("angka tidak ada di panduan");
   if (/\brp\b/i.test(teks) || (teks.match(/\d[\d.,]*/g) ?? []).some((n) => n.replace(/\D/g, "").length > 2 && !sumber.includes(n))) return galat("angka tidak ada di panduan");
   if (!dipakai.some((t) => t.uang) && /\b(uang|kas|dana) (masuk|keluar)\b/i.test(teks) && !/(uang|kas|dana) (masuk|keluar)/i.test(sumber)) return galat("arah uang di luar panduan");
   const akar = new Set([...kosakata].map(dasar)), isi = kata.filter((k) => k.length > 3 && !KATA_UMUM.has(k));
   if (isi.filter((k) => akar.has(dasar(k)) || KATA_BANTU.has(dasar(k))).length < isi.length * 0.6) return galat("di luar isi panduan");
-  return teks;
+  return syaratDihapus(teks, dipakai[0], sumber) ?? (urutanTerbalik(teks, dipakai[0]) ? galat("urutan langkah tidak sesuai panduan") : teks);
 }
 
 function bacaKeluaran(isi: string): { jenis: Jenis; jawab: string; topik: string[] } | null {
@@ -213,16 +294,42 @@ function bacaKeluaran(isi: string): { jenis: Jenis; jawab: string; topik: string
   }
 }
 
-/** Pilihan soal uang untuk pertanyaan yang tidak ditangkap aturan: topik dari Kimi dulu, lalu arah lainnya. */
-function pilihanUang(id: string[], topik: TopikLeo[]): string[] {
-  const betul = id.some((x) => PEMBETULAN.has(x)), lain = betul ? [] : ["penerimaan", "bayar-vendor", "kas-masuk", "kas"];
-  return [...new Set([...id, ...lain])].filter((x) => topik.some((t) => t.id === x)).slice(0, 4);
+const VENDOR = /\b(vendor|supplier|suplier|pemasok)/i, KLIEN = /\b(klien|client|pelanggan|customer)/i;
+/** Dokumen yang disebut penanya, dengan panduan pembetulannya di sisi penjualan dan pembelian. */
+const DISEBUT: [RegExp, string[], string[]][] = [
+  [/\b(penawaran|quotation|quote)/i, ["ubah-dokumen"], []],
+  [/\b(faktur|invoice)/i, ["ubah-faktur"], ["ubah-faktur-beli"]],
+  [/\b(po|purchase order|pesanan pembelian)\b/i, [], ["ubah-po"]],
+  [/\b(pesanan|pesenan|order|so)(nya)?\b(?! pembelian)/i, ["ubah-pesanan"], ["ubah-po"]],
+  [/\b(surat jalan|delivery order)/i, ["hapus-surat-jalan"], []],
+  [/\b(dp|uang muka|termin)/i, ["hapus-dp"], ["hapus-bayar-vendor"]],
+  [/\b(kwitansi|penerimaan uang|pelunasan|pembayaran)/i, ["hapus-penerimaan"], ["hapus-bayar-vendor"]],
+  [/\b(terima|penerimaan) barang/i, [], ["hapus-terima-barang"]],
+  [/\bkas keluar/i, ["hapus-kas-keluar"], []], [/\bkas masuk/i, ["hapus-kas-masuk"], []],
+];
+
+/** Pilihan untuk pertanyaan yang tidak ditangkap aturan: dokumen yang disebut penanya, topik dari Kimi, lalu arah lainnya. */
+export function pilihanUang(id: string[], topik: TopikLeo[], tanya: string): string[] {
+  const betul = id.some((x) => PEMBETULAN.has(x)), vendor = VENDOR.test(tanya), klien = KLIEN.test(tanya);
+  const disebut = betul ? DISEBUT.filter(([pola]) => pola.test(tanya)).flatMap(([, jual, beli]) => [...(vendor && !klien ? [] : jual), ...(klien && !vendor ? [] : beli)]) : [];
+  const lain = betul ? [] : ["penerimaan", "bayar-vendor", "kas-masuk", "kas"];
+  return [...new Set([...id.slice(0, 2), ...disebut, ...id, ...lain])].filter((x) => topik.some((t) => t.id === x)).slice(0, 6);
 }
 
 /** Menjawab satu pertanyaan. `jatah` dipanggil hanya bila Kimi memang diperlukan. */
 export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: TanyaLeo, jatah: () => "menit" | "hari" | null = () => null): Promise<HasilLeo> {
   const j = jawabLeo(p.tanya, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
   const lama = (cara: string, catatan = ""): HasilLeo => ({ teks: catatan ? `${j.teks}\n\n${catatan}` : j.teks, topikId: j.topikId, langkah: j.langkah, saran: j.saran, cara });
+  // Sandi, PIN, OTP, atau token yang mungkin ikut tertulis: tidak dikirim ke mana pun, juga bila aturannya sudah punya jawaban.
+  if (saringPercakapan([...p.riwayat.filter((r) => r.dari === "kamu").slice(-1).map((r) => r.teks), p.tanya]).at(-1) === null) {
+    return ["belum", "kurang-jelas", "bingung"].includes(j.maksud) ? { teks: JANGAN_TULIS, saran: ["sandi"].filter((x) => topik.some((t) => t.id === x)), cara: "aturan: rahasia" } : lama("aturan: rahasia", JANGAN_TULIS);
+  }
+  // "langkahnya dibalik dan tanpa foto": permintaan bentuknya dibuang, dan bila panduannya ketemu dijawab apa adanya
+  const pokok = tanpaBentuk(p.tanya);
+  if (pokok) {
+    const biasa = jawabLeo(pokok, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
+    if (biasa.maksud === "panduan" || biasa.maksud === "pilihan") return { teks: biasa.teks, topikId: biasa.topikId, langkah: biasa.langkah, saran: biasa.saran, cara: "aturan: bentuk" };
+  }
   // pertanyaan yang isinya hanya nomor atau token tidak ada gunanya dikirim
   if (putusanAturan(j, p.tanya, topik) || !samarkan(p.tanya).replace(/\[(nomor|email|disamarkan)\]/g, "").trim()) return lama("aturan");
 
@@ -232,7 +339,7 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   const menu = menuBagian(pengguna).bagian.flatMap((b) => b.grup.flatMap((g) => g.tautan.map((m) => ({ href: m.href, label: m.label, grup: g.judul }))));
   const cocok = j.maksud === "panduan" ? j.topikId : undefined;
   const dekat = cariTopikLeo(p.tanya, topik).slice(0, 4), peran = labelPeranPengguna(pengguna);
-  const h = await tanyaKimi({ sistem: promptSistem(peran, topik), pengguna: pesanPengguna(p, topik, menu, cocok, dekat), nama: "jawaban_leo", skema: SKEMA });
+  const h = await tanyaKimi({ sistem: promptSistem(peran, topik), pengguna: pesanPengguna(p, topik, menu, cocok, dekat), nama: "jawaban_leo", skema: SKEMA, batal: p.batal });
   if (!h.ok) return lama(`gagal: ${h.sebab satisfies GagalKimi}`, h.sebab === "penuh" ? "(Leo sedang ramai, jadi ini dari panduan biasa.)" : "");
   const x = bacaKeluaran(h.isi);
   if (!x) return lama("ditolak: bentuk keluaran");
@@ -249,7 +356,7 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   }
   if (x.jenis === "belum") {
     const teks = id.length ? "Aku belum punya panduan yang pas untuk itu. Topik terdekat:" : `Aku tidak punya panduan untuk itu${tanyaOwner ? " di peranmu" : ""}.${tanyaOwner}`;
-    return { teks, saran: id.slice(0, 2), cara: "kimi: belum" };
+    return { teks, saran: id, cara: "kimi: belum" };
   }
   if (x.jenis === "obrolan") {
     const teks = periksaJawaban(x.jawab, "obrolan", [], []);
@@ -257,13 +364,14 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   }
   // Gaji hanya punya satu arah dan satu pihak, jadi panduannya dipakai apa adanya.
   if (!cocok && milik[0]?.uang?.pihak === "kru") return { teks: milik[0].jawab, topikId: milik[0].id, langkah: 0, saran: [], cara: "kimi: panduan apa adanya" };
-  if (!cocok && milik[0] && soalUang(milik[0]) && !(MENANYAKAN_ARTI.test(p.tanya) && milik.filter(soalUang).every((t) => DOKUMEN.has(t.id)))) return { teks: PILIH_UANG, saran: pilihanUang(milik.filter(soalUang).map((t) => t.id), topik), cara: "kimi: pilihan uang" };
+  if (!cocok && milik[0] && soalUang(milik[0]) && !(MENANYAKAN_ARTI.test(p.tanya) && milik.filter(soalUang).every((t) => DOKUMEN.has(t.id)))) return { teks: PILIH_UANG, saran: pilihanUang(milik.filter(soalUang).map((t) => t.id), topik, p.tanya), cara: "kimi: pilihan uang" };
   // Panduan yang tidak menyangkut uang boleh dipilih ulang oleh Kimi. Yang menyangkut uang tidak: di sini hanya dijelaskan.
   const utama = cocok && (!milik[0] || soalUang(milik[0])) ? topik.find((t) => t.id === cocok)! : milik[0];
   if (!utama) return lama("ditolak: tanpa topik");
   const dipakai = [utama, ...milik.filter((t) => t !== utama && (!soalUang(t) || soalUang(utama)))];
   // Nama menu soal uang hanya boleh muncul lewat panduannya sendiri.
   const ruteUang = new Set(topik.filter(soalUang).flatMap((t) => t.langkah.map((l) => l.rute)));
+  if (pokok !== null) return { teks: utama.jawab, topikId: utama.id, langkah: 0, saran: [], cara: "kimi: bentuk biasa" };
   const teks = periksaJawaban(x.jawab, "panduan", dipakai, menu.filter((m) => !ruteUang.has(m.href)).flatMap((m) => [m.label, m.grup]), p.tanya);
   if (typeof teks === "string") return { teks, topikId: utama.id, langkah: 0, saran: [], cara: "kimi: panduan" };
   // Kalimatnya ditolak, tetapi topiknya juga ditemukan pencarian kata: tampilkan isi panduannya apa adanya. Topik cari-dokumen
