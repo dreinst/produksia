@@ -1,6 +1,7 @@
 import Link from "next/link";
-import FormulirAksi from "@/komponen/FormulirAksi";
-import FormulirDataInduk from "@/komponen/data-induk/FormulirDataInduk";
+import FormulirPemasok from "@/komponen/data-induk/FormulirPemasok";
+import TombolHapusPemasok from "@/komponen/data-induk/TombolHapusPemasok";
+import PesanSuksesHalaman from "@/komponen/PesanSuksesHalaman";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { buatDataIndukFormulir, hapusDataIndukFormulir } from "@/lib/aksi/dataInduk";
 import { bacaParamDaftar, normalkanKataCari } from "@/lib/daftar";
@@ -11,12 +12,12 @@ import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { muatDaftarPemasok } from "@/lib/pemasok";
 import { teksJumlahAcara } from "@/lib/namaPemasok";
 
-/** Daftar pemasok: bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
+/** Daftar pemasok: usaha asal, bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
 export default async function HalamanPemasok({ pengguna, searchParams }: { pengguna: PenggunaSesi; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const config = ambilKonfigurasiEntitas("pemasok")!;
   const bolehTulis = punyaHak(pengguna, hakDataInduk("pemasok").tulis);
   const param = { ...(await bacaParamDaftar(searchParams)), q: normalkanKataCari((await searchParams).q) };
-  const [semua, daftarOpsi] = await Promise.all([muatDaftarPemasok(db, pengguna, param.q), bolehTulis ? ambilDaftarOpsi(config) : {}]);
+  const [semua, daftarOpsi] = await Promise.all([muatDaftarPemasok(db, pengguna, param.q), bolehTulis ? ambilDaftarOpsi(config) : ({} as Awaited<ReturnType<typeof ambilDaftarOpsi>>)]);
 
   return (
     <div className="space-y-8">
@@ -28,21 +29,23 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
         </div>
       </div>
 
+      <PesanSuksesHalaman />
+
       {/* terlipat supaya kotak cari langsung terlihat di HP */}
       {bolehTulis && (
         <details>
           <summary className="tombol tombol-utama min-h-11 cursor-pointer">Tambah {config.label}</summary>
-          <div className="mt-4"><FormulirDataInduk config={config} daftarOpsi={daftarOpsi} aksi={buatDataIndukFormulir.bind(null, "pemasok")} perusahaanBawaan={null} labelTombol={`Simpan ${config.label}`} /></div>
+          <div className="mt-4"><FormulirPemasok aksi={buatDataIndukFormulir.bind(null, "pemasok")} opsiMataUang={daftarOpsi.mataUangId ?? []} /></div>
         </details>
       )}
 
       <div className="kartu kartu-tabel">
-        <KontrolDaftar param={param} total={semua.length} placeholder="Cari nama, barang, bidang…" />
+        <KontrolDaftar param={param} total={semua.length} placeholder="Cari nama, usaha, barang…" />
         <p className="px-5 py-2 text-xs text-slate-500 md:px-6">Jumlah acara dan barang berasal dari RAB, jadi masih rencana dan belum tentu semuanya dipakai.</p>
         <div className="bungkus-tabel">
           <table className="tabel tabel-kartu min-w-[56rem]">
             <thead>
-              <tr><th>Kode</th><th>Nama</th><th>Bidang usaha</th><th>Acara di RAB</th><th>Barang</th><th className="th-lekat" /></tr>
+              <tr><th>Kode</th><th>Nama</th><th>Dari vendor / usaha</th><th>Bidang usaha</th><th>Acara di RAB</th><th>Barang</th><th className="th-lekat" /></tr>
             </thead>
             <tbody>
               {semua.slice(param.lewati, param.lewati + param.ambil).map((p) => (
@@ -55,6 +58,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
                       {p.telepon && <div className="text-xs text-slate-500">{p.telepon}</div>}
                     </div>
                   </td>
+                  <td className="break-words">{p.usaha ?? "-"}</td>
                   <td>{p.bidang ?? "-"}</td>
                   <td className="whitespace-nowrap">{teksJumlahAcara(p, p.jumlahBarang) ?? "Belum diketahui"}</td>
                   <td className="break-words">
@@ -69,11 +73,9 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
                   </td>
                   <td className="td-lekat whitespace-nowrap text-right">
                     {bolehTulis ? (
-                      <div className="inline-flex items-center gap-3">
-                        <Link href={`/data-induk/pemasok/${p.id}`} className="tombol-tautan">Ubah</Link>
-                        <FormulirAksi aksi={hapusDataIndukFormulir.bind(null, "pemasok", p.id)} pesanKonfirmasi={`Hapus ${config.label} ini? Tindakan tidak bisa dibatalkan.`} className="inline">
-                          <button type="submit" className="tombol-tautan-bahaya">Hapus</button>
-                        </FormulirAksi>
+                      <div className="inline-flex items-center gap-2">
+                        <Link href={`/data-induk/pemasok/${p.id}`} className="tombol tombol-garis max-md:min-h-11" aria-label={`Ubah ${p.nama}`}>Ubah</Link>
+                        <TombolHapusPemasok aksi={hapusDataIndukFormulir.bind(null, "pemasok", p.id)} pemasok={{ nama: p.nama, kode: p.kode, tanda: p.tanda, barangTercatat: p.barangTercatat }} />
                       </div>
                     ) : (
                       <span className="text-xs text-slate-400">hanya lihat</span>
@@ -81,7 +83,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
                   </td>
                 </tr>
               ))}
-              {semua.length === 0 && <tr><td colSpan={6} className="kosong">{param.q ? "Tidak ada data yang cocok." : "Belum ada data."}</td></tr>}
+              {semua.length === 0 && <tr><td colSpan={7} className="kosong">{param.q ? "Tidak ada data yang cocok." : "Belum ada data."}</td></tr>}
             </tbody>
           </table>
         </div>

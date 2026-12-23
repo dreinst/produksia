@@ -44,6 +44,7 @@ export type PemasokMinAggregateOutputType = {
   telepon: string | null
   mataUangId: string | null
   dibuatPada: Date | null
+  usaha: string | null
   bidang: string | null
   jumlahAcara: number | null
   tahunAcara: number | null
@@ -57,6 +58,7 @@ export type PemasokMaxAggregateOutputType = {
   telepon: string | null
   mataUangId: string | null
   dibuatPada: Date | null
+  usaha: string | null
   bidang: string | null
   jumlahAcara: number | null
   tahunAcara: number | null
@@ -70,6 +72,7 @@ export type PemasokCountAggregateOutputType = {
   telepon: number
   mataUangId: number
   dibuatPada: number
+  usaha: number
   bidang: number
   jumlahAcara: number
   tahunAcara: number
@@ -95,6 +98,7 @@ export type PemasokMinAggregateInputType = {
   telepon?: true
   mataUangId?: true
   dibuatPada?: true
+  usaha?: true
   bidang?: true
   jumlahAcara?: true
   tahunAcara?: true
@@ -108,6 +112,7 @@ export type PemasokMaxAggregateInputType = {
   telepon?: true
   mataUangId?: true
   dibuatPada?: true
+  usaha?: true
   bidang?: true
   jumlahAcara?: true
   tahunAcara?: true
@@ -121,6 +126,7 @@ export type PemasokCountAggregateInputType = {
   telepon?: true
   mataUangId?: true
   dibuatPada?: true
+  usaha?: true
   bidang?: true
   jumlahAcara?: true
   tahunAcara?: true
@@ -221,6 +227,7 @@ export type PemasokGroupByOutputType = {
   telepon: string | null
   mataUangId: string | null
   dibuatPada: Date
+  usaha: string | null
   bidang: string | null
   jumlahAcara: number | null
   tahunAcara: number | null
@@ -257,6 +264,7 @@ export type PemasokWhereInput = {
   telepon?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   mataUangId?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   dibuatPada?: Prisma.DateTimeFilter<"Pemasok"> | Date | string
+  usaha?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   bidang?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   jumlahAcara?: Prisma.IntNullableFilter<"Pemasok"> | number | null
   tahunAcara?: Prisma.IntNullableFilter<"Pemasok"> | number | null
@@ -277,6 +285,7 @@ export type PemasokOrderByWithRelationInput = {
   telepon?: Prisma.SortOrderInput | Prisma.SortOrder
   mataUangId?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
+  usaha?: Prisma.SortOrderInput | Prisma.SortOrder
   bidang?: Prisma.SortOrderInput | Prisma.SortOrder
   jumlahAcara?: Prisma.SortOrderInput | Prisma.SortOrder
   tahunAcara?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -300,6 +309,7 @@ export type PemasokWhereUniqueInput = Prisma.AtLeast<{
   telepon?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   mataUangId?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   dibuatPada?: Prisma.DateTimeFilter<"Pemasok"> | Date | string
+  usaha?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   bidang?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   jumlahAcara?: Prisma.IntNullableFilter<"Pemasok"> | number | null
   tahunAcara?: Prisma.IntNullableFilter<"Pemasok"> | number | null
@@ -320,6 +330,7 @@ export type PemasokOrderByWithAggregationInput = {
   telepon?: Prisma.SortOrderInput | Prisma.SortOrder
   mataUangId?: Prisma.SortOrderInput | Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
+  usaha?: Prisma.SortOrderInput | Prisma.SortOrder
   bidang?: Prisma.SortOrderInput | Prisma.SortOrder
   jumlahAcara?: Prisma.SortOrderInput | Prisma.SortOrder
   tahunAcara?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -341,6 +352,7 @@ export type PemasokScalarWhereWithAggregatesInput = {
   telepon?: Prisma.StringNullableWithAggregatesFilter<"Pemasok"> | string | null
   mataUangId?: Prisma.StringNullableWithAggregatesFilter<"Pemasok"> | string | null
   dibuatPada?: Prisma.DateTimeWithAggregatesFilter<"Pemasok"> | Date | string
+  usaha?: Prisma.StringNullableWithAggregatesFilter<"Pemasok"> | string | null
   bidang?: Prisma.StringNullableWithAggregatesFilter<"Pemasok"> | string | null
   jumlahAcara?: Prisma.IntNullableWithAggregatesFilter<"Pemasok"> | number | null
   tahunAcara?: Prisma.IntNullableWithAggregatesFilter<"Pemasok"> | number | null
@@ -353,6 +365,7 @@ export type PemasokCreateInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -373,6 +386,7 @@ export type PemasokUncheckedCreateInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -391,6 +405,7 @@ export type PemasokUpdateInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -411,6 +426,7 @@ export type PemasokUncheckedUpdateInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -430,6 +446,7 @@ export type PemasokCreateManyInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -442,6 +459,7 @@ export type PemasokUpdateManyMutationInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -455,6 +473,7 @@ export type PemasokUncheckedUpdateManyInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -478,6 +497,7 @@ export type PemasokCountOrderByAggregateInput = {
   telepon?: Prisma.SortOrder
   mataUangId?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
+  usaha?: Prisma.SortOrder
   bidang?: Prisma.SortOrder
   jumlahAcara?: Prisma.SortOrder
   tahunAcara?: Prisma.SortOrder
@@ -496,6 +516,7 @@ export type PemasokMaxOrderByAggregateInput = {
   telepon?: Prisma.SortOrder
   mataUangId?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
+  usaha?: Prisma.SortOrder
   bidang?: Prisma.SortOrder
   jumlahAcara?: Prisma.SortOrder
   tahunAcara?: Prisma.SortOrder
@@ -509,6 +530,7 @@ export type PemasokMinOrderByAggregateInput = {
   telepon?: Prisma.SortOrder
   mataUangId?: Prisma.SortOrder
   dibuatPada?: Prisma.SortOrder
+  usaha?: Prisma.SortOrder
   bidang?: Prisma.SortOrder
   jumlahAcara?: Prisma.SortOrder
   tahunAcara?: Prisma.SortOrder
@@ -664,6 +686,7 @@ export type PemasokCreateWithoutMataUangInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -682,6 +705,7 @@ export type PemasokUncheckedCreateWithoutMataUangInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -730,6 +754,7 @@ export type PemasokScalarWhereInput = {
   telepon?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   mataUangId?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   dibuatPada?: Prisma.DateTimeFilter<"Pemasok"> | Date | string
+  usaha?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   bidang?: Prisma.StringNullableFilter<"Pemasok"> | string | null
   jumlahAcara?: Prisma.IntNullableFilter<"Pemasok"> | number | null
   tahunAcara?: Prisma.IntNullableFilter<"Pemasok"> | number | null
@@ -742,6 +767,7 @@ export type PemasokCreateWithoutAliasInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -761,6 +787,7 @@ export type PemasokUncheckedCreateWithoutAliasInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -794,6 +821,7 @@ export type PemasokUpdateWithoutAliasInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -813,6 +841,7 @@ export type PemasokUncheckedUpdateWithoutAliasInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -830,6 +859,7 @@ export type PemasokCreateWithoutPesananWaInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -849,6 +879,7 @@ export type PemasokUncheckedCreateWithoutPesananWaInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -882,6 +913,7 @@ export type PemasokUpdateWithoutPesananWaInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -901,6 +933,7 @@ export type PemasokUncheckedUpdateWithoutPesananWaInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -918,6 +951,7 @@ export type PemasokCreateWithoutPesananInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -937,6 +971,7 @@ export type PemasokUncheckedCreateWithoutPesananInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -970,6 +1005,7 @@ export type PemasokUpdateWithoutPesananInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -989,6 +1025,7 @@ export type PemasokUncheckedUpdateWithoutPesananInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1006,6 +1043,7 @@ export type PemasokCreateWithoutFakturInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1025,6 +1063,7 @@ export type PemasokUncheckedCreateWithoutFakturInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1058,6 +1097,7 @@ export type PemasokUpdateWithoutFakturInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1077,6 +1117,7 @@ export type PemasokUncheckedUpdateWithoutFakturInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1094,6 +1135,7 @@ export type PemasokCreateWithoutPembayaranInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1113,6 +1155,7 @@ export type PemasokUncheckedCreateWithoutPembayaranInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1146,6 +1189,7 @@ export type PemasokUpdateWithoutPembayaranInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1165,6 +1209,7 @@ export type PemasokUncheckedUpdateWithoutPembayaranInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1182,6 +1227,7 @@ export type PemasokCreateWithoutBarangInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1201,6 +1247,7 @@ export type PemasokUncheckedCreateWithoutBarangInput = {
   telepon?: string | null
   mataUangId?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1234,6 +1281,7 @@ export type PemasokUpdateWithoutBarangInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1253,6 +1301,7 @@ export type PemasokUncheckedUpdateWithoutBarangInput = {
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mataUangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1270,6 +1319,7 @@ export type PemasokCreateManyMataUangInput = {
   alamat?: string | null
   telepon?: string | null
   dibuatPada?: Date | string
+  usaha?: string | null
   bidang?: string | null
   jumlahAcara?: number | null
   tahunAcara?: number | null
@@ -1282,6 +1332,7 @@ export type PemasokUpdateWithoutMataUangInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1300,6 +1351,7 @@ export type PemasokUncheckedUpdateWithoutMataUangInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1318,6 +1370,7 @@ export type PemasokUncheckedUpdateManyWithoutMataUangInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dibuatPada?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usaha?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bidang?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jumlahAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tahunAcara?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1407,6 +1460,7 @@ export type PemasokSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   telepon?: boolean
   mataUangId?: boolean
   dibuatPada?: boolean
+  usaha?: boolean
   bidang?: boolean
   jumlahAcara?: boolean
   tahunAcara?: boolean
@@ -1428,6 +1482,7 @@ export type PemasokSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   telepon?: boolean
   mataUangId?: boolean
   dibuatPada?: boolean
+  usaha?: boolean
   bidang?: boolean
   jumlahAcara?: boolean
   tahunAcara?: boolean
@@ -1442,6 +1497,7 @@ export type PemasokSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   telepon?: boolean
   mataUangId?: boolean
   dibuatPada?: boolean
+  usaha?: boolean
   bidang?: boolean
   jumlahAcara?: boolean
   tahunAcara?: boolean
@@ -1456,12 +1512,13 @@ export type PemasokSelectScalar = {
   telepon?: boolean
   mataUangId?: boolean
   dibuatPada?: boolean
+  usaha?: boolean
   bidang?: boolean
   jumlahAcara?: boolean
   tahunAcara?: boolean
 }
 
-export type PemasokOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "alamat" | "telepon" | "mataUangId" | "dibuatPada" | "bidang" | "jumlahAcara" | "tahunAcara", ExtArgs["result"]["pemasok"]>
+export type PemasokOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode" | "nama" | "alamat" | "telepon" | "mataUangId" | "dibuatPada" | "usaha" | "bidang" | "jumlahAcara" | "tahunAcara", ExtArgs["result"]["pemasok"]>
 export type PemasokInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   mataUang?: boolean | Prisma.Pemasok$mataUangArgs<ExtArgs>
   pesanan?: boolean | Prisma.Pemasok$pesananArgs<ExtArgs>
@@ -1501,6 +1558,10 @@ export type $PemasokPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      */
     mataUangId: string | null
     dibuatPada: Date
+    /**
+     * Nama usaha atau vendor asal orang yang dihubungi; ikut dicari di halaman Pemasok
+     */
+    usaha: string | null
     /**
      * Bidang usaha, dipisah koma (mis. "LED, lighting"); ikut dicari di halaman Pemasok
      */
@@ -1947,6 +2008,7 @@ export interface PemasokFieldRefs {
   readonly telepon: Prisma.FieldRef<"Pemasok", 'String'>
   readonly mataUangId: Prisma.FieldRef<"Pemasok", 'String'>
   readonly dibuatPada: Prisma.FieldRef<"Pemasok", 'DateTime'>
+  readonly usaha: Prisma.FieldRef<"Pemasok", 'String'>
   readonly bidang: Prisma.FieldRef<"Pemasok", 'String'>
   readonly jumlahAcara: Prisma.FieldRef<"Pemasok", 'Int'>
   readonly tahunAcara: Prisma.FieldRef<"Pemasok", 'Int'>

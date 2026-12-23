@@ -10929,6 +10929,7 @@ export const PemasokScalarFieldEnum = {
   telepon: 'telepon',
   mataUangId: 'mataUangId',
   dibuatPada: 'dibuatPada',
+  usaha: 'usaha',
   bidang: 'bidang',
   jumlahAcara: 'jumlahAcara',
   tahunAcara: 'tahunAcara'

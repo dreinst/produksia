@@ -5,7 +5,6 @@ import FormulirDataInduk from "@/komponen/data-induk/FormulirDataInduk";
 import FormLaporKerusakanInline from "@/komponen/persediaan/FormLaporKerusakanInline";
 import { PemilihGudang } from "@/komponen/persediaan/EditorBarisPeminjaman";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
-import KartuBarangPemasok from "@/komponen/data-induk/KartuBarangPemasok";
 import PanelKaryawan from "@/komponen/sdm/PanelKaryawan";
 import PemilihFoto from "@/komponen/ui/PemilihFoto";
 import { ambilKonfigurasiEntitas, konfigurasiTanpaHarga, rekamanUntukFormulir } from "@/lib/konfigurasiDataInduk";
@@ -178,7 +177,6 @@ export default async function HalamanUbahDataInduk({
         </div>
       )}
 
-      {config.slug === "pemasok" && <KartuBarangPemasok pemasokId={id} pengguna={pengguna} />}
 
       {config.slug === "karyawan" && <PanelKaryawan id={id} pengguna={pengguna} />}
 
