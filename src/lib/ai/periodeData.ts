@@ -287,7 +287,7 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData): Wakt
     const p = jadi(a, bersambung && lalu?.atom?.tahun && !a.tahun ? lalu.atom.tahun : 0);
     if (!p) { sisa.push(k.slice(i, a.lanjut).join(" ")); tandai(i, a.lanjut); i = a.lanjut; continue; }
     // "proyek yang mulai Oktober" adalah tanggal mulainya, sedangkan "laba mulai Oktober" berarti sejak
-    const mulaiProyek = awalan === "mulai" && /^(yang|yg|proyek|event|acara)$/.test(k[i - 1] ?? "");
+    const mulaiProyek = awalan === "mulai" && k.slice(Math.max(0, i - 4), i).some((x) => /^(proyek|event|acara)$/.test(x)) && !k.slice(0, i).some((x) => /^(laba|untung|rugi|biaya|pengeluaran|beban|omzet|omset|pendapatan)$/.test(x));
     const hariSaja = tepi === "akhir" ? { dari: p.sampai, sampai: p.sampai } : { dari: p.dari, sampai: p.dari };
     if (tepi && awalan === "sejak") simpan(rentang(hariSaja.dari, kini, kini), i, a.lanjut);
     else if (tepi) simpan(rentang(hariSaja.dari, hariSaja.sampai, kini), i, a.lanjut, { bentuk: tepi as "awal", induk: p }, undefined);

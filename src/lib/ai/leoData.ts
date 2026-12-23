@@ -385,6 +385,9 @@ const TETAP: Record<Exclude<Pilihan["jenis"], "data" | "bukan_data">, string> = 
   tidak_ada: "Data itu belum bisa kubaca.",
 };
 
+/** Kalimat tanpa nama yang dicari: "Mega Rugi Show" bukan pertanyaan soal rugi. Nama jenis biaya tetap dibiarkan bila sekata. */
+const lepasNama = (s: string, cari: string): string => { const nama = rapi(cari).replace(/[-/]/g, " "); return nama.includes(" ") ? ` ${s} `.replace(` ${nama} `, " ").trim() : s; };
+
 /** Jawaban tanpa angka, dengan pertanyaan siap tekan. */
 const tolakan = (t: Tolak, cara: string): JawabanData => ({ teks: t.alasan, pilihan: t.pilihan.length ? t.pilihan : undefined, cara: `data: belum (${cara})` });
 
@@ -401,6 +404,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   const kp = lalu?.panggilan, pertanyaan = samarkan(t.tanya).slice(0, 500), s = rapi(t.tanya), kalimatnya = s.replace(/[-/]/g, " ");
   const waktu = bacaWaktu(t.tanya, kini, lalu?.periode.at(-1)), lanjutan = lalu?.periode ?? [];
   // periode yang belum jelas ditanyakan balik tanpa memanggil Kimi
+  if (/\bkapan\b/.test(s) && tampakData(t.tanya, !!lalu, kini)) return tolakan({ alasan: "Aku belum bisa menjawab kapan sesuatu terjadi, hanya angkanya.", pilihan: /\bkas\b/.test(s) ? [{ label: "Perkiraan saldo kas", tanya: "perkiraan saldo kas" }] : [] }, "ukuran");
   if (waktu.sisa.length && tampakData(t.tanya, !!lalu, kini)) return tolakan(tidakYakin(waktu, kini), "periode");
   const k = await tanyaKimi({
     sistem: `${SISTEM}\n\nPERUSAHAAN:\n${h.daftar.map((p) => `- ${p.id}: ${p.nama}`).join("\n")}`,
@@ -425,13 +429,16 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     if (disebutPt.length === 1 && c.bagi !== "perusahaan") c.perusahaan = disebutPt[0];
     else if (!disebutPt.length && c.perusahaan !== "lain" && !gabungan) c.perusahaan = c.lanjut ? kp!.perusahaan : "aktif";
     c.cari = c.cari.replace(/\b(proyek|project|event|acara|vendor|klien|akun|barang)\b/gi, " ").replace(/\s+/g, " ").trim() || "";
-    if (soalLabaAcara(kalimatnya) && (c.alat === "proyek" || (c.alat === "laba_rugi" && /\b(proyek|project|event|acara)\b/.test(s)))) Object.assign(c, { alat: "laba_proyek", fokus: "laba" });
-    if (c.alat === "laba_proyek" && c.fokus !== "margin_persen") c.fokus = /\b(rugi|merugi|boncos|tekor)\b/.test(s) && !/\b(laba|untung)\b/.test(s) && !c.cari ? "rugi" : "laba";
+    const tanpaNama = lepasNama(kalimatnya, c.cari);
+    if (soalLabaAcara(tanpaNama) && (c.alat === "proyek" || (c.alat === "laba_rugi" && /\b(proyek|project|event|acara)\b/.test(s)))) Object.assign(c, { alat: "laba_proyek", fokus: "laba" });
+    if (c.alat === "laba_proyek" && c.fokus !== "margin_persen") c.fokus = /\b(rugi|merugi|boncos|tekor)\b/.test(tanpaNama) && !/\b(laba|untung)\b/.test(tanpaNama) && !c.cari ? "rugi" : "laba";
     if (soalPertumbuhan(kalimatnya)) {
       if (c.alat === "target_forecast") Object.assign(c, { alat: "laba_rugi", fokus: /\b(laba|untung|profit)\b/.test(s) ? "laba" : "pendapatan" });
       if (waktu.periode.length < 2) c.banding = waktu.banding !== "tidak" ? waktu.banding : !waktu.periode.length || waktu.periode[0].dari.endsWith("-01-01") ? "tahun_sebelumnya" : "sebelumnya";
     } else if (waktu.banding !== "tidak") c.banding = waktu.banding;
     else if (!/\b(naik|turun|membaik|memburuk|beda|selisih|lebih|vs|\w*banding\w*)\b/.test(kalimatnya)) c.banding = "tidak";
+    // "omzet" adalah nilai penjualannya; uang yang masuk hanya bila diminta basis kas
+    if (c.alat === "laba_rugi" && c.fokus === "pendapatan" && /\b(omzet|omset|penjualan|revenue)(nya)?\b/.test(s) && !/\b(kas|uang|masuk)\b/.test(s)) c.basis = "akrual";
     // nama yang dicari sebelumnya tidak dikirim ke Kimi, jadi diteruskan di sini
     if (c.lanjut && c.alat === kp!.alat && !c.cari) c.cari = kp!.cari;
     if (rapi(c.cari).split(" ").some((k) => sendiri.has(k))) c.cari = "";
@@ -452,7 +459,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
   const pihakLain = s.match(/\b(?:pt|cv|ud) (?!mana\b|apa\b)([\p{L}\p{N}]+)/u);
   if (pihakLain && x.panggilan.some((c) => !c.cari)) return { teks: "Aku belum bisa menyaring angka itu menurut nama yang kamu sebut.", cara: "data: nama tidak dipakai" };
   if (/\b(anak perusahaan|cabang)\b/.test(s)) return { teks: "Aku belum bisa membaca angka per cabang. Sebutkan nama perusahaannya seperti di daftar perusahaan.", cara: "data: cabang" };
-  const beda = ukuranBerbeda(kalimatnya, x.panggilan);
+  const beda = ukuranBerbeda(x.panggilan.reduce((k, c) => lepasNama(k, c.cari), kalimatnya), x.panggilan);
   if (beda) return tolakan({ alasan: `Aku belum bisa membaca ${beda.nama}, jadi tidak kutampilkan angka lain sebagai gantinya.${beda.pilihan.length ? " Yang paling dekat:" : ""}`, pilihan: beda.pilihan }, "ukuran");
   if (x.panggilan.some((c) => c.cari && (c.alat === "arus_kas" || c.alat === "target_forecast"))) return { teks: "Angka itu belum bisa kusaring menurut nama yang kamu sebut.", cara: "data: nama tidak dipakai" };
   // "mana yang lebih besar, 2024 atau 2025" membandingkan periode, tidak meminta daftar
