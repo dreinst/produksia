@@ -236,7 +236,7 @@ function kataPenting(kata: string[], ix: Indeks): (string | null)[] {
 const rapikan = (s: string) => s.toLocaleLowerCase("id-ID").replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Topik terurut dari yang paling cocok. `yakin` berlaku untuk urutan pertama, `pilihan` berarti daftarnya memang untuk dipilih. */
-function peringkat(teks: string, ix: Indeks): { urut: TopikLeo[]; yakin: boolean; pilihan?: boolean } {
+function peringkat(teks: string, ix: Indeks): { urut: TopikLeo[]; yakin: boolean; pilihan?: boolean; tertutup?: boolean } {
   const mentah = pecah(teks), semuaKata = kataPenting(mentah, ix);
   // di "faktur penjualan" kata penjualan hanya menandai sisinya, dan itu sudah dipakai oleh saringan
   const kata = semuaKata.includes("faktur") ? semuaKata.filter((k) => k !== "jual") : semuaKata;
@@ -272,7 +272,7 @@ function peringkat(teks: string, ix: Indeks): { urut: TopikLeo[]; yakin: boolean
   if (jawab) return { urut: [jawab.t], yakin: true };
   if (gerbang.pilihan && !(yakin && !satu.t.uang && !gerbang.wajib)) {
     const pilihan = [...new Set(gerbang.pilihan)].map((id) => ada(id)?.t).filter((t) => !!t);
-    return { urut: pilihan.slice(0, 4), yakin: false, pilihan: pilihan.length > 0 };
+    return { urut: pilihan.slice(0, 4), yakin: false, pilihan: pilihan.length > 0, tertutup: !pilihan.length && gerbang.pilihan.length > 0 && gerbang.pilihan.every((id) => PEMBETULAN.has(id)) };
   }
   const dekat = urut.filter((x) => x.cakupan >= 0.25 && x.skor > satu.skor * 0.6).slice(0, 4);
   return yakin ? { urut: [satu.t], yakin: true } : { urut: dekat.map((x) => x.t), yakin: false };
@@ -301,4 +301,9 @@ export function cariTopikLeo(teks: string, topik: TopikLeo[]): TopikLeo[] {
 /** Kalimat pembuka bila panduannya ada tetapi jenis dokumen atau pihaknya belum jelas. `null` bila panduannya memang belum ada. */
 export function tawaranLeo(teks: string, topik: TopikLeo[]): string | null {
   return teks.trim() && peringkat(teks, indeks(topik)).pilihan ? "Supaya tidak salah catat, pilih dulu yang kamu maksud:" : null;
+}
+
+/** true bila yang ditanya adalah pembetulan dokumen, tetapi semua panduannya di luar hak penanya. */
+export function pembetulanTertutup(teks: string, topik: TopikLeo[]): boolean {
+  return !!teks.trim() && !!peringkat(teks, indeks(topik)).tertutup;
 }

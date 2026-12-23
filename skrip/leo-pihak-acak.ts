@@ -4,6 +4,9 @@
  */
 import type { TopikLeo } from "../src/lib/leoCari";
 import { cariTopikLeo, panduanTepat } from "../src/lib/leoCari";
+import { PEMBETULAN } from "../src/lib/leoPilihan";
+import { jawabLeo } from "../src/lib/leoObrolan";
+import { ARAH_UANG } from "./leo-arah-uang";
 
 const PIHAK = "sponsor artis panitia tenant mitra partner peserta donatur dinas kampus universitas penyelenggara yayasan sekolah komunitas penonton pengunjung juri bintang tamu;bu rina;pak hendra;pt maju jaya;cv sinar abadi;mas joko;band pengiring;eo sebelah;kementerian;investor;pemda;hotel santika;tetangga;ormas;koperasi;media partner;influencer;penari;fotografer;band;sopir;satpam;ojek;pln;notaris;percetakan"
   .split(";").flatMap((x, i) => (i ? [x] : x.replace(" bintang tamu", ";bintang tamu").split(/[ ;](?!tamu)/)));
@@ -43,3 +46,27 @@ export function ujiPihakAcak(topik: TopikLeo[], rinci = false) {
   }
   return n;
 }
+
+/**
+ * Kalimat uang yang ditambah "berapa", "total", atau "sisa". Pencarian topik (aturan uang yang sudah diperiksa) menjadi
+ * pembanding: jawabLeo tidak boleh menghilangkan topik utamanya, menambah topik dari sisi lain, atau menjawabnya dengan obrolan.
+ */
+export function ujiAngkaUang(topik: TopikLeo[], rinci = false) {
+  const n = { jumlah: 0, hilang: 0, sisiLain: 0, terlaluYakin: 0, bukanUang: 0 };
+  const catat = (jenis: keyof typeof n, q: string, lama: string[], baru: string) => { n[jenis]++; if (rinci) console.log(`${jenis}: ${q} | lama ${lama.join(",")} | baru ${baru}`); };
+  const pola = [...MASUK, ...KELUAR, ...PELAKU_MEMBAYAR, ...PELAKU_MEMINTA, ...TIDAK_JELAS, ...BETUL];
+  const kalimat = [...ARAH_UANG.map((x) => x.tanya), ...[...PIHAK, "vendor", "klien", "supplier", "pelanggan", ...namaAcak(15, 77)].flatMap((x) => pola.map((p) => p.replace("X", x)))];
+  for (const k of kalimat) for (const q of [k, `berapa ${k}`, `${k} berapa`, `total ${k} bulan ini`, `sisa ${k} berapa`]) {
+    const lama = cariTopikLeo(q, topik), id = lama.map((t) => t.id), uang = lama.filter((t) => t.uang || PEMBETULAN.has(t.id)), tepat = panduanTepat(q, lama[0]);
+    const j = jawabLeo(q, topik), saran = j.topikId ? [j.topikId] : j.saran, ringkas = `${j.maksud} ${saran.join(",")}`;
+    n.jumlah++;
+    if (!uang.length) continue;
+    if (!["panduan", "pilihan", "belum", "data"].includes(j.maksud)) { catat("bukanUang", q, id, ringkas); continue; }
+    if (!saran.includes(uang[0].id)) catat("hilang", q, id, ringkas);
+    if (j.topikId && !tepat) catat("terlaluYakin", q, id, ringkas);
+    const pihak = new Set(uang.map((t) => t.uang?.pihak)), arah = new Set(uang.map((t) => t.uang?.arah));
+    if (saran.some((x) => { const u = topik.find((t) => t.id === x)!.uang; return u && !id.includes(x) && !(arah.has(u.arah) && pihak.has(u.pihak)); })) catat("sisiLain", q, id, ringkas);
+  }
+  return n;
+}
+if (process.argv[1]?.endsWith("leo-pihak-acak.ts")) import("./ukur-obrolan").then(({ topikPeran }) => { for (const p of ["ADMIN", "PEMILIK", "SOSMED", "KASIR"] as const) console.log(p, JSON.stringify(ujiAngkaUang(topikPeran(p), true))); });

@@ -61,6 +61,14 @@ const BELANJA = himpun("sewa listrik bensin parkir tol operasional kantor konsum
 /** Biaya rutin yang biasanya dicatat lewat Kas Keluar. */
 const RUTIN = himpun("listrik bensin parkir tol operasional kantor pulsa internet biaya beban pajak pph ppn");
 
+/** Belanja kecil yang dicatat lewat Kas Keluar, tanpa pesanan pembelian. */
+const BELANJA_KECIL = himpun("galon aqua air kopi teh gula snack jajan konsumsi atk materai meterai fotokopi lakban tisu sabun bensin token pulsa parkir ongkir grab gojek");
+/** Menalangi berarti uang orang itu masuk dulu untuk membayar biaya usaha. Kebalikannya Prive. */
+const TALANG = /^(di|me)?(n?alangin|talangin|talangi|talangan|nalangi|nombok|nombokin)$/;
+const UANGKU = /^(uang|duit)(ku|gue|saya)$/;
+/** "harganya mau diturunin" berarti mengubah dokumennya. */
+const GESER_HARGA = /^(ku|di|me|nge)?(n?urunin|turunin|turunkan|nurunkan|n?aikin|naikkan|n?aikkan|kurangin|kurangi|ngurangin|potong|murahin|mahalin)$/;
+
 export type Saringan = {
   /** Topik yang tidak boleh ikut dinilai, misalnya pesanan penjualan untuk pertanyaan soal pesanan pembelian. */
   buang: (id: string, sisi: Sisi) => boolean;
@@ -91,8 +99,23 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
   const jenis = [...new Set(kata.map((x) => (terimaBarang && (x.baku === "terima" || x.baku === "penerimaan") ? "terimabarang" : JENIS[x.baku])).filter((x): x is string => !!x))];
   // "kelebihan bayar" adalah uang pelanggan yang harus kembali, sedangkan "salah bayar" dokumen yang salah
   const kembali = salahSatu(KEMBALI) || (ada("kelebihan", "lebih") && jenis.every((j) => j === "bayar"));
-  const batal = kata.some((x) => /batal|cancel/.test(x.asli)), membetulkan = ada("ubah", "hapus") || salahSatu(SALAH);
+  const batal = kata.some((x) => /batal|cancel/.test(x.asli)), geser = jenis.length > 0 && salahSatu(NILAI) && kata.some((x) => GESER_HARGA.test(x.asli));
+  const membetulkan = ada("ubah", "hapus") || salahSatu(SALAH) || geser;
   const perlengkapan = ada("ttd", "logo", "template", "tampilan", "rekening", "alamat");
+
+  const sampai = kata.some((x) => /^(datang|dateng|nyampe|nyampai|sampe|sampai|tiba)$/.test(x.asli)), punya = (r: RegExp) => kata.some((x) => r.test(x.asli));
+  // "barang dari vendor udah nyampe" dan "yang datang kurang dari pesanan" dicatat di penerimaan barang; pesanannya tidak diubah
+  if (sampai && ada("barang") && !pelanggan && !kembali && (pemasok || ada("pesanan", "po")) && !uang.perlu && !ada("hapus", "ubah")) return { buang, jawab: "terima-barang", pilihan: ["terima-barang"], wajib: true };
+  // "siapa yang ngubah harga kemarin" menanyakan riwayat, sedangkan "siapa yang boleh hapus faktur" menanyakan hak
+  const iSiapa = kata.findIndex((x) => x.asli === "siapa");
+  if (iSiapa >= 0 && (!ada("data") || jual || beli || ada("barang", "gudang") || jenis.length > 0) && !punya(/^(bisa|boleh|berhak|harus)$/) && kata.slice(iSiapa + 1, iSiapa + 3).some((x) => /^(ubah|hapus)$/.test(x.baku) || /^(ng|meng|nge)?(ubah|rubah|ganti|gantiin|hapus|apus|edit|input|nginput)$/.test(x.asli))) return { buang, jawab: "log" };
+  // dua perusahaan disebut, yang satu membayar untuk yang lain
+  if (kata.filter((x) => /^(pt|cv)$/.test(x.asli)).length > 1 && punya(/bayar|talang|nalang|pinjam|minjam|pinjem|minjem|transfer|lunas/)) return { buang, pilihan: ["antar-perusahaan", "penerimaan", "bayar-vendor"], wajib: true };
+  const uangSendiri = punya(UANGKU) || kata.some((x, i) => /^(uang|duit)$/.test(x.asli) && /^(sendiri|pribadi|aku|saya|gue|gw)$/.test(kata[i + 1]?.asli ?? ""));
+  if (!ada("perusahaan", "antar") && !pelanggan && !punya(/^(ambil|ngambil|tarik|narik|balik|balikin)$/) && ((punya(TALANG) && (uangSendiri || salahSatu(KITA) || gaji || salahSatu(RUTIN))) || (uangSendiri && punya(/^(bayar|bayarin|beli|beliin|belanja|pake|pakai)$/)))) {
+    return { buang, pilihan: gaji ? ["gaji", "gaji-tertutup", "kas-masuk", "kas"] : pemasok ? ["bayar-vendor", "kas-masuk", "kas"] : ["kas", "kas-masuk"], wajib: true };
+  }
+  if (ada("beli") && salahSatu(BELANJA_KECIL) && !pemasok && !ada("pesanan", "po", "faktur") && !membetulkan) return { buang, pilihan: ["kas", "beli"], wajib: true };
 
   if (membetulkan && !kembali && !salahSatu(DOKUMEN_LAIN)) {
     if (jenis.length) {
