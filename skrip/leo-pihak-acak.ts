@@ -1,0 +1,42 @@
+/*
+ * Kalimat susunan dengan pihak yang tidak dikenal Leo (sponsor, artis, nama orang, nama karangan). Leo tidak boleh
+ * menjawabnya langsung, dan pilihan pertamanya tidak boleh berlawanan dengan arah kalimatnya.
+ */
+import type { TopikLeo } from "../src/lib/leoCari";
+import { cariTopikLeo, panduanTepat } from "../src/lib/leoCari";
+
+const PIHAK = "sponsor artis panitia tenant mitra partner peserta donatur dinas kampus universitas penyelenggara yayasan sekolah komunitas penonton pengunjung juri bintang tamu;bu rina;pak hendra;pt maju jaya;cv sinar abadi;mas joko;band pengiring;eo sebelah;kementerian;investor;pemda;hotel santika;tetangga;ormas;koperasi;media partner;influencer;penari;fotografer"
+  .split(";").flatMap((x, i) => (i ? [x] : x.replace(" bintang tamu", ";bintang tamu").split(/[ ;](?!tamu)/)));
+const MASUK = ["terima dp dari X", "terima uang dari X", "uang masuk dari X", "dp dari X udah masuk", "terima pembayaran dari X", "terima transfer dari X", "dapet uang dari X", "pelunasan dari X", "transferan dari X masuk", "catat dp dari X"];
+const KELUAR = ["bayar dp ke X", "transfer ke X", "kirim uang ke X", "kasih dp X", "kasih uang ke X", "kita bayar X", "uang keluar ke X", "termin X belum kita bayar", "transfer pelunasan ke X", "bayar X", "kami transfer X", "setor uang ke X"];
+const TIDAK_JELAS = ["X transfer uang", "X kirim uang", "dp X", "pelunasan X", "X bayar", "termin X", "pembayaran X", "X udah transfer", "uang X", "X lunas"];
+const BETUL = ["faktur X salah harga", "hapus faktur X", "invoice X salah", "hapus invoice X", "batalin pesanan X", "ubah harga pesanan X", "dp X salah catat", "batal dp X", "pembayaran X salah input", "hapus pembayaran X", "edit faktur X", "pesanan X salah harga"];
+const TOPIK_MASUK = ["dp", "penerimaan", "kas-masuk", "piutang", "faktur"], TOPIK_KELUAR = ["dp-vendor", "bayar-vendor", "kas", "faktur-beli", "hutang", "refund-dp", "gaji", "gaji-tertutup", "beli"];
+
+/** Nama karangan dengan benih tetap, supaya kegagalan bisa diulang. */
+function namaAcak(jumlah: number, benih = 20261223) {
+  let a = benih;
+  const acak = (n: number) => ((a = (Math.imul(a, 1103515245) + 12345) & 0x7fffffff) >> 8) % n;
+  const suku = () => "bcdfghjklmnprstwyz"[acak(18)] + "aiueo"[acak(5)] + ["", "n", "r", "s", "ng"][acak(5)];
+  return Array.from({ length: jumlah }, () => Array.from({ length: 2 + acak(2) }, suku).join(""));
+}
+
+export function ujiPihakAcak(topik: TopikLeo[], rinci = false) {
+  const n = { jumlah: 0, dijawab: 0, arahTerbalik: 0, kosong: 0, satuSisi: 0 };
+  const catat = (jenis: keyof typeof n, q: string, id: string[]) => { n[jenis]++; if (rinci) console.log(`${jenis}: ${q} => ${id.join(",")}`); };
+  for (const x of [...PIHAK, ...namaAcak(60)]) {
+    for (const [pola, lawan] of [[MASUK, TOPIK_KELUAR], [KELUAR, TOPIK_MASUK], [TIDAK_JELAS, null], [BETUL, null]] as const) {
+      for (const p of pola) {
+        const q = p.replace("X", x), hasil = cariTopikLeo(q, topik), id = hasil.map((t) => t.id);
+        n.jumlah++;
+        if (hasil[0] && panduanTepat(q, hasil[0])) catat("dijawab", q, id);
+        else if (!id.length || id[0] === "cari-dokumen") catat("kosong", q, id);
+        else if (lawan?.includes(id[0])) catat("arahTerbalik", q, id);
+        // tidak jelas berarti kedua arah, atau kedua sisi dokumennya, harus bisa dipilih
+        else if (pola === TIDAK_JELAS && !(id.some((i) => TOPIK_MASUK.includes(i)) && id.some((i) => TOPIK_KELUAR.includes(i)))) catat("satuSisi", q, id);
+        else if (pola === BETUL && !/^batal/.test(p) && id.length < 2) catat("satuSisi", q, id);
+      }
+    }
+  }
+  return n;
+}

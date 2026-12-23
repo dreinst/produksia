@@ -15,7 +15,9 @@ export function ukur(bagian: "akhir" | "setel" | "semua" | "kedua", rinci = fals
     n.jumlah++;
     // Sama dengan kirim() di Leo.tsx: hasil teratas dijawab bila tepat, selain itu Leo mengaku dan menawarkan topik.
     const hasil = cariTopikLeo(p.tanya, topik), tepat = !!hasil[0] && panduanTepat(p.tanya, hasil[0]);
-    const h = !tepat ? (p.benar.length ? "tidakDijawab" : "benar") : p.benar.includes(hasil[0].id) ? "benar" : "salah";
+    // "?topik": pihaknya tidak disebut, jadi yang benar adalah menawarkan pilihan yang memuat topik itu
+    const pilihan = p.benar[0]?.startsWith("?") ? p.benar[0].slice(1) : null;
+    const h = pilihan ? (tepat ? "salah" : hasil.some((t) => t.id === pilihan) ? "benar" : "tidakDijawab") : !tepat ? (p.benar.length ? "tidakDijawab" : "benar") : p.benar.includes(hasil[0].id) ? "benar" : "salah";
     n[h]++;
     const ditawari = h === "tidakDijawab" && hasil.some((t) => p.benar.includes(t.id));
     if (ditawari) n.tapiDitawari++;

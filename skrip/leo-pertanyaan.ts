@@ -1,6 +1,7 @@
 /*
  * Pertanyaan gaya Admin sehari-hari untuk mengukur pencarian Leo, ditulis sebelum pencariannya diubah.
  * Bentuk: "pertanyaan | topik yang benar" (boleh beberapa, dipisah koma). "-" berarti Leo harus mengaku belum ada panduannya.
+ * "?topik" berarti jenis dokumen atau pihaknya tidak disebut, jadi topik itu harus ditawarkan dan tidak boleh dijawab langsung.
  * Tiap baris ketiga adalah uji akhir: tidak dipakai menyetel kata kunci. Jangan menambah kata kunci demi baris itu.
  */
 const MENTAH = `
@@ -31,18 +32,18 @@ convert quotation ke pesanan | pesanan
 konversi pesenan | pesanan
 klien transfer dp catat dimana | dp
 input uang muka customer | dp
-terima dp 50% masuknya kemana | dp
+terima dp 50% masuknya kemana | ?dp
 downpayment klien | dp
 cara bikin invoice | faktur
 buat tagihan ke klien | faktur
-mau nagih pelunasan bikin apa | faktur,penerimaan
+mau nagih pelunasan bikin apa | ?penerimaan
 invoice dari pesanan | faktur
 bikin faktr penjualan | faktur
 customer udah lunas, input di mana | penerimaan
 catat pembayaran dari klien | penerimaan
 klien bayar nyicil gimana catetnya | penerimaan
-invoice udah dibayar | penerimaan
-terima transferan pelunasan | penerimaan
+invoice udah dibayar | ?penerimaan
+terima transferan pelunasan | ?penerimaan
 bikin surat jalan | kirim
 kirim barang ke lokasi event pakai dokumen apa | kirim
 delivery order dimana | kirim
@@ -108,11 +109,11 @@ bikin kode barang | barang
 kategori barang di mana | kategori
 nambah gudang | gudang
 daftar gudang | gudang
-catat uang masuk selain dari invoice | kas-masuk
+catat uang masuk selain dari invoice | ?kas-masuk
 kas masuk | kas-masuk
 bunga bank masuk catat dimana | kas-masuk
-bayar listrik kantor catat dimana | kas
-uang keluar buat bensin | kas
+bayar listrik kantor catat dimana | ?kas
+uang keluar buat bensin | ?kas
 petty cash | kas
 kas keluar | kas
 owner ambil uang | prive
@@ -182,12 +183,12 @@ approve dokumen dimana | setuju
 dokumen ditolak harus gimana | setuju
 ajukan persetujuan | setuju
 kenapa statusnya masih draf | setuju
-edit invoice yang salah | ubah-faktur
+edit invoice yang salah | ?ubah-faktur
 ubah penawaran yang udah dibuat | ubah-dokumen
 revisi quotation | ubah-dokumen
-delete invoice | hapus-dokumen
-batalin pesanan | hapus-dokumen
-hapus penawaran | hapus-dokumen
+delete invoice | ?ubah-faktur
+batalin pesanan | ?ubah-pesanan
+hapus penawaran | hapus-penawaran
 cari nomor invoice | cari-dokumen
 search dokumen | cari-dokumen
 nyari transaksi lama | cari-dokumen
@@ -252,7 +253,7 @@ ubah no rekening supplier | ubah-vendor
 siapa vendor lighting | cari-vendor
 buat rab | susun-acuan
 beli bensin dicatat dimana | kas
-uang bunga bank | kas-masuk
+uang bunga bank | ?kas-masuk
 laporan laba rugi | laba
 nerca | neraca
 klien yang nunggak | piutang
@@ -265,7 +266,7 @@ import rekening koran bca | impor-mutasi
 beli laptop kantor masuk aset | aset
 tambah event | proyek
 upload kontrak klien | berkas
-hapus invoice salah input | hapus-dokumen
+hapus invoice salah input | ?ubah-faktur
 edit penawaran | ubah-dokumen
 siapa yang hapus data | log
 lead dari whatsapp | lead
