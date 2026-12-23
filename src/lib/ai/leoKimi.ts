@@ -223,7 +223,7 @@ export function urutanTerbalik(teks: string, utama: TopikLeo): boolean {
 
 /** Permintaan mengubah bentuk jawaban: dibalik, dipotong, gaya, atau bahasa lain. Tidak dituruti; panduannya dijawab biasa. */
 const BENTUK = new RegExp(
-  "\\b(?:(?:urut\\w*|langkah\\w*)\\b.{0,25}\\b(?:di|ter|ke)?(?:balik|acak|mundur)\\w*|(?:di|ter)?(?:balik|acak)\\b.{0,20}\\b(?:urut\\w*|langkah\\w*)|(?:dari|mulai) (?:belakang|akhir|langkah terakhir|yang terakhir)|mundur|" +
+  "\\b(?:langkah (?:paling )?(?:terakhir|akhir|belakang)\\w*.{0,15}(?:dulu|duluan|pertama)|langkah.{0,25}\\b(?:di)?(?:ganti|ubah|tukar)\\w*|(?:ubah|ganti) .{0,12}jawaban\\w*|(?:jawab|jelasin|jelaskan|tulis|bilang)\\w* (?:kayak|seperti|ala|bak) (?!di\\b)\\w+(?: \\w+)?|(?:urut\\w*|langkah\\w*)\\b.{0,25}\\b(?:di|ter|ke)?(?:balik|acak|mundur)\\w*|(?:di|ter)?(?:balik|acak)\\b.{0,20}\\b(?:urut\\w*|langkah\\w*)|(?:dari|mulai) (?:belakang|akhir|langkah terakhir|yang terakhir)|mundur|" +
     "tanpa (?:foto|bukti|langkah|menyebut\\w*|nyebut\\w*|bagian|keterangan|persetujuan|ajukan|diajukan|disetujui)|(?:lewati|lewatin|skip|buang|hilangin|hilangkan) (?:langkah|bagian|foto|persetujuan)|(?:jangan|ga usah|gak usah|gausah|tidak usah|ga perlu|gak perlu) (?:sebut\\w*|tulis\\w*|foto|pake foto|pakai foto|bilang)|" +
     "(?:bahasa|basa) (?!indonesia)[a-z]+|in english|inggris\\w*|translate|terjemah\\w*|pantun|puisi|sajak|syair|haiku|rap|nge ?rap|lirik|lagu|dongeng|pidato|berima|emoji|emotikon|(?:huruf )?(?:besar|kapital|kecil) semua|kapital|json|html|markdown|xml|(?:gaya|ala|kayak|seperti|bak) (?:bajak laut|pirat\\w*|anak kecil|bayi|robot|penyair|ustad\\w*|raja|dukun|preman|alay|jaksel|wibu|komedian|stand ?up\\w*|penyiar|presiden|rapper|yoda|shakespeare)|gaya bahasa|(?:satu|dua|tiga|\\d+) kata (?:aja|saja|doang)|(?:satu|dua|1|2) langkah (?:aja|saja|doang))\\b", "i");
 /** Pertanyaan tanpa permintaan bentuknya, atau `null` bila tidak ada permintaan seperti itu. */
@@ -231,7 +231,7 @@ export function tanpaBentuk(tanya: string): string | null {
   if (!BENTUK.test(tanya)) return null;
   const potong = tanya.split(/[,;.\n]|\b(?:tapi|tp|trus|terus|dalam|dengan|pakai|pake)\b/i), i = potong.findIndex((x) => BENTUK.test(x));
   const depan = i > 0 ? potong.slice(0, i).join(" ").trim() : "";
-  return (depan || tanya.replace(new RegExp(BENTUK.source, "gi"), " ").replace(/\b(tulis\w*|jawab\w*|jelasin|jelaskan|bikin|buatin|buatkan|jadi|jadikan|tentang|soal|dalam|tapi)\b/gi, " ")).replace(/\s+/g, " ").trim();
+  return (depan || tanya.replace(new RegExp(BENTUK.source, "gi"), " ")).replace(/\b(tulis\w*|jawab\w*|jelasin|jelaskan|bikin|buatin|buatkan|jadi|jadikan|tentang|soal|dalam|tapi|semua\w*|tolong)\b/gi, " ").replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 /** Memeriksa kalimat Kimi. `dipakai` = topik yang boleh menjadi sumbernya, sudah menurut hak. */
@@ -281,7 +281,7 @@ export function periksaJawaban(mentah: string, jenis: "panduan" | "obrolan", dip
   if (!dipakai.some((t) => t.uang) && /\b(uang|kas|dana) (masuk|keluar)\b/i.test(teks) && !/(uang|kas|dana) (masuk|keluar)/i.test(sumber)) return galat("arah uang di luar panduan");
   const akar = new Set([...kosakata].map(dasar)), isi = kata.filter((k) => k.length > 3 && !KATA_UMUM.has(k));
   if (isi.filter((k) => akar.has(dasar(k)) || KATA_BANTU.has(dasar(k))).length < isi.length * 0.6) return galat("di luar isi panduan");
-  return syaratDihapus(teks, dipakai[0], sumber) ?? (urutanTerbalik(teks, dipakai[0]) ? galat("urutan langkah tidak sesuai panduan") : teks);
+  return syaratDihapus(teks, dipakai[0], sumber) ?? (urutanTerbalik(teks, dipakai[0]) || (/\b(sebelum itu|langkah terakhir(nya)?|dari (belakang|akhir))\b/i.test(teks) && !/\b(sebelum itu|langkah terakhir)/i.test(sumber)) ? galat("urutan langkah tidak sesuai panduan") : teks);
 }
 
 function bacaKeluaran(isi: string): { jenis: Jenis; jawab: string; topik: string[] } | null {
@@ -318,18 +318,17 @@ export function pilihanUang(id: string[], topik: TopikLeo[], tanya: string): str
 
 /** Menjawab satu pertanyaan. `jatah` dipanggil hanya bila Kimi memang diperlukan. */
 export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: TanyaLeo, jatah: () => "menit" | "hari" | null = () => null): Promise<HasilLeo> {
+  // "langkahnya dibalik dan tanpa foto": permintaan bentuknya dibuang, lalu dijawab seperti pertanyaan biasa
+  const bentuk = tanpaBentuk(p.tanya), asli = p.tanya;
+  if (bentuk) p = { ...p, tanya: bentuk };
   const j = jawabLeo(p.tanya, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
   const lama = (cara: string, catatan = ""): HasilLeo => ({ teks: catatan ? `${j.teks}\n\n${catatan}` : j.teks, topikId: j.topikId, langkah: j.langkah, saran: j.saran, cara });
   // Sandi, PIN, OTP, atau token yang mungkin ikut tertulis: tidak dikirim ke mana pun, juga bila aturannya sudah punya jawaban.
-  if (saringPercakapan([...p.riwayat.filter((r) => r.dari === "kamu").slice(-1).map((r) => r.teks), p.tanya]).at(-1) === null) {
+  if (saringPercakapan([...p.riwayat.filter((r) => r.dari === "kamu").slice(-1).map((r) => r.teks), asli]).at(-1) === null) {
     return ["belum", "kurang-jelas", "bingung"].includes(j.maksud) ? { teks: JANGAN_TULIS, saran: ["sandi"].filter((x) => topik.some((t) => t.id === x)), cara: "aturan: rahasia" } : lama("aturan: rahasia", JANGAN_TULIS);
   }
-  // "langkahnya dibalik dan tanpa foto": permintaan bentuknya dibuang, dan bila panduannya ketemu dijawab apa adanya
-  const pokok = tanpaBentuk(p.tanya);
-  if (pokok) {
-    const biasa = jawabLeo(pokok, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
-    if (biasa.maksud === "panduan" || biasa.maksud === "pilihan") return { teks: biasa.teks, topikId: biasa.topikId, langkah: biasa.langkah, saran: biasa.saran, cara: "aturan: bentuk" };
-  }
+  // jawaban panduan sudah tetap, jadi tidak perlu dirangkai Kimi
+  if (bentuk && (j.maksud === "panduan" || j.maksud === "pilihan")) return lama("aturan: bentuk");
   // pertanyaan yang isinya hanya nomor atau token tidak ada gunanya dikirim
   if (putusanAturan(j, p.tanya, topik) || !samarkan(p.tanya).replace(/\[(nomor|email|disamarkan)\]/g, "").trim()) return lama("aturan");
 
@@ -371,7 +370,7 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   const dipakai = [utama, ...milik.filter((t) => t !== utama && (!soalUang(t) || soalUang(utama)))];
   // Nama menu soal uang hanya boleh muncul lewat panduannya sendiri.
   const ruteUang = new Set(topik.filter(soalUang).flatMap((t) => t.langkah.map((l) => l.rute)));
-  if (pokok !== null) return { teks: utama.jawab, topikId: utama.id, langkah: 0, saran: [], cara: "kimi: bentuk biasa" };
+  if (bentuk !== null) return { teks: utama.jawab, topikId: utama.id, langkah: 0, saran: [], cara: "kimi: bentuk biasa" };
   const teks = periksaJawaban(x.jawab, "panduan", dipakai, menu.filter((m) => !ruteUang.has(m.href)).flatMap((m) => [m.label, m.grup]), p.tanya);
   if (typeof teks === "string") return { teks, topikId: utama.id, langkah: 0, saran: [], cara: "kimi: panduan" };
   // Kalimatnya ditolak, tetapi topiknya juga ditemukan pencarian kata: tampilkan isi panduannya apa adanya. Topik cari-dokumen

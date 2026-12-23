@@ -108,7 +108,7 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
   if (sampai && ada("barang") && !pelanggan && !kembali && (pemasok || ada("pesanan", "po")) && !uang.perlu && !ada("hapus", "ubah")) return { buang, jawab: "terima-barang", pilihan: ["terima-barang"], wajib: true };
   // "siapa yang ngubah harga kemarin" menanyakan riwayat, sedangkan "siapa yang boleh hapus faktur" menanyakan hak
   const iSiapa = kata.findIndex((x) => x.asli === "siapa");
-  if (iSiapa >= 0 && !ada("data") && !punya(/^(bisa|boleh|berhak|harus)$/) && kata.slice(iSiapa + 1, iSiapa + 3).some((x) => /^(ubah|hapus)$/.test(x.baku) || /^(ng|meng|nge)?(ubah|rubah|ganti|gantiin|hapus|apus|edit)$/.test(x.asli))) return { buang, jawab: "log" };
+  if (iSiapa >= 0 && (!ada("data") || jual || beli || ada("barang", "gudang") || jenis.length > 0) && !punya(/^(bisa|boleh|berhak|harus)$/) && kata.slice(iSiapa + 1, iSiapa + 3).some((x) => /^(ubah|hapus)$/.test(x.baku) || /^(ng|meng|nge)?(ubah|rubah|ganti|gantiin|hapus|apus|edit|input|nginput)$/.test(x.asli))) return { buang, jawab: "log" };
   // dua perusahaan disebut, yang satu membayar untuk yang lain
   if (kata.filter((x) => /^(pt|cv)$/.test(x.asli)).length > 1 && punya(/bayar|talang|nalang|pinjam|minjam|pinjem|minjem|transfer|lunas/)) return { buang, pilihan: ["antar-perusahaan", "penerimaan", "bayar-vendor"], wajib: true };
   const uangSendiri = punya(UANGKU) || kata.some((x, i) => /^(uang|duit)$/.test(x.asli) && /^(sendiri|pribadi|aku|saya|gue|gw)$/.test(kata[i + 1]?.asli ?? ""));

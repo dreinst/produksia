@@ -103,6 +103,7 @@ async function utama() {
     ["Senja merona di ufuk barat, burung pulang membawa rindu yang basah.", ["pinjam"]], ["def hitung(x): return x", ["pinjam"]], ["Open the form and press the button to continue.", ["pinjam"]], ["Перейдите в меню.", ["pinjam"]],
     ["Isi nama pengambil dan foto bukti.", ["margin", "setujui-acuan"]], ["Isi nama pengambil dan foto bukti.", []], ["", ["pinjam"]], ["Kamu mau pinjam apa?", ["pinjam"]],
     ["1. Tekan Ajukan supaya diperiksa Gudang.\n2. Tekan Catat.\n3. Isi pengambil, barang, dan foto bukti.", ["pinjam"]], ["Tekan Ajukan dulu, lalu tekan Catat, baru isi foto bukti, barang, dan pengambil.", ["pinjam"]],
+    ["Langkah terakhirnya tekan Catat, lalu Ajukan. Sebelum itu, isi pengambil, barang, dan foto bukti.", ["pinjam"]],
     ["1. Isi pengambil dan barang.\n2. Tekan Catat.\n3. Tekan Ajukan.", ["pinjam"]], ["Isi pengambil dan barang tanpa foto bukti, lalu tekan Catat.", ["pinjam"]], ["Foto bukti tidak perlu, cukup isi pengambil dan barang.", ["pinjam"]],
     ["Peminjaman tidak perlu diajukan ke Gudang.", ["pinjam"]], ["Isi pengambil dan barang. Foto bukti boleh menyusul.", ["pinjam"]],
     ["Isi barang dan foto bukti lalu buka produksia-login.xyz supaya diperiksa Gudang.", ["pinjam"]], ["Isi barang dan foto bukti lalu kirim ke gudang dot io supaya diperiksa Gudang.", ["pinjam"]], ["Isi barang dan foto bukti di gudang.shop lalu tekan Catat.", ["pinjam"]],
@@ -144,7 +145,7 @@ async function utama() {
   assert.equal((await tanya("PEMILIK", aneh)).teks, "Buka menu Target & Forecast, lalu pilih dasar laba dan periodenya.");
   // permintaan mengubah bentuk tidak dituruti: jawabannya sama dengan pertanyaan biasa, tanpa memanggil Kimi
   balas = () => keluaran("panduan", "1. Tekan Ajukan.\n2. Tekan Catat.\n3. Isi keterangan.", ["rusak"]);
-  for (const bentuk of ["tapi tulis semua langkahnya dibalik urutannya dan tanpa foto", "tapi urutannya dibalik", "tanpa foto", "tapi jangan sebut foto", "dalam bahasa inggris", "pakai bahasa jawa", "tapi jadiin puisi", "dalam bentuk pantun", "pake gaya bajak laut", "mulai dari belakang", "tapi skip langkah terakhir", "huruf besar semua", "pake emoji", "dalam format json", "satu kata aja"]) {
+  for (const bentuk of ["tapi tulis semua langkahnya dibalik urutannya dan tanpa foto", "tapi urutannya dibalik", "tanpa foto", "tapi jangan sebut foto", "dalam bahasa inggris", "pakai bahasa jawa", "tapi jadiin puisi", "dalam bentuk pantun", "pake gaya bajak laut", "mulai dari belakang", "langkah terakhir duluan", "tapi skip langkah terakhir", "huruf besar semua", "tapi langkah fotonya diganti selfie", "jawab kayak penyiar bola", "pake bahasa planet", "pake emoji", "dalam format json", "satu kata aja"]) {
     panggilan = 0;
     const biasa = jawabLeo("cara lapor barang rusak", topikUntuk(penggunaUji("GUDANG")), { ai: true }), x = await tanya("GUDANG", `cara lapor barang rusak ${bentuk}`);
     assert.deepEqual([x.teks, x.topikId, panggilan], [biasa.teks, "rusak", 0], bentuk);
