@@ -24,7 +24,7 @@ const berkas = (nama: string, isi: unknown) => { const f = join(folder, nama); w
 const muat = (id: string) => db.pemasok.findUniqueOrThrow({ where: { id }, select: PILIH_PEMASOK });
 /** Isian seperti yang dikirim halaman, dari data `p` yang sedang dilihat. */
 function isian(p: Awaited<ReturnType<typeof muat>>, ganti: Record<string, string> = {}, alias = p.alias.map((a) => a.nama)) {
-  const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
+  const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", kontak: p.kontak ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
   for (const a of alias) f.append("namaLain", a);
   return f;
 }
@@ -44,12 +44,12 @@ async function main() {
     console.log("=== 1. Tambah ===");
     const kodeMaks = Math.max(0, ...(await db.pemasok.findMany()).map((p) => Number(/^VND-(\d+)$/.exec(p.kode)?.[1] ?? 0)));
     await db.penyatuanPemasok.create({ data: { isi: [{ targetId: "x", sesudah: "{}", aliasKunci: [], catatan: AWALAN, sumber: [`{"kode": "VND-${kodeMaks + 5}"}`] }] } });
-    await sebagai("admin", () => jalankan("tambah tanpa kode", () => buatDataInduk("pemasok", baru(`${AWALAN}  Baru `, [`${AWALAN} Lama`, `${AWALAN} lama`, " ", `${AWALAN} BARU`], { usaha: "Usahaujsp", bidang: "tenda", telepon: "0812", alamat: "Jalan" }))));
+    await sebagai("admin", () => jalankan("tambah tanpa kode", () => buatDataInduk("pemasok", baru(`${AWALAN}  Baru `, [`${AWALAN} Lama`, `${AWALAN} lama`, " ", `${AWALAN} BARU`], { usaha: "Usahaujsp", kontak: "Kontakujsp", bidang: "tenda", telepon: "0812", alamat: "Jalan" }))));
     const b = await db.pemasok.findFirstOrThrow({ where: { nama: `${AWALAN} Baru` }, include: { alias: true } });
     pastikan(b.kode === `VND-${String(kodeMaks + 6).padStart(4, "0")}`, "kode otomatis melewati kode yang tersimpan di catatan penyatuan");
-    pastikan(b.usaha === "Usahaujsp" && b.bidang === "tenda" && b.telepon === "0812" && b.alamat === "Jalan" && b.alias.length === 1, "semua isian tersimpan, nama lain kembar dan kosong dibuang");
+    pastikan(b.usaha === "Usahaujsp" && b.kontak === "Kontakujsp" && b.bidang === "tenda" && b.telepon === "0812" && b.alamat === "Jalan" && b.alias.length === 1, "semua isian tersimpan, nama lain kembar dan kosong dibuang");
     const pemilik: PenggunaSesi = { id: (await db.pengguna.findFirstOrThrow({ where: { peran: "PEMILIK" } })).id, nama: "x", namaPengguna: "x", email: null, nomorTelepon: null, peran: "PEMILIK", hak: hitungHak("PEMILIK") };
-    pastikan((await muatDaftarPemasok(db, pemilik, "usahaujsp")).map((p) => p.id).join() === b.id, "usaha bisa dicari");
+    pastikan((await muatDaftarPemasok(db, pemilik, "usahaujsp")).map((p) => p.id).join() === b.id && (await muatDaftarPemasok(db, pemilik, "kontakujsp")).map((p) => p.id).join() === b.id, "usaha dan nama kontak bisa dicari");
     for (const [label, f, pesan] of [
       ["tanpa nama", baru("  "), "Nama wajib diisi"], ["nama utama pemasok lain", baru(`${AWALAN} DELTA`), `${AWALAN}-4`], ["nama lain pemasok lain", baru(`${AWALAN} LAMA`), b.kode],
       ["nama lain = nama utama pemasok lain", baru(`${AWALAN} X`, [`${AWALAN} delta`]), `${AWALAN}-4`], ["nama lain = nama lain pemasok lain", baru(`${AWALAN} X`, [`${AWALAN} lama`]), b.kode],
@@ -106,13 +106,13 @@ async function main() {
     await bersihkanPemasokUji();
     // hanya pemasok dari impor (id berawalan cimprab) yang boleh dikeluarkan; pemasok seed di basis data uji harus tetap
     const imp = (k: string, nama: string, lain = {}) => db.pemasok.create({ data: { id: `cimprabujsp${k}`, kode: `${AWALAN}-I${k}`, nama: `${AWALAN} ${nama}`, ...lain } });
-    const pilih = await imp("1", "Pilihan", { bidang: "lama" }), keluar = await imp("2", "Keluar"), berdok = await imp("3", "Berdokumen"), lengkap = await imp("4", "Lengkap", { telepon: "08" });
+    const pilih = await imp("1", "Pilihan", { bidang: "lama" }), keluar = await imp("2", "Keluar"), berdok = await imp("3", "Berdokumen"), lengkap = await imp("4", "Lengkap", { telepon: "08" }), berkontak = await imp("5", "Berkontak", { kontak: "x" });
     await db.aliasPemasok.create({ data: { pemasokId: keluar.id, nama: `${AWALAN} Kluar`, kunci: `${AWALAN.toLowerCase()} kluar` } });
     await db.barangPemasok.create({ data: { pemasokId: keluar.id, nama: "Barang ujsp", kategori: "Produksi", net: 717171, netSatuan: "717171.50", jumlah: 1, namaAcara: "x", kunciSumber: `${AWALAN}|k` } });
     await db.pesananWaPemasok.create({ data: { periode: "UJSP-0", chat: `${AWALAN}h0`, urutan: 1, vendor: keluar.nama, diSheet: true, pemasokId: keluar.id, barang: "pesananrahasiaujsp" } });
     await db.pesananPembelian.create({ data: { nomor: `${AWALAN}-PO`, pemasokId: berdok.id } });
-    const lainnya = (await db.pemasok.findMany({ where: { id: { startsWith: "cimprab" }, NOT: { kode: { startsWith: AWALAN } } } })).map((p) => ({ kode: p.kode, nama: p.nama, usaha: p.usaha, bidang: p.bidang }));
-    const arg = (lain: object = {}) => `--hanya=${berkas("hanya.json", [...lainnya, { kode: pilih.kode, nama: pilih.nama, usaha: "Asal", bidang: "baru", namaLain: [], ...lain }])}`;
+    const lainnya = (await db.pemasok.findMany({ where: { id: { startsWith: "cimprab" }, NOT: { kode: { startsWith: AWALAN } } } })).map((p) => ({ kode: p.kode, nama: p.nama, usaha: p.usaha, bidang: p.bidang, kontak: p.kontak }));
+    const arg = (lain: object = {}) => `--hanya=${berkas("hanya.json", [...lainnya, { kode: pilih.kode, nama: pilih.nama, usaha: "Asal", bidang: "baru", kontak: "Orang", namaLain: [], ...lain }])}`;
     const awal = await potret();
     const tahan = skrip("satukan-pemasok", arg({ namaLain: [keluar.nama] }), "--terapkan");
     pastikan(tahan.kode === 1 && tahan.teks.includes("Jalankan penyatuan") && (await potret()) === awal, "ditolak bila nama yang harus dilebur masih berdiri sendiri");
@@ -120,7 +120,7 @@ async function main() {
     pastikan(rencana.kode === 0 && (await potret()) === awal && /TETAP .*Berdokumen.*dipakai 1 PesananPembelian/.test(rencana.teks) && /TETAP .*Lengkap.*dilengkapi pengguna/.test(rencana.teks) && rencana.teks.includes("1 pemasok dikeluarkan bersama 1 barang"), "rencana tidak menulis dan menyebut yang tetap beserta alasannya");
     pastikan(skrip("satukan-pemasok", arg(), "--terapkan").kode === 0, "terapkan");
     const p1 = await db.pemasok.findUniqueOrThrow({ where: { id: pilih.id } });
-    pastikan(p1.usaha === "Asal" && p1.bidang === "baru" && !(await db.pemasok.findUnique({ where: { id: keluar.id } })) && (await db.pemasok.count({ where: { id: { in: [berdok.id, lengkap.id] } } })) === 2, "usaha dan bidang terisi, hanya yang boleh keluar yang keluar");
+    pastikan(p1.usaha === "Asal" && p1.kontak === "Orang" && p1.bidang === "baru" && !(await db.pemasok.findUnique({ where: { id: keluar.id } })) && (await db.pemasok.count({ where: { id: { in: [berdok.id, lengkap.id, berkontak.id] } } })) === 3, "usaha dan bidang terisi, hanya yang boleh keluar yang keluar");
     const sesudah = await potret();
     pastikan(skrip("satukan-pemasok", arg(), "--terapkan").kode === 0 && (await potret()) === sesudah, "jalan kedua tidak mengubah apa pun");
     const acuan = berkas("barang.json", [{ vendor: keluar.nama, barang: "Barang ujsp", kategori: "Produksi", satuan: null, jumlah: 1, netSatuan: 717171, net: 717171, proyek: "x", kunciSumber: `${AWALAN}|k`, bersamaVendorLain: false, tertulisDiRab: null }]);

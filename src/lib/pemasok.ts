@@ -16,6 +16,7 @@ export type BarisPemasok = {
   nama: string;
   telepon: string | null;
   usaha: string | null;
+  kontak: string | null;
   bidang: string | null;
   alias: string[];
   jumlahAcara: number | null;
@@ -33,17 +34,17 @@ const BATAS_CONTOH = 3;
 
 /** Data yang bisa diubah di formulir pemasok, dan yang dibandingkan lewat tandaPemasok. */
 export const PILIH_PEMASOK = {
-  id: true, kode: true, nama: true, usaha: true, bidang: true, telepon: true, alamat: true, mataUangId: true,
+  id: true, kode: true, nama: true, usaha: true, kontak: true, bidang: true, telepon: true, alamat: true, mataUangId: true,
   alias: { select: { id: true, nama: true, kunci: true }, orderBy: { nama: "asc" } },
 } satisfies Prisma.PemasokSelect;
 type DataPemasok = Prisma.PemasokGetPayload<{ select: typeof PILIH_PEMASOK }>;
 
 /** Sidik isi pemasok saat halaman dibuka, untuk menolak simpanan bila sementara itu sudah diubah orang lain. */
 export const tandaPemasok = (p: DataPemasok) =>
-  createHash("sha256").update(JSON.stringify([p.kode, p.nama, p.usaha, p.bidang, p.telepon, p.alamat, p.mataUangId, p.alias.map((a) => a.nama).sort()])).digest("hex").slice(0, 24);
+  createHash("sha256").update(JSON.stringify([p.kode, p.nama, p.usaha, p.kontak, p.bidang, p.telepon, p.alamat, p.mataUangId, p.alias.map((a) => a.nama).sort()])).digest("hex").slice(0, 24);
 
 /**
- * Kata kunci dicocokkan ke identitas (nama, kode, nama lain, usaha, bidang) atau ke satu barang; semua katanya harus ada di
+ * Kata kunci dicocokkan ke identitas (nama, kode, nama lain, usaha, nama kontak, bidang) atau ke satu barang; semua katanya harus ada di
  * tempat yang sama. Urutan hasil pencarian: nama atau bidangnya cocok, lalu yang paling banyak barang cocoknya.
  * ponytail: disaring di memori (ratusan pemasok, sekitar seribu baris barang); pindahkan ke SQL bila datanya puluhan ribu.
  */
@@ -65,11 +66,11 @@ export async function muatDaftarPemasok(klien: PrismaClient, pengguna: PenggunaS
     const alias = aliasBeda(p.nama, p.alias);
     const milik = perPemasok.get(p.id) ?? [];
     const barangCocok = kata.length ? milik.filter(cocok) : [];
-    const identitas = kata.length > 0 && cocok([p.nama, p.kode, p.usaha ?? "", p.bidang ?? "", ...alias].join(" "));
+    const identitas = kata.length > 0 && cocok([p.nama, p.kode, p.usaha ?? "", p.kontak ?? "", p.bidang ?? "", ...alias].join(" "));
     if (kata.length && !identitas && barangCocok.length === 0) continue;
     if (identitas) identitasCocok.add(p.id);
     hasil.push({
-      id: p.id, kode: p.kode, nama: p.nama, telepon: p.telepon, usaha: p.usaha, bidang: p.bidang, alias, jumlahAcara: p.jumlahAcara, tahunAcara: p.tahunAcara,
+      id: p.id, kode: p.kode, nama: p.nama, telepon: p.telepon, usaha: p.usaha, kontak: p.kontak, bidang: p.bidang, alias, jumlahAcara: p.jumlahAcara, tahunAcara: p.tahunAcara,
       jumlahBarang: milik.length, jumlahCocok: barangCocok.length, contoh: [...new Set(barangCocok.length ? barangCocok : milik)].slice(0, BATAS_CONTOH),
       barangTercatat: p._count.barang, tanda: tandaPemasok(p),
     });
@@ -78,9 +79,9 @@ export async function muatDaftarPemasok(klien: PrismaClient, pengguna: PenggunaS
   return hasil;
 }
 
-type IsianPemasok = { kode: string; nama: string; usaha: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[] };
+type IsianPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[] };
 
-const LABEL_KOLOM = { kode: "Kode", nama: "Nama", usaha: "Dari vendor / usaha", bidang: "Bidang usaha", telepon: "Telepon", alamat: "Alamat", mataUangId: "Mata uang bawaan" } as const;
+const LABEL_KOLOM = { kode: "Kode", nama: "Nama", usaha: "Dari vendor / usaha", kontak: "Nama kontak", bidang: "Bidang usaha", telepon: "Telepon", alamat: "Alamat", mataUangId: "Mata uang bawaan" } as const;
 const PANJANG_ISIAN = 200, BATAS_ALIAS = 50;
 
 function bacaIsianPemasok(f: FormData): IsianPemasok {
@@ -95,7 +96,7 @@ function bacaIsianPemasok(f: FormData): IsianPemasok {
   const alias = f.getAll("namaLain").map((a) => String(a).trim().replace(/\s+/g, " ")).filter(Boolean);
   if (alias.some((a) => a.length > PANJANG_ISIAN)) throw new Error(`Nama lain paling panjang ${PANJANG_ISIAN} huruf`);
   if (alias.length > BATAS_ALIAS) throw new Error(`Nama lain paling banyak ${BATAS_ALIAS}`);
-  return { kode: kolom("kode") ?? "", nama, usaha: kolom("usaha"), bidang: kolom("bidang"), telepon: kolom("telepon"), alamat: kolom("alamat"), mataUangId: kolom("mataUangId"), alias };
+  return { kode: kolom("kode") ?? "", nama, usaha: kolom("usaha"), kontak: kolom("kontak"), bidang: kolom("bidang"), telepon: kolom("telepon"), alamat: kolom("alamat"), mataUangId: kolom("mataUangId"), alias };
 }
 
 /** Tabelnya dikunci sebelum diperiksa, supaya dua simpanan serentak atau skrip penyatuan tidak saling melewati pemeriksaan. */
@@ -161,7 +162,7 @@ export async function simpanPemasok(klien: PrismaClient, pengguna: PelakuLog, id
     await tx.aliasPemasok.deleteMany({ where: { id: { in: lepas.map((a) => a.id) } } });
     await tx.aliasPemasok.createMany({ data: tambah.map(([kunci, nama]) => ({ pemasokId: tersimpan.id, nama, kunci })) });
 
-    const rinci = lama ? (Object.keys(LABEL_KOLOM) as (keyof typeof LABEL_KOLOM)[]).filter((k) => lama[k] !== kolom[k]).map((k) => (k === "telepon" || k === "alamat" || k === "mataUangId" ? `${LABEL_KOLOM[k]} diubah` : `${LABEL_KOLOM[k]}: ${lama[k] ?? "kosong"} menjadi ${kolom[k] ?? "kosong"}`)) : [];
+    const rinci = lama ? (Object.keys(LABEL_KOLOM) as (keyof typeof LABEL_KOLOM)[]).filter((k) => lama[k] !== kolom[k]).map((k) => (k === "kontak" || k === "telepon" || k === "alamat" || k === "mataUangId" ? `${LABEL_KOLOM[k]} diubah` : `${LABEL_KOLOM[k]}: ${lama[k] ?? "kosong"} menjadi ${kolom[k] ?? "kosong"}`)) : [];
     if (tambah.length) rinci.push(`Nama lain ditambah: ${tambah.map(([, a]) => a).join(", ")}`);
     if (lepas.length) rinci.push(`Nama lain dilepas: ${lepas.map((a) => a.nama).join(", ")}`);
     if (lama && rinci.length === 0) return;

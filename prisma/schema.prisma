@@ -771,6 +771,8 @@ model Pemasok {
 
   /// Nama usaha atau vendor asal orang yang dihubungi; ikut dicari di halaman Pemasok
   usaha       String?
+  /// Orang yang dihubungi di pemasok ini; ikut dicari di halaman Pemasok
+  kontak      String?
   /// Bidang usaha, dipisah koma (mis. "LED, lighting"); ikut dicari di halaman Pemasok
   bidang      String?
   /// Jumlah acara di tahunAcara menurut RAB. RAB adalah rencana, jadi belum tentu semuanya dipakai. null = belum dihitung

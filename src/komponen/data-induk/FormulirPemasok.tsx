@@ -5,7 +5,7 @@ import { umumkanPesanSukses } from "@/komponen/PesanSuksesHalaman";
 import type { StatusFormulir } from "@/lib/statusFormulir";
 
 type Aksi = (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
-export type NilaiPemasok = { kode: string; nama: string; usaha: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[]; tanda: string };
+export type NilaiPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[]; tanda: string };
 
 /**
  * Formulir tambah dan ubah pemasok. Dikirim lewat onSubmit (bukan prop `action`) karena React mengosongkan isian sesudah
@@ -41,7 +41,7 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
     setAliasBaru("");
   };
   const idAwal = nilai ? "ubah-pemasok" : "tambah-pemasok";
-  const isian = (nama: "kode" | "nama" | "usaha" | "bidang" | "telepon" | "alamat", label: string, petunjuk?: string, wajib = false) => (
+  const isian = (nama: "kode" | "nama" | "usaha" | "kontak" | "bidang" | "telepon" | "alamat", label: string, petunjuk?: string, wajib = false) => (
     <div className="bidang">
       <label className="label" htmlFor={`${idAwal}-${nama}`}><span>{label}{wajib && <span className="text-rose-500"> *</span>}</span></label>
       <input id={`${idAwal}-${nama}`} name={nama} type={nama === "telepon" ? "tel" : "text"} required={wajib} maxLength={200} defaultValue={nilai?.[nama] ?? ""} className="isian min-h-11" />
@@ -65,8 +65,9 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
         {isian("nama", "Nama", undefined, true)}
         {isian("usaha", "Dari vendor / usaha", "Nama usaha atau vendor asalnya")}
         {isian("bidang", "Bidang usaha", "Pisahkan dengan koma, misalnya LED, lighting")}
+        {isian("kontak", "Nama kontak", "Orang yang dihubungi")}
         {isian("telepon", "Telepon")}
-        <div className="md:col-span-2">{isian("alamat", "Alamat")}</div>
+        {isian("alamat", "Alamat")}
         <div className="bidang md:col-span-2">
           <label className="label" htmlFor={`${idAwal}-alias`}>Nama lain</label>
           {alias.length > 0 && (

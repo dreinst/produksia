@@ -112,7 +112,7 @@ async function main() {
     /** Isian ubah seperti yang dikirim halaman: nilai sekarang, nama lain, dan tandanya. */
     const isianUbah = async (id: string, ganti: Record<string, string>) => {
       const p = await db.pemasok.findUniqueOrThrow({ where: { id }, select: PILIH_PEMASOK });
-      const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
+      const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", kontak: p.kontak ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
       for (const a of p.alias) f.append("namaLain", a.nama);
       return f;
     };

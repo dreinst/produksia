@@ -1,4 +1,4 @@
--- Asal vendor atau usaha, bidang usaha, jumlah acara menurut RAB, dan nama lain pemasok (src/lib/pemasok.ts), keadaan sebelum penyatuan
+-- Asal vendor atau usaha, nama kontak, bidang usaha, jumlah acara menurut RAB, dan nama lain pemasok (src/lib/pemasok.ts), keadaan sebelum penyatuan
 -- (skrip/satukan-pemasok.ts), serta pesanan vendor dari WhatsApp (skrip/impor-pesanan-wa.ts).
 -- Hanya menambah kolom kosong dan tabel baru; data lama tidak diubah.
 
@@ -6,7 +6,8 @@
 ALTER TABLE "Pemasok" ADD COLUMN     "bidang" TEXT,
 ADD COLUMN     "jumlahAcara" INTEGER,
 ADD COLUMN     "tahunAcara" INTEGER,
-ADD COLUMN     "usaha" TEXT;
+ADD COLUMN     "usaha" TEXT,
+ADD COLUMN     "kontak" TEXT;
 
 -- CreateTable
 CREATE TABLE "AliasPemasok" (

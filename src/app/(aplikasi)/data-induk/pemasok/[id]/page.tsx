@@ -24,7 +24,7 @@ export default async function HalamanUbahPemasok({ params }: { params: Promise<{
   ]);
   if (!p) notFound();
   const tanda = tandaPemasok(p);
-  const nilai = { kode: p.kode, nama: p.nama, usaha: p.usaha, bidang: p.bidang, telepon: p.telepon, alamat: p.alamat, mataUangId: p.mataUangId, alias: aliasBeda(p.nama, p.alias), tanda };
+  const nilai = { kode: p.kode, nama: p.nama, usaha: p.usaha, kontak: p.kontak, bidang: p.bidang, telepon: p.telepon, alamat: p.alamat, mataUangId: p.mataUangId, alias: aliasBeda(p.nama, p.alias), tanda };
 
   return (
     <div className="space-y-6">

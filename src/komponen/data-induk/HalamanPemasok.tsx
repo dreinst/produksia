@@ -12,7 +12,7 @@ import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { muatDaftarPemasok } from "@/lib/pemasok";
 import { teksJumlahAcara } from "@/lib/namaPemasok";
 
-/** Daftar pemasok: usaha asal, bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
+/** Daftar pemasok: usaha asal, nama kontak, bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
 export default async function HalamanPemasok({ pengguna, searchParams }: { pengguna: PenggunaSesi; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const config = ambilKonfigurasiEntitas("pemasok")!;
   const bolehTulis = punyaHak(pengguna, hakDataInduk("pemasok").tulis);
@@ -55,6 +55,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
                     <div>
                       <div className="font-medium">{p.nama}</div>
                       {p.alias.length > 0 && <div className="text-xs text-slate-500">Di RAB juga tertulis: {p.alias.join(", ")}</div>}
+                      {p.kontak && <div className="text-xs text-slate-500">Kontak: {p.kontak}</div>}
                       {p.telepon && <div className="text-xs text-slate-500">{p.telepon}</div>}
                     </div>
                   </td>
