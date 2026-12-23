@@ -34,6 +34,8 @@ type Props = {
 
 function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, bukaMenu }: Props) {
   const [buka, setBuka] = useState(!b.nama);
+  /** Baris yang ditambahkan kosong; jenis isian namanya tidak boleh berganti selagi diketik. */
+  const [barisKosong] = useState(!b.asal && !b.nama);
   const [pilihKategori, setPilihKategori] = useState(false);
   const ubah = (isi: Partial<BarisUi>) => kirim({ jenis: "ubah", kunci: b.kunci, isi });
   const sebutan = b.nama || "barang baru";
@@ -43,7 +45,7 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
   const teksHarga = !adaHarga ? "-" : typeof resmi === "number" ? angkaId(resmi) : resmi === null ? "Belum ada" : "Simpan dulu";
   const margin = net && net.satuan !== null && typeof resmi === "number" && resmi > 0 ? (1 - net.satuan / resmi) * 100 : null;
 
-  /** Teks panjang membungkus ke bawah seperti di Excel. Nama barang baru tetap input satu baris karena butuh daftar saran. */
+  /** Teks panjang membungkus ke bawah seperti di Excel. Nama di baris yang baru ditambahkan tetap input satu baris karena butuh daftar saran. */
   const panjang = (kolom: "nama" | "ukuran" | "catatan", label: string, batas: number, className = "") =>
     terkunci ? <span className={`sel-teks ${className}`}>{b[kolom]}</span> : (
       <textarea data-kol={kolom} rows={1} className={`sel sel-panjang ${className}`} maxLength={batas} value={b[kolom]} aria-label={`${label} ${sebutan}`} onChange={(e) => ubah({ [kolom]: e.target.value.replace(/\s*\n\s*/g, " ") })} />
@@ -72,7 +74,7 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
       <td className="hanya-lebar angka text-right text-xs text-slate-500">{no}</td>
       <td data-label="Item">
         <div className="min-w-0 flex-1">
-          {b.asal ? panjang("nama", "Nama", PANJANG.nama, "font-medium text-slate-900") : sel("nama", "Nama", PANJANG.nama, { list: "saran-barang", placeholder: "Nama barang", className: "font-medium text-slate-900" })}
+          {!barisKosong ? panjang("nama", "Nama", PANJANG.nama, "font-medium text-slate-900") : sel("nama", "Nama", PANJANG.nama, { list: "saran-barang", placeholder: "Nama barang", className: "font-medium text-slate-900" })}
           <div className="flex flex-wrap items-center gap-x-2 px-1.5 text-[11px] leading-4 text-slate-500">
             {pilihKategori && !terkunci ? (
               <select autoFocus className="rounded border border-slate-300 bg-white text-[11px]" value={b.kategori} aria-label={`Kategori ${sebutan}`} onBlur={() => setPilihKategori(false)} onChange={(e) => { ubah({ kategori: e.target.value }); setPilihKategori(false); }}>{kategori.map((k) => <option key={k}>{k}</option>)}</select>

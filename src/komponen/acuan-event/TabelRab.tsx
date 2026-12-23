@@ -166,8 +166,10 @@ export default function TabelRab(p: PropsTabel) {
     kirim({ jenis: "tambah", barang: [], bagian: b });
   };
   const bukaMenu = useCallback((kunci: string, tombol: HTMLElement) => {
-    const r = tombol.getBoundingClientRect();
-    setMenu((m) => (m?.kunci === kunci ? null : { kunci, x: Math.max(8, r.right - 224), y: r.bottom + 4 + 260 > window.innerHeight ? Math.max(8, r.top - 264) : r.bottom + 4 }));
+    // letaknya dihitung terhadap wadah, bukan layar, jadi menu ikut bergulir bersama barisnya
+    const r = tombol.getBoundingClientRect(), w = wadah.current!.getBoundingClientRect();
+    const atas = r.bottom + 4 + 260 > window.innerHeight ? Math.max(72, r.top - 264) : r.bottom + 4;
+    setMenu((m) => (m?.kunci === kunci ? null : { kunci, x: Math.max(0, r.right - 224 - w.left), y: atas - w.top }));
   }, []);
   const barisMenu = menu ? isi.barang.find((b) => b.kunci === menu.kunci) : undefined;
   const dariMenu = (a: AksiTabel) => { setMenu(null); kirim(a); };
@@ -175,9 +177,8 @@ export default function TabelRab(p: PropsTabel) {
     if (!menu) return;
     const tutup = (e: Event) => { if (!(e.target instanceof Element && e.target.closest("[role=menu], [aria-haspopup=menu]"))) setMenu(null); };
     window.addEventListener("pointerdown", tutup);
-    window.addEventListener("scroll", tutup, true);
-    document.querySelector<HTMLElement>("[data-menu-barang] button")?.focus();
-    return () => { window.removeEventListener("pointerdown", tutup); window.removeEventListener("scroll", tutup, true); };
+    document.querySelector<HTMLElement>("[data-menu-barang] button")?.focus({ preventScroll: true });
+    return () => window.removeEventListener("pointerdown", tutup);
   }, [menu]);
 
   /** Enter turun satu baris di kolom yang sama (Shift+Enter naik), Alt+panah menggeser barang, Ctrl atau Cmd+S menyimpan. */
@@ -218,7 +219,7 @@ export default function TabelRab(p: PropsTabel) {
   const hapusanTerakhir = isi.hapusan.at(-1);
 
   return (
-    <div className="space-y-6" onKeyDown={tombolKeyboard} ref={wadah}>
+    <div className="relative space-y-6" onKeyDown={tombolKeyboard} ref={wadah}>
       <PanelPersetujuan id={id} versi={versi} data={persetujuan} berubah={berubah} terpilih={isi.barang.length} pemeriksa={!!harga} total={resmi?.total ?? null} grandTotal={kaki.grandTotal} sebutan="barang" />
 
       <div className="kartu">
@@ -409,13 +410,13 @@ export default function TabelRab(p: PropsTabel) {
         </div>
       </div>
 
-      {galat && <p role="alert" className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{galat}</p>}
       {!terkunci && (
         <div className="bilah-simpan">
+          {galat && <p role="alert" className="w-full rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{galat}</p>}
           <button type="button" className="tombol tombol-utama min-h-11" disabled={proses || !berubah} onClick={simpan}>{proses ? "Menyimpan" : "Simpan rancangan"}</button>
           <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-3">
-            <span role="status" data-status-simpan className={`text-sm ${galat ? "font-semibold text-rose-700" : berubah ? "text-amber-800" : "text-slate-500"}`}>{proses ? "Sedang menyimpan." : galat ? "Belum tersimpan, lihat pesan di atas." : berubah ? "Ada perubahan yang belum disimpan." : simpanan ? `Tersimpan pukul ${simpanan}.` : "Semua perubahan sudah tersimpan."}</span>
-            <span className="text-sm md:ml-auto font-semibold text-slate-900">{adaHarga && <>Grand Total <span className="angka">{rp(kaki.grandTotal)}</span></>}</span>
+            <span role="status" data-status-simpan className={`text-sm ${galat ? "font-semibold text-rose-700" : berubah ? "text-amber-800" : "text-slate-500"}`}>{proses ? "Sedang menyimpan." : galat ? "Belum tersimpan." : berubah ? "Ada perubahan yang belum disimpan." : simpanan ? `Tersimpan pukul ${simpanan}.` : "Semua perubahan sudah tersimpan."}</span>
+            <span className="text-sm md:ml-auto font-semibold text-slate-900">{adaHarga && <>Grand Total <span className="angka whitespace-nowrap">{rp(kaki.grandTotal)}</span></>}</span>
           </div>
           {hapusanTerakhir && <button type="button" className="tombol tombol-garis min-h-11 min-w-0 max-w-full max-md:order-last max-md:w-full" onClick={() => kirim({ jenis: "urungkan" })}><span className="truncate">Urungkan hapus {hapusanTerakhir.nama}</span></button>}
         </div>
@@ -423,7 +424,7 @@ export default function TabelRab(p: PropsTabel) {
       {!terkunci && p.bolehHapus && <FormulirAksi aksi={hapusRancanganFormulir.bind(null, id, versi)} pesanKonfirmasi={`Hapus rancangan ${p.kepala.nama}?`}><button type="submit" className="tombol-tautan-bahaya min-h-11">Hapus rancangan</button></FormulirAksi>}
 
       {menu && barisMenu && (
-        <div role="menu" data-menu-barang aria-label={`Tindakan untuk ${barisMenu.nama || "barang baru"}`} className="fixed z-50 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg" style={{ left: menu.x, top: menu.y }} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setMenu(null); } }}>
+        <div role="menu" data-menu-barang aria-label={`Tindakan untuk ${barisMenu.nama || "barang baru"}`} className="absolute z-50 !m-0 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg" style={{ left: menu.x, top: menu.y }} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setMenu(null); } }}>
           <button type="button" role="menuitem" className="butir-menu" onClick={() => dariMenu({ jenis: "gandakan", kunci: barisMenu.kunci, kunciBaru: kunciBaru("tambahan-") })}>Gandakan</button>
           <button type="button" role="menuitem" className="butir-menu" onClick={() => dariMenu({ jenis: "geser", kunci: barisMenu.kunci, arah: -1 })}>Naikkan</button>
           <button type="button" role="menuitem" className="butir-menu" onClick={() => dariMenu({ jenis: "geser", kunci: barisMenu.kunci, arah: 1 })}>Turunkan</button>

@@ -329,6 +329,9 @@ body {
   .tabel-rab td[data-label="Jumlah"] {
     @apply pt-1.5;
   }
+  .tabel-rab tbody .baris-tambah td {
+    @apply px-4;
+  }
   .tabel-rab .kepala-bagian th {
     @apply border-y border-slate-200 bg-slate-100/80 px-2 py-1.5;
   }
@@ -358,6 +361,9 @@ body {
   .pasangan {
     @apply grid grid-cols-2;
   }
+  .tabel-rab td[data-label="Freq"] .pasangan {
+    grid-template-columns: 2fr 3fr;
+  }
   .tombol-baris {
     @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 disabled:opacity-30 disabled:pointer-events-none;
   }
@@ -374,7 +380,7 @@ body {
     @apply font-semibold text-slate-700;
   }
   .kaki-rab dd {
-    @apply text-right font-semibold text-slate-900;
+    @apply whitespace-nowrap text-right font-semibold text-slate-900;
   }
   .kaki-rab > div:last-child {
     @apply border-b-0 border-t-2 border-slate-300 text-base;
@@ -408,7 +414,10 @@ body {
     .tabel-rab,
     .tabel-rab tbody,
     .tabel-rab tr,
-    .tabel-rab .kepala-bagian th {
+    .tabel-rab tbody .baris-tambah td {
+    @apply px-4;
+  }
+  .tabel-rab .kepala-bagian th {
       @apply block w-full;
     }
     .tabel-rab tbody tr[data-barang] {
@@ -443,17 +452,15 @@ body {
     .tabel-rab .sel-teks {
       @apply py-2.5 text-left;
     }
-    .pasangan {
-      @apply flex-1 gap-2;
+    .pasangan,
+    .tabel-rab td[data-label="Freq"] .pasangan {
+      @apply flex-1 grid-cols-2 gap-2;
     }
     .tombol-baris {
       @apply h-11 w-11;
     }
     .butir-menu {
       @apply min-h-11;
-    }
-    .baris-tambah td {
-      @apply px-4;
     }
   }
   .tabel-polos {
