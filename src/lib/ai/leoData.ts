@@ -659,7 +659,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
 
   const hariIni = waktu.periode.every((p) => p.dari === kini && p.sampai === kini);
   const keadaan = (c: Panggilan): Keadaan => ({
-    lanjut: c.lanjut, warisan: c.lanjut && c.alat === kp!.alat && c.fokus === kp!.fokus, membandingkan: c.banding !== "tidak" || waktu.periode.length > 1 || !!c.antara, dua: x.panggilan.length > 1,
+    lanjut: c.lanjut, searah: c.alat === kp?.alat, warisan: c.lanjut && c.alat === kp!.alat && c.fokus === kp!.fokus, membandingkan: c.banding !== "tidak" || waktu.periode.length > 1 || !!c.antara, dua: x.panggilan.length > 1,
     terpisah: waktu.periode.length > 1, sekarang: hariIni, berperiode: waktu.periode.length > 0,
   });
   const periksa = (c: Panggilan) => pahami(kata, c, keadaan(c), new Set([...semuaPt].filter(([, p]) => p === c.perusahaan || c.antara?.includes(p)).map(([i]) => i)));

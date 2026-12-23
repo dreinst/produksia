@@ -14,6 +14,8 @@ export type Keadaan = {
   warisan: boolean;
   /** pertanyaan pendek yang melanjutkan pertanyaan sebelumnya */
   lanjut: boolean;
+  /** alatnya sama dengan pertanyaan sebelumnya, jadi sisi utang atau piutang sudah diketahui */
+  searah: boolean;
   /** dua ukuran dijawab sekaligus, misalnya kas dan utang */
   dua: boolean;
   /** jawabannya memang membandingkan dua angka */
@@ -82,6 +84,8 @@ const AKU = "(?:aku|saya|sy|gue|gw|gua)", GAK = "(?:gak|ga|nggak|enggak|engga|ng
 const LABA = "(?:laba|untung|keuntungan|profit|cuan)", RUGI = "(?:rugi|kerugian|merugi|boncos|tekor)";
 const OMZET = "(?:omzet|omset|pendapatan|penjualan|jualan|revenue)", BIAYA = "(?:biaya|beban|pengeluaran|ongkos|ongkosnya)", RAMAL = "(?:perkiraan|perkirakan|prediksi|proyeksi|ramalan|forecast|estimasi)";
 /** Ada tagihan yang belum lunas di kalimatnya. */
+/** Tanpa salah satu kata ini, "telat bayar berapa" bisa berarti klien telat membayar kita atau kita telat membayar vendor. */
+const SISI = new RegExp(`utang|tagihan|invoice|faktur|siapa|nagih|ditagih|\\b(?:kita|kami|${KLIEN}|${VENDOR})\\b`);
 const BERSISA = /\b(belum|blm|masih|sisa|\w*utang|tempo|nunggak|menunggak|telat|terlambat)(nya)?\b/;
 const labanya = (c: Tafsir): Nilai => (c.cari && c.alat === "laba_rugi" ? 0 : is(c, "laba_rugi", "laba") || is(c, "laba_proyek", "laba") ? 2 : is(c, "laba_proyek", "margin_persen") || is(c, "target_forecast", "realisasi", "target", "capaian", "sisa", "forecast") || is(c, "laba_rugi", "margin") ? 1 : 0);
 
@@ -148,7 +152,7 @@ const ATURAN: Aturan[] = [
   [`(?:${UDAH} )?${LUNAS}${NAMA} (?:belum|blm)`, (c) => (c.alat === "pembayaran" ? -1 : REKANAN.includes(c.alat) && c.fokus === "total" && c.cari ? 2 : 0)],
   [`(?:masih |punya |sisa )*(?:ada |punya )?tagihan`, (c) => (REKANAN.includes(c.alat) && c.fokus === "total" && c.cari ? 2 : 0)],
   // belum dibayar dan jatuh tempo
-  [`(?:yang |yg )?(?:sudah |udah |telah )?(?:lewat|melewati|liwat)(?: tanggal)?(?: jatuh)? tempo(?:nya)?|(?:yang |yg )?(?:sudah |udah |telah )(?:jatuh tempo|telat|terlambat)(?: (?:bayar|dibayar))?|overdue|nunggak|menunggak|tunggakan|(?:telat|terlambat)(?: (?:bayar|dibayar))?`, (c) => (!REKANAN.includes(c.alat) ? 0 : c.fokus === "jatuh_tempo" ? 2 : -1)],
+  [`(?:yang |yg )?(?:sudah |udah |telah )?(?:lewat|melewati|liwat)(?: tanggal)?(?: jatuh)? tempo(?:nya)?|(?:yang |yg )?(?:sudah |udah |telah )(?:jatuh tempo|telat|terlambat)(?: (?:bayar|dibayar))?|overdue|nunggak|menunggak|tunggakan|(?:telat|terlambat)(?: (?:bayar|dibayar))?`, (c, x, s) => (!REKANAN.includes(c.alat) ? 0 : c.fokus !== "jatuh_tempo" ? -1 : c.cari || (x.lanjut && x.searah) || SISI.test(s) ? 2 : 1)],
   [`(?:yang |yg )?jatuh tempo(?:nya)?(?: (?:di|pada))?`, (c, x) => (!REKANAN.includes(c.alat) ? 0 : c.fokus === (x.berperiode && !x.sekarang ? "akan_jatuh_tempo" : "jatuh_tempo") ? 2 : -1)],
   [`(?:(?:yang |yg )?(?:masih )?(?:belum|blm) (?:di ?)?(?:kita|kami) ${LUNAS}|(?:kita|kami) (?:yang |yg )?(?:masih )?(?:belum|blm) ${LUNAS}|(?:masih )?(?:belum|blm) ${LUNAS} (?:ke|kepada) ${VENDOR}|(?:harus|perlu|mesti) (?:kita|kami) (?:bayar|lunasi)|(?:kita|kami) (?:harus|perlu|mesti) (?:bayar|lunasi))`, (c) => (is(c, "utang", "total") ? 2 : is(c, "utang"))],
   [`(?:${KLIEN} )?(?:yang |yg )?(?:masih )?(?:belum|blm) (?:kita |kami )?(?:${LUNAS}|tertagih|diterima|masuk|terima)(?: (?:oleh |dari )?${KLIEN})?`, (c, _x, s) => (new RegExp(VENDOR).test(s) ? (is(c, "utang", "total") ? 2 : is(c, "utang")) : new RegExp(KLIEN).test(s) ? (is(c, "piutang", "total") ? 2 : is(c, "piutang")) : is(c, "utang") || is(c, "piutang"))],
