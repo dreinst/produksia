@@ -105,6 +105,12 @@ async function utama() {
   balas = pilih({ alat: "laba_rugi", fokus: "laba", periode: "tahun_ini" });
   assert.match((await tanya("PEMILIK", "laba berapa")).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
 
+  // "per 1 januari" bukan rincian per perusahaan, dan satu barang ditanya jumlahnya
+  balas = pilih({ alat: "saldo_kas", fokus: "saldo", perusahaan: "semua", bagi: "perusahaan" });
+  assert.match((await tanya("PEMILIK", "kas semua perusahaan per 1/1/2026")).teks, /^Saldo kas dan bank semua perusahaan, per 1 Januari 2026/);
+  balas = pilih({ alat: "stok", fokus: "jenis", cari: "genset 60 kva" });
+  assert.match((await tanya("PEMILIK", "stok genset 60 kva")).teks, /^Stok Genset 60 kVA/);
+
   /* 1c. ukuran yang diminta berbeda dari alat pilihan Kimi: tanpa angka */
   for (const [t, p] of [
     ["perkiraan laba bulan depan", { alat: "laba_rugi", fokus: "laba" }], ["target laba tahun ini berapa", { alat: "laba_rugi", fokus: "laba" }], ["total pembelian november 2026", { alat: "pembayaran", fokus: "ke_vendor" }],

@@ -214,7 +214,7 @@ const tidakYakin = (w: Waktu, kini: string): Tolak => ({ alasan: "Aku belum yaki
 /** Kata penunjuk waktu menurut Kimi yang tidak terpakai pembaca periode: tanda ada penunjuk waktu yang belum dikenal. */
 function waktuLain(c: Panggilan, w: Waktu, tadi: PeriodeData[] = []): boolean {
   // pertanyaan lanjutan: Kimi boleh menyalin periode tadi yang ikut dikirim di konteks
-  const pakai = new Set([...w.terpakai, ...tadi.flatMap((x) => bacaWaktu(x.label, "2026-01-15").terpakai)]), biasa = /^(yang|yg|di|pada|dalam|selama|untuk|dari|per|tiap|setiap|bulan|tahun|hari|minggu|sekarang|saat|ini|sudah|belum|masih|nanti|lagi|mana|apa|berapa|paling|terbaru|terlama|terakhir|baru|jatuh|tempo|lewat|sebelumnya|se|\d+)$/;
+  const pakai = new Set([...w.terpakai, ...tadi.flatMap((x) => bacaWaktu(x.label, "2026-01-15").terpakai)]), biasa = /^(yang|yg|di|pada|dalam|selama|untuk|dari|per|tiap|setiap|bulan|tahun|hari|minggu|sekarang|saat|ini|sudah|belum|masih|nanti|lagi|mana|apa|berapa|paling|terbaru|terlama|terakhir|baru|jatuh|tempo|lewat|sebelumnya|mulai|se|\d+)$/;
   // tanggal yang disamarkan sebelum dikirim kembali sebagai "[nomor]"
   const disamarkan = /\[(nomor|disamarkan)\]/.test(c.waktu), u = bacaWaktu(c.waktu.replace(/\S*\[(nomor|disamarkan)\]\S*/g, " "), "2026-01-15");
   if (disamarkan && !w.periode.length) return true;
@@ -447,7 +447,10 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     // "PT Garuda Pangan" adalah klien yang dicari, dan daftar hanya bila memang diminta
     if (c.perusahaan === "lain" && c.cari && /^(piutang|utang|penjualan|pembelian|proyek|vendor_barang)$/.test(c.alat)) c.perusahaan = "aktif";
     if (c.alat === "laba_rugi" && c.fokus === "laba" && kataTanya.has("margin")) c.fokus = "margin";
-    if (c.perusahaan === "semua" && c.bagi === "perusahaan" && !/\b(per|mana|tiap|setiap|masing|banding\w*)\b/.test(rapi(t.tanya))) c.bagi = "tidak";
+    // "per 1/1/2026" adalah tanggal, bukan rincian per perusahaan
+    if (c.bagi === "perusahaan" && !(c.lanjut && kp!.bagi === "perusahaan") && !/\b(per (perusahaan|pt|cv|usaha|entitas|unit)|mana|tiap|setiap|masing|paling|ter(besar|tinggi|kecil|rendah|untung)|rinci\w*|urut\w*|banding\w*)\b/.test(rapi(t.tanya))) c.bagi = "tidak";
+    // satu barang yang disebut namanya ditanya jumlahnya, bukan banyak jenisnya
+    if (c.alat === "stok" && c.fokus === "jenis" && c.cari && !/\b(jenis|macam)\w*\b/.test(tanpaNama)) c.fokus = "jumlah";
     if (!DAFTAR.test(rapi(t.tanya)) && !(c.lanjut && kp!.daftar)) c.daftar = false;
   }
   // "bandingkan SMARA dan Tapussa": satu perbandingan antarperusahaan yang disebut
