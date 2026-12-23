@@ -1,11 +1,16 @@
 # Leo dan Target & Forecast
 
-Implementasi lokal tanggal 23 Desember 2026, cabang `fitur/leo-target-forecast`, berdasarkan persetujuan Andrew atas rancangan Figma Leo dan Target & Forecast. Belum di-push atau dirilis.
+Berdasarkan rancangan Figma Leo dan Target & Forecast yang disetujui pada 23 Desember 2026.
 
 ## Perilaku
 
-- Leo berada pada kerangka aplikasi, menyediakan 25 topik FAQ dari panduan Produksia. Pencarian dan tujuan mengikuti hak pengguna. Tidak memakai model AI, membaca transaksi, atau menjalankan penyimpanan dokumen.
-- Panduan peminjaman memiliki empat langkah: formulir, identitas pengambil, barang dan jumlah, serta foto dan pengajuan. Sorotan berpindah, panel bisa diciutkan, dan riwayat dipertahankan pada navigasi dan muat ulang. Tab pada sesi masuk sama berbagi keadaan melalui BroadcastChannel. sessionStorage menjadi penyimpanan per tab; tanpa BroadcastChannel, riwayat tetap tersedia dalam tab itu. Keluar menghapus riwayat dan memberi tahu tab lain.
+- Leo ada di kerangka aplikasi dan tampil di semua halaman. Isinya panduan tetap di `src/lib/leo.ts`, tanpa model AI. Leo tidak membaca transaksi dan tidak menyimpan dokumen.
+- Topik disaring menurut hak di server (`topikUntuk`, dipanggil layout), lalu dikirim sebagai props. `Leo.tsx` hanya memakai `src/lib/leoCari.ts` (tipe, pencarian, pencocokan alamat), jadi isi topik tidak ada di berkas JavaScript. Peran tanpa hak tidak menerima topik yang menyebut margin, NET, atau grade.
+- Panduan bertahap: peminjaman, penawaran, pesanan dari penawaran, uang muka, faktur, pelunasan, mencari vendor, menambah vendor, mengubah vendor, menyusun Acuan RAB, mengajukan rancangan, dan yang terlihat sebelum dan sesudah disetujui. Superadmin dan Pemilik mendapat panduan menyetujui rancangan sebagai pengganti dua topik terakhir.
+- Langkah di halaman dokumen memakai `pola`, misalnya `/proyek/acuan-event/:id`. "Arahkan saya" mengantar ke daftarnya, dan langkahnya menyusul sendiri begitu dokumennya dibuka atau formulirnya tersimpan. Bila bagian yang dituju tidak tampil, panel memberi tahu.
+- Selama mengarahkan, panel diciutkan supaya tidak menutup halaman. Leo menyingkir saat ada dialog, lalu tampil lagi. Riwayat dan langkah bertahan saat pindah halaman, muat ulang, dan membuka tab kedua (sessionStorage dan BroadcastChannel). Keluar menghapus riwayat di semua tab.
+- Menambah topik: tulis di `TOPIK_LEO`, pakai id atau atribut `data-leo` sebagai penanda, lalu jalankan `skrip/uji-leo-target.ts`. Skrip itu gagal bila alamat atau penandanya tidak ada di kode.
+- Untuk chatbot AI nanti: `topikUntuk(pengguna)` bisa menjadi bahan jawabannya karena sudah tersaring menurut hak.
 - Target & Forecast mempunyai menu sendiri di bagian Keuangan. Hak `target-keuangan.kelola` hanya untuk Pemilik dan Superadmin, termasuk penolakan bila peran lain diberi penyesuaian hak tersebut.
 - Target disimpan per lingkup perusahaan atau gabungan, dasar laba proyek/laba bersih, tahun, jenis periode dan nomor periode. Nilai target gabungan tidak otomatis menjumlahkan target perusahaan. Revisi mencegah penimpaan formulir lama dan perubahan dicatat ke log.
 - Realisasi laba bersih memakai fungsi laporan yang sudah ada. Realisasi laba proyek menjumlahkan pendapatan dikurangi semua beban bertanda proyek, memakai tanggal jurnal dan zona waktu Jakarta, tanpa jurnal penutup. Tidak menghitung kontrak dan penerimaan sebagai pendapatan tambahan.
@@ -23,20 +28,9 @@ Implementasi lokal tanggal 23 Desember 2026, cabang `fitur/leo-target-forecast`,
 
 ## Verifikasi
 
-Database pengujian terpisah: container `produksia-leo-target-uji`, port loopback 55473, database `produksia_uji`, hanya data seed.
-
-- Semua 64 migrasi diterapkan dari database kosong, termasuk migrasi baru `20261223010000_target_keuangan`.
-- Build produksi dan pemeriksaan TypeScript lulus.
-- Lint seluruh repo: nol galat, satu peringatan lama `_abaikan` di `skrip/uji-lingkup-perusahaan.ts:80`. Lint berkas baru/berubah lulus.
-- `skrip/uji-leo-target.ts`: validasi periode dan desimal, forecast nol/rugi, batas peringatan, hak sepuluh peran, menu dan tujuan internal.
-- `skrip/uji-target-integrasi.ts`: peralihan bulan Jakarta pada tanggal UTC, ketepatan desimal, kecocokan laporan laba rugi, penjumlahan perusahaan ke gabungan, isolasi perusahaan, penolakan aksi server empat peran, pemeriksaan lingkup database, dan notifikasi tanpa ganda.
-- Regresi lama `skrip/uji-menu.ts` dan `skrip/uji-hak-akses.ts` lulus. Harapan menu ditambah untuk fitur baru, menu peran lama tetap diperiksa.
-- Browser pada build produksi lokal: Superadmin berhasil menyimpan target proyek dan laba bersih; formulir revisi lama ditolak. Laci dan halaman diuji pada 390 piksel tanpa pelebaran halaman. Rincian perusahaan dan dua grafik tampil.
-- Leo: riwayat dan langkah bertahan saat navigasi, muat ulang dan membuka tab kedua. Sorotan langkah 2, 3 dan 4 berpindah ke identitas, barang dan foto. Panel mini aktif saat mengarahkan di HP. Keluar menghapus riwayat pada tab asal dan mengosongkan obrolan tab lain.
-- Gudang yang membuka URL Target & Forecast langsung dialihkan ke halaman tanpa akses.
-- Pada pemeriksaan HP terakhir, bagian foto bersorot berakhir pada y=444, sementara panel mini mulai pada y=553; isian tidak tertutup. Navigasi langkah pada rute yang sama mempertahankan gulir.
-
-Suite penuh seluruh modul belum dijalankan untuk perubahan ini. Tidak ada uji transaksi atau perubahan pada produksi.
+- `skrip/uji-leo-target.ts`: hitungan target, topik sepuluh peran, alamat, penanda, dan pencarian Leo.
+- `skrip/uji-target-integrasi.ts`: zona waktu, desimal, isolasi perusahaan, penolakan aksi server, notifikasi. Jalankan di basis data uji.
+- `skrip/periksa-target-laporan.ts`: hanya membaca. Mencocokkan laba bersih, laba proyek, dan kas dengan Laba Rugi akrual, Laba Rugi per proyek, dan Arus Kas.
 
 ## Status Gufinn
 
@@ -44,6 +38,4 @@ Belum ada sambungan laporan keuangan Gufinn. `PETA_INTEGRASI_GUFINN_PRODUKSIA.md
 
 ## Rilis
 
-Ada satu migrasi tambahan untuk tabel target. Migrasi tidak mengubah jurnal, saldo atau tabel dokumen lama. Sebelum rilis: cadangkan database, jalankan migrasi, lalu rilis kode di jendela perawatan sesuai prosedur proyek. Persetujuan implementasi fitur dicatat; tidak ada push, perubahan VPS, atau antrean deploy baru dari pekerjaan ini.
-
-Server uji dan dua tab browser pengujian sudah ditutup. Container PostgreSQL uji dihentikan setelah build akhir; data seed tetap tersedia bila diperlukan untuk pemeriksaan ulang.
+Ada satu migrasi, `20261223140000_target_keuangan`, yang hanya menambah tabel target. Jurnal, saldo, dan tabel dokumen lama tidak berubah. Cadangkan basis data, jalankan migrasi, lalu rilis kode.

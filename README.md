@@ -280,7 +280,7 @@ Forecast kas delapan minggu memakai saldo kas saat ini dan sisa faktur yang suda
 
 Peringatan di halaman dan lonceng: realisasi di bawah 80% target yang diprorata setelah pertengahan periode, tren turun dua bulan selesai berturut-turut, dan kas di bawah batas aman (bawaan Rp150 juta). Lonceng memeriksa saat dimuat, maksimal satu ringkasan per target per hari. Tidak ada pengiriman ke WhatsApp atau layanan luar.
 
-Migrasi baru `20261223010000_target_keuangan` menambah satu tabel tanpa mengubah pembukuan lama. Jalankan migrasi sebelum aplikasi versi ini. Pengujian tambahan: `skrip/uji-leo-target.ts` dan `skrip/uji-target-integrasi.ts`; pengujian integrasi membutuhkan database uji yang sudah dimigrasi dan di-seed.
+Migrasi baru `20261223140000_target_keuangan` menambah satu tabel tanpa mengubah pembukuan lama. Jalankan migrasi sebelum aplikasi versi ini. Pengujian tambahan: `skrip/uji-leo-target.ts` dan `skrip/uji-target-integrasi.ts`; pengujian integrasi membutuhkan database uji yang sudah dimigrasi dan di-seed.
 
 Integrasi laporan keuangan Gufinn belum aktif. Peta integrasinya tersedia di proyek riset finance tracker; endpoint Produksia yang ada saat ini melayani dproabsent.
 
