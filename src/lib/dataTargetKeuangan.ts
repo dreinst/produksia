@@ -1,6 +1,6 @@
 import { Prisma } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
-import { D, jumlahkan, type Desimal } from "@/lib/uang";
+import { D, type Desimal } from "@/lib/uang";
 import { hitungLabaRugiBulanan } from "@/lib/laporan";
 import { daftarKeuanganProyek } from "@/lib/keuanganProyek";
 import { laporanPiutang, laporanHutang } from "@/lib/laporanRekanan";

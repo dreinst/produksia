@@ -40,6 +40,7 @@ export default async function TargetForecast({ searchParams }: { searchParams: P
   const kemajuan = Math.max(0,Math.min(1,(sekarang.getTime()-dari.getTime())/(sampai.getTime()-dari.getTime())));
   const peringatan = peringatanTarget(laba,targetLaba,kemajuan,data.tren,data.kasAwal,target?.batasKas ?? null);
   const margin = pendapatan.gt(0) ? laba.div(pendapatan).mul(100) : null;
+  const tanpaBiaya = pendapatan.gt(0) && laba.gte(pendapatan);
   const max = Math.max(1,...data.bulan.map(b=>Math.abs(Number(b.laba))),Number(targetLaba.div(akhir-awal+1)));
   const diBawah = data.proyek.filter(p => p.grade && p.ringkasan.persenMarginPerkiraan && p.ringkasan.persenMarginPerkiraan.lt(p.grade.margin));
   const berjalan = data.proyek.filter(p => p.status === "BERJALAN"), pipeline = ringkasProyek(berjalan.map(p => p.ringkasan));
@@ -51,9 +52,10 @@ export default async function TargetForecast({ searchParams }: { searchParams: P
       <label className="bidang">Periode<select className="isian" name="periode" defaultValue={periode}><option value="TAHUN">Tahun</option><option value="KUARTAL">Kuartal</option><option value="BULAN">Bulan</option></select></label>
       <label className="bidang">Nomor periode<input className="isian w-28" name="nomor" type="number" min="1" max="12" defaultValue={nomorPeriode}/></label><button className="tombol tombol-utama">Tampilkan</button>
     </form>
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{[["Target laba",target ? rp(targetLaba):"Belum diatur"],["Realisasi",rp(laba)],["Margin",margin ? `${margin.toFixed(2)}%`:"Belum ada pendapatan"],["Saldo kas saat ini",rp(data.kasAwal)]].map(([label,nilai])=><div key={label} className="kartu p-4"><p className="redup">{label}</p><p className="text-xl font-semibold">{nilai}</p></div>)}</div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{[["Target laba",target ? rp(targetLaba):"Belum diatur"],["Realisasi",rp(laba)],["Margin",!margin ? "Belum ada pendapatan" : tanpaBiaya ? "Belum bisa dihitung" : `${margin.toFixed(2)}%`],["Saldo kas saat ini",rp(data.kasAwal)]].map(([label,nilai])=><div key={label} className="kartu p-4"><p className="redup">{label}</p><p className="text-xl font-semibold">{nilai}</p></div>)}</div>
     <section className="kartu p-5 space-y-3" aria-label="Peringatan keuangan"><h2 className="judul-kartu">Peringatan</h2>
       {peringatan.length ? peringatan.map(p=><p key={p} className="text-amber-800">{p}</p>):<p className="redup">Belum ada peringatan dari batas yang diperiksa.</p>}
+      {tanpaBiaya && <p className="text-amber-800">Belum ada biaya tercatat di jurnal periode ini, jadi margin realisasinya belum bisa dihitung.</p>}
       {target && margin && margin.lt(target.margin) && <p>Margin realisasi di bawah target {target.margin.toString()}%.</p>}
       <p className="redup">Peringatan target membandingkan realisasi dengan target yang diprorata menurut hari berjalan. {target ? `Batas aman kas ${rp(target.batasKas)}, dibandingkan dengan saldo hari ini.` : "Target dan batas aman kas belum diatur, jadi keduanya belum diperiksa."}</p>
     </section>
