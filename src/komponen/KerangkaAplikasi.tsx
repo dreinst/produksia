@@ -18,6 +18,7 @@ export default function KerangkaAplikasi({
   pengguna,
   kunciSesiLeo,
   topikLeo,
+  leoAi,
   namaPerusahaan,
   tahunBuku,
   daftarTahun,
@@ -29,6 +30,8 @@ export default function KerangkaAplikasi({
   pengguna: PenggunaSesi;
   kunciSesiLeo: string;
   topikLeo: TopikLeo[];
+  /** true bila Kimi dipasang di server */
+  leoAi: boolean;
   namaPerusahaan: string;
   tahunBuku: number;
   daftarTahun: number[];
@@ -42,7 +45,7 @@ export default function KerangkaAplikasi({
 
   return (
     <div className="min-h-screen bg-canvas">
-      <Leo topik={topikLeo} penggunaId={pengguna.id} kunciSesi={kunciSesiLeo} />
+      <Leo topik={topikLeo} penggunaId={pengguna.id} kunciSesi={kunciSesiLeo} ai={leoAi} />
       <div className="aurora" aria-hidden="true" />
       <BilahSamping
         pengguna={pengguna}
