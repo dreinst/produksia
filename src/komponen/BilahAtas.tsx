@@ -170,8 +170,6 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
           </div>
         )}
 
-        {/* Tombol Tanya Leo dipasang di sini oleh Leo.tsx, supaya tidak melayang di atas isi halaman. */}
-        <span id="tempat-leo" className="inline-flex min-w-10 xl:min-w-[7.5rem] justify-end" />
         <LoncengNotifikasi />
 
         <div className="hidden md:block h-6 w-px bg-slate-200" />

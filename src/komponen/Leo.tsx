@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Ikon from "@/komponen/ui/Ikon";
 import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat, type TopikLeo } from "@/lib/leoCari";
@@ -103,6 +103,25 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
     const tunggu=setTimeout(()=>setBelumTampil(!disorot.length),2500);
     return ()=>{clearTimeout(tunggu);observer.disconnect();disorot.forEach(e=>e.removeAttribute("data-leo-sorot"));setBelumTampil(false);};
   },[s.pandu,s.buka,langkah,diHalaman,arahan]);
+  // Tombol di pojok kanan bawah naik ke atas bilah simpan selama bilah itu ada di dasar layar, supaya Simpan dan totalnya terbaca.
+  useEffect(()=>{
+    if(!siap || s.buka) return;
+    const akar=document.documentElement; let bingkai=0;
+    const ukur=()=>{
+      bingkai=0;
+      const dasar=Math.max(0,...[...document.querySelectorAll<HTMLElement>(".bilah-simpan")].map(e=>{
+        const k=e.getBoundingClientRect();
+        return k.height && k.top<innerHeight && k.bottom>innerHeight-72 ? innerHeight-k.top : 0;
+      }));
+      akar.style.setProperty("--leo-tombol",`${Math.round(dasar)}px`);
+    };
+    const jadwal=()=>{if(!bingkai)bingkai=requestAnimationFrame(ukur);};
+    ukur();
+    const ukuran=new ResizeObserver(jadwal);ukuran.observe(document.body);
+    const isi=new MutationObserver(jadwal);isi.observe(document.body,{childList:true,subtree:true});
+    window.addEventListener("scroll",jadwal,{passive:true});window.addEventListener("resize",jadwal);
+    return ()=>{cancelAnimationFrame(bingkai);ukuran.disconnect();isi.disconnect();window.removeEventListener("scroll",jadwal);window.removeEventListener("resize",jadwal);akar.style.removeProperty("--leo-tombol");};
+  },[siap,s.buka]);
   // Panel duduk di atas bilah simpan yang menempel di bawah layar, dan halaman diberi ruang gulir setinggi keduanya.
   useEffect(()=>{
     const panel=kotak.current, akar=document.documentElement;
@@ -124,7 +143,7 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
     if(isi && tanya?.length) isi.scrollTop+=tanya[tanya.length-1].getBoundingClientRect().top-isi.getBoundingClientRect().top-12;
   },[s.pesan,s.buka,s.mini]);
   useEffect(()=>{if(s.buka&&!s.mini) input.current?.focus();},[s.buka,s.mini]);
-  function tutup(){setS(v=>({...v,buka:false}));tombol.current?.focus();}
+  function tutup(){flushSync(()=>setS(v=>({...v,buka:false})));tombol.current?.focus();} // tombolnya baru bisa difokuskan sesudah tampil lagi
   function pilih(id: string){
     const t=topik.find(t=>t.id===id);if(!t)return;
     ubahPesan(v=>({...v,topikId:id,langkah:0,pandu:false,pesan:[...v.pesan,{dari:"kamu",teks:t.tanya},{dari:"leo",teks:t.jawab,topikId:id}].slice(-30) as Pesan[]}));
@@ -144,9 +163,8 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
     // Langkah di halaman dokumen: dokumennya dipilih pengguna sendiri, jadi antar ke daftarnya saja.
     if(path!==tuju.rute) router.push(tuju.rute,{scroll:false});
   }
-  const tempat=siap?document.getElementById("tempat-leo"):null;
   return <>
-    {tempat && createPortal(<button ref={tombol} type="button" className="tombol tombol-garis !h-10 max-xl:w-10 max-xl:!px-0" aria-label="Tanya Leo" title="Tanya Leo" aria-expanded={s.buka} onClick={()=>setS(v=>({...v,buka:!v.buka}))}><Ikon nama="menu_book" className="!text-[18px]"/><span className="hidden xl:inline">Tanya Leo</span></button>,tempat)}
+    {siap && <button ref={tombol} type="button" data-leo-tombol className={`tombol tombol-utama fixed right-4 z-[25] !h-12 !rounded-full !px-5 shadow-xl print:hidden ${s.buka?"!hidden":""}`} aria-expanded={s.buka} onClick={()=>setS(v=>({...v,buka:true}))}><Ikon nama="menu_book" className="!text-[20px]"/>Tanya Leo</button>}
     {s.buka && <section ref={kotak} data-leo-panel aria-label="Panduan Leo" className="fixed right-4 z-[25] flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-orange-200 bg-white shadow-xl print:hidden" onKeyDown={e=>{if(e.key==="Escape")tutup();}}>
       <div className="flex items-center gap-2 p-4 border-b"><b className="flex-1">Leo · Panduan Produksia</b><button className="tombol tombol-kecil" aria-label={s.mini?"Buka panel Leo":"Ciutkan Leo"} onClick={()=>setS(v=>({...v,mini:!v.mini}))}>{s.mini?"Buka":"Ciutkan"}</button><button aria-label="Tutup Leo" className="tombol tombol-kecil" onClick={tutup}>×</button></div>
       {!s.mini && <div ref={obrolan} className="min-h-0 flex-1 p-4 space-y-3 max-h-[48dvh] overflow-y-auto">
