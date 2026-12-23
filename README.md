@@ -93,6 +93,8 @@ Penilaian sejauh mana Produksia memenuhi kriteria AIS baku (siklus transaksi, au
 
 Database: `produksia`, koneksi diatur lewat `.env` (`DATABASE_URL`). Tidak ada kunci rahasia lain yang perlu diatur.
 
+Leo bisa memakai AI Kimi bila `KIMI_URL` (alamat jembatan bergaya OpenAI, tanpa `/v1`) dan `KIMI_KUNCI` diisi di server. Tanpa salah satunya, Leo menjawab dari panduan saja. Yang dikirim ke Kimi hanya percakapan yang sudah disamarkan dan panduan menurut hak penanya, tanpa data transaksi. Batasnya 10 pertanyaan per menit dan 150 per hari untuk tiap pengguna, dan tiga permintaan bersamaan. Uji: `npx tsx skrip/uji-leo-ai.ts` (server tiruan), ukur dengan Kimi sungguhan: `skrip/ukur-leo-ai.ts`.
+
 ### Menjalankan
 
 ```bash
