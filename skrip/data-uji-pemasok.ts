@@ -14,11 +14,12 @@ export async function bersihkanPemasokUji() {
   await db.barisAnggaranProyek.deleteMany({ where: { proyek: { kode: awal } } });
   await db.proyek.deleteMany({ where: { kode: awal } });
   await db.kategoriAnggaran.deleteMany({ where: { namaKunci: { startsWith: AWALAN.toLowerCase() } } });
+  await db.logAktivitas.deleteMany({ where: { modul: "pemasok", OR: [{ nomor: awal }, { keterangan: { contains: AWALAN } }] } });
   for (const p of await db.penyatuanPemasok.findMany()) if (JSON.stringify(p.isi).includes(AWALAN)) {
     await db.logAktivitas.deleteMany({ where: { meta: { path: ["penyatuanId"], equals: p.id } } });
     await db.penyatuanPemasok.delete({ where: { id: p.id } });
   }
-  await db.pemasok.deleteMany({ where: { kode: awal } });
+  await db.pemasok.deleteMany({ where: { OR: [{ kode: awal }, { nama: awal }] } });
 }
 
 export async function isiPemasokUji() {

@@ -11,7 +11,7 @@ import { DAFTAR_PERAN, hitungHak, type PenggunaSesi } from "../src/lib/hakAkses"
 import { menuTerlihat } from "../src/lib/menu";
 import { gabungBarisKembar, kunciNamaPemasok, teksJumlahAcara } from "../src/lib/namaPemasok";
 import { muatBarangPemasok } from "../src/lib/barangPemasok";
-import { muatDaftarPemasok } from "../src/lib/pemasok";
+import { PILIH_PEMASOK, muatDaftarPemasok, tandaPemasok } from "../src/lib/pemasok";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { AWALAN, NET_RAHASIA, bersihkanPemasokUji, isiPemasokUji } from "./data-uji-pemasok";
 
@@ -109,9 +109,16 @@ async function main() {
 
     console.log("=== 4b. Nama kembar lewat formulir dan ganti nama ===");
     const isian = (n: string, nama: string, lain: Record<string, string> = {}) => formulir({ kode: `${AWALAN}-${n}`, nama, ...lain });
+    /** Isian ubah seperti yang dikirim halaman: nilai sekarang, nama lain, dan tandanya. */
+    const isianUbah = async (id: string, ganti: Record<string, string>) => {
+      const p = await db.pemasok.findUniqueOrThrow({ where: { id }, select: PILIH_PEMASOK });
+      const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
+      for (const a of p.alias) f.append("namaLain", a.nama);
+      return f;
+    };
     const namaKembar = async (nama: string) => (await db.pemasok.findMany({ where: { kode: { startsWith: AWALAN } } })).filter((p) => kunciNamaPemasok(p.nama) === kunciNamaPemasok(nama)).length;
     await sebagai("admin", () => harusDitolak("pemasok baru bernama sama dengan nama utama", () => buatDataInduk("pemasok", isian("8", `  ${AWALAN}   DELTA `)), `${AWALAN}-4`));
-    await sebagai("admin", () => harusDitolak("ganti nama ke nama utama pemasok lain", () => ubahDataInduk("pemasok", u.omega, isian("2", `${AWALAN} delta`)), `${AWALAN}-4`));
+    await sebagai("admin", () => harusDitolak("ganti nama ke nama utama pemasok lain", async () => ubahDataInduk("pemasok", u.omega, await isianUbah(u.omega, { nama: `${AWALAN} delta` })), `${AWALAN}-4`));
     const serentak = await sebagai("admin", () => Promise.allSettled(["5", "6", "7"].map((n) => buatDataInduk("pemasok", isian(n, `${AWALAN} Serentak`)))));
     pastikan((await namaKembar(`${AWALAN} Serentak`)) === 1 && serentak.filter((x) => x.status === "rejected" && String(x.reason).includes("sudah dipakai pemasok")).length === 2, "tiga simpanan serentak bernama sama: hanya satu yang masuk");
     await db.pemasok.deleteMany({ where: { nama: `${AWALAN} Serentak` } });
@@ -119,11 +126,11 @@ async function main() {
 
     // data lama yang terlanjur kembar tetap bisa diubah selain namanya
     const kembar = await db.pemasok.create({ data: { kode: `${AWALAN}-0`, nama: `${AWALAN} DELTA` } });
-    await sebagai("admin", () => jalankan("telepon pemasok yang terlanjur kembar bisa diubah", () => ubahDataInduk("pemasok", kembar.id, isian("0", `${AWALAN} DELTA`, { telepon: "0899" }))));
+    await sebagai("admin", () => jalankan("telepon pemasok yang terlanjur kembar bisa diubah", async () => ubahDataInduk("pemasok", kembar.id, await isianUbah(kembar.id, { telepon: "0899" }))));
     await db.pemasok.delete({ where: { id: kembar.id } });
 
     skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
-    await sebagai("admin", () => jalankan("pemasok hasil penyatuan diganti nama", () => ubahDataInduk("pemasok", u.omega, isian("2", `${AWALAN} Omega Jaya`, { telepon: "0811", bidang: "layarujsp, lampu" }))));
+    await sebagai("admin", () => jalankan("pemasok hasil penyatuan diganti nama", async () => ubahDataInduk("pemasok", u.omega, await isianUbah(u.omega, { nama: `${AWALAN} Omega Jaya` }))));
     pastikan((await muatBarangPemasok(db, pemilik, { pemasokId: u.omega })).length > 0 && (await cari("ujsp omega")) === "Omega Jaya", "nama utama lama tetap bisa dicari sesudah diganti");
     await sebagai("admin", () => harusDitolak("nama lama tidak bisa dibuat lagi", () => buatDataInduk("pemasok", isian("8", `${AWALAN} OMEGA`)), `${AWALAN}-2`));
     const gantiNama = await potret(), ulangGanti = skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
@@ -138,8 +145,12 @@ async function main() {
     await db.aliasPemasok.deleteMany({ where: { kunci: `${AWALAN.toLowerCase()} omega` } });
     await db.pemasok.create({ data: { kode: `${AWALAN}-1`, nama: `${AWALAN} OMEGA` } });
     await db.aliasPemasok.deleteMany({ where: { pemasokId: u.omega } });
-    skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
-    pastikan((await db.pemasok.count({ where: { id: u.omega } })) === 1 && (await namaKembar(`${AWALAN} Omega`)) === 1, "kembar baru berkode lebih awal dilebur ke pemasok lama, bukan sebaliknya");
+    const baru = skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
+    pastikan(baru.teks.includes("PERIKSA") && (await db.pemasok.count({ where: { id: u.omega } })) === 1 && (await namaKembar(`${AWALAN} Omega`)) === 2, "pemasok yang dibuat sesudah penyatuan tidak ikut dilebur saat dijalankan ulang");
+    await db.pemasok.delete({ where: { kode: `${AWALAN}-1` } });
+    await db.pemasok.update({ where: { id: u.omega }, data: { nama: `${AWALAN} OMEGA`, bidang: null } });
+    const sesudahLepas = await potret(), ulangLepas = skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
+    pastikan(ulangLepas.kode === 0 && (await potret()) === sesudahLepas, "nama lain yang dilepas, ejaan nama, dan bidang yang diubah orang tidak dikembalikan penyatuan ulang");
     await bersihkanPemasokUji();
     Object.assign(u, await isiPemasokUji());
     const awalBaru = await potret();

@@ -10,8 +10,13 @@ import { argumen, dalamTransaksi, pastikanArgumen } from "./tujuan-basis-data";
  * acara menurut RAB, dan nama lain.
  *
  *   npx tsx skrip/satukan-pemasok.ts --daftar=<berkas.json> [--terapkan] [--produksi]
- *   npx tsx skrip/satukan-pemasok.ts --batal [--terapkan] [--produksi]      membatalkan penyatuan terakhir
+ *   npx tsx skrip/satukan-pemasok.ts --hanya=<berkas.json> [--terapkan] [--produksi]
+ *   npx tsx skrip/satukan-pemasok.ts --batal [--terapkan] [--produksi]      membatalkan langkah terakhir
  *                                                                          (pemasok yang sudah diubah orang dibiarkan)
+ *
+ * --hanya dijalankan sesudah penyatuan: hanya pemasok di daftar itu yang tinggal, yang lain dikeluarkan bersama nama lain dan
+ * barangnya. Berkasnya: [{ "kode", "nama", "usaha", "bidang", "namaLain": [] }]. Pemasok yang dipakai dokumen pembelian,
+ * dibuat pengguna, atau sudah punya telepon, alamat, atau mata uang tidak dikeluarkan.
  *
  * Berkas: { "tahunAcara": 2026, "vendor": [{ "nama", "bidang", "jumlahAcara", "gabung": [nama di Pemasok], "alias": [] }] }
  *
@@ -27,8 +32,15 @@ type Rujukan = { tabel: string; kolom: string };
 type Rujuk = Rujukan & { id: string[] };
 type Pindah = Rujukan & { dari: string; id: string[] };
 /** Baris disimpan sebagai teks jsonb dari PostgreSQL supaya angka dan waktunya kembali persis. */
-type Kelompok = { targetId: string; kode: string; sebelum: string; sesudah: string; sumber: string[]; pindah: Pindah[]; barangDihapus: string[]; bersamaDiubah: { id: string; dari: boolean }[]; aliasBaru: string[]; punyaTarget: Rujuk[] };
+type Kelompok = { targetId: string; kode: string; sebelum: string; sesudah: string; sumber: string[]; pindah: Pindah[]; barangDihapus: string[]; bersamaDiubah: { id: string; dari: boolean }[]; aliasBaru: string[]; aliasKunci: string[]; punyaTarget: Rujuk[] };
+type Terpilih = { kode: string; nama: string; usaha?: string | null; bidang?: string | null; namaLain?: string[] };
+type Diisi = { id: string; kode: string; sebelum: string; sesudah: string };
+type Keluar = { kode: string; nama: string; pemasok: string; alias: string[]; barang: string[]; pesananWa: string[] };
+/** Catatan langkah --hanya di PenyatuanPemasok.isi; langkah penyatuan berupa larik Kelompok. */
+type IsiKeluar = { langkah: "hanya"; diisi: Diisi[]; keluar: Keluar[] };
 
+/** Id pemasok dari impor RAB. Yang idnya lain dibuat pengguna. */
+const AWALAN_ID_IMPOR = "cimprab";
 const PELAKU = "Skrip satukan pemasok";
 const KOLOM_KONTAK = ["alamat", "telepon", "mataUangId"] as const;
 const kutip = (n: string) => `"${n.replace(/"/g, '""')}"`;
@@ -80,8 +92,12 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
   const kelompok: Kelompok[] = [];
   const log: { nomor: string; keterangan: string; entitasId: string }[] = [];
   const hilang: string[] = [], dilewati: string[] = [];
-  // pemasok hasil penyatuan sebelumnya tetap yang dipertahankan, walau ada nama kembar baru berkode lebih awal
-  const pernahTarget = new Set((await tx.penyatuanPemasok.findMany({ select: { isi: true } })).flatMap((r) => (r.isi as unknown as Kelompok[]).map((k) => k.targetId)));
+  // jalan ulang: pemasok hasil penyatuan sebelumnya tetap yang dipertahankan, dan yang sudah diubah orang tidak dikembalikan
+  const catatan = await tx.penyatuanPemasok.findMany({ select: { isi: true, dibuatPada: true }, orderBy: { dibuatPada: "asc" } });
+  const pernah = new Map<string, { data: Record<string, unknown>; aliasKunci: Set<string>; pada: Date }>();
+  for (const c of catatan) if (Array.isArray(c.isi)) for (const k of c.isi as unknown as Kelompok[]) {
+    pernah.set(k.targetId, { data: JSON.parse(k.sesudah), aliasKunci: new Set([...(pernah.get(k.targetId)?.aliasKunci ?? []), ...k.aliasKunci]), pada: c.dibuatPada });
+  }
   const n = { satu: 0, hapus: 0, nama: 0, bidang: 0, acara: 0, alias: 0, pindah: 0, barangKembar: 0 };
 
   for (const v of b.vendor) {
@@ -98,13 +114,19 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
     anggota.push(...pemilikAlias);
     if (anggota.length === 0) { hilang.push(v.nama); continue; }
     // urutan pilihan: hasil penyatuan sebelumnya, pemilik nama lain, lalu yang namanya sama dengan vendornya
-    const bobot = (p: (typeof anggota)[number]) => 4 * Number(pernahTarget.has(p.id)) + 2 * Number(lewatAlias.has(p.id)) + Number(kunci(p.nama) === kunci(v.nama));
+    const bobot = (p: (typeof anggota)[number]) => 4 * Number(pernah.has(p.id)) + 2 * Number(lewatAlias.has(p.id)) + Number(kunci(p.nama) === kunci(v.nama));
     const target = anggota.reduce((a, p) => (bobot(p) > bobot(a) ? p : a));
     const sumber = anggota.filter((p) => p !== target);
+    const dulu = pernah.get(target.id), sesudahnya = dulu ? sumber.filter((p) => p.dibuatPada > dulu.pada) : [];
+    if (sesudahnya.length) {
+      dilewati.push(`${v.nama}: ${sesudahnya.map((p) => `${p.nama} (${p.kode})`).join(", ")} dibuat sesudah penyatuan ke ${target.nama} (${target.kode})`);
+      continue;
+    }
+    const diubahOrang = (k: "nama" | "bidang") => Boolean(dulu) && target[k] !== dulu!.data[k];
 
     const ubah: Record<string, unknown> = {};
-    if (kunciGabung.has(kunci(target.nama)) && target.nama !== v.nama) ubah.nama = v.nama;
-    if (v.bidang && !target.bidang) ubah.bidang = v.bidang;
+    if (kunciGabung.has(kunci(target.nama)) && target.nama !== v.nama && !diubahOrang("nama")) ubah.nama = v.nama;
+    if (v.bidang && !target.bidang && !diubahOrang("bidang")) ubah.bidang = v.bidang;
     if (v.jumlahAcara != null && (target.jumlahAcara !== v.jumlahAcara || target.tahunAcara !== b.tahunAcara)) { ubah.jumlahAcara = v.jumlahAcara; ubah.tahunAcara = b.tahunAcara; }
     for (const k of KOLOM_KONTAK) {
       const isi = [...new Set(anggota.map((p) => p[k]).filter(Boolean))];
@@ -115,6 +137,7 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
     const aliasBaru = new Map<string, string>();
     for (const nama of [...anggota.map((p) => p.nama), ...v.gabung.filter((g) => anggota.some((p) => kunci(p.nama) === kunci(g))), ...(v.alias ?? [])]) {
       if (nama === namaAkhir || alias.has(kunci(nama)) || aliasBaru.has(kunci(nama))) continue;
+      if (dulu?.aliasKunci.has(kunci(nama))) continue; // dilepas orang sesudah penyatuan
       aliasBaru.set(kunci(nama), nama);
     }
     for (const k of [...aliasBaru.keys(), ...kunciGabung]) {
@@ -178,7 +201,7 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
     if (Object.keys(ubah).length) await tx.pemasok.update({ where: { id: target.id }, data: ubah });
     const dibuat: string[] = [];
     for (const [k, nama] of aliasBaru) { dibuat.push((await tx.aliasPemasok.create({ data: { pemasokId: target.id, nama, kunci: k } })).id); alias.set(k, target.id); }
-    kelompok.push({ targetId: target.id, kode: target.kode, sebelum, sesudah: (await barisTeks(tx, "Pemasok", [target.id])).get(target.id)!, sumber: ids.map((i) => barisSumber.get(i)!), pindah, barangDihapus, bersamaDiubah, aliasBaru: dibuat, punyaTarget });
+    kelompok.push({ targetId: target.id, kode: target.kode, sebelum, sesudah: (await barisTeks(tx, "Pemasok", [target.id])).get(target.id)!, sumber: ids.map((i) => barisSumber.get(i)!), pindah, barangDihapus, bersamaDiubah, aliasBaru: dibuat, aliasKunci: [...aliasBaru.keys()], punyaTarget });
   }
 
   if (hilang.length) console.log(`  LEWAT   ${hilang.length} vendor tidak ada di Pemasok: ${hilang.join(", ")}`);
@@ -192,11 +215,130 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
   });
 }
 
+function bacaTerpilih(alamat: string): Terpilih[] {
+  const b = JSON.parse(readFileSync(alamat, "utf8")) as Terpilih[];
+  if (!Array.isArray(b) || b.length === 0 || b.some((v) => !v.kode?.trim() || !v.nama?.trim())) throw new Error("Berkas --hanya harus berisi daftar pemasok dengan kode dan nama");
+  if (new Set(b.map((v) => v.kode)).size !== b.length) throw new Error("Ada kode ganda di berkas --hanya");
+  return b;
+}
+
+async function hanya(tx: Tx, daftar: Terpilih[], terapkan: boolean): Promise<void> {
+  const rujukan = await cariRujukan(tx);
+  if (terapkan) await kunciTabel(tx, rujukan);
+  const semua = await tx.pemasok.findMany({ orderBy: { kode: "asc" }, include: { alias: { select: { id: true, kunci: true } } } });
+  const kode = new Map(daftar.map((v) => [v.kode, v]));
+  const dulu = new Map<string, Record<string, unknown>>();
+  for (const c of await tx.penyatuanPemasok.findMany({ select: { isi: true }, orderBy: { dibuatPada: "asc" } })) if (!Array.isArray(c.isi)) for (const d of (c.isi as unknown as IsiKeluar).diisi) dulu.set(d.id, JSON.parse(d.sesudah));
+
+  const dicatat: Diisi[] = [], ubahan: { id: string; kode: string; data: { usaha?: string | null; bidang?: string | null } }[] = [];
+  let periksa = 0;
+  for (const v of daftar) {
+    const p = semua.find((x) => x.kode === v.kode);
+    if (!p) { periksa++; console.log(`  PERIKSA ${v.kode} ${v.nama} tidak ada di Pemasok`); continue; }
+    if (kunci(p.nama) !== kunci(v.nama) && !p.alias.some((a) => a.kunci === kunci(v.nama))) { periksa++; console.log(`  PERIKSA ${v.kode} bernama ${p.nama}, di berkas ${v.nama}. Isinya tidak diubah.`); continue; }
+    const data: { usaha?: string | null; bidang?: string | null } = {};
+    for (const k of ["usaha", "bidang"] as const) {
+      const isi = v[k] ?? null, lama = dulu.get(p.id);
+      if (isi !== p[k] && !(lama && lama[k] !== p[k])) data[k] = isi; // yang sudah diubah orang sesudah langkah ini dibiarkan
+    }
+    if (Object.keys(data).length) ubahan.push({ id: p.id, kode: p.kode, data });
+  }
+
+  // nama yang masih menunggu dilebur tidak boleh ikut keluar bersama barangnya
+  const milikTerpilih = new Set(daftar.flatMap((v) => [v.nama, ...(v.namaLain ?? [])].map(kunci)));
+  const dokumen = rujukan.filter((r) => !["AliasPemasok", "BarangPemasok", "PesananWaPemasok"].includes(r.tabel));
+  const calon = semua.filter((p) => !kode.has(p.kode)), keluar: typeof calon = [];
+  const impor = calon.filter((p) => p.id.startsWith(AWALAN_ID_IMPOR)), belumDilebur = impor.filter((p) => milikTerpilih.has(kunci(p.nama)));
+  if (belumDilebur.length) throw new Error(`Jalankan penyatuan (--daftar) dulu: ${belumDilebur.map((p) => `${p.nama} (${p.kode})`).join(", ")} masih berdiri sendiri`);
+  for (const p of calon) {
+    const alasan: string[] = [];
+    if (!impor.includes(p)) alasan.push("dibuat pengguna");
+    if (KOLOM_KONTAK.some((k) => p[k])) alasan.push("sudah dilengkapi pengguna");
+    for (const r of dokumen) {
+      const [{ ada }] = await tx.$queryRawUnsafe<{ ada: number }[]>(`SELECT count(*)::int AS ada FROM ${kutip(r.tabel)} WHERE ${kutip(r.kolom)} = $1`, p.id);
+      if (ada) alasan.push(`dipakai ${ada} ${r.tabel}`);
+    }
+    if (alasan.length) console.log(`  TETAP   ${p.nama} (${p.kode}): ${alasan.join(", ")}`); else keluar.push(p);
+  }
+  const ids = keluar.map((p) => p.id);
+  const barang = await tx.barangPemasok.groupBy({ by: ["pemasokId"], where: { pemasokId: { in: ids } }, _count: true });
+  const nBarang = barang.reduce((t, b) => t + b._count, 0);
+  const pesananWa = await tx.pesananWaPemasok.findMany({ where: { pemasokId: { in: ids } }, select: { id: true, pemasokId: true } });
+  if (keluar.length) console.log(`  KELUAR  ${keluar.map((p) => `${p.nama} (${p.kode})`).join(", ")}`);
+  const ringkas = `${ubahan.length} pemasok diisi usaha atau bidangnya, ${keluar.length} pemasok dikeluarkan bersama ${nBarang} barang dari ${barang.length} nama, ${calon.length - keluar.length} di luar daftar dibiarkan, ${periksa} perlu diperiksa`;
+  console.log(`Jumlah: ${ringkas}. Pemasok ${semua.length} menjadi ${semua.length - keluar.length}.`);
+  if (!terapkan || (ubahan.length === 0 && keluar.length === 0)) return;
+
+  const sebelum = await barisTeks(tx, "Pemasok", ubahan.map((u) => u.id));
+  for (const u of ubahan) await tx.pemasok.update({ where: { id: u.id }, data: u.data });
+  const sesudah = await barisTeks(tx, "Pemasok", ubahan.map((u) => u.id));
+  for (const u of ubahan) dicatat.push({ id: u.id, kode: u.kode, sebelum: sebelum.get(u.id)!, sesudah: sesudah.get(u.id)! });
+  const cadangan = async (tabel: string) => {
+    const per = new Map<string, string[]>();
+    for (const b of await tx.$queryRawUnsafe<{ pemasok: string; isi: string }[]>(`SELECT "pemasokId" AS pemasok, to_jsonb(t)::text AS isi FROM ${kutip(tabel)} t WHERE "pemasokId" = ANY($1) ORDER BY "id"`, ids)) per.set(b.pemasok, [...(per.get(b.pemasok) ?? []), b.isi]);
+    return per;
+  };
+  const baris = await barisTeks(tx, "Pemasok", ids), aliasLama = await cadangan("AliasPemasok"), barangLama = await cadangan("BarangPemasok");
+  const isi: IsiKeluar = {
+    langkah: "hanya", diisi: dicatat,
+    keluar: keluar.map((p) => ({ kode: p.kode, nama: p.nama, pemasok: baris.get(p.id)!, alias: aliasLama.get(p.id) ?? [], barang: barangLama.get(p.id) ?? [], pesananWa: pesananWa.filter((w) => w.pemasokId === p.id).map((w) => w.id) })),
+  };
+  const { count } = await tx.pemasok.deleteMany({ where: { id: { in: ids } } }); // nama lain dan barang ikut (CASCADE), pesanan WhatsApp dilepas (SET NULL)
+  if (count !== ids.length) throw new Error("Jumlah pemasok yang terhapus tidak sesuai rencana");
+  const { id } = await tx.penyatuanPemasok.create({ data: { isi: isi as unknown as Prisma.InputJsonValue } });
+  await tx.logAktivitas.create({ data: { penggunaNama: PELAKU, aksi: "KELUARKAN", jenis: "Pemasok", modul: "pemasok", nomor: "Daftar pemasok", keterangan: ringkas, meta: { penyatuanId: id, kode: keluar.map((p) => p.kode) } } });
+}
+
+async function batalkanHanya(tx: Tx, r: { id: string; dibuatPada: Date }, isi: IsiKeluar, terapkan: boolean): Promise<void> {
+  console.log(`Pengurangan daftar ${r.dibuatPada.toISOString()}: ${isi.keluar.length} pemasok dikeluarkan, ${isi.diisi.length} diisi usaha atau bidangnya`);
+  const kini = await barisTeks(tx, "Pemasok", isi.diisi.map((d) => d.id));
+  const semua = await tx.pemasok.findMany({ select: { kode: true, nama: true, alias: { select: { kunci: true } } } });
+  const pemilikNama = new Map(semua.flatMap((p) => [kunci(p.nama), ...p.alias.map((a) => a.kunci)].map((k) => [k, p.kode] as const)));
+  const sisa: IsiKeluar = { langkah: "hanya", diisi: [], keluar: [] };
+  for (const d of isi.diisi) if (kini.get(d.id) !== d.sesudah) { sisa.diisi.push(d); console.log(`  TERHALANG ${d.kode}: ${kini.has(d.id) ? "sudah diubah" : "sudah dihapus"} sesudah langkah ini`); }
+  for (const k of isi.keluar) {
+    const alasan: string[] = [];
+    if (semua.some((p) => p.kode === k.kode)) alasan.push(`kode ${k.kode} sudah dipakai pemasok baru`);
+    const bentrok = [k.nama, ...k.alias.map((a) => (JSON.parse(a) as { nama: string }).nama)].filter((n) => pemilikNama.has(kunci(n)));
+    if (bentrok.length) alasan.push(`nama ${bentrok.map((n) => `${n} sudah dipakai ${pemilikNama.get(kunci(n))}`).join(", ")}`);
+    if (alasan.length) { sisa.keluar.push(k); console.log(`  TERHALANG ${k.kode} ${k.nama}: ${alasan.join("; ")}`); }
+  }
+  const keluar = isi.keluar.filter((k) => !sisa.keluar.includes(k)), diisi = isi.diisi.filter((d) => !sisa.diisi.includes(d)), terhalang = sisa.keluar.length + sisa.diisi.length;
+  console.log(`Jumlah: ${keluar.length} pemasok dimasukkan lagi bersama ${keluar.reduce((t, k) => t + k.barang.length, 0)} barang, ${diisi.length} isian dikembalikan, ${terhalang} terhalang dan dibiarkan.`);
+  if (!terapkan) return;
+  if (keluar.length + diisi.length === 0) throw new Error("Tidak ada yang dibatalkan: semua pemasok terhalang");
+  for (const d of diisi) await tx.$executeRawUnsafe(`UPDATE "Pemasok" p SET ("usaha", "bidang") = (SELECT s."usaha", s."bidang" FROM jsonb_populate_record(NULL::"Pemasok", $1::jsonb) s) WHERE p."id" = $2`, d.sebelum, d.id);
+  for (const k of keluar) {
+    await sisipTeks(tx, "Pemasok", k.pemasok);
+    const { id } = JSON.parse(k.pemasok) as { id: string };
+    for (const a of k.alias) await sisipTeks(tx, "AliasPemasok", a);
+    for (const b of k.barang) {
+      await sisipTeks(tx, "BarangPemasok", await tanpaTautanHilang(tx, b));
+    }
+    await tx.pesananWaPemasok.updateMany({ where: { id: { in: k.pesananWa }, pemasokId: null }, data: { pemasokId: id } });
+  }
+  if (terhalang) await tx.penyatuanPemasok.update({ where: { id: r.id }, data: { isi: sisa as unknown as Prisma.InputJsonValue } });
+  else await tx.penyatuanPemasok.delete({ where: { id: r.id } });
+  await tx.logAktivitas.create({ data: { penggunaNama: PELAKU, aksi: "BATAL_KELUARKAN", jenis: "Pemasok", modul: "pemasok", nomor: "Daftar pemasok", keterangan: `${keluar.length} pemasok dimasukkan lagi, ${diisi.length} isian dikembalikan${terhalang ? `, ${terhalang} dibiarkan` : ""}`, meta: { penyatuanId: r.id } } });
+}
+
+/** Baris barang yang proyek atau baris anggarannya sudah dihapus kembali tanpa tautan itu, sama seperti aturan kunci asingnya. */
+async function tanpaTautanHilang(tx: Tx, teks: string): Promise<string> {
+  const { proyekId, barisAnggaranId } = JSON.parse(teks) as { proyekId: string | null; barisAnggaranId: string | null };
+  const buang: string[] = [];
+  if (proyekId && !(await tx.proyek.count({ where: { id: proyekId } }))) buang.push("proyekId");
+  if (barisAnggaranId && !(await tx.barisAnggaranProyek.count({ where: { id: barisAnggaranId } }))) buang.push("barisAnggaranId");
+  if (!buang.length) return teks;
+  const [{ isi }] = await tx.$queryRaw<{ isi: string }[]>`SELECT (${teks}::jsonb - ${buang}::text[])::text AS isi`; // tetap lewat jsonb supaya angkanya tidak berubah
+  return isi;
+}
+
 async function batalkan(tx: Tx, terapkan: boolean): Promise<void> {
   const rujukan = await cariRujukan(tx);
   if (terapkan) await kunciTabel(tx, rujukan);
   const r = await tx.penyatuanPemasok.findFirst({ orderBy: [{ dibuatPada: "desc" }, { id: "desc" }] });
-  if (!r) { console.log("Tidak ada penyatuan yang bisa dibatalkan."); return; }
+  if (!r) { console.log("Tidak ada langkah yang bisa dibatalkan."); return; }
+  if (!Array.isArray(r.isi)) return batalkanHanya(tx, r, r.isi as unknown as IsiKeluar, terapkan);
   const semua = r.isi as unknown as Kelompok[];
   console.log(`Penyatuan ${r.dibuatPada.toISOString()}: ${semua.length} pemasok berubah, ${semua.reduce((t, k) => t + k.sumber.length, 0)} nama dilebur`);
   const terhalang = new Map<Kelompok, string[]>(), baru: string[] = [];
@@ -251,11 +393,11 @@ async function batalkan(tx: Tx, terapkan: boolean): Promise<void> {
 }
 
 async function main() {
-  pastikanArgumen(["--daftar=", "--batal", "--terapkan", "--produksi"]);
-  const alamat = argumen("--daftar"), batal = process.argv.includes("--batal"), terapkan = process.argv.includes("--terapkan");
-  if (batal === Boolean(alamat)) throw new Error("Isi salah satu: --daftar=<berkas.json> atau --batal");
-  const berkas = alamat ? bacaBerkas(alamat) : null;
-  await dalamTransaksi(terapkan, (tx) => (berkas ? satukan(tx, berkas, terapkan) : batalkan(tx, terapkan)));
+  pastikanArgumen(["--daftar=", "--hanya=", "--batal", "--terapkan", "--produksi"]);
+  const alamat = argumen("--daftar"), alamatHanya = argumen("--hanya"), batal = process.argv.includes("--batal"), terapkan = process.argv.includes("--terapkan");
+  if ([alamat, alamatHanya, batal].filter(Boolean).length !== 1) throw new Error("Isi salah satu: --daftar=<berkas.json>, --hanya=<berkas.json>, atau --batal");
+  const berkas = alamat ? bacaBerkas(alamat) : null, terpilih = alamatHanya ? bacaTerpilih(alamatHanya) : null;
+  await dalamTransaksi(terapkan, (tx) => (berkas ? satukan(tx, berkas, terapkan) : terpilih ? hanya(tx, terpilih, terapkan) : batalkan(tx, terapkan)));
   console.log(terapkan ? "SELESAI, tersimpan dalam satu transaksi." : "Belum ada yang ditulis. Tambahkan --terapkan untuk menulis.");
 }
 
