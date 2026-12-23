@@ -9,7 +9,8 @@ import { jawabLeo } from "@/lib/leoObrolan";
 type Tabel = { kepala: string[]; baris: string[][] };
 type Sumber = { label: string; href: string };
 /** Pertanyaan siap tekan dari server, misalnya periode yang mungkin dimaksud. */
-type Pilihan = { label: string; tanya: string };
+/** `isian` dibuat dan diperiksa server; di sini hanya disimpan dan dikirim kembali. */
+type Pilihan = { label: string; isian: object };
 type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string; saran?: string[]; tabel?: Tabel; sumber?: Sumber[]; pilihan?: Pilihan[] };
 type Riwayat = { pesan: Pesan[]; buka: boolean; mini: boolean; topikId: string | null; langkah: number; pandu: boolean };
 const AWAL: Riwayat = {pesan:[],buka:false,mini:false,topikId:null,langkah:0,pandu:false};
@@ -28,7 +29,7 @@ function sumberSah(x: unknown): Sumber[] | undefined {
   return xs.length ? xs : undefined;
 }
 function pilihanSah(x: unknown): Pilihan[] | undefined {
-  const xs=Array.isArray(x) ? (x as Partial<Pilihan>[]).filter((k): k is Pilihan=>typeof k?.label==="string" && typeof k.tanya==="string" && k.tanya.length<=500).slice(0,4) : [];
+  const xs=Array.isArray(x) ? (x as Partial<Pilihan>[]).filter((k): k is Pilihan=>typeof k?.label==="string" && k.label.length<=400 && typeof k.isian==="object" && k.isian!==null && JSON.stringify(k.isian).length<=2_000).slice(0,3) : [];
   return xs.length ? xs : undefined;
 }
 /** Lipatan (details) tertutup yang menyembunyikan elemen ini. Judul lipatannya sendiri tetap tampil. */
@@ -189,7 +190,7 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false, pembuka}: {
       return {...v,pesan,...(sama?{}:{topikId:bukaLangkah?j.topikId??null:null,langkah:bukaLangkah&&j.langkah!==undefined?j.langkah:j.topikId?0:v.langkah,pandu:false})};
     });
   }
-  async function kirim(isi=teks){
+  async function kirim(isi=teks,isian?: object){
     const q=isi.trim().slice(0,ai?500:300);if(!q || menunggu)return;
     // "lanjut" dan "ga ngerti" merujuk ke panduan terakhir di percakapan, walau panelnya sudah tertutup.
     const topikTerakhir=[...s.pesan].reverse().find(p=>p.topikId)?.topikId;
@@ -202,11 +203,11 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false, pembuka}: {
     let j: Jawaban | null=null;
     try {
       // sedikit lebih lama dari batas server, supaya jawaban cadangan server tetap sempat sampai
-      const r=await fetch("/api/leo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tanya:q,path,sesudahSandi,...opsi}),signal:AbortSignal.timeout(28_000)});
+      const r=await fetch("/api/leo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tanya:q,path,sesudahSandi,isian,...opsi}),signal:AbortSignal.timeout(28_000)});
       const d=await r.json() as Partial<Jawaban> & {ok?: boolean};
       if(r.ok && d.ok && typeof d.teks==="string" && Array.isArray(d.saran)) j={teks:d.teks,topikId:d.topikId,langkah:d.langkah,saran:d.saran,tabel:tabelSah(d.tabel),sumber:sumberSah(d.sumber),pilihan:pilihanSah(d.pilihan)};
     } catch { /* Jaringan putus atau terlalu lama: dijawab dari panduan di bawah. */ }
-    taruhJawaban(q,j??jawabLeo(q,topik,{...opsi,ai}),!!j?.langkah);
+    taruhJawaban(q,j??(isian?{teks:"Angkanya belum bisa dibaca. Coba tekan lagi sebentar lagi.",saran:[]}:jawabLeo(q,topik,{...opsi,ai})),!!j?.langkah);
     setMenunggu(false);
   }
   function arah(n: number){
@@ -226,7 +227,7 @@ export default function Leo({topik, penggunaId, kunciSesi, ai=false, pembuka}: {
         <p className="text-sm text-slate-500">{pembuka??(ai?"Aku memakai AI Kimi untuk menjawab cara memakai Produksia. Pertanyaanmu dikirim ke sana, jadi jangan menulis data rahasia. Aku tidak melihat data transaksi.":"Aku membantu cara memakai Produksia dari panduan, tanpa AI. Aku tidak melihat data transaksi.")}</p>
         <div role="log" aria-live="polite" className="space-y-3">{s.pesan.map((p,i)=><div key={i} data-dari={p.dari} className={`rounded-xl p-3 text-sm ${p.dari==="kamu"?"bg-orange-50":"bg-slate-50"}`}><b>{p.dari==="kamu"?"Kamu":"Leo"}</b><p className="whitespace-pre-line break-words">{p.teks}</p>
           {p.tabel && <table className="mt-2 w-full text-left"><thead><tr>{p.tabel.kepala.map((k,n)=><th key={n} scope="col" className={`border-b border-slate-300 py-1 font-semibold ${n?"pl-3 text-right":""}`}>{k}</th>)}</tr></thead><tbody>{p.tabel.baris.map((b,m)=><tr key={m}>{b.map((k,n)=><td key={n} className={`border-b border-slate-200 py-1 align-top ${n?"pl-3 text-right tabular-nums whitespace-nowrap":"[overflow-wrap:anywhere]"}`}>{k}</td>)}</tr>)}</tbody></table>}
-          {p.pilihan && <div className="mt-2 flex flex-wrap gap-2" data-leo-pilihan>{p.pilihan.map(k=><button key={k.label} type="button" className="tombol tombol-garis tombol-kecil" disabled={menunggu} onClick={()=>void kirim(k.tanya)}>{k.label}</button>)}</div>}
+          {p.pilihan && <div className="mt-2 flex flex-col gap-2" data-leo-pilihan>{p.pilihan.map(k=><button key={k.label} type="button" className="tombol tombol-garis tombol-kecil !h-auto !justify-start !whitespace-normal !py-2 !text-left" disabled={menunggu} onClick={()=>void kirim(k.label,k.isian)}>{k.label}</button>)}</div>}
           {p.sumber && <p className="mt-2 flex flex-wrap gap-x-3">{p.sumber.map(k=><Link key={k.href} href={k.href} className="tombol-tautan" onClick={()=>setS(v=>({...v,mini:true}))}>Buka {k.label}</Link>)}</p>}
           {p.topikId && topik.some(t=>t.id===p.topikId) && <button className="tombol-tautan mt-2" onClick={()=>setS(v=>({...v,topikId:p.topikId!,langkah:0,pandu:false}))}>Lihat langkah</button>}{p.saran && <div className="mt-2 flex flex-wrap gap-2">{p.saran.flatMap(id=>topik.filter(t=>t.id===id)).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}</div>)}{menunggu && <p role="status" data-leo-mengetik className="px-3 text-sm text-slate-500 motion-safe:animate-pulse">Leo sedang mengetik…</p>}</div>
         {!s.pesan.length && <div className="flex flex-wrap gap-2">{cariTopikLeo("",topik).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}

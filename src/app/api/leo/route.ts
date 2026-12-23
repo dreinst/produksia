@@ -43,6 +43,7 @@ export async function POST(request: Request) {
         topikTerakhir: typeof isi?.topikTerakhir === "string" ? isi.topikTerakhir : null,
         langkah: Number.isInteger(isi?.langkah) ? Math.max(0, Number(isi!.langkah)) : 0,
         sesudahSandi: isi?.sesudahSandi === true,
+        isian: isi?.isian,
         // halaman ditutup atau permintaannya dibatalkan: panggilan ke Kimi ikut berhenti dan tempatnya langsung kosong
         batal: request.signal,
         sesi: sesiPermintaan(penggunaSaatIni),

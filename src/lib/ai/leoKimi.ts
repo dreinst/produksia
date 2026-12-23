@@ -7,7 +7,7 @@
  * Prompt tidak memuat rahasia: kalaupun bocor, isinya hanya panduan yang memang boleh dilihat penanyanya.
  */
 import { memuatRahasia, menyentuhSandi, samarkan, tanpaPertanyaan } from "@/lib/ai/samarkan";
-import { bolehTanyaData, adaKonteksData, jawabData, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
+import { bolehTanyaData, adaKonteksData, jawabData, jawabIsian, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
 import { SYARAT_LEO } from "@/lib/ai/syaratLeo";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";
@@ -17,7 +17,7 @@ import { PEMBETULAN } from "@/lib/leoPilihan";
 import { menuBagian } from "@/lib/menu";
 
 /** `sesudahSandi`: jawaban Leo tepat sebelum ini soal sandi atau masuk akun, jadi pesannya mungkin berisi sandinya. */
-export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudahSandi?: boolean; batal?: AbortSignal; /** diisi rute: sumber sesi untuk alat baca data */ sesi?: SumberSesi };
+export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudahSandi?: boolean; batal?: AbortSignal; /** tombol tafsir yang ditekan; diperiksa server dan dijawab tanpa Kimi */ isian?: unknown; /** diisi rute: sumber sesi untuk alat baca data */ sesi?: SumberSesi };
 /** `cara` hanya untuk pengukuran: dijawab aturan, dijawab Kimi, atau kembali ke cara lama beserta alasannya. */
 export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string; tabel?: JawabanData["tabel"]; sumber?: JawabanData["sumber"]; pilihan?: JawabanData["pilihan"] };
 
@@ -310,6 +310,10 @@ export function pilihanUang(id: string[], topik: TopikLeo[], tanya: string): str
 
 /** Menjawab satu pertanyaan. `jatah` dipanggil hanya bila Kimi memang diperlukan. */
 export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: TanyaLeo, jatah: () => "menit" | "hari" | null = () => null): Promise<HasilLeo> {
+  if (p.isian !== undefined && p.isian !== null) {
+    const r = p.sesi && bolehTanyaData(pengguna) ? await jawabIsian(p.sesi, p.isian) : null;
+    return { ...(r ?? { teks: "Data itu tidak terbuka untuk akunmu.", cara: "data: tanpa hak" }), saran: [] };
+  }
   const j = jawabLeo(p.tanya, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
   // pemegang alat baca tidak diberi tahu "aku tidak melihat data transaksi"
   if (p.sesi && bolehTanyaData(pengguna)) j.teks = j.teks.replace("aku tidak melihat data transaksi", "aku bisa membaca angka Produksia tanpa mengubahnya").replace(/^Aku belum bisa membaca angka, tetapi kamu bisa melihatnya di halaman ini/, "Angkanya bisa kamu lihat di halaman ini");
