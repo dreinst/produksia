@@ -826,13 +826,9 @@ body {
 body:has([data-leo-tombol]) [data-isi-aplikasi] { padding-bottom: 5rem; }
 
 /* Panel Leo. Tinggi panel dan bilah simpan diukur di Leo.tsx, lalu halaman diberi ruang supaya semua isinya
-   bisa digulir keluar dari balik panel. Di layar lebar halamannya menepi, jadi panel tidak menutup apa pun. */
+   bisa digulir keluar dari balik panel. Lebar halaman tidak berubah saat panel dibuka. */
 [data-leo-panel] { bottom: calc(var(--leo-dasar, 0px) + 1rem); max-height: calc(100dvh - 6rem - var(--leo-dasar, 0px)); overflow-y: auto; }
 body:has([data-leo-panel]) [data-isi-aplikasi] { padding-bottom: calc(var(--leo-tinggi, 24rem) + var(--leo-dasar, 0px) + 2rem); }
-@media (min-width: 1700px) {
-  body:has([data-leo-panel]) [data-isi-aplikasi] { padding-bottom: 5rem; }
-  body:has([data-leo-panel]) [data-isi-aplikasi] > :not(header) { width: calc(100% - 26rem); margin-left: 0; }
-}
 
 /* Dialog pemeriksaan dan laci harus bisa ditekan penuh, jadi Leo menyingkir sampai dialognya ditutup. */
 body:has([aria-modal="true"]) :is([data-leo-panel], [data-leo-tombol]) { visibility: hidden; }

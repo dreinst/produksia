@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import Ikon from "@/komponen/ui/Ikon";
 import { cariTopikLeo, cocokHalaman, langkahUntukHalaman, panduanTepat, tawaranLeo, type TopikLeo } from "@/lib/leoCari";
 
 type Pesan = { dari: "kamu" | "leo"; teks: string; topikId?: string; saran?: string[] };
@@ -35,6 +34,12 @@ function gulirKe(e: HTMLElement, panel: HTMLElement | null) {
   if(l && k.right>l.left && k.left<l.right && k.bottom>l.top && k.top<l.bottom) e.scrollIntoView({behavior:"instant",block:"start"});
 }
 /** `topik` sudah disaring menurut hak di server (topikUntuk). */
+/** Maskot Leo. Hiasan saja, namanya sudah tertulis di sebelahnya. */
+function MaskotLeo({ukuran}: {ukuran: number}) {
+  // eslint-disable-next-line @next/next/no-img-element -- SVG kecil, tidak perlu dioptimalkan
+  return <img src="/logo/leo.svg" alt="" width={ukuran} height={ukuran} className="shrink-0"/>;
+}
+
 export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; penggunaId: string; kunciSesi: string}) {
   const router=useRouter(), path=usePathname();
   const [s,setS]=useState<Riwayat>(AWAL), [teks,setTeks]=useState("");
@@ -164,9 +169,9 @@ export default function Leo({topik, penggunaId, kunciSesi}: {topik: TopikLeo[]; 
     if(path!==tuju.rute) router.push(tuju.rute,{scroll:false});
   }
   return <>
-    {siap && <button ref={tombol} type="button" data-leo-tombol className={`tombol tombol-utama fixed right-4 z-[25] !h-12 !rounded-full !px-5 shadow-xl print:hidden ${s.buka?"!hidden":""}`} aria-expanded={s.buka} onClick={()=>setS(v=>({...v,buka:true}))}><Ikon nama="menu_book" className="!text-[20px]"/>Tanya Leo</button>}
+    {siap && <button ref={tombol} type="button" data-leo-tombol className={`tombol tombol-utama fixed right-4 z-[25] !h-12 !rounded-full !pl-2 !pr-5 shadow-xl print:hidden ${s.buka?"!hidden":""}`} aria-expanded={s.buka} onClick={()=>setS(v=>({...v,buka:true}))}><MaskotLeo ukuran={34}/>Tanya Leo</button>}
     {s.buka && <section ref={kotak} data-leo-panel aria-label="Panduan Leo" className="fixed right-4 z-[25] flex w-96 max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-orange-200 bg-white shadow-xl print:hidden" onKeyDown={e=>{if(e.key==="Escape")tutup();}}>
-      <div className="flex items-center gap-2 p-4 border-b"><b className="flex-1">Leo · Panduan Produksia</b><button className="tombol tombol-kecil" aria-label={s.mini?"Buka panel Leo":"Ciutkan Leo"} onClick={()=>setS(v=>({...v,mini:!v.mini}))}>{s.mini?"Buka":"Ciutkan"}</button><button aria-label="Tutup Leo" className="tombol tombol-kecil" onClick={tutup}>×</button></div>
+      <div className="flex items-center gap-2 p-4 border-b"><MaskotLeo ukuran={36}/><b className="flex-1">Leo · Panduan Produksia</b><button className="tombol tombol-kecil" aria-label={s.mini?"Buka panel Leo":"Ciutkan Leo"} onClick={()=>setS(v=>({...v,mini:!v.mini}))}>{s.mini?"Buka":"Ciutkan"}</button><button aria-label="Tutup Leo" className="tombol tombol-kecil" onClick={tutup}>×</button></div>
       {!s.mini && <div ref={obrolan} className="min-h-0 flex-1 p-4 space-y-3 max-h-[48dvh] overflow-y-auto">
         <p className="text-sm text-slate-500">Aku membantu cara memakai Produksia dari panduan, tanpa AI. Aku tidak melihat data transaksi.</p>
         <div role="log" aria-live="polite" className="space-y-3">{s.pesan.map((p,i)=><div key={i} data-dari={p.dari} className={`rounded-xl p-3 text-sm ${p.dari==="kamu"?"bg-orange-50":"bg-slate-50"}`}><b>{p.dari==="kamu"?"Kamu":"Leo"}</b><p>{p.teks}</p>{p.topikId && topik.some(t=>t.id===p.topikId) && <button className="tombol-tautan mt-2" onClick={()=>setS(v=>({...v,topikId:p.topikId!,langkah:0,pandu:false}))}>Lihat langkah</button>}{p.saran && <div className="mt-2 flex flex-wrap gap-2">{p.saran.flatMap(id=>topik.filter(t=>t.id===id)).map(t=><button key={t.id} className="tombol tombol-garis tombol-kecil" onClick={()=>pilih(t.id)}>{t.tanya}</button>)}</div>}</div>)}</div>
