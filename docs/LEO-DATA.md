@@ -10,7 +10,7 @@ Leo hanya menulis angka bila seluruh kalimat cocok dengan satu bentuk terdaftar 
 - Nama yang hanya sebagian cocok dijawab langsung bila calonnya satu di seluruh klien, vendor, acara, dan perusahaan. Jawabannya menulis nama lengkap. Calon yang lebih dari satu menjadi satu tombol per nama.
 - Nama perusahaan sendiri tidak dipadankan ke nama rekanan atau acara yang lebih panjang untuk jawaban langsung. Bila SMARA Night ada, "piutang acara SMARA" mendapat tombol untuk SMARA dan SMARA Night.
 - Kata jenis di depan nama perusahaan tidak boleh diabaikan. Bila tidak ada nama yang mirip, "piutang acara SMARA" berarti piutang SMARA yang dibatasi ke proyeknya, sedangkan "piutang klien SMARA" dan "utang vendor SMARA" ditolak.
-- "berapa klien SMARA" dan "piutang SMARA per klien" menanyakan klien milik SMARA, jadi aturan kata jenis tidak berlaku.
+- "piutang SMARA per klien" adalah pembagian menurut klien, jadi aturan kata jenis tidak berlaku.
 
 ## Arah utang
 
