@@ -308,10 +308,22 @@ export function pilihanUang(id: string[], topik: TopikLeo[], tanya: string): str
   return [...new Set([...id.slice(0, 2), ...disebut, ...id, ...lain])].filter((x) => topik.some((t) => t.id === x)).slice(0, 6);
 }
 
+const DATA_GAGAL = "Aku belum bisa membaca angkanya sekarang. Coba lagi sebentar lagi, atau buka halaman laporannya.";
+/** Galat di jalur data dijawab kalimat biasa. Yang dicatat hanya jenisnya, supaya isi pertanyaan tidak ikut tertulis. */
+async function amanData<T>(kerja: () => Promise<T>): Promise<T | { gagal: "galat" }> {
+  try {
+    return await kerja();
+  } catch (galat) {
+    console.error("[leo] data:", galat instanceof Error ? galat.name : "galat tidak dikenal");
+    return { gagal: "galat" };
+  }
+}
+
 /** Menjawab satu pertanyaan. `jatah` dipanggil hanya bila Kimi memang diperlukan. */
 export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: TanyaLeo, jatah: () => "menit" | "hari" | null = () => null): Promise<HasilLeo> {
   if (p.isian !== undefined && p.isian !== null) {
-    const r = p.sesi && bolehTanyaData(pengguna) ? await jawabIsian(p.sesi, p.isian) : null;
+    const r = p.sesi && bolehTanyaData(pengguna) ? await amanData(() => jawabIsian(p.sesi!, p.isian)) : null;
+    if (r && "gagal" in r) return { teks: DATA_GAGAL, saran: [], cara: `data: gagal ${r.gagal}` };
     return { ...(r ?? { teks: "Data itu tidak terbuka untuk akunmu.", cara: "data: tanpa hak" }), saran: [] };
   }
   const j = jawabLeo(p.tanya, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
@@ -328,13 +340,15 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   const sesi = p.sesi && bolehTanyaData(pengguna) ? p.sesi : null;
   const batasData = (b: "menit" | "hari"): HasilLeo => ({ teks: b === "menit" ? "Kamu bertanya terlalu cepat. Coba lagi semenit lagi." : "Jatah pertanyaan AI-mu hari ini habis. Buka halaman laporannya langsung.", saran: [], cara: "batas" });
   const data = async (): Promise<HasilLeo | null> => {
-    const r = await jawabData(sesi!, { tanya: p.tanya, batal: p.batal });
+    const r = await amanData(() => jawabData(sesi!, { tanya: p.tanya, batal: p.batal }));
     if (!r) return null;
-    if ("gagal" in r) return { teks: "Aku belum bisa membaca angkanya sekarang. Coba lagi sebentar lagi, atau buka halaman laporannya.", saran: cariTopikLeo(p.tanya, topik).slice(0, 2).map((t) => t.id), cara: `data: gagal ${r.gagal}` };
+    if ("gagal" in r) return { teks: DATA_GAGAL, saran: cariTopikLeo(p.tanya, topik).slice(0, 2).map((t) => t.id), cara: `data: gagal ${r.gagal}` };
     return { ...r, saran: [] };
   };
   // Satu pesan sesudah topik sandi hanya dibawa ke alat data bila jelas berupa pertanyaan angka, karena "kas 2024" pun bisa berarti sandinya.
-  const sudahData = !!sesi && (p.sesudahSandi ? KATA_TANYA.test(p.tanya) && tampakData(p.tanya) : j.maksud === "data" || tampakData(p.tanya, await adaKonteksData(sesi)));
+  const dikenali = !sesi ? false : await amanData(async () => (p.sesudahSandi ? KATA_TANYA.test(p.tanya) && tampakData(p.tanya) : j.maksud === "data" || tampakData(p.tanya, await adaKonteksData(sesi))));
+  if (typeof dikenali === "object") return { teks: DATA_GAGAL, saran: [], cara: "data: gagal galat" };
+  const sudahData = dikenali;
   if (sudahData) {
     const b = jatah();
     if (b) return batasData(b);
