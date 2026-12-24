@@ -165,7 +165,24 @@ async function utama() {
   balas = pilih({ alat: "laba_rugi", fokus: "laba", perusahaan: "smara", lanjut: true });
   assert.match((await tanya("PEMILIK", "kalau SMARA?")).teks, /SMARA, 1 sampai 30 November 2026/);
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
-  assert.match((await tanya("PEMILIK", "laba berapa")).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
+  // sesudah angka SMARA November, "laba berapa" bisa berarti lanjutannya, bisa pertanyaan baru; di percakapan baru artinya satu
+  const sambung = await tanya("PEMILIK", "laba berapa");
+  assert.ok(!/\d/.test(sambung.teks) && sambung.pilihan?.length === 2, `laba berapa: ${sambung.teks}`);
+  const baruSaja = (kunci: string): SumberSesi => ({ ...sesiUji("PEMILIK"), kunci: async () => kunci });
+  assert.match((await tanya("PEMILIK", "laba berapa", { sesi: baruSaja("uji-baru") })).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
+  // kalimat dari audit yang belum punya bentuk: tanpa angka, sampai bentuknya ditambahkan
+  for (const x of ["CV Lunas Semua masih ada tagihan gak", "Mega Rugi Show bakal rugi berapa", "utang acara Kirana Expo", "telat bayar berapa"]) { const h = await tanya("PEMILIK", x, { sesi: baruSaja(`uji-${x}`) }); assert.ok(!/Rp|\d/.test(h.teks), `${x}: ${h.teks}`); }
+  // "nya" mewarisi semuanya, arah utang mengikuti "kita", dan "berapa klien" meminta banyaknya
+  for (const [dulu, susulan, harap] of [
+    ["laba SMARA november 2026", "omzetnya?", /^Pendapatan akrual SMARA, 1 sampai 30 November 2026/], ["laba acara Kirana Expo", "biayanya?", /Kirana Expo.*Rp 95\.000\.000/], ["", "omzetnya?", /^(?!.*Rp)/], ["laba acara Kirana Expo", "stoknya?", /belum bisa kubaca dengan pasti/],
+    ["", "siapa utang terbesar kita", /^Utang terbesar/], ["", "siapa utang terbesar ke kita", /^Piutang terbesar/], ["", "utang ke kita berapa", /^Piutang /], ["", "utang kita berapa", /^Utang /],
+    ["", "berapa klien punya utang", /^(?!.*Rp).*: \d+ klien/], ["", "jumlah vendor yang belum dibayar", /^(?!.*Rp).*: \d+ vendor/], ["", "berapa klien", /^(?!.*\d)/], ["", "laba production november 2026", /^(?!.*\d)/], ["", "laba fiskal 2026", /^(?!.*Rp)/], ["", "laba sebelum pajak 2026", /^(?!.*Rp)/],
+  ] as [string, string, RegExp][]) {
+    const sesi = baruSaja(`uji-susul-${dulu}-${susulan}`);
+    if (dulu) await tanya("PEMILIK", dulu, { sesi });
+    const { teks } = await tanya("PEMILIK", susulan, { sesi });
+    assert.match(teks, harap, `${dulu} >> ${susulan} => ${teks}`);
+  }
 
   // nama dicari di klien, vendor, dan acara
   for (const [t, p, harap] of [
