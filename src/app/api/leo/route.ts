@@ -3,6 +3,7 @@ import { topikUntuk } from "@/lib/leo";
 import { kimiAktif } from "@/lib/ai/kimi";
 import { pakaiJatah } from "@/lib/ai/batasLeo";
 import { jawabLeoAi } from "@/lib/ai/leoKimi";
+import { sesiPermintaan } from "@/lib/ai/leoData";
 
 const TANPA_SIMPAN = { "Cache-Control": "private, no-store" };
 const galat = (status: number, pesan: string) => Response.json({ ok: false, galat: pesan }, { status, headers: TANPA_SIMPAN });
@@ -37,11 +38,13 @@ export async function POST(request: Request) {
         topikTerakhir: typeof isi?.topikTerakhir === "string" ? isi.topikTerakhir : null,
         langkah: Number.isInteger(isi?.langkah) ? Math.max(0, Number(isi!.langkah)) : 0,
         sesudahSandi: isi?.sesudahSandi === true,
+        isian: isi?.isian,
         batal: request.signal,
+        sesi: sesiPermintaan(penggunaSaatIni),
       },
       () => pakaiJatah(pengguna.id),
     );
-    return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran }, { headers: TANPA_SIMPAN });
+    return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran, tabel: hasil.tabel, sumber: hasil.sumber, pilihan: hasil.pilihan }, { headers: TANPA_SIMPAN });
   } catch (kesalahan) {
     console.error("[leo]", kesalahan instanceof Error ? kesalahan.name : "galat tidak dikenal");
     return galat(500, "Terjadi kesalahan. Coba lagi.");

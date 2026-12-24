@@ -212,6 +212,28 @@ Pada `if(path!==tuju.rute) router.push(tuju.rute,{scroll:false});`
 Langkah di halaman dokumen: dokumennya dipilih pengguna sendiri, jadi antar ke daftarnya saja.
 ```
 
+### Pilihan
+
+Pada `type Pilihan = { label: string; isian: object };`
+
+```text
+Pertanyaan siap tekan dari server, misalnya periode yang mungkin dimaksud.
+```
+
+Pada `type Pilihan = { label: string; isian: object };`
+
+```text
+`isian` dibuat dan diperiksa server; di sini hanya disimpan dan dikirim kembali.
+```
+
+### tabelSah
+
+Pada `function tabelSah(x: unknown): Tabel | undefined {`
+
+```text
+Tabel dan tautan dari server atau dari penyimpanan tab: bentuk yang tidak dikenal dibuang, tautan hanya ke dalam aplikasi.
+```
+
 ## src/lib/ai/batasLeo.ts
 
 ### MENIT
@@ -525,6 +547,60 @@ Pada `const tawarkan = (h: HasilLeo): HasilLeo => (TIDAK_YAKIN.has(j.maksud) && 
 
 ```text
 topik pilihan Kimi yang tidak ditemukan pencarian kata tetap ditawarkan paling depan
+```
+
+### TanyaLeo
+
+Pada `export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudah`
+
+```text
+tombol tafsir yang ditekan; diperiksa server dan dijawab tanpa Kimi
+```
+
+Pada `export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudah`
+
+```text
+diisi rute: sumber sesi untuk alat baca data
+```
+
+### amanData
+
+Pada `async function amanData<T>(kerja: () => Promise<T>): Promise<T | { gagal: "galat" }> {`
+
+```text
+Galat di jalur data dijawab kalimat biasa. Yang dicatat hanya jenisnya, supaya isi pertanyaan tidak ikut tertulis.
+```
+
+### jawabLeoAi
+
+Pada `if (p.sesi && bolehTanyaData(pengguna)) j.teks = j.teks.replace("aku tidak melihat data transaksi", "aku bisa `
+
+```text
+pemegang alat baca tidak diberi tahu "aku tidak melihat data transaksi"
+```
+
+### jawabLeoAi > sesi
+
+Pada `const sesi = p.sesi && bolehTanyaData(pengguna) ? p.sesi : null;`
+
+```text
+Superadmin dan Pemilik: pertanyaan angka dijawab dari alat baca. null berarti ternyata bukan pertanyaan data.
+```
+
+### jawabLeoAi
+
+Pada `if (sesi && (!p.sesudahSandi || KATA_TANYA.test(p.tanya))) {`
+
+```text
+Kalimat yang ada di daftar bentuk dijawab tanpa Kimi, jadi tidak memakai jatah dan tetap jalan saat Kimi mati.
+```
+
+### jawabLeoAi > dikenali
+
+Pada `const dikenali = !sesi ? false : await amanData(async () => (p.sesudahSandi ? KATA_TANYA.test(p.tanya) && tamp`
+
+```text
+Satu pesan sesudah topik sandi hanya dibawa ke alat data bila jelas berupa pertanyaan angka, karena "kas 2024" pun bisa berarti sandinya.
 ```
 
 ## src/lib/ai/syaratLeo.ts
@@ -1449,4 +1525,990 @@ Pada `export const arahBerlawanan = (tanya: UangDitanya, topik: ArahUang): boole
 
 ```text
 true bila mengikuti topik itu akan mencatat uang ke arah atau pihak yang salah.
+```
+
+## src/lib/ai/leoData.ts
+
+### Berkas
+
+```text
+Leo menjawab pertanyaan data, khusus Superadmin dan Pemilik. Angka langsung hanya keluar untuk kalimat yang terurai utuh
+menjadi salah satu bentuk di bentukData.ts; alat dan isiannya diambil dari bentuk itu, tanpa Kimi. Kalimat lain
+diserahkan ke Kimi hanya untuk dikenali jenisnya dan halaman mana yang tepat, lalu dijawab dengan tautan tanpa angka.
+Server memeriksa hak di tiap alat. Hasil alat tidak pernah dikirim ke Kimi, jadi perintah yang tertulis di nama barang
+atau klien tidak punya pembaca, dan tidak ada angka yang bisa dikarang model.
+```
+
+### Jalan
+
+Pada `export type Jalan = { alat: NamaAlat; fokus: string; cari: string; pt: string | null; dari: string; sampai: st`
+
+```text
+Pembacaan alat yang terjadi, untuk uji.
+```
+
+### IsianData
+
+Pada `export type IsianData = { alat: NamaAlat; fokus: string; perusahaan: string; cari: string; status: string; bas`
+
+```text
+Tafsir lengkap di balik satu tombol. Diperiksa ulang oleh server saat ditekan dan tidak dibaca sebagai kalimat.
+```
+
+### JawabanData
+
+Pada `export type JawabanData = { teks: string; tabel?: TabelLeo; sumber?: { label: string; href: string }[];`
+
+```text
+tafsir yang mungkin dimaksud, siap ditekan
+```
+
+Pada `export type JawabanData = { teks: string; tabel?: TabelLeo; sumber?: { label: string; href: string }[];`
+
+```text
+pembacaan alat yang terjadi, untuk uji; tidak dikirim ke browser
+```
+
+### BENDA
+
+Pada `const BENDA = /\b(laba|rugi|labanya|untung|keuntungan|profit|cuan|omzet|omset|pendapatan|pemasukan|pengeluaran`
+
+```text
+---------- mengenali pertanyaan data ----------
+```
+
+### UKURAN_AWAL
+
+Pada `const UKURAN_AWAL = /^(total |jumlah |nilai |sisa )?(laba|untung|omzet|omset|pendapatan|saldo|piutang|h?utang|`
+
+```text
+"saldo bank", "piutang Kala Cemara": ukuran disebut lebih dulu tanpa kata tanya. Kimi yang memutuskan bila ternyata soal cara.
+```
+
+### SOAL_PANDUAN
+
+Pada `const SOAL_PANDUAN = /^(laba rugi|harga pokok|kas (masuk|keluar|kecil)|target forecast|penjualan tunai|piutang`
+
+```text
+Nama halaman atau kejadian yang lebih mungkin menanyakan panduan.
+```
+
+### tampakData
+
+Pada `if (/\b(perlu|menunggu|nunggu|butuh|harus)( di| aku| saya| kita)* ?(setujui|acc|approve)\b/.test(s) && /\b(ber`
+
+```text
+"perlu aku setujui ada berapa" menanyakan antreannya, bukan cara menyetujui
+```
+
+Pada `return adaKonteks && s.split(" ").length <= 7 && (adaPeriode || MINTA.test(s) || /\bper\b|^(kalau|kalo|terus|t`
+
+```text
+"kalau bulan lalu?" dan "yang paling kecil?" melanjutkan pertanyaan data sebelumnya
+```
+
+### Cakupan
+
+Pada `type Cakupan = { panggilan: Panggilan; periode: PeriodeData[];`
+
+```text
+---------- konteks pertanyaan lanjutan ----------
+```
+
+Pada `type Cakupan = { panggilan: Panggilan; periode: PeriodeData[];`
+
+```text
+Yang diingat hanya cakupan pertanyaan data terakhir (ukuran, perusahaan, nama, waktu), per sesi masuk, di memori server,
+juga bila pertanyaan itu ditolak atau dijawab dengan tombol. Gunanya hanya mengisi tombol untuk pertanyaan susulan. Teks
+percakapan tidak disimpan dan tidak dikirim. Hilang sendiri sesudah lima belas menit atau saat server dimulai ulang.
+```
+
+Pada `type Cakupan = { panggilan: Panggilan; periode: PeriodeData[];`
+
+```text
+ukurannya tidak terbaca, jadi hanya perusahaan dan waktunya yang bisa diteruskan
+```
+
+### Konteks
+
+Pada `type Konteks = {`
+
+```text
+lebih dari satu bila pertanyaannya sendiri punya beberapa tafsir
+```
+
+Pada `type Konteks = {`
+
+```text
+dasar kas atau akrual yang ditulis penanya
+```
+
+### konteksBasi
+
+Pada `const konteksBasi = (kunci: string): boolean => konteks.has(kunci) && !ambilKonteks(kunci);`
+
+```text
+Pernah ada pertanyaan data di percakapan ini, tetapi sudah lama atau cakupan yang terakhir tidak jelas.
+```
+
+### JENIS
+
+Pada `const JENIS = ["data", "bukan_data", "rahasia", "ubah", "aturan", "tidak_ada"] as const;`
+
+```text
+---------- permintaan ke Kimi ----------
+```
+
+### Panggilan
+
+Pada `type Panggilan = ParamAlat & { alat: NamaAlat; perusahaan: string; banding: (typeof BANDING)[number]; bagi: (t`
+
+```text
+perusahaan yang disebut untuk dibandingkan
+```
+
+Pada `type Panggilan = ParamAlat & { alat: NamaAlat; perusahaan: string; banding: (typeof BANDING)[number]; bagi: (t`
+
+```text
+perusahaannya dijajarkan dengan "dan", tidak dibandingkan
+```
+
+Pada `type Panggilan = ParamAlat & { alat: NamaAlat; perusahaan: string; banding: (typeof BANDING)[number]; bagi: (t`
+
+```text
+hanya bulan atau perusahaan yang rugi, atau yang untung
+```
+
+### bacaIsian
+
+Pada `export function bacaIsian(v: unknown, h: HakBaca, kini: string): { c: Panggilan; periode: PeriodeData[] } | nu`
+
+```text
+Isian tombol datang dari peramban, jadi satu nilai saja di luar daftarnya membuat semuanya ditolak.
+```
+
+### bacaPilihan
+
+Pada `export function bacaPilihan(isi: string): { jenis: (typeof JENIS)[number]; alat: NamaAlat } | null {`
+
+```text
+Keluaran Kimi tidak dipercaya: yang di luar daftar ditolak.
+```
+
+### Perusahaan
+
+Pada `type Perusahaan = { id: string; nama: string };`
+
+```text
+---------- menjalankan alat ----------
+```
+
+### HakBaca
+
+Pada `export type HakBaca = { daftar: Perusahaan[]; bolehGabungan: boolean; aktif: string | null };`
+
+```text
+Yang boleh dibaca penanya, dihitung ulang dari basis data.
+```
+
+### SumberSesi
+
+Pada `export type SumberSesi = { pengguna: () => Promise<PenggunaSesi | null>; aktif: () => Promise<string | null>;`
+
+```text
+pembeda konteks lanjutan: satu sesi masuk
+```
+
+### jalankanAlat
+
+Pada `export async function jalankanAlat(sesi: SumberSesi, klien: PrismaClient, alat: NamaAlat, p: ParamAlat, perusa`
+
+```text
+Satu alat, satu perusahaan, satu periode. Hak dan perusahaan selalu diperiksa di sini, bukan hanya di awal percakapan.
+```
+
+### bacaSaja
+
+Pada `export const bacaSaja = <T,>(kerja: (klien: PrismaClient) => Promise<T>): Promise<T> =>`
+
+```text
+Transaksi hanya baca: PostgreSQL sendiri yang menolak tulisan, dan kueri yang lama dihentikan.
+```
+
+### SEUMUR
+
+Pada `const SEUMUR = new Set<NamaAlat>(["proyek", "laba_proyek"]);`
+
+```text
+Alat proyek menghitung seumur proyeknya bila periodenya tidak disebut.
+```
+
+### Tolak
+
+Pada `type Tolak = { alasan: string;`
+
+```text
+periode yang mungkin dimaksud
+```
+
+Pada `type Tolak = { alasan: string;`
+
+```text
+cara baca kalimat waktunya; satu isi bisa dua periode yang dibandingkan
+```
+
+### HasilPeriode
+
+Pada `export type HasilPeriode = { xs: PeriodeData[];`
+
+```text
+periode sebelum dipecah per bulan atau diberi pembanding
+```
+
+### tidakYakin
+
+Pada `const tidakYakin = (w: Waktu): Tolak => ({ alasan: w.calon?.length ? "Waktunya bisa dibaca lebih dari satu car`
+
+```text
+Tombolnya hanya cara baca kalimat itu sendiri. Periode umum yang tidak ditanya tidak ditawarkan.
+```
+
+### pilihPeriode
+
+Pada `export function pilihPeriode(c: Panggilan, w: Waktu, kini: string): HasilPeriode {`
+
+```text
+Periode yang dipakai alat, dari yang paling lama, dibaca dari tulisan penanya. Bila tidak cocok dengan kemampuan
+alatnya, hasilnya penolakan beserta periode yang bisa: tidak ada periode pengganti yang dipakai diam-diam.
+```
+
+### pilihPeriode > mulaiNanti
+
+Pada `const mulaiNanti = c.alat === "proyek" && /^(jumlah|kontrak|anggaran|margin|margin_persen)$/.test(c.fokus);`
+
+```text
+acara yang mulai bulan depan sudah tercatat; transaksi dan saldonya belum
+```
+
+### pilihPeriode > xs > sampai
+
+Pada `` const sampai = x.bentuk === "awal" ? new Date(Date.parse(`${x.dari}T00:00:00Z`) - 86_400_000).toISOString().sl ``
+
+```text
+saldo awal tahun sama dengan saldo akhir hari sebelumnya
+```
+
+### pilihPeriode
+
+Pada `if (ws.length > 1 && (c.bagi === "perusahaan" || c.daftar)) return { alasan: "Rinciannya hanya bisa kutampilka`
+
+```text
+satu tabel hanya untuk satu periode
+```
+
+### gabungTotal
+
+Pada `function gabungTotal(w: Waktu, s: string, kini: string): Waktu {`
+
+```text
+Beberapa periode bersambung yang diminta totalnya menjadi satu rentang.
+```
+
+Pada `return { ...w, periode: [{ ...satu, bentuk: "rentang", induk: satu }], kata: w.kata.map((t, i) => (t.k === "da`
+
+```text
+"dan" di antara bulan yang dijumlahkan ikut terpakai
+```
+
+### kecil
+
+Pada `const kecil = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);`
+
+```text
+---------- menulis jawaban ----------
+```
+
+### sebut
+
+Pada `const sebut = (f: Fakta) => {`
+
+```text
+"faktur belum lunas 14 faktur" ditulis "14 faktur belum lunas"
+```
+
+### selisih > beda
+
+Pada `const beda = D(baru.angka).minus(lama.angka), rugi = baru.angka < 0 || lama.angka < 0, arah = beda.gt(0) ? (ru`
+
+```text
+"naik" di sebelah angka rugi mudah disalahartikan sebagai ruginya yang naik
+```
+
+### selisih > persen
+
+Pada `` const persen = lama.angka > 0 ? ` (${format(beda.abs().div(lama.angka).mul(100).toDecimalPlaces(1))}%)` : ""; ``
+
+```text
+persentase dari dasar nol atau minus menyesatkan, jadi hanya disebut bila dasarnya untung
+```
+
+### HasilAlat
+
+Pada `type HasilAlat = { kalimat: string[]; catatan: string[]; tabel?: TabelLeo; sumber: { label: string; href: stri`
+
+```text
+ukuran, dasar, tanggal, dan perusahaan, tanpa angkanya
+```
+
+Pada `type HasilAlat = { kalimat: string[]; catatan: string[]; tabel?: TabelLeo; sumber: { label: string; href: stri`
+
+```text
+ada angka yang bisa ditampilkan
+```
+
+### kerjakan > perBulan
+
+Pada `const perBulan = !perPt && c.bagi === "bulan" && jalan.length > 2;`
+
+```text
+per bulan: tautannya untuk seluruh rentang, bukan bulan terakhirnya saja
+```
+
+### kerjakan
+
+Pada `if (waktunya.bawaan && sifat.waktu === "rentang" && !SEUMUR.has(c.alat)) catatan.push("Periodenya tidak disebu`
+
+```text
+tahun berjalan hanya dipakai bila penanya memang tidak menyebut waktu, dan itu dikatakan
+```
+
+### kerjakan > terang
+
+Pada `const terang = (label: string) => {`
+
+```text
+Tiap angka menyebut dasarnya. Nama dan status yang menyaring ikut disebut bila labelnya belum memuatnya.
+```
+
+### kerjakan
+
+Pada `if (perPt || ((hasil.length > 2 || c.syarat) && c.bagi === "bulan")) {`
+
+```text
+per bulan atau per perusahaan: sebut yang paling atas, lalu tabelnya
+```
+
+### kerjakan > barisnya
+
+Pada `const barisnya = perPt ? [...xs.map((x) => [x.nama, x.teks]), ...(c.antara ? hasil.filter((x) => !xs.some((y) `
+
+```text
+tabel bulan urut waktu dan lengkap; bulan tanpa transaksi tetap tampak
+```
+
+### kerjakan > kosongnya
+
+Pada `const kosongnya = perPt ? hasil.filter((x) => !xs.some((y) => y.nama === x.label)).map((x) => x.label) : [], b`
+
+```text
+perusahaan yang ditanyakan tetapi tidak punya transaksi ikut disebut, supaya "terkecil" tidak menyesatkan
+```
+
+### kerjakan > kena
+
+Pada `const kena = isi.filter((x) => (c.syarat === "rugi" ? x.nilai < 0 : x.nilai > 0)), apa = perPt ? "perusahaan" `
+
+```text
+semua yang rugi (atau untung) disebut menurut urutan waktunya, tidak hanya yang paling besar
+```
+
+### kerjakan > banyaknya
+
+Pada `const banyaknya = c.alat === "proyek" && c.fokus === "jumlah";`
+
+```text
+yang ditanya acara apa saja: banyaknya dulu, baru nilainya
+```
+
+### kerjakan
+
+Pada `` if (polos || (c.cari && xs.length === 1)) return { kalimat: [angka, ...(xs.length > 5 ? [`Yang tampil 5 dari $ ``
+
+```text
+satu nama yang dicari sudah terjawab oleh angkanya
+```
+
+### kerjakan > hitungan
+
+Pada `const hitungan = REKANAN.has(c.alat) && c.fokus.startsWith("jumlah_"), pendamping = akhir.isi.pendamping.filte`
+
+```text
+"berapa klien yang belum bayar" meminta banyaknya, jadi rupiahnya tidak ikut
+```
+
+### Cocok
+
+Pada `type Cocok = Map<JenisNama, { nama: string; pt?: string }[]>;`
+
+```text
+---------- nama ----------
+```
+
+### ALAT_NAMA
+
+Pada `const ALAT_NAMA: [JenisNama, NamaAlat[]][] = [["klien", ["piutang", "penjualan"]], ["vendor", ["utang", "pembe`
+
+```text
+Alat yang dipakai untuk memeriksa hak membaca nama jenis itu.
+```
+
+### CARI_SENDIRI
+
+Pada `const CARI_SENDIRI = new Set<NamaAlat>(["rancangan", "vendor_barang", "saldo_kas"]);`
+
+```text
+Alat yang mencari namanya sendiri dan mengaku bila tidak ada.
+```
+
+### sekata
+
+Pada `const sekata = (nama: string, cari: string) => { const utuh = pecahNama(nama); return pecahNama(cari).every((k`
+
+```text
+Potongan nama baru dipercaya sejak lima huruf: "jam" tidak berarti Jamuan, "kira" tidak berarti Kirana.
+```
+
+### bacaNama
+
+Pada `async function bacaNama(klien: PrismaClient, pengguna: PenggunaSesi, h: HakBaca, cari: string): Promise<Cocok>`
+
+```text
+Mencari satu nama di semua jenis yang boleh dibaca penanya.
+```
+
+### KATA_UMUM
+
+Pada `const KATA_UMUM = new Set("production productions produksi event events organizer eo music musik food foods me`
+
+```text
+Kata di nama perusahaan yang juga kata sehari-hari atau nama jenis usaha. Sendirian, kata ini tidak menunjuk perusahaan mana pun.
+```
+
+### sebutPerusahaan
+
+Pada `function sebutPerusahaan(kata: Waktu["kata"], h: HakBaca): Map<number, string> {`
+
+```text
+Kata di pertanyaan yang menyebut perusahaan sendiri, misalnya "SMARA" atau "d'pro".
+```
+
+### sebutPerusahaan > pendek
+
+Pada `const pendek = nama[0]?.length === 1 ? 4 : 5, awalan = (k: string, n: number) => k.length >= n && utuh.startsW`
+
+```text
+"dpro" cukup empat huruf karena huruf depannya sendiri sudah khas; "saha" belum tentu Sahara
+```
+
+### Calon
+
+Pada `type Calon = { c: Panggilan; nama: string[]; w: Waktu; ragu?: boolean; mirip?: boolean };`
+
+```text
+---------- tafsir ----------
+```
+
+### isianDari
+
+Pada `function isianDari(c: Panggilan, hp: Exclude<HasilPeriode, Tolak>, h: HakBaca): IsianData {`
+
+```text
+Isian tombol: semua yang tadinya bawaan ditulis tegas, supaya artinya tidak berubah saat ditekan.
+```
+
+### cakupanDari
+
+Pada `const cakupanDari = (x: Siap, h: HakBaca): Cakupan => ({ panggilan: x.c.perusahaan === "aktif" && !x.c.antara `
+
+```text
+Perusahaannya ditulis dengan id, supaya tidak ikut berganti saat penanya berpindah perusahaan.
+```
+
+### susunPilihan
+
+Pada `async function susunPilihan(sesi: SumberSesi, klien: PrismaClient, h: HakBaca, calon: Calon[], kini: string, k`
+
+```text
+Paling banyak tiga tombol. Tiap tafsir dijalankan dulu, jadi yang ditawarkan pasti punya angka.
+```
+
+### jawabSiap
+
+Pada `simpanKonteks(kunci, { cakupan: siap.map((x) => cakupanDari(x, h)), dasar });`
+
+```text
+yang diingat periode yang ditanya, sebelum dipecah per bulan atau ditambah pembandingnya
+```
+
+### bacaTercatat
+
+Pada `async function bacaTercatat(pengguna: PenggunaSesi, h: HakBaca, panggilan: Panggilan[], kerja: (klien: PrismaC`
+
+```text
+Catatan wajib tersimpan sebelum datanya dibaca; isinya hanya alat dan perusahaan, tanpa isi percakapan.
+```
+
+### jenisCari
+
+Pada `const jenisCari = (c: Pick<Panggilan, "alat" | "fokus">): JenisNama | undefined => ({ laba_rugi: "akun", piuta`
+
+```text
+Jenis nama yang dicari satu panggilan.
+```
+
+### jawabIsian
+
+Pada `export async function jawabIsian(sesi: SumberSesi, isian: unknown, kini = hariIniWib()): Promise<JawabanData |`
+
+```text
+Tombol tafsir ditekan: isiannya diperiksa lalu dijalankan, tanpa Kimi dan tanpa membaca kalimat.
+```
+
+### tautanBila
+
+Pada `const tautanBila = (pengguna: PenggunaSesi, hak: readonly string[], label: string, href: string) => (hak.every`
+
+```text
+---------- kalimat menjadi angka ----------
+```
+
+### halamanAlat
+
+Pada `function halamanAlat(pengguna: PenggunaSesi, h: HakBaca, alat: NamaAlat, w: Waktu, kini: string) {`
+
+```text
+Halaman alatnya, tanpa menjalankan alat itu, dan hanya bagi yang boleh membukanya.
+```
+
+### waktuPas
+
+Pada `const waktuPas = (b: Terbaca, w: Waktu, x: Kalimat, warisan = false): boolean => {`
+
+```text
+Banyaknya waktu di kalimat harus sama dengan yang dibutuhkan bentuknya; satu waktu yang tidak terpakai membatalkannya.
+```
+
+Pada `if (n === 1 && b.isi.every((i) => !i.waktu && (SIFAT[i.alat].waktu === "titik" ? w.periode[0].bentuk === "rent`
+
+```text
+"utang september sampai desember" dan "laba per februari": keadaan punya satu tanggal, gerak punya awal dan akhir
+```
+
+Pada `if (n === 1 && b.isi.some((i) => i.bagi === "bulan") && w.periode[0].dari.slice(0, 7) === w.periode[0].sampai.`
+
+```text
+"terbesar bulan ini bulan apa": satu bulan tidak punya bulan yang dibandingkan
+```
+
+### ujung
+
+Pada `const ujung = (p: SatuWaktu): string => (p.bentuk === "sampai" ? [p.sampai, p.penuh ?? "", p.induk.penuh ?? p.`
+
+```text
+Akhir yang ditulis penanya, walau belum tiba: "sampai akhir bulan ini" berakhir tanggal 31.
+```
+
+### tambahTahun
+
+Pada `const tambahTahun = (iso: string, n: number): string => {`
+
+```text
+Tanggal yang sama beberapa tahun kemudian; akhir bulan tetap akhir bulan.
+```
+
+### terdekat
+
+Pada `function terdekat(w: Waktu, kini: string): Waktu[] {`
+
+```text
+Jatuh tempo pada bulan tanpa tahun: tahun yang bulannya paling dekat dengan hari ini, ke depan atau ke belakang. Yang sama jauh dikembalikan dua-duanya.
+```
+
+### waktuUntuk
+
+Pada `function waktuUntuk(i: Isi, w: Waktu, kini: string): Waktu | null {`
+
+```text
+Waktu menurut arti bentuknya. null bila waktu itu tidak bisa berarti satu hal saja.
+```
+
+### waktuUntuk > akhir
+
+Pada `const akhir = ujung(p), dari = p.bentuk === "sampai" || (i.waktu === "mau" && p.dari < kini && !(p.terdekat &&`
+
+```text
+"yang harus dibayar oktober" di bulan Desember: Oktober yang baru lewat, jadi seluruh bulannya
+```
+
+### POTONG
+
+Pada `const POTONG = (x: Kalimat, dari: number, sampai = x.tok.length): Kalimat => { const tok = x.tok.slice(dari, s`
+
+```text
+---------- pertanyaan susulan ----------
+```
+
+### YANG_DITUNJUK
+
+Pada `const YANG_DITUNJUK: Record<string, JenisNama> = { acara: "acara", klien: "klien", vendor: "vendor", barang: "`
+
+```text
+Yang ditunjuk "itu": "acara itu" hanya sah bila pertanyaan sebelumnya memang soal satu acara.
+```
+
+### Rujukan
+
+Pada `type Rujukan = {`
+
+```text
+kalimat tanpa kata tunjuknya
+```
+
+Pada `type Rujukan = {`
+
+```text
+"acara itu" dan sejenisnya
+```
+
+### NYA_BIASA
+
+Pada `const NYA_BIASA = new Set("punya hanya biasanya akhirnya sebenarnya seharusnya harusnya semestinya mestinya ru`
+
+```text
+Berakhiran "nya" tetapi memang satu kata. Kata lain yang berakhiran "nya" selalu dianggap menunjuk ke pertanyaan sebelumnya.
+```
+
+### KATA_SEBAB
+
+Pada `const KATA_SEBAB = new Set("kenapa mengapa knp kok bisa jadi turun naik menurun meningkat anjlok merosot jeblo`
+
+```text
+Kata tanya sebab dan arah. Kalimatnya tetap ditolak, tetapi tanpa kata ini ukuran dan cakupannya bisa dibaca untuk susulannya.
+```
+
+### bacaRujukan
+
+Pada `function bacaRujukan(x: Kalimat, w: Waktu, jenisLalu?: JenisNama): Rujukan {`
+
+```text
+Memisahkan kata tunjuk ("itu", "tadi", "yang sama") dan benda yang ditunjuknya dari kalimat.
+```
+
+Pada `if (berNya(w.kata[t.a].k) && jenisLalu && YANG_DITUNJUK[t.k] === jenisLalu) { jenis.push(YANG_DITUNJUK[t.k]); `
+
+```text
+"acaranya" sesudah "laba Kirana Expo" acara itu; sesudah "laba SMARA" acara-acara milik SMARA
+```
+
+### Susulan
+
+Pada `type Susulan = {`
+
+```text
+kalimat utuh sesudah yang diwarisi ditulis kembali
+```
+
+### TENTANG_BENDA
+
+Pada `const TENTANG_BENDA: ReadonlySet<string> = new Set(["stok", "vendor_barang", "rancangan", "menunggu_persetujua`
+
+```text
+Alat yang menjawab tentang benda atau dokumen, tidak tentang keuangan perusahaan.
+```
+
+### gantiSatuHal
+
+Pada `function gantiSatuHal(x: Kalimat, w: Waktu, lalu: Warisan, kini: string): { c: Panggilan; w: Waktu } | null {`
+
+```text
+"kalau bulan lalu?", "kalau SMARA?", "per bulan?", "terkecil?": mengubah satu hal, selebihnya sama dengan pertanyaan sebelumnya.
+```
+
+### gantiSatuHal > [p]
+
+Pada `const [p] = lama.periode;`
+
+```text
+"bulan lalu" sesudah "laba oktober" bisa September atau November; yang ditawarkan menurut hari ini, dan tombolnya menulis bulannya
+```
+
+### gantiSatuHal
+
+Pada `if (urut) return (c.daftar || c.bagi !== "tidak") && !c.syarat && c.fokus !== "rugi" ? { c: { ...c, urut: urut`
+
+```text
+sesudah "bulan yang rugi", "yang terbesar" bisa rugi terbesar, bisa laba terbesar
+```
+
+### wariskan
+
+Pada `function wariskan(r: Rujukan, w: Waktu, lalu: Warisan): Susulan | null {`
+
+```text
+"omzetnya?", "kalau biaya november?", "piutangnya berapa?": ukurannya baru, sedangkan perusahaan, nama, waktu, dasar, dan
+pembagiannya diambil dari pertanyaan sebelumnya. Kalimatnya disusun utuh lalu dicocokkan lagi ke daftar bentuk, jadi yang
+tidak punya bentuk ("saldo kas acara Kirana Expo") tidak bisa dijawab. null berarti warisannya tidak bisa dipakai utuh.
+```
+
+### wariskan > menyambung
+
+Pada `const menyambung = /^(?:yang|jatuh tempo|harus|akan)(?: |$)/.test(x.s) && REKANAN.has(c.alat);`
+
+```text
+"yang jatuh tempo minggu ini?" sesudah utang
+```
+
+### wariskan
+
+Pada `if (!pakaiW && lalu.periode.length && b.isi.some((i) => SIFAT[i.alat].waktu !== SIFAT[c.alat].waktu && (SIFAT[`
+
+```text
+keadaan satu tanggal atau rentang jatuh tempo tidak bisa menjadi periode laba, dan sebaliknya saldo tidak punya jatuh tempo
+```
+
+Pada `if (b.isi.some((y) => y.alat !== c.alat && (TENTANG_BENDA.has(c.alat) || (c.daftar && (REKANAN.has(c.alat) || `
+
+```text
+"marginnya?" sesudah stok atau rancangan menunjuk bendanya, dan "utangnya?" sesudah daftar klien menunjuk kliennya
+```
+
+Pada `if (c.daftar) { if (!(REKANAN.has(c.alat) && REKANAN.has(i.alat) && i.fokus === "total") || pakaiW) return nul`
+
+```text
+utang dan piutang berpasangan: "terus piutangnya?" sesudah utang yang jatuh tempo minggu ini tetap yang jatuh tempo minggu ini
+```
+
+### waktuTertulis
+
+Pada `const waktuTertulis = (lalu: Warisan, w: Waktu, pakaiW: boolean): Waktu => (pakaiW ? w : { ...waktuDari(lalu.p`
+
+```text
+Waktu pertanyaan sebelumnya, seolah-olah ditulis lagi.
+```
+
+### SATU_AKUN
+
+Pada `const SATU_AKUN = "biaya: satu akun";`
+
+```text
+Bentuk yang isinya hanya nama jenis biaya, jadi paling mudah tertukar dengan kalimat lain.
+```
+
+### jawabBentuk
+
+Pada `export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hariIniWib()): Promise<JawabanData`
+
+```text
+Menjawab kalimat yang ada di daftar bentuk, dan menolak yang tidak pernah boleh dijawab. Tidak memakai Kimi.
+null berarti kalimatnya di luar daftar.
+```
+
+### jawabBentuk > waktuItu
+
+Pada `let waktuItu = "";`
+
+```text
+"di bulan yang sama" menunjuk seperti "di bulan itu"; waktunya selalu diambil dari cakupan yang diingat
+```
+
+### jawabBentuk > lambang
+
+Pada `const lambang = [...tanya.toLowerCase().matchAll(/([\p{L}\d]*)\s*[+&=<>*]\s*([\p{L}\d]*)/gu)], utuh = (b: Terb`
+
+```text
+"omzet + SMARA": tanda hubung hilang saat kalimat dipecah menjadi kata, jadi hanya boleh berada di dalam nama ("Andi & Sari")
+```
+
+### jawabBentuk > bacaBertumpuk
+
+Pada `async function bacaBertumpuk(pakai: (k: string) => boolean): Promise<{ bertumpuk: Bacaan[]; lebihPanjang: bool`
+
+```text
+"piutang SMARA Wedding Organizer": nama tercatat yang memuat nama perusahaan sendiri. Nama terpanjang yang cocok menang.
+```
+
+### jawabBentuk > bacaBertumpuk > namaPenuh
+
+Pada `const namaPenuh = h.daftar.some((p) => p.id === pt.get(run[0]) && polos(p.nama) === polos(kata.join(" ")));`
+
+```text
+"laba SMARA" tetap perusahaannya walau ada acara "SMARA Night"; "piutang SMARA" bisa piutang ke klien bernama itu
+```
+
+### jawabBentuk > mentah
+
+Pada `const mentah = w.kata.map((t) => t.k), diDalamK = (i: number) => x.tok.some((t) => /^[KPS]$/.test(t.k) && t.a `
+
+```text
+Yang menunjuk ke pertanyaan sebelumnya dibaca dari kata aslinya, supaya kata tunjuk yang tidak dikenal polanya pun tetap terhitung
+```
+
+### jawabBentuk > golongkan
+
+Pada `function golongkan(y: Kalimat, tumpuk: Bacaan[], panjang: boolean) {`
+
+```text
+Bacaan kalimatnya sendiri, dan apakah kalimat itu bergantung pada pertanyaan sebelumnya.
+```
+
+### jawabBentuk > teruskan
+
+Pada `async function teruskan(g: Golongan, pakai: (k: string) => boolean = semuaKata): Promise<Calon[]> {`
+
+```text
+Isi tombol susulan: ukuran, nama, perusahaan, dan waktu yang tidak ditulis diambil dari tiap cakupan yang diingat.
+```
+
+Pada `if (!g.berWaktu && !waktuItu && l.periode.length && SIFAT[l.panggilan.alat].waktu === "rentang") calon.push(..`
+
+```text
+"saldo kasnya?" sesudah "laba oktober": saldo akhir Oktober atau saldo sekarang
+```
+
+### jawabBentuk > ditolak
+
+Pada `async function ditolak(j: JawabanData | null): Promise<JawabanData | null> {`
+
+```text
+Mengingat cakupan kalimat data yang tidak berujung angka. Yang cakupannya tidak jelas dilupakan, supaya tidak ada tombol yang menebak.
+```
+
+### jawabBentuk > sambungan
+
+Pada `const sambungan = g.bacaan.length > 0 || (BENDA.test(s) && (menunjuk || berAkhiran)) || (/(?<=^| )[WP](?= |$)/`
+
+```text
+"kalau oktober?" atau "labanya berapa" tanpa pertanyaan sebelumnya yang jelas: diminta lengkap, tidak ditebak
+```
+
+### jawabBentuk > susunCalon
+
+Pada `async function susunCalon(semua: Bacaan[]): Promise<{ tolak: JawabanData } | { calon: Calon[]; kedua?: Isi; se`
+
+```text
+Bacaan menjadi panggilan: nama diperiksa ke data, waktu disesuaikan dengan arti bentuknya.
+```
+
+### jawabBentuk > susunCalon > lepas
+
+Pada `const lepas = (i: number) => !!kataAsal[i] && !kataAsal[i].pakai && NETRAL.has(kataAsal[i].k);`
+
+```text
+"piutang Halo Nusantara": kata sapaan yang menempel bisa bagian dari nama yang tercatat
+```
+
+### jawabBentuk > susunCalon
+
+Pada `if (!harusTercatat && pt.has(b.nama[0] - 1)) {`
+
+```text
+"piutang Tapussa Jaya": menempel pada nama perusahaan, jadi mungkin satu nama utuh. "Jaya" saja tidak cukup untuk dianggap klien lain
+```
+
+Pada `if (REKANAN.has(i.alat) && /^(total|akan_jatuh_tempo)$/.test(i.fokus) && !i.daftar && p?.bentuk === "sampai" &`
+
+```text
+"utang (yang harus dibayar) sampai akhir bulan ini": yang jatuh tempo mulai hari ini, ditambah yang sudah lewat
+```
+
+Pada `if (isi.jenis === "acara" && nama.length === 1 && !nama[0].toLowerCase().includes(cari.toLowerCase())) c.cari `
+
+```text
+"expo kirana": halaman acara mencari potongan yang berurutan, jadi dipakai ejaan yang tercatat
+```
+
+### jawabBentuk > susunCalon > milik
+
+Pada `const milik = [...new Set(dipakai.map((n) => n.pt))];`
+
+```text
+acara milik satu perusahaan: angkanya diambil dari pemiliknya, dan nama perusahaannya ditulis di jawaban
+```
+
+### jawabBentuk > diwarisi
+
+Pada `let diwarisi = !!lalu && !g.susulan && !g.lengkap && !g.berPt && lalu.cakupan.some((q) => !!q.panggilan.cari |`
+
+```text
+"utang berapa" sesudah "laba SMARA": bisa pertanyaan baru, bisa masih soal SMARA. Dua-duanya ditawarkan bila angkanya memang berbeda
+```
+
+### jawabBentuk > mirip
+
+Pada `const mirip = calon.filter((y) => y.mirip).length;`
+
+```text
+susulan tidak pernah langsung menjadi angka, sepasti apa pun bacaannya
+```
+
+### jawabBentuk
+
+Pada `if (!g.susulan && !alasan && ada.length === 1 && ada[0].siap.c === satu.c && !satu.ragu && !(mirip && tunjuk) `
+
+```text
+tafsir lain tidak punya angka, jadi yang tersisa hanya arti kalimatnya sendiri
+```
+
+### kataNama
+
+Pada `const kataNama = (k: string) => /\p{L}{3}/u.test(k) && !KOSAKATA.has(k) && !KOSAKATA.has(k.replace(/(?<=.{3})n`
+
+```text
+Kata yang bisa membedakan satu nama; "biayanya" dan "terus" bukan nama siapa pun.
+```
+
+### polos
+
+Pada `const polos = (n: string) => pecahNama(n).filter((k) => !/^(pt|cv|ud)$/.test(k)).join(" ");`
+
+```text
+Nama tanpa bentuk badan usahanya: "CV Tapussa Jaya" dan "tapussa jaya" sama.
+```
+
+### rentetan
+
+Pada `function rentetan(pt: Map<number, string>): number[][] {`
+
+```text
+Nomor kata nama perusahaan, dikelompokkan per sebutan yang bersambung.
+```
+
+### PAJAK
+
+Pada `const PAJAK = /(?<!\btahun )\bfiskal\b|\b(?:kena|sebelum|sesudah|setelah) pajak\b/;`
+
+```text
+Laba menurut pajak tidak dihitung aplikasi. "tahun fiskal 2026" hanya sebutan tahun.
+```
+
+### jawabData
+
+Pada `export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWib()): Promise<JawabanData | nu`
+
+```text
+Kalimat di luar daftar bentuk: tidak pernah menjadi angka. null berarti ini bukan pertanyaan data, jadi dijawab lewat jalur panduan.
+```
+
+Pada `if (menyentuhSandi(t.tanya)) return { teks: TETAP.rahasia, cara: "data: rahasia" };`
+
+```text
+soal sandi dan masuk akun tidak pernah dikirim
+```
+
+### sesiPermintaan
+
+Pada `export const sesiPermintaan = (pengguna: () => Promise<PenggunaSesi | null>): SumberSesi => ({ pengguna, aktif`
+
+```text
+Sumber sesi sungguhan untuk rute; uji memakai penggantinya.
 ```

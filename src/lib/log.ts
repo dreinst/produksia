@@ -27,7 +27,8 @@ export type ModulLog =
   | "target-keuangan"
   | "acuan-event"
   | "pemasok"
-  | "pesanan-wa";
+  | "pesanan-wa"
+  | "leo-data";
 
 export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }> = {
   "target-keuangan": { label: "Target & Forecast", hakLihat: "target-keuangan.kelola" },
@@ -51,6 +52,7 @@ export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }
   "acuan-event": { label: "Acuan RAB event", hakLihat: "acuan-event.kelola" },
   pemasok: { label: "Pemasok", hakLihat: "data-induk.lihat" },
   "pesanan-wa": { label: "Pesanan WhatsApp", hakLihat: "grade-event.kelola" },
+  "leo-data": { label: "Leo membaca data", hakLihat: "grade-event.kelola" },
 };
 
 export const DAFTAR_MODUL_LOG = Object.keys(MODUL_LOG) as ModulLog[];

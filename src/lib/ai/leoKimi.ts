@@ -1,4 +1,5 @@
 import { memuatRahasia, menyentuhSandi, samarkan, tanpaPertanyaan } from "@/lib/ai/samarkan";
+import { bolehTanyaData, adaKonteksData, jawabBentuk, jawabData, jawabIsian, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
 import { SYARAT_LEO } from "@/lib/ai/syaratLeo";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";
@@ -7,8 +8,8 @@ import { jawabLeo, type JawabanLeo } from "@/lib/leoObrolan";
 import { PEMBETULAN } from "@/lib/leoPilihan";
 import { menuBagian } from "@/lib/menu";
 
-export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudahSandi?: boolean; batal?: AbortSignal };
-export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string };
+export type TanyaLeo = { tanya: string; path: string; topikTerakhir?: string | null; langkah?: number; sesudahSandi?: boolean; batal?: AbortSignal; isian?: unknown; sesi?: SumberSesi };
+export type HasilLeo = { teks: string; topikId?: string; langkah?: number; saran: string[]; cara: string; tabel?: JawabanData["tabel"]; sumber?: JawabanData["sumber"]; pilihan?: JawabanData["pilihan"] };
 
 const JENIS = ["panduan", "obrolan", "data", "luar", "aturan", "belum"] as const;
 type Jenis = (typeof JENIS)[number];
@@ -68,6 +69,7 @@ function putusanAturan(j: JawabanLeo, tanya: string, topik: TopikLeo[]): boolean
   return !TIDAK_YAKIN.has(j.maksud);
 }
 const TIDAK_YAKIN = new Set(["belum", "kurang-jelas", "bingung"]);
+const KATA_TANYA = /\b(berapa|brp|brapa|siapa|sapa|mana|apa|apakah|kenapa|bagaimana|gimana)\b/i;
 
 function namaHalaman(path: string, topik: TopikLeo[], menu: { href: string; label: string }[]): string {
   const m = menu.find((x) => x.href === path);
@@ -270,18 +272,55 @@ export function pilihanUang(id: string[], topik: TopikLeo[], tanya: string): str
   return [...new Set([...id.slice(0, 2), ...disebut, ...id, ...lain])].filter((x) => topik.some((t) => t.id === x)).slice(0, 6);
 }
 
+const DATA_GAGAL = "Aku belum bisa membaca angkanya sekarang. Coba lagi sebentar lagi, atau buka halaman laporannya.";
+async function amanData<T>(kerja: () => Promise<T>): Promise<T | { gagal: "galat" }> {
+  try {
+    return await kerja();
+  } catch (galat) {
+    console.error("[leo] data:", galat instanceof Error ? galat.name : "galat tidak dikenal");
+    return { gagal: "galat" };
+  }
+}
+
 export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: TanyaLeo, jatah: () => "menit" | "hari" | null = () => null): Promise<HasilLeo> {
+  if (p.isian !== undefined && p.isian !== null) {
+    const r = p.sesi && bolehTanyaData(pengguna) ? await amanData(() => jawabIsian(p.sesi!, p.isian)) : null;
+    if (r && "gagal" in r) return { teks: DATA_GAGAL, saran: [], cara: `data: gagal ${r.gagal}` };
+    return { ...(r ?? { teks: "Data itu tidak terbuka untuk akunmu.", cara: "data: tanpa hak" }), saran: [] };
+  }
   const j = jawabLeo(p.tanya, topik, { topikTerakhir: p.topikTerakhir, langkah: p.langkah, ai: true });
+  if (p.sesi && bolehTanyaData(pengguna)) j.teks = j.teks.replace("aku tidak melihat data transaksi", "aku bisa membaca angka Produksia tanpa mengubahnya").replace(/^Aku belum bisa membaca angka, tetapi kamu bisa melihatnya di halaman ini/, "Angkanya bisa kamu lihat di halaman ini");
   const lama = (cara: string, catatan = ""): HasilLeo => ({ teks: catatan ? `${j.teks}\n\n${catatan}` : j.teks, topikId: j.topikId, langkah: j.langkah, saran: j.saran, cara });
   const rahasia = menyentuhSandi(p.tanya), sandi = topik.find((t) => t.id === "sandi");
   if (rahasia) {
     const catatan = memuatRahasia(p.tanya) ? JANGAN_TULIS : "", pas = SOAL_AKUN.has(j.maksud) || j.topikId === "sandi" || (rahasia === "masuk" && !TIDAK_YAKIN.has(j.maksud));
     return pas || !sandi ? lama("aturan: sandi", catatan) : { teks: catatan ? `${sandi.jawab}\n\n${catatan}` : sandi.jawab, topikId: "sandi", langkah: 0, saran: [], cara: "aturan: sandi" };
   }
+  const sesi = p.sesi && bolehTanyaData(pengguna) ? p.sesi : null;
+  const batasData = (b: "menit" | "hari"): HasilLeo => ({ teks: b === "menit" ? "Kamu bertanya terlalu cepat. Coba lagi semenit lagi." : "Jatah pertanyaan AI-mu hari ini habis. Buka halaman laporannya langsung.", saran: [], cara: "batas" });
+  const data = async (): Promise<HasilLeo | null> => {
+    const r = await amanData(() => jawabData(sesi!, { tanya: p.tanya, batal: p.batal }));
+    if (!r) return null;
+    if ("gagal" in r) return { teks: DATA_GAGAL, saran: cariTopikLeo(p.tanya, topik).slice(0, 2).map((t) => t.id), cara: `data: gagal ${r.gagal}` };
+    return { ...r, saran: [] };
+  };
+  if (sesi && (!p.sesudahSandi || KATA_TANYA.test(p.tanya))) {
+    const r = await amanData(() => jawabBentuk(sesi, p.tanya));
+    if (r) return "gagal" in r ? { teks: DATA_GAGAL, saran: [], cara: `data: gagal ${r.gagal}` } : { ...r, saran: [] };
+  }
+  const dikenali = !sesi ? false : await amanData(async () => (p.sesudahSandi ? KATA_TANYA.test(p.tanya) && tampakData(p.tanya) : j.maksud === "data" || tampakData(p.tanya, await adaKonteksData(sesi))));
+  if (typeof dikenali === "object") return { teks: DATA_GAGAL, saran: [], cara: "data: gagal galat" };
+  const sudahData = dikenali;
+  if (sudahData) {
+    const b = jatah();
+    if (b) return batasData(b);
+    const r = await data();
+    if (r) return r;
+  }
   if (putusanAturan(j, p.tanya, topik) || tanpaPertanyaan(p.tanya)) return lama("aturan");
   if (p.sesudahSandi && TIDAK_YAKIN.has(j.maksud)) return lama("aturan: sesudah sandi");
 
-  const batas = jatah();
+  const batas = sudahData ? null : jatah();
   if (batas) return lama("batas", batas === "menit" ? "(Kamu bertanya terlalu cepat, jadi ini dari panduan biasa. Coba lagi semenit lagi.)" : "(Jatah pertanyaan AI-mu hari ini habis, jadi ini dari panduan biasa.)");
 
   const menu = menuBagian(pengguna).bagian.flatMap((b) => b.grup.flatMap((g) => g.tautan.map((m) => ({ href: m.href, label: m.label, grup: g.judul }))));
@@ -298,8 +337,10 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
   const milik = id.map((i) => topik.find((t) => t.id === i)!);
   const tanyaOwner = PEMEGANG_PENUH.has(pengguna.peran) ? "" : " Tanyakan ke Owner.";
   if (x.jenis === "data") {
+    const r = sesi && !sudahData ? await data() : null;
+    if (r) return r;
     const halaman = id.filter((i) => dekat.some((t) => t.id === i) && i !== "cari-dokumen").slice(0, 2);
-    return { teks: halaman.length ? "Aku belum bisa membaca angka atau isi data, tetapi halamannya bisa kamu buka:" : `Aku belum bisa membaca angka atau isi data.${tanyaOwner}`, saran: halaman, cara: "kimi: data" };
+    return { teks: sesi ? `Aku tidak menemukan alat untuk membaca itu.${halaman.length ? " Halamannya bisa kamu buka:" : ""}` : halaman.length ? "Aku belum bisa membaca angka atau isi data, tetapi halamannya bisa kamu buka:" : `Aku belum bisa membaca angka atau isi data.${tanyaOwner}`, saran: halaman, cara: "kimi: data" };
   }
   if (x.jenis === "belum") {
     const teks = id.length ? "Aku belum punya panduan yang pas untuk itu. Topik terdekat:" : `Aku tidak punya panduan untuk itu${tanyaOwner ? " di peranmu" : ""}.${tanyaOwner}`;

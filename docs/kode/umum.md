@@ -1120,6 +1120,14 @@ Pada `` const batas = bacaWaktuLokal(`${besok}T00:00`); ``
 tanggal paling ujung (mis. 9999-12-31) tidak punya hari berikutnya yang bisa dibaca: saringan sampai diabaikan
 ```
 
+### MODUL_LOG > "leo-data"
+
+Pada `"leo-data": { label: "Leo membaca data", hakLihat: "grade-event.kelola" },`
+
+```text
+hanya siapa dan alat baca apa yang dipakai; peran lain tidak perlu tahu Leo bisa membaca data
+```
+
 ## src/lib/statusFormulir.ts
 
 ### galatInternalTakTerduga
@@ -1315,4 +1323,1136 @@ Pada `export function bulanIniWib(): string {`
 
 ```text
 Bulan ini menurut WIB, "YYYY-MM".
+```
+
+## src/lib/ai/alatData.ts
+
+### Berkas
+
+```text
+Alat baca data untuk Leo. Tiap alat bernama tetap, parameternya sudah divalidasi pemanggil, dan angkanya berasal dari
+fungsi yang sama dengan halaman laporannya. Semua dijalankan di dalam transaksi hanya baca (lihat leoData.ts).
+Kolom yang keluar ditulis satu per satu di sini. Catatan, keterangan, alamat, telepon, dan rekening tidak pernah
+dibaca, dan nama (klien, vendor, barang, proyek, akun) dilewatkan bersihNama.
+```
+
+### ParamAlat
+
+Pada `export type ParamAlat = { fokus: string; cari: string; status: string; basis: "kas" | "akrual"; daftar: boolea`
+
+```text
+ada nama yang memuat kata carinya persis berurutan, jadi nama lain yang hanya sekata tidak ikut
+```
+
+### Fakta
+
+Pada `export type Fakta = { label: string; satuan: "Rp" | "%" | ""; angka: number | null; teks: string };`
+
+```text
+`satuan` "Rp" boleh dibandingkan antarperiode; selain itu hanya ditampilkan. `angka` null berarti belum bisa dihitung.
+```
+
+### IsiAlat > pendamping
+
+Pada `pendamping: string[];`
+
+```text
+kunci fakta yang ikut disebut di kalimat kedua
+```
+
+### IsiAlat > daftar
+
+Pada `daftar?: { judul: string; kepala: [string, string]; baris: Baris[];`
+
+```text
+sekadar daftar, tidak ada yang perlu disebut terbesar
+```
+
+### IsiAlat > waktu
+
+Pada `waktu?: string;`
+
+```text
+pengganti label periode, bila angkanya bukan untuk periode yang ditanya
+```
+
+### IsiAlat > kosong
+
+Pada `kosong?: string;`
+
+```text
+diisi bila tidak ada datanya; menggantikan seluruh jawaban
+```
+
+### IsiAlat > belumBisa
+
+Pada `belumBisa?: string;`
+
+```text
+diisi bila alatnya tidak punya angka yang diminta; tidak ada angka lain yang boleh ditulis sebagai gantinya
+```
+
+### IsiAlat > sumber
+
+Pada `sumber?: { label: string; href: string };`
+
+```text
+halaman sumber, bila bukan halaman bawaan alatnya
+```
+
+### SifatAlat > waktu
+
+Pada `waktu: "rentang" | "titik" | "kini" | "tahun";`
+
+```text
+"rentang" dari sampai, "titik" per tanggal, "kini" keadaan sekarang, "tahun" satu tahun
+```
+
+### SifatAlat > dasar
+
+Pada `dasar: (fokus: string) => string;`
+
+```text
+dasar angkanya, ditulis bila namanya sendiri belum menyebut kas atau akrual
+```
+
+### bersihNama
+
+Pada `export const bersihNama = (n: string): string =>`
+
+```text
+Nama dari basis data untuk ditampilkan ke penanya. Nama tidak pernah dikirim ke Kimi (lihat leoData.ts), jadi di sini
+cukup menutup nomor telepon atau rekening, email, dan alamat web. samarkan() tidak dipakai karena menutup seluruh nama
+seperti "Pin enamel" atau "Rigging 12000 x 6000".
+```
+
+### cocokNama
+
+Pada `export const cocokNama = (nama: string, cari: string, tepat = false): boolean => {`
+
+```text
+Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal".
+```
+
+### SINONIM
+
+Pada `export const SINONIM: Record<string, string> = { bensin: "bbm", solar: "bbm", pertalite: "bbm", tol: "toll", m`
+
+```text
+Kata sehari-hari untuk akun biaya yang namanya lain.
+```
+
+### akunDicari
+
+Pada `function akunDicari(k: KonteksAlat, keluar: { nama: string; jumlah: Desimal }[], masuk: { nama: string; jumlah`
+
+```text
+Satu akun atau lebih yang namanya dicari, misalnya "bensin" untuk BBM.
+```
+
+### labaRugi > masuk
+
+Pada `const masuk = s.surplus.plus(s.totalPengeluaran);`
+
+```text
+termasuk PPN titipan, sama dengan "diterima" di halamannya
+```
+
+### rekanan > nanti
+
+Pada `const nanti = k.p.fokus === "akan_jatuh_tempo", rentang = tanggalPeriode(k.periode);`
+
+```text
+yang jatuh tempo di satu rentang tetap dihitung dari sisanya hari ini
+```
+
+### rekanan > waktu
+
+Pada `` waktu: nanti ? `jatuh tempo ${k.periode.label}` : undefined, ``
+
+```text
+tanggalnya adalah tanggal jatuh tempo, bukan tanggal faktur atau posisi
+```
+
+### gerakProyek
+
+Pada `export async function gerakProyek(k: Pick<KonteksAlat, "klien" | "perusahaanId" | "periode">, cari: string, st`
+
+```text
+Pendapatan dan biaya tiap proyek dari jurnal yang bertanda proyek, menurut tanggal transaksinya. Syaratnya sama dengan
+laba proyek di Target & Forecast dan laba rugi yang disaring per proyek; `tanpaBagiHasil` mengikuti biaya aktual di
+Keuangan Proyek, yang memisahkan bagi hasil mitra.
+```
+
+### labaProyek
+
+Pada `async function labaProyek(k: KonteksAlat): Promise<IsiAlat> {`
+
+```text
+Laba tiap acara. Tanpa periode: nilai kontrak dikurangi biaya aktual, keduanya kolom di halaman Keuangan Proyek. Dengan
+periode: laba akrual dari jurnal bertanda proyek pada periode itu. Proyek yang salah satu sisinya kosong tidak diberi
+laba, karena akan tampak untung seluruhnya atau rugi seluruhnya.
+```
+
+### labaProyek > pendapatanSaja
+
+Pada `const pendapatanSaja = k.p.fokus === "pendapatan", per = !semuaWaktu(k) || k.p.basis === "akrual", catatan: st`
+
+```text
+"akrual" dan pendapatan selalu dibaca dari jurnal, juga untuk semua waktu
+```
+
+### labaProyek > dihitung
+
+Pada `const dihitung = per && !satu ? xs : lengkap, masuk = jumlahkan(dihitung.map((x) => x.masuk)), biaya = jumlahk`
+
+```text
+laba satu periode memakai semua jurnal proyek seperti di Target & Forecast; hanya urutannya yang butuh data lengkap
+```
+
+### pembayaran
+
+Pada `async function pembayaran(k: KonteksAlat): Promise<IsiAlat> {`
+
+```text
+Uang yang benar-benar dibayarkan ke vendor atau diterima dari klien, dari dokumen pembayaran yang sudah dijurnal.
+```
+
+### biayaProyek
+
+Pada `async function biayaProyek(k: KonteksAlat): Promise<IsiAlat> {`
+
+```text
+Biaya aktual proyek pada satu periode, menurut tanggal transaksinya.
+```
+
+### proyek > dariSumber
+
+Pada `const dariSumber = (s: "MANUAL" | "PENAWARAN") => xs.filter((b) => b.ringkasan.sumberPendapatan === s), manual`
+
+```text
+nilai kontraknya sama dengan kolom "Kontrak / penawaran" di halaman Keuangan Proyek, dan sumbernya disebut seperti di sana
+```
+
+### proyek > NILAI > belum_ditagih
+
+Pada `belum_ditagih: ["Kontrak yang belum ditagih", (b) => (b.ringkasan.sumberPendapatan === "MANUAL" ? b.ringkasan.`
+
+```text
+kontrak isian manual berarti belum ada pesanan maupun faktur, jadi seluruhnya belum ditagih
+```
+
+### proyek > belum
+
+Pada `const belum = "belum bisa dihitung karena belum ada anggaran biaya";`
+
+```text
+tanpa anggaran, margin rencana selalu tampak 100%, jadi tidak pernah disebut sebagai angka
+```
+
+### proyek
+
+Pada `fakta.melebihi_anggaran = !satu || !k.p.cari ? banyak("Proyek yang biaya aktualnya melebihi anggaran", lebih.l`
+
+```text
+satu acara ditanya nominal lebihnya; banyak acara ditanya berapa yang lewat, dengan nominalnya di daftar
+```
+
+Pada `fakta.pendapatan = fakta.ditagih;`
+
+```text
+pendapatan acara tanpa periode sama dengan yang sudah ditagih
+```
+
+### vendorBarang > berharga
+
+Pada `const berharga = xs.filter((b) => b.harga?.netSatuan && !b.bersama && !b.perluDicek).sort((a, b) => a.harga!.n`
+
+```text
+harga yang dipakai bersama vendor lain atau perlu dicek tidak dibandingkan, sama dengan total di halamannya
+```
+
+### target > ramal
+
+Pada `const ramal = k.p.fokus.startsWith("forecast"), tahun = Number((ramal ? k.kini : k.periode.dari).slice(0, 4)),`
+
+```text
+perkiraan selalu dihitung dari hari ini, target dan realisasinya menurut tahun yang ditanya
+```
+
+### target > nanti
+
+Pada `const nanti = ramal && k.periode.dari !== k.periode.sampai, sebulan = nanti && k.periode.dari.slice(0, 7) === `
+
+```text
+bulan yang ditanya, atau bulan depan bila tidak disebut
+```
+
+### menunggu
+
+Pada `async function menunggu(k: KonteksAlat): Promise<IsiAlat> {`
+
+```text
+Jenis dokumen di halaman Persetujuan, dengan hak yang sama.
+```
+
+## src/lib/ai/bentukData.ts
+
+### Berkas
+
+```text
+Daftar bentuk pertanyaan yang boleh dijawab dengan angka langsung.
+
+Satu bentuk adalah susunan kalimat utuh: jenis tanyanya, ukurannya, pembagiannya, tempat waktunya, dan nama yang boleh
+menyaringnya. Kalimat diseragamkan dulu ("hutang" menjadi "utang", "paling gede" menjadi "terbesar"), waktu menjadi W,
+perusahaan sendiri menjadi P, "kita" menjadi K, "semua perusahaan" menjadi S. Hasilnya harus cocok dengan satu pola dari
+awal sampai akhir. Satu kata saja yang tidak punya tempat membuat kalimatnya tidak terurai, dan tidak ada angka langsung.
+
+Bentuk yang punya dua arti sama wajar menghasilkan dua isi; keduanya ditawarkan sebagai tombol.
+```
+
+### Isi > jenis
+
+Pada `jenis?: JenisNama;`
+
+```text
+jenis nama yang dicari; isi ini hanya berlaku bila namanya memang tercatat sebagai jenis itu
+```
+
+### Isi > cari
+
+Pada `cari?: string;`
+
+```text
+kata cari tetap, misalnya "bank"
+```
+
+### Isi > waktu
+
+Pada `waktu?: "tempo" | "mau" | "posisi";`
+
+```text
+"tempo": waktunya rentang tanggal jatuh tempo, "mau": sama, mulai hari ini, "posisi": hanya keadaan satu tanggal
+```
+
+### Isi > ragu
+
+Pada `ragu?: true;`
+
+```text
+arah hubungannya tidak tertulis, jadi hanya ditawarkan sebagai tombol
+```
+
+### Terbaca > nama
+
+Pada `nama?: [number, number];`
+
+```text
+nomor kata yang menjadi nama, awal dan akhirnya
+```
+
+### Terbaca > antara
+
+Pada `antara?: string[];`
+
+```text
+perusahaan yang disandingkan; "aktif" berarti yang sedang dibuka
+```
+
+### Terbaca > jajar
+
+Pada `jajar?: boolean;`
+
+```text
+dijajarkan dengan "dan", tanpa selisih
+```
+
+### Terbaca > kedua
+
+Pada `kedua?: Isi; selisih?: boolean;`
+
+```text
+ukuran kedua, untuk "piutang dan utang"
+```
+
+### kamus
+
+Pada `const kamus = (o: Record<string, string>) => new Map(Object.entries(o).flatMap(([ke, dari]) => dari.split(" ")`
+
+```text
+---------- menyeragamkan kata ----------
+```
+
+### UNGKAPAN
+
+Pada `const UNGKAPAN: [RegExp, string][] = ([`
+
+```text
+Ungkapan beberapa kata menjadi satu kata. Dijalankan berurutan sesudah kata tunggalnya seragam.
+```
+
+### NETRAL
+
+Pada `export const NETRAL: ReadonlySet<string> = new Set("tolong tlg dong donk deh sih ya yaa yah yak nih tuh loh lh`
+
+```text
+Kata yang tidak mengubah arti di mana pun letaknya.
+```
+
+### PANGGILAN
+
+Pada `const PANGGILAN = new Set("leo mimin kak kakak oke ok".split(" ")), PELAKU = /^(?:utang|ngutang|piutang|bayar|`
+
+```text
+Panggilan dan sahutan yang juga bisa menjadi nama atau penilaian ("piutang Leo", "laba oke gak"), jadi hanya dilepas di awal atau di ujung kalimat.
+```
+
+### UANG
+
+Pada `const UANG = /^(?:rupiah|rp)$/;`
+
+```text
+"berapa rupiah": yang diminta uang, bukan banyaknya.
+```
+
+### SAPAAN
+
+Pada `const SAPAAN = "(?:min|admin|bos|boss|pak|bu|bang|gan|mas|mbak)";`
+
+```text
+Sapaan yang juga bisa berarti orang ("utang bos"), jadi hanya di awal sebelum ajakan atau di ujung sesudah "berapa".
+```
+
+### Q
+
+Pada `const Q = "(?:(?:ada |sudah |total |jumlah )?berapa(?: banyak| total)?|gimana|total)";`
+
+```text
+---------- potongan pola ----------
+```
+
+### QS
+
+Pada `const QS = "(?:(?:ada |sudah |total |jumlah |masih |masih ada |tinggal |sisa )?berapa(?: banyak| total| lagi)?`
+
+```text
+Hanya untuk angka yang memang bersisa: saldo, utang, piutang, stok. "Omzet tinggal berapa" bukan pertanyaan omzet.
+```
+
+### N
+
+Pada `const N = "(?<nama>(?![WPKS](?: |$))\\S+(?: (?![WPKS](?: |$))\\S+){0,6}?)";`
+
+```text
+Nama: sampai tujuh kata apa saja selain waktu dan perusahaan sendiri. Kebenarannya diperiksa ke basis data.
+```
+
+### Ukuran
+
+Pada `type Ukuran = { u: string; isi: Isi;`
+
+```text
+boleh diberi keterangan akrual
+```
+
+Pada `type Ukuran = { u: string; isi: Isi;`
+
+```text
+angka menurut orang lain, jadi perusahaan sendiri bisa menjadi lawannya
+```
+
+Pada `type Ukuran = { u: string; isi: Isi;`
+
+```text
+tidak dipecah per bulan atau per perusahaan
+```
+
+### UKURAN
+
+Pada `const UKURAN: Record<string, Ukuran> = {`
+
+```text
+Ukuran dasar. Bentuk di bawah menyusunnya dengan pemilik, waktu, pembagian, dan pembanding.
+```
+
+### Bentuk
+
+Pada `type Bentuk = { id: string; pola: RegExp; isi: Isi[] | ((x: Konteks) => Isi[]); antar?: boolean; kedua?: Isi; `
+
+```text
+sengaja menawarkan utang dan piutang, jadi tidak disaring menurut arahnya
+```
+
+### satuAngka
+
+Pada `const satuAngka = (u: string, o: { hub?: boolean; basis?: boolean; tanya?: string; ekor?: string; depan?: stri`
+
+```text
+Kalimat satu angka: ukuran, dengan pemilik, waktu, dan "berapa" di tempat yang wajar. Paling banyak satu tiap macam.
+```
+
+### banding
+
+Pada `const banding = "(?:dibanding|dibanding dengan|dan|dengan|atau)", arah = "(?:naik|turun)(?: (?:atau|apa) (?:na`
+
+```text
+dua waktu
+```
+
+### bagi
+
+Pada `const bagi = (bg: "bulan" | "perusahaan", e: string, siapaMilik: string) => {`
+
+```text
+per bulan dan per perusahaan
+```
+
+### Tingkat berkas
+
+Pada `` if (!/^(bank|tunai|nilaiStok)$/.test(nama)) bagi("bulan", "bulan", `(?: ${milik})?`); ``
+
+```text
+stok hanya punya keadaan sekarang, jadi "nilai stok per bulan" tidak bisa dijawab
+```
+
+### X
+
+Pada `const X = "(?:di |punya |milik )?[KP]", w = "(?: W)?";`
+
+```text
+dua perusahaan. Untuk utang dan piutang hanya dengan kata banding, karena "utang kita dan SMARA" bisa berarti utang di antara keduanya
+```
+
+### Tingkat berkas
+
+Pada `` tambah("laba: untung atau rugi", [satuAngka(`(?:sudah )?(?:laba|rugi)(?: bersih)? (?:atau|apa) (?:laba|rugi)`, ``
+
+```text
+laba yang ditanya sebagai untung atau rugi
+```
+
+### TEMPO_LEWAT
+
+Pada `const TEMPO_LEWAT = "(?:yang )?(?:(?:sudah )?lewat (?:tanggal )?(?:jatuh )?tempo|sudah jatuh tempo|(?:sudah )?`
+
+```text
+---------- utang, piutang, dan jatuh temponya ----------
+```
+
+### susun
+
+Pada `` tambah(`${h.alat}: jatuh tempo tanpa waktu`, `(?:${QS} )?${TOT}${benda}(?: ${PEMILIK_HUB})? ${TEMPO_PADA}(?: $ ``
+
+```text
+tanpa waktu, "yang jatuh tempo" bisa yang sudah lewat, bisa yang akan datang
+```
+
+### Tingkat berkas
+
+Pada `` tambah("utang: arah tidak ditulis", `(?:${Q} )?(?:sisa )?utang ${N}(?: ${Q})?`, [{ alat: "utang", fokus: "tota ``
+
+```text
+"utang Kala Cemara": bisa utang kita ke sana, bisa utangnya ke kita
+```
+
+Pada `` tambah("faktur belum lunas: arah tidak ditulis", [`${BANYAK} faktur${BELUM} (?:lunas|dibayar)${UJUNG}`, `faktu ``
+
+```text
+"faktur belum lunas" tanpa menyebut penjualan atau pembelian: dua arah sama wajarnya
+```
+
+### Rinci
+
+Pada `type Rinci = { e: string; m: string; isi: Isi;`
+
+```text
+---------- daftar per nama, terbesar dan terkecil ----------
+```
+
+Pada `type Rinci = { e: string; m: string; isi: Isi;`
+
+```text
+arti kedua yang sama wajarnya
+```
+
+Pada `type Rinci = { e: string; m: string; isi: Isi;`
+
+```text
+susunan tanpa menyebut klien, vendor, atau acaranya; hanya bila ukurannya sendiri sudah menunjuk ke sana
+```
+
+### Tingkat berkas
+
+Pada `` for (const [ekor, pola] of [["", [`siapa(?: yang)?(?: masih)?(?: punya)? (?:utang|ngutang) K`, `utang siapa`]] ``
+
+```text
+"siapa utang kita": bisa yang berutang ke kita, bisa yang kita utangi; begitu juga "utang terbesar siapa"
+```
+
+### A
+
+Pada `const A = "(?:acara )?", acara = (fokus: string, alat: NamaAlat = "proyek"): Isi => ({ alat, fokus, jenis: "ac`
+
+```text
+---------- acara ----------
+```
+
+### satuAcara
+
+Pada `` const satuAcara = (id: string, u: string, isi: Isi[], belakang = u) => tambah(id, [`(?:W )?(?:${Q} )?${TOT}${u ``
+
+```text
+Satu acara: "<ukuran> acara X" dan "X <ukuran>".
+```
+
+### Tingkat berkas
+
+Pada `` tambah("pembelian: satu vendor", [`(?:W )?(?:berapa )?${TOT}pembelian(?: K)? (?:ke |dari |di )?(?:vendor )?${N ``
+
+```text
+---------- transaksi, stok, dokumen, target, rancangan ----------
+```
+
+### KOSAKATA
+
+Pada `export const KOSAKATA: ReadonlySet<string> = new Set([...daftarBentuk.flatMap((b) => b.pola.source.replace(/\(`
+
+```text
+---------- membaca kalimat ----------
+```
+
+Pada `export const KOSAKATA: ReadonlySet<string> = new Set([...daftarBentuk.flatMap((b) => b.pola.source.replace(/\(`
+
+```text
+Semua kata yang dipakai pola atau penyeragaman. Nama yang isinya hanya kata seperti ini tidak dianggap nama.
+```
+
+### Kalimat
+
+Pada `export type Kalimat = { tok: Tok[]; s: string; pt: string[];`
+
+```text
+satuan uangnya ditulis
+```
+
+### seragamkan
+
+Pada `export function seragamkan(w: Waktu, pt: Map<number, string>): Kalimat {`
+
+```text
+Kalimat yang sudah diseragamkan. `pt` nomor kata yang menyebut perusahaan sendiri beserta id-nya.
+```
+
+Pada `tok.forEach((t, i) => { if (/^(?:tidak|tdk)$/.test(kata[t.a].k) && i < tok.length - 1 && !/^(?:atau|apa)$/.tes`
+
+```text
+"untung gak bulan lalu" bertanya, tetapi "laba tidak di bulan lalu" mengingkari: "tidak" di tengah kalimat bukan "gak"
+```
+
+Pada `tok.forEach((t, i) => { if (/^(?:ngutang|berutang|berhutang)(?:nya)?$/.test(kata[t.a].k) && tok[i + 1]?.k === `
+
+```text
+"siapa ngutang kita" kata kerja, jadi arahnya tidak sama dengan "utang kita"
+```
+
+Pada `if (/(?:^| )(?:mau|minta|bisa|butuh|kasih|beri|tahu|tau|lihat|liat|cek|ngecek|tampilkan|tunjukkan|sebutkan|hit`
+
+```text
+"kita utang berapa": kitanya pelaku, bukan pembuka, jadi hanya dibuang bila diikuti ajakan
+```
+
+### KE_VENDOR
+
+Pada `const KE_VENDOR = /(?<=^| )(?:utang (?:(?:terbesar|terkecil|yang|usaha|dagang) )*K|K (?:yang )?(?:masih )?(?:p`
+
+```text
+Arah utang dibaca sekali lagi dari kalimatnya, terpisah dari pola bentuknya: "utang kita" kita ke vendor, "utang ke kita"
+klien ke kita. Bentuk yang arahnya berlawanan dibuang; kalimat yang menunjuk ke dua arah sekaligus tidak dijawab.
+```
+
+### BENDA_HITUNG
+
+Pada `const BENDA_HITUNG = "(?:klien|vendor|faktur|acara|dokumen|rancangan|barang|jenis|perusahaan|pt|bulan|rekening`
+
+```text
+"berapa klien ...", "jumlah faktur ...": yang diminta banyaknya, jadi tidak pernah dijawab rupiah.
+```
+
+### bacaBentuk
+
+Pada `export function bacaBentuk(x: Kalimat, pas: (b: Terbaca) => boolean = () => true): Terbaca[] {`
+
+```text
+Semua bentuk terdaftar yang mengurai kalimat itu utuh. Dua bentuk tanpa nama yang artinya berbeda dikembalikan dua-duanya; `pas` memeriksa waktunya.
+```
+
+Pada `if (!b.antar && (new Set(x.pt).size > 1 || (x.pt.length > 0 && /(?<=^| )K(?= |$)/.test(x.s) && !/K (?:yang )?d`
+
+```text
+dua ukuran hanya untuk satu pemilik, dan "kita" bersama nama perusahaan berarti dua pihak kecuali "kita di SMARA"
+```
+
+Pada `if (b.hub && pemilik && /(?<=^| )K(?= |$)/.test(x.s)) continue;`
+
+```text
+"utang kita di SMARA" menyebut lawan utangnya, bukan pemiliknya
+```
+
+Pada `if (/^(?:kedua|ketiga|keempat|kelima)(?: |$)/.test(m.groups?.nama ?? "")) continue;`
+
+```text
+"harga termurah kedua kursi": urutan, tidak termasuk nama
+```
+
+Pada `if (antara?.length === 1) antara.unshift("aktif");`
+
+```text
+"laba dibanding SMARA": pihak satunya perusahaan yang sedang dibuka
+```
+
+### antarPerusahaan
+
+Pada `export function antarPerusahaan(mentah: string, x: Kalimat): boolean {`
+
+```text
+---------- yang selalu ditolak ----------
+```
+
+Pada `export function antarPerusahaan(mentah: string, x: Kalimat): boolean {`
+
+```text
+Utang, piutang, atau transaksi di antara perusahaan sendiri, dalam sebutan apa pun.
+```
+
+### tanyaArah
+
+Pada `export const tanyaArah = (x: Kalimat): boolean => /(?<=^| )(?:siapa|apa|mana|rincian|berapa (?:perusahaan|pt|b`
+
+```text
+"PT mana yang labanya naik": arahnya tidak pernah disaring, jadi tidak ada angka yang menjawabnya.
+```
+
+## src/lib/ai/periodeData.ts
+
+### PeriodeData
+
+Pada `export type PeriodeData = { dari: string; sampai: string; label: string;`
+
+```text
+Membaca periode dari pertanyaan ("bulan lalu", "5 sampai 20 November", "sejak Oktober") dengan aturan tetap, jadi
+batas tanggalnya tidak bergantung pada hitungan model. Semua tanggal berbentuk YYYY-MM-DD menurut waktu Jakarta.
+
+Kata yang terpakai ditandai di `kata`. Selebihnya diperiksa pahamData.ts: kata yang tidak dimengerti siapa pun
+membuat jawabannya berupa pilihan, bukan angka. Penunjuk waktu yang terbaca setengah masuk `sisa`.
+```
+
+Pada `export type PeriodeData = { dari: string; sampai: string; label: string;`
+
+```text
+akhir yang sebenarnya bila `sampai` dipotong di hari ini, misalnya 31 Desember untuk "bulan ini"
+```
+
+### tanggalLengkap
+
+Pada `export function tanggalLengkap(p: PeriodeData): string {`
+
+```text
+Rentang dengan tanggalnya ditulis lengkap, misalnya "1 sampai 30 November 2026".
+```
+
+### rentang
+
+Pada `export function rentang(dari: string, sampai: string, kini: string): PeriodeData {`
+
+```text
+Rentang dengan label. Bila sedang berjalan, akhirnya hari ini, sama dengan bawaan halaman laporan.
+```
+
+### periodeSebelum
+
+Pada `export function periodeSebelum(p: PeriodeData, cara: "sebelumnya" | "tahun_sebelumnya", kini: string): Periode`
+
+```text
+Rentang yang sama satu bulan atau satu tahun sebelumnya. Bulan utuh tetap bulan utuh.
+```
+
+### bulanDalam
+
+Pada `export function bulanDalam(p: PeriodeData, kini: string): PeriodeData[] {`
+
+```text
+Bulan demi bulan di dalam periode, paling banyak dua belas yang terakhir.
+```
+
+### SatuWaktu
+
+Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
+
+```text
+"rentang" bisa dipakai apa adanya. Selebihnya hanya jelas untuk saldo pada satu tanggal: "awal tahun 2026", "akhir
+bulan lalu", "per 31 Oktober", dan "sampai Oktober" (tanpa awal). "dari" adalah "dari Januari" tanpa akhir, yang bisa
+berarti sejak Januari atau Januari saja.
+```
+
+Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
+
+```text
+periode yang disebut utuh, misalnya tahun 2026 untuk "awal tahun 2026"
+```
+
+Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
+
+```text
+ditulis dengan "sejak" atau "setelah", jadi bukan keadaan pada satu tanggal
+```
+
+Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
+
+```text
+nama bulan tanpa tahun; tahunnya dipilih menurut "terakhir terjadi"
+```
+
+Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
+
+```text
+tahun jatuh temponya dipilih yang paling dekat dengan hari ini
+```
+
+### Waktu > sisa
+
+Pada `sisa: string[];`
+
+```text
+kata penunjuk waktu yang tidak dimengerti, atau yang punya lebih dari satu cara baca
+```
+
+### Waktu > calon
+
+Pada `calon?: PeriodeData[][];`
+
+```text
+cara baca yang mungkin untuk `sisa`; satu isi bisa dua periode yang dibandingkan
+```
+
+### Waktu > kata
+
+Pada `kata: { k: string; pakai: boolean }[];`
+
+```text
+semua kata di pertanyaan; `pakai` berarti sudah dimengerti sebagai waktu
+```
+
+### RUTIN
+
+Pada `` [new RegExp(`\\b(${NAMA_BULAN})\\b\\.? ?[-/.–] ?((?:19|20)\\d\\d)\\b(?![-/.]\\d)`, "g"), "$1 $2"], [/\b([1-4]) ``
+
+```text
+"Agustus-2025", "Q3/2025", "H1-2026", "3Q25": garisnya bagian dari satu periode, bukan rentang
+```
+
+Pada `` [new RegExp(`\\bminggu (?:ke ?)?(pertama|kedua|ketiga|keempat|[1-4]) (?:di |bulan |pada )*(?=(?:${NAMA_BULAN}) ``
+
+```text
+minggu di dalam bulan dihitung dari tanggal 1; rentangnya ditulis di jawaban
+```
+
+Pada `[/\bse(hari|minggu|bulan|tahun)\b(?! (?:sekali|penuh))/g, "1 $1"],`
+
+```text
+"tiga bulan september" bukan tanggal 3 September, sedangkan "tanggal 3 bulan september" dan "1-15 bulan november" memang tanggal
+```
+
+### ORDINAL
+
+Pada `const ORDINAL = /\b(kuartal|semester) (?:yang )?(pertama|kesatu|kedua|ketiga|keempat)\b/g;`
+
+```text
+"kuartal ketiga" dan "semester kedua"
+```
+
+### kataWaktu
+
+Pada `function kataWaktu(teks: string): string[] {`
+
+```text
+Potongan kalimat menjadi kata. Tanggal bergaris tetap satu kata, rentang seperti "jan-mar" dipecah.
+```
+
+Pada `s = s.replace(/\b((?:19|20)\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/g, " #$3/$2/$1 ").replace(/(?<![#\d/])\b(\d{1,2`
+
+```text
+tahun-bulan-tanggal, tanggal/bulan/tahun, bulan/tahun, tanggal/bulan
+```
+
+### Atom
+
+Pada `type Atom = { jenis: Jenis; tahun: number; bulan: number; hari: number; tetap?: PeriodeData; depan?: boolean; `
+
+```text
+Satu penunjuk waktu. `tahun` 0 berarti tidak ditulis, `bulan` 0 berarti baru tanggalnya ("5" pada "5 sampai 20 November").
+```
+
+### MEMBANDINGKAN
+
+Pada `const MEMBANDINGKAN = /^(naik\w*|turun\w*|kenaikan|penurunan|membaik|memburuk|beda|bedanya|perbedaan|selisih|s`
+
+```text
+Kata yang membandingkan dua periode atau menanyakan perubahannya.
+```
+
+### PENANDA
+
+Pada `const PENANDA = /^(?:#.*|(?:19|20)\d\d|sejak|semenjak|semester|kuartal|tanggal|terakhir|kemarin|besok|lusa|min`
+
+```text
+Kata yang menunjuk waktu. Bila tidak terpakai, periodenya belum jelas.
+```
+
+### bacaWaktu
+
+Pada `export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData, dalam = 0): Waktu {`
+
+```text
+Semua penunjuk waktu di pertanyaan, dari yang paling lama. `dasar` adalah periode pertanyaan sebelumnya.
+```
+
+Pada `if (dalam > 2) return { periode: [], sisa: [teks], kata: k.map((x) => ({ k: x, pakai: false })), banding: "tid`
+
+```text
+bacaan di dalam bacaan hanya untuk potongan pendek yang disusun sendiri, dan tidak pernah lebih dari dua lapis
+```
+
+### bacaWaktu > bacaTahun
+
+Pada `const bacaTahun = (i: number): [number, number] => {`
+
+```text
+"2025", "tahun 2025", "tahun 25", "tahun lalu" sesudah nama bulan atau kuartal
+```
+
+### bacaWaktu > bacaAtom
+
+Pada `const bacaAtom = (i: number, bolehHari = false, bertanggal = false): Atom | null => {`
+
+```text
+`bertanggal`: angkanya sudah ditulis sebagai tanggal, jadi "10 bulan lalu" berarti tanggal 10 di bulan lalu
+```
+
+Pada `return null;`
+
+```text
+"10/11" bisa tanggal, bisa pecahan
+```
+
+Pada `if (angka(x, 31)) {`
+
+```text
+"5 November 2026"
+```
+
+Pada `if (jumlah && /^(hari|minggu|bulan)$/.test(y ?? "") && (z === "depan" || (z === "ke" && k[i + 3] === "depan"))`
+
+```text
+"7 hari ke depan" mulai hari ini
+```
+
+Pada `if (jumlah === 1 && y === "bulan") return pasti(rentang(geserHari(isoUtc(new Date(Math.min(Date.UTC(t, b - 2, `
+
+```text
+"sebulan terakhir" dan "setahun terakhir" dihitung mundur dari hari ini, bukan dari awal bulannya
+```
+
+### bacaWaktu > jadi
+
+Pada `const jadi = (a: Atom, tahunLain = 0): PeriodeData | null => {`
+
+```text
+Bulan tanpa tahun berarti yang terakhir terjadi.
+```
+
+### bacaWaktu > dibandingkan
+
+Pada `const dibandingkan = k.some((x, i) => MEMBANDINGKAN.test(x) || (x === "kurang" && k[i + 1] === "dari"));`
+
+```text
+"2025 naik berapa dari 2024": dua periode yang dibandingkan, bukan awal rentang
+```
+
+### bacaWaktu > sama
+
+Pada `const sama = k.slice(i, i + 6).join(" ").match(/^(?:(?:periode|bulan|rentang|waktu|tanggal) )?(?:(?:yang|yg) )`
+
+```text
+"periode yang sama tahun lalu" adalah pembanding
+```
+
+### bacaWaktu
+
+Pada `if (k[i] === "1" && /^(minggu|bulan|tahun)$/.test(k[i + 1] ?? "") && k[i + 2] === "ini") {`
+
+```text
+"setahun ini" bisa tahun berjalan, bisa dua belas bulan terakhir
+```
+
+Pada `if (awalan === "dari" && dibandingkan) {`
+
+```text
+"naik berapa dari Oktober ke November": dua periode yang dibandingkan, bukan rentang
+```
+
+### bacaWaktu > terdepan
+
+Pada `const terdepan = hasil.at(-1);`
+
+```text
+"tahun 2025 bulan Mei" dan "2025 Januari sampai Maret": tahunnya ditulis lebih dulu
+```
+
+### bacaWaktu > penghubung
+
+Pada `const penghubung = k[a.lanjut] === "sampai" || k[a.lanjut] === "-" || (awalan === "antara" && k[a.lanjut] === `
+
+```text
+rentang: awal sampai akhir
+```
+
+### bacaWaktu
+
+Pada `if (penghubung && a.jenis === "hari" && !a.bulan) {`
+
+```text
+"3-6 bulan terakhir" dan "1 sampai 10 bulan lalu" punya lebih dari satu cara baca
+```
+
+Pada `if (z && !z.bulan && z.jenis === "hari") z = a.jenis !== "hari" ? null : a.bulan ? { ...z, bulan: a.bulan, tah`
+
+```text
+"Jan-25" bisa tanggal 25, bisa tahun 2025
+```
+
+Pada `if (p && p.dari > akhirnya && !c.tahun && !c.tetap) p = jadi(c, ta - 1);`
+
+```text
+"25 Desember sampai 5 Januari 2026": awalnya di tahun sebelumnya
+```
+
+Pada `if (p && p.dari <= akhirnya && dibandingkan && !hasil.length && a.jenis !== "hari" && q && !k.slice(ujung).som`
+
+```text
+"naik berapa dari Oktober sampai November" bisa satu rentang, bisa dua periode yang dibandingkan
+```
+
+### bacaWaktu > lalu
+
+Pada `const lalu = hasil.at(-1), jarak = lalu ? k.slice(lalu.ujung, i) : [], bersambung = !!lalu && jarak.length > 0`
+
+```text
+"dibanding bulan sebelumnya" memakai periode sebelum ini, atau periode pertanyaan sebelumnya
+```
+
+### bacaWaktu > [ta, ba]
+
+Pada `const [ta, ba] = pecah(acuan.dari), utuh = a.relatif === "bulan" ? bulanPenuh(ta, ba - 1, kini) : acuan.dari.e`
+
+```text
+bulan atau tahun kalender sebelum periode tadi, utuh walau periode tadi masih berjalan
+```
+
+### bacaWaktu
+
+Pada `if (a.jenis === "tahun" && lalu.atom.bulan) { const p = jadi({ ...lalu.atom, tahun: a.tahun }); if (p) { simpa`
+
+```text
+"November 2025 dan 2026" berarti November di dua tahun
+```
+
+Pada `if (a.tahun && lalu.tahunPinjam) { const p = jadi(lalu.atom, a.tahun); if (p) { lalu.w = { ...p, bentuk: "rent`
+
+```text
+"Oktober dan November 2025": tahunnya ditulis sekali
+```
+
+### bacaWaktu > mulaiProyek
+
+Pada `const mulaiProyek = awalan === "mulai" && k.slice(Math.max(0, i - 4), i).some((x) => /^(proyek|event|acara)$/.`
+
+```text
+"proyek yang mulai Oktober" adalah tanggal mulainya, sedangkan "laba mulai Oktober" berarti sejak
+```
+
+### bacaWaktu > batas
+
+Pada `const batas = tepi ? { dari: hariSaja.dari, sampai: hariSaja.sampai } : p, sesudah = geserHari(batas.sampai, 1`
+
+```text
+batasnya sendiri tidak ikut: "setelah Agustus" mulai 1 September
+```
+
+### bacaWaktu
+
+Pada `` else if (awalan === "sampai" && p.dari === kini) simpan(rentang(`${kini.slice(0, 4)}-01-01`, kini, kini), i, a ``
+
+```text
+"sampai hari ini" sama dengan tahun berjalan
+```
+
+Pada `else if (a.jenis === "bulan" && !a.tahun && /^\d\d$/.test(k[a.lanjut] ?? "")) { sisa.push(k.slice(i, a.lanjut `
+
+```text
+angka dua digit sesudah nama bulan bisa berarti tanggal atau tahun
+```
+
+Pada `k.forEach((x, i) => {`
+
+```text
+penanda yang tersisa, kecuali "per bulan", "bulan apa", dan semacamnya
+```
+
+### bacaWaktu > tanggalLepas
+
+Pada `const tanggalLepas = angka(x, 31) > 0 && sesudah === "dan" && hasil.some((r) => r.atom?.jenis === "hari" && r.`
+
+```text
+"1 dan 2 November": tanggal pertama tidak ikut terbaca
+```
+
+### bacaWaktu
+
+Pada `if (!dalam && sisa.length === 1 && !calon.length && !hasil.length) {`
+
+```text
+dua periode tanpa kata penghubung ("laba 2025 untuk acara November") tidak jelas mana yang dimaksud
+"tanggal 1 sampai 10" tanpa bulan, dan "10/11" yang bisa 10 November atau 11 Oktober
+```
+
+Pada `if (dibandingkan && hasil.length === 1 && banding === "tidak" && !sisa.length) {`
+
+```text
+"naik berapa dari bulan lalu": yang satu lagi adalah waktu berjalan, atau periode pertanyaan sebelumnya
+```
+
+Pada `if (dibandingkan && hasil.length === 2 && !sisa.length) {`
+
+```text
+"November naik dari tahun lalu": sebulan dibanding setahun penuh jarang yang dimaksud
+```
+
+Pada `if (dibandingkan && hasil.length > 1 && hasil.every((r) => r.w.dari === hasil[0].w.dari && r.w.sampai === hasi`
+
+```text
+"November naik berapa dari bulan lalu": dua sebutan untuk bulan yang sama
+```
+
+### tanggalTakAda
+
+Pada `export function tanggalTakAda(teks: string, kini: string): string | null {`
+
+```text
+Semua periode yang disebut, dari yang paling lama. Kosong bila tidak ada yang disebut.
+```
+
+Pada `export function tanggalTakAda(teks: string, kini: string): string | null {`
+
+```text
+"31 bulan lalu" atau "30 Februari": kalimat yang menyebut tanggalnya tidak ada, atau null.
 ```

@@ -3522,6 +3522,14 @@ Pada `perusahaanAktif: RingkasPerusahaan | null;`
 lingkup perusahaan aktif; null = gabungan semua perusahaan
 ```
 
+### KerangkaAplikasi > leoPembuka
+
+Pada `leoPembuka?: string;`
+
+```text
+kalimat pembuka Leo; kosong berarti kalimat bawaan
+```
+
 ## src/komponen/buku-besar/EditorAlokasiProyek.tsx
 
 ### EditorAlokasiProyek

@@ -1,23 +1,24 @@
 import { Prisma } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
+import type { PrismaClient } from "@/prisma-klien/client";
 import { D, type Desimal } from "@/lib/uang";
 import { hitungLabaRugiBulanan } from "@/lib/laporan";
 import { daftarKeuanganProyek } from "@/lib/keuanganProyek";
 import { laporanPiutang, laporanHutang } from "@/lib/laporanRekanan";
 import { type BulanRiwayat, type DasarTarget, forecastKas, proyeksiBulanan, susunRiwayat } from "@/lib/targetKeuangan";
 
-export async function muatTargetKeuangan(perusahaanId: string | null, tahun: number, dasar: DasarTarget, sekarang = new Date()) {
+export async function muatTargetKeuangan(perusahaanId: string | null, tahun: number, dasar: DasarTarget, sekarang = new Date(), klien: PrismaClient = db) {
   const tanggalAcuan = new Date(sekarang.toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
   const tahunKini = tanggalAcuan.getFullYear();
   const selesai = tahun < tahunKini ? 12 : tahun === tahunKini ? tanggalAcuan.getMonth() : 0;
   const batas = sekarang;
   const [bulanan, proyekBulanan, riwayatBaris, proyek, grade, saldo, piutang, hutang] = await Promise.all([
-    hitungLabaRugiBulanan(db, tahun, { perusahaanId }),
-    labaProyekBulanan(tahun, perusahaanId), riwayatLaba(perusahaanId, dasar),
-    daftarKeuanganProyek(db, {}, perusahaanId),
-    db.gradeProyek.findMany({ where: { proyek: perusahaanId ? { perusahaanId } : {} }, include: { grade: true } }),
-    db.barisJurnal.aggregate({ where: { akun: { kasBank: true, kelompok: false }, jurnal: { tanggal: { lte: batas }, ...(perusahaanId ? { perusahaanId } : {}) } }, _sum: { debit: true, kredit: true } }),
-    laporanPiutang(db, batas, perusahaanId), laporanHutang(db, batas, perusahaanId),
+    hitungLabaRugiBulanan(klien, tahun, { perusahaanId }),
+    labaProyekBulanan(tahun, perusahaanId, klien), riwayatLaba(perusahaanId, dasar, klien),
+    daftarKeuanganProyek(klien, {}, perusahaanId),
+    klien.gradeProyek.findMany({ where: { proyek: perusahaanId ? { perusahaanId } : {} }, include: { grade: true } }),
+    klien.barisJurnal.aggregate({ where: { akun: { kasBank: true, kelompok: false }, jurnal: { tanggal: { lte: batas }, ...(perusahaanId ? { perusahaanId } : {}) } }, _sum: { debit: true, kredit: true } }),
+    laporanPiutang(klien, batas, perusahaanId), laporanHutang(klien, batas, perusahaanId),
   ]);
   const bulan = bulanan.bulan.map((b,i) => ({ bulan: i + 1, pendapatan: dasar === "BERSIH" ? b.pendapatan : proyekBulanan[i].pendapatan, laba: dasar === "BERSIH" ? b.labaBersih : proyekBulanan[i].laba }));
   const kini = { tahun: tahunKini, bulan: tanggalAcuan.getMonth() + 1 };
@@ -30,16 +31,16 @@ export async function muatTargetKeuangan(perusahaanId: string | null, tahun: num
   const kas = forecastKas(kasAwal, hariMulai, semuaPiutang, semuaHutang);
   const perGrade = new Map(grade.map(g => [g.proyekId, g.grade]));
   const proyekDinilai = proyek.baris.map(p => ({ ...p, grade: perGrade.get(p.id) ?? null }));
-  const perusahaan = dasar === "BERSIH" ? await db.perusahaan.findMany({where: perusahaanId ? {id:perusahaanId} : {},select:{id:true,nama:true}}) : [];
-  const rincianPerusahaan = await Promise.all(perusahaan.map(async p => ({...p, laporan:await hitungLabaRugiBulanan(db,tahun,{perusahaanId:p.id})})));
+  const perusahaan = dasar === "BERSIH" ? await klien.perusahaan.findMany({where: perusahaanId ? {id:perusahaanId} : {},select:{id:true,nama:true}}) : [];
+  const rincianPerusahaan = await Promise.all(perusahaan.map(async p => ({...p, laporan:await hitungLabaRugiBulanan(klien,tahun,{perusahaanId:p.id})})));
   return {
     bulan, selesai, tren, proyeksi, kasAwal, ...kas, proyek: proyekDinilai, rincianPerusahaan, terpotong: proyek.jumlahTotal > proyek.baris.length,
     tanpaJatuhTempo: semuaPiutang.filter(f => !f.jatuhTempo).length + semuaHutang.filter(f => !f.jatuhTempo).length,
   };
 }
 
-async function riwayatLaba(perusahaanId: string | null, dasar: DasarTarget): Promise<BulanRiwayat[]> {
-  const rows = await db.$queryRaw<{ tahun: number; bulan: number; laba: Desimal; transaksi: number }[]>`
+async function riwayatLaba(perusahaanId: string | null, dasar: DasarTarget, klien: PrismaClient): Promise<BulanRiwayat[]> {
+  const rows = await klien.$queryRaw<{ tahun: number; bulan: number; laba: Desimal; transaksi: number }[]>`
     SELECT EXTRACT(YEAR FROM t.wib)::int AS tahun, EXTRACT(MONTH FROM t.wib)::int AS bulan, SUM(t.nilai) AS laba, COUNT(*)::int AS transaksi
     FROM (SELECT (j."tanggal" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta' AS wib, b."kredit" - b."debit" AS nilai
       FROM "BarisJurnal" b JOIN "Jurnal" j ON j.id = b."jurnalId" JOIN "Akun" a ON a.id = b."akunId"
@@ -50,9 +51,9 @@ async function riwayatLaba(perusahaanId: string | null, dasar: DasarTarget): Pro
   return rows.map(r => ({ ...r, laba: D(r.laba) }));
 }
 
-async function labaProyekBulanan(tahun: number, perusahaanId: string | null) {
+async function labaProyekBulanan(tahun: number, perusahaanId: string | null, klien: PrismaClient) {
   const dari = new Date(`${tahun}-01-01T00:00:00+07:00`), sampai = new Date(`${tahun+1}-01-01T00:00:00+07:00`);
-  const rows = await db.$queryRaw<{ bulan: number; pendapatan: Desimal; laba: Desimal }[]>`
+  const rows = await klien.$queryRaw<{ bulan: number; pendapatan: Desimal; laba: Desimal }[]>`
     SELECT EXTRACT(MONTH FROM ((j."tanggal" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta'))::int AS bulan,
       SUM(CASE WHEN a."jenis" = 'PENDAPATAN' THEN b."kredit" - b."debit" ELSE 0 END) AS pendapatan,
       SUM(b."kredit" - b."debit") AS laba
