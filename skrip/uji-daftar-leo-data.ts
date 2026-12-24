@@ -7,6 +7,7 @@
  * Nama yang memuat nama perusahaan dibuat sementara di basis data contoh, lalu dihapus lagi.
  *   npx tsx skrip/uji-daftar-leo-data.ts [katalog|ganda|netral|kalimat] [perusahaan aktif] [benih]
  */
+import "./jam-uji";
 import "dotenv/config";
 import { db } from "@/lib/db";
 import { bacaBentuk, daftarBentuk, KOSAKATA, NETRAL, seragamkan } from "@/lib/ai/bentukData";

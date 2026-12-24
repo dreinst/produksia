@@ -4,6 +4,7 @@
  * Peran yang diharapkan berasal dari penyusun kalimatnya, tidak dari pembaca peran di server.
  *   DATABASE_URL=<basis data leo_data> npx tsx skrip/uji-peran-leo-data.ts [benih] [banyak kalimat] [berkas hasil]
  */
+import "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";

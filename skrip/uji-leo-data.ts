@@ -2,6 +2,7 @@
  * Menguji Leo data terhadap basis data CONTOH (skrip/isi-contoh-data-leo.ts) dengan server tiruan, tanpa Kimi:
  *   npx tsx skrip/uji-leo-data.ts
  */
+import { bulanUji, HARI_UJI } from "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -36,6 +37,8 @@ const server = createServer((q, s) => {
     s.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: typeof balas === "string" ? balas : JSON.stringify(balas) } }] }));
   });
 });
+/** Percakapan baru, supaya pertanyaannya tidak menyambung ke yang sebelumnya. */
+const baruSaja = (kunci: string): SumberSesi => ({ ...sesiUji("PEMILIK"), kunci: async () => kunci });
 const tanya = (peran: PeranUji, teks: string, lain: Partial<TanyaLeo> = {}, aktif: string | null = "utama") => {
   const p = penggunaUji(peran);
   return jawabLeoAi(p, topikUntuk(p), { tanya: teks, path: "/", sesi: sesiUji(peran, aktif), ...lain });
@@ -58,16 +61,17 @@ async function utama() {
   let lewatTombol = 0;
 
   /* 1. angka tiap alat sama dengan SQL terpisah */
-  for (const t of TANYA_DATA) {
+  for (const [n, t] of TANYA_DATA.entries()) {
+    const sesi: SumberSesi = { ...sesiUji("PEMILIK", t.aktif), kunci: async () => `uji-tanya-${n}` };
     const [baris] = await db.$queryRawUnsafe<{ nama?: string; nilai: unknown }[]>(t.sql);
     if (t.lalu) {
       balas = pilih(t.lalu.pilih);
-      await tanya("PEMILIK", t.lalu.tanya, {}, t.aktif);
+      await tanya("PEMILIK", t.lalu.tanya, { sesi });
     }
     balas = pilih(t.pilih);
-    const h = await tanya("PEMILIK", t.tanya, {}, t.aktif);
+    const h = await tanya("PEMILIK", t.tanya, { sesi });
     const harap = Number(Number(baris?.nilai ?? 0).toFixed(2)), dapat = angkaUtama(h.teks);
-    if (harap === 0 && /^(Tidak ada|Belum ada)|belum punya angka/.test(h.teks)) continue;
+    if (harap === 0 && /^(Tidak ada|Belum ada|Angkanya belum ada)|belum punya angka|targetnya belum diatur/.test(h.teks)) continue;
     // tidak langsung berupa angka: salah satu tombolnya harus memberi angka yang benar
     if (h.pilihan) {
       const isi = await Promise.all(h.pilihan.map((k) => tanya("PEMILIK", k.label, { isian: k.isian }, t.aktif)));
@@ -114,13 +118,15 @@ async function utama() {
   // bulan rugi disebut lebih dulu, juga bila ukuran pilihan Kimi keliru
   for (const isian of [{ fokus: "laba", bagi: "bulan" }, { fokus: "beban", bagi: "tidak", daftar: true }, { fokus: "margin", bagi: "bulan", daftar: true }]) for (const t of ["bulan apa aja kita rugi di 2026", "kita rugi di bulan apa aja tahun 2026"]) {
     balas = pilih({ alat: "laba_rugi", ...isian });
-    const h = await tanya("PEMILIK", t);
+    const h = await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) });
     assert.ok(/^\d+ bulan yang rugi/.test(h.teks) || !/Rp/.test(h.teks), `${t} ${JSON.stringify(isian)}: ${h.teks}`);
   }
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   let tombol = 0;
   for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini", "laba 10/11 berapa", "laba tanggal 1 sampai 10"]) {
-    const h = await tanya("PEMILIK", t);
+    // pada hari terakhir bulan, "sebulan ini" dan "bulan ini" rentang yang sama, jadi tidak ragu lagi
+    if (t === "laba sebulan ini" && HARI_UJI === bulanUji(0)[1]) continue;
+    const h = await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) });
     assert.ok(!/Rp/.test(h.teks) && !h.tabel && (!h.pilihan || (h.pilihan.length <= 3 && /maksudmu/i.test(h.teks))), `${t}: ${h.teks}`);
     tombol += h.pilihan ? 1 : 0;
     for (const x of h.pilihan ?? []) {
@@ -138,18 +144,18 @@ async function utama() {
     ["utang ke Kala Cemara berapa", { alat: "utang", fokus: "total", cari: "Kala Cemara" }], ["piutang di atas 100 juta", { alat: "piutang", fokus: "total" }], ["faktur yang belum disetujui ada berapa", { alat: "penjualan", fokus: "jumlah_faktur" }], ["utang acara Zamrud Fair", { alat: "utang", fokus: "total", cari: "Zamrud Fair" }],
   ] as const) {
     balas = pilih(Object.assign({ alat: "laba_rugi", fokus: "laba" }, p));
-    const h = await tanya("PEMILIK", t);
+    const h = await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) });
     assert.ok(!/Rp|\d faktur/.test(h.teks) && !h.tabel && !h.pilihan?.length, `${t}: ${h.teks} ${JSON.stringify(h.pilihan ?? "")}`);
   }
   // kata yang arahnya jelas dijawab dari ukuran yang ditulis, walau Kimi memilih yang lain
   for (const [t, p, harap] of [
-    ["utang yang mau jatuh tempo berapa", { alat: "utang", fokus: "jatuh_tempo" }, /^Utang belum lunas .*jatuh tempo mulai \d/], ["utang jatuh tempo bulan depan", { alat: "utang", fokus: "total" }, /1 sampai 31 Januari 2027/], ["piutang yang belum jatuh tempo", { alat: "piutang", fokus: "total" }, /^Piutang yang belum jatuh tempo .*Rp 3\.000\.000/],
+    ["utang yang mau jatuh tempo berapa", { alat: "utang", fokus: "jatuh_tempo" }, /^Utang belum lunas .*jatuh tempo mulai \d/], ["utang jatuh tempo bulan depan", { alat: "utang", fokus: "total" }, bulanUji(1)[0] === "2027-01-01" ? /1 sampai 31 Januari 2027/ : /1 sampai 28 Februari 2027/], ["piutang yang belum jatuh tempo", { alat: "piutang", fokus: "total" }, /^Piutang yang belum jatuh tempo .*Rp 3\.000\.000/],
     ["siapa yang masih ngutang ke kita", { alat: "utang", fokus: "total", daftar: true }, /^Piutang terbesar/], ["Rotan Timur masih harus dibayar berapa", { alat: "pembayaran", fokus: "ke_vendor", cari: "Rotan Timur" }, /^Utang UD Rotan Timur /], ["piutang CV Lunas Semua", { alat: "piutang" }, /^(?!.*Rp).*belum kutampilkan/],
     ["uang keluar bulan lalu berapa", { alat: "arus_kas", fokus: "operasi" }, /^Uang keluar \(basis kas\)/], ["Kirana Expo over budget berapa", { alat: "proyek", fokus: "melebihi_anggaran", cari: "Kirana Expo" }, /^Kelebihan biaya aktual .*Rp 35\.000\.000/], ["laba naik berapa dari oktober ke november 2026", { banding: "tahun_sebelumnya" }, /1 sampai 30 November 2026: .*Oktober 2026/],
     ["bulan apa yang rugi 2026", {}, /^4 bulan yang rugi .*Maret 2026.*Mei 2026.*Oktober 2026.*Desember 2026/], ["margin rencana Mega Rugi Show berapa", { alat: "proyek" }, /^Persentase margin rencana proyek Mega Rugi Show .*: -37,5%/],
   ] as const) {
     balas = pilih(Object.assign({ alat: "laba_rugi", fokus: "laba" }, p));
-    assert.match((await tanya("PEMILIK", t)).teks, harap, t);
+    assert.match((await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) })).teks, harap, t);
   }
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   // isian tombol datang dari peramban: satu nilai di luar daftar membuat semuanya ditolak
@@ -170,11 +176,23 @@ async function utama() {
   // sesudah angka SMARA November, "laba berapa" bisa berarti lanjutannya, bisa pertanyaan baru; di percakapan baru artinya satu
   const sambung = await tanya("PEMILIK", "laba berapa");
   assert.ok(!/\d/.test(sambung.teks) && sambung.pilihan?.length === 2, `laba berapa: ${sambung.teks}`);
-  const baruSaja = (kunci: string): SumberSesi => ({ ...sesiUji("PEMILIK"), kunci: async () => kunci });
   assert.match((await tanya("PEMILIK", "laba berapa", { sesi: baruSaja("uji-baru") })).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
   // kalimat dari audit yang belum punya bentuk: tanpa angka, sampai bentuknya ditambahkan
   for (const x of ["CV Lunas Semua masih ada tagihan gak", "Mega Rugi Show bakal rugi berapa", "utang acara Kirana Expo", "telat bayar berapa"]) { const h = await tanya("PEMILIK", x, { sesi: baruSaja(`uji-${x}`) }); assert.ok(!/Rp|\d/.test(h.teks), `${x}: ${h.teks}`); }
   // "nya" mewarisi semuanya, arah utang mengikuti "kita", dan "berapa klien" meminta banyaknya
+  // kalimat tanpa perusahaan atau waktu sesudah cakupan lain: cakupan bawaan dan cakupan tadi sama-sama ditawarkan
+  for (const [dulu, kalimat, tombol] of [
+    ["laba SMARA november 2026", "laba november 2026 berapa", [/D'Production.*November 2026/, /SMARA.*November 2026/]], ["laba SMARA oktober 2026", "saldo kas sekarang berapa", [/D'Production/, /SMARA/]],
+    ["laba acara Kirana Expo", "klien sudah bayar berapa", [/^Uang yang diterima dari klien/, /^Sudah diterima proyek Kirana Expo/]], ["laba oktober 2026", "laba SMARA berapa", [/SMARA, 1 Januari/, /SMARA, 1 sampai 31 Oktober 2026/]],
+    ["laba november 2026", "laba november 2026 berapa", null], ["laba november 2026", "saldo kas sekarang berapa", null],
+    ["laba SMARA november 2026", "dibanding tahun lalu?", [/SMARA, 1 sampai 30 November 2025 dibanding 1 sampai 30 November 2026/]], ["laba oktober sampai november 2026", "dibanding tahun lalu?", []],
+  ] as [string, string, RegExp[] | null][]) {
+    const sesi = baruSaja(`uji-cakupan-${dulu}-${kalimat}`);
+    await tanya("PEMILIK", dulu, { sesi });
+    const h = await tanya("PEMILIK", kalimat, { sesi }), label = h.pilihan?.map((x) => x.label) ?? [];
+    if (!tombol) assert.ok(!h.pilihan && /Rp/.test(h.teks), `${dulu} >> ${kalimat} harus langsung: ${h.teks}`);
+    else { assert.ok(!/Rp/.test(h.teks) && label.length === tombol.length, `${dulu} >> ${kalimat}: ${h.teks} ${label}`); tombol.forEach((p, i) => assert.match(label[i], p)); }
+  }
   for (const [dulu, susulan, harap] of [
     ["laba SMARA november 2026", "omzetnya?", /^Pendapatan akrual SMARA, 1 sampai 30 November 2026/], ["laba acara Kirana Expo", "biayanya?", /Kirana Expo.*Rp 95\.000\.000/], ["", "omzetnya?", /^(?!.*Rp)/], ["laba acara Kirana Expo", "stoknya?", /belum lengkap/],
     ["", "siapa utang terbesar kita", /^Utang terbesar/], ["", "siapa utang terbesar ke kita", /^Piutang terbesar/], ["", "utang ke kita berapa", /^Piutang /], ["", "utang kita berapa", /^Utang /],
@@ -195,7 +213,7 @@ async function utama() {
     ["acara mana yang rugi", { alat: "laba_proyek", fokus: "rugi", daftar: true }, /nilai kontrak dikurangi biaya aktual/],
   ] as const) {
     balas = pilih(p);
-    assert.match((await tanya("PEMILIK", t)).teks, harap, t);
+    assert.match((await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) })).teks, harap, t);
   }
 
   // "per 1 januari" bukan rincian per perusahaan, dan satu barang ditanya jumlahnya
@@ -213,7 +231,7 @@ async function utama() {
     ["acara mana yang melebihi anggaran", "proyek melebihi_anggaran"], ["piutang yang lewat jatuh tempo", "piutang jatuh_tempo"],
   ] as const) for (const alat of ALAT) for (const fokus of SIFAT[alat].fokus) {
     balas = pilih({ alat, fokus });
-    const h = await tanya("PEMILIK", t);
+    const h = await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) });
     ngawur++;
     if (!h.cara.startsWith("data: [")) continue;
     const dipakai = JSON.parse(h.cara.slice(6))[0], nama = `${dipakai.alat} ${dipakai.fokus}`;

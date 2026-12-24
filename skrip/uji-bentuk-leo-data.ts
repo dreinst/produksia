@@ -5,6 +5,7 @@
  * dengan jawaban Kimi yang benar dan yang keliru, dan hasilnya harus sama.
  *   npx tsx skrip/uji-bentuk-leo-data.ts [benih] [banyak kalimat] [berkas untuk ditinjau]
  */
+import { bulanUji, HARI_UJI, mingguUji, tahunUji } from "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
@@ -65,7 +66,7 @@ const ATURAN: [RegExp, (b: Bukti, k: string) => boolean][] = [
   [/^(kirana|expo|kala|cemara|rotan|timur|kursi|futura|gaji|transport)$/, (b, k) => nama(b, k) || new RegExp(k, "i").test(b.teks)],
 ];
 /** Rentang yang disebut kata "ini" dan "lalu", dihitung di sini supaya tidak memakai pembaca waktu yang diuji. */
-const RENTANG: [RegExp, string, string][] = [[/\bbulan ini\b/, "2026-12-01", "2026-12-24"], [/\bbulan lalu\b/, "2026-11-01", "2026-11-30"], [/\btahun ini\b/, "2026-01-01", "2026-12-24"], [/\btahun lalu\b/, "2025-01-01", "2025-12-31"], [/\bminggu ini\b/, "2026-12-21", "2026-12-24"]];
+const RENTANG: [RegExp, string, string][] = [[/\bbulan ini\b/, bulanUji(0)[0], HARI_UJI], [/\bbulan lalu\b/, ...bulanUji(-1)], [/\btahun ini\b/, tahunUji(0)[0], HARI_UJI], [/\btahun lalu\b/, ...tahunUji(-1)], [/\bminggu ini\b/, mingguUji(0)[0], HARI_UJI]];
 
 function meleset(b: Bukti): string | null {
   for (const k of b.kalimat.split(/\s+/)) {

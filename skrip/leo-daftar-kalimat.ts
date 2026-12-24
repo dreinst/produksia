@@ -4,9 +4,12 @@
  * (tidak boleh ada angka langsung). Kalimat ber-SQL boleh juga ditolak, tetapi tidak boleh berangka lain. Di kumpulan
  * susulan, SQL-nya milik tombol pertama: jawabannya wajib tombol, dan angkanya dibaca sesudah tombol itu ditekan.
  */
+import { bulanUji } from "./jam-uji";
 import { di, KINI, lewat, sisa, sisaTotal } from "./leo-data-pertanyaan";
 import { acara, bayar, belanja, KONTRAK, NYATA, RENCANA } from "./leo-data-uji";
 import { NILAI, NOV, OKT, T25, T26 } from "./leo-bentuk-katalog";
+
+const LALU = bulanUji(-1);
 
 /** `pindah`: perusahaan aktif yang dipilih sesudah kalimat sebelumnya. */
 export type Soal = [kalimat: string, harap: string | string[], lalu?: string, basi?: boolean, pindah?: string];
@@ -46,7 +49,7 @@ export function kumpulan(U: string): Record<string, Soal[]> {
     ["yang sudah lewat jatuh tempo?", sisaDari("piutang", MA + lewat(KINI)), "piutang Mitra Abadi berapa"], ["yang belum jatuh tempo berapa?", `SELECT (${sisaDari("piutang", MA)}) - (${sisaDari("piutang", MA + lewat(KINI))}) AS nilai`, "piutang Mitra Abadi berapa"],
     ["yang lewat jatuh tempo?", sisaDari("utang", GJ + lewat(KINI)), "utang ke Genset Jaya berapa"], ["pembeliannya 2026 berapa?", belanja(T26, U, ke("UD Genset Jaya")), "utang ke Genset Jaya berapa"], ["pembayarannya 2026?", bayar(T26, U, ke("UD Genset Jaya")), "utang ke Genset Jaya berapa"],
     ["utangnya berapa?", T, "piutang per klien"], ["kalau Tenda Makmur?", T, "utang ke Genset Jaya berapa"], ["kalau SMARA?", v("omzet", NOV, "smara"), "omzet Tapussa november 2026"], ["bulan lalu?", v("omzet", NOV, "smara"), "omzet SMARA oktober 2026"], ["omzet itu bulan lalu berapa?", v("omzet", NOV, "tapussa"), "omzet Tapussa oktober 2026"],
-    ["laba perusahaan itu bulan lalu?", v("laba", NOV, "smara"), "omzet SMARA oktober 2026"], ["biaya acara itu berapa?", satu("Kirana Expo", NYATA), "laba acara Kirana Expo"], ["yang tadi kalau oktober 2026?", v("biaya", OKT, "smara"), "biaya SMARA november 2026"], ["kalau semua perusahaan?", v("laba", NOV, null), "laba SMARA november 2026"],
+    ["laba perusahaan itu bulan lalu?", v("laba", LALU, "smara"), "omzet SMARA oktober 2026"], ["biaya acara itu berapa?", satu("Kirana Expo", NYATA), "laba acara Kirana Expo"], ["yang tadi kalau oktober 2026?", v("biaya", OKT, "smara"), "biaya SMARA november 2026"], ["kalau semua perusahaan?", v("laba", NOV, null), "laba SMARA november 2026"],
     // tidak bisa diwarisi utuh
     ["stoknya?", T, "laba acara Kirana Expo"], ["targetnya?", T, "utang ke Genset Jaya berapa"], ["saldonya?", T, "piutang Mitra Abadi berapa"], ["kontraknya?", T, "piutang Mitra Abadi berapa"], ["omzet acara itu?", T, "laba SMARA november 2026"], ["utangnya?", T, "laba acara Kirana Expo"],
     ["marginnya?", T, "stok barang berapa"], ["yang sudah lewat jatuh tempo?", T, "laba SMARA november 2026"], ["kliennya siapa?", T, "saldo kas SMARA"], ["omzetnya?", T, "utang ke vendor siapa yang paling besar"],
@@ -93,7 +96,7 @@ export function kumpulan(U: string): Record<string, Soal[]> {
     ["berapa faktur yang belum lunas", B], ["ada berapa faktur yang belum dibayar", B], ["jumlah faktur yang belum lunas", B], ["berapa banyak faktur belum lunas", B], ["jumlah faktur belum lunas berapa", B], ["berapa klien yang telat bayar", banyak("piutang", "nama", lewat(KINI))], ["jumlah klien yang telat bayar", banyak("piutang", "nama", lewat(KINI))], ["berapa klien", T],
     ["jumlah klien kita", T], ["berapa vendor kita", T], ["jumlah vendor", T], ["ada berapa klien baru", T], ["berapa klien yang lunas", T], ["berapa vendor yang sudah dibayar", T], ["jumlah klien 2026", T], ["berapa klien terbesar", T],
     ["ada berapa acara", ac()], ["jumlah acara", ac()], ["berapa banyak acara yang berjalan", ac(` AND p.status = 'BERJALAN'`)], ["jumlah acara yang masih berjalan", ac(` AND p.status = 'BERJALAN'`)], ["jumlah acara yang sudah selesai", ac(` AND p.status = 'SELESAI'`)], ["berapa acara yang rugi", rugiAcara], ["jumlah acara yang rugi", rugiAcara], ["ada berapa acara yang rugi", rugiAcara],
-    ["berapa acara yang dibatalkan", T], ["jumlah faktur penjualan 2026", fjual(T26)], ["jumlah faktur penjualan november 2026", fjual(NOV)], ["ada berapa faktur penjualan bulan lalu", fjual(NOV)], ["jumlah faktur pembelian 2026", fjual(T26, "FakturPembelian")], ["berapa faktur pembelian bulan lalu", fjual(NOV, "FakturPembelian")], ["jumlah faktur penjualan SMARA 2026", fjual(T26, "FakturPenjualan", "smara")], ["berapa rupiah faktur penjualan yang belum lunas", P1],
+    ["berapa acara yang dibatalkan", T], ["jumlah faktur penjualan 2026", fjual(T26)], ["jumlah faktur penjualan november 2026", fjual(NOV)], ["ada berapa faktur penjualan bulan lalu", fjual(LALU)], ["jumlah faktur pembelian 2026", fjual(T26, "FakturPembelian")], ["berapa faktur pembelian bulan lalu", fjual(LALU, "FakturPembelian")], ["jumlah faktur penjualan SMARA 2026", fjual(T26, "FakturPenjualan", "smara")], ["berapa rupiah faktur penjualan yang belum lunas", P1],
     ["berapa klien SMARA yang belum bayar", banyak("piutang", "nama", "", "smara")], ["jumlah vendor Tapussa yang belum dibayar", banyak("utang", "nama", "", "tapussa")], ["berapa rupiah yang belum dibayar klien", P1], ["berapa rupiah utang kita", U1], ["jumlah utang kita", U1], ["jumlah piutang", P1], ["berapa karyawan kita", T], ["jumlah pembayaran vendor yang telat", T],
   ];
 

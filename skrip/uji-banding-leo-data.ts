@@ -3,6 +3,7 @@
  * Jawabannya harus sama untuk semua isian, karena yang dibandingkan dibaca dari kalimat. Juga memeriksa semua tanggal 1 sampai 31.
  *   DATABASE_URL=<basis data leo_data> npx tsx skrip/uji-banding-leo-data.ts
  */
+import { tahunUji } from "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -19,7 +20,7 @@ type Harap = { pt: string[]; tunggal: string } | { waktu: [string, string] } | "
 /** [kalimat, ukuran, yang diharapkan, perusahaan yang dibuka]. `tunggal` adalah pertanyaan satu perusahaan yang angkanya harus sama. */
 const SOAL: [string, Record<string, unknown>, Harap, (string | null)?][] = [
   ["laba kita bulan november dibanding SMARA gimana", LABA, { pt: [U, S], tunggal: "laba {pt} november 2026" }],
-  ["laba SMARA dibanding kita tahun lalu", LABA, { pt: [U, S], tunggal: "laba {pt} tahun 2025" }],
+  ["laba SMARA dibanding kita tahun lalu", LABA, { pt: [U, S], tunggal: `laba {pt} tahun ${tahunUji(-1)[0].slice(0, 4)}` }],
   ["saldo kas kita dibanding SMARA", KAS, { pt: [U, S], tunggal: "saldo kas {pt}" }],
   ["piutang kita dibanding Tapussa", PIUTANG, { pt: [U, T], tunggal: "total piutang {pt} sekarang" }],
   ["utang kita vs SMARA berapa", UTANG, { pt: [U, S], tunggal: "total utang {pt} sekarang" }],
