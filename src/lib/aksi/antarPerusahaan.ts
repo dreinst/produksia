@@ -14,6 +14,7 @@ import { akunAntarPerusahaan, pastikanAkunMilik, pastikanTerakses } from "@/lib/
 import { bacaProyekId } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
 import type { JenisAntarPerusahaan } from "@/prisma-klien/enums";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 const PESAN_AKUN_BELUM_ADA =
   'Akun Piutang/Hutang Antar Perusahaan belum ada. Terapkan Bagan Akun Standar (akun 1-1750 dan 2-1550) lewat Pengaturan, Bagan Akun Standar, tombol "Terapkan ke sistem", atau atur pemetaan tambahan "piutang-antar-perusahaan" dan "hutang-antar-perusahaan" di Pengaturan, Pemetaan Akun';
@@ -60,9 +61,7 @@ export async function buatTransaksiAntarPerusahaan(dataFormulir: FormData) {
   const tanggal = new Date(`${tanggalTeks}T12:00:00`);
   const [th, bl, hr] = tanggalTeks.split("-").map(Number);
   if (Number.isNaN(tanggal.getTime()) || tanggal.getFullYear() !== th || tanggal.getMonth() + 1 !== bl || tanggal.getDate() !== hr) throw new Error("Tanggal tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks);
 
   const jumlah = bacaUang(dataFormulir.get("jumlah"), "Jumlah");
 

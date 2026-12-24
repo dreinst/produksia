@@ -12,6 +12,7 @@ import { ambilPengaturanPerusahaan, pesanAkunPajakBelumDiatur } from "@/lib/peng
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { batasBulan, ringkasanPajak } from "@/lib/pajak";
 import { dataLangsungDisetujui } from "@/lib/persetujuan";
+import { bulanIniWib } from "@/lib/waktu";
 
 const HALAMAN = "/buku-besar/pajak";
 
@@ -22,8 +23,8 @@ export async function catatPphFinal(dataFormulir: FormData) {
   if (!cocok) throw new Error("Periode harus berformat YYYY-MM");
   const tahun = Number(cocok[1]), bulan = Number(cocok[2]);
   if (bulan < 1 || bulan > 12 || tahun < 2000 || tahun > 2100) throw new Error("Periode tidak valid");
-  const { dari, sampai } = batasBulan(tahun, bulan);
-  if (dari > new Date()) throw new Error(`Periode ${periode} belum berjalan`);
+  const { sampai } = batasBulan(tahun, bulan);
+  if (periode > bulanIniWib()) throw new Error(`Periode ${periode} belum berjalan`);
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   if (await db.pphFinalBulanan.findUnique({ where: { perusahaanId_periode: { perusahaanId, periode } } })) throw new Error(`PPh Final periode ${periode} sudah dicatat`);
   const pengaturan = await ambilPengaturanPerusahaan(db, perusahaanId);

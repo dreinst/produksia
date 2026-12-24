@@ -6,6 +6,8 @@ import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPembayaranPembelianFormulir } from "@/lib/aksi/pembelian";
+import DokumenBelumSah from "@/komponen/DokumenBelumSah";
+import { alasanBelumSah } from "@/lib/dokumenSah";
 
 export default async function HalamanPembayaranPembelianBaru({
   searchParams,
@@ -40,6 +42,9 @@ export default async function HalamanPembayaranPembelianBaru({
       </div>
     );
   }
+
+  const alasan = alasanBelumSah(faktur);
+  if (alasan) return <DokumenBelumSah judul={`Pembayaran untuk Faktur ${faktur.nomor}`} alasan={alasan} href="/pembelian/faktur" label="Kembali ke Faktur Pembelian" />;
 
   const [daftarAkun, pengaturan] = await Promise.all([daftarAkunKasBank(db, faktur.perusahaanId), ambilPengaturanPerusahaan(db, faktur.perusahaanId)]);
 

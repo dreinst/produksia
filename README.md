@@ -103,9 +103,14 @@ Superadmin dan Pemilik juga bisa bertanya angka ke Leo ("laba bulan ini berapa")
 npm run dev      # migrasi + generate Prisma Client otomatis, lalu server dev di :3000
 npm run seed     # kosongkan & isi data contoh (perusahaan D'Production Event Organizer)
 npm run uji      # semua suite regresi
+npm run siapkan  # bangkitkan Prisma Client ke src/prisma-klien (tidak ikut git)
+npm run tipe     # siapkan, tipe rute Next.js, lalu tsc
+npm run skrip -- skrip/uji-buku-besar.ts   # siapkan, lalu satu skrip lewat tsx
 ```
 
-Setiap `npm run dev`/`build`/`start` menjalankan `npm run siapkan` (`prisma migrate deploy` + `prisma generate`) lebih dulu, jadi setelah `git pull` skema basis data langsung sinkron. Bila folder proyek atau PostgreSQL dipindahkan, hentikan server & PostgreSQL dulu, pindahkan, lalu jalankan lagi dari lokasi baru.
+`npm run dev` dan `npm start` menjalankan migrasi basis data dan membangkitkan Prisma Client lebih dulu. `npm run build`, `tipe`, `uji`, `seed`, dan `skrip` hanya membangkitkan Prisma Client.
+
+Prisma Client ada di `src/prisma-klien` dan tidak disimpan di git. Di checkout baru, sesudah `git pull`, dan sesudah pindah cabang, jalankan `npm run siapkan` (atau salah satu perintah di atas) sebelum memakai `npx tsc`, `npx tsx`, atau `npx next build` langsung. Bila folder proyek atau PostgreSQL dipindahkan, hentikan server & PostgreSQL dulu, pindahkan, lalu jalankan lagi dari lokasi baru.
 
 ### Masuk pertama kali
 
@@ -241,7 +246,7 @@ Peta lengkap, model data, dan alur tiap modul: `ARCHITECTURE.md`.
 
 Panduan lengkap ada di **`DEPLOY.md`** dan folder `deploy/`: VPS kosong (systemd + Caddy), atau server Docker/Coolify (compose + Traefik, yang dipakai sekarang di https://produksia.dpro.events).
 
-- **Build**: `npm run build` (menjalankan migrasi + generate lebih dulu) menghasilkan `.next/standalone` (`output: "standalone"`): jalankan `node .next/standalone/server.js` (salin `.next/static` dan `public` ke sebelahnya) atau cukup `npm start`. Untuk beberapa proses/instance, pasang di belakang reverse proxy (nginx/Caddy) dengan HTTPS.
+- **Build**: `npm run build` (membangkitkan Prisma Client lebih dulu, tanpa migrasi) menghasilkan `.next/standalone` (`output: "standalone"`): jalankan `node .next/standalone/server.js` (salin `.next/static` dan `public` ke sebelahnya) atau cukup `npm start`. Untuk beberapa proses/instance, pasang di belakang reverse proxy (nginx/Caddy) dengan HTTPS.
 - **Basis data**: PostgreSQL 14+. Semua kolom relasi (FK) dan kolom yang sering difilter (`tanggal`, `status`, `kedaluwarsa`) sudah berindeks (107 indeks). Pool koneksi per proses bawaan 10, atur lewat `DB_POOL_MAX`; pastikan `max_connections` PostgreSQL ≥ jumlah proses × pool + cadangan.
 - **Beban ringan per permintaan**: halaman tidak memuat baris jurnal ke memori. Saldo akun, laporan, tren bulanan, dan pemeriksaan integritas dihitung dengan `GROUP BY`/`SUM` di PostgreSQL (`saldoAkunPeriode`, `hitungLabaRugiBulanan`, `periksaSinkron`, kartu beranda). Rentang tahun di sidebar memakai MIN/MAX berindeks. Kartu tren beranda dialirkan lewat `<Suspense>` sehingga kerangka halaman tampil lebih dulu. Pengaturan perusahaan di-`cache()` per permintaan; sesi kedaluwarsa dibersihkan saat ada yang masuk.
 - **Zona waktu**: pengelompokan per bulan di SQL memakai `ZONA_WAKTU` (bawaan `Asia/Jakarta`); samakan `TZ` server dengannya.

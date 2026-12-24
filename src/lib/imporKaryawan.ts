@@ -4,6 +4,7 @@ import { tanggalDariSerialExcel, type Lembar } from "@/lib/lembarKerja";
 import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { uang, type Desimal } from "@/lib/uang";
 import { catatPerubahanRekening } from "@/lib/rekening";
+import { bulanIniWib } from "@/lib/waktu";
 
 type Klien = PrismaClient | Prisma.TransactionClient;
 
@@ -217,7 +218,7 @@ export async function simpanImporKaryawan(
   namaBerkas = "berkas impor",
 ): Promise<{ baru: number; ubah: number; gajiDiajukan: number }> {
   let baru = 0, ubah = 0, gajiDiajukan = 0;
-  const bulanIni = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
+  const bulanIni = bulanIniWib();
   for (const b of baris) {
     if (!b.data) throw new Error(`Baris ${b.nomor} masih bergalat`);
     const { kode, gajiPokok, tunjangan, ...isi } = b.data;

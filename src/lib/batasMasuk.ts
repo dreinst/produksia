@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 
@@ -11,14 +12,26 @@ const DELAY_MAKS_MS = 1000;
 const BATAS_ATUR_ULANG_IP = 5;
 const PRAKUNCI_ATUR_ULANG = "atur-ulang:";
 
+const IP_TIDAK_DIKETAHUI = "tidak-diketahui";
+
+export function ipDariKepala(xff: string | null, xRealIp: string | null, jumlahProxy = Number(process.env.JUMLAH_PROXY ?? 1)): string {
+  const rantai = (xff ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const mundur = Number.isInteger(jumlahProxy) && jumlahProxy > 0 ? jumlahProxy : 1;
+  return rantai[Math.max(rantai.length - mundur, 0)] ?? (xRealIp?.trim() || IP_TIDAK_DIKETAHUI);
+}
+
+export function ipPublik(ip: string): boolean {
+  const polos = ip.toLowerCase().replace(/^::ffff:/, "");
+  if (isIP(polos) === 0) return false;
+  if (isIP(polos) === 6) return !/^(::1?$|f[cd]|fe[89ab])/.test(polos);
+  const [a, b] = polos.split(".").map(Number);
+  return !(a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168));
+}
+
 export async function bacaIpKlien(): Promise<string> {
+  if (process.env.UJI_TANPA_SESI === "1" && process.env.NODE_ENV !== "production") return process.env.UJI_IP ?? IP_TIDAK_DIKETAHUI;
   const kepala = await headers();
-  const xff = kepala.get("x-forwarded-for");
-  if (xff) {
-    const pertama = xff.split(",")[0]?.trim();
-    if (pertama) return pertama;
-  }
-  return kepala.get("x-real-ip")?.trim() || "tidak-diketahui";
+  return ipDariKepala(kepala.get("x-forwarded-for"), kepala.get("x-real-ip"));
 }
 
 function tunggu(ms: number): Promise<void> {
@@ -60,11 +73,23 @@ export async function resetPercobaanMasuk(namaPengguna: string): Promise<void> {
 }
 
 export async function lajuAturUlangTerlampaui(ip: string): Promise<boolean> {
+  if (!ipPublik(ip)) {
+    console.warn("[atur ulang] alamat pengirim tidak terbaca atau bukan alamat publik, batas per IP dilewati; periksa header proxy");
+    return false;
+  }
   const kunci = PRAKUNCI_ATUR_ULANG + ip;
   const sejak = new Date(Date.now() - JENDELA_MS);
-  await db.percobaanMasuk.deleteMany({ where: { ip: kunci, waktu: { lt: sejak } } });
-  const jumlah = await db.percobaanMasuk.count({ where: { ip: kunci, waktu: { gte: sejak } } });
-  if (jumlah >= BATAS_ATUR_ULANG_IP) return true;
-  await db.percobaanMasuk.create({ data: { namaPengguna: PRAKUNCI_ATUR_ULANG, ip: kunci } });
-  return false;
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${kunci}))`;
+    await tx.percobaanMasuk.deleteMany({ where: { ip: kunci, waktu: { lt: sejak } } });
+    if ((await tx.percobaanMasuk.count({ where: { ip: kunci } })) >= BATAS_ATUR_ULANG_IP) return true;
+    await tx.percobaanMasuk.create({ data: { namaPengguna: PRAKUNCI_ATUR_ULANG, ip: kunci } });
+    return false;
+  });
+}
+
+export async function pastikanBolehMintaAturUlang(ip: string): Promise<void> {
+  if (await lajuAturUlangTerlampaui(ip)) {
+    throw new Error("Terlalu banyak permintaan atur ulang dari jaringan ini. Coba lagi dalam 15 menit atau hubungi Pemilik atau Superadmin.");
+  }
 }

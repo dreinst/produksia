@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { bacaEmailOpsional, bacaNamaPengguna } from "@/lib/identitasPengguna";
 import { bacaFotoDariFormulir } from "@/lib/foto";
-import { bacaIpKlien, pastikanBolehCoba, catatKegagalanMasuk, resetPercobaanMasuk } from "@/lib/batasMasuk";
+import { bacaIpKlien, pastikanBolehCoba, pastikanBolehMintaAturUlang, catatKegagalanMasuk, resetPercobaanMasuk } from "@/lib/batasMasuk";
 import { catatMasuk } from "@/lib/log";
 import { kirimNotifikasi, penggunaDenganHak } from "@/lib/notifikasi";
 import {
@@ -153,6 +153,7 @@ export async function hapusFotoProfilFormulir() {
 export async function mintaAturUlang(dataFormulir: FormData) {
   const namaPengguna = bacaTeks(dataFormulir, "namaPengguna").toLowerCase();
   if (!namaPengguna) throw new Error("Nama pengguna wajib diisi");
+  await pastikanBolehMintaAturUlang(await bacaIpKlien());
   const pengguna = await db.pengguna.findUnique({ where: { namaPengguna }, select: { id: true, aktif: true, nama: true, namaPengguna: true } });
   if (!pengguna || !pengguna.aktif) return;
   const terbuka = await db.permintaanAturUlang.findFirst({ where: { penggunaId: pengguna.id, status: { in: ["MENUNGGU", "TAUTAN"] } } });

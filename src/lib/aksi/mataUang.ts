@@ -7,6 +7,7 @@ import { jalankanFormulir, jalankanFormulirHasil, type StatusFormulir } from "@/
 import { D, format } from "@/lib/uang";
 import { jalankanRevaluasi } from "@/lib/selisihKurs";
 import { lingkupPerusahaan, PERUSAHAAN_UTAMA, wajibAksesPenuh } from "@/lib/perusahaan";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 const HALAMAN = "/pengaturan/mata-uang";
 
@@ -114,9 +115,7 @@ export async function jalankanPenilaianKurs(dataFormulir: FormData) {
   const tanggalTeks = String(dataFormulir.get("tanggal") ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalTeks)) throw new Error("Tanggal penilaian wajib diisi");
   const tanggal = new Date(`${tanggalTeks}T23:59:59.999`);
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal penilaian tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks, "Tanggal penilaian tidak boleh di masa depan");
 
   const lingkup = await lingkupPerusahaan();
   const hasil = await db.$transaction(async (tx) => {

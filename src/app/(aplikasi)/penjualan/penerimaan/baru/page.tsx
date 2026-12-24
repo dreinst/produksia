@@ -7,6 +7,8 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPenerimaanFormulir } from "@/lib/aksi/penjualan";
 import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
 import { PERUSAHAAN_UTAMA, bolehAksesPerusahaan } from "@/lib/perusahaan";
+import DokumenBelumSah from "@/komponen/DokumenBelumSah";
+import { alasanBelumSah } from "@/lib/dokumenSah";
 
 export default async function HalamanPenerimaanPenjualanBaru({
   searchParams,
@@ -45,6 +47,9 @@ export default async function HalamanPenerimaanPenjualanBaru({
       </div>
     );
   }
+
+  const alasan = alasanBelumSah(faktur);
+  if (alasan) return <DokumenBelumSah judul={`Penerimaan untuk Faktur ${faktur.nomor}`} alasan={alasan} href={`/penjualan/faktur/${faktur.id}`} label="Buka faktur" />;
 
   const paid = faktur.penerimaan.reduce((s, r) => s + Number(r.jumlah) + Number(r.potonganPajak), 0);
   const diretur = faktur.retur.reduce((s, r) => s + Number(r.total), 0);

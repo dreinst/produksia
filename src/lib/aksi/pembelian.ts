@@ -4,7 +4,8 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenBerikutnya, nomorDokumenTerkunci } from "@/lib/penomoran";
+import { kunciBarisPesananPembelian, kunciFakturPembelian } from "@/lib/kunciDokumen";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, kali, bacaUang, jumlahkan, type Desimal } from "@/lib/uang";
 import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, jenisBarang, perbaruiHargaRata, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
@@ -15,13 +16,14 @@ import {
   catatJurnalReturPembelian,
 } from "@/lib/akuntansi";
 import { tandaiProyek } from "@/lib/akuntansi";
+import { pastikanAkunKasBank } from "@/lib/baganAkun";
 import { bacaProyekId } from "@/lib/proyek";
+import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
 import {
   PERUSAHAAN_UTAMA,
-  pastikanAkunMilik,
   pastikanBarangMilik,
   pastikanGudangMilik,
   pastikanTerakses,
@@ -118,23 +120,24 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
     "Minimal 1 baris barang wajib diterima",
   );
 
-  const pesanan = await pastikanTerakses(await db.pesananPembelian.findUnique({ where: { id: pesananId }, include: { baris: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
-
-  for (const l of daftarBaris) {
-    const barisPesanan = pesanan.baris.find((ol) => ol.id === l.barisPesananId);
-    if (!barisPesanan) throw new Error("Baris pesanan tidak ditemukan");
-    if (barisPesanan.barangId !== l.barangId) throw new Error("Barang tidak sesuai baris pesanan");
-    const sisa = D(barisPesanan.jumlah).minus(barisPesanan.jumlahDiterima);
-    if (l.jumlah.gt(sisa)) {
-      throw new Error(`Kuantitas terima melebihi sisa pesanan (sisa ${format(sisa)}, diminta ${format(l.jumlah)})`);
-    }
-  }
-  const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
+  const induk = await pastikanTerakses(await db.pesananPembelian.findUnique({ where: { id: pesananId }, select: { perusahaanId: true, nomor: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
+  const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
 
-  const nomor = await nomorDokumenBerikutnya(db.penerimaanBarang, "TB");
-
   await db.$transaction(async (tx) => {
+    await kunciBarisPesananPembelian(tx, pesananId);
+    const pesanan = await tx.pesananPembelian.findUniqueOrThrow({ where: { id: pesananId }, include: { baris: true } });
+    for (const l of daftarBaris) {
+      const barisPesanan = pesanan.baris.find((ol) => ol.id === l.barisPesananId);
+      if (!barisPesanan) throw new Error("Baris pesanan tidak ditemukan");
+      if (barisPesanan.barangId !== l.barangId) throw new Error("Barang tidak sesuai baris pesanan");
+      const sisa = D(barisPesanan.jumlah).minus(barisPesanan.jumlahDiterima);
+      const diminta = jumlahkan(daftarBaris.filter((x) => x.barisPesananId === l.barisPesananId).map((x) => x.jumlah));
+      if (diminta.gt(sisa)) {
+        throw new Error(`Kuantitas terima melebihi sisa pesanan (sisa ${format(sisa)}, diminta ${format(diminta)})`);
+      }
+    }
+    const nomor = await nomorDokumenTerkunci(tx, tx.penerimaanBarang, "TB");
     const daftarJenis = await jenisBarang(tx, daftarBaris.map((l) => l.barangId));
     const barisNilai = daftarBaris.map((l) => ({
       barangId: l.barangId,
@@ -202,14 +205,6 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
 
   const pesanan = await pastikanTerakses(await db.pesananPembelian.findUnique({ where: { id: pesananId }, include: { baris: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
 
-  for (const l of daftarBaris) {
-    const daftarBarisPesanan = pesanan.baris.filter((ol) => ol.barangId === l.barangId);
-    if (daftarBarisPesanan.length === 0) throw new Error("Barang tidak ada di pesanan ini");
-    const sisa = jumlahkan(daftarBarisPesanan.map((ol) => D(ol.jumlah).minus(ol.jumlahDifaktur)));
-    if (l.jumlah.gt(sisa)) {
-      throw new Error(`Kuantitas faktur melebihi sisa yang belum ditagih (sisa ${format(sisa)}, diminta ${format(l.jumlah)})`);
-    }
-  }
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
   if (penerimaanId) {
     const penerimaan = await db.penerimaanBarang.findUnique({ where: { id: penerimaanId }, select: { pesananId: true } });
@@ -222,9 +217,20 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
   const nilaiAsli = mataUangId ? nilaiDalamMataUang(total, kurs) : null;
 
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.fakturPembelian, "FB");
 
   await db.$transaction(async (tx) => {
+    await kunciBarisPesananPembelian(tx, pesananId);
+    const barisSegar = await tx.barisPesananPembelian.findMany({ where: { pesananId } });
+    for (const l of daftarBaris) {
+      const daftarBarisPesanan = barisSegar.filter((ol) => ol.barangId === l.barangId);
+      if (daftarBarisPesanan.length === 0) throw new Error("Barang tidak ada di pesanan ini");
+      const sisa = jumlahkan(daftarBarisPesanan.map((ol) => D(ol.jumlah).minus(ol.jumlahDifaktur)));
+      const diminta = jumlahkan(daftarBaris.filter((x) => x.barangId === l.barangId).map((x) => x.jumlah));
+      if (diminta.gt(sisa)) {
+        throw new Error(`Kuantitas faktur melebihi sisa yang belum ditagih (sisa ${format(sisa)}, diminta ${format(diminta)})`);
+      }
+    }
+    const nomor = await nomorDokumenTerkunci(tx, tx.fakturPembelian, "FB");
     const daftarJenis = await jenisBarang(tx, daftarBaris.map((l) => l.barangId));
     const faktur = await tx.fakturPembelian.create({
       data: {
@@ -288,23 +294,24 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   if (potonganPajak.gt(0) && !pengaturan.akunPph23DipotongId) throw new Error(pesanAkunPajakBelumDiatur("Akun Hutang PPh 23", pengaturan.nama));
 
-  const faktur = await db.fakturPembelian.findUniqueOrThrow({ where: { id: fakturId }, include: { pembayaran: true, retur: true, pesanan: { select: { proyekId: true } } } });
-  if (faktur.status === "LUNAS") throw new Error("Faktur ini sudah lunas");
-  const perusahaanId = perusahaanDariInduk(faktur, dataFormulir);
-  await pastikanAkunMilik(db, [akunId], perusahaanId);
-
-  const sudahDibayar = jumlahkan(faktur.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak)));
-  const sudahDiretur = jumlahkan(faktur.retur.map((r) => r.total));
-  const sisa = D(faktur.total).minus(sudahDibayar).minus(sudahDiretur);
+  const induk = await db.fakturPembelian.findUniqueOrThrow({ where: { id: fakturId }, select: { perusahaanId: true, nomor: true } });
+  const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
+  await pastikanAkunKasBank(db, akunId, perusahaanId);
   const bayarBruto = jumlah.plus(potonganPajak);
-  if (bayarBruto.gt(sisa)) {
-    throw new Error(`Jumlah bayar + potongan pajak melebihi sisa utang (sisa ${format(sisa)})`);
-  }
-  const status = statusFaktur(D(faktur.total), sudahDibayar.plus(bayarBruto), sudahDiretur);
-
-  const nomor = await nomorDokumenBerikutnya(db.pembayaranPembelian, "BYR");
 
   await db.$transaction(async (tx) => {
+    await kunciFakturPembelian(tx, fakturId);
+    const faktur = await tx.fakturPembelian.findUniqueOrThrow({ where: { id: fakturId }, include: { pembayaran: true, retur: true, pesanan: { select: { proyekId: true } } } });
+    pastikanDokumenSah(faktur, "pembayaran");
+    if (faktur.status === "LUNAS") throw new Error("Faktur ini sudah lunas");
+    const sudahDibayar = jumlahkan(faktur.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak)));
+    const sudahDiretur = jumlahkan(faktur.retur.map((r) => r.total));
+    const sisa = D(faktur.total).minus(sudahDibayar).minus(sudahDiretur);
+    if (bayarBruto.gt(sisa)) {
+      throw new Error(`Jumlah bayar + potongan pajak melebihi sisa utang (sisa ${format(sisa)})`);
+    }
+    const status = statusFaktur(D(faktur.total), sudahDibayar.plus(bayarBruto), sudahDiretur);
+    const nomor = await nomorDokumenTerkunci(tx, tx.pembayaranPembelian, "BYR");
     const pembayaran = await tx.pembayaranPembelian.create({
       data: { nomor, perusahaanId, pemasokId: faktur.pemasokId, fakturId, akunId, jumlah, potonganPajak, metodeBayar, ...dataLangsungDisetujui(pengguna) },
     });
@@ -329,43 +336,40 @@ export async function buatReturPembelian(dataFormulir: FormData) {
 
   const daftarBaris = bacaBarisJumlah<{ barangId: string; jumlah: string | number }>(dataFormulir, "Minimal 1 baris barang wajib diretur");
 
-  const faktur = await pastikanTerakses(
-    await db.fakturPembelian.findUnique({
-      where: { id: fakturId },
-      include: { baris: true, retur: { include: { baris: true } }, pembayaran: true, pesanan: { select: { proyekId: true } } },
-    }),
-    PESAN_DATA_TIDAK_ADA,
-    pengguna,
-  );
-
-  for (const l of daftarBaris) {
-    const difaktur = jumlahkan(faktur.baris.filter((il) => il.barangId === l.barangId).map((il) => il.jumlah));
-    if (difaktur.isZero()) throw new Error("Barang tidak ada di faktur ini");
-    const diretur = jumlahkan(faktur.retur.flatMap((r) => r.baris.filter((rl) => rl.barangId === l.barangId).map((rl) => rl.jumlah)));
-    const sisa = difaktur.minus(diretur);
-    if (l.jumlah.gt(sisa)) {
-      throw new Error(`Kuantitas retur melebihi yang bisa diretur (maks ${format(sisa)}, diminta ${format(l.jumlah)})`);
-    }
-  }
-  const perusahaanId = perusahaanDariInduk(faktur, dataFormulir);
+  const induk = await pastikanTerakses(await db.fakturPembelian.findUnique({ where: { id: fakturId }, select: { perusahaanId: true, nomor: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
+  const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
-
-  const barisRetur = daftarBaris.map((l) => ({
-    barangId: l.barangId,
-    jumlah: l.jumlah,
-    harga: D(faktur.baris.find((il) => il.barangId === l.barangId)?.harga ?? 0),
-  }));
-  const dpp = totalBaris(barisRetur);
-  const ppn = hitungPpn(dpp, D(faktur.ppnPersen));
-  const total = dpp.plus(ppn);
   const pengaturan = await ambilPengaturanPerusahaan(db, perusahaanId);
-  const sudahDibayar = jumlahkan(faktur.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak)));
-  const sudahDiretur = jumlahkan(faktur.retur.map((r) => r.total));
-  const status = statusFaktur(D(faktur.total), sudahDibayar, sudahDiretur.plus(total));
-
-  const nomor = await nomorDokumenBerikutnya(db.returPembelian, "RB");
 
   await db.$transaction(async (tx) => {
+    await kunciFakturPembelian(tx, fakturId);
+    const faktur = await tx.fakturPembelian.findUniqueOrThrow({
+      where: { id: fakturId },
+      include: { baris: true, retur: { include: { baris: true } }, pembayaran: true, pesanan: { select: { proyekId: true } } },
+    });
+    pastikanDokumenSah(faktur, "retur");
+    for (const l of daftarBaris) {
+      const difaktur = jumlahkan(faktur.baris.filter((il) => il.barangId === l.barangId).map((il) => il.jumlah));
+      if (difaktur.isZero()) throw new Error("Barang tidak ada di faktur ini");
+      const diretur = jumlahkan(faktur.retur.flatMap((r) => r.baris.filter((rl) => rl.barangId === l.barangId).map((rl) => rl.jumlah)));
+      const sisa = difaktur.minus(diretur);
+      const diminta = jumlahkan(daftarBaris.filter((x) => x.barangId === l.barangId).map((x) => x.jumlah));
+      if (diminta.gt(sisa)) {
+        throw new Error(`Kuantitas retur melebihi yang bisa diretur (maks ${format(sisa)}, diminta ${format(diminta)})`);
+      }
+    }
+    const barisRetur = daftarBaris.map((l) => ({
+      barangId: l.barangId,
+      jumlah: l.jumlah,
+      harga: D(faktur.baris.find((il) => il.barangId === l.barangId)?.harga ?? 0),
+    }));
+    const dpp = totalBaris(barisRetur);
+    const ppn = hitungPpn(dpp, D(faktur.ppnPersen));
+    const total = dpp.plus(ppn);
+    const sudahDibayar = jumlahkan(faktur.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak)));
+    const sudahDiretur = jumlahkan(faktur.retur.map((r) => r.total));
+    const status = statusFaktur(D(faktur.total), sudahDibayar, sudahDiretur.plus(total));
+
     const [daftarLabel, daftarJenis, daftarBarangRetur] = await Promise.all([
       labelBarang(tx, daftarBaris.map((l) => l.barangId)),
       jenisBarang(tx, daftarBaris.map((l) => l.barangId)),
@@ -373,6 +377,7 @@ export async function buatReturPembelian(dataFormulir: FormData) {
     ]);
     const hargaPokokBarang = new Map(daftarBarangRetur.map((b) => [b.id, D(b.hargaBeli)]));
 
+    const nomor = await nomorDokumenTerkunci(tx, tx.returPembelian, "RB");
     const retur = await tx.returPembelian.create({
       data: {
         nomor,

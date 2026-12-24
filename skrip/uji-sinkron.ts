@@ -19,6 +19,7 @@ async function main() {
     console.log(`${ok ? "[ok]  " : "[FAIL]"} ${nama} — ${detail}`);
     if (!ok) gagal++;
   }
+  for (const m of [...(s.piutang.masalah ?? []), ...(s.hutang.masalah ?? [])]) console.log(`       ${m}`);
   if (!s.pemetaanAda) console.log("[info] pemetaan akun belum ada — hanya keseimbangan jurnal yang diperiksa");
   if (gagal) {
     console.error(`=== ${gagal} pemeriksaan sinkronisasi GAGAL ===`);

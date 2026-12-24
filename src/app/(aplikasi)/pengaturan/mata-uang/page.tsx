@@ -13,8 +13,8 @@ import {
   terapkanMataUangStandarFormulir,
   ubahAktifMataUangFormulir,
 } from "@/lib/aksi/mataUang";
+import { hariIniWib } from "@/lib/waktu";
 
-const hariIni = () => new Date().toISOString().slice(0, 10);
 const FAKTUR_VALAS_LAIN = { statusPersetujuan: "DISETUJUI", mataUangId: { not: null }, perusahaanId: { not: PERUSAHAAN_UTAMA } } as const;
 
 export default async function HalamanMataUang() {
@@ -179,7 +179,7 @@ export default async function HalamanMataUang() {
           <label className="label" htmlFor="tanggal">
             Tanggal *
           </label>
-          <input id="tanggal" name="tanggal" type="date" required defaultValue={hariIni()} className="isian" />
+          <input id="tanggal" name="tanggal" type="date" required defaultValue={hariIniWib()} className="isian" />
         </div>
         <div className="bidang">
           <label className="label" htmlFor="kurs">
@@ -277,7 +277,7 @@ export default async function HalamanMataUang() {
           <label className="label" htmlFor="tanggal-penilaian">
             Tanggal penilaian *
           </label>
-          <input id="tanggal-penilaian" name="tanggal" type="date" required defaultValue={hariIni()} className="isian" />
+          <input id="tanggal-penilaian" name="tanggal" type="date" required defaultValue={hariIniWib()} className="isian" />
           <span className="petunjuk">Biasanya akhir bulan atau akhir tahun buku.</span>
           {petunjukLingkup && <span className="petunjuk">{petunjukLingkup}</span>}
         </div>

@@ -7,7 +7,7 @@ import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { nilaiPelunasanHonor } from "@/lib/sdm";
 import { lunasiHonorEventFormulir } from "@/lib/aksi/penggajian";
-import { formatTanggal, hariIniWib } from "@/lib/waktu";
+import { formatTanggal, hariIniWib, tanggalIso } from "@/lib/waktu";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { NomorDokumen } from "@/komponen/ui/Lencana";
@@ -224,7 +224,7 @@ export default async function HalamanDetailPenggajian({ params }: { params: Prom
           </div>
           <div className="bidang">
             <label className="label" htmlFor="tanggal">Tanggal bayar *</label>
-            <input id="tanggal" name="tanggal" type="date" className="isian" defaultValue={hariIni} max={hariIni} min={g.tanggal.toISOString().slice(0, 10)} required />
+            <input id="tanggal" name="tanggal" type="date" className="isian" defaultValue={hariIni} max={hariIni} min={tanggalIso(g.tanggal)} required />
           </div>
           <button type="submit" className="tombol tombol-utama">Lunasi</button>
         </FormulirAksi>

@@ -7,7 +7,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
 import { pastikanPerusahaanAktif, pastikanTerakses } from "@/lib/perusahaan";
@@ -17,6 +17,7 @@ import { akunPeranMitra, kunciBarisMitra, pesanModalMelebihi, postingPembayaranM
 import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
 import type { Prisma } from "@/prisma-klien/client";
 import { mitraIndukDariNama } from "@/lib/mitra";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 const MODUL = "bagi-hasil" as const;
 const PANJANG_NAMA_MITRA = 120;
@@ -220,9 +221,7 @@ function bacaTanggal(fd: FormData): Date {
   const t = teks(fd, "tanggal");
   const tanggal = t ? new Date(`${t}T12:00:00`) : new Date();
   if (Number.isNaN(tanggal.getTime())) throw new Error("Tanggal tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(t);
   return tanggal;
 }
 
@@ -266,7 +265,7 @@ export async function buatTalanganMitra(proyekId: string, dataFormulir: FormData
     await kunciBarisMitra(tx, mitraId);
     const mitra = await mitraDiProyek(tx, proyek.id, mitraId);
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.talanganMitra, "TLM");
+    const nomor = await nomorDokumenTerkunci(tx, tx.talanganMitra, "TLM");
     const d = await tx.talanganMitra.create({
       data: {
         nomor, tanggal, perusahaanId: proyek.perusahaanId, proyekId: proyek.id, mitraId: mitra.id, akunBebanId: akun.id, jumlah, deskripsi, vendor, catatan,
@@ -323,7 +322,7 @@ export async function buatPembayaranMitra(proyekId: string, dataFormulir: FormDa
     }
     const mitra = await mitraDiProyek(tx, proyek.id, mitraId);
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.pembayaranMitra, "BYM");
+    const nomor = await nomorDokumenTerkunci(tx, tx.pembayaranMitra, "BYM");
     const d = await tx.pembayaranMitra.create({
       data: {
         nomor, tanggal, perusahaanId: proyek.perusahaanId, proyekId: proyek.id, mitraId: mitra.id, jenis, jumlah, akunKasId: akunKas.id, catatan,

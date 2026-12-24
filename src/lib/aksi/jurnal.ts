@@ -4,10 +4,10 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, bacaUang, jumlahkan, type Desimal } from "@/lib/uang";
-import { pastikanAkunRinci } from "@/lib/baganAkun";
+import { pastikanAkunKasBank, pastikanAkunRinci } from "@/lib/baganAkun";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import type { SumberJurnal } from "@/prisma-klien/enums";
 import { bacaProyekId } from "@/lib/proyek";
@@ -63,7 +63,7 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
   return db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, new Date());
 
-    const nomor = await nomorDokumenBerikutnya(tx.jurnal, prefix);
+    const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, prefix);
 
     await tx.jurnal.create({
       data: {
@@ -169,6 +169,7 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
   const { akunKasId, akunLawanId, keterangan, jumlah, karyawanId } = bacaFormulirKas(dataFormulir);
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
+  await pastikanAkunKasBank(db, akunKasId, perusahaanId);
   await periksaKasbon(akunLawanId, karyawanId, perusahaanId);
   const rincianProyek = await bacaRincianProyek(dataFormulir, { jenis, jumlah, proyekId, karyawanId, perusahaanId });
   const zero = D(0);
@@ -199,8 +200,8 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
 
   await pastikanAkunRinci(db, [akunKasId, akunLawanId]);
   await pastikanAkunMilik(db, [akunKasId, akunLawanId], perusahaanId);
-  const nomor = await nomorDokumenBerikutnya(db.dokumenKas, jenis === "MASUK" ? "KM" : "KK");
   await db.$transaction(async (tx) => {
+    const nomor = await nomorDokumenTerkunci(tx, tx.dokumenKas, jenis === "MASUK" ? "KM" : "KK");
     const d = await tx.dokumenKas.create({
       data: {
         nomor, perusahaanId, jenis, akunKasId, akunLawanId, jumlah, keterangan: keterangan || null, proyekId, karyawanId, dibuatOleh: pengguna.nama,

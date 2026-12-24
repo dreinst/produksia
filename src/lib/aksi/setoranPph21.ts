@@ -12,6 +12,7 @@ import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { POLA_MASA, POLA_NTPN, postingSetoranPph21, pph21TerutangMasa, setoranMasa } from "@/lib/setoranPph21";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 export async function buatSetoranPph21(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
@@ -20,7 +21,7 @@ export async function buatSetoranPph21(dataFormulir: FormData) {
   const tanggalTeks = String(dataFormulir.get("tanggal") ?? "");
   const tanggal = new Date(`${tanggalTeks}T12:00:00`);
   if (!tanggalTeks || Number.isNaN(tanggal.getTime())) throw new Error("Tanggal setor tidak valid");
-  if (tanggal.getTime() > Date.now() + 86_400_000) throw new Error("Tanggal setor tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks, "Tanggal setor tidak boleh di masa depan");
   if (tanggalTeks.slice(0, 7) < masa) throw new Error("Tanggal setor tidak boleh sebelum masa pajaknya");
   const jumlahTeks = String(dataFormulir.get("jumlah") ?? "").trim();
   if (!/^\d+(\.\d{1,2})?$/.test(jumlahTeks) || !D(jumlahTeks).gt(0)) throw new Error("Jumlah setoran harus angka lebih dari 0");

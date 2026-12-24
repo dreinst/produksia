@@ -32,6 +32,16 @@ function Cocok() {
 
 function SelPerbandingan({ hasil }: { hasil: Perbandingan }) {
   if (hasil.sinkron) return <Cocok />;
+  if (hasil.masalah?.length) {
+    return (
+      <ul className="space-y-1 text-left text-xs font-semibold text-rose-700">
+        {hasil.masalah.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+        {!hasil.selisih.isZero() && <li>Selisih dengan buku besar Rp {Number(hasil.selisih).toLocaleString("id-ID")}</li>}
+      </ul>
+    );
+  }
   return <span className="angka font-semibold text-rose-700" title={`Buku besar ${Number(hasil.bukuBesar).toLocaleString("id-ID")}, dokumen ${Number(hasil.dokumen).toLocaleString("id-ID")}`}>Rp {Number(hasil.selisih).toLocaleString("id-ID")}</span>;
 }
 

@@ -6,6 +6,7 @@ import { lingkupPerusahaan, pastikanAksesPerusahaan, wajibAksesPenuh } from "@/l
 import { angkaTarget, bacaPilihanTarget } from "@/lib/targetKeuangan";
 import { catatAktivitas } from "@/lib/log";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
+import { tahunIniWib } from "@/lib/waktu";
 
 export async function simpanTargetKeuangan(_s: StatusFormulir, f: FormData): Promise<StatusFormulir> {
   return jalankanFormulir(async () => {
@@ -15,7 +16,7 @@ export async function simpanTargetKeuangan(_s: StatusFormulir, f: FormData): Pro
     else await wajibAksesPenuh(pengguna);
     const lingkup = perusahaanId ?? "semua";
     if (f.get("lingkup") !== lingkup) throw new Error("Perusahaan aktif berubah. Muat ulang sebelum menyimpan target");
-    const pilihan = bacaPilihanTarget(Object.fromEntries(["tahun","periode","nomor","dasar"].map(k => [k, String(f.get(k) ?? "")])), new Date().getFullYear());
+    const pilihan = bacaPilihanTarget(Object.fromEntries(["tahun","periode","nomor","dasar"].map(k => [k, String(f.get(k) ?? "")])), tahunIniWib());
     const { tahun, periode, nomorPeriode, dasar } = pilihan;
     const laba = angkaTarget(f.get("laba"), "Target laba");
     const margin = angkaTarget(f.get("margin"), "Target margin", true);

@@ -9,10 +9,10 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { LencanaStatus, NomorDokumen } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { D } from "@/lib/uang";
+import { hariIniWib } from "@/lib/waktu";
 
 const angka = (v: { toString(): string } | null | undefined) => (v === null || v === undefined ? "-" : Number(v).toLocaleString("id-ID"));
 const tgl = (d: Date | null) => (d ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-");
-const hariIniIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
 function Kartu({ judul, nilai, sub, warna }: { judul: string; nilai: string; sub?: string; warna?: string }) {
   return (
@@ -74,7 +74,7 @@ export default async function HalamanLpjEvent({ params }: { params: Promise<{ id
         aksi={
           <span className="flex flex-wrap items-center gap-2">
             {punyaHak(pengguna, "anggaran-proyek.lihat") && <Link href={`/proyek/${p.id}/keuangan`} className="tombol tombol-garis">Keuangan proyek</Link>}
-            <Link href={`/buku-besar/laba-rugi?proyek=${p.id}&dari=2000-01-01&sampai=${hariIniIso()}`} className="tombol tombol-garis">Laba Rugi event</Link>
+            <Link href={`/buku-besar/laba-rugi?proyek=${p.id}&dari=2000-01-01&sampai=${hariIniWib()}`} className="tombol tombol-garis">Laba Rugi event</Link>
             <Link href={`/data-induk/proyek/${p.id}`} className="tombol tombol-garis">Ubah data event</Link>
           </span>
         }

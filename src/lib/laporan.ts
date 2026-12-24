@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
+import { siangHariIniWib } from "@/lib/waktu";
 
 export const ZONA_WAKTU = process.env.ZONA_WAKTU ?? "Asia/Jakarta";
 
@@ -13,7 +14,7 @@ export function bacaPeriode(p: Record<string, string | string[] | undefined>, ta
     const v = Array.isArray(p[k]) ? p[k][0] : p[k];
     return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
   };
-  const hariIni = new Date();
+  const hariIni = siangHariIniWib();
   const akhirBawaan = tahunBuku && tahunBuku !== hariIni.getFullYear() ? `${tahunBuku}-12-31` : iso(hariIni);
   const sampaiTeks = ambil("sampai") ?? akhirBawaan;
   const dariTeks = ambil("dari") ?? `${sampaiTeks.slice(0, 4)}-01-01`;

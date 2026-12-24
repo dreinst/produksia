@@ -10,6 +10,7 @@ import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { bacaProyekId } from "@/lib/proyek";
 import { akunGajiBawaan, catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 const NOL = D(0);
 
@@ -64,9 +65,7 @@ export async function buatPenggajian(dataFormulir: FormData) {
   const tanggalTeks = String(dataFormulir.get("tanggal") ?? "");
   const tanggal = tanggalTeks ? new Date(`${tanggalTeks}T12:00:00`) : new Date();
   if (Number.isNaN(tanggal.getTime())) throw new Error("Tanggal tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks);
   const proyekId = await bacaProyekId(dataFormulir);
   const daftarBaris = bacaBaris(dataFormulir);
   const perusahaanId = await perusahaanPenggajian(dataFormulir, daftarBaris.map((b) => b.karyawanId));

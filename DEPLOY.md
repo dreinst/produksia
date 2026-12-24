@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/dreinst/produksia/main/deploy/pasan
 bash pasang.sh produksia.contoh.id
 ```
 
-Skrip ini memasang Node 22, PostgreSQL 16, Caddy, ufw, fail2ban; membuat pengguna sistem `produksia`, basis data `produksia` dengan kata sandi acak (tersimpan di `/srv/produksia/app/.env`), meng-clone repo ke `/srv/produksia/app`, build pertama (migrasi otomatis), memasang layanan `produksia`, timer backup harian, dan Caddyfile. Boleh dijalankan ulang bila terputus.
+Skrip ini memasang Node 22, PostgreSQL 16, Caddy, ufw, fail2ban; membuat pengguna sistem `produksia`, basis data `produksia` dengan kata sandi acak (tersimpan di `/srv/produksia/app/.env`), meng-clone repo ke `/srv/produksia/app`, build pertama (tanpa migrasi, lihat catatan di bagian Manual), memasang layanan `produksia`, timer backup harian, dan Caddyfile. Boleh dijalankan ulang bila terputus.
 
 4. Buka `https://produksia.contoh.id`. Basis data masih kosong, jadi halaman masuk menampilkan **pemasangan awal**: buat akun Pemilik pertama. Setelah itu terapkan **Pengaturan → Bagan Akun Standar**, isi Pemetaan Akun, lalu tambah pengguna lain.
 
@@ -43,7 +43,7 @@ chown -R produksia:produksia /srv/produksia/.ssh && chmod 700 /srv/produksia/.ss
 
 Lalu di GitHub → Settings → Secrets and variables → Actions, isi `VPS_HOST` (IP/nama host), `VPS_SSH_KEY` (isi berkas `produksia-deploy`, kunci privat), dan `VPS_SSH_PORT` bila bukan 22. Workflow juga bisa dijalankan manual dari tab Actions.
 
-**Manual:** `ssh produksia@server 'bash /srv/produksia/app/deploy/deploy.sh'`. Skrip menarik kode, `npm ci`, `npm run build` (menjalankan `prisma migrate deploy` lebih dulu), menyalin aset ke keluaran standalone, restart layanan, dan menunggu `/api/sehat` menjawab.
+**Manual:** `ssh produksia@server 'bash /srv/produksia/app/deploy/deploy.sh'`. Skrip menarik kode, `npm ci`, `npm run build` (`prisma generate` lalu `next build`), menyalin aset ke keluaran standalone, restart layanan, dan menunggu `/api/sehat` menjawab. Skrip ini tidak menjalankan migrasi. Bila rilisnya membawa migrasi baru, atau basis datanya masih kosong sesudah `pasang-server.sh`, jalankan `npx prisma migrate deploy --config prisma7.config.ts` dari `/srv/produksia/app` sebagai pengguna `produksia`, lalu ulangi `deploy.sh`. Produksi sekarang berjalan di Coolify, yang membangun `Dockerfile` dan tidak memakai skrip ini; migrasinya dijalankan terpisah sebelum rilis.
 
 ## 3. Operasional harian
 
@@ -80,7 +80,7 @@ sudo systemctl start produksia
 
 ## 6. Masalah umum
 
-- **Migrasi gagal saat deploy**: lihat pesan di keluaran `deploy.sh` / `journalctl -u produksia`. Perbaiki di kode, push lagi; basis data tidak tersentuh sebelum migrasi sukses.
+- **Halaman gagal sesudah deploy karena tabel atau kolom belum ada**: `deploy.sh` tidak menjalankan migrasi. Cek dengan `npx prisma migrate status --config prisma7.config.ts`, lalu jalankan `npx prisma migrate deploy --config prisma7.config.ts`. Bila migrasinya gagal, baca pesan di keluaran perintah itu.
 - **HTTPS belum aktif**: DNS belum mengarah ke server atau port 80/443 tertutup. Cek `journalctl -u caddy -n 50`.
 - **`/api/sehat` menjawab 503**: PostgreSQL mati atau `DATABASE_URL` salah. `systemctl status postgresql`.
 - **Port 3000 dipakai proses lain**: ubah `PORT` di unit systemd dan di Caddyfile.
@@ -179,7 +179,7 @@ Catatan rilis Peminjaman Barang (migrasi `20260918095546_warna_foto_peminjaman`)
 - Migrasinya menambah tabel `Foto`, `PeminjamanBarang`, `BarisPeminjamanBarang`, kolom `Barang.warna`, dan constraint `CHECK ("jumlahKembali" <= "jumlah")` yang ditulis manual di berkas migrasi. Pastikan berkas migrasi yang sampai di VPS sama dengan yang di repo (jangan `prisma migrate dev` di server).
 - `next.config.ts` menaikkan `experimental.serverActions.bodySizeLimit` ke `3mb` karena formulir peminjaman mengirim sampai 3 foto HP terkompresi (maks 1 MB per foto). Batas badan permintaan Vercel sekitar 4,5 MB, jadi jangan menaikkannya lebih jauh tanpa mengecilkan batas foto. Di jalur A/B, Caddy dan Traefik bawaan tidak membatasi ukuran badan, jadi tidak ada pengaturan tambahan.
 - Foto disimpan sebagai `Bytes` di PostgreSQL (tidak ada disk di Vercel, tidak ada volume aplikasi di kontainer). Setiap foto terkompresi sekitar 200 KB; perkiraan PRD: sekitar 75 MB sekali untuk foto barang (100 barang × 3 foto) ditambah 10 sampai 15 MB per bulan untuk foto bukti, jadi basis data dan berkas backup akan tumbuh jauh lebih cepat dari sebelumnya. Pantau ukuran dump di log `backup.sh` (baris `backup: ... (ukuran)`) dan ruang di `/data/produksia/app/backup`; bila mulai ratusan MB, kurangi jumlah hari simpan di `backup.sh` atau pindahkan salinan ke `RCLONE_REMOTE`. Ukuran tabel foto bisa dicek dengan `SELECT pg_size_pretty(pg_total_relation_size('"Foto"'));`.
-- Zona waktu: Vercel menjalankan fungsi di UTC dan mengabaikan env `TZ`. Tampilan waktu keluar/kembali memakai `ZONA_WAKTU` (sudah ada di `vercel-env.txt`, bawaan `Asia/Jakarta`), jadi tidak perlu variabel baru. Di jalur A/B `TZ` dan `ZONA_WAKTU` diisi keduanya (`docker-compose.yml`, `.env`), dan nilainya harus sama.
+- Zona waktu: Vercel menjalankan fungsi di UTC dan mengabaikan env `TZ`. Tampilan waktu keluar/kembali memakai `ZONA_WAKTU` (sudah ada di `vercel-env.txt`, bawaan `Asia/Jakarta`), jadi tidak perlu variabel baru. Di jalur A/B `TZ` dan `ZONA_WAKTU` diisi keduanya (`docker-compose.yml`, `.env`), dan nilainya harus sama. `Dockerfile` tidak menyetel `TZ`, jadi di Coolify isi `TZ=Asia/Jakarta` di env aplikasi. Batas hari di laporan dan tahun buku dibaca dari zona proses: tanpa `TZ`, transaksi pukul 00.00 sampai 07.00 WIB terhitung di hari sebelumnya, dan transaksi 1 Januari dini hari masuk tahun buku lama.
 
 ## 10. Rilis peleburan HKA Console
 
@@ -217,6 +217,7 @@ Migrasi baru (aditif, jalan lewat `migrate deploy` biasa):
 
 - Rute unggah (`/api/berkas`, `/api/cetak/kop/<id>/aset`) memeriksa header Origin terhadap `X-Forwarded-Proto` dan Host. `deploy/Caddyfile` sudah mengirim `header_up X-Forwarded-Proto {scheme}`, dan Traefik mengirimnya secara bawaan. Tanpa header itu, unggah berkas ditolak 403.
 - Batas unggah 25 MB per berkas. Kedua rute itu dikecualikan dari matcher `src/proxy.ts` dan membatasi badan sendiri, jadi `proxyClientMaxBodySize` tidak dipakai; batas aksi server tetap `3mb`. Tambahkan batas di reverse proxy supaya badan raksasa tidak dibaca Node sampai `requestTimeout`, misalnya di Caddy `request_body { max_size 27MB }` di dalam blok situs, atau middleware `buffering` (`maxRequestBodyBytes`) di Traefik.
+- Batas percobaan masuk (20 kali gagal) dan batas permintaan atur ulang sandi (5 kali dalam 15 menit) dihitung per alamat IP. Aplikasi membaca `X-Forwarded-For` dari belakang, yaitu alamat yang ditulis proxy terdekat, sehingga alamat palsu kiriman klien diabaikan. `JUMLAH_PROXY` menyebut berapa proxy di depan aplikasi: bawaan 1 (Traefik Coolify atau Caddy saja), isi 2 bila ada Cloudflare dengan mode proxy di depannya. Bila nilainya terlalu kecil, semua orang di balik proxy luar terhitung satu alamat. Alamat pribadi (10.x, 172.16 sampai 172.31, 192.168.x, 100.64 sampai 100.127) tidak dipakai untuk batas atur ulang, dan lognya menulis "alamat pengirim tidak terbaca atau bukan alamat publik".
 - Log akses reverse proxy memuat token tautan bagi `/b/<token>`. Perlakukan log itu sebagai rahasia.
 - Isi berkas tersimpan di PostgreSQL (tabel `IsiBerkas`) dan ikut `pg_dump` harian. Ukuran cadangan bertambah sebanding total berkas; pantau dengan `SELECT pg_size_pretty(pg_total_relation_size('"IsiBerkas"'));` dan sesuaikan retensi di `backup.sh` bila perlu.
 

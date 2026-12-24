@@ -4,6 +4,7 @@ import { format, jumlahkan, D, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
 import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { akhirTahun, barisJurnalPenutup, kunciTahunBuku, ringkasanPenutupan, ringkasanPenutupanPerPerusahaan } from "@/lib/tutupBuku";
+import { tahunIniWib } from "@/lib/waktu";
 
 type Klien = PrismaClient | Prisma.TransactionClient;
 type Tx = Prisma.TransactionClient;
@@ -20,7 +21,7 @@ export type PelakuTutupBuku = {
 };
 
 export async function periksaSiapTutup(klien: Klien, tahun: number): Promise<{ id: string; kode: string; nama: string }> {
-  if (tahun > new Date().getFullYear()) throw new Error(`Tahun ${tahun} belum berjalan; tutup buku hanya untuk tahun yang sudah/sedang berjalan`);
+  if (tahun > tahunIniWib()) throw new Error(`Tahun ${tahun} belum berjalan; tutup buku hanya untuk tahun yang sudah/sedang berjalan`);
   if (await klien.tutupBuku.findUnique({ where: { tahun }, select: { id: true } })) throw new Error(`Tahun buku ${tahun} sudah ditutup`);
   const pemetaan = await klien.pemetaanAkun.findUnique({ where: { id: "default" }, include: { labaDitahan: { select: { id: true, kode: true, nama: true } } } });
   if (!pemetaan?.labaDitahanId || !pemetaan.labaDitahan) throw new Error("Pemetaan akun 'Laba Ditahan' belum diatur (Pengaturan > Pemetaan Akun)");
@@ -89,7 +90,7 @@ export async function tutupTahunDalamTransaksi(tx: Tx, tahun: number, labaDitaha
   });
 
   const pengaturan = await tx.pengaturanPerusahaan.findUnique({ where: { id: "default" } });
-  const tahunAktif = pengaturan?.tahunBuku ?? new Date().getFullYear();
+  const tahunAktif = pengaturan?.tahunBuku ?? tahunIniWib();
   if (tahunAktif === tahun) {
     await tx.pengaturanPerusahaan.upsert({ where: { id: "default" }, create: { id: "default", tahunBuku: tahun + 1 }, update: { tahunBuku: tahun + 1 } });
   }

@@ -17,7 +17,7 @@ Daftar semua dokumen ada di `docs/README.md`. Tambahkan barisnya saat membuat be
 
 - Penanda yang dibaca alat: `eslint-disable`, `@ts-expect-error`, `@ts-ignore`, `/// <reference`, shebang, `# shellcheck`, `# syntax=` di Dockerfile. Tulis penandanya saja. Khusus `@ts-expect-error`, eslint mewajibkan keterangan, jadi tulis `@ts-expect-error uji-tipe`.
 - `prisma/migrations/` tidak boleh diubah satu byte pun, termasuk komentarnya, karena Prisma mencocokkan checksum dengan basis data produksi.
-- `src/prisma-klien/` dibangkitkan `prisma generate` dan tidak disunting tangan.
+- `src/prisma-klien/` dibangkitkan `npm run siapkan` dari `prisma/schema.prisma`, tidak ikut git, dan tidak disunting tangan.
 - Isi heredoc di skrip shell adalah data, jadi tidak diperiksa.
 
 ## Memeriksa dan memindahkan

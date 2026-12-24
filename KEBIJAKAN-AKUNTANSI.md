@@ -198,6 +198,21 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Alokasi Biaya Proyek (ALB) memindahkan biaya yang sudah tercatat tanpa proyek ke beberapa proyek lewat satu dokumen yang melalui persetujuan. Jurnal JU-ALB mendebit akun beban per proyek dan mengkredit akun yang sama tanpa proyek, jadi laba rugi perusahaan tidak berubah. Totalnya tidak boleh melebihi biaya akun itu yang belum berproyek dari awal tahun sampai tanggal dokumen; batas ini diperiksa lagi saat disetujui. Alokasi yang disetujui dibatalkan lewat jurnal pembalik bertanggal sama, jurnalnya tidak bisa dihapus dari Jurnal Umum. Kalau jurnal biaya asal dihapus sesudah dialokasikan, biaya tanpa proyek akun itu bisa menjadi negatif; batalkan alokasinya dulu.
 - Jurnal Umum manual tetap boleh langsung memakai proyek per baris. Alokasi dipakai untuk memindah biaya yang sudah dibukukan, karena hasilnya mengubah laporan dan bagi hasil proyek sehingga perlu disetujui pengguna lain.
 
+## 8m. Pembayaran, retur, dan uang muka
+
+- Pembayaran dan retur hanya dicatat atas faktur yang sudah disetujui dan tidak dibatalkan. Faktur berstatus DRAFT, MENUNGGU, atau DITOLAK belum masuk piutang atau utang, jadi pembayarannya ditolak di server dengan menyebut nomor fakturnya. Aturannya sama dengan yang dipakai laporan piutang, laporan utang, dan `periksaSinkron`.
+- Uang muka dan faktur tidak bisa dibuat atas pesanan yang dibatalkan. Pesanan penjualan tidak melewati persetujuan, jadi hanya status batalnya yang diperiksa.
+- Honor event yang dibatalkan atau belum disetujui tidak bisa dilunasi, termasuk bila pembatalannya terjadi saat pelunasan sedang dikirim.
+- Sisa faktur, sisa retur, batas uang muka, sisa terima barang, dan sisa faktur pembelian dihitung di dalam transaksi sesudah barisnya dikunci. Dua kiriman bersamaan mengantre, dan yang kedua melihat hasil yang pertama.
+- Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
+- Nomor dokumen pembayaran dan nomor jurnal otomatis diambil sesudah mengunci awalannya, jadi dua pembayaran sah yang bersamaan tidak lagi gagal karena bentrok nomor.
+- Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
+- Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
+- `periksaSinkron` menandai piutang atau utang tidak sinkron bila ada faktur yang dibayar atau diretur melebihi totalnya, atau faktur belum sah yang punya pembayaran atau retur, walaupun jumlah keseluruhannya cocok dengan buku besar. Nomor fakturnya tampil di halaman Integritas.
+- Retur atas faktur yang sudah lunas tetap boleh dan membuat sisa faktur itu negatif: nilainya kelebihan bayar milik pelanggan atau tagihan kita ke pemasok. Itu tidak dianggap salah catat, jadi tidak menandai tidak sinkron.
+- Hari ini, tahun di nomor dokumen, isian tanggal awal di formulir, dan larangan tanggal di masa depan dihitung menurut WIB (`hariIniWib` di `src/lib/waktu.ts`), apa pun zona waktu servernya. Tanggal besok ditolak sejak pukul 00.00 WIB hari ini, termasuk untuk setoran PPh 21 dan alokasi biaya yang dulu longgar satu hari.
+- "Belum ditagih" di halaman keuangan proyek = nilai kontrak dikurangi yang sudah ditagih, paling kecil nol. Nilai kontraknya dari pesanan dan penawaran yang diterima, atau dari isian manual proyek bila belum ada keduanya. Penawaran yang belum disepakati tidak dihitung.
+
 ## 9. Yang sengaja belum dibuat
 
 - Diskon di Penawaran/Pesanan (baru di Faktur).
@@ -217,6 +232,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 ## Riwayat
 
+- 25 Des 2026: penjagaan pembayaran, retur, dan uang muka (bagian 8m).
 - 2 Des 2026: proyek menjadi dimensi baris jurnal, Kas Keluar bisa dibagi ke beberapa proyek, dan dokumen Alokasi Biaya Proyek (bagian 8l).
 - 25 Nov 2026: peminjaman barang tidak lagi mengurangi StokBarang di kode, sesuai kebijakan 8c; tersedia = stok dikurangi yang di luar.
 - 25 Nov 2026: pembatalan penggajian yang disetujui memakai jurnal pembalik, bukan hapus fisik (bagian 8k).

@@ -1,4 +1,5 @@
 import type { LabaRugiBulan } from "@/lib/laporan";
+import { siangHariIniWib } from "@/lib/waktu";
 
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const L = 720, T = 200, KIRI = 8, KANAN = 8, ATAS = 14, BAWAH = 28;
@@ -23,7 +24,8 @@ export default function GrafikTren({ bulan, tahun, label = { masuk: "pendapatan"
   const beban = bulan.map((b) => Number(b.bebanPokok) + Number(b.bebanLain));
   const maks = Math.max(1, ...pendapatan, ...beban) * 1.12;
   const p = jalur(pendapatan, maks), b = jalur(beban, maks);
-  const bulanIni = new Date().getFullYear() === tahun ? new Date().getMonth() : 11;
+  const hariIni = siangHariIniWib();
+  const bulanIni = hariIni.getFullYear() === tahun ? hariIni.getMonth() : 11;
   return (
     <svg viewBox={`0 0 ${L} ${T}`} className="w-full h-auto grafik-tren" role="img" aria-label={`${label.masuk} dan ${label.keluar} per bulan ${tahun}`}>
       <defs>

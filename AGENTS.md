@@ -11,3 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Kode tanpa komentar
 
 Jangan menulis komentar di kode. Penjelasan ditulis di berkas .md. Baca `docs/ATURAN-KODE.md`, dan sebelum commit jalankan `node skrip/pindah-komentar.mjs --cek`.
+
+## Prisma Client tidak ada di git
+
+`src/prisma-klien` dibangkitkan dari `prisma/schema.prisma`. Di checkout baru, sesudah pindah cabang, dan sesudah menggabungkan cabang, jalankan `npm run siapkan` sebelum `npx tsc` atau `npx tsx`. Jangan meng-commit folder itu.

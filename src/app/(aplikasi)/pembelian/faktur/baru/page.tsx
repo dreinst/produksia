@@ -9,6 +9,7 @@ import { opsiMataUangDokumen } from "@/lib/mataUang";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
+import { tanggalIso } from "@/lib/waktu";
 
 export default async function HalamanFakturPembelianBaru({ searchParams }: { searchParams: Promise<{ pesananId?: string }> }) {
   await wajibHak("faktur-pembelian.buat");
@@ -51,7 +52,6 @@ export default async function HalamanFakturPembelianBaru({ searchParams }: { sea
   const opsiMataUang = await opsiMataUangDokumen(db);
   const hariIni = new Date();
   const tempo = tanggalJatuhTempo(pengaturan.terminHari, hariIni);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
   const label = (a: { kode: string; nama: string }) => `${a.kode} • ${a.nama}`;
 
   const penyusun = (
@@ -61,8 +61,8 @@ export default async function HalamanFakturPembelianBaru({ searchParams }: { sea
       tautanKembali="/pembelian/pesanan"
       tautanDaftar="/pembelian/faktur"
       nomorBerikut={nomorBerikut}
-      tanggal={iso(hariIni)}
-      jatuhTempo={iso(tempo)}
+      tanggal={tanggalIso(hariIni)}
+      jatuhTempo={tanggalIso(tempo)}
       pesanan={{ id: pesanan.id, nomor: pesanan.nomor, tanggal: pesanan.tanggal.toISOString(), status: pesanan.status }}
       rekanan={{ kode: pesanan.pemasok.kode, nama: pesanan.pemasok.nama }}
       daftarBaris={pesanan.baris.map((l) => ({

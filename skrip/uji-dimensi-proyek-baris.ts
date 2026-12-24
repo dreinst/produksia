@@ -13,6 +13,7 @@ import { buatAlokasiBiayaProyek } from "../src/lib/aksi/alokasiBiaya";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { FILTER_TANPA_PROYEK } from "../src/lib/filterProyek";
+import { hariIniWib } from "../src/lib/waktu";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
 const K = "DPB";
@@ -146,7 +147,7 @@ async function main() {
     await jalankan("JU biaya tanpa proyek 1 jt", () =>
       buatJurnalManual(formulir({ keterangan: `${K} listrik gudang`, baris: [{ akunId: beban.id, debit: 1_000_000, kredit: 0, keterangan: "Listrik" }, { akunId: kas.id, debit: 0, kredit: 1_000_000, keterangan: "Kas" }] })),
     );
-    const hariIni = new Date().toISOString().slice(0, 10);
+    const hariIni = hariIniWib();
     await harusDitolak(
       "alokasi 1,2 jt melebihi biaya tanpa proyek 1 jt",
       () => buatAlokasiBiayaProyek(formulir({ tanggal: hariIni, akunBebanId: beban.id, baris: [{ proyekId: prA.id, jumlah: 700_000 }, { proyekId: prB.id, jumlah: 500_000 }] })),
