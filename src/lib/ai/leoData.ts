@@ -452,7 +452,7 @@ function sebutPerusahaan(kata: Waktu["kata"], h: HakBaca): Map<number, string> {
 
 /* ---------- tafsir ---------- */
 
-type Calon = { c: Panggilan; nama: string[]; w: Waktu; ragu?: boolean };
+type Calon = { c: Panggilan; nama: string[]; w: Waktu; ragu?: boolean; /** namanya hanya mirip dengan yang ditulis, jadi harus dipilih dulu */ mirip?: boolean };
 type Siap = { c: Panggilan; nama: string[]; periode: Exclude<HasilPeriode, Tolak> };
 const waktuDari = (periode: PeriodeData[]): Waktu => ({ periode: periode.map((x) => ({ ...x, bentuk: "rentang", induk: x })), sisa: [], banding: "tidak", kata: [] });
 
@@ -737,26 +737,44 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
   const simpanan = new Map<string, Cocok>();
   const cariNama = async (cari: string) => { const ada = simpanan.get(cari) ?? (await bacaSaja((klien) => bacaNama(klien, pengguna, h, cari))); simpanan.set(cari, ada); return ada; };
 
-  type Bacaan = { baca: Terbaca[]; w: Waktu; x: Kalimat; kata: Waktu["kata"]; lain: Partial<Panggilan>; harusTercatat?: true };
+  type Bacaan = { baca: Terbaca[]; w: Waktu; x: Kalimat; kata: Waktu["kata"]; lain: Partial<Panggilan>; harusTercatat?: true; mirip?: boolean };
+  /** "piutang acara SMARA", "omzet klien Tapussa": kata jenis tepat di depan nama perusahaan sendiri. "berapa klien SMARA" dan "tiap acara SMARA" menanyakan bendanya, jadi tidak termasuk. */
+  function berjenis(y: Kalimat): { i: number; jenis: "acara" | "klien" | "vendor" } | null {
+    const i = y.tok.findIndex((t, n) => /^(?:acara|klien|vendor)$/.test(t.k) && y.tok[n + 1]?.k === "P" && !/^(?:berapa|siapa|mana|apa|semua|tiap|jumlah|banyaknya|daftar|rincian|S)$/.test(y.tok[n - 1]?.k ?? "") && !(y.tok[n + 2] && kataNama(w.kata[y.tok[n + 2].a].k)));
+    return i < 0 ? null : { i, jenis: y.tok[i].k as "acara" | "klien" | "vendor" };
+  }
   /** "piutang SMARA Wedding Organizer": nama tercatat yang memuat nama perusahaan sendiri. Nama terpanjang yang cocok menang. */
   async function bacaBertumpuk(pakai: (k: string) => boolean): Promise<{ bertumpuk: Bacaan[]; lebihPanjang: boolean }> {
     const bertumpuk: Bacaan[] = [];
     let lebihPanjang = false;
+    const xs = saring(x, pakai), tunjuk = berjenis(xs);
     for (const run of rentetan(pt)) {
+      const dariJenis = !!tunjuk && xs.tok[tunjuk.i + 1].a === run[0], sebagaiPt: Terbaca[] = [];
       const y = saring(seragamkan(w, new Map([...pt].filter(([i]) => !run.includes(i)))), pakai);
       for (const b of bacaBentuk(y, (b) => utuh(b) && !!b.nama && run.every((i) => i >= b.nama![0] && i <= b.nama![1]) && waktuPas(b, w, y))) {
         const kata = w.kata.slice(b.nama![0], b.nama![1] + 1).map((t) => t.k).filter((k) => k !== "-"), tercatat = await cariNama(rapiCari(kata.join(" "))), jenis = b.isi.filter((i) => i.jenis && tercatat.get(i.jenis)?.length);
+        // "piutang acara SMARA" tanpa acara bernama itu: piutang SMARA yang dibatasi ke proyeknya
+        const acaranya = b.isi.filter((i) => i.jenis === "acara" && (i.alat === "proyek" || i.alat === "laba_proyek"));
+        if (dariJenis && tunjuk.jenis === "acara" && acaranya.length && b.nama![1] - b.nama![0] + 1 === run.length) sebagaiPt.push({ ...b, nama: undefined, isi: acaranya.map((i) => ({ ...i, jenis: undefined })) });
         if (!jenis.length) continue;
         const lebih = kata.length > run.length, tepat = jenis.some((i) => tercatat.get(i.jenis!)!.some((n) => polos(n.nama) === polos(kata.join(" "))));
         // "laba SMARA" tetap perusahaannya walau ada acara "SMARA Night"; "piutang SMARA" bisa piutang ke klien bernama itu
         const namaPenuh = h.daftar.some((p) => p.id === pt.get(run[0]) && polos(p.nama) === polos(kata.join(" ")));
-        if (!lebih && !tepat && namaPenuh && !b.isi.some((i) => REKANAN.has(i.alat) || i.alat === "penjualan" || i.alat === "pembelian" || i.alat === "pembayaran")) continue;
+        if (!lebih && !tepat && namaPenuh && !dariJenis && !b.isi.some((i) => REKANAN.has(i.alat) || i.alat === "penjualan" || i.alat === "pembelian" || i.alat === "pembayaran")) continue;
         lebihPanjang ||= lebih;
-        bertumpuk.push({ baca: [{ ...b, isi: jenis }], w, x: y, kata: w.kata, lain: {}, harusTercatat: true });
+        bertumpuk.push({ baca: [{ ...b, isi: jenis }], w, x: y, kata: w.kata, lain: {}, harusTercatat: true, mirip: !lebih && !tepat });
+      }
+      const ptnya = { perusahaan: pt.get(run[0])! };
+      if (sebagaiPt.length) bertumpuk.unshift({ baca: sebagaiPt, w, x: y, kata: w.kata, lain: ptnya });
+      else if (dariJenis && bertumpuk.length) {
+        const tanpa = saring(xs, (_, i) => i !== tunjuk.i), baca = bacaBentuk(tanpa, (b) => utuh(b) && !b.nama && waktuPas(b, w, tanpa));
+        if (baca.length) bertumpuk.unshift({ baca, w, x: tanpa, kata: w.kata, lain: ptnya });
       }
     }
     return { bertumpuk, lebihPanjang };
   }
+  /** Semua nama klien, vendor, acara, dan perusahaan yang memuat kata itu. */
+  const calonNama = (cocok: Cocok, cari: string) => new Set([...[...cocok].flatMap(([j, xs]) => (PIHAK.has(j) ? xs.map((n) => polos(n.nama)) : [])), ...h.daftar.filter((p) => cocokNama(p.nama, cari)).map((p) => polos(p.nama))]);
   const semuaKata = () => true, { bertumpuk, lebihPanjang } = await bacaBertumpuk(semuaKata);
 
   const samaArti = (a: Panggilan, b: Panggilan) => { const isi = (c: Panggilan) => JSON.stringify(Object.entries({ ...c, perusahaan: c.perusahaan === "aktif" ? h.aktif : c.perusahaan }).filter(([, v]) => v !== undefined).sort(([m], [n]) => (m < n ? -1 : 1))); return isi(a) === isi(b); };
@@ -835,7 +853,9 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
     const alat: NamaAlat = /piutang/.test(x.s) ? "piutang" : /utang/.test(x.s) ? "utang" : /acara/.test(x.s) ? "laba_proyek" : /klien|penjualan/.test(x.s) ? "penjualan" : /vendor|pembelian/.test(x.s) ? "pembelian" : /barang|stok/.test(x.s) ? "stok" : "laba_rugi";
     return ditolak({ teks: "Aku belum bisa memilih mana yang naik atau turun, jadi angkanya tidak kutampilkan. Yang bisa kubandingkan satu ukuran di dua waktu, misalnya \u201claba bulan ini dibanding bulan lalu\u201d.", sumber: halamanAlat(pengguna, h, alat, w, kini), cara: "data: arah" });
   }
-  const g = golongkan(x, bertumpuk, lebihPanjang);
+  const tunjuk = berjenis(x), g = golongkan(x, bertumpuk, lebihPanjang);
+  // "piutang klien SMARA" tanpa klien bernama itu: kata kliennya tidak boleh diabaikan
+  if (tunjuk && tunjuk.jenis !== "acara" && !lebihPanjang && !bertumpuk.some((b) => b.harusTercatat) && g.bentuknya.some((b) => !b.antara && b.isi.some((i) => !i.daftar && !/^jumlah/.test(i.fokus)))) return ditolak({ teks: `Tidak ada ${tunjuk.jenis} bernama \u201c${bersihNama(h.daftar.find((p) => p.id === x.pt[0])?.nama ?? "itu")}\u201d. Kalau maksudmu perusahaannya, tulis tanpa kata ${tunjuk.jenis}.`, cara: "data: jenis di depan perusahaan" });
   if ((x.tok.length < 2 && !lalu && !konteksBasi(kunci) && !berAkhiran) || NAMA_HALAMAN.test(s)) return null;
   const MINTA_LENGKAP: JawabanData = { teks: "Pertanyaan itu belum lengkap, jadi angkanya belum kutampilkan. Tulis ukuran, perusahaan, dan waktunya, misalnya \u201comzet SMARA November 2026\u201d.", cara: "data: sambungan" };
   const warisan = lalu && !g.lengkap && !lambang.length && !(g.susulan && g.cukup && g.bacaan.length) ? await teruskan(g) : [];
@@ -850,7 +870,7 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
   async function susunCalon(semua: Bacaan[]): Promise<{ tolak: JawabanData } | { calon: Calon[]; kedua?: Isi; selisih: boolean; tercatat: Cocok | null; dicari: string }> {
     const calon: Calon[] = [];
     let kedua: Isi | undefined, selisih = false, tercatat: Cocok | null = null, dicari = "";
-    for (const { baca, w: wAsal, x: kalimat, kata: kataAsal, lain: tambahan, harusTercatat } of semua) for (const b of baca) {
+    for (const { baca, w: wAsal, x: kalimat, kata: kataAsal, lain: tambahan, harusTercatat, mirip } of semua) for (const b of baca) {
       if (b.pemilik === "semua" && !h.bolehGabungan) return { tolak: { teks: "Angka gabungan semua perusahaan tidak terbuka untuk akunmu. Sebutkan satu perusahaan.", cara: "data: tanpa gabungan" } };
       const antara = b.antara?.map((p) => (p === "aktif" ? h.aktif : p)), lain: Partial<Panggilan> = { perusahaan: b.pemilik, ...tambahan };
       if (antara) {
@@ -889,11 +909,20 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
         const c = panggil(isi, { ...lain, ...(cari ? { cari } : {}) });
         let nama: string[] = [];
         if (cari && isi.jenis) {
-          const xs = cocok?.get(isi.jenis) ?? [], persis = xs.filter((n) => cocokNama(n.nama, cari, true));
-          // "Lunas Semua" berarti "CV Lunas Semua", tidak ikut "CV Jawab Semua Lunas"
-          const dipakai = persis.length && persis.length < xs.length ? persis : xs;
+          const xs = cocok?.get(isi.jenis) ?? [], sama = xs.filter((n) => samaNama(n.nama, cari));
           if (!xs.length && !CARI_SENDIRI.has(isi.alat)) continue;
+          // nama yang ditulis utuh menang; "Lunas Semua" berarti "CV Lunas Semua", tidak ikut "CV Lunas Semua Jaya"
+          const dipakai = sama.length ? sama : xs, beda = new Set(dipakai.map((n) => n.nama.toLowerCase())), orang = PIHAK.has(isi.jenis);
           c.tepat = dipakai !== xs || undefined;
+          // sebagian nama hanya dijawab langsung bila tidak ada klien, vendor, acara, atau perusahaan lain yang memuatnya
+          if (orang && xs.length && (mirip || beda.size > 1 || (!sama.length && calonNama(cocok!, cari).size > 1))) {
+            for (const n of beda) {
+              const satu = dipakai.filter((y) => y.nama.toLowerCase() === n), punya = [...new Set(satu.map((y) => y.pt))], d: Panggilan = { ...c, cari: rapiCari(satu[0].nama), tepat: true };
+              if (isi.jenis === "acara" && d.perusahaan === "aktif" && h.aktif && punya.length === 1) d.perusahaan = punya[0]!;
+              if (!calon.some((y) => samaArti(y.c, d) && y.w === waktu)) calon.push({ c: d, nama: [satu[0].nama], w: waktu, ragu: true, mirip: true });
+            }
+            continue;
+          }
           nama = dipakai.map((n) => n.nama);
           // "expo kirana": halaman acara mencari potongan yang berurutan, jadi dipakai ejaan yang tercatat
           if (isi.jenis === "acara" && nama.length === 1 && !nama[0].toLowerCase().includes(cari.toLowerCase())) c.cari = rapiCari(nama[0]);
@@ -927,7 +956,8 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
   return bacaTercatat(pengguna, h, calon.map((y) => y.c), async (klien) => {
     const [satu] = calon, hp = pilihPeriode(satu.c, satu.w, kini);
     // susulan tidak pernah langsung menjadi angka, sepasti apa pun bacaannya
-    if (!g.susulan && calon.length === 1 && !satu.ragu && !("alasan" in hp)) {
+    const mirip = calon.filter((y) => y.mirip).length;
+    if (!g.susulan && !diwarisi && calon.length === 1 && !satu.ragu && !("alasan" in hp)) {
       const siap: Siap[] = [{ c: satu.c, nama: satu.nama, periode: hp }], y = pasangan(satu);
       if (y) {
         const p = pilihPeriode(y.c, y.w, kini);
@@ -938,10 +968,12 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
     }
     const alasan = "alasan" in hp && calon.length === 1 ? (w.sisa.length ? tanggalTakAda(s, kini) : null) ?? hp.alasan : "", kosong: string[] = [], ada = await susunPilihan(sesi, klien, h, calon, kini, kosong);
     // tafsir lain tidak punya angka, jadi yang tersisa hanya arti kalimatnya sendiri
-    if (!g.susulan && !alasan && ada.length === 1 && ada[0].siap.c === satu.c && !satu.ragu && bacaan.length) return jawabSiap(sesi, klien, h, kunci, [ada[0].siap], kini, false, dasar);
+    if (!g.susulan && !alasan && ada.length === 1 && ada[0].siap.c === satu.c && !satu.ragu && !(mirip && tunjuk) && !diwarisi && bacaan.length) return jawabSiap(sesi, klien, h, kunci, [ada[0].siap], kini, false, dasar);
     const siap = ada.length ? ada.map((y) => y.siap) : calon.flatMap((y) => { const periode = pilihPeriode(y.c, y.w, kini); return "alasan" in periode ? [] : [{ c: y.c, nama: y.nama, periode }]; });
     if (siap.length) simpanKonteks(kunci, { cakupan: siap.slice(0, 3).map((y) => cakupanDari(y, h)), dasar }); else lupakanKonteks(kunci);
-    if (ada.length) return { teks: alasan ? `${alasan}, maksudmu ini?` : g.susulan ? "Pertanyaan itu menyambung ke yang sebelumnya. Maksudmu ini?" : "Itu bisa berarti lebih dari satu angka, maksudmu ini?", pilihan: ada.map(({ label, isian }) => ({ label, isian })), cara: "data: tafsir" };
+    // nama mirip yang tidak menjadi tombol: disebut belum punya angka, atau tidak kebagian tempat karena tombolnya paling banyak tiga
+    const sisa = [...new Set(calon.filter((y) => y.mirip && !ada.some((z) => z.siap.nama[0] === y.nama[0])).map((y) => y.nama[0]))], lewat = ada.length >= 3 && sisa.length > 0, tanpaAngka = lewat ? [] : sisa;
+    if (ada.length) return { teks: alasan ? `${alasan}, maksudmu ini?` : g.susulan ? "Pertanyaan itu menyambung ke yang sebelumnya. Maksudmu ini?" : mirip ? `Nama itu belum lengkap, maksudmu ini?${tanpaAngka.length ? ` ${sebutNama(tanpaAngka)} belum punya angka untuk itu.` : ""}${lewat ? " Kalau belum ada di sini, tulis nama lengkapnya." : ""}` : diwarisi && ada.length === 1 ? "Yang tadi kamu tanyakan tidak punya angka untuk itu. Maksudmu ini?" : "Itu bisa berarti lebih dari satu angka, maksudmu ini?", pilihan: ada.map(({ label, isian }) => ({ label, isian })), cara: "data: tafsir" };
     return { teks: `${alasan || `Angkanya belum ada${kosong.length ? ` untuk ${kosong[0]}` : ""}`}${alasan ? ", jadi angkanya belum kutampilkan" : ""}.${w.sisa.length ? CONTOH_WAKTU : ""}`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: periode" };
   });
 }
@@ -950,6 +982,9 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
 const kataNama = (k: string) => /\p{L}{3}/u.test(k) && !KOSAKATA.has(k) && !KOSAKATA.has(k.replace(/(?<=.{3})nya$/, ""));
 /** Nama tanpa bentuk badan usahanya: "CV Tapussa Jaya" dan "tapussa jaya" sama. */
 const polos = (n: string) => pecahNama(n).filter((k) => !/^(pt|cv|ud)$/.test(k)).join(" ");
+/** Nama yang ditulis utuh, urutan katanya boleh berbeda. Bentuk badan usaha dibandingkan hanya bila ditulis. */
+const samaNama = (nama: string, cari: string) => { const urut = (n: string) => pecahNama(n).sort().join(" "); return urut(nama) === urut(cari) || urut(polos(nama)) === urut(cari); };
+const PIHAK: ReadonlySet<JenisNama> = new Set(["klien", "vendor", "acara"]);
 /** Nomor kata nama perusahaan, dikelompokkan per sebutan yang bersambung. */
 function rentetan(pt: Map<number, string>): number[][] {
   const xs: number[][] = [];

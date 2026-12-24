@@ -73,7 +73,8 @@ const kata = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Bool
 /** Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal". */
 export const cocokNama = (nama: string, cari: string, tepat = false): boolean => {
   const n = kata(nama.normalize("NFKC"));
-  if (tepat) return cari !== "" && ` ${n.join(" ")} `.includes(` ${kata(cari).join(" ")} `);
+  // tepat: seluruh nama, bentuk badan usaha dibandingkan hanya bila ditulis
+  if (tepat) { const c = kata(cari).sort().join(" "); return c !== "" && (n.slice().sort().join(" ") === c || n.filter((k) => !/^(?:pt|cv|ud)$/.test(k)).sort().join(" ") === c); }
   return kata(cari).every((k) => n.some((x) => x === k || (k.length >= 3 && x.startsWith(k))));
 };
 const cocok = cocokNama;
@@ -287,7 +288,7 @@ export async function gerakProyek(k: Pick<KonteksAlat, "klien" | "perusahaanId" 
 }
 const semuaWaktu = (k: KonteksAlat) => k.periode.dari === "2000-01-01";
 const statusProyek = (k: KonteksAlat) => ((STATUS_PROYEK as readonly string[]).includes(k.p.status) ? k.p.status : undefined);
-const sebutNama = (xs: string[]) => `${xs.slice(0, 3).map(bersihNama).join(", ")}${xs.length > 3 ? `, dan ${xs.length - 3} lainnya` : ""}`;
+export const sebutNama = (xs: string[]) => `${xs.slice(0, 3).map(bersihNama).join(", ")}${xs.length > 3 ? `, dan ${xs.length - 3} lainnya` : ""}`;
 
 /**
  * Laba tiap acara. Tanpa periode: nilai kontrak dikurangi biaya aktual, keduanya kolom di halaman Keuangan Proyek. Dengan
