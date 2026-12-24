@@ -7,7 +7,7 @@ import { hariIniWib } from "@/lib/waktu";
 import { sesiSaatIni } from "@/lib/otentikasi";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { menyentuhSandi, samarkan } from "@/lib/ai/samarkan";
-import { bacaWaktu, tanggalTakAda, bulanDalam, labelTanggal, periodeSebelum, rentang, tahunPenuh, tanggalLengkap, type PeriodeData, type SatuWaktu, type Waktu } from "@/lib/ai/periodeData";
+import { bacaWaktu, tanggalTakAda, bulanDalam, labelTanggal, periodeSebelum, rentang, samaTanggal, sandingkan, tahunPenuh, tanggalLengkap, type PeriodeData, type SatuWaktu, type Waktu } from "@/lib/ai/periodeData";
 import { UTANG_KE_VENDOR, NETRAL, antarPerusahaan, bacaBentuk, KOSAKATA, seragamkan, tanyaArah, type Isi, type JenisNama, type Kalimat, type Terbaca } from "@/lib/ai/bentukData";
 import { ALAT, bersihNama, cocokNama, rp, sebutNama, SIFAT, SINONIM, URUT, type Baris, type Fakta, type IsiAlat, type KonteksAlat, type NamaAlat, type ParamAlat } from "@/lib/ai/alatData";
 import type { PrismaClient } from "@/prisma-klien/client";
@@ -197,7 +197,7 @@ export function pilihPeriode(c: Panggilan, w: Waktu, kini: string): HasilPeriode
       const sampai = x.bentuk === "awal" ? new Date(Date.parse(`${x.dari}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10) : x.sampai;
       return { dari: `${sampai.slice(0, 4)}-01-01`, sampai, label: `per ${labelTanggal(sampai)}${x.bentuk === "awal" && !x.induk.label.includes("sampai") ? ` (awal ${x.induk.label})` : ""}` };
     });
-    const asal = ws.map((x) => ({ dari: x.dari, sampai: x.sampai, label: x.label }));
+    const asal = ws.map((x) => ({ dari: x.dari, sampai: x.sampai, label: x.label, penuh: x.penuh }));
     if (xs.length === 1 && !bawaan && c.banding !== "tidak") { const l = periodeSebelum(ws[0], c.banding, kini); return { xs: [{ dari: `${l.sampai.slice(0, 4)}-01-01`, sampai: l.sampai, label: `per ${labelTanggal(l.sampai)}` }, ...xs], asal, bawaan }; }
     if (c.bagi === "bulan" && xs.length === 1) return { xs: bulanDalam(ws[0], kini).map((m) => ({ dari: `${m.sampai.slice(0, 4)}-01-01`, sampai: m.sampai, label: `per ${labelTanggal(m.sampai)}` })), asal, bawaan };
     return { xs, asal, bawaan };
@@ -212,7 +212,7 @@ export function pilihPeriode(c: Panggilan, w: Waktu, kini: string): HasilPeriode
     return { alasan: "Periodenya bisa dibaca lebih dari satu cara", calon };
   }
   if (ws.length > 1 && (c.bagi === "perusahaan" || c.daftar)) return { alasan: "Rinciannya hanya bisa kutampilkan untuk satu periode", calon: ws };
-  let xs: PeriodeData[] = ws.map((x) => ({ dari: x.dari, sampai: x.sampai, label: x.label }));
+  let xs: PeriodeData[] = ws.map((x) => ({ dari: x.dari, sampai: x.sampai, label: x.label, penuh: x.penuh }));
   const asal = xs, semua = xs[0].label === SEMUA_WAKTU;
   if (c.banding !== "tidak" && xs.length === 1 && !semua) xs = [periodeSebelum(xs[0], c.banding, kini), xs[0]];
   if (c.bagi === "bulan" && asal.length === 1) xs = bulanDalam(asal[0], kini);
@@ -238,11 +238,11 @@ const NAMA_URUT = { terbesar: "terbesar", terkecil: "terkecil", terbaru: "terbar
 function selisih(baru: Fakta, lama: Fakta, label: string): string {
   if (baru.angka === null || lama.angka === null) return `Untuk ${label} ${lama.teks}, jadi belum bisa dibandingkan.`;
   const beda = D(baru.angka).minus(lama.angka), rugi = baru.angka < 0 || lama.angka < 0, arah = beda.gt(0) ? (rugi ? "Membaik" : "Naik") : rugi ? "Memburuk" : "Turun";
-  if (beda.isZero()) return `Sama dengan ${label}.`;
+  if (beda.isZero()) return `Sama dengan ${label.replace(/^per /, "")}.`;
   if (baru.satuan === "%") return `${arah} ${format(beda.abs().toDecimalPlaces(2))} poin dari ${lama.teks} pada ${label}.`;
   if (baru.satuan !== "Rp") return `${arah} ${format(beda.abs())} dari ${lama.teks} pada ${label}.`;
   const persen = lama.angka > 0 ? ` (${format(beda.abs().div(lama.angka).mul(100).toDecimalPlaces(1))}%)` : "";
-  return `${arah} ${rp(beda.abs())}${persen} dari ${lama.teks} pada ${label}.`;
+  return `${arah} ${rp(beda.abs())}${persen} dari ${lama.teks} pada ${label.replace(/^per /, "")}.`;
 }
 
 function urutkan(baris: Baris[], urut: Panggilan["urut"]): Baris[] {
@@ -314,9 +314,10 @@ async function kerjakan(sesi: SumberSesi, klien: PrismaClient, c: Panggilan, h: 
 
   const t = terang(f.label), angka = `${t.label} ${pt}, ${waktu}${t.dasar}: ${f.teks}.`;
   if (hasil.length > 1) {
-    const lama = hasil.at(-2)!;
+    const lama = hasil.at(-2)!, [p, q] = jalan.slice(-2).map((x) => x.periode);
+    const timpang = sifat.waktu === "rentang" && !kosong(lama) && samaTanggal(p, q, kini).sampai !== p.sampai;
     return {
-      kalimat: [angka, kosong(lama) ? `Belum ada data ${lama.label} untuk dibandingkan.` : selisih(f, lama.f!, lama.label)], catatan, sumber, utama: null, ...ukuran,
+      kalimat: [angka, kosong(lama) ? `Belum ada data ${lama.label} untuk dibandingkan.` : timpang ? `${besar(lama.label)}: ${lama.f!.teks}. ${besar(q.label)} belum selesai, jadi keduanya tidak dibandingkan.` : selisih(f, lama.f!, lama.label)], catatan, sumber, utama: null, ...ukuran,
       tabel: hasil.length > 2 ? { kepala: ["Periode", f.label], baris: hasil.map((x) => [x.label, x.f?.teks ?? "belum ada"]) } : undefined,
     };
   }
@@ -536,7 +537,7 @@ function gantiSatuHal(x: Kalimat, w: Waktu, lalu: Warisan, kini: string): { c: P
       if (sama.dari.slice(0, 4) !== tahun || sama.sampai.slice(0, 4) !== tahun) return null;
       w = { ...w, sisa: w.sisa.filter((y) => y !== w.periode[0].label), periode: waktuDari([sama]).periode };
     }
-    const q = w.periode.length === 2 ? w : { ...w, sisa: w.sisa.filter((y) => y !== w.periode[0]?.label), periode: [p, ...w.periode].filter(Boolean).sort((a, b) => (a.dari < b.dari ? -1 : 1)) };
+    const q = w.periode.length === 2 ? w : { ...w, sisa: w.sisa.filter((y) => y !== w.periode[0]?.label), periode: sandingkan([p, ...w.periode].filter(Boolean).sort((a, b) => (a.dari < b.dari ? -1 : 1)), kini) };
     return c.daftar || c.bagi !== "tidak" || c.banding !== "tidak" || lama.periode.length !== 1 || q.periode.length !== 2 || q.sisa.length || q.periode[0].dari === q.periode[1].dari || setahun(q.periode[0]) !== setahun(q.periode[1]) || SIFAT[c.alat].waktu === "kini" || c.fokus === "akan_jatuh_tempo" ? null : { c, w: q };
   }
   if (w.sisa.length || w.periode.length > 1 || w.banding !== "tidak") return null;
