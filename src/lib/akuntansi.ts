@@ -1,5 +1,5 @@
 import type { Prisma } from "@/prisma-klien/client";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { akunPemetaanTambahan, pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
 import { akarDari, keturunanDari, type AkunSaldo } from "@/lib/laporan";
 import { nilaiBaris } from "@/lib/nilaiBaris";
@@ -166,7 +166,7 @@ export async function catatJurnal(
   const proyekKepala = proyekSeragam(proyekBaris);
   const tanggal = opsi.tanggal ?? new Date();
   await pastikanTahunTerbuka(tx, tanggal);
-  const nomor = await nomorDokumenBerikutnya(tx.jurnal, prefix);
+  const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, prefix);
   const asli = opsi.asli && opsi.asli.kurs.gt(0) ? opsi.asli : null;
   const jejak = (b: InputBarisJurnal) =>
     asli

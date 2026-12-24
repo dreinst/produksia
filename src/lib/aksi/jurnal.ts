@@ -4,7 +4,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, bacaUang, jumlahkan, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
@@ -63,7 +63,7 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
   return db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, new Date());
 
-    const nomor = await nomorDokumenBerikutnya(tx.jurnal, prefix);
+    const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, prefix);
 
     await tx.jurnal.create({
       data: {
@@ -199,8 +199,8 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
 
   await pastikanAkunRinci(db, [akunKasId, akunLawanId]);
   await pastikanAkunMilik(db, [akunKasId, akunLawanId], perusahaanId);
-  const nomor = await nomorDokumenBerikutnya(db.dokumenKas, jenis === "MASUK" ? "KM" : "KK");
   await db.$transaction(async (tx) => {
+    const nomor = await nomorDokumenTerkunci(tx, tx.dokumenKas, jenis === "MASUK" ? "KM" : "KK");
     const d = await tx.dokumenKas.create({
       data: {
         nomor, perusahaanId, jenis, akunKasId, akunLawanId, jumlah, keterangan: keterangan || null, proyekId, karyawanId, dibuatOleh: pengguna.nama,

@@ -203,6 +203,10 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Pembayaran dan retur hanya dicatat atas faktur yang sudah disetujui dan tidak dibatalkan. Faktur berstatus DRAFT, MENUNGGU, atau DITOLAK belum masuk piutang atau utang, jadi pembayarannya ditolak di server dengan menyebut nomor fakturnya. Aturannya sama dengan yang dipakai laporan piutang, laporan utang, dan `periksaSinkron`.
 - Uang muka dan faktur tidak bisa dibuat atas pesanan yang dibatalkan. Pesanan penjualan tidak melewati persetujuan, jadi hanya status batalnya yang diperiksa.
 - Honor event yang dibatalkan atau belum disetujui tidak bisa dilunasi, termasuk bila pembatalannya terjadi saat pelunasan sedang dikirim.
+- Sisa faktur, sisa retur, batas uang muka, sisa terima barang, dan sisa faktur pembelian dihitung di dalam transaksi sesudah barisnya dikunci. Dua kiriman bersamaan mengantre, dan yang kedua melihat hasil yang pertama.
+- Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
+- Nomor dokumen pembayaran dan nomor jurnal otomatis diambil sesudah mengunci awalannya, jadi dua pembayaran sah yang bersamaan tidak lagi gagal karena bentrok nomor.
+- Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
 
 ## 9. Yang sengaja belum dibuat
 

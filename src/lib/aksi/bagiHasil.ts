@@ -7,7 +7,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
 import { pastikanPerusahaanAktif, pastikanTerakses } from "@/lib/perusahaan";
@@ -266,7 +266,7 @@ export async function buatTalanganMitra(proyekId: string, dataFormulir: FormData
     await kunciBarisMitra(tx, mitraId);
     const mitra = await mitraDiProyek(tx, proyek.id, mitraId);
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.talanganMitra, "TLM");
+    const nomor = await nomorDokumenTerkunci(tx, tx.talanganMitra, "TLM");
     const d = await tx.talanganMitra.create({
       data: {
         nomor, tanggal, perusahaanId: proyek.perusahaanId, proyekId: proyek.id, mitraId: mitra.id, akunBebanId: akun.id, jumlah, deskripsi, vendor, catatan,
@@ -323,7 +323,7 @@ export async function buatPembayaranMitra(proyekId: string, dataFormulir: FormDa
     }
     const mitra = await mitraDiProyek(tx, proyek.id, mitraId);
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.pembayaranMitra, "BYM");
+    const nomor = await nomorDokumenTerkunci(tx, tx.pembayaranMitra, "BYM");
     const d = await tx.pembayaranMitra.create({
       data: {
         nomor, tanggal, perusahaanId: proyek.perusahaanId, proyekId: proyek.id, mitraId: mitra.id, jenis, jumlah, akunKasId: akunKas.id, catatan,

@@ -17,6 +17,7 @@ import { jagaTanpaProyek } from "@/lib/alokasiBiaya";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { PESAN_DATA_TIDAK_ADA, pastikanTerakses } from "@/lib/perusahaan";
+import { kunciBarisPesananPembelian, kunciFakturPembelian, kunciFakturPenjualan, kunciUangMukaPesanan } from "@/lib/kunciDokumen";
 import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/dokumenPenjualan";
 
 type Tx = Prisma.TransactionClient;
@@ -423,6 +424,7 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       }
       case "penerimaan": {
         const d = await tx.penerimaanPenjualan.findUniqueOrThrow({ where: { id } });
+        await kunciFakturPenjualan(tx, d.fakturId);
         await tx.penerimaanPenjualan.delete({ where: { id } });
         await hapusJurnal(tx, d.jurnalId);
         await segarkanStatusFakturPenjualan(tx, d.fakturId);
@@ -430,6 +432,8 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         return;
       }
       case "uangMuka": {
+        const { pesananId } = await tx.uangMukaPelanggan.findUniqueOrThrow({ where: { id }, select: { pesananId: true } });
+        await kunciUangMukaPesanan(tx, pesananId);
         const d = await tx.uangMukaPelanggan.findUniqueOrThrow({ where: { id }, include: { pemakaian: { include: { faktur: { select: { nomor: true } } } } } });
         if (D(d.jumlahDipakai).gt(0)) throw new Error(`${d.nomor} sudah dipakai faktur ${daftarNomor(d.pemakaian.map((p) => p.faktur))}; hapus faktur itu dulu`);
         await tx.uangMukaPelanggan.delete({ where: { id } });
@@ -439,9 +443,10 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       }
       case "returPenjualan": {
         const d = await tx.returPenjualan.findUniqueOrThrow({ where: { id }, include: { baris: { include: { barang: { select: { jenis: true } } } } } });
+        await kunciFakturPenjualan(tx, d.fakturId);
         const label = await labelBarang(tx, d.baris.map((b) => b.barangId));
         await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId);
-        for (const b of d.baris) {
+        for (const b of urutBarang(d.baris)) {
           if (b.barang.jenis === "BARANG") {
             await kurangiStok(tx, b.barangId, d.gudangId, D(b.jumlah), label.get(b.barangId) ?? b.barangId);
             await ubahNilaiStok(tx, b.barangId, D(b.jumlah).neg(), kali(b.jumlah, b.hargaPokok).neg());
@@ -465,9 +470,10 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       }
       case "penerimaanBarang": {
         const d = await tx.penerimaanBarang.findUniqueOrThrow({ where: { id }, include: { baris: { include: { barang: { select: { jenis: true } } } } } });
+        await kunciBarisPesananPembelian(tx, d.pesananId);
         const label = await labelBarang(tx, d.baris.map((b) => b.barangId));
         await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId);
-        for (const b of d.baris) {
+        for (const b of urutBarang(d.baris)) {
           if (b.barang.jenis === "BARANG") {
             await kurangiStok(tx, b.barangId, d.gudangId, D(b.jumlah), label.get(b.barangId) ?? b.barangId);
             await ubahNilaiStok(tx, b.barangId, D(b.jumlah).neg(), kali(b.jumlah, b.hargaSatuan).neg());
@@ -489,6 +495,7 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         });
         if (d.pembayaran.length) throw new Error(`${d.nomor} sudah punya pembayaran ${daftarNomor(d.pembayaran)}; hapus itu dulu`);
         if (d.retur.length) throw new Error(`${d.nomor} sudah punya retur ${daftarNomor(d.retur)}; hapus itu dulu`);
+        if (d.pesananId) await kunciBarisPesananPembelian(tx, d.pesananId);
         for (const b of urutBarang(d.baris)) {
           if (d.pesananId) {
             const bp = d.pesanan?.baris.find((ol) => ol.barangId === b.barangId);
@@ -506,6 +513,7 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       }
       case "pembayaran": {
         const d = await tx.pembayaranPembelian.findUniqueOrThrow({ where: { id } });
+        await kunciFakturPembelian(tx, d.fakturId);
         await tx.pembayaranPembelian.delete({ where: { id } });
         await hapusJurnal(tx, d.jurnalId);
         await segarkanStatusFakturPembelian(tx, d.fakturId);
@@ -514,6 +522,7 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       }
       case "returPembelian": {
         const d = await tx.returPembelian.findUniqueOrThrow({ where: { id }, include: { baris: { include: { barang: { select: { jenis: true } } } } } });
+        await kunciFakturPembelian(tx, d.fakturId);
         await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId, true);
         for (const b of urutBarang(d.baris)) {
           if (b.barang.jenis === "BARANG") {
