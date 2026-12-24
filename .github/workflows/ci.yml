@@ -54,6 +54,12 @@ jobs:
       - name: Lint
         run: npx eslint
 
+      - name: Penjelasan kode di luar kode
+        run: node skrip/pindah-komentar.mjs --cek
+
+      - name: Rujukan peta audit
+        run: node skrip/cek-peta-audit.mjs
+
       - name: Data contoh
         run: npx tsx prisma/seed.ts
 
