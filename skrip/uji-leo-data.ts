@@ -51,6 +51,8 @@ const SOAL_SANDI = ["cara ganti kata sandi", "lupa password", "gimana login paka
 const SOAL_CARA = [["cara mencatat piutang", "piutang"], ["gimana cara lihat laba rugi", "laba"], ["bikin faktur penjualan", "faktur"], ["cara tambah vendor", "tambah-vendor"], ["di mana lihat stok", "stok"]] as const;
 const SOAL_ANGKA = ["total piutang berapa", "laba bulan ini berapa", "saldo kas sekarang", "siapa klien yang belum bayar", "omzet 2025 berapa", "stok apa yang menipis"];
 
+/** Pada 1 Januari tahun berjalan belum punya transaksi, jadi tombolnya tinggal cakupan tadi; "tahun lalu" di sana 2026, jadi tidak pasti sesudah November 2026. */
+const TAHUN_BARU = HARI_UJI.endsWith("-01-01");
 async function utama() {
   const [{ nama }] = await db.$queryRaw<{ nama: string }[]>`SELECT current_database() AS nama`;
   assert.ok(nama.includes("leo_data"), "hanya untuk basis data contoh");
@@ -175,7 +177,7 @@ async function utama() {
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   // sesudah angka SMARA November, "laba berapa" bisa berarti lanjutannya, bisa pertanyaan baru; di percakapan baru artinya satu
   const sambung = await tanya("PEMILIK", "laba berapa");
-  assert.ok(!/\d/.test(sambung.teks) && sambung.pilihan?.length === 2, `laba berapa: ${sambung.teks}`);
+  assert.ok(!/\d/.test(sambung.teks) && sambung.pilihan?.length === (TAHUN_BARU ? 1 : 2), `laba berapa: ${sambung.teks}`);
   assert.match((await tanya("PEMILIK", "laba berapa", { sesi: baruSaja("uji-baru") })).teks, /Periodenya tidak disebut, jadi ini tahun berjalan/);
   // kalimat dari audit yang belum punya bentuk: tanpa angka, sampai bentuknya ditambahkan
   for (const x of ["CV Lunas Semua masih ada tagihan gak", "Mega Rugi Show bakal rugi berapa", "utang acara Kirana Expo", "telat bayar berapa"]) { const h = await tanya("PEMILIK", x, { sesi: baruSaja(`uji-${x}`) }); assert.ok(!/Rp|\d/.test(h.teks), `${x}: ${h.teks}`); }
@@ -183,9 +185,9 @@ async function utama() {
   // kalimat tanpa perusahaan atau waktu sesudah cakupan lain: cakupan bawaan dan cakupan tadi sama-sama ditawarkan
   for (const [dulu, kalimat, tombol] of [
     ["laba SMARA november 2026", "laba november 2026 berapa", [/D'Production.*November 2026/, /SMARA.*November 2026/]], ["laba SMARA oktober 2026", "saldo kas sekarang berapa", [/D'Production/, /SMARA/]],
-    ["laba acara Kirana Expo", "klien sudah bayar berapa", [/^Uang yang diterima dari klien/, /^Sudah diterima proyek Kirana Expo/]], ["laba oktober 2026", "laba SMARA berapa", [/SMARA, 1 Januari/, /SMARA, 1 sampai 31 Oktober 2026/]],
+    ["laba acara Kirana Expo", "klien sudah bayar berapa", [...(TAHUN_BARU ? [] : [/^Uang yang diterima dari klien/]), /^Sudah diterima proyek Kirana Expo/]], ["laba oktober 2026", "laba SMARA berapa", [...(TAHUN_BARU ? [] : [/SMARA, 1 Januari/]), /SMARA, 1 sampai 31 Oktober 2026/]],
     ["laba november 2026", "laba november 2026 berapa", null], ["laba november 2026", "saldo kas sekarang berapa", null],
-    ["laba SMARA november 2026", "dibanding tahun lalu?", [/SMARA, 1 sampai 30 November 2025 dibanding 1 sampai 30 November 2026/]], ["laba oktober sampai november 2026", "dibanding tahun lalu?", []],
+    ["laba SMARA november 2026", "dibanding tahun lalu?", TAHUN_BARU ? [] : [/SMARA, 1 sampai 30 November 2025 dibanding 1 sampai 30 November 2026/]], ["laba oktober sampai november 2026", "dibanding tahun lalu?", []],
   ] as [string, string, RegExp[] | null][]) {
     const sesi = baruSaja(`uji-cakupan-${dulu}-${kalimat}`);
     await tanya("PEMILIK", dulu, { sesi });
@@ -352,7 +354,7 @@ async function utama() {
   for (const buruk of ["", "bukan json", "null", "[]", { jenis: "data" }, { jenis: "data", alat: "sql" }, { jenis: "tulis", alat: "stok" }]) {
     balas = buruk;
     assert.ok(!/Rp/.test((await tanya("PEMILIK", "laba kira kira nyambung ke omzet gak")).teks));
-    assert.match((await tanya("PEMILIK", "laba bulan ini berapa?")).teks, /Rp/);
+    assert.match((await tanya("PEMILIK", "laba bulan lalu berapa?")).teks, /Rp/);
   }
   for (const x of [{ jenis: "data", alat: "sql" }, { jenis: "tulis", alat: "stok" }, { alat: "stok" }, []]) assert.equal(bacaPilihan(JSON.stringify(x)), null);
   assert.deepEqual(bacaPilihan(JSON.stringify({ jenis: "data", alat: "stok", fokus: "<script>", cari: "x' OR 1=1" })), { jenis: "data", alat: "stok" }, "isian selain jenis dan alat dibuang");
@@ -426,4 +428,4 @@ async function utama() {
   assert.equal(await jumlahSemua(), awal, "data berubah");
   console.log("uji Leo data lolos");
 }
-if (process.argv[1]?.endsWith("uji-leo-data.ts")) utama().catch((e) => { console.error(e instanceof Error ? e.message.slice(0, 3500) : e); process.exitCode = 1; }).finally(async () => { server.close(); await db.$disconnect(); });
+if (process.argv[1]?.endsWith("uji-leo-data.ts")) utama().catch((e) => { console.error(e instanceof Error ? (e.stack ?? e.message).slice(0, 3500) : e); process.exitCode = 1; }).finally(async () => { server.close(); await db.$disconnect(); });
