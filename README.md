@@ -101,9 +101,14 @@ Leo bisa memakai AI Kimi bila `KIMI_URL` (alamat jembatan bergaya OpenAI, tanpa 
 npm run dev      # migrasi + generate Prisma Client otomatis, lalu server dev di :3000
 npm run seed     # kosongkan & isi data contoh (perusahaan D'Production Event Organizer)
 npm run uji      # semua suite regresi
+npm run siapkan  # bangkitkan Prisma Client ke src/prisma-klien (tidak ikut git)
+npm run tipe     # siapkan, tipe rute Next.js, lalu tsc
+npm run skrip -- skrip/uji-buku-besar.ts   # siapkan, lalu satu skrip lewat tsx
 ```
 
-Setiap `npm run dev`/`build`/`start` menjalankan `npm run siapkan` (`prisma migrate deploy` + `prisma generate`) lebih dulu, jadi setelah `git pull` skema basis data langsung sinkron. Bila folder proyek atau PostgreSQL dipindahkan, hentikan server & PostgreSQL dulu, pindahkan, lalu jalankan lagi dari lokasi baru.
+`npm run dev` dan `npm start` menjalankan migrasi basis data dan membangkitkan Prisma Client lebih dulu. `npm run build`, `tipe`, `uji`, `seed`, dan `skrip` hanya membangkitkan Prisma Client.
+
+Prisma Client ada di `src/prisma-klien` dan tidak disimpan di git. Di checkout baru, sesudah `git pull`, dan sesudah pindah cabang, jalankan `npm run siapkan` (atau salah satu perintah di atas) sebelum memakai `npx tsc`, `npx tsx`, atau `npx next build` langsung. Bila folder proyek atau PostgreSQL dipindahkan, hentikan server & PostgreSQL dulu, pindahkan, lalu jalankan lagi dari lokasi baru.
 
 ### Masuk pertama kali
 

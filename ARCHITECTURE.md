@@ -99,7 +99,7 @@ app/
 │  │  ├─ akuntansi.ts          # SEMUA aturan posting jurnal otomatis per dokumen (§6.2)
 │  │  ├─ statusFormulir.ts     # jalankanFormulir: galat → status, terjemahkan galat Prisma
 │  │  └─ aksi/                 # "use server": penjualan, pembelian, jurnal, asetTetap, dataInduk, pengaturan, otentikasi, pengguna
-│  └─ prisma-klien/            # output `prisma generate` — ikut di-commit agar tipe langsung tersedia; jangan diedit manual
+│  └─ prisma-klien/            # output `prisma generate`, tidak ikut git; dibangkitkan `npm run siapkan`
 ├─ AUDIT.md · ARCHITECTURE.md · README.md
 └─ prisma7.config.ts · .env (DATABASE_URL, tidak di-commit)
 ```
