@@ -15,7 +15,7 @@ import { jawabLeoAi } from "@/lib/ai/leoKimi";
 import { hariIniWib } from "@/lib/waktu";
 import { laporanHutang } from "@/lib/laporanRekanan";
 import { penggunaUji } from "./ukur-leo-ai";
-import { angkaUtama, ISIAN, sesiUji } from "./uji-leo-data";
+import { angkaUtama, sesiUji } from "./uji-leo-data";
 
 const wib = (d: Date) => new Date(d.getTime() + 7 * 3_600_000).toISOString().slice(0, 10), tanggalSampai = (iso: string) => new Date(`${iso}T23:59:59.999+07:00`);
 type Jalan = { alat: string; fokus: string; cari: string; pt: string | null; dari: string; sampai: string };
@@ -89,8 +89,8 @@ async function utama() {
     hitung.kalimat++;
     const cari = n[1] === "klien" || n[1] === "vendor" || n[1] === "acara" ? n[0].replace("acara ", "") : "", benar = { ...u[1], cari }, lain = ambil(UKURAN);
     const keliru = { ...lain[1], ...(acak(2) ? { cari } : {}), perusahaan: ambil(["aktif", "semua", "utama", "smara", "tapussa"]), banding: ambil(["tidak", "sebelumnya", "tahun_sebelumnya"]), bagi: ambil(["tidak", "bulan", "perusahaan"]), daftar: acak(2) === 1, ...(acak(3) || !/^(utang|piutang)$/.test(String(lain[1].alat)) ? {} : { fokus: ambil(["jatuh_tempo", "belum_jatuh_tempo", "akan_jatuh_tempo"]) }) };
-    for (const pilih of [benar, keliru]) {
-      balas = { jenis: "data", panggilan: [{ ...ISIAN, ...pilih }] };
+    for (const pilih of [benar, keliru] as Record<string, unknown>[]) {
+      balas = { jenis: "data", alat: pilih.alat };
       const h = await jawabLeoAi(p, topikUntuk(p), { tanya: kalimat, path: "/", sesi: { ...sesiUji("PEMILIK", aktif), kunci: async () => `peran-${nomor++}` } });
       hitung.jawaban++;
       const jalan = jalannya(h);
@@ -106,13 +106,13 @@ async function utama() {
   const antar = ["SMARA", "Tapussa"].flatMap((x) => [`utang kita ke ${x}`, `utang kita ke ${x} berapa`, `utang kita sama ${x}`, `hutang kita dengan ${x} berapa`, `utang kita pada ${x}`, `kita ngutang ke ${x} berapa`, `kita masih utang ke ${x} berapa`, `berapa utang yang harus kita bayar ke ${x}`, `sisa utang kita ke ${x}`, `piutang kita ke ${x} berapa`, `piutang kita sama ${x} berapa`, `piutang kita dengan ${x}`, `piutang kita di ${x} berapa`, `utang ${x} ke kita berapa`, `${x} masih ngutang ke kita berapa`, `${x} utang ke kita berapa`, `berapa ${x} utang ke kita`]).concat(["utang Tapussa ke SMARA berapa", "utang SMARA sama Tapussa berapa", "piutang Tapussa ke SMARA berapa"]);
   for (const aktif of ["utama", "smara", null]) for (const pilih of [UKURAN[4][1], { ...UKURAN[5][1], perusahaan: "smara", bagi: "perusahaan", banding: "sebelumnya" }]) for (const berhak of [true, false]) for (const tanya of antar) {
     const q = berhak ? p : { ...p, hak: p.hak.filter((x) => !x.startsWith("antar-perusahaan")) };
-    balas = { jenis: "data", panggilan: [{ ...ISIAN, ...pilih }] };
+    balas = { jenis: "data", alat: pilih.alat };
     const h = await jawabLeoAi(q, topikUntuk(q), { tanya, path: "/", sesi: { ...sesiUji("PEMILIK", aktif), pengguna: async () => q, kunci: async () => `antar-${nomor++}` } });
     if (/Rp|\d/.test(h.teks) || h.pilihan || !/antarperusahaan/.test(h.teks) || !!h.sumber?.some((x) => x.href === "/buku-besar/antar-perusahaan") !== berhak) salah.push(`${tanya}: ${h.teks}`);
   }
   // jatuh tempo: angkanya sama dengan jumlah sisa faktur yang tanggal jatuh temponya di rentang itu
   for (const [kalimat, cari, dari, sampai] of [["berapa yang harus kita bayar minggu ini", "", ...minggu], ["utang yang jatuh tempo hari ini", "", kini, kini], ["utang ke Rotan Timur yang harus dibayar minggu ini", "Rotan Timur", ...minggu], ["utang yang mesti dilunasi bulan ini", "", ...bulan], ["utang yang harus dibayar minggu depan", "", hari(senin, 7), hari(senin, 13)]] as const) {
-    balas = { jenis: "data", panggilan: [{ ...ISIAN, alat: "utang", fokus: "total", cari }] };
+    balas = { jenis: "data", panggilan: [{ alat: "utang", fokus: "total", cari }] };
     const h = await jawabLeoAi(p, topikUntuk(p), { tanya: kalimat, path: "/", sesi: { ...sesiUji("PEMILIK"), kunci: async () => `tempo-${nomor++}` } }), jalan = jalannya(h) ?? [];
     const l = await laporanHutang(db, tanggalSampai(kini), "utama"), harap = l.kelompok.filter((x) => x.nama.includes(cari)).flatMap((x) => x.faktur).filter((f) => f.jatuhTempo && wib(f.jatuhTempo) >= dari && wib(f.jatuhTempo) <= sampai).reduce((n, f) => n + Number(f.sisa), 0);
     if (jalan[0]?.dari !== dari || jalan[0]?.sampai !== sampai || !/jatuh tempo \d/.test(h.teks) || angkaUtama(h.teks) !== harap) salah.push(`${kalimat} (harap ${harap}): ${h.teks}`);

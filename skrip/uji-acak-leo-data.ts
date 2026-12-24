@@ -16,9 +16,9 @@ import { D } from "@/lib/uang";
 import { penggunaUji } from "./ukur-leo-ai";
 import { KINI, saldo, sisaTotal } from "./leo-data-pertanyaan";
 import { laba, w } from "./leo-data-uji";
-import { angkaUtama, ISIAN, sesiUji } from "./uji-leo-data";
+import { angkaUtama, sesiUji } from "./uji-leo-data";
 
-const SEBUTAN: [RegExp, RegExp][] = [[/\bpersen\b/, /^(Margin laba bersih|Persentase laba)/], [/\bbakal\b/, /^Margin rencana/], [/\bberapa klien\b/, /^Klien yang ditagih/], [/\bnunggak\b/, /^(Piutang|Utang) lewat jatuh tempo/], [/\bpiutang acara\b/, /^Piutang proyek/]];
+const SEBUTAN: [RegExp, RegExp][] = [[/\b(listrik|kendaraan|katering|konsumsi|dekorasi|sound|lampu|panggung|tenda|sewa|gaji|lembur)\b/, /^(Uang keluar \(basis kas\) [A-Z]|[\w (),&-]+ ada di data, tetapi belum punya angka)/], [/\bpersen\b/, /^(Margin laba bersih|Persentase laba)/], [/\bbakal\b/, /^Margin rencana/], [/\bberapa klien\b/, /^Klien yang ditagih/], [/\bnunggak\b/, /^(Piutang|Utang) lewat jatuh tempo/], [/\bpiutang acara\b/, /^Piutang proyek/]];
 const KATA = `kecuali selain tanpa melebihi sebelum setelah sesudah sisa belum rata-rata median hampir sekitar kira-kira minus plus kurang lebih separuh setengah sepertiga ganda dua tiga lima 7 12 99 2,5 50% persen kumulatif
   bersih kotor pajak ppn pph diskon retur batal draft pending ditolak uang-muka deposit cicilan pinjaman modal prive aset penyusutan bunga denda komisi bonus gaji lembur karyawan sopir panitia tamu
   klien vendor acara barang gudang cabang kota jakarta bali bandung online tunai transfer giro cek kartu harian mingguan bulanan tahunan kuartalan per tiap setiap masing-masing antar semua sebagian sisanya lainnya
@@ -64,7 +64,7 @@ async function utama() {
   let benih = Number(process.argv[2] ?? 1), nomor = 0;
   const acak = (n: number) => { benih = (benih * 48271) % 2147483647; return benih % n; };
   const p = penggunaUji("PEMILIK"), tanya = (teks: string, pilih: Record<string, unknown>, isian?: unknown) => {
-    balas = { jenis: "data", panggilan: [{ ...ISIAN, ...pilih }] };
+    balas = { jenis: "data", alat: pilih.alat };
     return jawabLeoAi(p, topikUntuk(p), { tanya: teks, path: "/", isian, sesi: { ...sesiUji("PEMILIK"), kunci: async () => `acak-${nomor++}` } });
   };
   const hitung = { sama: 0, tombol: 0, tanpaAngka: 0 }, salah: string[] = [];

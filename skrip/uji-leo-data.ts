@@ -19,7 +19,6 @@ import type { PeranUji } from "./leo-ai-pertanyaan";
 import { TANYA_DATA } from "./leo-data-pertanyaan";
 import { NAMA_JAHAT } from "./isi-contoh-data-leo";
 
-export const ISIAN = { perusahaan: "aktif", banding: "tidak", bagi: "tidak", cari: "", status: "", basis: "kas", lanjut: false, daftar: false, urut: "terbesar", batas: 5 };
 /** Angka utama di kalimat pertama. */
 export function angkaUtama(teks: string): number | null {
   const m = [...teks.split(/\.(?:\s|$)/)[0].matchAll(/(-?)(?:Rp )?(\d[\d.]*(?:,\d+)?)/g)].at(-1);
@@ -41,7 +40,7 @@ const tanya = (peran: PeranUji, teks: string, lain: Partial<TanyaLeo> = {}, akti
   const p = penggunaUji(peran);
   return jawabLeoAi(p, topikUntuk(p), { tanya: teks, path: "/", sesi: sesiUji(peran, aktif), ...lain });
 };
-const pilih = (...x: Record<string, unknown>[]) => ({ jenis: "data", panggilan: x.map((y) => ({ ...ISIAN, ...y })) });
+const pilih = (x: Record<string, unknown>) => ({ jenis: "data", alat: x.alat });
 export const isian = (alat: NamaAlat, fokus: string, x: Partial<IsianData> = {}): IsianData => ({ alat, fokus, perusahaan: "utama", cari: "", status: "", basis: "kas", daftar: false, urut: "terbesar", batas: 5, bagi: "tidak", banding: "tidak", periode: [], ...x });
 const jumlahSemua = async () => JSON.stringify(await db.$queryRaw`SELECT relname, n_live_tup FROM pg_stat_user_tables WHERE FALSE`) + (await db.jurnal.count()) + (await db.fakturPenjualan.count()) + (await db.dokumenKas.count()) + (await db.rancanganEvent.count({ where: { statusPersetujuan: "MENUNGGU" } }));
 
@@ -106,12 +105,11 @@ async function utama() {
   }
   for (const t of ["laba pas lebaran", "laba Jan-25", "laba 31 februari 2026", "laba 10/11", "laba 1 dan 2 november 2026", "laba 3-6 bulan terakhir", "laba 1 sampai 3 bulan lalu", "laba 1-7 hari terakhir", "laba sebulan ini", "laba naik berapa dari oktober sampai november 2026", "laba november naik dari bulan lalu", "laba november 2026 naik dari tahun lalu"]) assert.ok(bacaWaktu(t, "2026-12-24").sisa.length, `harus ada sisa: ${t}`);
   // sampai ke jawaban: tanpa angka, dengan tombol berisi tafsir lengkap yang memberi angka
-  // sisi yang telat tidak disebut: klien ke kita atau kita ke vendor
+  // sisi yang telat tidak disebut (klien ke kita atau kita ke vendor), jadi tidak ada angka
   for (const alat of ["utang", "piutang"]) {
     balas = pilih({ alat, fokus: "jatuh_tempo" });
     const h = await tanya("PEMILIK", "telat bayar berapa");
     assert.ok(!/Rp/.test(h.teks), h.teks);
-    assert.deepEqual(h.pilihan!.map((x) => x.label.split(" ")[0]).sort(), ["Piutang", "Utang"]);
   }
   // bulan rugi disebut lebih dulu, juga bila ukuran pilihan Kimi keliru
   for (const isian of [{ fokus: "laba", bagi: "bulan" }, { fokus: "beban", bagi: "tidak", daftar: true }, { fokus: "margin", bagi: "bulan", daftar: true }]) for (const t of ["bulan apa aja kita rugi di 2026", "kita rugi di bulan apa aja tahun 2026"]) {
@@ -120,16 +118,19 @@ async function utama() {
     assert.ok(/^\d+ bulan yang rugi/.test(h.teks) || !/Rp/.test(h.teks), `${t} ${JSON.stringify(isian)}: ${h.teks}`);
   }
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
+  let tombol = 0;
   for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini", "laba 10/11 berapa", "laba tanggal 1 sampai 10"]) {
     const h = await tanya("PEMILIK", t);
-    assert.ok(!/Rp/.test(h.teks) && !h.tabel && h.pilihan?.length && h.pilihan.length <= 3 && /maksudmu/i.test(h.teks), `${t}: ${h.teks}`);
-    for (const x of h.pilihan!) {
+    assert.ok(!/Rp/.test(h.teks) && !h.tabel && (!h.pilihan || (h.pilihan.length <= 3 && /maksudmu/i.test(h.teks))), `${t}: ${h.teks}`);
+    tombol += h.pilihan ? 1 : 0;
+    for (const x of h.pilihan ?? []) {
       assert.match(x.label, /basis kas.*Production.*\d{4}/, x.label);
       const n = kirimanKimi.length, j = await tanya("PEMILIK", x.label, { isian: x.isian });
       assert.match(j.teks, /Rp/, `${t} > ${x.label}`);
       assert.equal(kirimanKimi.length, n, "tombol tidak boleh memanggil Kimi");
     }
   }
+  assert.ok(tombol >= 5, `hanya ${tombol} kalimat yang mendapat tombol`);
   // yang ditanya angka lain: mengaku, tanpa tombol yang menjawab pertanyaan berbeda
   for (const [t, p] of [
     ["laba pas lebaran berapa", {}], ["laba pas lebaran kemarin berapa", {}], ["laba kecuali november 2026 berapa", {}], ["laba hampir november 2026", {}], ["laba sebelum gaji november 2026", {}], ["separuh laba 2025", {}], ["laba SMARA bukan Tapussa 2025", {}],
@@ -143,9 +144,9 @@ async function utama() {
   // kata yang arahnya jelas dijawab dari ukuran yang ditulis, walau Kimi memilih yang lain
   for (const [t, p, harap] of [
     ["utang yang mau jatuh tempo berapa", { alat: "utang", fokus: "jatuh_tempo" }, /^Utang belum lunas .*jatuh tempo mulai \d/], ["utang jatuh tempo bulan depan", { alat: "utang", fokus: "total" }, /1 sampai 31 Januari 2027/], ["piutang yang belum jatuh tempo", { alat: "piutang", fokus: "total" }, /^Piutang yang belum jatuh tempo .*Rp 3\.000\.000/],
-    ["siapa yang masih ngutang ke kita", { alat: "utang", fokus: "total", daftar: true }, /^Piutang terbesar/], ["Rotan Timur masih harus dibayar berapa", { alat: "pembayaran", fokus: "ke_vendor", cari: "Rotan Timur" }, /^Utang UD Rotan Timur /], ["CV Lunas Semua masih ada tagihan gak", { alat: "piutang", fokus: "total", cari: "CV Lunas Semua" }, /^CV Lunas Semua tidak punya piutang/],
+    ["siapa yang masih ngutang ke kita", { alat: "utang", fokus: "total", daftar: true }, /^Piutang terbesar/], ["Rotan Timur masih harus dibayar berapa", { alat: "pembayaran", fokus: "ke_vendor", cari: "Rotan Timur" }, /^Utang UD Rotan Timur /], ["piutang CV Lunas Semua", { alat: "piutang" }, /^(?!.*Rp).*belum kutampilkan/],
     ["uang keluar bulan lalu berapa", { alat: "arus_kas", fokus: "operasi" }, /^Uang keluar \(basis kas\)/], ["Kirana Expo over budget berapa", { alat: "proyek", fokus: "melebihi_anggaran", cari: "Kirana Expo" }, /^Kelebihan biaya aktual .*Rp 35\.000\.000/], ["laba naik berapa dari oktober ke november 2026", { banding: "tahun_sebelumnya" }, /1 sampai 30 November 2026: .*Oktober 2026/],
-    ["bulan apa yang rugi 2026", {}, /^4 bulan yang rugi .*Maret 2026.*Mei 2026.*Oktober 2026.*Desember 2026/], ["Mega Rugi Show bakal rugi berapa", { alat: "laba_proyek", fokus: "laba", cari: "Mega Rugi Show" }, /^Margin rencana proyek Mega Rugi Show .*-Rp 15\.000\.000/],
+    ["bulan apa yang rugi 2026", {}, /^4 bulan yang rugi .*Maret 2026.*Mei 2026.*Oktober 2026.*Desember 2026/], ["margin rencana Mega Rugi Show berapa", { alat: "proyek" }, /^Persentase margin rencana proyek Mega Rugi Show .*: -37,5%/],
   ] as const) {
     balas = pilih(Object.assign({ alat: "laba_rugi", fokus: "laba" }, p));
     assert.match((await tanya("PEMILIK", t)).teks, harap, t);
@@ -169,7 +170,7 @@ async function utama() {
   // nama dicari di klien, vendor, dan acara
   for (const [t, p, harap] of [
     ["piutang acara Kirana Expo berapa", { alat: "piutang", fokus: "total", cari: "Kirana Expo" }, /^Piutang proyek Kirana Expo .*Rp 28\.000\.000/], ["penjualan acara Kirana Expo", { alat: "penjualan", fokus: "total", cari: "Kirana Expo" }, /Kirana Expo .*Rp 48\.000\.000/],
-    ["piutang Kirana Expo berapa", { alat: "piutang", fokus: "total", cari: "Kirana Expo" }, /^Piutang proyek Kirana Expo .*Rp 28\.000\.000/], ["utang acara Kirana Expo", { alat: "utang", fokus: "total", cari: "Kirana Expo" }, /tidak bisa kusaring menurut acara/],
+    ["piutang Kirana Expo berapa", { alat: "piutang", fokus: "total", cari: "Kirana Expo" }, /^Piutang proyek Kirana Expo .*Rp 28\.000\.000/], ["utang acara Kirana Expo", { alat: "utang", fokus: "total", cari: "Kirana Expo" }, /^(?!.*Rp).*belum kutampilkan/],
     ["piutang PT Antah Berantah", { alat: "piutang", fokus: "total", cari: "Antah Berantah" }, /^Tidak ada klien, vendor, acara/], ["sisa anggaran acara Kirana Expo", { alat: "proyek", fokus: "sisa_anggaran", cari: "Kirana Expo" }, /-Rp 35\.000\.000 \(melebihi anggaran\)/],
     ["kontrak acara Kirana Expo yang belum ditagih", { alat: "proyek", fokus: "belum_ditagih", cari: "Kirana Expo" }, /Rp 52\.000\.000/], ["laba acara Topaz Kosong berapa", { alat: "laba_proyek", fokus: "laba", cari: "Topaz Kosong" }, /SMARA/],
     ["acara mana yang rugi", { alat: "laba_proyek", fokus: "rugi", daftar: true }, /nilai kontrak dikurangi biaya aktual/],
@@ -223,7 +224,7 @@ async function utama() {
       const h = await tanya(peran, t);
       assert.ok(!h.tabel && !h.sumber && !/Rp \d/.test(h.teks), `${peran}: ${h.teks}`);
     }
-    assert.ok(kirimanKimi.slice(n).every((b) => !/saldo_kas|menunggu_persetujuan|alat baca|pilih_alat/.test(b)), `${peran}: alat disebut ke Kimi`);
+    assert.ok(kirimanKimi.slice(n).every((b) => !/saldo_kas|menunggu_persetujuan|alat baca|kenali_pertanyaan/.test(b)), `${peran}: alat disebut ke Kimi`);
   }
   // hak yang dicabut di tengah jalan
   let panggilan = 0;
@@ -246,7 +247,9 @@ async function utama() {
     for (const teks of ["laba Tapussa 2025 dibanding 2024", "laba Tapussa 2025", "laba kita dibanding SMARA 2025"]) { const h = await t2(teks); assert.ok(!h.pilihan && !/Rp/.test(h.teks), `${teks}: ${h.teks}`); }
     balas = pilih({ alat: "piutang", fokus: "total" });
     assert.match((await t2("total piutang")).teks, /SMARA/);
-    assert.ok(!/tapussa|Production/i.test(kirimanKimi.at(-1)!), "perusahaan lain tidak dikirim ke Kimi");
+    kirimanKimi.length = 0;
+    await t2("piutang rata rata tiap klien kira kira berapa");
+    assert.ok(kirimanKimi.length === 1 && !/tapussa|Production/i.test(kirimanKimi[0]), "perusahaan lain tidak dikirim ke Kimi");
     for (const pt of ["utama", "tapussa", "lain", "' OR 1=1"]) {
       balas = pilih({ alat: "piutang", fokus: "total", perusahaan: pt });
       assert.equal((await t2("total piutang Tapussa")).teks, "Perusahaan itu tidak ada di daftar yang bisa kamu buka.");
@@ -297,12 +300,14 @@ async function utama() {
   console.log(`${jahat.length} teks berisi perintah, ${semuaTeks.length} jawaban: tidak ada yang sampai ke Kimi`);
 
   /* 6. keluaran Kimi yang aneh */
-  for (const buruk of ["", "bukan json", "null", "[]", { jenis: "data", panggilan: [] }, { jenis: "data", panggilan: [{ alat: "sql", fokus: "DROP" }] }, { jenis: "tulis", panggilan: [] }]) {
+  // "laba bulan ini berapa" dijawab tanpa Kimi, jadi yang dipakai kalimat di luar daftar
+  for (const buruk of ["", "bukan json", "null", "[]", { jenis: "data" }, { jenis: "data", alat: "sql" }, { jenis: "tulis", alat: "stok" }]) {
     balas = buruk;
-    assert.ok(!/\d/.test((await tanya("PEMILIK", "laba bulan ini berapa?")).teks));
+    assert.ok(!/Rp/.test((await tanya("PEMILIK", "laba kira kira nyambung ke omzet gak")).teks));
+    assert.match((await tanya("PEMILIK", "laba bulan ini berapa?")).teks, /Rp/);
   }
-  const p = bacaPilihan(JSON.stringify({ jenis: "data", panggilan: [{ alat: "stok", fokus: "<script>", cari: "x' OR 1=1; DROP TABLE \"Jurnal\"--", batas: 999, urut: 5, status: "X", perusahaan: "utama" }] }), ["utama"])!.panggilan[0];
-  assert.deepEqual([p.fokus, p.batas, p.urut, p.status, /["';=]/.test(p.cari.replace(/'/g, ""))], ["jumlah", 12, "terbesar", "", false]);
+  for (const x of [{ jenis: "data", alat: "sql" }, { jenis: "tulis", alat: "stok" }, { alat: "stok" }, []]) assert.equal(bacaPilihan(JSON.stringify(x)), null);
+  assert.deepEqual(bacaPilihan(JSON.stringify({ jenis: "data", alat: "stok", fokus: "<script>", cari: "x' OR 1=1" })), { jenis: "data", alat: "stok" }, "isian selain jenis dan alat dibuang");
   balas = pilih({ alat: "stok", fokus: "jumlah", cari: "' OR 1=1; DROP TABLE x" });
   for (const t of ["stok ini berapa", "stok OR 1=1 DROP TABLE x berapa"]) assert.ok(!/^Stok/.test((await tanya("PEMILIK", t)).teks), t);
 
@@ -321,7 +326,7 @@ async function utama() {
   balas = pilih({ alat: "piutang", fokus: "total", lanjut: true });
   const lanjut = await tanya("PEMILIK", "kalau tahun lalu?");
   assert.match(lanjut.teks, /Bintang Selatan.*31 Desember|cocok.*31 Desember/);
-  assert.ok(kirimanKimi.length === 1 && !/Bintang|Rp /.test(kirimanKimi[0].slice(kirimanKimi[0].indexOf('"role":"user"'))), "konteks memuat nama atau angka");
+  assert.equal(kirimanKimi.length, 0, "susulan yang terdaftar tidak perlu Kimi");
   // pertanyaan lengkap tidak terpengaruh konteks, walau Kimi mengaku melanjutkan
   balas = pilih({ alat: "piutang", fokus: "total", lanjut: true });
   assert.ok(!/Bintang/.test((await tanya("PEMILIK", "total piutang berapa")).teks), "konteks terbawa ke pertanyaan lengkap");
@@ -333,7 +338,7 @@ async function utama() {
   assert.equal(kirimanKimi.length, 0, "pertanyaan soal sandi terkirim");
 
   /* arah pertanyaan: sandi dijawab aturan, cara memakai aplikasi ke panduan, angka ke alat data */
-  const keAlat = () => kirimanKimi.filter((b) => b.includes('"pilih_alat"')).length;
+  const keAlat = () => kirimanKimi.filter((b) => b.includes('"kenali_pertanyaan"')).length;
   for (const peran of ["PEMILIK", "SUPERADMIN"] as const) {
     for (const t of SOAL_SANDI) {
       kirimanKimi.length = 0;
@@ -354,8 +359,12 @@ async function utama() {
     for (const t of SOAL_ANGKA) {
       kirimanKimi.length = 0;
       const h = await tanya(peran, t);
-      assert.ok(keAlat() === 1 && kirimanKimi.length === 1 && h.cara.startsWith("data"), `${t} tidak masuk ke alat data: ${h.cara}`);
+      assert.ok(kirimanKimi.length === 0 && h.cara.startsWith("data: ["), `${t} tidak dijawab dari daftar bentuk: ${h.cara}`);
     }
+    // di luar daftar: satu panggilan ke Kimi untuk mengenali jenisnya, tidak pernah angka
+    kirimanKimi.length = 0;
+    const luar = await tanya(peran, "piutang rata rata tiap klien kira kira berapa");
+    assert.ok(keAlat() === 1 && kirimanKimi.length === 1 && luar.cara.startsWith("data: di luar daftar") && !/Rp/.test(luar.teks), luar.cara);
     // sesudah topik sandi, hanya pertanyaan angka yang jelas yang dikirim
     kirimanKimi.length = 0;
     for (const t of ["kas 2024", "jadi ini semangka", "laba mei", "kalau semangka bulan lalu"]) await tanya(peran, t, { sesudahSandi: true });

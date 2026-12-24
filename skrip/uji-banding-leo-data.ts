@@ -1,5 +1,5 @@
 /*
- * 40 kalimat pembandingan lewat server tiruan, masing-masing dengan semua isian banding, bagi, dan perusahaan yang bisa dipilih Kimi.
+ * 40 kalimat pembandingan lewat server tiruan, masing-masing dengan dua belas jawaban Kimi yang berbeda, termasuk yang keliru.
  * Jawabannya harus sama untuk semua isian, karena yang dibandingkan dibaca dari kalimat. Juga memeriksa semua tanggal 1 sampai 31.
  *   DATABASE_URL=<basis data leo_data> npx tsx skrip/uji-banding-leo-data.ts
  */
@@ -12,10 +12,10 @@ import { topikUntuk } from "@/lib/leo";
 import { jawabLeoAi } from "@/lib/ai/leoKimi";
 import { bacaWaktu, tanggalTakAda } from "@/lib/ai/periodeData";
 import { penggunaUji } from "./ukur-leo-ai";
-import { angkaUtama, ISIAN, sesiUji } from "./uji-leo-data";
+import { angkaUtama, sesiUji } from "./uji-leo-data";
 
 const U = "D'Production Event Organizer", S = "SMARA", T = "Tapussa Bhallika", LABA = { alat: "laba_rugi", fokus: "laba" }, OMZET = { alat: "laba_rugi", fokus: "pendapatan" }, KAS = { alat: "saldo_kas", fokus: "saldo" }, PIUTANG = { alat: "piutang", fokus: "total" }, UTANG = { alat: "utang", fokus: "total" };
-type Harap = { pt: string[]; tunggal: string } | { waktu: [string, string] } | "ragu" | { tombol: string };
+type Harap = { pt: string[]; tunggal: string } | { waktu: [string, string] } | "ragu" | { dua: RegExp };
 /** [kalimat, ukuran, yang diharapkan, perusahaan yang dibuka]. `tunggal` adalah pertanyaan satu perusahaan yang angkanya harus sama. */
 const SOAL: [string, Record<string, unknown>, Harap, (string | null)?][] = [
   ["laba kita bulan november dibanding SMARA gimana", LABA, { pt: [U, S], tunggal: "laba {pt} november 2026" }],
@@ -41,17 +41,17 @@ const SOAL: [string, Record<string, unknown>, Harap, (string | null)?][] = [
   ["laba tahun 2025 dibanding 2024", LABA, { waktu: ["2025", "2024"] }],
   ["omzet kita 2025 dibanding tahun sebelumnya", OMZET, { waktu: ["2025", "2024"] }],
   ["laba november 2026 dibanding bulan sebelumnya", LABA, { waktu: ["November 2026", "Oktober 2026"] }],
-  ["laba kita dibanding SMARA tahun 2025", LABA, { tombol: S }, "smara"],
-  ["laba kita dibanding SMARA tahun 2025", LABA, { tombol: S }, null],
-  ["saldo kas dibanding SMARA", KAS, { tombol: S }, "smara"],
+  ["laba kita dibanding SMARA tahun 2025", LABA, "ragu", "smara"],
+  ["laba kita dibanding SMARA tahun 2025", LABA, "ragu", null],
+  ["saldo kas dibanding SMARA", KAS, "ragu", "smara"],
   ["laba SMARA november 2026 dibanding kita oktober 2026", LABA, "ragu"],
   ["laba SMARA dan Tapussa november 2026 dibanding oktober 2026", LABA, "ragu"],
   ["laba tiap perusahaan 2024 vs 2025", LABA, "ragu"],
   ["laba kita dibanding semua perusahaan tahun 2025", LABA, "ragu"],
   ["laba kita dibanding perusahaan lain tahun 2025", LABA, "ragu"],
   ["laba kita dibanding kompetitor tahun 2025", LABA, "ragu"],
-  ["omzet dibanding biaya november 2026", OMZET, "ragu"],
-  ["piutang dibanding utang", PIUTANG, "ragu"],
+  ["omzet dibanding biaya november 2026", OMZET, { dua: /^Pendapatan akrual.*: Rp 119\.500\.000\. Beban akrual.*Selisihnya Rp/ }],
+  ["piutang dibanding utang", PIUTANG, { dua: /^Piutang D.*Utang D.*Selisihnya Rp/ }],
   ["perbandingan laba november 2026", LABA, "ragu"],
   ["laba kas dibanding laba akrual november 2026", LABA, "ragu"],
   ["laba november 2026 dibanding kita", LABA, "ragu"],
@@ -92,47 +92,39 @@ async function utama() {
   Object.assign(process.env, { KIMI_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, KIMI_KUNCI: "uji" });
   const p = penggunaUji("PEMILIK");
   let nomor = 0;
-  const tanya = (teks: string, pilih: Record<string, unknown>, aktif: string | null) => { balas = { jenis: "data", panggilan: [{ ...ISIAN, ...pilih }] }; return jawabLeoAi(p, topikUntuk(p), { tanya: teks, path: "/", sesi: { ...sesiUji("PEMILIK", aktif), kunci: async () => `banding-${nomor++}` } }); };
+  const tanya = (teks: string, kimi: { jenis: string; alat: string }, aktif: string | null) => { balas = kimi; return jawabLeoAi(p, topikUntuk(p), { tanya: teks, path: "/", sesi: { ...sesiUji("PEMILIK", aktif), kunci: async () => `banding-${nomor++}` } }); };
   const salah: string[] = [];
   for (const [kalimat, ukuran, harap, aktif = "utama"] of SOAL) {
     const semua = new Map<string, string>();
-    for (const banding of ["tidak", "sebelumnya", "tahun_sebelumnya"]) for (const bagi of ["tidak", "bulan", "perusahaan"]) for (const perusahaan of ["aktif", "semua", "utama", "smara", "tapussa"]) {
-      const isian = { banding, bagi, perusahaan }, h = await tanya(kalimat, { ...ukuran, ...isian }, aktif), isi = JSON.stringify([h.teks, h.tabel, h.pilihan]);
+    for (const jenis of ["data", "bukan_data", "tidak_ada"]) for (const alat of [ukuran.alat as string, "utang", "stok", "target_forecast"]) {
+      const isian = { jenis, alat }, h = await tanya(kalimat, isian, aktif), isi = JSON.stringify([h.teks, h.tabel, h.pilihan]);
       if (semua.has(isi)) continue;
       semua.set(isi, JSON.stringify(isian));
       const tolak = (sebab: string) => salah.push(`${kalimat} [${aktif}] ${JSON.stringify(isian)} ${sebab}: ${h.teks.slice(0, 200)}`), baris = h.tabel?.baris ?? [];
-      if (harap === "ragu" || "tombol" in harap) {
+      if (harap === "ragu") {
         if (/Rp/.test(h.teks) || h.tabel) tolak("menampilkan angka");
-        if (harap !== "ragu" && !(h.pilihan?.length === 3 && new Set(h.pilihan.map((x) => x.label)).size === 3 && h.pilihan.every((x) => x.label.includes(`${harap.tombol} dibanding`)))) tolak(`tombol ${h.pilihan?.map((x) => x.label).join(" / ")}`);
-      } else if ("waktu" in harap) { if (!harap.waktu.every((x) => h.teks.includes(x))) tolak("bukan dua periode itu"); }
+      } else if ("dua" in harap) { if (!harap.dua.test(h.teks)) tolak("bukan dua ukuran itu"); }
+      else if ("waktu" in harap) { if (!harap.waktu.every((x) => h.teks.includes(x))) tolak("bukan dua periode itu"); }
       else {
         if (baris.map((x) => x[0]).sort().join() !== [...harap.pt].sort().join()) { tolak(`perusahaan ${baris.map((x) => x[0]).join(", ")}`); continue; }
         for (const [nama, sel] of baris) {
-          const satu = await tanya(harap.tunggal.replace("{pt}", nama === U ? "" : nama), ukuran, "utama"), n = angkaUtama(satu.teks);
+          const satu = await tanya(harap.tunggal.replace("{pt}", nama === U ? "" : nama), isian, "utama"), n = angkaUtama(satu.teks);
           if (n === null || angkaUtama(`: ${sel}.`) !== n) tolak(`${nama} ${sel}, seharusnya ${satu.teks.slice(0, 120)}`);
         }
       }
     }
-    // ukuran kedua dari Kimi yang tidak ditulis penanya tidak mengubah jawabannya menjadi angka lain
-    for (const kedua of [LABA, OMZET, { alat: "laba_rugi", fokus: "beban" }, KAS, PIUTANG, UTANG]) {
-      balas = { jenis: "data", panggilan: [{ ...ISIAN, ...ukuran }, { ...ISIAN, ...kedua, banding: "sebelumnya", perusahaan: "smara" }] };
-      const h = await jawabLeoAi(p, topikUntuk(p), { tanya: kalimat, path: "/", sesi: { ...sesiUji("PEMILIK", aktif), kunci: async () => `banding-${nomor++}` } });
-      if ((!/Rp/.test(h.teks) && !h.tabel) || semua.has(JSON.stringify([h.teks, h.tabel, h.pilihan]))) continue;
-      const pasangan = (kalimat.startsWith("omzet dibanding biaya") && "fokus" in kedua && kedua.fokus === "beban" && /^Pendapatan akrual.*119\.500\.000.*Beban akrual/.test(h.teks)) || (kalimat === "piutang dibanding utang" && kedua === UTANG && /^Piutang D.*Utang D/.test(h.teks));
-      if (!pasangan) salah.push(`${kalimat} + ${kedua.fokus} ${kedua.alat}: ${h.teks.slice(0, 220)}`);
-    }
-    if (semua.size > 1) salah.push(`${kalimat} [${aktif}]: ${semua.size} jawaban berbeda menurut isian Kimi`);
+    if (semua.size > 1 && [...semua.keys()].some((x) => /Rp/.test(x))) salah.push(`${kalimat} [${aktif}]: ${semua.size} jawaban berbeda menurut isian Kimi`);
   }
   // lanjutan: perusahaan pertanyaan sebelumnya menjadi pihak satunya, dan pasangannya bertahan saat periodenya diganti
   const RANTAI: [string[], string[], string][] = [
     [["laba november 2026", "dibanding SMARA?"], [U, S], "November 2026"], [["laba SMARA november 2026", "dibanding kita?"], [U, S], "November 2026"], [["laba SMARA november 2026", "kalau dibanding Tapussa?"], [S, T], "November 2026"],
     [["laba SMARA dibanding Tapussa 2025", "kalau 2024?"], [S, T], "2024"], [["laba kita dibanding SMARA 2025", "kalau oktober 2026?"], [U, S], "Oktober 2026"],
   ];
-  for (const [kalimat, pt, waktu] of RANTAI) for (const lanjut of [true, false]) for (const bagi of ["tidak", "perusahaan"]) {
+  for (const [kalimat, pt, waktu] of RANTAI) for (const alat of ["laba_rugi", "utang"]) {
     const kunci = `rantai-${nomor++}`;
     let h: Awaited<ReturnType<typeof tanya>> | null = null;
-    for (const [i, t] of kalimat.entries()) { balas = { jenis: "data", panggilan: [{ ...ISIAN, ...LABA, ...(i ? { lanjut, bagi, perusahaan: "smara", banding: "sebelumnya" } : {}) }] }; h = await jawabLeoAi(p, topikUntuk(p), { tanya: t, path: "/", sesi: { ...sesiUji("PEMILIK"), kunci: async () => kunci } }); }
-    if ((h!.tabel?.baris ?? []).map((x) => x[0]).sort().join() !== [...pt].sort().join() || !h!.teks.includes(waktu)) salah.push(`${kalimat.join(" > ")} [${lanjut} ${bagi}]: ${h!.teks.slice(0, 200)}`);
+    for (const t of kalimat) { balas = { jenis: "data", alat }; h = await jawabLeoAi(p, topikUntuk(p), { tanya: t, path: "/", sesi: { ...sesiUji("PEMILIK"), kunci: async () => kunci } }); }
+    if ((h!.tabel?.baris ?? []).map((x) => x[0]).sort().join() !== [...pt].sort().join() || !h!.teks.includes(waktu)) salah.push(`${kalimat.join(" > ")} [${alat}]: ${h!.teks.slice(0, 200)}`);
   }
   // galat di mana pun pada jalur data dijawab kalimat biasa
   const rusak = async () => { throw new Error("rusak"); };
@@ -144,6 +136,6 @@ async function utama() {
   await db.$disconnect();
   if (salah.length) console.log(salah.join("\n"));
   assert.equal(salah.length, 0);
-  console.log(`${SOAL.length} kalimat pembandingan x 45 isian: jawabannya ditentukan kalimat`);
+  console.log(`${SOAL.length} kalimat pembandingan x 12 jawaban Kimi: angkanya ditentukan kalimat`);
 }
 void utama().catch((e) => { console.error(e instanceof Error ? e.message.slice(0, 600) : e); process.exit(1); });
