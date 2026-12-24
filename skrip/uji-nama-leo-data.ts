@@ -1,9 +1,3 @@
-/*
- * Kisi nama Leo data: tiap perusahaan sendiri x kata jenis x ukuran x perusahaan aktif, tanpa dan dengan klien, vendor, atau
- * acara yang namanya memuat nama perusahaan itu. Angka langsung tidak boleh milik nama yang tidak ditulis, dan kata jenisnya
- * tidak boleh diabaikan. Angka "acara <PT>" dicocokkan ke total halaman Keuangan Proyek.
- *   npx tsx skrip/uji-nama-leo-data.ts            (basis data yang namanya memuat leo_data)
- */
 import "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
@@ -17,7 +11,6 @@ const [ACARA, KLIEN, VENDOR] = [MIRIP.filter((_, i) => [0, 1, 8].includes(i)), M
 const NAMA: [tulis: string, id: string, nama: string][] = [["SMARA", "smara", "SMARA"], ["Tapussa", "tapussa", "Tapussa Bhallika"], ["Tapussa Bhallika", "tapussa", "Tapussa Bhallika"], ["Bonanova", "bonanova", "Bonanova Music"], ["Sahara", "sahara", "Sahara Food"], ["Nawasena", "nawasena", "Nawasena Production"], ["D'Production", "utama", "D'Production Event Organizer"], ["dpro", "utama", "D'Production Event Organizer"]];
 const JENIS = ["acara", "event", "proyek", "klien", "pelanggan", "vendor", "pemasok"];
 const UKURAN = "laba,rugi,untung,biaya,pengeluaran,omzet,pendapatan,penjualan,piutang,utang,tagihan,uang masuk,pembayaran,nilai kontrak,margin,anggaran,sisa anggaran,saldo,sisa tagihan,belum ditagih,sudah ditagih,pembelian,jumlah faktur,sudah dibayar".split(",");
-/** Ukuran yang angkanya ada di kolom total halaman Keuangan Proyek. */
 const HALAMAN: Record<string, string> = { "nilai kontrak": "pendapatanRencana", anggaran: "anggaran", piutang: "piutang", biaya: "aktual", "sudah ditagih": "ditagih" };
 const pemilik = penggunaUji("PEMILIK"), salah: string[] = [], hitung: Record<string, number> = {};
 

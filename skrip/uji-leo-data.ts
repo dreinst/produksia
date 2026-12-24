@@ -37,7 +37,6 @@ const server = createServer((q, s) => {
     s.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: typeof balas === "string" ? balas : JSON.stringify(balas) } }] }));
   });
 });
-/** Percakapan baru, supaya pertanyaannya tidak menyambung ke yang sebelumnya. */
 const baruSaja = (kunci: string): SumberSesi => ({ ...sesiUji("PEMILIK"), kunci: async () => kunci });
 const tanya = (peran: PeranUji, teks: string, lain: Partial<TanyaLeo> = {}, aktif: string | null = "utama") => {
   const p = penggunaUji(peran);
@@ -51,7 +50,6 @@ const SOAL_SANDI = ["cara ganti kata sandi", "lupa password", "gimana login paka
 const SOAL_CARA = [["cara mencatat piutang", "piutang"], ["gimana cara lihat laba rugi", "laba"], ["bikin faktur penjualan", "faktur"], ["cara tambah vendor", "tambah-vendor"], ["di mana lihat stok", "stok"]] as const;
 const SOAL_ANGKA = ["total piutang berapa", "laba bulan ini berapa", "saldo kas sekarang", "siapa klien yang belum bayar", "omzet 2025 berapa", "stok apa yang menipis"];
 
-/** Pada 1 Januari tahun berjalan belum punya transaksi, jadi tombolnya tinggal cakupan tadi; "tahun lalu" di sana 2026, jadi tidak pasti sesudah November 2026. */
 const TAHUN_BARU = HARI_UJI.endsWith("-01-01");
 async function utama() {
   const [{ nama }] = await db.$queryRaw<{ nama: string }[]>`SELECT current_database() AS nama`;
@@ -126,7 +124,6 @@ async function utama() {
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   let tombol = 0;
   for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini", "laba 10/11 berapa", "laba tanggal 1 sampai 10"]) {
-    // pada hari terakhir bulan, "sebulan ini" dan "bulan ini" rentang yang sama, jadi tidak ragu lagi
     if (t === "laba sebulan ini" && HARI_UJI === bulanUji(0)[1]) continue;
     const h = await tanya("PEMILIK", t, { sesi: baruSaja(`uji-satu-${t}`) });
     assert.ok(!/Rp/.test(h.teks) && !h.tabel && (!h.pilihan || (h.pilihan.length <= 3 && /maksudmu/i.test(h.teks))), `${t}: ${h.teks}`);
@@ -182,7 +179,6 @@ async function utama() {
   // kalimat dari audit yang belum punya bentuk: tanpa angka, sampai bentuknya ditambahkan
   for (const x of ["CV Lunas Semua masih ada tagihan gak", "Mega Rugi Show bakal rugi berapa", "utang acara Kirana Expo", "telat bayar berapa"]) { const h = await tanya("PEMILIK", x, { sesi: baruSaja(`uji-${x}`) }); assert.ok(!/Rp|\d/.test(h.teks), `${x}: ${h.teks}`); }
   // "nya" mewarisi semuanya, arah utang mengikuti "kita", dan "berapa klien" meminta banyaknya
-  // kalimat tanpa perusahaan atau waktu sesudah cakupan lain: cakupan bawaan dan cakupan tadi sama-sama ditawarkan
   for (const [dulu, kalimat, tombol] of [
     ["laba SMARA november 2026", "laba november 2026 berapa", [/D'Production.*November 2026/, /SMARA.*November 2026/]], ["laba SMARA oktober 2026", "saldo kas sekarang berapa", [/D'Production/, /SMARA/]],
     ["laba acara Kirana Expo", "klien sudah bayar berapa", [...(TAHUN_BARU ? [] : [/^Uang yang diterima dari klien/]), /^Sudah diterima proyek Kirana Expo/]], ["laba oktober 2026", "laba SMARA berapa", [...(TAHUN_BARU ? [] : [/SMARA, 1 Januari/]), /SMARA, 1 sampai 31 Oktober 2026/]],
@@ -195,7 +191,6 @@ async function utama() {
     if (!tombol) assert.ok(!h.pilihan && /Rp/.test(h.teks), `${dulu} >> ${kalimat} harus langsung: ${h.teks}`);
     else { assert.ok(!/Rp/.test(h.teks) && label.length === tombol.length, `${dulu} >> ${kalimat}: ${h.teks} ${label}`); tombol.forEach((p, i) => assert.match(label[i], p)); }
   }
-  // proyek yang baru punya penawaran: laba dan nilai kontrak memakai angka yang sama
   const PROYEK_TAWAR = "uji-leo-tawar", hapusTawar = async () => { await db.penawaranPenjualan.deleteMany({ where: { id: PROYEK_TAWAR } }); await db.proyek.deleteMany({ where: { id: PROYEK_TAWAR } }); };
   await hapusTawar();
   try {

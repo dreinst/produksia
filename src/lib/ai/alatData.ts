@@ -73,7 +73,6 @@ const kata = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Bool
 /** Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal". */
 export const cocokNama = (nama: string, cari: string, tepat = false): boolean => {
   const n = kata(nama.normalize("NFKC"));
-  // tepat: seluruh nama, bentuk badan usaha dibandingkan hanya bila ditulis
   if (tepat) { const c = kata(cari).sort().join(" "); return c !== "" && (n.slice().sort().join(" ") === c || n.filter((k) => !/^(?:pt|cv|ud)$/.test(k)).sort().join(" ") === c); }
   return kata(cari).every((k) => n.some((x) => x === k || (k.length >= 3 && x.startsWith(k))));
 };
@@ -307,7 +306,6 @@ async function labaProyek(k: KonteksAlat): Promise<IsiAlat> {
     sumber = { label: "Laba Rugi", href: `/buku-besar/laba-rugi${q({ ...rentangTautan(k), basis: "akrual", proyek: g.length === 1 ? g[0].id : "" })}` };
   } else {
     const d = await daftarKeuanganProyek(k.klien, { status: statusProyek(k), q: k.p.cari || undefined }, k.perusahaanId);
-    // sama dengan nilai kontrak di alat proyek dan kolom Kontrak / penawaran; yang masih penawaran disebut di catatan
     const tawar = d.baris.filter((b) => b.ringkasan.sumberPendapatan === "PENAWARAN" && (d.baris.length === 1 || b.ringkasan.aktual.gt(0)) && cocok(b.nama, k.p.cari, k.p.tepat));
     if (tawar.length) catatan.push(tawar.length === 1 && d.baris.length === 1 ? "Nilai kontraknya dari penawaran yang belum disepakati." : `Termasuk ${rp(jumlahkan(tawar.map((b) => b.ringkasan.pendapatanRencana)))} dari ${tawar.length} penawaran yang belum disepakati.`);
     xs = d.baris.map((b) => ({ nama: b.nama, masuk: b.ringkasan.pendapatanRencana, biaya: b.ringkasan.aktual }));

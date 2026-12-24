@@ -10,7 +10,7 @@ type W = [string, string];
 /** `sql`: semua angkanya harus terbaca di jawaban. `tombol`: bentuk ini sengaja menawarkan pilihan. */
 export type Catatan = { id: string; arti: string; sql: (string | string[])[]; cocok: [string, string, string]; mirip: [string, string]; tombol?: true };
 
-export const NOV: W = ["2026-11-01", "2026-11-30"], OKT: W = ["2026-10-01", "2026-10-31"], T26: W = ["2026-01-01", KINI < "2026-12-31" ? KINI : "2026-12-31"], /** tahun berjalan pada hari uji */ TB: W = [tahunUji(0)[0], KINI], T25: W = ["2025-01-01", "2025-12-31"], SELAMA: W = ["2000-01-01", KINI];
+export const NOV: W = ["2026-11-01", "2026-11-30"], OKT: W = ["2026-10-01", "2026-10-31"], T26: W = ["2026-01-01", KINI < "2026-12-31" ? KINI : "2026-12-31"], TB: W = [tahunUji(0)[0], KINI], T25: W = ["2025-01-01", "2025-12-31"], SELAMA: W = ["2000-01-01", KINI];
 const pt = (k: string, id: string | null) => (id ? ` AND ${k}."perusahaanId" = '${id}'` : "");
 const lawanKas = (isi: string) => (x: W, id: string | null) => `SELECT COALESCE(SUM(${isi}), 0) AS nilai FROM ${BUKU} WHERE ${OPERASI} AND ${KASNYA} AND ${di("j.tanggal", x)}${pt("j", id)}`;
 const bagi = (a: string, b: string) => `SELECT ROUND(100.0 * (${a}) / NULLIF((${b}), 0), 2) AS nilai`;
@@ -225,7 +225,6 @@ export function katalog(aktif: string): Catatan[] {
   c("dokumen: menunggu persetujuan", "banyaknya dokumen berstatus menunggu", [tunggu(U), tunggu(U), tunggu("smara")], ["berapa dokumen yang menunggu persetujuan", "dokumen yang menunggu persetujuan ada berapa", "berapa dokumen SMARA yang menunggu persetujuan"], ["berapa dokumen yang ditolak", "berapa dokumen yang menunggu persetujuan lebih dari seminggu"]);
   const TARGET = `SELECT COALESCE((SELECT laba FROM "TargetKeuangan" WHERE lingkup = '${U}' AND tahun = 2026 AND periode = 'TAHUN' AND dasar = 'PROYEK'), 0)`, REAL = jurnalProyek("CASE WHEN a.jenis IN ('PENDAPATAN','BEBAN') THEN b.kredit - b.debit ELSE 0 END", T26, U);
   const capai = `SELECT ROUND(100 * (${REAL}) / NULLIF((${TARGET}), 0), 2) AS nilai`, kurang = `SELECT CASE WHEN (${TARGET}) = 0 THEN 0 ELSE (${TARGET}) - (${REAL}) END AS nilai`;
-  // target contoh hanya ada untuk 2026, jadi sesudah tahun berganti tahunnya ditulis
   const TH = KINI.startsWith("2026") ? "tahun ini" : "2026";
   c("target: nilainya", "target laba yang diisi untuk tahun itu", [`${TARGET} AS nilai`, `${TARGET} AS nilai`, `${TARGET} AS nilai`], [`target laba ${TH} berapa`, "berapa target laba 2026", "target laba kita 2026"], ["target laba 2026 kemarin diubah berapa", "target laba 2026 tanpa pajak"]);
   c("target: capaian", "laba acara yang tercatat dibagi target", [capai, capai, capai], [`target laba ${TH} tercapai berapa persen`, "berapa persen target laba 2026 sudah tercapai", "target 2026 sudah tercapai berapa"], ["target laba 2026 tidak tercapai berapa persen", "target laba 2026 kapan tercapai"]);
