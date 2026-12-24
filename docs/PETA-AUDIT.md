@@ -133,6 +133,7 @@ Penjaga database: indeks unik `Penggajian_gaji_bulanan_unik` dan `Penggajian_hon
 Bukti: `uji-pph21` memeriksa angka TER dan Pasal 17; `uji-payroll-gabungan` memeriksa alur gaji, kasbon, dan setoran; `uji-penggajian` memeriksa jurnal pembalik.
 Jalankan: `for u in pph21 payroll-gabungan penggajian pajak pph-final aset-tetap pelepasan-aset log-sdm; do npx tsx skrip/uji-$u.ts || break; done`
 
+Perlu diingat: `uji-penggajian` membuat gajinya lewat `src/lib/penggajianLama.ts`, yang tidak dipakai aplikasi. Jalur yang dipakai diuji di `uji-payroll-gabungan`.
 Belum diperiksa: kecocokan tabel tarif dengan peraturan terbaru. Uji hanya membandingkan kode dengan angka yang ditulis di uji itu sendiri.
 
 ## 8. Persetujuan
@@ -193,7 +194,7 @@ Kode: `src/lib/aksi/otentikasi.ts` (`masuk`, `buatPemilikPertama`, `gantiKataSan
 Bukti: `uji-batas-masuk`, `uji-lupa-kata-sandi`, dan `uji-lupa-kata-sandi-notifikasi`.
 Jalankan: `for u in batas-masuk lupa-kata-sandi lupa-kata-sandi-notifikasi; do npx tsx skrip/uji-$u.ts || break; done`
 
-Belum diuji: `masuk` dan `buatPemilikPertama` lewat HTTP, dan tujuan sesudah login (Perlu diperiksa nomor 6 dan 7).
+Belum diuji: `masuk` dan `buatPemilikPertama` lewat HTTP, dan tujuan sesudah login (Perlu diperiksa nomor 6 sampai 9).
 
 ## 12. Berkas dan cetak
 
@@ -235,6 +236,8 @@ Nomor 1 (penerimaan penjualan) dan nomor 2 (penerimaan penjualan) sudah diulang 
 5. Empat halaman mengisi tanggal hari ini dari waktu UTC: `src/app/(aplikasi)/kas-bank/prive/page.tsx`, `src/app/(aplikasi)/aset-tetap/baru/page.tsx`, `src/app/(aplikasi)/aset-tetap/[id]/lepas/page.tsx`, dan `src/app/(aplikasi)/pengaturan/mata-uang/page.tsx`. Antara 00.00 dan 07.00 WIB isian awalnya tanggal kemarin. `hariIniWib` di `src/lib/waktu.ts` sudah benar.
 6. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
 7. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
+8. `lajuAturUlangTerlampaui` di `src/lib/batasMasuk.ts` tidak dipanggil siapa pun, jadi `mintaAturUlang` tidak dibatasi per IP.
+9. `bacaIpKlien` di `src/lib/batasMasuk.ts` memakai alamat paling kiri dari X-Forwarded-For. Batas per IP hanya berarti bila proxy menimpa header itu.
 
 Dokumen lama yang bertentangan dengan kode:
 
