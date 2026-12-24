@@ -3,7 +3,6 @@ import type { LangkahLeo, TopikLeo } from "@/lib/leoCari";
 import type { ArahUang } from "@/lib/leoUang";
 import { menuBagian } from "@/lib/menu";
 
-/** `hak`: semuanya wajib dimiliki. `kecuali`: pemegang hak itu tidak ditawari topiknya karena tombolnya berbeda. `harga`: tertutup bagi peran tanpa harga. */
 type TopikBerhak = TopikLeo & { hak: Hak[]; kecuali?: Hak; harga?: true };
 
 const topik = (id: string, tanya: string, kata: string, jawab: string, hak: Hak | null, rute: string): TopikBerhak => ({
@@ -21,11 +20,6 @@ const PANEL_CETAK = "main details:has([data-uji='panel-unduh-pdf']) > summary", 
 const TUTUP_KATA = "tutup buku tahun periode tanggal lama kunci terkunci dikunci buka tidak bisa input";
 const berharga = (t: TopikBerhak): TopikBerhak => ({ ...t, harga: true });
 
-/**
- * Panduan Produksia (bab 4, 7, 12, 15, 16, vendor, dan Acuan RAB). Tidak memuat angka, identitas klien, atau isi
- * dokumen. Leo hanya mengarahkan dan tidak menyimpan apa pun. Topik yang menyentuh margin atau NET wajib menuntut hak
- * yang hanya dimiliki Superadmin dan Pemilik. skrip/uji-leo-target.ts memeriksa alamat, penanda, dan aturan itu.
- */
 export const TOPIK_LEO: TopikBerhak[] = [
   panduan("pinjam", "Cara meminjam barang", "pinjam peminjaman loading out bawa event alat keluar acara", "Isi pengambil, barang, dan foto bukti, lalu tekan Catat. Peminjaman tersimpan sebagai draf. Tekan Ajukan supaya diperiksa Gudang.", ["peminjaman.buat"], [
     { teks: "Buka formulir Ajukan pinjam. Pilih gudang bila tersedia lebih dari satu.", rute: PINJAM, penanda: "[data-leo='pinjam']" },
@@ -130,7 +124,6 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("lpj", "Laporan pertanggungjawaban event", "lpj rekonsiliasi event proyek acara laporan", "Pilih event untuk membandingkan penawaran, pesanan, faktur, penerimaan, dan biayanya. Dokumen tanpa tanda event tidak masuk laporan event itu.", "rekonsiliasi.lihat", "/rekonsiliasi"),
   topik("setuju", "Mengajukan dan menyetujui dokumen", "persetujuan draf ajukan ditolak setujui dokumen status approval menunggu", "Periksa draf, lalu tekan Ajukan. Yang menyetujui harus pengguna lain yang berhak. Dokumen yang ditolak diperbaiki sesuai catatan, lalu tekan Ajukan Ulang.", "faktur.lihat", "/persetujuan"),
   topik("target", "Mengatur target keuntungan", "target forecast proyeksi margin", "Pilih dasar laba proyek atau laba bersih perusahaan, lalu periodenya. Forecast adalah perkiraan dari data yang sudah dibukukan.", "target-keuangan.kelola", "/target-forecast"),
-  // Cetak dan PDF: menuntut boleh melihat harga karena isinya nilai dokumen (sama dengan TombolCetakDokumen)
   berharga(panduan("pdf", "Pratinjau, cetak, dan unduh PDF", "pratinjau cetak unduh pdf tampilan hasil dokumen surat penawaran dikirim pelanggan", "Pratinjau ada di dalam dokumennya. Buka Penawaran, Faktur Penjualan, Uang Muka, atau Penerimaan, lalu tekan nomor dokumennya. Di bagian atas ada Unduh PDF dan Cetak. Pratinjau PDF ada di dalam Cetak.", ["penawaran.lihat"], [
     { teks: "Contohnya dari Penawaran. Tekan nomor dokumen yang mau dilihat.", rute: PENAWARAN, penanda: "main table" },
     { teks: "Tekan Cetak, pilih kop dan ukuran kertas bila tersedia, lalu tekan Pratinjau PDF. Hasilnya terbuka di tab baru.", rute: PENAWARAN, pola: `${PENAWARAN}/:id`, penanda: PANEL_CETAK },
@@ -280,7 +273,6 @@ export const TOPIK_LEO: TopikBerhak[] = [
   topik("sandi", "Mengganti kata sandi", "password sandi profil lupa akun ubah", "Ganti kata sandi dari Profil. Kalau lupa, tekan Lupa kata sandi di halaman masuk, lalu minta tautan barunya ke Superadmin atau Pemilik.", null, "/profil"),
 ];
 
-/** Arah uang yang dicatat atau ditampilkan tiap topik. Topik baru soal pembayaran wajib didaftarkan di sini. */
 const DARI_PELANGGAN: ArahUang = { arah: "masuk", pihak: "pelanggan" }, KE_PEMASOK: ArahUang = { arah: "keluar", pihak: "pemasok" };
 const ARAH: Record<string, ArahUang> = {
   dp: DARI_PELANGGAN, penerimaan: DARI_PELANGGAN, piutang: DARI_PELANGGAN, faktur: DARI_PELANGGAN, "pdf-kwitansi": DARI_PELANGGAN,
@@ -291,10 +283,6 @@ const ARAH: Record<string, ArahUang> = {
   kas: { arah: "keluar" }, prive: { arah: "keluar" }, "kas-masuk": { arah: "masuk" },
 };
 
-/**
- * Judul yang tampil sebagai pilihan. Arah uang dan pihaknya ditulis lengkap, karena pilihan inilah yang dibaca orang
- * ketika pertanyaannya belum jelas. Pencarian tetap memakai judul panduannya (`cari`).
- */
 const JUDUL: Record<string, string> = {
   dp: "Uang masuk dari pelanggan: DP atau termin",
   penerimaan: "Uang masuk dari pelanggan: bayar faktur",
@@ -305,12 +293,10 @@ const JUDUL: Record<string, string> = {
   kas: "Kas keluar lain, misalnya biaya operasional",
 };
 
-/** Topik yang boleh diterima pengguna ini, tanpa keterangan haknya. Dipanggil di server (layout aplikasi). */
 export function topikUntuk(pengguna: PenggunaSesi): TopikLeo[] {
   const milik = TOPIK_LEO
     .filter((t) => t.hak.every((h) => punyaHak(pengguna, h)) && !(t.kecuali && punyaHak(pengguna, t.kecuali)) && (!t.harga || bolehLihatHarga(pengguna)))
     .map(({ id, tanya, kata, jawab, langkah }) => ({ id, tanya: JUDUL[id] ?? tanya, ...(JUDUL[id] ? { cari: tanya } : {}), kata, jawab, langkah, ...(ARAH[id] ? { uang: ARAH[id] } : {}) }));
-  // Menu yang belum punya panduan tetap bisa ditemukan lewat namanya. Daftarnya sudah disaring menurut hak.
   const punyaPanduan = new Set(milik.flatMap((t) => t.langkah.flatMap((l) => [l.rute, (l.pola ?? "").replace(/\/(baru|:id)$/, "")])));
   const menu = menuBagian(pengguna).bagian.flatMap((b) => b.grup.flatMap((g) => g.tautan.map((m) => ({ ...m, grup: g.judul }))));
   return [...milik, ...menu.filter((m) => !punyaPanduan.has(m.href)).map((m) => {

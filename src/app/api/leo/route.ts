@@ -4,15 +4,10 @@ import { kimiAktif } from "@/lib/ai/kimi";
 import { pakaiJatah } from "@/lib/ai/batasLeo";
 import { jawabLeoAi } from "@/lib/ai/leoKimi";
 
-/*
- * Pertanyaan untuk Leo yang memakai AI. Hak dan daftar topik selalu dihitung ulang dari sesi, tidak pernah dari badan
- * permintaan. Isi percakapan tidak disimpan dan tidak dicatat.
- */
 const TANPA_SIMPAN = { "Cache-Control": "private, no-store" };
 const galat = (status: number, pesan: string) => Response.json({ ok: false, galat: pesan }, { status, headers: TANPA_SIMPAN });
 const PANJANG_BADAN = 8 * 1024, PANJANG_TANYA = 500;
 
-/** Asal halaman yang sah, sama dengan rute unggah berkas: kepala proxy bila ada, selain itu host permintaan. */
 function asalSah(h: Headers): string {
   const satu = (nilai: string | null) => (nilai ?? "").split(",")[0].trim();
   return `${satu(h.get("x-forwarded-proto")) || "http"}://${satu(h.get("x-forwarded-host") ?? h.get("host"))}`;
@@ -42,14 +37,12 @@ export async function POST(request: Request) {
         topikTerakhir: typeof isi?.topikTerakhir === "string" ? isi.topikTerakhir : null,
         langkah: Number.isInteger(isi?.langkah) ? Math.max(0, Number(isi!.langkah)) : 0,
         sesudahSandi: isi?.sesudahSandi === true,
-        // halaman ditutup atau permintaannya dibatalkan: panggilan ke Kimi ikut berhenti dan tempatnya langsung kosong
         batal: request.signal,
       },
       () => pakaiJatah(pengguna.id),
     );
     return Response.json({ ok: true, teks: hasil.teks, topikId: hasil.topikId, langkah: hasil.langkah, saran: hasil.saran }, { headers: TANPA_SIMPAN });
   } catch (kesalahan) {
-    // hanya jenis galatnya, supaya isi pertanyaan tidak ikut tertulis
     console.error("[leo]", kesalahan instanceof Error ? kesalahan.name : "galat tidak dikenal");
     return galat(500, "Terjadi kesalahan. Coba lagi.");
   }

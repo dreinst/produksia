@@ -1,8 +1,3 @@
-/*
- * Kata yang wajib ada di jawaban Kimi untuk tiap topik, karena tanpanya orang bisa melewatkan syarat. Bila satu saja hilang,
- * yang tampil teks panduan aslinya. Topik baru yang panduannya menyebut foto, persetujuan, pengajuan, alasan, atau kata
- * "harus" wajib didaftarkan di sini atau di TANPA_SYARAT; skrip/uji-leo-ai.ts memeriksanya.
- */
 export const SYARAT_LEO: Record<string, RegExp[]> = {
   pinjam: [/foto/i, /ajukan|diajukan/i, /gudang/i],
   kembali: [/foto/i, /ajukan|diajukan/i, /gudang/i],
@@ -26,5 +21,4 @@ export const SYARAT_LEO: Record<string, RegExp[]> = {
   "tutup-buku": [/ajukan|diajukan/i, /setuju|menyetujui/i, /terkunci|dikunci/i],
 };
 
-/** Topik bukan soal uang yang menyebut "harus" atau sejenisnya hanya sebagai keterangan, bukan syarat mengerjakannya. */
 export const TANPA_SYARAT = new Set("barang neraca neraca-saldo arus konten iklan pipeline akun piutang pdf pdf-faktur pdf-kop tambah-vendor".split(" "));

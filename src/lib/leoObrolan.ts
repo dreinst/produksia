@@ -1,9 +1,3 @@
-/*
- * Pintu masuk jawaban Leo. Panduan dan pilihan soal uang tetap ditentukan leoCari.ts. Berkas ini menambah jawaban untuk
- * obrolan umum (kemampuan Leo, sapaan, keluhan, urutan kerja), pertanyaan angka, dan pertanyaan di luar Produksia.
- * Pilihan soal uang dan pembetulan dokumen selalu diperiksa lebih dulu daripada obrolan dan pertanyaan angka.
- * Obrolan hanya dikenali bila SELURUH kalimatnya obrolan, jadi "halo, cara buat faktur" tetap dijawab dengan panduan.
- */
 import { cariTopikLeo, KATA_UMUM, panduanTepat, pembetulanTertutup, tawaranLeo, type TopikLeo } from "@/lib/leoCari";
 import { PEMBETULAN } from "@/lib/leoPilihan";
 
@@ -14,19 +8,14 @@ export type Maksud =
 export type JawabanLeo = {
   maksud: Maksud;
   teks: string;
-  /** Topik yang panduannya dijalankan. Kosong untuk obrolan dan pilihan. */
   topikId?: string;
-  /** Nomor langkah (mulai 0) untuk "lanjut" dan "ga ngerti". */
   langkah?: number;
-  /** Id topik untuk tombol, sudah menurut hak dan urut dari yang paling cocok. */
   saran: string[];
-  /** Hanya untuk jawaban kemampuan: tombol contoh per bagian. Isinya sama dengan `saran`, tetapi dikelompokkan. */
   kelompok?: { judul: string; saran: string[] }[];
 };
 
 const himpun = (s: string) => new Set(s.split(" "));
 
-/** Contoh topik per bagian. Yang tidak tersedia bagi perannya dilewati, dan bagian tanpa topik tidak disebut. */
 const BAGIAN: [string, string][] = [
   ["Penjualan", "penawaran faktur penerimaan dp katalog"],
   ["Pembelian", "beli bayar-vendor cari-vendor terima-barang"],
@@ -39,7 +28,6 @@ const BAGIAN: [string, string][] = [
   ["Akun", "cari-dokumen sandi notifikasi"],
 ];
 
-/** Kata yang boleh ikut di kalimat obrolan tanpa mengubah maksudnya. */
 const PELENGKAP = himpun(
   "butuh sini mulu melulu banget bgt sekali emang memang sebenernya sebenarnya lo lu loh lho dongg deh donk ok nih wkwk wkwkwk haha hehe hihi hmm hm oh ooh eh ah nah wah wow ayo yuk leooo dulu pertama pertamanya aplikasi app apps web website program produksia sekarang " +
     "bot robot kamu kakak pak bu abang bang gan bro sis bos boss cuy coy dear all semua semuanya aku gue gw saya sendiri orang banyak terlalu agak kayak kayaknya sepertinya kenapasih gitu barusan terus tersebut punya ngomong bilang nanya tanya bertanya jawab dijawab bukan coba lagi haloo hallo helo selamat apa apaan kabar deh amat temen temenku teman temanku simpan cepet cepat ketik pencet begitu enak ditanyain ditanya dibantu diulang diulangi dulu soalnya soal hal itu ini kalau masalah kendala",
@@ -56,7 +44,6 @@ const rapikan = (teks: string) => {
   return s;
 };
 
-/** Pola obrolan. Kata di luar pola harus termasuk kata umum atau pelengkap, supaya pertanyaan kerja tidak ikut tertangkap. */
 const OBROLAN: [Maksud, RegExp][] = [
   ["akun-baru", /\b(login|akun)( (untuk|buat|bagi))? (admin|karyawan|pegawai|user|orang|pengguna|staf|kru) baru\b|\b(admin|karyawan|pegawai|user|orang|pengguna|staf|kru) baru( \w+)? (login|akun)\b/],
   ["keamanan", /\b(data(nya|ku)?|aplikasi(nya)?|produksia|ini) (di sini |ini |kita )?(aman|bocor|rahasia)\b|\b(aman|bocor)( ga)? (data(nya|ku)?|aplikasi(nya)?)\b/],
@@ -79,18 +66,15 @@ const OBROLAN: [Maksud, RegExp][] = [
   ["sapaan", /\b(haloo?|hallo+|helo|hello|hai|hi|hei|hey|oi|oy|woi|permisi|punten|p|ping|test|tes|pagi|siang|sore|malam|malem|apa kabar|salam|bye|dadah|sampai jumpa)\b/],
   ["oke", /\b(oke|ok|okay|okey|okeh|sip|siap|siapp|baik|iya|ya|yup|yoi|noted|udah|sudah|paham|ngerti|mengerti|jelas|bisa|berhasil|beres|kelar|gas|setuju)\b/],
 ];
-/** Kata yang hanya muncul di dalam pola di atas dan tidak pernah menjadi pokok pertanyaan kerja. */
 const DALAM_POLA = himpun(
   "sistem sistemnya parah ampun fungsi diciptakan bahasanya sama chatgpt gpt claude gemini mesin kecerdasan buatan tombol tombolnya websitenya layar layarnya tim tugasmu data datanya transaksi obrolan chat percakapan baca lihat simpan nyimpan nyimpen rekam cs customer service operator teknisi it support developer hubungi kontak bicara telepon nomor minta lapor ngobrol ga login masuk error lemot lambat lelet lama loading muter lag berat ngelag nge bug hang blank macet crash gagal ngerti mengerti paham bingung pusing maksud maksudnya artinya jelas jelasin pelan ulang ulangi ulangin awal lanjut lanjutkan lanjutin next berikutnya selanjutnya langkah " +
     "siapa ai robot manusia nama namamu bisa bisanya bantu bantuin bantuan help fitur fiturnya topik panduan kemampuan kemampuanmu daftar mulai kerja kerjaan alur alurnya urutan urutannya jualan penjualan baru admin hari pertama kali belajar kerjanya jualannya maksudku maksudmu noted siap pagi siang sore malam aplikasinya halaman halamannya webnya simpan belajar pemula tutorial makasih maaf halo hai oke sip " +
     "membantu guna salah jawaban jawabannya asli asisten pinter pintar soal hal pertanyaan ngajarin ajarin ajari diajarin proses lengkap selesai dengan sampai kepada ke tolongin pengguna user karyawan pegawai anak",
 );
 
-/** Hal yang jelas bukan urusan Produksia. */
 const LUAR = /\b(cuaca|hujan|ramalan|zodiak|horoskop|resep|masak|presiden|gubernur|pemilu|politik|bola|timnas|liga|skor|film|drakor|anime|lagu|lirik|puisi|pantun|cerpen|jokes?|lelucon|ngelucu|melucu|tebak tebakan|pacar|jodoh|jomblo|cinta|cantik|ganteng|curhat|piala|dongeng|bikin\w* caption|emas|bitcoin|crypto|kripto|saham|togel|slot|judi|berita|gempa|sejarah|ibu ?kota|planet|matematika|pr sekolah|skripsi|makalah|esai|essay|terjemah\w*|translate|koding|coding|python|javascript|diet|obat|sakit|dokter|agama|doa|sholat|shalat|macet jalan|tiket (kereta|pesawat|konser)|wisata|liburan|restoran|makan (apa|siang|malam)|jam berapa|tanggal berapa|hari apa)\b/;
 const HITUNG = /^(berapa |hitung(in|kan)? |hasil )*\d+ ?[x+*/-] ?\d+( berapa)?$/;
 
-/** Pertanyaan yang meminta angka atau isi data, dan halaman tempat jawabannya. Urut dari yang paling khusus. */
 const HALAMAN_DATA: [RegExp, string][] = [
   [/\b(di)?(sewa|beli|ambil|pesan|sedia)\w* (dari|ke|sama|di) (siapa|mana)\b/, "cari-vendor"],
   [/\b(target|forecast|proyeksi|prediksi)\b/, "target"],
@@ -119,22 +103,16 @@ const MINTA_DATA = new RegExp(
   `\\b(berapa|brp|brapa|berapaan|ada berapa)\\b|\\b(terbesar|terbanyak|terlaris|paling (banyak|besar|laku|laris|sering|untung|rugi)|total|rekap|rangkuman|ringkasan)\\b.*\\b${WAKTU}\\b|\\b(event|acara|proyek|klien|penjualan) apa( aja| saja)? (yang )?(ada )?(di )?${WAKTU}\\b|\\bada (event|acara) apa\\b|\\b(paling (banyak|besar|laku|laris|sering|untung)|terlaris|terbesar|terbanyak)\\b|\\b(udah|sudah) (untung|capai|tercapai|(nyampe|sampai) target|balik modal)\\b|\\b(untung|rugi) (ga|atau|apa)\\b|\\bmasih (ada|sisa|cukup) (ga|gak|nggak)\\b`,
 );
 const RINGKAS = new RegExp(`^(omzet|penjualan|pendapatan|laba|pengeluaran|pemasukan)(nya)? ${WAKTU}\\b`);
-/** "berapa" yang menanyakan cara atau aturan, jadi tetap dicari di panduan. */
 const BUKAN_DATA = /\b(berapa (lama|langkah|persen|kali|jam|hari)|ukuran|cara|caranya|gimana|bagaimana|langkah)\b/;
 
-/** Kata yang membuat pertanyaan angka menyangkut utang, piutang, atau pembayaran. Sisinya ditentukan pencarian topik. */
 const SOAL_BAYAR = /\b(\w*bayar\w*|\w*tagih\w*|nunggak|\w*nagih\w*|nyicil|dp|uang muka|down ?payment|panjar|persekot|balik|balikin|dibalikin|kembaliin|dikembalikan|pengembalian|termin|pelunasan|\w*lunas\w*|\w*cicil\w*|angsuran|refund|\w*transfer\w*|setor\w*|faktur|invoice|hutang|utang|piutang|kwitansi)\b/;
 const VENDOR = /\b(vendor|supplier|suplier|pemasok)(nya)?\b/, KLIEN = /\b(klien|client|pelanggan|customer|costumer)(nya)?\b/;
-/** Isi rekening tampil di mutasi, uang masuk maupun keluar. */
 const ISI_REKENING = /\b(saldo|rekening|kas|(uang|duit) (masuk|keluar|di|yang masuk|yang keluar))\b/;
-/** Dokumen atau data disebut, jadi kalimatnya belum tentu keluhan tentang jawaban Leo. */
 const MENYEBUT_DATA = /\b(transaksi|data|dokumen|catatan|isian|inputan|penjualan|pembelian|beli|jual|belanja|harga|nominal|jumlah)(nya)?\b/;
 
-/** Urutan kerja penjualan, untuk "lanjut" sesudah satu panduan selesai. */
 const URUTAN = ["penawaran", "pesanan", "dp", "kirim", "faktur", "setuju", "penerimaan"];
 
 const SAPAAN_AWAL = /^(halo|haloo|hallo|hai|hi|hey|hei|permisi|selamat|pagi|siang|sore|malam|makasih|maaf|sorry|oke|ok|sip|siap|help|tolong|bantu|bantuin|mau tanya|mau nanya|leo|kak|dong|ya|aku|lalu|terus|sekarang) /;
-/** Membuang sapaan di depan selama masih tersisa pertanyaannya. */
 function tanpaSapaan(s: string): string {
   let x = s;
   while (SAPAAN_AWAL.test(x)) x = x.replace(SAPAAN_AWAL, "");
@@ -142,11 +120,8 @@ function tanpaSapaan(s: string): string {
 }
 
 export type OpsiLeo = {
-  /** Topik yang terakhir dibahas, untuk "ga ngerti", "ulangi", dan "lanjut". */
   topikTerakhir?: string | null;
-  /** Langkah yang sedang tampil (mulai 0). */
   langkah?: number;
-  /** true bila pertanyaan diteruskan ke AI, supaya Leo jujur saat ditanya apakah ia AI. */
   ai?: boolean;
 };
 
@@ -162,22 +137,17 @@ export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): J
   const persis = topik.find((t) => rapikan(t.tanya) === s);
   if (persis) return jawab("panduan", persis.jawab, [], { topikId: persis.id });
 
-  // "makasih, terus cara cetak faktur" dicari tanpa basa-basinya, supaya "terima kasih" tidak terbaca sebagai menerima uang
   const pokok = tanpaSapaan(s), dicari = pokok === s ? teks : pokok;
-  // Pilihan soal uang dan pembetulan dokumen didahulukan, supaya aturannya tidak pernah dilangkahi obrolan.
   const hasil = cariTopikLeo(dicari, topik), tepat = !!hasil[0] && panduanTepat(dicari, hasil[0]), tawaran = tepat ? null : tawaranLeo(dicari, topik);
   const mintaData = (MINTA_DATA.test(s) && !BUKAN_DATA.test(s)) || RINGKAS.test(s);
 
   const terakhir = topik.find((t) => t.id === opsi.topikTerakhir);
-  // pola yang memuat ".*" bisa menelan pokok kalimatnya ("lapor barang rusak ke siapa"), jadi tidak dibuang dulu
   const sisa = (pola: RegExp) => (pola.source.includes(".*") ? s : s.replace(new RegExp(pola.source, "g"), " ")).split(" ").filter((k) => k && !KATA_UMUM.has(k) && !PELENGKAP.has(k) && !DALAM_POLA.has(k));
   const ketat = OBROLAN.find(([, pola]) => pola.test(s) && !sisa(pola).length)?.[0];
-  // "rusak" tanpa menyebut aplikasinya berarti barang rusak
   const maksud = ketat === "keluhan-galat" && tepat && hasil[0].id === "rusak" && !/\b(aplikasi|app|web|website|sistem|program|produksia|halaman|tombol|layar)(nya)?\b/.test(s) ? undefined : ketat;
 
   const soalUang = (t: TopikLeo) => !!t.uang || PEMBETULAN.has(t.id), betul = !!hasil[0] && PEMBETULAN.has(hasil[0].id);
   const disaring = !!tawaran || (tepat && soalUang(hasil[0]));
-  // Satu-satunya obrolan yang boleh mendahului saringan: kalimat yang seluruhnya obrolan dan tidak menyebut data apa pun ("salah", "ulang dong").
   if (disaring && !(maksud && !MENYEBUT_DATA.test(s))) {
     if (!mintaData || betul) return tepat ? jawab("panduan", hasil[0].jawab, [], { topikId: hasil[0].id }) : jawab("pilihan", tawaran!, hasil.map((t) => t.id));
     return angkaUang();
@@ -195,7 +165,6 @@ export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): J
       return angka(ada(...tujuan).slice(0, 2));
     }
   }
-  // Keluhan yang menyebut pekerjaannya: "error pas simpan faktur". Kata yang juga dipakai barang ("rusak") tidak ikut.
   const keluhan = /\b(error(nya)?|ngebug|bug|ngehang|hang|blank|crash|lemot|lelet|ngelag)\b/.test(s) ? OBROLAN.filter(([m]) => m.startsWith("keluhan-")).find(([, pola]) => pola.test(s))?.[0] : undefined;
   const dekat = hasil.filter((t) => t.id !== "cari-dokumen").map((t) => t.id);
   if (keluhan) {
@@ -217,14 +186,11 @@ export function jawabLeo(teks: string, topik: TopikLeo[], opsi: OpsiLeo = {}): J
       : jawab("data", "Aku belum bisa membaca angka, dan halamannya tidak terbuka untuk peranmu. Tanyakan ke Owner.", contoh);
   }
 
-  /** Angka soal uang. Halamannya hanya dari sisi yang ditemukan pencarian, atau buku utang/piutang bila pihaknya disebut. */
   function angkaUang(): JawabanLeo {
     const uang = hasil.filter((t) => t.uang), pihak = VENDOR.test(s) === KLIEN.test(s) ? null : VENDOR.test(s) ? "pemasok" : "pelanggan";
-    // refund dari vendor dan pengembalian ke klien berlawanan arah dengan utang dan piutang, jadi memakai hasil pencarian saja
     const wajar = pihak === "pemasok" ? "keluar" : "masuk";
     if (pihak && uang.every((t) => !t.uang!.pihak || t.uang!.pihak === pihak) && (!uang[0] || uang[0].uang!.arah === wajar)) {
       const buku = ada(pihak === "pemasok" ? "hutang" : "piutang"), cocok = uang.filter((t) => t.uang!.pihak === pihak).map((t) => t.id);
-      // sisa dan tagihan dibaca di buku utang atau piutang, sedangkan DP dan pengembalian di daftarnya sendiri
       const daftar = /\b(dp|uang muka|refund|total)\b/.test(s) && !/\b(belum|sisa|utang|hutang|piutang)\b/.test(s);
       return angka([...new Set(daftar ? [...cocok, ...buku] : [...buku, ...cocok])].slice(0, 3));
     }
