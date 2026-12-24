@@ -848,7 +848,7 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
       if (b.duaWaktu && wAsal.banding !== "tidak") lain.banding = wAsal.banding;
       let cari = "", cocok: Cocok | null = null;
       if (b.nama) {
-        const telanjang = b.id === SATU_AKUN, kataDi = (dari: number, sampai: number) => kataAsal.slice(dari, sampai + 1).map((t) => t.k).filter((k) => k !== "-");
+        const telanjang = b.id === SATU_AKUN, kataDi = (dari: number, sampai: number) => kataAsal.slice(dari, sampai + 1).map((t) => t.k).filter((k, i, semua) => k !== "-" && !(i > 0 && i < semua.length - 1 && /^(?:rp|rupiah)$/.test(k)));
         let [dari, sampai] = b.nama;
         // "piutang Halo Nusantara": kata sapaan yang menempel bisa bagian dari nama yang tercatat
         const lepas = (i: number) => !!kataAsal[i] && !kataAsal[i].pakai && NETRAL.has(kataAsal[i].k);
