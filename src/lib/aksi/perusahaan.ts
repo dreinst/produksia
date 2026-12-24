@@ -12,18 +12,6 @@ import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { bacaUang, type Desimal } from "@/lib/uang";
 import type { JenisPerusahaan } from "@/prisma-klien/enums";
 
-/*
- * Aksi multi perusahaan (D1 §6.1): ganti lingkup, buat perusahaan, dan ubah perusahaan beserta pengaturan pajaknya.
- * Tidak ada hapus fisik: perusahaan diarsipkan lewat ubahPerusahaan (aktif mati). Bila baris Perusahaan yang punya
- * data dihapus langsung, PostgreSQL menolaknya dengan SQLSTATE 23001 dan jalankanFormulir menampilkan pesan "Data ini
- * masih dipakai ..." (statusFormulir.ts). Transaksi antar perusahaan menyusul di paket domainnya.
- */
-
-/**
- * Mengganti lingkup perusahaan sesi ini. Isian "perusahaanId" = id perusahaan atau "semua" (gabungan).
- * Ganti lingkup bukan hak tersendiri: setiap pengguna yang masuk boleh, tapi "semua" butuh
- * perusahaan-gabungan.lihat. Tanpa log karena tidak mengubah data.
- */
 export async function gantiPerusahaanAktif(dataFormulir: FormData) {
   const pengguna = await wajibMasukAksi();
   const pilihan = String(dataFormulir.get("perusahaanId") ?? "");
@@ -37,10 +25,6 @@ export async function gantiPerusahaanAktifFormulir(_sebelumnya: StatusFormulir, 
   return jalankanFormulir(() => gantiPerusahaanAktif(dataFormulir));
 }
 
-/**
- * Tombol "Jadikan lingkup aktif" di hasil pencarian Perusahaan (D7 §3.6, P46): lingkup sesi diganti lewat
- * aturPerusahaanAktif (perusahaan harus ada dan aktif), lalu semua halaman dimuat ulang dengan lingkup baru.
- */
 export async function jadikanLingkupAktif(perusahaanId: string) {
   await wajibMasukAksi();
   if (!(await aturPerusahaanAktif(perusahaanId))) throw new Error("Lingkup perusahaan hanya bisa diganti dari peramban yang sedang masuk");
@@ -50,8 +34,6 @@ export async function jadikanLingkupAktif(perusahaanId: string) {
 export async function jadikanLingkupAktifFormulir(perusahaanId: string): Promise<StatusFormulir> {
   return jalankanFormulir(() => jadikanLingkupAktif(perusahaanId));
 }
-
-// ---------- Buat dan ubah perusahaan (D1 §3.6, §3.7) ----------
 
 const JENIS_PERUSAHAAN: readonly JenisPerusahaan[] = ["AGENSI", "MEREK", "KLIEN"];
 const LABEL_JENIS: Record<JenisPerusahaan, string> = { AGENSI: "Agensi", MEREK: "Merek", KLIEN: "Klien" };
@@ -68,7 +50,6 @@ const LABEL_AKUN_PAJAK: Record<KolomAkunPajak, string> = {
   akunHutangPphFinalId: "akun Hutang PPh Final",
 };
 
-/** Isian teks opsional dan batas panjangnya (D1 §3.7). */
 const TEKS_OPSIONAL = {
   namaLegal: { label: "Nama legal", maks: 200 },
   industri: { label: "Industri", maks: 200 },
@@ -115,7 +96,6 @@ function bacaIdentitas(dataFormulir: FormData): Identitas {
   const email = teks("email") || null;
   if (email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error("Email perusahaan tidak valid");
   const npwp = teks("npwp") || null;
-  // disimpan seperti diketik; yang diperiksa hanya jumlah digitnya
   if (npwp && (npwp.length > 40 || ![15, 16].includes(npwp.replace(/\D/g, "").length))) throw new Error("NPWP harus 15 atau 16 digit");
   const warna = teks("warna") || null;
   if (warna && !/^#[0-9A-Fa-f]{6}$/.test(warna)) throw new Error("Warna harus kode heksa #RRGGBB");
@@ -127,7 +107,6 @@ function bacaIdentitas(dataFormulir: FormData): Identitas {
   return { ...opsional, kode, nama, jenis: jenis as JenisPerusahaan, email, npwp, warna, urutan, aktif: dataFormulir.get("aktif") === "on" };
 }
 
-/** Isian pajak dengan validasi yang sama dengan simpan pengaturan perusahaan lama (D1 §3.6). */
 function bacaPajak(dataFormulir: FormData): Pajak {
   const teks = (k: string) => String(dataFormulir.get(k) ?? "").trim();
   const pkp = dataFormulir.get("pkp") === "on";
@@ -147,12 +126,6 @@ function pastikanAkunPkp(pajak: Pajak) {
   }
 }
 
-/**
- * Akun pajak harus ada, rinci, dan milik perusahaan itu atau bersama (KONTRAK-TAMBAHAN P19, PERBAIKAN-P13).
- * `perusahaanId` null = perusahaan yang baru dibuat, jadi hanya akun bersama yang boleh. Baris "default" (utama)
- * juga dipakai perusahaan lain yang belum punya baris pengaturan sendiri, jadi akun milik utama hanya boleh bila
- * semua perusahaan lain sudah punya pengaturan pajak sendiri (pasangan aturan ganti pemilik akun di dataInduk.ts).
- */
 async function pastikanAkunPajakSah(akun: AkunPajak, perusahaanId: string | null): Promise<void> {
   const ids = [...new Set(Object.values(akun).filter((v): v is string => Boolean(v)))];
   if (ids.length === 0) return;
@@ -181,7 +154,6 @@ async function pastikanKodeUnik(kode: string, kecualiId: string | null): Promise
   if (ada) throw new Error(`Kode ${kode} sudah dipakai`);
 }
 
-/** Dua simpan bersamaan dengan kode yang sama: unik kode menolak dengan P2002, pesannya disamakan dengan pemeriksaan awal. */
 async function terjemahkanKodeGanda<T>(kode: string, kecualiId: string | null, fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
@@ -198,11 +170,6 @@ function revalidasiPerusahaan(id?: string) {
   revalidatePath("/", "layout");
 }
 
-/**
- * Membuat perusahaan beserta baris PengaturanPerusahaan ber-id perusahaan (D1 §3.7). Akun pajak yang dikosongkan
- * disalin dari baris "default" bila akun itu bersama (akun milik utama tidak boleh dipakai perusahaan lain).
- * tahunBuku dan wajibPersetujuan tidak disalin karena global.
- */
 export async function buatPerusahaan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const identitas = bacaIdentitas(dataFormulir);
@@ -225,8 +192,6 @@ export async function buatPerusahaan(dataFormulir: FormData) {
     db.$transaction(async (tx) => {
       const jumlahLama = await tx.perusahaan.count();
       const p = await tx.perusahaan.create({ data: identitas, select: { id: true } });
-      // AksesPerusahaan: pengguna yang sebelumnya boleh semua perusahaan ikut mendapat perusahaan baru, supaya lingkup
-      // gabungannya tetap. Pengguna tanpa baris akses sudah boleh semua. Pengguna terbatas tidak ditambah.
       const penuh = await tx.aksesPerusahaan.groupBy({ by: ["penggunaId"], _count: { perusahaanId: true } });
       const dapat = penuh.filter((g) => g._count.perusahaanId >= jumlahLama).map((g) => ({ penggunaId: g.penggunaId, perusahaanId: p.id }));
       if (dapat.length) await tx.aksesPerusahaan.createMany({ data: dapat, skipDuplicates: true });
@@ -256,15 +221,9 @@ export async function buatPerusahaanFormulir(_sebelumnya: StatusFormulir, dataFo
 
 const tampil = (v: unknown) => (v === null || v === undefined || v === "" ? "-" : String(v));
 
-/**
- * Mengubah identitas, rekening, penanda tangan, status, dan pengaturan pajak satu perusahaan (D1 §6.1). Pengaturan
- * ditulis lewat upsert berkunci idPengaturan, jadi utama selalu baris "default", dan nama ikut disalin ke sana
- * (kartu bilah samping lingkup utama membaca nama dari baris itu). Utama tidak bisa diarsipkan.
- */
 export async function ubahPerusahaan(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const lama = await db.perusahaan.findUnique({ where: { id } });
-  // perusahaan di luar AksesPerusahaan pengguna = tidak ditemukan (temuan tinjau T1 no. 1)
   await pastikanTerakses(lama && { perusahaanId: lama.id }, "Perusahaan tidak ditemukan");
   if (!lama) throw new Error("Perusahaan tidak ditemukan");
   const identitas = bacaIdentitas(dataFormulir);
@@ -274,7 +233,6 @@ export async function ubahPerusahaan(id: string, dataFormulir: FormData) {
   await pastikanKodeUnik(identitas.kode, id);
   await pastikanAkunPajakSah(pajak.akun, id);
 
-  // ringkasan perubahan untuk log, dibanding pengaturan efektif sebelum simpan (termasuk bawaan bila belum ada baris)
   const pajakLama = await ambilPengaturanPerusahaan(db, id);
   const akunDisebut = [...new Set(KOLOM_AKUN_PAJAK.flatMap((k) => [pajak.akun[k], pajakLama[k]]).filter((v): v is string => Boolean(v)))];
   const kodeAkun = new Map((await db.akun.findMany({ where: { id: { in: akunDisebut } }, select: { id: true, kode: true } })).map((a) => [a.id, a.kode]));
@@ -292,7 +250,6 @@ export async function ubahPerusahaan(id: string, dataFormulir: FormData) {
   banding("urutan", lama.urutan, identitas.urutan);
   for (const k of Object.keys(TEKS_OPSIONAL) as KolomTeks[]) {
     if (tampil(lama[k]) === tampil(identitas[k])) continue;
-    // teks panjang cukup disebut berubah
     if (TEKS_OPSIONAL[k].maks > 200) ubahan.push(`${TEKS_OPSIONAL[k].label.toLowerCase()} diubah`);
     else banding(TEKS_OPSIONAL[k].label.toLowerCase(), lama[k], identitas[k]);
   }

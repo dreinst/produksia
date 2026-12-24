@@ -1,6 +1,5 @@
 import type { RingkasPerusahaan } from "@/lib/perusahaan";
 
-/** Pengganti formulir dokumen persediaan baru bila lingkup menunjuk perusahaan arsip (tinjauan P16 S1). */
 export default function PesanLingkupArsip({ perusahaan }: { perusahaan: RingkasPerusahaan }) {
   return (
     <p className="redup">

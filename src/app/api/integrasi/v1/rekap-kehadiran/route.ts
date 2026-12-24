@@ -1,4 +1,3 @@
-// POST /api/integrasi/v1/rekap-kehadiran: rekap upah yang disahkan di dproabsent masuk penampung RekapKehadiranMasuk.
 import { ruteIntegrasi } from "@/lib/integrasi/masuk";
 import { terimaRekap } from "@/lib/integrasi/layanan";
 

@@ -9,12 +9,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import DaftarBarang, { type OpsiSaringan } from "@/komponen/data-induk/barang/DaftarBarang";
 import FormulirLaci from "@/komponen/data-induk/kategori/FormulirLaci";
 
-/*
- * Kategori Barang & Jasa dalam satu daftar (Figma 18:3, laci 18:589, toast 18:631). Barang dan jasa sudah memakai satu
- * model KelompokBarang, jadi tidak ada migrasi. Jumlah di kategori induk sudah termasuk semua anaknya. Peran yang hanya
- * menambah barang (Gudang) melihat jumlah barang saja dan tidak bisa menggabung kategori.
- */
-
 const UKURAN = 30;
 const JALUR = "/data-induk/kelompok-barang";
 const pertama = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -34,7 +28,6 @@ export default async function HalamanKategori({ pengguna, searchParams }: { peng
     db.barang.groupBy({ by: ["kelompokId", "jenis"], _count: { _all: true }, where: { kelompokId: { not: null } } }),
   ]);
 
-  // susun pohon: induk lalu anaknya; jumlah induk = miliknya sendiri + semua keturunan
   const anak = new Map<string | null, typeof semua>();
   for (const k of semua) anak.set(k.indukId, [...(anak.get(k.indukId) ?? []), k]);
   const milik = new Map<string, { barang: number; jasa: number }>();
@@ -65,7 +58,6 @@ export default async function HalamanKategori({ pengguna, searchParams }: { peng
   for (const k of semua) if (!dikunjungi.has(k.id)) urut.push({ id: k.id, nama: k.nama, jalur: k.nama, tingkat: 0, aktif: k.aktif, barang: milik.get(k.id)?.barang ?? 0, jasa: milik.get(k.id)?.jasa ?? 0 });
 
   const kata = q.toLowerCase();
-  // saat mencari, baris tampil rata dengan jalur lengkap supaya induknya tetap terbaca
   const tersaring = urut.filter((b) => (!kata || b.nama.toLowerCase().includes(kata)) && (!status || b.aktif === (status === "aktif")));
   const rata = Boolean(kata) || Boolean(status);
   const total = tersaring.length;
@@ -197,7 +189,6 @@ export default async function HalamanKategori({ pengguna, searchParams }: { peng
             </table>
           </div>
 
-          {/* HP: kartu, 30 data per halaman */}
           <ul className="space-y-3 md:hidden">
             {tampil.map((b) => (
               <li key={b.id} className="space-y-2 rounded-2xl border border-slate-200/70 bg-white px-4 py-3.5 shadow-[var(--shadow-card)]">

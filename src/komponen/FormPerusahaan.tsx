@@ -2,12 +2,6 @@ import type { ReactNode } from "react";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import type { StatusFormulir } from "@/lib/statusFormulir";
 
-/*
- * Formulir identitas, kontak, rekening cetak, penanda tangan, dan pajak satu perusahaan (D1 §7.1). Komponen server
- * tanpa hook: dipakai halaman Perusahaan Baru (buatPerusahaanFormulir) dan halaman ubah (ubahPerusahaanFormulir.bind).
- * Isian pajak dan enam pilihan akun pajak dipindah dari halaman Perusahaan & Pajak lama dengan teks yang sama.
- */
-
 export type OpsiAkunPajak = { id: string; kode: string; nama: string; jenis: string };
 
 export type NilaiPerusahaan = {
@@ -48,10 +42,6 @@ export type NilaiPerusahaan = {
 
 type AkunPajakTersimpan = Record<"akunPpnKeluaranId" | "akunPpnMasukanId" | "akunPph23DimukaId" | "akunPph23DipotongId" | "akunBebanPphFinalId" | "akunHutangPphFinalId", string | null>;
 
-/**
- * Nilai awal enam pilihan akun pajak: akun tersimpan, kalau kosong akun bagan standar yang ada di pilihan (sama dengan
- * halaman Perusahaan & Pajak lama).
- */
 export function nilaiAkunPajak(tersimpan: AkunPajakTersimpan, daftar: OpsiAkunPajak[]): AkunPajakTersimpan & Record<keyof AkunPajakTersimpan, string> {
   const byKode = (kode: string) => daftar.find((a) => a.kode === kode)?.id ?? "";
   const pilih = (id: string | null, kode: string) => id ?? byKode(kode);
@@ -116,11 +106,9 @@ export default function FormPerusahaan({
   aksi: (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
   nilai: NilaiPerusahaan;
   daftarAkun: OpsiAkunPajak[];
-  /** perusahaan utama: kotak aktif tidak bisa dimatikan */
   utama?: boolean;
   pesanSukses?: string;
   tombol: string;
-  /** penanda "Tersimpan"/"Masih bawaan" untuk pengaturan pajak */
   lencanaPajak?: ReactNode;
 }) {
   const aset = daftarAkun.filter((a) => a.jenis === "ASET");
@@ -148,7 +136,6 @@ export default function FormPerusahaan({
           <span className="petunjuk">Urutan di pemilih perusahaan dan tabel</span>
         </div>
         <label className={`flex items-start gap-3 ubin ${utama ? "" : "cursor-pointer"}`}>
-          {/* kotak yang dinonaktifkan tidak ikut terkirim, jadi utama mengirim isian tersembunyi */}
           {utama && <input type="hidden" name="aktif" value="on" />}
           <input type="checkbox" name={utama ? undefined : "aktif"} defaultChecked={nilai.aktif} disabled={utama} className="mt-0.5 h-4 w-4 rounded border-slate-300" />
           <span className="text-sm">

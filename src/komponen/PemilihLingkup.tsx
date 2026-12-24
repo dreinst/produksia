@@ -9,11 +9,6 @@ import type { RingkasPerusahaan } from "@/lib/perusahaan";
 const kelasTombol =
   "w-full flex items-center gap-2 px-2 py-1.5 min-h-11 md:min-h-0 rounded-lg text-left text-xs text-slate-700 hover:bg-slate-50 aria-[current=true]:bg-slate-100 aria-[current=true]:font-semibold";
 
-/**
- * Pemilih lingkup pembukuan di kartu perusahaan bilah samping (D1 §7.1). Satu formulir, satu tombol submit
- * per pilihan (name="perusahaanId"). "Semua perusahaan" hanya untuk pemegang perusahaan-gabungan.lihat;
- * perusahaan arsip tidak bisa dipilih, tapi tetap tampil bila sedang menjadi lingkup aktif.
- */
 export default function PemilihLingkup({ daftar, aktifId, bolehGabungan }: { daftar: RingkasPerusahaan[]; aktifId: string | null; bolehGabungan: boolean }) {
   const pilihan = daftar.filter((p) => p.aktif || p.id === aktifId);
   return (

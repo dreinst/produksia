@@ -6,10 +6,6 @@ import type { StatusFormulir } from "@/lib/statusFormulir";
 import { useTutupLaci } from "@/komponen/ui/Laci";
 import { tampilkanToast } from "@/komponen/ui/Toast";
 
-/**
- * Formulir di dalam laci (Tambah kategori, Gabung kategori). Dikirim lewat onSubmit, bukan prop action, supaya isian
- * tidak direset React saat server menolak. Berhasil: toast, lalu laci ditutup lewat tutupHref.
- */
 export default function FormulirLaci({
   aksi,
   tutupHref,
@@ -45,7 +41,6 @@ export default function FormulirLaci({
         });
       }}
     >
-      {/* fieldset sebagai display:contents supaya kaki laci (mt-auto) benar-benar turun ke dasar; disabled tetap berlaku */}
       <fieldset disabled={mengirim} className="contents">
         {galat && (
           <div role="alert" className="muncul rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">

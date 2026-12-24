@@ -6,19 +6,12 @@ import { rapikanRekening, rapikanTelepon } from "@/lib/karyawan";
 import { sha256Hex } from "@/lib/integrasi/tanda";
 import { galat, jawab, type Jawaban } from "@/lib/integrasi/masuk";
 
-/*
- * Logika rute API internal v1 sisi Produksia. Satu kolom satu penulis: nama, HP, rekening, dan status aktif crew
- * milik dproabsent; proyek, komponen gaji, dan jurnal milik Produksia. Rute di src/app/api/integrasi/v1/.
- */
-
 const PERUSAHAAN_UTAMA = "utama";
 type Tx = Prisma.TransactionClient;
 
 const teks = (v: unknown) => (typeof v === "string" ? v : null);
 const objek = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const bulatNonNegatif = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
-
-// ---------- GET /proyek ----------
 
 export async function daftarProyek(url: URL): Promise<Jawaban> {
   const status = url.searchParams.get("status")?.trim() || null;
@@ -48,17 +41,6 @@ export async function daftarProyek(url: URL): Promise<Jawaban> {
   );
 }
 
-// ---------- PUT /karyawan-absen/{absenUserId} ----------
-
-/**
- * Upsert crew dari dproabsent. Kolom milik absen saja yang ditulis: nama, telepon, rekening, atas nama, status.
- * Nama bank hanya ditulis bila absen mengirimnya (absen menyimpan rekening sebagai teks bebas; nama bank sering
- * kosong dan boleh dilengkapi SDM di Produksia). Crew nonaktif tidak dihapus. Crew baru: kode CRW-<id>, jabatan Crew,
- * FREELANCE, akun beban 5-1200, perusahaan utama, gaji 0 (sama dengan skrip impor tahap 1).
- *
- * Rekening (temuan tinjau T2 no. 4): rekening kosong atau tidak terbaca TIDAK menimpa rekening yang ada (atas nama dan
- * bank juga tidak), dan setiap perubahan dicatat di LogRekeningKaryawan serta menandai perlu verifikasi SDM.
- */
 export async function terapkanKaryawanAbsen(absenUserIdTeks: string, data: unknown, klien: Tx | typeof db = db): Promise<Jawaban> {
   if (!/^\d{1,9}$/.test(absenUserIdTeks)) return galat(400, "absenUserId harus bilangan bulat.");
   const absenUserId = Number(absenUserIdTeks);
@@ -73,7 +55,7 @@ export async function terapkanKaryawanAbsen(absenUserIdTeks: string, data: unkno
   try {
     telepon = rapikanTelepon(teks(b.telepon));
   } catch {
-    telepon = null; // nomor yang tidak dikenali tidak ditulis, sama dengan impor tahap 1
+    telepon = null;
   }
   let rekening: string | null = null;
   try {
@@ -103,8 +85,6 @@ export async function terapkanKaryawanAbsen(absenUserIdTeks: string, data: unkno
   return jawab(200, { absenUserId, dibuat: true, karyawanId: k.id });
 }
 
-// ---------- PUT /acara-absen/{absenEventId} ----------
-
 const bacaWaktu = (v: unknown): Date | null | "salah" => {
   if (v == null) return null;
   if (typeof v !== "string") return "salah";
@@ -112,7 +92,6 @@ const bacaWaktu = (v: unknown): Date | null | "salah" => {
   return Number.isNaN(d.getTime()) ? "salah" : d;
 };
 
-/** Rekap acara ini yang sedang dipakai dokumen Penggajian yang belum dibatalkan. */
 async function rekapDipakai(klien: Tx | typeof db, absenEventId: number) {
   return klien.rekapKehadiranMasuk.findFirst({
     where: { absenEventId, diganti: false, penggajian: { dibatalkanPada: null } },
@@ -120,10 +99,6 @@ async function rekapDipakai(klien: Tx | typeof db, absenEventId: number) {
   });
 }
 
-/**
- * Upsert tautan acara absen ke Proyek. proyekId null = tautan dilepas (baris tetap ada sebagai jejak). Pindah atau
- * lepas proyek ditolak 409 selama rekap acara ini dipakai dokumen Honor Event yang belum dibatalkan.
- */
 export async function terapkanAcaraAbsen(absenEventIdTeks: string, data: unknown, klien: Tx | typeof db = db): Promise<Jawaban> {
   if (!/^\d{1,9}$/.test(absenEventIdTeks)) return galat(400, "absenEventId harus bilangan bulat.");
   const absenEventId = Number(absenEventIdTeks);
@@ -146,9 +121,6 @@ export async function terapkanAcaraAbsen(absenEventIdTeks: string, data: unknown
   return jawab(200, { absenEventId, proyekId });
 }
 
-// ---------- POST /rekap-kehadiran ----------
-
-/** JSON dengan kunci berurut (sama dengan jsonUrut di dproabsent), untuk hash isi rekap. */
 export function jsonUrut(nilai: unknown): string {
   if (Array.isArray(nilai)) return `[${nilai.map(jsonUrut).join(",")}]`;
   if (nilai && typeof nilai === "object") {
@@ -160,16 +132,6 @@ export function jsonUrut(nilai: unknown): string {
 
 type BarisMasuk = { absenUserId: number; peran: string; menitDibayar: number; menitLembur: number; hariKapten: number; upah: number; alpa: number };
 
-/**
- * Terima rekap upah yang disahkan di absen ke tabel penampung RekapKehadiranMasuk. Aturan versi:
- *  - versi yang sama dengan rekap aktif dan isinya sama: diterima ulang (200); isi berbeda atau versi itu sudah
- *    digantikan: 409;
- *  - versi lebih lama dari yang sudah ada: 409;
- *  - versi baru: rekap aktif sebelumnya ditandai diganti. Bila rekap itu dipakai Honor Event MENUNGGU atau DISETUJUI:
- *    409. Bila dipakai draf (DRAFT atau DITOLAK): draf itu dihapus (dicatat di log aktivitas) supaya petugas SDM
- *    membuat Honor Event baru dari rekap pengganti.
- * Rekap boleh tiba sebelum acaranya tertaut proyek; tautan dibaca saat Honor Event dibuat.
- */
 export async function terimaRekap(data: unknown): Promise<Jawaban> {
   const b = objek(data);
   if (!b || !Number.isInteger(b.absenEventId) || !Number.isInteger(b.versi) || (b.versi as number) < 1 || !Array.isArray(b.baris)) {
@@ -196,7 +158,6 @@ export async function terimaRekap(data: unknown): Promise<Jawaban> {
   const hashIsi = sha256Hex(jsonUrut(baris));
 
   const hasil = await db.$transaction(async (tx) => {
-    // satu acara diproses satu per satu
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('rekap-absen'), ${absenEventId})`;
     const sama = await tx.rekapKehadiranMasuk.findUnique({ where: { absenEventId_versi: { absenEventId, versi } } });
     if (sama) {
@@ -233,7 +194,6 @@ export async function terimaRekap(data: unknown): Promise<Jawaban> {
     return jawab(201, { absenEventId, versi, diganti: aktif.length > 0 });
   });
   if (hasil.status === 409) {
-    // catat penolakan supaya terlihat di halaman Penggajian; kiriman ulang yang sama hanya menambah hitungan
     const alasan = String((hasil.data as { galat?: string }).galat ?? "Ditolak").slice(0, 300);
     const totalUpah = jumlahkan(baris.map((x) => D(x.upah)));
     await db.rekapKehadiranDitolak.upsert({

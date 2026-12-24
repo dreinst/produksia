@@ -1,7 +1,3 @@
-/**
- * Lencana kode perusahaan dengan titik warna merek. Tanpa hook, jadi bisa dipakai di komponen server maupun klien
- * (kolom "Perusahaan" daftar gabungan, pemilih lingkup, laporan).
- */
 export default function LencanaPerusahaan({ kode, warna, nama }: { kode: string; warna?: string | null; nama?: string }) {
   return (
     <span className="lencana lencana-slate mono" title={nama}>

@@ -9,27 +9,14 @@ export type KonfigurasiBidang = {
   nilaiBawaan?: string;
   opsi?: { model: string; bidangNilai: string; bidangLabel: string; where?: Record<string, unknown> };
   opsiStatis?: string[];
-  /** Bukan kolom Prisma sungguhan pada model entitas ini; ditangani terpisah oleh aksi server (mis. jumlah awal stok Barang). */
   virtual?: boolean;
-  /** Hanya tampil saat menambah data baru, disembunyikan saat mengubah data yang sudah ada. */
   hanyaTambah?: boolean;
-  /** Label opsi bernilai NILAI_BERSAMA ("Bersama"); aksi server memetakannya ke null (D1 §3.5). Tanpa opsi "-". */
   pilihanBersama?: string;
-  /** Saat menambah data baru, isian awalnya lingkup perusahaan aktif (diisi halaman). */
   bawaanLingkup?: boolean;
-  /** Teks petunjuk kecil di bawah isian. */
   petunjuk?: string;
-  /**
-   * Hak tambahan untuk mengisi atau mengubah bidang ini (di atas hak tulis entitas). Tanpa hak itu isiannya terkunci di
-   * formulir dan aksi server menolak nilai yang berbeda dari nilai lama atau bawaan (tinjauan akhir no. 5).
-   */
   hakUbah?: Hak;
 };
 
-/**
- * Bidang pemilik perusahaan data induk (D1 §3.5). Isian yang tidak terkirim sama sekali dilewati (buat: bawaan basis
- * data, ubah: tidak diubah), supaya pemanggil lama tanpa isian ini tetap berjalan seperti sebelumnya.
- */
 export const BIDANG_PERUSAHAAN = "perusahaanId";
 const opsiPerusahaan = { model: "perusahaan", bidangNilai: "id", bidangLabel: "nama", where: { aktif: true } };
 const kolomPerusahaan = { key: "perusahaan.kode", label: "Perusahaan" };
@@ -37,12 +24,8 @@ const kolomPerusahaan = { key: "perusahaan.kode", label: "Perusahaan" };
 export type KonfigurasiEntitas = {
   slug: string;
   label: string;
-  model: string; // Prisma client delegasi nama
+  model: string;
   bagian: "persediaan" | "daftar";
-  /**
-   * Saringan daftar menurut lingkup perusahaan aktif: "perusahaan" = milik perusahaan itu saja (karyawan, proyek),
-   * "milikAtauBersama" = milik perusahaan itu atau bersama (akun, gudang, barang). Gabungan tidak disaring.
-   */
   saringLingkup?: "perusahaan" | "milikAtauBersama";
   bidang: KonfigurasiBidang[];
   kolom: { key: string; label: string }[];
@@ -84,8 +67,6 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { nama: "bankNama", label: "Bank", jenis: "text" },
       { nama: "bankRekening", label: "Nomor rekening", jenis: "text" },
       { nama: "bankAtasNama", label: "Rekening atas nama", jenis: "text" },
-      // gaji pokok dan tunjangan tidak bisa diketik di sini: perubahan gaji wajib lewat Komponen Gaji berversi yang
-      // disetujui Owner (keputusan user sesudah tahap 2 no. 2); kolomnya hanya salinan versi berlaku
       {
         nama: "akunBebanId",
         label: "Akun beban khusus",
@@ -180,7 +161,6 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
         opsi: { model: "pelanggan", bidangNilai: "id", bidangLabel: "nama" },
       },
       { nama: "namaKlien", label: "Nama klien (bila belum ada di data Pelanggan)", jenis: "text" },
-      // nilai sah divalidasi server lewat validasiProyek (D5 §3.1, bug B-22 untuk Proyek.status)
       { nama: "status", label: "Status", jenis: "select", opsiStatis: ["BERJALAN", "DITUNDA", "SELESAI", "DIARSIP", "BATAL"], nilaiBawaan: "BERJALAN" },
       { nama: "nilaiKontrak", label: "Nilai kontrak / proposal disetujui", jenis: "number" },
       { nama: "anggaranBiaya", label: "Anggaran biaya event", jenis: "number" },
@@ -299,10 +279,6 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
         jenis: "select",
         opsi: { model: "akun", bidangNilai: "id", bidangLabel: "nama", where: { jenis: "BEBAN", kelompok: false } },
       },
-      // Bukan kolom Barang sungguhan: ditangani khusus di buatDataInduk() (src/lib/aksi/dataInduk.ts),
-      // yang membuat Penyesuaian Stok berjurnal di baliknya, supaya barang baru bisa langsung punya
-      // stok tanpa membuka formulir Penyesuaian Stok terpisah, TANPA memutus jejak audit (tetap
-      // berjurnal, tetap ikut alur persetujuan bila alur itu menyala).
       { nama: "jumlahAwal", label: "Jumlah Awal (opsional, stok masuk pertama)", jenis: "number", virtual: true, hanyaTambah: true },
       {
         nama: "gudangAwalId",
@@ -380,25 +356,15 @@ export function ambilKonfigurasiEntitas(slug: string) {
   return entitasDataInduk.find((e) => e.slug === slug);
 }
 
-/** Kolom harga di model Barang. Peran tanpa harga (bolehLihatHarga di src/lib/hakAkses.ts) tidak menerima maupun mengirimnya. */
 export const BIDANG_HARGA_BARANG: readonly string[] = ["hargaBeli", "hargaJual", "hargaMinimum"];
-/** Jumlah Awal dinilai dengan Harga Beli, jadi ikut tersembunyi bagi peran tanpa harga. */
 const BIDANG_JUMLAH_AWAL: readonly string[] = ["jumlahAwal", "gudangAwalId", "akunLawanAwalId"];
 
-/**
- * Konfigurasi yang boleh dikirim ke peramban peran tanpa harga: bidang dan kolom harga Barang dibuang. Entitas lain tidak
- * punya harga, jadi dikembalikan apa adanya.
- */
 export function konfigurasiTanpaHarga(config: KonfigurasiEntitas): KonfigurasiEntitas {
   if (config.slug !== "barang") return config;
   const buang = new Set([...BIDANG_HARGA_BARANG, ...BIDANG_JUMLAH_AWAL]);
   return { ...config, bidang: config.bidang.filter((b) => !buang.has(b.nama)), kolom: config.kolom.filter((k) => !buang.has(k.key)) };
 }
 
-/**
- * Rekaman untuk props formulir peran tanpa harga: hanya kolom yang ada di konfigurasi (sudah tanpa harga), jadi kolom
- * lain di model Barang tidak ikut terkirim ke peramban.
- */
 export function rekamanUntukFormulir(rekaman: Record<string, unknown>, config: KonfigurasiEntitas): Record<string, unknown> {
   const nama = new Set(["id", ...config.bidang.map((b) => b.nama)]);
   return Object.fromEntries(Object.entries(rekaman).filter(([k]) => nama.has(k) && !BIDANG_HARGA_BARANG.includes(k)));

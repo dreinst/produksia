@@ -15,14 +15,6 @@ import { bacaProyekId } from "@/lib/proyek";
 import { catatAktivitas } from "@/lib/log";
 import type { JenisAntarPerusahaan } from "@/prisma-klien/enums";
 
-/*
- * Transaksi antar perusahaan grup (D1 §3.8, §4.5, §6.1). Satu dokumen, dua jurnal JU-AP dalam satu transaksi basis
- * data: satu di buku pemberi (Piutang Antar Perusahaan), satu di buku penerima (Hutang Antar Perusahaan). Masing-masing
- * seimbang dan milik satu perusahaan, jadi neraca tiap perusahaan tetap seimbang; di gabungan keduanya tampil tanpa
- * eliminasi. Tanpa maker-checker (keputusan D1, HAK.md §9.2 no. 5): jurnal langsung dicatat dan haknya dibatasi
- * antar-perusahaan.buat. Ubah = hapus lalu buat ulang; hapus lewat hapusDokumen("antarPerusahaan") membalik keduanya.
- */
-
 const PESAN_AKUN_BELUM_ADA =
   'Akun Piutang/Hutang Antar Perusahaan belum ada. Terapkan Bagan Akun Standar (akun 1-1750 dan 2-1550) lewat Pengaturan, Bagan Akun Standar, tombol "Terapkan ke sistem", atau atur pemetaan tambahan "piutang-antar-perusahaan" dan "hutang-antar-perusahaan" di Pengaturan, Pemetaan Akun';
 
@@ -36,14 +28,12 @@ function bacaTeks(dataFormulir: FormData, nama: string): string {
 
 async function bacaPerusahaan(id: string, peran: "pemberi" | "penerima") {
   const p = await db.perusahaan.findUnique({ where: { id }, select: { id: true, kode: true, nama: true, aktif: true } });
-  // dua jurnal ditulis, satu per pihak, jadi pengguna harus boleh mengakses kedua perusahaan (temuan tinjau T1 no. 1)
   await pastikanTerakses(p && { perusahaanId: p.id }, `Perusahaan ${peran} tidak ditemukan`);
   if (!p) throw new Error(`Perusahaan ${peran} tidak ditemukan`);
   if (!p.aktif) throw new Error(`Perusahaan ${p.nama} sudah diarsipkan; transaksi antar perusahaan baru tidak bisa dicatat untuknya`);
   return p;
 }
 
-/** Proyek opsional milik perusahaan pihaknya (pemeriksaan sama dengan bacaProyekId). */
 async function bacaProyekPihak(dataFormulir: FormData, nama: string, perusahaanId: string): Promise<string | null> {
   const isian = new FormData();
   isian.set("proyekId", bacaTeks(dataFormulir, nama));
@@ -68,7 +58,6 @@ export async function buatTransaksiAntarPerusahaan(dataFormulir: FormData) {
   const tanggalTeks = bacaTeks(dataFormulir, "tanggal");
   if (!POLA_TANGGAL.test(tanggalTeks)) throw new Error("Tanggal wajib diisi dengan format YYYY-MM-DD");
   const tanggal = new Date(`${tanggalTeks}T12:00:00`);
-  // tanggal seperti 2026-02-31 digulirkan Date ke 3 Maret, jadi tahun, bulan, dan hari dibandingkan ulang (tinjauan P24 T6)
   const [th, bl, hr] = tanggalTeks.split("-").map(Number);
   if (Number.isNaN(tanggal.getTime()) || tanggal.getFullYear() !== th || tanggal.getMonth() + 1 !== bl || tanggal.getDate() !== hr) throw new Error("Tanggal tidak valid");
   const akhirHariIni = new Date();
@@ -93,7 +82,6 @@ export async function buatTransaksiAntarPerusahaan(dataFormulir: FormData) {
   const proyekPemberiId = await bacaProyekPihak(dataFormulir, "proyekPemberiId", pemberiId);
   const proyekPenerimaId = await bacaProyekPihak(dataFormulir, "proyekPenerimaId", penerimaId);
 
-  // syarat sistem: kedua akun antar perusahaan ada (melempar galat bila akunnya ada tetapi tidak sah)
   const { piutang, hutang } = await akunAntarPerusahaan(db);
   if (!piutang || !hutang) throw new Error(PESAN_AKUN_BELUM_ADA);
   if ([akunPemberiId, akunPenerimaId].some((id) => id === piutang.id || id === hutang.id)) {
@@ -112,7 +100,6 @@ export async function buatTransaksiAntarPerusahaan(dataFormulir: FormData) {
       keterangan: `${ket} (${lawan})`,
     });
     const tagih = jenis === "TAGIH";
-    // TAGIH: pemberi Dr Piutang AP / Cr akun pemberi; penerima Dr akun penerima / Cr Hutang AP. LUNAS: kebalikannya.
     const barisPemberi = [baris(piutang.id, tagih, penerima.kode), baris(akunPemberiId, !tagih, penerima.kode)];
     const barisPenerima = [baris(akunPenerimaId, tagih, pemberi.kode), baris(hutang.id, !tagih, pemberi.kode)];
     const jurnalPemberi = await catatJurnal(tx, "JU-AP", ket, "ANTAR_PERUSAHAAN", barisPemberi, { tanggal, proyekId: proyekPemberiId, perusahaanId: pemberiId });
@@ -137,7 +124,6 @@ export async function buatTransaksiAntarPerusahaan(dataFormulir: FormData) {
         dicatatOlehNama: pengguna.nama,
       },
     });
-    // milik dua perusahaan, jadi tanpa perusahaanId (catatan tingkat sistem terlihat di kedua lingkup); keduanya di meta
     await catatAktivitas(tx, pengguna, {
       aksi: "CATAT",
       jenis: "Transaksi Antar Perusahaan",

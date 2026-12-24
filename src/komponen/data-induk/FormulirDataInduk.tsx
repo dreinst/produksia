@@ -5,12 +5,6 @@ import { NILAI_BERSAMA } from "@/lib/perusahaan";
 
 export type DaftarOpsi = Record<string, { id: string; label: string }[]>;
 
-/**
- * Formulir tambah/ubah data induk yang dibangun dari konfigurasi entitas.
- * `nilai` = record yang sedang diubah (kosongkan untuk tambah baru).
- * `kecualiId` = id yang disembunyikan dari pilihan induk (mencegah induk = diri sendiri).
- * `perusahaanBawaan` = lingkup perusahaan aktif, isian awal bidang `bawaanLingkup` saat menambah data (D1 §3.5).
- */
 export default function FormulirDataInduk({
   config,
   daftarOpsi,
@@ -32,13 +26,11 @@ export default function FormulirDataInduk({
   labelTombol: string;
   className?: string;
   children?: React.ReactNode;
-  /** Bidang ber-hakUbah yang tidak boleh diisi pengguna ini: tampil tanpa bisa diubah dan tidak ikut terkirim. */
   bidangTerkunci?: readonly string[];
 }) {
   const bacaAwal = (nama: string, bawaan?: string, bersama?: boolean) => {
     if (!nilai) return bawaan ?? "";
     const v = nilai[nama];
-    // pemilik kosong pada bidang yang punya opsi "Bersama" berarti data bersama
     if (v === null && bersama) return NILAI_BERSAMA;
     if (v === null || v === undefined) return "";
     if (v instanceof Date) return v.toISOString().slice(0, 10);

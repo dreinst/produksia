@@ -1,12 +1,6 @@
 import { headerTanda, jawabanSah } from "@/lib/integrasi/tanda";
 import { konfigAbsen } from "@/lib/integrasi/masuk";
 
-/*
- * Klien API internal dproabsent (v1), dipakai rekonsiliasi malam. Alamat ABSEN_URL_INTERNAL memakai alias jaringan
- * Docker `coolify` (http://dproabsent-app:3000), bukan domain publik. Kunci dan rahasia sama dengan arah masuk
- * (INTEGRASI_ABSEN_KUNCI dan INTEGRASI_ABSEN_RAHASIA = PRODUKSIA_KUNCI dan PRODUKSIA_RAHASIA di dproabsent).
- */
-
 const PREFIKS = "/api/integrasi/v1";
 const BATAS_MS = 10_000;
 
@@ -29,7 +23,6 @@ export type RekapUpahAbsen = {
   baris: unknown[];
 };
 
-/** Galat jawaban dproabsent, membawa status HTTP (404 = data tidak ada di absen). */
 export class GalatAbsen extends Error {
   constructor(public status: number, pesan: string) {
     super(pesan);
@@ -49,8 +42,6 @@ async function mintaAbsen<T>(path: string, query?: Record<string, string | null 
     cache: "no-store",
   });
   const teks = await res.text();
-  // Jawaban wajib bertanda tangan dproabsent dan terikat ke permintaan ini (temuan tinjau T2 no. 4 dan 12): kontainer
-  // lain yang memakai alias dproabsent-app tidak bisa menyuapkan rekening atau tautan proyek palsu.
   if (!jawabanSah({ header: (n) => res.headers.get(n), rahasia: k.rahasia, status: res.status, tandaPermintaan: tanda["X-Tanda"], badan: teks })) {
     throw new GalatAbsen(0, `GET ${path}: jawaban HTTP ${res.status} tidak bertanda tangan sah dari absen`);
   }
