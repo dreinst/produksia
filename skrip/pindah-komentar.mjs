@@ -496,101 +496,167 @@ function proses(berkas, jenis) {
   return { teks, baru, dipindah, hitung, sisa, bedaKeluaran };
 }
 
-function blokCatatan(butir) {
-  const pagar = "`".repeat(Math.max(3, ...[...butir.teks.matchAll(/`+/g)].map((m) => m[0].length + 1)));
-  return `${pagar}text\n${butir.teks}\n${pagar}`;
+const awalanButir = /^(\s*)([-*•]|\d{1,2}[.)]|[a-z]\)|\(\d{1,2}\))\s+(.*)$/;
+
+function barisBlok(baris, inden) {
+  return baris.trim() && (inden >= 2 || /^\s*\|.*\|/.test(baris) || /\S {3,}\S/.test(baris) || /[┌┐└┘├┤│─]{2,}/.test(baris) || /^[^.:;]{1,60} = [^.]{0,60}[-+×÷*/−][^.]{0,60}$/.test(baris));
 }
 
-function cariBagian(isi, berkas) {
-  const baris = isi.split("\n");
+function pecahBlok(teks) {
+  const blok = [];
+  let jeda = true;
+  for (const baris of teks.split("\n")) {
+    const inden = baris.length - baris.trimStart().length;
+    const akhir = blok[blok.length - 1];
+    const butir = baris.match(awalanButir);
+    if (!baris.trim()) {
+      if (akhir?.jenis === "kode" && !jeda) akhir.baris.push("");
+      jeda = true;
+      continue;
+    }
+    const nomorSah = butir && (!/^\d/.test(butir[2]) || jeda || akhir?.jenis === "butir" || /^1[.)]$/.test(butir[2]) || /:$/.test(akhir?.baris.at(-1) ?? ""));
+    if (nomorSah && !(akhir?.jenis === "kode" && inden >= 2 && akhir.inden < inden)) blok.push({ jenis: "butir", inden, tanda: butir[2], baris: [butir[3]] });
+    else if (akhir?.jenis === "butir" && !jeda && (inden > akhir.inden || (/^[a-z(]/.test(baris) && !/[.:]$/.test(akhir.baris.at(-1))))) akhir.baris.push(baris.trim());
+    else if (barisBlok(baris, inden)) {
+      if (akhir?.jenis === "kode") akhir.baris.push(baris);
+      else blok.push({ jenis: "kode", inden, baris: [baris] });
+    } else if (akhir?.jenis === "teks" && !jeda) akhir.baris.push(baris.trim());
+    else blok.push({ jenis: "teks", inden, baris: [baris.trim()] });
+    jeda = false;
+  }
+  return blok;
+}
+
+const amankan = (teks) => teks.split(/(`[^`]*`)/).map((bagian, i) => (i % 2 ? bagian : bagian.replace(/[<*]/g, "\\$&"))).join("");
+
+function isiButir(teks) {
+  const hasil = [];
+  let kepala = "";
+  let sebelum = "";
+  const blok = pecahBlok(teks);
+  blok.forEach((b, i) => {
+    if (i === 0 && (b.jenis === "teks" || (blok.length === 1 && b.jenis === "kode" && b.baris.length === 1))) kepala = amankan(b.baris.join(" ").trim());
+    else if (b.jenis === "butir") {
+      if (sebelum !== "butir") hasil.push("");
+      const tanda = /^\d{1,2}[.)]$/.test(b.tanda) ? b.tanda : /^[-*•]$/.test(b.tanda) ? "-" : `- ${b.tanda}`;
+      hasil.push(`  ${tanda} ${amankan(b.baris.join(" "))}`);
+    } else if (b.jenis === "kode") {
+      while (b.baris.at(-1) === "") b.baris.pop();
+      const pagar = "`".repeat(Math.max(3, ...[...b.baris.join("\n").matchAll(/`+/g)].map((m) => m[0].length + 1)));
+      hasil.push("", `  ${pagar}text`, ...b.baris.map((x) => (x ? `  ${x}` : "")), `  ${pagar}`);
+    } else hasil.push("", `  ${amankan(b.baris.join(" "))}`);
+    sebelum = b.jenis;
+  });
+  return { kepala, sisa: hasil.join("\n") };
+}
+
+function kutipKode(kode) {
+  const pagar = "`".repeat(Math.max(1, ...[...kode.matchAll(/`+/g)].map((m) => m[0].length + 1)));
+  const sela = pagar.length > 1 ? " " : "";
+  return `${pagar}${sela}${kode}${sela}${pagar}`;
+}
+
+export function susunButir({ label, kode, teks }) {
+  const nama = label.split(" > ").filter((n) => !/^[[{]/.test(n));
+  const bernama = nama.length && !["Berkas", "Tingkat berkas", "run", "script"].includes(nama.at(-1));
+  const tempat = bernama ? `\`${nama.join(" > ")}\`` : kode && !/^(import\s|["']use )/.test(kode) ? `Pada ${kutipKode(kode)}` : "Berkas";
+  const { kepala, sisa } = isiButir(teks);
+  return `- ${tempat}:${kepala ? ` ${kepala}` : ""}${sisa ? `\n${sisa}` : ""}`;
+}
+
+export const sidik = (teks) => teks.replace(/^\s*`{3,}(text)?$/gm, "").replace(/[^\p{L}\p{N}<>=+%]/gu, "");
+
+export const tanpaTempat = (butir) => butir.replace(/^- (Pada (`+).*?\2|`[^`]*`|Berkas):/, "");
+
+export function uraiCatatan(isi) {
+  const bagian = [];
+  const kepala = [];
   let pagar = "";
-  let awal = -1;
-  let posisi = 0;
-  for (const b of baris) {
-    const m = b.match(/^(`{3,})/);
+  for (const baris of isi.split("\n")) {
+    const akhir = bagian[bagian.length - 1];
+    const m = baris.match(/^\s*(`{3,})(text)?$/);
     if (m) {
       if (!pagar) pagar = m[1];
-      else if (b === pagar) pagar = "";
-    } else if (!pagar && b.startsWith("## ")) {
-      if (awal >= 0) return [awal, posisi];
-      if (b === `## ${berkas}`) awal = posisi;
+      else if (m[1] === pagar) pagar = "";
     }
-    posisi += b.length + 1;
+    if (!pagar && baris.startsWith("## ")) bagian.push({ berkas: baris.slice(3), butir: [] });
+    else if (!akhir) kepala.push(baris);
+    else if (baris.startsWith("- ")) akhir.butir.push(baris);
+    else if (akhir.butir.length) akhir.butir[akhir.butir.length - 1] += `\n${baris}`;
   }
-  return awal >= 0 ? [awal, isi.length] : null;
+  for (const b of bagian) b.butir = b.butir.map((x) => x.replace(/\n+$/, ""));
+  return { kepala: kepala.join("\n"), bagian };
+}
+
+export function rangkaiCatatan(nama, ringkasan, bagian) {
+  const daftarBerkas = bagian.map((b) => `- \`${b.berkas}\``).join("\n");
+  const isi = bagian.map((b) => `## ${b.berkas}\n\n${b.butir.join("\n")}`).join("\n\n");
+  return `# Catatan kode: ${nama.split("-").join(" ")}\n\n${ringkasan}\n\nBerkas yang dibahas:\n\n${daftarBerkas}\n\n${isi}\n`;
 }
 
 function tulisCatatan(berkas, butir) {
   const nama = namaArea(berkas);
   const tujuan = path.join(akar, folderCatatan, `${nama}.md`);
-  const judul = nama.split("-").join(" ");
-  let isi = existsSync(tujuan) ? readFileSync(tujuan, "utf8") : `# Catatan kode: ${judul}\n`;
-  const bagian = cariBagian(isi, berkas);
-  const lama = bagian ? isi.slice(...bagian) : "";
-  const tambahan = [];
-  let labelTerakhir = "";
-  for (const b of butir.sort((a, z) => (a.awal ?? 0) - (z.awal ?? 0))) {
-    const blok = blokCatatan(b);
-    if (lama.includes(blok)) continue;
-    if (b.label !== labelTerakhir) tambahan.push(`### ${b.label.replace(/\s+/g, " ")}`);
-    labelTerakhir = b.label;
-    if (b.kode) {
-      const kutip = "`".repeat(Math.max(1, ...[...b.kode.matchAll(/`+/g)].map((m) => m[0].length + 1)));
-      tambahan.push(`Pada ${kutip}${kutip.length > 1 ? " " : ""}${b.kode}${kutip.length > 1 ? " " : ""}${kutip}`);
-    }
-    tambahan.push(blok);
-  }
+  const lama = existsSync(tujuan) ? uraiCatatan(readFileSync(tujuan, "utf8")) : { kepala: "", bagian: [] };
+  const ringkasan = lama.kepala.split("Berkas yang dibahas:")[0].replace(/^# .*$/m, "").trim() ||
+    `Catatan dari kode area ${nama.split("-").join(" ")}. Isinya aturan, alasan, dan peringatan untuk berkas di daftar berikut.`;
+  let bagian = lama.bagian.find((b) => b.berkas === berkas);
+  const sudahAda = new Set((bagian?.butir ?? []).map((b) => sidik(tanpaTempat(b))));
+  const tambahan = butir
+    .sort((a, z) => (a.awal ?? 0) - (z.awal ?? 0))
+    .map(susunButir)
+    .filter((b) => !sudahAda.has(sidik(tanpaTempat(b))));
   if (!tambahan.length) return;
-  const sisipan = tambahan.join("\n\n");
-  if (bagian) {
-    const depan = isi.slice(0, bagian[1]).replace(/\n+$/, "");
-    const belakang = isi.slice(bagian[1]);
-    isi = `${depan}\n\n${sisipan}\n${belakang ? `\n${belakang}` : ""}`;
-  } else isi = `${isi.replace(/\n+$/, "")}\n\n## ${berkas}\n\n${sisipan}\n`;
+  if (!bagian) lama.bagian.push((bagian = { berkas, butir: [] }));
+  bagian.butir.push(...tambahan);
   mkdirSync(path.dirname(tujuan), { recursive: true });
-  writeFileSync(tujuan, isi);
+  writeFileSync(tujuan, rangkaiCatatan(nama, ringkasan, lama.bagian));
 }
 
-const daftar = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: akar, encoding: "utf8", maxBuffer: 1 << 26 })
-  .split("\0")
-  .filter((b) => b && !dikecualikan.some((p) => p.test(b)) && jenisBerkas(b))
-  .filter((b) => existsSync(path.join(akar, b)) && lstatSync(path.join(akar, b)).isFile())
-  .sort();
+function jalankan() {
+  const daftar = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: akar, encoding: "utf8", maxBuffer: 1 << 26 })
+    .split("\0")
+    .filter((b) => b && !dikecualikan.some((p) => p.test(b)) && jenisBerkas(b))
+    .filter((b) => existsSync(path.join(akar, b)) && lstatSync(path.join(akar, b)).isFile())
+    .sort();
 
-const total = { berkas: daftar.length, berubah: 0, temuan: 0, dicatat: 0, penanda: 0, penandaDicatat: 0, ditahan: 0 };
-const pelanggaran = [];
-const gagal = [];
-const berkasDitahan = [];
+  const total = { berkas: daftar.length, berubah: 0, temuan: 0, dicatat: 0, penanda: 0, penandaDicatat: 0, ditahan: 0 };
+  const pelanggaran = [];
+  const gagal = [];
+  const berkasDitahan = [];
 
-for (const berkas of daftar) {
-  const hasil = proses(berkas, jenisBerkas(berkas));
-  for (const [k, v] of Object.entries(hasil.hitung)) total[k] += v;
-  if (hasil.sisa.length) pelanggaran.push(`${berkas}: baris ${hasil.sisa.join(", ")}`);
-  if (hasil.hitung.ditahan) berkasDitahan.push(berkas);
-  if (hanyaCek) continue;
-  if (hasil.bedaKeluaran) {
-    gagal.push(berkas);
-    continue;
+  for (const berkas of daftar) {
+    const hasil = proses(berkas, jenisBerkas(berkas));
+    for (const [k, v] of Object.entries(hasil.hitung)) total[k] += v;
+    if (hasil.sisa.length) pelanggaran.push(`${berkas}: baris ${hasil.sisa.join(", ")}`);
+    if (hasil.hitung.ditahan) berkasDitahan.push(berkas);
+    if (hanyaCek) continue;
+    if (hasil.bedaKeluaran) {
+      gagal.push(berkas);
+      continue;
+    }
+    if (hasil.dipindah.length) tulisCatatan(berkas, hasil.dipindah);
+    if (hasil.baru !== hasil.teks) {
+      writeFileSync(path.join(akar, berkas), hasil.baru);
+      total.berubah++;
+    }
   }
-  if (hasil.dipindah.length) tulisCatatan(berkas, hasil.dipindah);
-  if (hasil.baru !== hasil.teks) {
-    writeFileSync(path.join(akar, berkas), hasil.baru);
-    total.berubah++;
+
+  if (hanyaCek) {
+    if (pelanggaran.length) {
+      console.error(pelanggaran.join("\n"));
+      console.error(`\n${total.temuan} komentar masih ada di ${pelanggaran.length} berkas. Jalankan: node skrip/pindah-komentar.mjs`);
+      process.exit(1);
+    }
+    console.log(`Bersih: ${total.berkas} berkas diperiksa, ${total.penanda} penanda alat dibiarkan.`);
+  } else {
+    console.log(JSON.stringify(total));
+    if (berkasDitahan.length) console.log(`Komentar tidak disalin karena tampak memuat rahasia atau data pribadi:\n${berkasDitahan.join("\n")}`);
+    if (gagal.length) {
+      console.error(`Tidak diubah karena hasil transpile berbeda, periksa dengan tangan:\n${gagal.join("\n")}`);
+      process.exit(1);
+    }
   }
 }
 
-if (hanyaCek) {
-  if (pelanggaran.length) {
-    console.error(pelanggaran.join("\n"));
-    console.error(`\n${total.temuan} komentar masih ada di ${pelanggaran.length} berkas. Jalankan: node skrip/pindah-komentar.mjs`);
-    process.exit(1);
-  }
-  console.log(`Bersih: ${total.berkas} berkas diperiksa, ${total.penanda} penanda alat dibiarkan.`);
-} else {
-  console.log(JSON.stringify(total));
-  if (berkasDitahan.length) console.log(`Komentar tidak disalin karena tampak memuat rahasia atau data pribadi:\n${berkasDitahan.join("\n")}`);
-  if (gagal.length) {
-    console.error(`Tidak diubah karena hasil transpile berbeda, periksa dengan tangan:\n${gagal.join("\n")}`);
-    process.exit(1);
-  }
-}
+if (process.argv[1] === import.meta.filename) jalankan();

@@ -22,6 +22,8 @@
 
 ## Catatan kode per area
 
+Satu butir per catatan, dikelompokkan per berkas kode. Tiap dokumen dibuka dengan ringkasan isi dan daftar berkas yang dibahas. Auditor bisa mulai dari akuntansi.
+
 - [docs/kode/akuntansi.md](kode/akuntansi.md): Catatan kode: akuntansi
 - [docs/kode/basis-data.md](kode/basis-data.md): Catatan kode: basis data
 - [docs/kode/data-induk-dan-perusahaan.md](kode/data-induk-dan-perusahaan.md): Catatan kode: data induk dan perusahaan

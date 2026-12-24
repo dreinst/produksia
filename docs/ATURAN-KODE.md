@@ -6,7 +6,8 @@ Berkas kode dan konfigurasi tidak memuat komentar. Nama fungsi, variabel, tipe, 
 
 ## Tempat menulis penjelasan
 
-- Catatan yang menempel pada satu berkas kode: `docs/kode/<area>.md`, di bawah judul `## path/berkas` lalu `### nama fungsi atau tipe`.
+- Catatan yang menempel pada satu berkas kode: `docs/kode/<area>.md`, di bawah judul `## path/berkas`, satu butir per catatan: ``- `namaFungsi`: isi catatan``. Tulis satu paragraf; daftar, tabel, dan rumus menjorok dua spasi di bawah butirnya. `Pada ...` (kutipan baris kode) hanya dipakai bila tidak ada nama fungsi atau tipe. Tiap berkas area dibuka dengan ringkasan singkat dan daftar berkas kode yang dibahas.
+- Jangan menulis catatan yang hanya mengulang nama atau isi kode.
 - Kebijakan akuntansi, arsitektur, dan deploy: `KEBIJAKAN-AKUNTANSI.md`, `ARCHITECTURE.md`, `DEPLOY.md`.
 - Dokumen rancangan fitur: `docs/`.
 
@@ -26,6 +27,6 @@ node skrip/pindah-komentar.mjs --cek
 node skrip/pindah-komentar.mjs
 ```
 
-Perintah pertama gagal dan menyebut berkas serta baris bila masih ada komentar. Perintah kedua memindahkan komentar ke `docs/kode/` lalu menghapusnya dari kode. Ia bisa dijalankan ulang, misalnya sesudah menggabungkan cabang lain: catatan lama tidak dihapus, hanya yang baru ditambahkan. Komentar yang tampak memuat rahasia atau data pribadi dihapus dari kode tanpa disalin, dan nama berkasnya dicetak.
+Perintah pertama gagal dan menyebut berkas serta baris bila masih ada komentar. Perintah kedua memindahkan komentar ke `docs/kode/` lalu menghapusnya dari kode. Ia bisa dijalankan ulang, misalnya sesudah menggabungkan cabang lain: catatan lama tidak dihapus, hanya yang baru ditambahkan di akhir bagian berkasnya, dan daftar berkas diperbarui. Komentar yang tampak memuat rahasia atau data pribadi dihapus dari kode tanpa disalin, dan nama berkasnya dicetak.
 
 Sesudah komentar di `prisma/schema.prisma` terhapus, bangkitkan ulang klien dengan `npm run siapkan`.

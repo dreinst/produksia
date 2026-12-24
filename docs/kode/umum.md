@@ -1,2458 +1,423 @@
 # Catatan kode: umum
 
+Pembantu lintas modul, termasuk pembacaan data, waktu, daftar, dan pengaman teks. Isinya kontrak fungsi dan perilaku pinggirannya.
+
+Berkas yang dibahas:
+
+- `eslint.config.mjs`
+- `next.config.ts`
+- `prisma7.config.ts`
+- `src/app/api/sehat/route.ts`
+- `src/app/api/status/route.ts`
+- `src/app/b/[token]/route.ts`
+- `src/app/not-found.tsx`
+- `src/instrumentation.ts`
+- `src/lib/ai/kimi.ts`
+- `src/lib/ai/samarkan.ts`
+- `src/lib/ajukanPerubahan.ts`
+- `src/lib/aksi/pengaturan.ts`
+- `src/lib/batasMasuk.ts`
+- `src/lib/db.ts`
+- `src/lib/flagshipStandar.ts`
+- `src/lib/log.ts`
+- `src/lib/statusFormulir.ts`
+- `src/lib/teksBerbutir.ts`
+- `src/lib/waktu.ts`
+- `src/lib/ai/alatData.ts`
+- `src/lib/ai/bentukData.ts`
+- `src/lib/ai/periodeData.ts`
+
 ## eslint.config.mjs
 
-### eslintConfig
-
-Pada `globalIgnores([`
-
-```text
-Override default ignores of eslint-config-next.
-```
-
-Pada `".next/**",`
-
-```text
-Default ignores of eslint-config-next:
-```
+- `eslintConfig`: Override default ignores of eslint-config-next.
+- `eslintConfig`: Default ignores of eslint-config-next:
 
 ## next.config.ts
 
-### headerKeamanan
-
-Pada `const headerKeamanan = [`
-
-```text
-Header keamanan untuk semua respons.
-HSTS: paksa HTTPS 1 tahun. nosniff: cegah MIME sniffing. frame DENY & frame-ancestors none: cegah clickjacking.
-Referrer & Permissions-Policy: batasi kebocoran & akses perangkat. Tanpa script-src CSP ketat agar Next tidak rusak.
-```
-
-### nextConfig > output
-
-Pada `output: "standalone",`
-
-```text
-`next build` juga menghasilkan .next/standalone (server.js + dependensi minimum) untuk Docker/VPS
-```
-
-### nextConfig > serverExternalPackages
-
-Pada `serverExternalPackages: ["pdfkit"],`
-
-```text
-pdfkit membaca berkas data AFM/ICC relatif terhadap dirinya; harus dimuat dengan require Node, bukan dibundel.
-```
-
-### nextConfig > outputFileTracingIncludes
-
-Pada `outputFileTracingIncludes: {`
-
-```text
-Font Carlito dan PNG kop bawaan dibaca dari src/aset-cetak saat runtime (rute cetak D3/D5 dan aksi simpan PDF di
-halaman penjualan/proyek). Prefiks halaman baru yang merender PDF WAJIB ditambahkan di sini; tanpa itu aset tidak
-ikut .next/standalone dan PDF gagal hanya di produksi.
-```
-
-### nextConfig > experimental
-
-Pada `experimental: { serverActions: { bodySizeLimit: "3mb" } },`
-
-```text
-Formulir Peminjaman Barang mengirim sampai 3 foto HP yang sudah dikompresi di klien (maks 1 MB per foto);
-bawaan 1 MB terlalu kecil.
-```
-
-### nextConfig > headers
-
-Pada `{`
-
-```text
-Pengecualian SATU-SATUNYA: PDF dokumen penjualan boleh disematkan oleh halaman dari asal yang sama (kartu
-"Pratinjau dokumen" di halaman detail). Entri ini harus terakhir karena Next memakai nilai terakhir untuk kunci
-yang sama. Aman karena: (1) SAMEORIGIN dan frame-ancestors 'self' tetap menolak semua situs lain, jadi
-clickjacking dari luar tetap tertutup; (2) responsnya PDF, tidak punya tombol atau formulir yang bisa diklik
-tanpa sadar; (3) hak lihat dan akses perusahaan tetap diperiksa rute; (4) pratinjau memakai ttd=0 dan tidak
-mencatat log. Pola jenis ditulis lengkap supaya /cetak/contoh, /cetak/aset-bawaan, dan /cetak/proyek tidak ikut.
-```
+- `headerKeamanan`: Header keamanan untuk semua respons. HSTS: paksa HTTPS 1 tahun. nosniff: cegah MIME sniffing. frame DENY & frame-ancestors none: cegah clickjacking. Referrer & Permissions-Policy: batasi kebocoran & akses perangkat. Tanpa script-src CSP ketat agar Next tidak rusak.
+- `nextConfig > output`: `next build` juga menghasilkan .next/standalone (server.js + dependensi minimum) untuk Docker/VPS
+- `nextConfig > serverExternalPackages`: pdfkit membaca berkas data AFM/ICC relatif terhadap dirinya; harus dimuat dengan require Node, bukan dibundel.
+- `nextConfig > outputFileTracingIncludes`: Font Carlito dan PNG kop bawaan dibaca dari src/aset-cetak saat runtime (rute cetak D3/D5 dan aksi simpan PDF di halaman penjualan/proyek). Prefiks halaman baru yang merender PDF WAJIB ditambahkan di sini; tanpa itu aset tidak ikut .next/standalone dan PDF gagal hanya di produksi.
+- `nextConfig > experimental`: Formulir Peminjaman Barang mengirim sampai 3 foto HP yang sudah dikompresi di klien (maks 1 MB per foto); bawaan 1 MB terlalu kecil.
+- `nextConfig > headers`: Pengecualian SATU-SATUNYA: PDF dokumen penjualan boleh disematkan oleh halaman dari asal yang sama (kartu "Pratinjau dokumen" di halaman detail). Entri ini harus terakhir karena Next memakai nilai terakhir untuk kunci yang sama. Aman karena: (1) SAMEORIGIN dan frame-ancestors 'self' tetap menolak semua situs lain, jadi clickjacking dari luar tetap tertutup; (2) responsnya PDF, tidak punya tombol atau formulir yang bisa diklik tanpa sadar; (3) hak lihat dan akses perusahaan tetap diperiksa rute; (4) pratinjau memakai ttd=0 dan tidak mencatat log. Pola jenis ditulis lengkap supaya /cetak/contoh, /cetak/aset-bawaan, dan /cetak/proyek tidak ikut.
 
 ## prisma7.config.ts
 
-### Berkas
-
-```text
-This file was generated by Prisma, and assumes you have installed the following:
-npm install --save-dev prisma dotenv
-```
-
-### datasource > url
-
-Pada `url: process.env["DATABASE_URL_MIGRASI"] ?? process.env["DATABASE_URL"],`
-
-```text
-DATABASE_URL_MIGRASI: koneksi khusus migrasi (mis. lewat PgBouncer mode session dengan sslmode=require);
-bila kosong memakai DATABASE_URL yang sama dengan aplikasi.
-```
+- Berkas: This file was generated by Prisma, and assumes you have installed the following: npm install --save-dev prisma dotenv
+- `datasource > url`: DATABASE_URL_MIGRASI: koneksi khusus migrasi (mis. lewat PgBouncer mode session dengan sslmode=require); bila kosong memakai DATABASE_URL yang sama dengan aplikasi.
 
 ## src/app/api/sehat/route.ts
 
-### GET
-
-Pada `export async function GET() {`
-
-```text
-Cek kesehatan untuk deploy & pemantauan: aplikasi hidup dan basis data menjawab. Publik, tanpa detail apa pun.
-```
+- `GET`: Cek kesehatan untuk deploy & pemantauan: aplikasi hidup dan basis data menjawab. Publik, tanpa detail apa pun.
 
 ## src/app/api/status/route.ts
 
-### GET
-
-Pada `export async function GET() {`
-
-```text
-Dipakai titik status basis data di kaki bilah samping. Hanya untuk pengguna yang sudah masuk.
-```
+- `GET`: Dipakai titik status basis data di kaki bilah samping. Hanya untuk pengguna yang sudah masuk.
 
 ## src/app/b/[token]/route.ts
 
-### GAGAL
-
-Pada `const GAGAL = () => new Response("Terjadi kesalahan. Coba lagi.", { status: 500, headers: { "Content-Type": "t`
-
-```text
-Tautan bagi publik (D7 §3.3.13): tanpa sesi (jalur /b ada di JALUR_PUBLIK), selalu attachment, tidak diindeks.
-Aplikasi tidak menulis token ke log mana pun. Log akses reverse proxy (Caddy/Traefik) tetap mencatat URI lengkap
-/b/<token>, jadi log itu harus diperlakukan rahasia atau jalur /b disaring di sana.
-```
-
-### HEAD
-
-Pada `export async function HEAD(_request: Request, { params }: { params: Promise<{ token: string }> }) {`
-
-```text
-HEAD sendiri: tanpa ini Next menjalankan GET, yang membaca seluruh isi dan menaikkan penghitung unduhan.
-```
+- `GAGAL`: Tautan bagi publik (D7 §3.3.13): tanpa sesi (jalur /b ada di JALUR_PUBLIK), selalu attachment, tidak diindeks. Aplikasi tidak menulis token ke log mana pun. Log akses reverse proxy (Caddy/Traefik) tetap mencatat URI lengkap /b/\<token>, jadi log itu harus diperlakukan rahasia atau jalur /b disaring di sana.
+- `HEAD`: HEAD sendiri: tanpa ini Next menjalankan GET, yang membaca seluruh isi dan menaikkan penghitung unduhan.
 
 ## src/app/not-found.tsx
 
-### HalamanTidakDitemukan
-
-Pada `export default function HalamanTidakDitemukan() {`
-
-```text
-Dirender tanpa kerangka aplikasi (bisa terjadi sebelum masuk), jadi dibuat mandiri & terpusat.
-```
+- `HalamanTidakDitemukan`: Dirender tanpa kerangka aplikasi (bisa terjadi sebelum masuk), jadi dibuat mandiri & terpusat.
 
 ## src/instrumentation.ts
 
-### register
-
-Pada `export async function register() {`
-
-```text
-Dijalankan sekali saat server Next mulai. Hanya runtime Node: rekonsiliasi malam dengan dproabsent.
-```
+- `register`: Dijalankan sekali saat server Next mulai. Hanya runtime Node: rekonsiliasi malam dengan dproabsent.
 
 ## src/lib/ai/kimi.ts
 
-### BATAS_WAKTU_MS
-
-Pada `const BATAS_WAKTU_MS = 20_000, BATAS_KELUARAN = 700, SERENTAK = 3, TUNGGU_GILIRAN_MS = 4_000;`
-
-```text
-Sambungan ke Kimi lewat jembatan bergaya OpenAI. Hanya untuk server: alamat dan kuncinya dibaca dari KIMI_URL dan
-KIMI_KUNCI, dan tanpa keduanya Leo berjalan tanpa AI. Isi percakapan dan isi balasan tidak pernah ditulis ke log.
-```
-
-### PermintaanKimi
-
-Pada `export type PermintaanKimi = { sistem: string; pengguna: string; nama: string; skema: object;`
-
-```text
-Dibatalkan penanya, misalnya halamannya ditutup.
-```
-
-### Keadaan
-
-Pada `type Keadaan = { jalan: number; antre: (() => void)[]; gagal: number; jedaSampai: number };`
-
-```text
-Disimpan di globalThis supaya berkas yang dimuat di beberapa bundel tetap memakai satu hitungan.
-```
-
-### ambilTempat
-
-Pada `function ambilTempat(batal?: AbortSignal): Promise<boolean> {`
-
-```text
-Mengambil satu dari tiga tempat. false bila sampai batas tunggu belum ada yang kosong.
-```
-
-### ambilTempat > maju
-
-Pada `selesai(true);`
-
-```text
-tempatnya diserahkan langsung oleh lepasTempat
-```
-
-### sekali > data
-
-Pada `const data = (await balasan.json()) as { choices?: { finish_reason?: string; message?: { content?: unknown } }`
-
-```text
-reasoning_content sengaja tidak dibaca
-```
-
-### tanyaKimi
-
-Pada `export async function tanyaKimi(p: PermintaanKimi): Promise<HasilKimi> {`
-
-```text
-Satu panggilan, paling lama 20 detik termasuk satu kali coba ulang untuk galat sementara.
-```
-
-Pada `if (!kimiAktif() || Date.now() < keadaan.jedaSampai) return { ok: false, sebab: "mati" };`
-
-```text
-Sesudah tiga kegagalan beruntun Kimi tidak dipanggil semenit, supaya orang tidak menunggu 20 detik setiap bertanya.
-```
-
-Pada `if (p.batal?.aborted) return { ok: false, sebab: "batal" };`
-
-```text
-pembatalan oleh penanya bukan kegagalan Kimi
-```
+- `BATAS_WAKTU_MS`: Sambungan ke Kimi lewat jembatan bergaya OpenAI. Hanya untuk server: alamat dan kuncinya dibaca dari KIMI_URL dan KIMI_KUNCI, dan tanpa keduanya Leo berjalan tanpa AI. Isi percakapan dan isi balasan tidak pernah ditulis ke log.
+- `PermintaanKimi`: Dibatalkan penanya, misalnya halamannya ditutup.
+- `Keadaan`: Disimpan di globalThis supaya berkas yang dimuat di beberapa bundel tetap memakai satu hitungan.
+- `ambilTempat`: Mengambil satu dari tiga tempat. false bila sampai batas tunggu belum ada yang kosong.
+- `ambilTempat > maju`: tempatnya diserahkan langsung oleh lepasTempat
+- `sekali > data`: reasoning_content sengaja tidak dibaca
+- `tanyaKimi`: Satu panggilan, paling lama 20 detik termasuk satu kali coba ulang untuk galat sementara.
+- `tanyaKimi`: Sesudah tiga kegagalan beruntun Kimi tidak dipanggil semenit, supaya orang tidak menunggu 20 detik setiap bertanya.
+- `tanyaKimi`: pembatalan oleh penanya bukan kegagalan Kimi
 
 ## src/lib/ai/samarkan.ts
 
-### Berkas
-
-```text
-Menyaring data pribadi sebelum keluar dari server. Panduan tidak pernah membutuhkan nilai aslinya, jadi lebih baik
-kebanyakan menyamarkan daripada kurang.
-- Pesan yang menyentuh sandi, PIN, OTP, token, login, atau masuk akun tidak pernah dikirim (menyentuhSandi).
-- Telepon, rekening, NIK, NPWP, dan email disamarkan, kecuali tanggal dan nominal uang yang jelas (samarkan).
-Batas yang diterima: sandi berupa kata biasa tanpa petunjuk apa pun tidak bisa dikenali.
-```
-
-### angkaBiasa
-
-Pada `function angkaBiasa(c: string): string {`
-
-```text
----------- menyamakan tulisan ----------
-```
-
-Pada `function angkaBiasa(c: string): string {`
-
-```text
-Angka dari aksara lain (misalnya Arab) menjadi 0 sampai 9. Tiap blok angka Unicode berisi sepuluh kode berurutan.
-```
-
-### samakan
-
-Pada `const samakan = (teks: string) =>`
-
-```text
-NFKC menyamakan angka lebar penuh, aksen dan karakter tak terlihat dibuang, huruf Yunani dan Kiril yang mirip disamakan.
-```
-
-### RAHASIA
-
-Pada `const RAHASIA = /^(?:kata)?(?:sandi|sndi|sandhi|pa?s+wo*r*d|pas+wo*r+d?|pas+wrod|pas+word|pas+w?o?r?t|pas+wd|p`
-
-```text
----------- sandi, PIN, OTP, token ----------
-```
-
-### RAHASIA_FRASA
-
-Pada `const RAHASIA_FRASA = /\b(?:kata ?(?:kunci|sndi|sand[iy]|rahasia)|kunci (?:api|akses|rahasia|masuk|akun)|(?:ko`
-
-```text
-Dua kata yang bersama-sama berarti rahasia, sesudah tulisan disamakan.
-```
-
-### AMAN
-
-Pada `const AMAN = himpun(`
-
-```text
-Kata yang boleh berada di kalimat tentang sandi. Kata lain dianggap mungkin sandinya.
-```
-
-### BISA_NILAI
-
-Pada `const BISA_NILAI = himpun("hari bulan minggu kemarin besok lusa sekarang sebelah posisi daerah letak panduan f`
-
-```text
-Kata umum di pencarian panduan, tetapi wajar juga dipakai sebagai sandi.
-```
-
-### BUKAN_RAHASIA
-
-Pada `const BUKAN_RAHASIA = /\b(?:token (?:listrik|pln)|(?:beli|bayar) token)\b/g;`
-
-```text
-Benda yang memakai kata yang sama tetapi bukan rahasia.
-```
-
-### satukanEjaan
-
-Pada `const satukanEjaan = (s: string) => s.replace(/(?<![\p{L}\p{N}])\p{L}(?:[\s._*-]{1,3}\p{L}(?![\p{L}\p{N}])){2,`
-
-```text
-Huruf yang dieja terpisah ("p i n", "s.a.n.d.i") disatukan.
-```
-
-### BAGIAN_SANDI
-
-Pada `const BAGIAN_SANDI = /sandi(?!ng|wara)|sndi|sandhi|pas+ ?wo?r|pas+w|pas+ ?(?:kod|code|phrase)|psw|pwd|kredensi`
-
-```text
-Dicari sebagai bagian kata, jadi akhiran daerah dan kata yang menempel ("sandine", "passwordnyasemangka") ikut kena.
-```
-
-### HAMPIR_SANDI
-
-Pada `const HAMPIR_SANDI = /\b(?:s[a-z]ndi|sa[a-z]di|san[a-z]i|sand[a-z]|sanid|sadni|asndi)(?:nya|ku|mu|ne|na)?\b/g;`
-
-```text
-Salah ketik satu huruf dari "sandi": sansi, sandk, sandu.
-```
-
-### menyentuhSandi
-
-Pada `export function menyentuhSandi(teks: string): "sandi" | "masuk" | null {`
-
-```text
-"sandi" bila pesan menyebut rahasianya, "masuk" bila hanya soal masuk akun. Keduanya tidak pernah dikirim ke Kimi.
-```
-
-### memuatRahasia
-
-Pada `export function memuatRahasia(teks: string): boolean {`
-
-```text
-true bila pesan yang menyentuh sandi mungkin memuat nilainya, jadi penulisnya perlu diingatkan.
-```
-
-Pada `if (/\b(log ?in|masuk|akun|user ?(name|id)?|username)\b/.test(s) && /(?<![\p{L}\p{N}])(?=\S*\p{L})(?=\S*\d)[^\`
-
-```text
-akun yang ditulis bersama kata campuran: "login pake budi mawar99"
-```
-
-Pada `if (/\d/.test(s.replace(/\S+/g, (k) => (/^[^\d]*$/.test(k) || (menyebutRahasia(k) && /^[a-z@$!|0-9]+$/.test(k)`
-
-```text
-satu kata campuran seperti "pin4821" atau "sandi:mawar" dibaca sebagai sebutan dan nilainya
-```
-
-Pada `if (kata.some((k) => !menyebutRahasia(k) && BAGIAN_SANDI.test(k))) return true;`
-
-```text
-"sandinyasemangka": nilainya menempel di sebutannya
-```
-
-### memuatRahasia > SELIP
-
-Pada `const SELIP = /^(saya|aku|ku|gue|gua|gw|kami|itu|tuh|ini|adalah|nya|yang)$/;`
-
-```text
-"sandi mawar ditolak", "sandiku itu mawar": kata yang tidak lazim tepat sesudah sebutannya
-```
-
-### memuatRahasia
-
-Pada `return kata.some((k, i) => {`
-
-```text
-"sandinya admin", "sandiku adalah masuk", "ganti sandi jadi lama": nilainya kata biasa
-```
-
-### SATUAN
-
-Pada `const SATUAN = "nol|kosong|sebelas|sepuluh|satu|dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan|semblan|`
-
-```text
----------- telepon, rekening, NIK, NPWP, email ----------
-```
-
-### SELA
-
-Pada `const SELA = "(?:strip|setrip|garis|min|minus|titik|spasi|dash|dot|koma|lalu|terus|trus|dan|per|plus|x)";`
-
-```text
-Kata yang biasa diselipkan saat mengeja nomor.
-```
-
-### LUAR_KATA
-
-Pada `const LUAR_KATA = "[^a-z0-9\\ue000-\\uf8ff]";`
-
-```text
-Pemisah apa pun, kecuali tanda pengganti tanggal dan nominal (area pakai pribadi Unicode, dibuang dari masukan).
-```
-
-### POLA
-
-Pada `[/(?<![\p{L}\p{N}])(?:gh[opsu]|glpat|sk|pk|rk|xox[abp]|AKIA)[_-]?\w{6,}/gu, "[disamarkan]"],`
-
-```text
-awalan kunci layanan yang umum
-```
-
-Pada `[/[A-Za-z0-9+/_=-]{24,}/g, "[disamarkan]"],`
-
-```text
-token, base64, dan kata campuran huruf, angka, dan simbol
-```
-
-### BOLEH
-
-Pada `` `(?<![a-z0-9])rp\\.?\\s?(?:[1-9]\\d{0,2}(?:[.,]\\d{3}){1,4}|[1-9]\\d{0,8})(?:,\\d{2}|,-)?${TEPI_KANAN}`, ``
-
-```text
-Rp di depan: berkelompok tiga angka, atau paling banyak sembilan angka dan tidak diawali nol
-```
-
-### NOMOR
-
-Pada `const NOMOR = /\b(?:no|nomor|nomer|nmr|norek|rek|rekening|telp|telpon|telepon|tlp|hp|wa|whatsapp|nik|ktp|npwp|`
-
-```text
-Angka sesudah kata ini tidak pernah dianggap tanggal atau nominal.
-```
-
-### KODE
-
-Pada `const KODE = /(\bkode(?:nya)?\b(?:[^\p{L}\p{N}\n]+(?:\p{L}+|\d{1,2})){0,3}[^\p{L}\p{N}\n]+)\d{3,}/giu;`
-
-```text
-"kode sms 5521" dan "kode akun 5101" sama bentuknya, jadi angkanya ditutup dan sisanya tetap terkirim.
-```
-
-### samarkan
-
-Pada `export function samarkan(teks: string): string {`
-
-```text
-Menyamarkan satu pesan. Pesan yang mungkin memuat sandi ditutup seluruhnya.
-```
-
-Pada `s = s.replace(/(?<![\p{L}\p{N}.,/-])0\d{2,}(?![\p{L}\p{N}])/gu, "[nomor]");`
-
-```text
-"0812" saja sudah potongan nomor telepon, dan potongan di sebelah nomor yang sudah ditutup biasanya sambungannya
-```
-
-### rentangBoleh
-
-Pada `function rentangBoleh(kecil: string): [number, number][] {`
-
-```text
-Rentang tanggal dan nominal yang boleh tetap terbaca.
-```
-
-### samarkanDeret > simpan
-
-Pada `const simpan: string[] = [], kecil = s.toLowerCase();`
-
-```text
-tanggal dan nominal ditutup dulu dengan tanda yang bukan huruf atau angka, supaya tidak menyambung dengan deret di sebelahnya
-```
-
-### samarkanDeret > boleh
-
-Pada `const boleh = kecil.length === s.length ? rentangBoleh(kecil) : [];`
-
-```text
-huruf yang berubah panjang saat dikecilkan membuat posisi tidak cocok, jadi tanpa pengecualian
-```
-
-### samarkanDeret > rendah
-
-Pada `const rendah = x.toLowerCase().length === x.length ? x.toLowerCase() : x;`
-
-```text
-pencarian memakai huruf kecil; panjangnya sama sehingga posisinya bisa dipakai di teks asli
-```
-
-### sisaAngka
-
-Pada `function sisaAngka(s: string): number {`
-
-```text
-Banyaknya angka dari potongan tiga angka atau lebih, di luar tanggal, nominal, dan tahun.
-```
-
-### tanpaPertanyaan
-
-Pada `export function tanpaPertanyaan(teks: string): boolean {`
-
-```text
-Pesan yang tidak menyisakan pertanyaan: satu kata, atau hanya angka dan kata angka. Tidak ada gunanya dikirim.
-```
+- Berkas: Menyaring data pribadi sebelum keluar dari server. Panduan tidak pernah membutuhkan nilai aslinya, jadi lebih baik kebanyakan menyamarkan daripada kurang.
+
+  - Pesan yang menyentuh sandi, PIN, OTP, token, login, atau masuk akun tidak pernah dikirim (menyentuhSandi).
+  - Telepon, rekening, NIK, NPWP, dan email disamarkan, kecuali tanggal dan nominal uang yang jelas (samarkan).
+
+  Batas yang diterima: sandi berupa kata biasa tanpa petunjuk apa pun tidak bisa dikenali.
+- `angkaBiasa`: ---------- menyamakan tulisan ----------
+- `angkaBiasa`: Angka dari aksara lain (misalnya Arab) menjadi 0 sampai 9. Tiap blok angka Unicode berisi sepuluh kode berurutan.
+- `samakan`: NFKC menyamakan angka lebar penuh, aksen dan karakter tak terlihat dibuang, huruf Yunani dan Kiril yang mirip disamakan.
+- `RAHASIA`: ---------- sandi, PIN, OTP, token ----------
+- `RAHASIA_FRASA`: Dua kata yang bersama-sama berarti rahasia, sesudah tulisan disamakan.
+- `AMAN`: Kata yang boleh berada di kalimat tentang sandi. Kata lain dianggap mungkin sandinya.
+- `BISA_NILAI`: Kata umum di pencarian panduan, tetapi wajar juga dipakai sebagai sandi.
+- `BUKAN_RAHASIA`: Benda yang memakai kata yang sama tetapi bukan rahasia.
+- `satukanEjaan`: Huruf yang dieja terpisah ("p i n", "s.a.n.d.i") disatukan.
+- `BAGIAN_SANDI`: Dicari sebagai bagian kata, jadi akhiran daerah dan kata yang menempel ("sandine", "passwordnyasemangka") ikut kena.
+- `HAMPIR_SANDI`: Salah ketik satu huruf dari "sandi": sansi, sandk, sandu.
+- `menyentuhSandi`: "sandi" bila pesan menyebut rahasianya, "masuk" bila hanya soal masuk akun. Keduanya tidak pernah dikirim ke Kimi.
+- `memuatRahasia`: true bila pesan yang menyentuh sandi mungkin memuat nilainya, jadi penulisnya perlu diingatkan.
+- `memuatRahasia`: akun yang ditulis bersama kata campuran: "login pake budi mawar99"
+- `memuatRahasia`: satu kata campuran seperti "pin4821" atau "sandi:mawar" dibaca sebagai sebutan dan nilainya
+- `memuatRahasia`: "sandinyasemangka": nilainya menempel di sebutannya
+- `memuatRahasia > SELIP`: "sandi mawar ditolak", "sandiku itu mawar": kata yang tidak lazim tepat sesudah sebutannya
+- `memuatRahasia`: "sandinya admin", "sandiku adalah masuk", "ganti sandi jadi lama": nilainya kata biasa
+- `SATUAN`: ---------- telepon, rekening, NIK, NPWP, email ----------
+- `SELA`: Kata yang biasa diselipkan saat mengeja nomor.
+- `LUAR_KATA`: Pemisah apa pun, kecuali tanda pengganti tanggal dan nominal (area pakai pribadi Unicode, dibuang dari masukan).
+- `POLA`: awalan kunci layanan yang umum
+- `POLA`: token, base64, dan kata campuran huruf, angka, dan simbol
+- `BOLEH`: Rp di depan: berkelompok tiga angka, atau paling banyak sembilan angka dan tidak diawali nol
+- `NOMOR`: Angka sesudah kata ini tidak pernah dianggap tanggal atau nominal.
+- `KODE`: "kode sms 5521" dan "kode akun 5101" sama bentuknya, jadi angkanya ditutup dan sisanya tetap terkirim.
+- `samarkan`: Menyamarkan satu pesan. Pesan yang mungkin memuat sandi ditutup seluruhnya.
+- `samarkan`: "0812" saja sudah potongan nomor telepon, dan potongan di sebelah nomor yang sudah ditutup biasanya sambungannya
+- `rentangBoleh`: Rentang tanggal dan nominal yang boleh tetap terbaca.
+- `samarkanDeret > simpan`: tanggal dan nominal ditutup dulu dengan tanda yang bukan huruf atau angka, supaya tidak menyambung dengan deret di sebelahnya
+- `samarkanDeret > boleh`: huruf yang berubah panjang saat dikecilkan membuat posisi tidak cocok, jadi tanpa pengecualian
+- `samarkanDeret > rendah`: pencarian memakai huruf kecil; panjangnya sama sehingga posisinya bisa dipakai di teks asli
+- `sisaAngka`: Banyaknya angka dari potongan tiga angka atau lebih, di luar tanggal, nominal, dan tahun.
+- `tanpaPertanyaan`: Pesan yang tidak menyisakan pertanyaan: satu kata, atau hanya angka dan kata angka. Tidak ada gunanya dikirim.
 
 ## src/lib/ajukanPerubahan.ts
 
-### Tx
-
-Pada `type Tx = Prisma.TransactionClient;`
-
-```text
-Membuat pengajuan perubahan ke Pemilik (lihat src/lib/pengajuanPerubahan.ts). Dipanggil formulir asalnya (Data Induk
-Barang, Tutup Buku, Katalog Biaya) di transaksinya sendiri, sesudah formulir itu memastikan pengguna wajib mengajukan
-(wajibPengajuan). Pengajuan lahir MENUNGGU, tercatat di log aktivitas sebagai AJUKAN, dan Pemilik diberi notifikasi
-lewat beritahuPersetujuan yang sama dengan dokumen lain.
-```
-
-### galatUnik
-
-Pada `function galatUnik(e: unknown): boolean {`
-
-```text
-Galat unik Prisma (P2002), termasuk indeks unik parsial pengajuan menunggu yang dibaca adapter sebagai 23505.
-```
-
-### pesanGanda
-
-Pada `function pesanGanda(ada: { nomor: string; jenis: JenisPengajuanPerubahan; sasaran: string; tahun: number | nul`
-
-```text
-Pesan pengajuan ganda: menyebut pengajuan yang masih menunggu beserta nilainya.
-```
-
-### buatPengajuanPerubahan
-
-Pada `export async function buatPengajuanPerubahan(tx: Tx, pengguna: PenggunaSesi, isi: IsiPengajuan): Promise<{ id:`
-
-```text
-Menyimpan pengajuan MENUNGGU, mencatat log AJUKAN, dan memberi tahu Pemilik. Pengajuan ganda (masih ada yang
-MENUNGGU untuk barang atau tahun yang sama) ditolak dengan pesan yang menyebut pengajuan itu; dua kiriman serentak
-dijaga indeks unik parsial, jadi yang kalah mendapat pesan yang sama.
-```
-
-### buatPengajuanPerubahan > sasaranAda
-
-Pada `const sasaranAda: Prisma.PengajuanPerubahanWhereInput =`
-
-```text
-satu pengajuan menunggu per sasaran: barang (Harga Minimum), tahun buku, atau item Katalog Biaya per jenis perubahan
-```
-
-### buatPengajuanPerubahan > kosongTeks
-
-Pada `const kosongTeks = { teksLama: null, teksBaru: null };`
-
-```text
-Katalog Biaya global seperti kategori anggaran, jadi pengajuannya milik perusahaan utama (sama dengan tahun buku)
-```
-
-### buatPengajuanPerubahan
-
-Pada `await tx.$executeRawUnsafe("SAVEPOINT pengajuan_perubahan");`
-
-```text
-SAVEPOINT: pelanggaran indeks unik membatalkan transaksi Postgres; dengan savepoint pesannya bisa diganti tanpa
-kehilangan pesan pengajuan yang menang balapan
-```
-
-Pada `throw new Error(menang ? pesanGanda(menang) : "Nomor pengajuan bentrok dengan kiriman lain. Simpan sekali lagi`
-
-```text
-tanpa pengajuan menunggu yang bentrok, yang bentrok adalah nomor AJU dengan kiriman lain di detik yang sama
-```
+- `Tx`: Membuat pengajuan perubahan ke Pemilik (lihat src/lib/pengajuanPerubahan.ts). Dipanggil formulir asalnya (Data Induk Barang, Tutup Buku, Katalog Biaya) di transaksinya sendiri, sesudah formulir itu memastikan pengguna wajib mengajukan (wajibPengajuan). Pengajuan lahir MENUNGGU, tercatat di log aktivitas sebagai AJUKAN, dan Pemilik diberi notifikasi lewat beritahuPersetujuan yang sama dengan dokumen lain.
+- `galatUnik`: Galat unik Prisma (P2002), termasuk indeks unik parsial pengajuan menunggu yang dibaca adapter sebagai 23505.
+- `pesanGanda`: Pesan pengajuan ganda: menyebut pengajuan yang masih menunggu beserta nilainya.
+- `buatPengajuanPerubahan`: Menyimpan pengajuan MENUNGGU, mencatat log AJUKAN, dan memberi tahu Pemilik. Pengajuan ganda (masih ada yang MENUNGGU untuk barang atau tahun yang sama) ditolak dengan pesan yang menyebut pengajuan itu; dua kiriman serentak dijaga indeks unik parsial, jadi yang kalah mendapat pesan yang sama.
+- `buatPengajuanPerubahan > sasaranAda`: satu pengajuan menunggu per sasaran: barang (Harga Minimum), tahun buku, atau item Katalog Biaya per jenis perubahan
+- `buatPengajuanPerubahan > kosongTeks`: Katalog Biaya global seperti kategori anggaran, jadi pengajuannya milik perusahaan utama (sama dengan tahun buku)
+- `buatPengajuanPerubahan`: SAVEPOINT: pelanggaran indeks unik membatalkan transaksi Postgres; dengan savepoint pesannya bisa diganti tanpa kehilangan pesan pengajuan yang menang balapan
+- `buatPengajuanPerubahan`: tanpa pengajuan menunggu yang bentrok, yang bentrok adalah nomor AJU dengan kiriman lain di detik yang sama
 
 ## src/lib/aksi/pengaturan.ts
 
-### pastikanAkunPemetaanBersama
-
-Pada `async function pastikanAkunPemetaanBersama(daftarAkunId: string[]): Promise<void> {`
-
-```text
-Pemetaan akun (standar dan tambahan) berlaku untuk semua perusahaan, jadi hanya akun bersama yang boleh dipilih.
-Akun milik satu perusahaan akan ditolak catatJurnal saat dipakai dokumen perusahaan lain (KONTRAK-TAMBAHAN P19,
-pasangan aturan ganti pemilik akun di dataInduk.ts).
-```
-
-### simpanPemetaanAkun
-
-Pada `if (pendapatanLainId) {`
-
-```text
-Pendapatan Lain-lain adalah KELOMPOK akun pendapatan (seluruh keturunannya dikecualikan dari omzet)
-```
-
-### simpanPemetaanAkunFormulir
-
-Pada `export async function simpanPemetaanAkunFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {`
-
-```text
----------- Varian untuk <FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
-```
-
-### terapkanBaganAkun
-
-Pada `export async function terapkanBaganAkun() {`
-
-```text
----------- Bagan Akun Standar EO/WO ----------
-```
-
-Pada `export async function terapkanBaganAkun() {`
-
-```text
-Membuat akun standar yang belum ada (idempoten), pemetaan akun bila belum diatur, plus data induk flagship (jasa
-tiket/sponsor/booth, Pelanggan Umum), lalu kategori anggaran proyek bawaan dan pemetaan akunnya (D5 §8 no. 23).
-```
-
-Pada `await terapkanKategoriAnggaranBawaan(db, { akunBaru: hasil.idDibuat });`
-
-```text
-akun standar yang baru dibuat tetap dipetakan walaupun kategori bawaannya sudah ada (tinjauan P36 S1)
-```
-
-### bacaTahunBuku
-
-Pada `function bacaTahunBuku(nilai: string): number | null {`
-
-```text
----------- Pengaturan umum (semua perusahaan) ----------
-```
-
-Pada `function bacaTahunBuku(nilai: string): number | null {`
-
-```text
-Kosong = mengikuti tahun kalender.
-```
-
-### gantiTahunBuku
-
-Pada `export async function gantiTahunBuku(dataFormulir: FormData) {`
-
-```text
-Ganti tahun buku yang dibuka (dipakai dari kartu perusahaan di sidebar).
-```
-
-### simpanPengaturanUmum
-
-Pada `export async function simpanPengaturanUmum(dataFormulir: FormData) {`
-
-```text
-Pengaturan umum yang berlaku untuk semua perusahaan (D1 §6.2): tahun buku dan alur persetujuan, keduanya hanya di
-baris "default". Menggantikan simpanPengaturanPerusahaan lama; nama, pajak, dan akun pajak tiap perusahaan
-(termasuk utama, baris "default") disimpan lewat ubahPerusahaan di aksi/perusahaan.ts.
-```
-
-### simpanPengaturanUmum > wajibPersetujuan
-
-Pada `const wajibPersetujuan = dataFormulir.get("wajibPersetujuan") === "on";`
-
-```text
-Alur persetujuan maker-checker: dimatikan berarti dokumen langsung dibukukan tanpa pemeriksa
-```
-
-### bacaKunci
-
-Pada `function bacaKunci(label: string): string {`
-
-```text
----------- Pemetaan akun tambahan (peran buatan pengguna, mis. Prive) ----------
-```
+- `pastikanAkunPemetaanBersama`: Pemetaan akun (standar dan tambahan) berlaku untuk semua perusahaan, jadi hanya akun bersama yang boleh dipilih. Akun milik satu perusahaan akan ditolak catatJurnal saat dipakai dokumen perusahaan lain (KONTRAK-TAMBAHAN P19, pasangan aturan ganti pemilik akun di dataInduk.ts).
+- `simpanPemetaanAkun`: Pendapatan Lain-lain adalah KELOMPOK akun pendapatan (seluruh keturunannya dikecualikan dari omzet)
+- `simpanPemetaanAkunFormulir`: ---------- Varian untuk \<FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
+- `terapkanBaganAkun`: ---------- Bagan Akun Standar EO/WO ----------
+- `terapkanBaganAkun`: Membuat akun standar yang belum ada (idempoten), pemetaan akun bila belum diatur, plus data induk flagship (jasa tiket/sponsor/booth, Pelanggan Umum), lalu kategori anggaran proyek bawaan dan pemetaan akunnya (D5 §8 no. 23).
+- `terapkanBaganAkun`: akun standar yang baru dibuat tetap dipetakan walaupun kategori bawaannya sudah ada (tinjauan P36 S1)
+- `bacaTahunBuku`: ---------- Pengaturan umum (semua perusahaan) ----------
+- `bacaTahunBuku`: Kosong = mengikuti tahun kalender.
+- `gantiTahunBuku`: Ganti tahun buku yang dibuka (dipakai dari kartu perusahaan di sidebar).
+- `simpanPengaturanUmum`: Pengaturan umum yang berlaku untuk semua perusahaan (D1 §6.2): tahun buku dan alur persetujuan, keduanya hanya di baris "default". Menggantikan simpanPengaturanPerusahaan lama; nama, pajak, dan akun pajak tiap perusahaan (termasuk utama, baris "default") disimpan lewat ubahPerusahaan di aksi/perusahaan.ts.
+- `simpanPengaturanUmum > wajibPersetujuan`: Alur persetujuan maker-checker: dimatikan berarti dokumen langsung dibukukan tanpa pemeriksa
+- `bacaKunci`: ---------- Pemetaan akun tambahan (peran buatan pengguna, mis. Prive) ----------
 
 ## src/lib/batasMasuk.ts
 
-### JENDELA_MS
+- `JENDELA_MS`: Pembatas laju masuk (anti brute-force/credential-stuffing/password-spraying). Berbasis basis data (tabel PercobaanMasuk) supaya tetap berlaku lintas instance (penghitung in-memory tidak cukup kalau app jalan di banyak instance).
 
-Pada `const JENDELA_MS = 15 * 60 * 1000;`
+  Dua kunci sekaligus:
 
-```text
-Pembatas laju masuk (anti brute-force/credential-stuffing/password-spraying).
-Berbasis basis data (tabel PercobaanMasuk) supaya tetap berlaku lintas instance
-(penghitung in-memory tidak cukup kalau app jalan di banyak instance).
+  - per AKUN (namaPengguna): mencegah brute-force satu akun tertentu.
+  - per IP: mencegah password-spraying/credential-stuffing dari satu sumber ke banyak akun.
 
-Dua kunci sekaligus:
-- per AKUN (namaPengguna): mencegah brute-force satu akun tertentu.
-- per IP: mencegah password-spraying/credential-stuffing dari satu sumber ke banyak akun.
-
-Setelah ambang tercapai, akses dikunci dengan backoff eksponensial (makin sering gagal,
-makin lama menunggu) sampai kegagalan lama keluar dari jendela pengamatan.
-```
-
-Pada `const JENDELA_MS = 15 * 60 * 1000;`
-
-```text
-Jendela pengamatan kegagalan (mundur dari sekarang).
-```
-
-Pada `const JENDELA_MS = 15 * 60 * 1000;`
-
-```text
-15 menit
-```
-
-### BATAS_AKUN
-
-Pada `const BATAS_AKUN = 5;`
-
-```text
-Kegagalan per akun sebelum dikunci.
-```
-
-### BATAS_IP
-
-Pada `const BATAS_IP = 20;`
-
-```text
-Kegagalan per IP (lintas akun) sebelum dikunci; lebih longgar agar IP kantor/NAT bersama tidak mudah terkunci.
-```
-
-### BACKOFF_DASAR_MS
-
-Pada `const BACKOFF_DASAR_MS = 60 * 1000;`
-
-```text
-Lama kunci dasar begitu ambang tercapai.
-```
-
-Pada `const BACKOFF_DASAR_MS = 60 * 1000;`
-
-```text
-1 menit
-```
-
-### BACKOFF_MAKS_MS
-
-Pada `const BACKOFF_MAKS_MS = JENDELA_MS;`
-
-```text
-Batas atas lama kunci (= panjang jendela).
-```
-
-### DELAY_PER_GAGAL_MS
-
-Pada `const DELAY_PER_GAGAL_MS = 250;`
-
-```text
-Delay progresif kecil pada tiap kegagalan (di bawah ambang) untuk memperlambat percobaan beruntun.
-```
-
-### BATAS_ATUR_ULANG_IP
-
-Pada `const BATAS_ATUR_ULANG_IP = 5;`
-
-```text
-Permintaan "lupa kata sandi" per IP dalam satu jendela sebelum ditolak (cegah banjir/DoS dari satu sumber).
-```
-
-### PRAKUNCI_ATUR_ULANG
-
-Pada `const PRAKUNCI_ATUR_ULANG = "atur-ulang:";`
-
-```text
-Awalan kunci IP khusus permintaan atur ulang, agar penghitungnya terpisah dari lockout masuk.
-```
-
-### bacaIpKlien
-
-Pada `export async function bacaIpKlien(): Promise<string> {`
-
-```text
-Ambil IP klien dari header proxy jatuh ke penanda generik bila tak ada.
-```
-
-### terkunci
-
-Pada `async function terkunci(where: { namaPengguna: string } | { ip: string }, batas: number): Promise<boolean> {`
-
-```text
-Terkunci bila jumlah kegagalan dalam jendela ≥ ambang DAN backoff sejak kegagalan terakhir belum lewat.
-```
-
-### pastikanBolehCoba
-
-Pada `export async function pastikanBolehCoba(namaPengguna: string, ip: string): Promise<void> {`
-
-```text
-Lempar galat generik bila akun ATAU IP sedang terkunci. Dipanggil sebelum verifikasi kata sandi.
-```
-
-### catatKegagalanMasuk
-
-Pada `export async function catatKegagalanMasuk(namaPengguna: string, ip: string): Promise<void> {`
-
-```text
-Catat satu kegagalan, bersihkan catatan lama, lalu tahan sejenak (delay progresif).
-```
-
-### resetPercobaanMasuk
-
-Pada `export async function resetPercobaanMasuk(namaPengguna: string): Promise<void> {`
-
-```text
-Bersihkan kegagalan akun setelah berhasil masuk (kunci per akun langsung pulih).
-```
-
-### lajuAturUlangTerlampaui
-
-Pada `export async function lajuAturUlangTerlampaui(ip: string): Promise<boolean> {`
-
-```text
-Batasi laju permintaan "lupa kata sandi" per IP. Memakai tabel PercobaanMasuk yang sama,
-tetapi IP diberi awalan agar penghitungnya TERPISAH dari lockout masuk (permintaan atur ulang
-tidak ikut mengunci login, dan sebaliknya). Mengembalikan true bila permintaan harus ditolak
-karena sudah melebihi ambang dalam jendela berjalan.
-```
+  Setelah ambang tercapai, akses dikunci dengan backoff eksponensial (makin sering gagal, makin lama menunggu) sampai kegagalan lama keluar dari jendela pengamatan.
+- `JENDELA_MS`: Jendela pengamatan kegagalan (mundur dari sekarang).
+- `JENDELA_MS`: 15 menit
+- `BATAS_AKUN`: Kegagalan per akun sebelum dikunci.
+- `BATAS_IP`: Kegagalan per IP (lintas akun) sebelum dikunci; lebih longgar agar IP kantor/NAT bersama tidak mudah terkunci.
+- `BACKOFF_DASAR_MS`: Lama kunci dasar begitu ambang tercapai.
+- `BACKOFF_DASAR_MS`: 1 menit
+- `BACKOFF_MAKS_MS`: Batas atas lama kunci (= panjang jendela).
+- `DELAY_PER_GAGAL_MS`: Delay progresif kecil pada tiap kegagalan (di bawah ambang) untuk memperlambat percobaan beruntun.
+- `BATAS_ATUR_ULANG_IP`: Permintaan "lupa kata sandi" per IP dalam satu jendela sebelum ditolak (cegah banjir/DoS dari satu sumber).
+- `PRAKUNCI_ATUR_ULANG`: Awalan kunci IP khusus permintaan atur ulang, agar penghitungnya terpisah dari lockout masuk.
+- `bacaIpKlien`: Ambil IP klien dari header proxy jatuh ke penanda generik bila tak ada.
+- `terkunci`: Terkunci bila jumlah kegagalan dalam jendela ≥ ambang DAN backoff sejak kegagalan terakhir belum lewat.
+- `pastikanBolehCoba`: Lempar galat generik bila akun ATAU IP sedang terkunci. Dipanggil sebelum verifikasi kata sandi.
+- `catatKegagalanMasuk`: Catat satu kegagalan, bersihkan catatan lama, lalu tahan sejenak (delay progresif).
+- `resetPercobaanMasuk`: Bersihkan kegagalan akun setelah berhasil masuk (kunci per akun langsung pulih).
+- `lajuAturUlangTerlampaui`: Batasi laju permintaan "lupa kata sandi" per IP. Memakai tabel PercobaanMasuk yang sama, tetapi IP diberi awalan agar penghitungnya TERPISAH dari lockout masuk (permintaan atur ulang tidak ikut mengunci login, dan sebaliknya). Mengembalikan true bila permintaan harus ditolak karena sudah melebihi ambang dalam jendela berjalan.
 
 ## src/lib/db.ts
 
-### ca
-
-Pada `const ca = process.env.DB_SSL_CA?.replace(/\\n/g, "\n").trim();`
-
-```text
-Pool koneksi pg: bawaan 10; naikkan lewat DB_POOL_MAX bila satu proses melayani banyak pengguna serentak
-(batas atas PostgreSQL max_connections dikurangi cadangan; tiap proses Next punya pool sendiri).
-DB_SSL_CA: isi PEM sertifikat server (PgBouncer) supaya TLS diverifikasi ketat (pinned), bukan sekadar terenkripsi.
-```
+- `ca`: Pool koneksi pg: bawaan 10; naikkan lewat DB_POOL_MAX bila satu proses melayani banyak pengguna serentak (batas atas PostgreSQL max_connections dikurangi cadangan; tiap proses Next punya pool sendiri). DB_SSL_CA: isi PEM sertifikat server (PgBouncer) supaya TLS diverifikasi ketat (pinned), bukan sekadar terenkripsi.
 
 ## src/lib/flagshipStandar.ts
 
-### Klien
-
-Pada `type Klien = PrismaClient | Prisma.TransactionClient;`
-
-```text
-Data induk standar program flagship (tiket, sponsor, tenant) + "Pelanggan Umum" untuk rekap tiket ritel.
-Idempoten: hanya membuat yang kodenya belum ada; harga jual dibiarkan 0 supaya diisi pemilik.
-Diterapkan bersama Bagan Akun Standar (seed, skrip siapkan-produksi, tombol Terapkan di Pengaturan).
-```
-
-### terapkanDataFlagship
-
-Pada `if (!akun) continue;`
-
-```text
-bagan akun standar belum diterapkan
-```
-
-Pada `await klien.barang.create({ data: { kode: j.kode, nama: j.nama, jenis: "JASA", satuan: j.satuan, hargaBeli: 0,`
-
-```text
-jasa flagship generik dipakai bersama semua perusahaan (perusahaanId null, D1 §8.2 dan DESAIN.md M-6)
-```
+- `Klien`: Data induk standar program flagship (tiket, sponsor, tenant) + "Pelanggan Umum" untuk rekap tiket ritel. Idempoten: hanya membuat yang kodenya belum ada; harga jual dibiarkan 0 supaya diisi pemilik. Diterapkan bersama Bagan Akun Standar (seed, skrip siapkan-produksi, tombol Terapkan di Pengaturan).
+- `terapkanDataFlagship`: bagan akun standar belum diterapkan
+- `terapkanDataFlagship`: jasa flagship generik dipakai bersama semua perusahaan (perusahaanId null, D1 §8.2 dan DESAIN.md M-6)
 
 ## src/lib/log.ts
 
-### Berkas
-
-```text
-siklus impor yang aman: berkas.ts juga mengimpor log.ts, tetapi keduanya hanya saling memakai di dalam fungsi
-```
-
-### KlienDb
-
-Pada `export type KlienDb = PrismaClient | Prisma.TransactionClient;`
-
-```text
-Log aktivitas diperluas (D7 §3.7). Berkas ini TIDAK "use server" dan tidak memakai db langsung: klien basis data
-selalu dikirim pemanggil (db atau tx), jadi pencatatan ikut transaksi perubahannya.
-Pencatat lama (logAktivitas.create langsung di aksi lama) tetap menulis modul null, kecuali pencatat SDM yang sejak
-perbaikan hak Admin menulis modul "sdm" (lihat JENIS_LOG_SDM).
-```
-
-### MODUL_LOG
-
-Pada `export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }> = {`
-
-```text
-Label dan hak lihat tambahan tiap modul. Catatan bermodul hanya terlihat bagi pemegang log-aktivitas.lihat
-yang juga memegang `hakLihat` (null = tanpa syarat tambahan). Catatan lama (modul null) terlihat bagi semua
-pemegang log-aktivitas.lihat, seperti sebelum peleburan.
-```
-
-### MODUL_LOG > "grade-event"
-
-Pada `"grade-event": { label: "Grade event", hakLihat: "grade-event.kelola" },`
-
-```text
-margin per grade dan grade proyek: hanya Superadmin/Pemilik, jadi Admin pemegang log-aktivitas.lihat tidak melihatnya
-```
-
-### MODUL_LOG > "acuan-event"
-
-Pada `"acuan-event": { label: "Acuan RAB event", hakLihat: "acuan-event.kelola" },`
-
-```text
-keterangannya tidak pernah memuat NET atau harga jual, karena Admin boleh membacanya
-```
-
-### MODUL_LOG > "pesanan-wa"
-
-Pada `"pesanan-wa": { label: "Pesanan WhatsApp", hakLihat: "grade-event.kelola" },`
-
-```text
-berasal dari chat pribadi: hanya Superadmin dan Pemilik, dan keterangannya cukup jumlah baris
-```
-
-### LABEL_LOG_TANPA_MODUL
-
-Pada `export const LABEL_LOG_TANPA_MODUL = "Akuntansi & umum";`
-
-```text
-Label catatan tanpa modul (catatan lama, akuntansi dan umum).
-```
-
-### JENIS_LOG_SDM
-
-Pada `export const JENIS_LOG_SDM = ["Penggajian", "KomponenGaji", "Setoran PPh 21", "Karyawan", "Rekening Karyawan"]`
-
-```text
-Jenis catatan yang memuat data SDM (gaji, honor, komponen gaji, PPh 21 karyawan, rekening). Pencatat lama menulisnya
-tanpa modul, sehingga nilai gaji terlihat bagi semua pemegang log-aktivitas.lihat, termasuk Admin yang tidak punya
-hak SDM. Pencatatnya sekarang menulis modul "sdm" dan migrasi 20261208090000_log_sdm memindahkan catatan lama ke
-modul itu. syaratLogTerlihat tetap menyaring jenis ini pada catatan tanpa modul sebagai pengaman kedua.
-```
-
-### syaratLogTanpaModul
-
-Pada `export function syaratLogTanpaModul(bolehSdm: boolean): Prisma.LogAktivitasWhereInput {`
-
-```text
-Syarat catatan tanpa modul yang boleh dilihat: tanpa jenis SDM bila pengguna tidak memegang hak lihat modul sdm.
-```
-
-### potong
-
-Pada `const potong = (teks: string, batas: number) => (teks.length > batas ? potongAman(teks, batas) : teks);`
-
-```text
-pemotongan per code point supaya emoji di batas tidak menyisakan surrogate tunggal
-```
-
-### PelakuLog
-
-Pada `export type PelakuLog = { id: string; nama: string } | PenggunaSesi;`
-
-```text
-Pelaku log: pengguna sesi atau ringkasan { id, nama }. Pengguna semu skrip uji ditulis tanpa penggunaId.
-```
-
-### catatAktivitas
-
-Pada `export async function catatAktivitas(klien: KlienDb, pelaku: PelakuLog, data: DataLog): Promise<void> {`
-
-```text
-Pencatat log baru (D7 §3.7.1). Panggil dengan tx yang sama dengan perubahan datanya.
-```
-
-### catatMasuk
-
-Pada `export async function catatMasuk(klien: KlienDb, pengguna: { id: string; nama: string; namaPengguna: string })`
-
-```text
-Catatan masuk berhasil (D7 §3.7.3), dipanggil aksi `masuk` dan `pakaiTautanAturUlang` setelah sesi dibuat. Galat pencatatan tidak
-pernah menggagalkan masuk: ditangkap, dicetak ke log server, lalu fungsi mengembalikan false.
-```
-
-### RuangTersembunyi
-
-Pada `export type RuangTersembunyi = {`
-
-```text
-Folder dan proyek berkas yang tersembunyi bagi pengguna (null = akses penuh). Dibentuk ruangTersembunyi di
-src/lib/berkas.ts (P06); sampai berkas tersedia, pemanggil mengirim null.
-```
-
-### RuangTersembunyi > perusahaan
-
-Pada `perusahaan?: string[];`
-
-```text
-Perusahaan yang BOLEH diakses (AksesPerusahaan, temuan tinjau T1 no. 1); tidak diisi = semua perusahaan.
-```
-
-### syaratLogTerlihat
-
-Pada `export function syaratLogTerlihat(pengguna: PenggunaSesi, ruang: RuangTersembunyi): Prisma.LogAktivitasWhereIn`
-
-```text
-Syarat Prisma catatan log yang boleh dilihat pengguna (D7 §3.7.4). Cabang { modul: null } wajib ada: tanpa itu
-"modul" IN (...) membuang semua catatan lama. Catatan lama berjenis SDM (JENIS_LOG_SDM) hanya lolos bagi pemegang
-sdm.lihat. Baris berkas selalu punya meta.folder dan meta.proyekId, jadi
-perbandingan path JSON keduanya tidak pernah bernilai NULL.
-Selain folder dan proyek tersembunyi, catatan berkas juga disaring menurut folder kunci jenis lampirannya (lampiran
-faktur yang dipindah ke folder lain tetap tersembunyi bila folder FAKTUR tersembunyi) dan menurut hak lihat jenis
-lampirannya (sama dengan syarat berkasnya, bolehAksesBerkas langkah 1). Saringan jenis berlaku juga untuk akses penuh.
-meta.folderKunci dan meta.jenisEntitas baru ditulis sejak perbaikan tinjauan P06, jadi path yang tidak ada (SQL NULL)
-dianggap lolos lewat cabang DbNull; tanpa itu NOT (NULL) membuang catatan berkas yang lebih lama.
-```
-
-### saringLogLingkup
-
-Pada `export function saringLogLingkup(perusahaanId: string | null): Prisma.LogAktivitasWhereInput {`
-
-```text
-Lingkup log: satu perusahaan = catatan perusahaan itu ditambah catatan tingkat sistem (perusahaanId null).
-```
-
-### WARNA_AKSI_TANPA_MODUL
-
-Pada `const WARNA_AKSI_TANPA_MODUL: Record<string, string> = { BUAT: "lencana-emerald", UBAH: "lencana-blue", HAPUS:`
-
-```text
-Warna lencana aksi. Catatan tanpa modul memakai pemetaan panel Sistem DF5 (BUAT hijau, UBAH biru, HAPUS merah,
-lainnya abu-abu). Catatan bermodul memakai pemetaan D7 §7.11, dengan BUAT tetap hijau seperti DF5.
-Halaman Log Aktivitas sendiri tetap memakai lencana rose untuk catatan tanpa modul (tampilan lama).
-```
-
-### gayaAksiLog
-
-Pada `export function gayaAksiLog(aksi: string, modul: string | null): string {`
-
-```text
-Kelas lencana lengkap ("lencana lencana-...") untuk aksi log.
-```
-
-### labelModulLog
-
-Pada `export function labelModulLog(modul: string | null): string {`
-
-```text
-Label modul untuk tampilan; nilai yang tidak dikenal ditampilkan apa adanya.
-```
-
-### NILAI_MODUL_UMUM
-
-Pada `export const NILAI_MODUL_UMUM = "umum";`
-
-```text
----------- Saringan halaman Pengaturan › Log Aktivitas (D7 §3.7.5) ----------
-```
-
-Pada `export const NILAI_MODUL_UMUM = "umum";`
-
-```text
-Nilai isian khusus: catatan tanpa modul, tanpa akun pengguna, dan tingkat sistem (tanpa perusahaan).
-```
-
-### SaringanLog > modul
-
-Pada `modul: ModulLog | typeof NILAI_MODUL_UMUM | null;`
-
-```text
-null = semua modul, NILAI_MODUL_UMUM = catatan tanpa modul
-```
-
-### SaringanLog > pengguna
-
-Pada `pengguna: string | null;`
-
-```text
-id pengguna, NILAI_TANPA_AKUN, atau null (semua)
-```
-
-### SaringanLog > perusahaan
-
-Pada `perusahaan: string | null;`
-
-```text
-id perusahaan, NILAI_TINGKAT_SISTEM, atau null (semua)
-```
-
-### SaringanLog > dari
-
-Pada `dari: string | null;`
-
-```text
-YYYY-MM-DD
-```
-
-### bacaSaringanLog
-
-Pada `export function bacaSaringanLog(p: ParamMentah): SaringanLog {`
-
-```text
-Membaca saringan dari query string. Nilai yang tidak sah diabaikan (dianggap tanpa saringan).
-```
-
-### adaSaringanLog
-
-Pada `export function adaSaringanLog(s: SaringanLog): boolean {`
-
-```text
-Benar bila ada satu saja saringan yang aktif.
-```
-
-### paramSaringanLog
-
-Pada `export function paramSaringanLog(s: SaringanLog): Record<string, string | undefined> {`
-
-```text
-Parameter query saringan untuk dipertahankan paginasi dan pencarian (KontrolDaftar.tambahan).
-```
-
-### syaratSaringanLog
-
-Pada `export function syaratSaringanLog(s: SaringanLog): Prisma.LogAktivitasWhereInput {`
-
-```text
-Syarat Prisma dari saringan. Tanpa saringan = {} (semua catatan). Hari dibaca di zona waktu usaha.
-```
-
-### syaratSaringanLog > [th, bl, tg]
-
-Pada `const [th, bl, tg] = s.sampai.split("-").map(Number);`
-
-```text
-batas atas = awal hari berikutnya (eksklusif), supaya seluruh hari "sampai" ikut
-```
-
-### syaratSaringanLog > batas
-
-Pada `` const batas = bacaWaktuLokal(`${besok}T00:00`); ``
-
-```text
-tanggal paling ujung (mis. 9999-12-31) tidak punya hari berikutnya yang bisa dibaca: saringan sampai diabaikan
-```
-
-### MODUL_LOG > "leo-data"
-
-Pada `"leo-data": { label: "Leo membaca data", hakLihat: "grade-event.kelola" },`
-
-```text
-hanya siapa dan alat baca apa yang dipakai; peran lain tidak perlu tahu Leo bisa membaca data
-```
+- Berkas: siklus impor yang aman: berkas.ts juga mengimpor log.ts, tetapi keduanya hanya saling memakai di dalam fungsi
+- `KlienDb`: Log aktivitas diperluas (D7 §3.7). Berkas ini TIDAK "use server" dan tidak memakai db langsung: klien basis data selalu dikirim pemanggil (db atau tx), jadi pencatatan ikut transaksi perubahannya. Pencatat lama (logAktivitas.create langsung di aksi lama) tetap menulis modul null, kecuali pencatat SDM yang sejak perbaikan hak Admin menulis modul "sdm" (lihat JENIS_LOG_SDM).
+- `MODUL_LOG`: Label dan hak lihat tambahan tiap modul. Catatan bermodul hanya terlihat bagi pemegang log-aktivitas.lihat yang juga memegang `hakLihat` (null = tanpa syarat tambahan). Catatan lama (modul null) terlihat bagi semua pemegang log-aktivitas.lihat, seperti sebelum peleburan.
+- `MODUL_LOG > "grade-event"`: margin per grade dan grade proyek: hanya Superadmin/Pemilik, jadi Admin pemegang log-aktivitas.lihat tidak melihatnya
+- `MODUL_LOG > "acuan-event"`: keterangannya tidak pernah memuat NET atau harga jual, karena Admin boleh membacanya
+- `MODUL_LOG > "pesanan-wa"`: berasal dari chat pribadi: hanya Superadmin dan Pemilik, dan keterangannya cukup jumlah baris
+- `LABEL_LOG_TANPA_MODUL`: Label catatan tanpa modul (catatan lama, akuntansi dan umum).
+- `JENIS_LOG_SDM`: Jenis catatan yang memuat data SDM (gaji, honor, komponen gaji, PPh 21 karyawan, rekening). Pencatat lama menulisnya tanpa modul, sehingga nilai gaji terlihat bagi semua pemegang log-aktivitas.lihat, termasuk Admin yang tidak punya hak SDM. Pencatatnya sekarang menulis modul "sdm" dan migrasi 20261208090000_log_sdm memindahkan catatan lama ke modul itu. syaratLogTerlihat tetap menyaring jenis ini pada catatan tanpa modul sebagai pengaman kedua.
+- `syaratLogTanpaModul`: Syarat catatan tanpa modul yang boleh dilihat: tanpa jenis SDM bila pengguna tidak memegang hak lihat modul sdm.
+- `potong`: pemotongan per code point supaya emoji di batas tidak menyisakan surrogate tunggal
+- `PelakuLog`: Pelaku log: pengguna sesi atau ringkasan { id, nama }. Pengguna semu skrip uji ditulis tanpa penggunaId.
+- `catatAktivitas`: Pencatat log baru (D7 §3.7.1). Panggil dengan tx yang sama dengan perubahan datanya.
+- `catatMasuk`: Catatan masuk berhasil (D7 §3.7.3), dipanggil aksi `masuk` dan `pakaiTautanAturUlang` setelah sesi dibuat. Galat pencatatan tidak pernah menggagalkan masuk: ditangkap, dicetak ke log server, lalu fungsi mengembalikan false.
+- `RuangTersembunyi`: Folder dan proyek berkas yang tersembunyi bagi pengguna (null = akses penuh). Dibentuk ruangTersembunyi di src/lib/berkas.ts (P06); sampai berkas tersedia, pemanggil mengirim null.
+- `RuangTersembunyi > perusahaan`: Perusahaan yang BOLEH diakses (AksesPerusahaan, temuan tinjau T1 no. 1); tidak diisi = semua perusahaan.
+- `syaratLogTerlihat`: Syarat Prisma catatan log yang boleh dilihat pengguna (D7 §3.7.4). Cabang { modul: null } wajib ada: tanpa itu "modul" IN (...) membuang semua catatan lama. Catatan lama berjenis SDM (JENIS_LOG_SDM) hanya lolos bagi pemegang sdm.lihat. Baris berkas selalu punya meta.folder dan meta.proyekId, jadi perbandingan path JSON keduanya tidak pernah bernilai NULL. Selain folder dan proyek tersembunyi, catatan berkas juga disaring menurut folder kunci jenis lampirannya (lampiran faktur yang dipindah ke folder lain tetap tersembunyi bila folder FAKTUR tersembunyi) dan menurut hak lihat jenis lampirannya (sama dengan syarat berkasnya, bolehAksesBerkas langkah 1). Saringan jenis berlaku juga untuk akses penuh. meta.folderKunci dan meta.jenisEntitas baru ditulis sejak perbaikan tinjauan P06, jadi path yang tidak ada (SQL NULL) dianggap lolos lewat cabang DbNull; tanpa itu NOT (NULL) membuang catatan berkas yang lebih lama.
+- `saringLogLingkup`: Lingkup log: satu perusahaan = catatan perusahaan itu ditambah catatan tingkat sistem (perusahaanId null).
+- `WARNA_AKSI_TANPA_MODUL`: Warna lencana aksi. Catatan tanpa modul memakai pemetaan panel Sistem DF5 (BUAT hijau, UBAH biru, HAPUS merah, lainnya abu-abu). Catatan bermodul memakai pemetaan D7 §7.11, dengan BUAT tetap hijau seperti DF5. Halaman Log Aktivitas sendiri tetap memakai lencana rose untuk catatan tanpa modul (tampilan lama).
+- `gayaAksiLog`: Kelas lencana lengkap ("lencana lencana-...") untuk aksi log.
+- `labelModulLog`: Label modul untuk tampilan; nilai yang tidak dikenal ditampilkan apa adanya.
+- `NILAI_MODUL_UMUM`: ---------- Saringan halaman Pengaturan › Log Aktivitas (D7 §3.7.5) ----------
+- `NILAI_MODUL_UMUM`: Nilai isian khusus: catatan tanpa modul, tanpa akun pengguna, dan tingkat sistem (tanpa perusahaan).
+- `SaringanLog > modul`: null = semua modul, NILAI_MODUL_UMUM = catatan tanpa modul
+- `SaringanLog > pengguna`: id pengguna, NILAI_TANPA_AKUN, atau null (semua)
+- `SaringanLog > perusahaan`: id perusahaan, NILAI_TINGKAT_SISTEM, atau null (semua)
+- `SaringanLog > dari`: YYYY-MM-DD
+- `bacaSaringanLog`: Membaca saringan dari query string. Nilai yang tidak sah diabaikan (dianggap tanpa saringan).
+- `adaSaringanLog`: Benar bila ada satu saja saringan yang aktif.
+- `paramSaringanLog`: Parameter query saringan untuk dipertahankan paginasi dan pencarian (KontrolDaftar.tambahan).
+- `syaratSaringanLog`: Syarat Prisma dari saringan. Tanpa saringan = {} (semua catatan). Hari dibaca di zona waktu usaha.
+- `syaratSaringanLog`: batas atas = awal hari berikutnya (eksklusif), supaya seluruh hari "sampai" ikut
+- `syaratSaringanLog > batas`: tanggal paling ujung (mis. 9999-12-31) tidak punya hari berikutnya yang bisa dibaca: saringan sampai diabaikan
+- `MODUL_LOG > "leo-data"`: hanya siapa dan alat baca apa yang dipakai; peran lain tidak perlu tahu Leo bisa membaca data
 
 ## src/lib/statusFormulir.ts
 
-### galatInternalTakTerduga
-
-Pada `function galatInternalTakTerduga(galat: unknown): boolean {`
-
-```text
-Galat yang DILEMPAR dengan sengaja oleh aplikasi selalu berupa Error biasa (new Error("pesan"))
-tanpa kode/metadata driver, jadi pesannya aman ditampilkan ke pengguna. Galat internal tak terduga
-(PrismaClient*Error, galat driver pg, galat koneksi, TypeError, dsb.) TIDAK BOLEH dibocorkan mentah
-ke klien karena pesannya bisa memuat host/port DB, nama tabel/kolom/model, atau struktur kueri (CWE-209).
-```
-
-Pada `if (galat.constructor?.name !== "Error") return true;`
-
-```text
-Subkelas bawaan (TypeError, RangeError, ...) atau galat ORM/driver (PrismaClient*Error,
-DatabaseError, AggregateError) punya nama konstruktor selain "Error".
-```
-
-### galatInternalTakTerduga > x
-
-Pada `const x = galat as { code?: unknown; errno?: unknown; syscall?: unknown; severity?: unknown; clientVersion?: u`
-
-```text
-Galat sistem/driver membawa properti khas (kode koneksi, metadata Prisma/pg).
-```
-
-### kodeSqlState
-
-Pada `export function kodeSqlState(e: { code?: unknown; meta?: unknown }): string | null {`
-
-```text
-SQLSTATE PostgreSQL di balik galat Prisma/driver: dari adapter pg (meta.driverAdapterError.cause.originalCode),
-dari kueri mentah lama (meta.code), atau dari galat pg langsung (code lima karakter). null bila tidak ada.
-```
-
-### SQLSTATE_MASIH_DIPAKAI
-
-Pada `const SQLSTATE_MASIH_DIPAKAI = new Set(["23503", "23001"]);`
-
-```text
-23503 foreign_key_violation; 23001 restrict_violation (FK ON DELETE RESTRICT, mis. hapus perusahaan yang punya data).
-```
-
-### galatMasihDipakai
-
-Pada `export function galatMasihDipakai(galat: unknown): boolean {`
-
-```text
-Galat FK (P2003, SQLSTATE 23503/23001): baris masih dirujuk data lain. Untuk pemanggil yang ingin pesan sendiri.
-```
-
-### pesanRamah
-
-Pada `if (galatInternalTakTerduga(galat)) return "Terjadi kesalahan. Coba lagi.";`
-
-```text
-Galat internal tak terduga hanya dicatat di server (console.error di jalankanFormulir),
-klien cukup dapat pesan generik supaya detail internal tidak bocor.
-```
-
-### jalankanFormulir
-
-Pada `export async function jalankanFormulir(fungsi: () => Promise<void>): Promise<StatusFormulir> {`
-
-```text
-Menjalankan aksi server di dalam try/catch supaya pesan validasi bisa dikembalikan ke formulir.
-Di produksi Next.js menyamarkan galat yang di-throw dari aksi server menjadi pesan generik,
-jadi satu-satunya cara menampilkan pesan yang berguna ke pengguna adalah MENGEMBALIKANNYA sebagai status.
-redirect()/notFound() tetap diteruskan lewat unstable_rethrow.
-```
-
-### jalankanFormulirHasil
-
-Pada `export async function jalankanFormulirHasil<T>(fungsi: () => Promise<T>): Promise<StatusFormulir & { hasil?: T`
-
-```text
-Seperti jalankanFormulir, tetapi meneruskan nilai balik aksi (mis. tautan sekali pakai) ke formulir.
-```
+- `galatInternalTakTerduga`: Galat yang DILEMPAR dengan sengaja oleh aplikasi selalu berupa Error biasa (new Error("pesan")) tanpa kode/metadata driver, jadi pesannya aman ditampilkan ke pengguna. Galat internal tak terduga (PrismaClient\*Error, galat driver pg, galat koneksi, TypeError, dsb.) TIDAK BOLEH dibocorkan mentah ke klien karena pesannya bisa memuat host/port DB, nama tabel/kolom/model, atau struktur kueri (CWE-209).
+- `galatInternalTakTerduga`: Subkelas bawaan (TypeError, RangeError, ...) atau galat ORM/driver (PrismaClient\*Error, DatabaseError, AggregateError) punya nama konstruktor selain "Error".
+- `galatInternalTakTerduga > x`: Galat sistem/driver membawa properti khas (kode koneksi, metadata Prisma/pg).
+- `kodeSqlState`: SQLSTATE PostgreSQL di balik galat Prisma/driver: dari adapter pg (meta.driverAdapterError.cause.originalCode), dari kueri mentah lama (meta.code), atau dari galat pg langsung (code lima karakter). null bila tidak ada.
+- `SQLSTATE_MASIH_DIPAKAI`: 23503 foreign_key_violation; 23001 restrict_violation (FK ON DELETE RESTRICT, mis. hapus perusahaan yang punya data).
+- `galatMasihDipakai`: Galat FK (P2003, SQLSTATE 23503/23001): baris masih dirujuk data lain. Untuk pemanggil yang ingin pesan sendiri.
+- `pesanRamah`: Galat internal tak terduga hanya dicatat di server (console.error di jalankanFormulir), klien cukup dapat pesan generik supaya detail internal tidak bocor.
+- `jalankanFormulir`: Menjalankan aksi server di dalam try/catch supaya pesan validasi bisa dikembalikan ke formulir. Di produksi Next.js menyamarkan galat yang di-throw dari aksi server menjadi pesan generik, jadi satu-satunya cara menampilkan pesan yang berguna ke pengguna adalah MENGEMBALIKANNYA sebagai status. redirect()/notFound() tetap diteruskan lewat unstable_rethrow.
+- `jalankanFormulirHasil`: Seperti jalankanFormulir, tetapi meneruskan nilai balik aksi (mis. tautan sekali pakai) ke formulir.
 
 ## src/lib/teksBerbutir.ts
 
-### PotonganTeks
+- `PotonganTeks`: Teks berbutir untuk deskripsi baris, catatan, dan syarat dokumen penjualan (D2 §6.3). Dipakai tata letak cetak (D3) dan tampilan layar. Berkas ini murni tanpa impor, jadi aman untuk komponen klien. Hasilnya struktur data, bukan HTML, sehingga teks pengguna tidak pernah dirender sebagai markup.
+- `uraiTebal`: Memecah "a \*\*b\*\* c" menjadi potongan biasa dan tebal. `**x**` dicari tidak serakah; `**` tanpa pasangan tetap teks.
+- `uraiTeksBerbutir`: Aturan per baris (baris kosong dibuang, tiap baris dipangkas):
 
-Pada `export type PotonganTeks = { teks: string; tebal: boolean };`
+  - awalan `**-` = sub-butir yang seluruh isinya tebal (penutup `**` di akhir dibuang);
+  - awalan `--` = sub-butir;
+  - awalan `-` atau `•` = butir;
+  - selain itu paragraf.
 
-```text
-Teks berbutir untuk deskripsi baris, catatan, dan syarat dokumen penjualan (D2 §6.3). Dipakai tata letak cetak
-(D3) dan tampilan layar. Berkas ini murni tanpa impor, jadi aman untuk komponen klien. Hasilnya struktur data,
-bukan HTML, sehingga teks pengguna tidak pernah dirender sebagai markup.
-```
-
-### uraiTebal
-
-Pada `function uraiTebal(teks: string): PotonganTeks[] {`
-
-```text
-Memecah "a **b** c" menjadi potongan biasa dan tebal. `**x**` dicari tidak serakah; `**` tanpa pasangan tetap teks.
-```
-
-### uraiTeksBerbutir
-
-Pada `export function uraiTeksBerbutir(teks: string | null | undefined): BarisTeks[] {`
-
-```text
-Aturan per baris (baris kosong dibuang, tiap baris dipangkas):
-- awalan `**-` = sub-butir yang seluruh isinya tebal (penutup `**` di akhir dibuang);
-- awalan `--` = sub-butir;
-- awalan `-` atau `•` = butir;
-- selain itu paragraf.
-Di dalam isi, `**x**` menjadi potongan tebal, juga di sub-butir `-- **x**` (beda yang disengaja dengan HKA).
-```
+  Di dalam isi, `**x**` menjadi potongan tebal, juga di sub-butir `-- **x**` (beda yang disengaja dengan HKA).
 
 ## src/lib/waktu.ts
 
-### ZONA_WAKTU
-
-Pada `const ZONA_WAKTU = process.env.ZONA_WAKTU ?? "Asia/Jakarta";`
-
-```text
-Zona waktu eksplisit: server bisa berjalan di UTC,
-jadi format tanggal tidak boleh mengandalkan zona waktu proses.
-```
-
-### formatWaktu
-
-Pada `export function formatWaktu(d: Date): string {`
-
-```text
-"18 Sep 2026, 14.05"
-```
-
-### formatTanggal
-
-Pada `export function formatTanggal(d: Date): string {`
-
-```text
-"18 Sep 2026"
-```
-
-### tanggalIso
-
-Pada `export function tanggalIso(d: Date): string {`
-
-```text
-"2026-09-18" di zona waktu tampilan; untuk nilai <input type="date"> dan perbandingan per hari.
-```
-
-### nilaiWaktuLokal
-
-Pada `export function nilaiWaktuLokal(d: Date): string {`
-
-```text
-Date → "2026-11-09T14:30" di zona usaha; untuk nilai bawaan <input type="datetime-local">.
-```
-
-### bacaWaktuLokal
-
-Pada `export function bacaWaktuLokal(teks: string): Date | null {`
-
-```text
-"2026-11-09T14:30" (jam dinding ZONA_WAKTU) → Date UTC; null bila format salah atau tanggalnya tidak ada.
-```
-
-### bacaWaktuLokal > selisih
-
-Pada `const selisih = (t: number) => {`
-
-```text
-selisih zona pada titik waktu itu; dihitung dua kali supaya benar juga untuk zona ber-DST
-```
-
-### bacaWaktuLokal
-
-Pada `` if (nilaiWaktuLokal(hasil) !== `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`) return null; ``
-
-```text
-tolak tanggal yang tidak ada (mis. 2026-02-30) lewat pemeriksaan balik
-```
-
-### hariIniWib
-
-Pada `export function hariIniWib(): string {`
-
-```text
-Tanggal hari ini menurut WIB, "YYYY-MM-DD" (server berjalan dalam UTC).
-```
-
-### bulanIniWib
-
-Pada `export function bulanIniWib(): string {`
-
-```text
-Bulan ini menurut WIB, "YYYY-MM".
-```
+- `ZONA_WAKTU`: Zona waktu eksplisit: server bisa berjalan di UTC, jadi format tanggal tidak boleh mengandalkan zona waktu proses.
+- `formatWaktu`: "18 Sep 2026, 14.05"
+- `formatTanggal`: "18 Sep 2026"
+- `tanggalIso`: "2026-09-18" di zona waktu tampilan; untuk nilai \<input type="date"> dan perbandingan per hari.
+- `nilaiWaktuLokal`: Date → "2026-11-09T14:30" di zona usaha; untuk nilai bawaan \<input type="datetime-local">.
+- `bacaWaktuLokal`: "2026-11-09T14:30" (jam dinding ZONA_WAKTU) → Date UTC; null bila format salah atau tanggalnya tidak ada.
+- `bacaWaktuLokal > selisih`: selisih zona pada titik waktu itu; dihitung dua kali supaya benar juga untuk zona ber-DST
+- `bacaWaktuLokal`: tolak tanggal yang tidak ada (mis. 2026-02-30) lewat pemeriksaan balik
+- `hariIniWib`: Tanggal hari ini menurut WIB, "YYYY-MM-DD" (server berjalan dalam UTC).
+- `bulanIniWib`: Bulan ini menurut WIB, "YYYY-MM".
 
 ## src/lib/ai/alatData.ts
 
-### Berkas
-
-```text
-Alat baca data untuk Leo. Tiap alat bernama tetap, parameternya sudah divalidasi pemanggil, dan angkanya berasal dari
-fungsi yang sama dengan halaman laporannya. Semua dijalankan di dalam transaksi hanya baca (lihat leoData.ts).
-Kolom yang keluar ditulis satu per satu di sini. Catatan, keterangan, alamat, telepon, dan rekening tidak pernah
-dibaca, dan nama (klien, vendor, barang, proyek, akun) dilewatkan bersihNama.
-```
-
-### ParamAlat
-
-Pada `export type ParamAlat = { fokus: string; cari: string; status: string; basis: "kas" | "akrual"; daftar: boolea`
-
-```text
-ada nama yang memuat kata carinya persis berurutan, jadi nama lain yang hanya sekata tidak ikut
-```
-
-### Fakta
-
-Pada `export type Fakta = { label: string; satuan: "Rp" | "%" | ""; angka: number | null; teks: string };`
-
-```text
-`satuan` "Rp" boleh dibandingkan antarperiode; selain itu hanya ditampilkan. `angka` null berarti belum bisa dihitung.
-```
-
-### IsiAlat > pendamping
-
-Pada `pendamping: string[];`
-
-```text
-kunci fakta yang ikut disebut di kalimat kedua
-```
-
-### IsiAlat > daftar
-
-Pada `daftar?: { judul: string; kepala: [string, string]; baris: Baris[];`
-
-```text
-sekadar daftar, tidak ada yang perlu disebut terbesar
-```
-
-### IsiAlat > waktu
-
-Pada `waktu?: string;`
-
-```text
-pengganti label periode, bila angkanya bukan untuk periode yang ditanya
-```
-
-### IsiAlat > kosong
-
-Pada `kosong?: string;`
-
-```text
-diisi bila tidak ada datanya; menggantikan seluruh jawaban
-```
-
-### IsiAlat > belumBisa
-
-Pada `belumBisa?: string;`
-
-```text
-diisi bila alatnya tidak punya angka yang diminta; tidak ada angka lain yang boleh ditulis sebagai gantinya
-```
-
-### IsiAlat > sumber
-
-Pada `sumber?: { label: string; href: string };`
-
-```text
-halaman sumber, bila bukan halaman bawaan alatnya
-```
-
-### SifatAlat > waktu
-
-Pada `waktu: "rentang" | "titik" | "kini" | "tahun";`
-
-```text
-"rentang" dari sampai, "titik" per tanggal, "kini" keadaan sekarang, "tahun" satu tahun
-```
-
-### SifatAlat > dasar
-
-Pada `dasar: (fokus: string) => string;`
-
-```text
-dasar angkanya, ditulis bila namanya sendiri belum menyebut kas atau akrual
-```
-
-### bersihNama
-
-Pada `export const bersihNama = (n: string): string =>`
-
-```text
-Nama dari basis data untuk ditampilkan ke penanya. Nama tidak pernah dikirim ke Kimi (lihat leoData.ts), jadi di sini
-cukup menutup nomor telepon atau rekening, email, dan alamat web. samarkan() tidak dipakai karena menutup seluruh nama
-seperti "Pin enamel" atau "Rigging 12000 x 6000".
-```
-
-### cocokNama
-
-Pada `export const cocokNama = (nama: string, cari: string, tepat = false): boolean => {`
-
-```text
-Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal".
-```
-
-### SINONIM
-
-Pada `export const SINONIM: Record<string, string> = { bensin: "bbm", solar: "bbm", pertalite: "bbm", tol: "toll", m`
-
-```text
-Kata sehari-hari untuk akun biaya yang namanya lain.
-```
-
-### akunDicari
-
-Pada `function akunDicari(k: KonteksAlat, keluar: { nama: string; jumlah: Desimal }[], masuk: { nama: string; jumlah`
-
-```text
-Satu akun atau lebih yang namanya dicari, misalnya "bensin" untuk BBM.
-```
-
-### labaRugi > masuk
-
-Pada `const masuk = s.surplus.plus(s.totalPengeluaran);`
-
-```text
-termasuk PPN titipan, sama dengan "diterima" di halamannya
-```
-
-### rekanan > nanti
-
-Pada `const nanti = k.p.fokus === "akan_jatuh_tempo", rentang = tanggalPeriode(k.periode);`
-
-```text
-yang jatuh tempo di satu rentang tetap dihitung dari sisanya hari ini
-```
-
-### rekanan > waktu
-
-Pada `` waktu: nanti ? `jatuh tempo ${k.periode.label}` : undefined, ``
-
-```text
-tanggalnya adalah tanggal jatuh tempo, bukan tanggal faktur atau posisi
-```
-
-### gerakProyek
-
-Pada `export async function gerakProyek(k: Pick<KonteksAlat, "klien" | "perusahaanId" | "periode">, cari: string, st`
-
-```text
-Pendapatan dan biaya tiap proyek dari jurnal yang bertanda proyek, menurut tanggal transaksinya. Syaratnya sama dengan
-laba proyek di Target & Forecast dan laba rugi yang disaring per proyek; `tanpaBagiHasil` mengikuti biaya aktual di
-Keuangan Proyek, yang memisahkan bagi hasil mitra.
-```
-
-### labaProyek
-
-Pada `async function labaProyek(k: KonteksAlat): Promise<IsiAlat> {`
-
-```text
-Laba tiap acara. Tanpa periode: nilai kontrak dikurangi biaya aktual, keduanya kolom di halaman Keuangan Proyek. Dengan
-periode: laba akrual dari jurnal bertanda proyek pada periode itu. Proyek yang salah satu sisinya kosong tidak diberi
-laba, karena akan tampak untung seluruhnya atau rugi seluruhnya.
-```
-
-### labaProyek > pendapatanSaja
-
-Pada `const pendapatanSaja = k.p.fokus === "pendapatan", per = !semuaWaktu(k) || k.p.basis === "akrual", catatan: st`
-
-```text
-"akrual" dan pendapatan selalu dibaca dari jurnal, juga untuk semua waktu
-```
-
-### labaProyek > dihitung
-
-Pada `const dihitung = per && !satu ? xs : lengkap, masuk = jumlahkan(dihitung.map((x) => x.masuk)), biaya = jumlahk`
-
-```text
-laba satu periode memakai semua jurnal proyek seperti di Target & Forecast; hanya urutannya yang butuh data lengkap
-```
-
-### pembayaran
-
-Pada `async function pembayaran(k: KonteksAlat): Promise<IsiAlat> {`
-
-```text
-Uang yang benar-benar dibayarkan ke vendor atau diterima dari klien, dari dokumen pembayaran yang sudah dijurnal.
-```
-
-### biayaProyek
-
-Pada `async function biayaProyek(k: KonteksAlat): Promise<IsiAlat> {`
-
-```text
-Biaya aktual proyek pada satu periode, menurut tanggal transaksinya.
-```
-
-### proyek > dariSumber
-
-Pada `const dariSumber = (s: "MANUAL" | "PENAWARAN") => xs.filter((b) => b.ringkasan.sumberPendapatan === s), manual`
-
-```text
-nilai kontraknya sama dengan kolom "Kontrak / penawaran" di halaman Keuangan Proyek, dan sumbernya disebut seperti di sana
-```
-
-### proyek > NILAI > belum_ditagih
-
-Pada `belum_ditagih: ["Kontrak yang belum ditagih", (b) => (b.ringkasan.sumberPendapatan === "MANUAL" ? b.ringkasan.`
-
-```text
-kontrak isian manual berarti belum ada pesanan maupun faktur, jadi seluruhnya belum ditagih
-```
-
-### proyek > belum
-
-Pada `const belum = "belum bisa dihitung karena belum ada anggaran biaya";`
-
-```text
-tanpa anggaran, margin rencana selalu tampak 100%, jadi tidak pernah disebut sebagai angka
-```
-
-### proyek
-
-Pada `fakta.melebihi_anggaran = !satu || !k.p.cari ? banyak("Proyek yang biaya aktualnya melebihi anggaran", lebih.l`
-
-```text
-satu acara ditanya nominal lebihnya; banyak acara ditanya berapa yang lewat, dengan nominalnya di daftar
-```
-
-Pada `fakta.pendapatan = fakta.ditagih;`
-
-```text
-pendapatan acara tanpa periode sama dengan yang sudah ditagih
-```
-
-### vendorBarang > berharga
-
-Pada `const berharga = xs.filter((b) => b.harga?.netSatuan && !b.bersama && !b.perluDicek).sort((a, b) => a.harga!.n`
-
-```text
-harga yang dipakai bersama vendor lain atau perlu dicek tidak dibandingkan, sama dengan total di halamannya
-```
-
-### target > ramal
-
-Pada `const ramal = k.p.fokus.startsWith("forecast"), tahun = Number((ramal ? k.kini : k.periode.dari).slice(0, 4)),`
-
-```text
-perkiraan selalu dihitung dari hari ini, target dan realisasinya menurut tahun yang ditanya
-```
-
-### target > nanti
-
-Pada `const nanti = ramal && k.periode.dari !== k.periode.sampai, sebulan = nanti && k.periode.dari.slice(0, 7) === `
-
-```text
-bulan yang ditanya, atau bulan depan bila tidak disebut
-```
-
-### menunggu
-
-Pada `async function menunggu(k: KonteksAlat): Promise<IsiAlat> {`
-
-```text
-Jenis dokumen di halaman Persetujuan, dengan hak yang sama.
-```
+- Berkas: Alat baca data untuk Leo. Tiap alat bernama tetap, parameternya sudah divalidasi pemanggil, dan angkanya berasal dari fungsi yang sama dengan halaman laporannya. Semua dijalankan di dalam transaksi hanya baca (lihat leoData.ts). Kolom yang keluar ditulis satu per satu di sini. Catatan, keterangan, alamat, telepon, dan rekening tidak pernah dibaca, dan nama (klien, vendor, barang, proyek, akun) dilewatkan bersihNama.
+- `ParamAlat`: ada nama yang memuat kata carinya persis berurutan, jadi nama lain yang hanya sekata tidak ikut
+- `Fakta`: `satuan` "Rp" boleh dibandingkan antarperiode; selain itu hanya ditampilkan. `angka` null berarti belum bisa dihitung.
+- `IsiAlat > pendamping`: kunci fakta yang ikut disebut di kalimat kedua
+- `IsiAlat > daftar`: sekadar daftar, tidak ada yang perlu disebut terbesar
+- `IsiAlat > waktu`: pengganti label periode, bila angkanya bukan untuk periode yang ditanya
+- `IsiAlat > kosong`: diisi bila tidak ada datanya; menggantikan seluruh jawaban
+- `IsiAlat > belumBisa`: diisi bila alatnya tidak punya angka yang diminta; tidak ada angka lain yang boleh ditulis sebagai gantinya
+- `IsiAlat > sumber`: halaman sumber, bila bukan halaman bawaan alatnya
+- `SifatAlat > waktu`: "rentang" dari sampai, "titik" per tanggal, "kini" keadaan sekarang, "tahun" satu tahun
+- `SifatAlat > dasar`: dasar angkanya, ditulis bila namanya sendiri belum menyebut kas atau akrual
+- `bersihNama`: Nama dari basis data untuk ditampilkan ke penanya. Nama tidak pernah dikirim ke Kimi (lihat leoData.ts), jadi di sini cukup menutup nomor telepon atau rekening, email, dan alamat web. samarkan() tidak dipakai karena menutup seluruh nama seperti "Pin enamel" atau "Rigging 12000 x 6000".
+- `cocokNama`: Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal".
+- `SINONIM`: Kata sehari-hari untuk akun biaya yang namanya lain.
+- `akunDicari`: Satu akun atau lebih yang namanya dicari, misalnya "bensin" untuk BBM.
+- `labaRugi > masuk`: termasuk PPN titipan, sama dengan "diterima" di halamannya
+- `rekanan > nanti`: yang jatuh tempo di satu rentang tetap dihitung dari sisanya hari ini
+- `rekanan > waktu`: tanggalnya adalah tanggal jatuh tempo, bukan tanggal faktur atau posisi
+- `gerakProyek`: Pendapatan dan biaya tiap proyek dari jurnal yang bertanda proyek, menurut tanggal transaksinya. Syaratnya sama dengan laba proyek di Target & Forecast dan laba rugi yang disaring per proyek; `tanpaBagiHasil` mengikuti biaya aktual di Keuangan Proyek, yang memisahkan bagi hasil mitra.
+- `labaProyek`: Laba tiap acara. Tanpa periode: nilai kontrak dikurangi biaya aktual, keduanya kolom di halaman Keuangan Proyek. Dengan periode: laba akrual dari jurnal bertanda proyek pada periode itu. Proyek yang salah satu sisinya kosong tidak diberi laba, karena akan tampak untung seluruhnya atau rugi seluruhnya.
+- `labaProyek > pendapatanSaja`: "akrual" dan pendapatan selalu dibaca dari jurnal, juga untuk semua waktu
+- `labaProyek > dihitung`: laba satu periode memakai semua jurnal proyek seperti di Target & Forecast; hanya urutannya yang butuh data lengkap
+- `pembayaran`: Uang yang benar-benar dibayarkan ke vendor atau diterima dari klien, dari dokumen pembayaran yang sudah dijurnal.
+- `biayaProyek`: Biaya aktual proyek pada satu periode, menurut tanggal transaksinya.
+- `proyek > dariSumber`: nilai kontraknya sama dengan kolom "Kontrak / penawaran" di halaman Keuangan Proyek, dan sumbernya disebut seperti di sana
+- `proyek > NILAI > belum_ditagih`: kontrak isian manual berarti belum ada pesanan maupun faktur, jadi seluruhnya belum ditagih
+- `proyek > belum`: tanpa anggaran, margin rencana selalu tampak 100%, jadi tidak pernah disebut sebagai angka
+- `proyek`: satu acara ditanya nominal lebihnya; banyak acara ditanya berapa yang lewat, dengan nominalnya di daftar
+- `proyek`: pendapatan acara tanpa periode sama dengan yang sudah ditagih
+- `vendorBarang > berharga`: harga yang dipakai bersama vendor lain atau perlu dicek tidak dibandingkan, sama dengan total di halamannya
+- `target > ramal`: perkiraan selalu dihitung dari hari ini, target dan realisasinya menurut tahun yang ditanya
+- `target > nanti`: bulan yang ditanya, atau bulan depan bila tidak disebut
+- `menunggu`: Jenis dokumen di halaman Persetujuan, dengan hak yang sama.
 
 ## src/lib/ai/bentukData.ts
 
-### Berkas
-
-```text
-Daftar bentuk pertanyaan yang boleh dijawab dengan angka langsung.
-
-Satu bentuk adalah susunan kalimat utuh: jenis tanyanya, ukurannya, pembagiannya, tempat waktunya, dan nama yang boleh
-menyaringnya. Kalimat diseragamkan dulu ("hutang" menjadi "utang", "paling gede" menjadi "terbesar"), waktu menjadi W,
-perusahaan sendiri menjadi P, "kita" menjadi K, "semua perusahaan" menjadi S. Hasilnya harus cocok dengan satu pola dari
-awal sampai akhir. Satu kata saja yang tidak punya tempat membuat kalimatnya tidak terurai, dan tidak ada angka langsung.
-
-Bentuk yang punya dua arti sama wajar menghasilkan dua isi; keduanya ditawarkan sebagai tombol.
-```
-
-### Isi > jenis
-
-Pada `jenis?: JenisNama;`
-
-```text
-jenis nama yang dicari; isi ini hanya berlaku bila namanya memang tercatat sebagai jenis itu
-```
-
-### Isi > cari
-
-Pada `cari?: string;`
-
-```text
-kata cari tetap, misalnya "bank"
-```
-
-### Isi > waktu
-
-Pada `waktu?: "tempo" | "mau" | "posisi";`
-
-```text
-"tempo": waktunya rentang tanggal jatuh tempo, "mau": sama, mulai hari ini, "posisi": hanya keadaan satu tanggal
-```
-
-### Isi > ragu
-
-Pada `ragu?: true;`
-
-```text
-arah hubungannya tidak tertulis, jadi hanya ditawarkan sebagai tombol
-```
-
-### Terbaca > nama
-
-Pada `nama?: [number, number];`
-
-```text
-nomor kata yang menjadi nama, awal dan akhirnya
-```
-
-### Terbaca > antara
-
-Pada `antara?: string[];`
-
-```text
-perusahaan yang disandingkan; "aktif" berarti yang sedang dibuka
-```
-
-### Terbaca > jajar
-
-Pada `jajar?: boolean;`
-
-```text
-dijajarkan dengan "dan", tanpa selisih
-```
-
-### Terbaca > kedua
-
-Pada `kedua?: Isi; selisih?: boolean;`
-
-```text
-ukuran kedua, untuk "piutang dan utang"
-```
-
-### kamus
-
-Pada `const kamus = (o: Record<string, string>) => new Map(Object.entries(o).flatMap(([ke, dari]) => dari.split(" ")`
-
-```text
----------- menyeragamkan kata ----------
-```
-
-### UNGKAPAN
-
-Pada `const UNGKAPAN: [RegExp, string][] = ([`
-
-```text
-Ungkapan beberapa kata menjadi satu kata. Dijalankan berurutan sesudah kata tunggalnya seragam.
-```
-
-### NETRAL
-
-Pada `export const NETRAL: ReadonlySet<string> = new Set("tolong tlg dong donk deh sih ya yaa yah yak nih tuh loh lh`
-
-```text
-Kata yang tidak mengubah arti di mana pun letaknya.
-```
-
-### PANGGILAN
-
-Pada `const PANGGILAN = new Set("leo mimin kak kakak oke ok".split(" ")), PELAKU = /^(?:utang|ngutang|piutang|bayar|`
-
-```text
-Panggilan dan sahutan yang juga bisa menjadi nama atau penilaian ("piutang Leo", "laba oke gak"), jadi hanya dilepas di awal atau di ujung kalimat.
-```
-
-### UANG
-
-Pada `const UANG = /^(?:rupiah|rp)$/;`
-
-```text
-"berapa rupiah": yang diminta uang, bukan banyaknya.
-```
-
-### SAPAAN
-
-Pada `const SAPAAN = "(?:min|admin|bos|boss|pak|bu|bang|gan|mas|mbak)";`
-
-```text
-Sapaan yang juga bisa berarti orang ("utang bos"), jadi hanya di awal sebelum ajakan atau di ujung sesudah "berapa".
-```
-
-### Q
-
-Pada `const Q = "(?:(?:ada |sudah |total |jumlah )?berapa(?: banyak| total)?|gimana|total)";`
-
-```text
----------- potongan pola ----------
-```
-
-### QS
-
-Pada `const QS = "(?:(?:ada |sudah |total |jumlah |masih |masih ada |tinggal |sisa )?berapa(?: banyak| total| lagi)?`
-
-```text
-Hanya untuk angka yang memang bersisa: saldo, utang, piutang, stok. "Omzet tinggal berapa" bukan pertanyaan omzet.
-```
-
-### N
-
-Pada `const N = "(?<nama>(?![WPKS](?: |$))\\S+(?: (?![WPKS](?: |$))\\S+){0,6}?)";`
-
-```text
-Nama: sampai tujuh kata apa saja selain waktu dan perusahaan sendiri. Kebenarannya diperiksa ke basis data.
-```
-
-### Ukuran
-
-Pada `type Ukuran = { u: string; isi: Isi;`
-
-```text
-boleh diberi keterangan akrual
-```
-
-Pada `type Ukuran = { u: string; isi: Isi;`
-
-```text
-angka menurut orang lain, jadi perusahaan sendiri bisa menjadi lawannya
-```
-
-Pada `type Ukuran = { u: string; isi: Isi;`
-
-```text
-tidak dipecah per bulan atau per perusahaan
-```
-
-### UKURAN
-
-Pada `const UKURAN: Record<string, Ukuran> = {`
-
-```text
-Ukuran dasar. Bentuk di bawah menyusunnya dengan pemilik, waktu, pembagian, dan pembanding.
-```
-
-### Bentuk
-
-Pada `type Bentuk = { id: string; pola: RegExp; isi: Isi[] | ((x: Konteks) => Isi[]); antar?: boolean; kedua?: Isi; `
-
-```text
-sengaja menawarkan utang dan piutang, jadi tidak disaring menurut arahnya
-```
-
-### satuAngka
-
-Pada `const satuAngka = (u: string, o: { hub?: boolean; basis?: boolean; tanya?: string; ekor?: string; depan?: stri`
-
-```text
-Kalimat satu angka: ukuran, dengan pemilik, waktu, dan "berapa" di tempat yang wajar. Paling banyak satu tiap macam.
-```
-
-### banding
-
-Pada `const banding = "(?:dibanding|dibanding dengan|dan|dengan|atau)", arah = "(?:naik|turun)(?: (?:atau|apa) (?:na`
-
-```text
-dua waktu
-```
-
-### bagi
-
-Pada `const bagi = (bg: "bulan" | "perusahaan", e: string, siapaMilik: string) => {`
-
-```text
-per bulan dan per perusahaan
-```
-
-### Tingkat berkas
-
-Pada `` if (!/^(bank|tunai|nilaiStok)$/.test(nama)) bagi("bulan", "bulan", `(?: ${milik})?`); ``
-
-```text
-stok hanya punya keadaan sekarang, jadi "nilai stok per bulan" tidak bisa dijawab
-```
-
-### X
-
-Pada `const X = "(?:di |punya |milik )?[KP]", w = "(?: W)?";`
-
-```text
-dua perusahaan. Untuk utang dan piutang hanya dengan kata banding, karena "utang kita dan SMARA" bisa berarti utang di antara keduanya
-```
-
-### Tingkat berkas
-
-Pada `` tambah("laba: untung atau rugi", [satuAngka(`(?:sudah )?(?:laba|rugi)(?: bersih)? (?:atau|apa) (?:laba|rugi)`, ``
-
-```text
-laba yang ditanya sebagai untung atau rugi
-```
-
-### TEMPO_LEWAT
-
-Pada `const TEMPO_LEWAT = "(?:yang )?(?:(?:sudah )?lewat (?:tanggal )?(?:jatuh )?tempo|sudah jatuh tempo|(?:sudah )?`
-
-```text
----------- utang, piutang, dan jatuh temponya ----------
-```
-
-### susun
-
-Pada `` tambah(`${h.alat}: jatuh tempo tanpa waktu`, `(?:${QS} )?${TOT}${benda}(?: ${PEMILIK_HUB})? ${TEMPO_PADA}(?: $ ``
-
-```text
-tanpa waktu, "yang jatuh tempo" bisa yang sudah lewat, bisa yang akan datang
-```
-
-### Tingkat berkas
-
-Pada `` tambah("utang: arah tidak ditulis", `(?:${Q} )?(?:sisa )?utang ${N}(?: ${Q})?`, [{ alat: "utang", fokus: "tota ``
-
-```text
-"utang Kala Cemara": bisa utang kita ke sana, bisa utangnya ke kita
-```
-
-Pada `` tambah("faktur belum lunas: arah tidak ditulis", [`${BANYAK} faktur${BELUM} (?:lunas|dibayar)${UJUNG}`, `faktu ``
-
-```text
-"faktur belum lunas" tanpa menyebut penjualan atau pembelian: dua arah sama wajarnya
-```
-
-### Rinci
-
-Pada `type Rinci = { e: string; m: string; isi: Isi;`
-
-```text
----------- daftar per nama, terbesar dan terkecil ----------
-```
-
-Pada `type Rinci = { e: string; m: string; isi: Isi;`
-
-```text
-arti kedua yang sama wajarnya
-```
-
-Pada `type Rinci = { e: string; m: string; isi: Isi;`
-
-```text
-susunan tanpa menyebut klien, vendor, atau acaranya; hanya bila ukurannya sendiri sudah menunjuk ke sana
-```
-
-### Tingkat berkas
-
-Pada `` for (const [ekor, pola] of [["", [`siapa(?: yang)?(?: masih)?(?: punya)? (?:utang|ngutang) K`, `utang siapa`]] ``
-
-```text
-"siapa utang kita": bisa yang berutang ke kita, bisa yang kita utangi; begitu juga "utang terbesar siapa"
-```
-
-### A
-
-Pada `const A = "(?:acara )?", acara = (fokus: string, alat: NamaAlat = "proyek"): Isi => ({ alat, fokus, jenis: "ac`
-
-```text
----------- acara ----------
-```
-
-### satuAcara
-
-Pada `` const satuAcara = (id: string, u: string, isi: Isi[], belakang = u) => tambah(id, [`(?:W )?(?:${Q} )?${TOT}${u ``
-
-```text
-Satu acara: "<ukuran> acara X" dan "X <ukuran>".
-```
-
-### Tingkat berkas
-
-Pada `` tambah("pembelian: satu vendor", [`(?:W )?(?:berapa )?${TOT}pembelian(?: K)? (?:ke |dari |di )?(?:vendor )?${N ``
-
-```text
----------- transaksi, stok, dokumen, target, rancangan ----------
-```
-
-### KOSAKATA
-
-Pada `export const KOSAKATA: ReadonlySet<string> = new Set([...daftarBentuk.flatMap((b) => b.pola.source.replace(/\(`
-
-```text
----------- membaca kalimat ----------
-```
-
-Pada `export const KOSAKATA: ReadonlySet<string> = new Set([...daftarBentuk.flatMap((b) => b.pola.source.replace(/\(`
-
-```text
-Semua kata yang dipakai pola atau penyeragaman. Nama yang isinya hanya kata seperti ini tidak dianggap nama.
-```
-
-### Kalimat
-
-Pada `export type Kalimat = { tok: Tok[]; s: string; pt: string[];`
-
-```text
-satuan uangnya ditulis
-```
-
-### seragamkan
-
-Pada `export function seragamkan(w: Waktu, pt: Map<number, string>): Kalimat {`
-
-```text
-Kalimat yang sudah diseragamkan. `pt` nomor kata yang menyebut perusahaan sendiri beserta id-nya.
-```
-
-Pada `tok.forEach((t, i) => { if (/^(?:tidak|tdk)$/.test(kata[t.a].k) && i < tok.length - 1 && !/^(?:atau|apa)$/.tes`
-
-```text
-"untung gak bulan lalu" bertanya, tetapi "laba tidak di bulan lalu" mengingkari: "tidak" di tengah kalimat bukan "gak"
-```
-
-Pada `tok.forEach((t, i) => { if (/^(?:ngutang|berutang|berhutang)(?:nya)?$/.test(kata[t.a].k) && tok[i + 1]?.k === `
-
-```text
-"siapa ngutang kita" kata kerja, jadi arahnya tidak sama dengan "utang kita"
-```
-
-Pada `if (/(?:^| )(?:mau|minta|bisa|butuh|kasih|beri|tahu|tau|lihat|liat|cek|ngecek|tampilkan|tunjukkan|sebutkan|hit`
-
-```text
-"kita utang berapa": kitanya pelaku, bukan pembuka, jadi hanya dibuang bila diikuti ajakan
-```
-
-### KE_VENDOR
-
-Pada `const KE_VENDOR = /(?<=^| )(?:utang (?:(?:terbesar|terkecil|yang|usaha|dagang) )*K|K (?:yang )?(?:masih )?(?:p`
-
-```text
-Arah utang dibaca sekali lagi dari kalimatnya, terpisah dari pola bentuknya: "utang kita" kita ke vendor, "utang ke kita"
-klien ke kita. Bentuk yang arahnya berlawanan dibuang; kalimat yang menunjuk ke dua arah sekaligus tidak dijawab.
-```
-
-### BENDA_HITUNG
-
-Pada `const BENDA_HITUNG = "(?:klien|vendor|faktur|acara|dokumen|rancangan|barang|jenis|perusahaan|pt|bulan|rekening`
-
-```text
-"berapa klien ...", "jumlah faktur ...": yang diminta banyaknya, jadi tidak pernah dijawab rupiah.
-```
-
-### bacaBentuk
-
-Pada `export function bacaBentuk(x: Kalimat, pas: (b: Terbaca) => boolean = () => true): Terbaca[] {`
-
-```text
-Semua bentuk terdaftar yang mengurai kalimat itu utuh. Dua bentuk tanpa nama yang artinya berbeda dikembalikan dua-duanya; `pas` memeriksa waktunya.
-```
-
-Pada `if (!b.antar && (new Set(x.pt).size > 1 || (x.pt.length > 0 && /(?<=^| )K(?= |$)/.test(x.s) && !/K (?:yang )?d`
-
-```text
-dua ukuran hanya untuk satu pemilik, dan "kita" bersama nama perusahaan berarti dua pihak kecuali "kita di SMARA"
-```
-
-Pada `if (b.hub && pemilik && /(?<=^| )K(?= |$)/.test(x.s)) continue;`
-
-```text
-"utang kita di SMARA" menyebut lawan utangnya, bukan pemiliknya
-```
-
-Pada `if (/^(?:kedua|ketiga|keempat|kelima)(?: |$)/.test(m.groups?.nama ?? "")) continue;`
-
-```text
-"harga termurah kedua kursi": urutan, tidak termasuk nama
-```
-
-Pada `if (antara?.length === 1) antara.unshift("aktif");`
-
-```text
-"laba dibanding SMARA": pihak satunya perusahaan yang sedang dibuka
-```
-
-### antarPerusahaan
-
-Pada `export function antarPerusahaan(mentah: string, x: Kalimat): boolean {`
-
-```text
----------- yang selalu ditolak ----------
-```
-
-Pada `export function antarPerusahaan(mentah: string, x: Kalimat): boolean {`
-
-```text
-Utang, piutang, atau transaksi di antara perusahaan sendiri, dalam sebutan apa pun.
-```
-
-### tanyaArah
-
-Pada `export const tanyaArah = (x: Kalimat): boolean => /(?<=^| )(?:siapa|apa|mana|rincian|berapa (?:perusahaan|pt|b`
-
-```text
-"PT mana yang labanya naik": arahnya tidak pernah disaring, jadi tidak ada angka yang menjawabnya.
-```
+- Berkas: Daftar bentuk pertanyaan yang boleh dijawab dengan angka langsung.
+
+  Satu bentuk adalah susunan kalimat utuh: jenis tanyanya, ukurannya, pembagiannya, tempat waktunya, dan nama yang boleh menyaringnya. Kalimat diseragamkan dulu ("hutang" menjadi "utang", "paling gede" menjadi "terbesar"), waktu menjadi W, perusahaan sendiri menjadi P, "kita" menjadi K, "semua perusahaan" menjadi S. Hasilnya harus cocok dengan satu pola dari awal sampai akhir. Satu kata saja yang tidak punya tempat membuat kalimatnya tidak terurai, dan tidak ada angka langsung.
+
+  Bentuk yang punya dua arti sama wajar menghasilkan dua isi; keduanya ditawarkan sebagai tombol.
+- `Isi > jenis`: jenis nama yang dicari; isi ini hanya berlaku bila namanya memang tercatat sebagai jenis itu
+- `Isi > cari`: kata cari tetap, misalnya "bank"
+- `Isi > waktu`: "tempo": waktunya rentang tanggal jatuh tempo, "mau": sama, mulai hari ini, "posisi": hanya keadaan satu tanggal
+- `Isi > ragu`: arah hubungannya tidak tertulis, jadi hanya ditawarkan sebagai tombol
+- `Terbaca > nama`: nomor kata yang menjadi nama, awal dan akhirnya
+- `Terbaca > antara`: perusahaan yang disandingkan; "aktif" berarti yang sedang dibuka
+- `Terbaca > jajar`: dijajarkan dengan "dan", tanpa selisih
+- `Terbaca > kedua`: ukuran kedua, untuk "piutang dan utang"
+- `kamus`: ---------- menyeragamkan kata ----------
+- `UNGKAPAN`: Ungkapan beberapa kata menjadi satu kata. Dijalankan berurutan sesudah kata tunggalnya seragam.
+- `NETRAL`: Kata yang tidak mengubah arti di mana pun letaknya.
+- `PANGGILAN`: Panggilan dan sahutan yang juga bisa menjadi nama atau penilaian ("piutang Leo", "laba oke gak"), jadi hanya dilepas di awal atau di ujung kalimat.
+- `UANG`: "berapa rupiah": yang diminta uang, bukan banyaknya.
+- `SAPAAN`: Sapaan yang juga bisa berarti orang ("utang bos"), jadi hanya di awal sebelum ajakan atau di ujung sesudah "berapa".
+- `Q`: ---------- potongan pola ----------
+- `QS`: Hanya untuk angka yang memang bersisa: saldo, utang, piutang, stok. "Omzet tinggal berapa" bukan pertanyaan omzet.
+- `N`: Nama: sampai tujuh kata apa saja selain waktu dan perusahaan sendiri. Kebenarannya diperiksa ke basis data.
+- `Ukuran`: boleh diberi keterangan akrual
+- `Ukuran`: angka menurut orang lain, jadi perusahaan sendiri bisa menjadi lawannya
+- `Ukuran`: tidak dipecah per bulan atau per perusahaan
+- `UKURAN`: Ukuran dasar. Bentuk di bawah menyusunnya dengan pemilik, waktu, pembagian, dan pembanding.
+- `Bentuk`: sengaja menawarkan utang dan piutang, jadi tidak disaring menurut arahnya
+- `satuAngka`: Kalimat satu angka: ukuran, dengan pemilik, waktu, dan "berapa" di tempat yang wajar. Paling banyak satu tiap macam.
+- `banding`: dua waktu
+- `bagi`: per bulan dan per perusahaan
+- Pada `` if (!/^(bank|tunai|nilaiStok)$/.test(nama)) bagi("bulan", "bulan", `(?: ${milik})?`); ``: stok hanya punya keadaan sekarang, jadi "nilai stok per bulan" tidak bisa dijawab
+- `X`: dua perusahaan. Untuk utang dan piutang hanya dengan kata banding, karena "utang kita dan SMARA" bisa berarti utang di antara keduanya
+- Pada `` tambah("laba: untung atau rugi", [satuAngka(`(?:sudah )?(?:laba|rugi)(?: bersih)? (?:atau|apa) (?:laba|rugi)`, ``: laba yang ditanya sebagai untung atau rugi
+- `TEMPO_LEWAT`: ---------- utang, piutang, dan jatuh temponya ----------
+- `susun`: tanpa waktu, "yang jatuh tempo" bisa yang sudah lewat, bisa yang akan datang
+- Pada `` tambah("utang: arah tidak ditulis", `(?:${Q} )?(?:sisa )?utang ${N}(?: ${Q})?`, [{ alat: "utang", fokus: "tota ``: "utang Kala Cemara": bisa utang kita ke sana, bisa utangnya ke kita
+- Pada `` tambah("faktur belum lunas: arah tidak ditulis", [`${BANYAK} faktur${BELUM} (?:lunas|dibayar)${UJUNG}`, `faktu ``: "faktur belum lunas" tanpa menyebut penjualan atau pembelian: dua arah sama wajarnya
+- `Rinci`: ---------- daftar per nama, terbesar dan terkecil ----------
+- `Rinci`: arti kedua yang sama wajarnya
+- `Rinci`: susunan tanpa menyebut klien, vendor, atau acaranya; hanya bila ukurannya sendiri sudah menunjuk ke sana
+- Pada `` for (const [ekor, pola] of [["", [`siapa(?: yang)?(?: masih)?(?: punya)? (?:utang|ngutang) K`, `utang siapa`]] ``: "siapa utang kita": bisa yang berutang ke kita, bisa yang kita utangi; begitu juga "utang terbesar siapa"
+- `A`: ---------- acara ----------
+- `satuAcara`: Satu acara: "\<ukuran> acara X" dan "X \<ukuran>".
+- Pada `` tambah("pembelian: satu vendor", [`(?:W )?(?:berapa )?${TOT}pembelian(?: K)? (?:ke |dari |di )?(?:vendor )?${N ``: ---------- transaksi, stok, dokumen, target, rancangan ----------
+- `KOSAKATA`: ---------- membaca kalimat ----------
+- `KOSAKATA`: Semua kata yang dipakai pola atau penyeragaman. Nama yang isinya hanya kata seperti ini tidak dianggap nama.
+- `Kalimat`: satuan uangnya ditulis
+- `seragamkan`: Kalimat yang sudah diseragamkan. `pt` nomor kata yang menyebut perusahaan sendiri beserta id-nya.
+- `seragamkan`: "untung gak bulan lalu" bertanya, tetapi "laba tidak di bulan lalu" mengingkari: "tidak" di tengah kalimat bukan "gak"
+- `seragamkan`: "siapa ngutang kita" kata kerja, jadi arahnya tidak sama dengan "utang kita"
+- `seragamkan`: "kita utang berapa": kitanya pelaku, bukan pembuka, jadi hanya dibuang bila diikuti ajakan
+- `KE_VENDOR`: Arah utang dibaca sekali lagi dari kalimatnya, terpisah dari pola bentuknya: "utang kita" kita ke vendor, "utang ke kita" klien ke kita. Bentuk yang arahnya berlawanan dibuang; kalimat yang menunjuk ke dua arah sekaligus tidak dijawab.
+- `BENDA_HITUNG`: "berapa klien ...", "jumlah faktur ...": yang diminta banyaknya, jadi tidak pernah dijawab rupiah.
+- `bacaBentuk`: Semua bentuk terdaftar yang mengurai kalimat itu utuh. Dua bentuk tanpa nama yang artinya berbeda dikembalikan dua-duanya; `pas` memeriksa waktunya.
+- `bacaBentuk`: dua ukuran hanya untuk satu pemilik, dan "kita" bersama nama perusahaan berarti dua pihak kecuali "kita di SMARA"
+- `bacaBentuk`: "utang kita di SMARA" menyebut lawan utangnya, bukan pemiliknya
+- `bacaBentuk`: "harga termurah kedua kursi": urutan, tidak termasuk nama
+- `bacaBentuk`: "laba dibanding SMARA": pihak satunya perusahaan yang sedang dibuka
+- `antarPerusahaan`: ---------- yang selalu ditolak ----------
+- `antarPerusahaan`: Utang, piutang, atau transaksi di antara perusahaan sendiri, dalam sebutan apa pun.
+- `tanyaArah`: "PT mana yang labanya naik": arahnya tidak pernah disaring, jadi tidak ada angka yang menjawabnya.
 
 ## src/lib/ai/periodeData.ts
 
-### PeriodeData
-
-Pada `export type PeriodeData = { dari: string; sampai: string; label: string;`
-
-```text
-Membaca periode dari pertanyaan ("bulan lalu", "5 sampai 20 November", "sejak Oktober") dengan aturan tetap, jadi
-batas tanggalnya tidak bergantung pada hitungan model. Semua tanggal berbentuk YYYY-MM-DD menurut waktu Jakarta.
-
-Kata yang terpakai ditandai di `kata`. Selebihnya diperiksa pahamData.ts: kata yang tidak dimengerti siapa pun
-membuat jawabannya berupa pilihan, bukan angka. Penunjuk waktu yang terbaca setengah masuk `sisa`.
-```
-
-Pada `export type PeriodeData = { dari: string; sampai: string; label: string;`
-
-```text
-akhir yang sebenarnya bila `sampai` dipotong di hari ini, misalnya 31 Desember untuk "bulan ini"
-```
-
-### tanggalLengkap
-
-Pada `export function tanggalLengkap(p: PeriodeData): string {`
-
-```text
-Rentang dengan tanggalnya ditulis lengkap, misalnya "1 sampai 30 November 2026".
-```
-
-### rentang
-
-Pada `export function rentang(dari: string, sampai: string, kini: string): PeriodeData {`
-
-```text
-Rentang dengan label. Bila sedang berjalan, akhirnya hari ini, sama dengan bawaan halaman laporan.
-```
-
-### periodeSebelum
-
-Pada `export function periodeSebelum(p: PeriodeData, cara: "sebelumnya" | "tahun_sebelumnya", kini: string): Periode`
-
-```text
-Rentang yang sama satu bulan atau satu tahun sebelumnya. Bulan utuh tetap bulan utuh.
-```
-
-### bulanDalam
-
-Pada `export function bulanDalam(p: PeriodeData, kini: string): PeriodeData[] {`
-
-```text
-Bulan demi bulan di dalam periode, paling banyak dua belas yang terakhir.
-```
-
-### SatuWaktu
-
-Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
-
-```text
-"rentang" bisa dipakai apa adanya. Selebihnya hanya jelas untuk saldo pada satu tanggal: "awal tahun 2026", "akhir
-bulan lalu", "per 31 Oktober", dan "sampai Oktober" (tanpa awal). "dari" adalah "dari Januari" tanpa akhir, yang bisa
-berarti sejak Januari atau Januari saja.
-```
-
-Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
-
-```text
-periode yang disebut utuh, misalnya tahun 2026 untuk "awal tahun 2026"
-```
-
-Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
-
-```text
-ditulis dengan "sejak" atau "setelah", jadi bukan keadaan pada satu tanggal
-```
-
-Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
-
-```text
-nama bulan tanpa tahun; tahunnya dipilih menurut "terakhir terjadi"
-```
-
-Pada `export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari";`
-
-```text
-tahun jatuh temponya dipilih yang paling dekat dengan hari ini
-```
-
-### Waktu > sisa
-
-Pada `sisa: string[];`
-
-```text
-kata penunjuk waktu yang tidak dimengerti, atau yang punya lebih dari satu cara baca
-```
-
-### Waktu > calon
-
-Pada `calon?: PeriodeData[][];`
-
-```text
-cara baca yang mungkin untuk `sisa`; satu isi bisa dua periode yang dibandingkan
-```
-
-### Waktu > kata
-
-Pada `kata: { k: string; pakai: boolean }[];`
-
-```text
-semua kata di pertanyaan; `pakai` berarti sudah dimengerti sebagai waktu
-```
-
-### RUTIN
-
-Pada `` [new RegExp(`\\b(${NAMA_BULAN})\\b\\.? ?[-/.–] ?((?:19|20)\\d\\d)\\b(?![-/.]\\d)`, "g"), "$1 $2"], [/\b([1-4]) ``
-
-```text
-"Agustus-2025", "Q3/2025", "H1-2026", "3Q25": garisnya bagian dari satu periode, bukan rentang
-```
-
-Pada `` [new RegExp(`\\bminggu (?:ke ?)?(pertama|kedua|ketiga|keempat|[1-4]) (?:di |bulan |pada )*(?=(?:${NAMA_BULAN}) ``
-
-```text
-minggu di dalam bulan dihitung dari tanggal 1; rentangnya ditulis di jawaban
-```
-
-Pada `[/\bse(hari|minggu|bulan|tahun)\b(?! (?:sekali|penuh))/g, "1 $1"],`
-
-```text
-"tiga bulan september" bukan tanggal 3 September, sedangkan "tanggal 3 bulan september" dan "1-15 bulan november" memang tanggal
-```
-
-### ORDINAL
-
-Pada `const ORDINAL = /\b(kuartal|semester) (?:yang )?(pertama|kesatu|kedua|ketiga|keempat)\b/g;`
-
-```text
-"kuartal ketiga" dan "semester kedua"
-```
-
-### kataWaktu
-
-Pada `function kataWaktu(teks: string): string[] {`
-
-```text
-Potongan kalimat menjadi kata. Tanggal bergaris tetap satu kata, rentang seperti "jan-mar" dipecah.
-```
-
-Pada `s = s.replace(/\b((?:19|20)\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/g, " #$3/$2/$1 ").replace(/(?<![#\d/])\b(\d{1,2`
-
-```text
-tahun-bulan-tanggal, tanggal/bulan/tahun, bulan/tahun, tanggal/bulan
-```
-
-### Atom
-
-Pada `type Atom = { jenis: Jenis; tahun: number; bulan: number; hari: number; tetap?: PeriodeData; depan?: boolean; `
-
-```text
-Satu penunjuk waktu. `tahun` 0 berarti tidak ditulis, `bulan` 0 berarti baru tanggalnya ("5" pada "5 sampai 20 November").
-```
-
-### MEMBANDINGKAN
-
-Pada `const MEMBANDINGKAN = /^(naik\w*|turun\w*|kenaikan|penurunan|membaik|memburuk|beda|bedanya|perbedaan|selisih|s`
-
-```text
-Kata yang membandingkan dua periode atau menanyakan perubahannya.
-```
-
-### PENANDA
-
-Pada `const PENANDA = /^(?:#.*|(?:19|20)\d\d|sejak|semenjak|semester|kuartal|tanggal|terakhir|kemarin|besok|lusa|min`
-
-```text
-Kata yang menunjuk waktu. Bila tidak terpakai, periodenya belum jelas.
-```
-
-### bacaWaktu
-
-Pada `export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData, dalam = 0): Waktu {`
-
-```text
-Semua penunjuk waktu di pertanyaan, dari yang paling lama. `dasar` adalah periode pertanyaan sebelumnya.
-```
-
-Pada `if (dalam > 2) return { periode: [], sisa: [teks], kata: k.map((x) => ({ k: x, pakai: false })), banding: "tid`
-
-```text
-bacaan di dalam bacaan hanya untuk potongan pendek yang disusun sendiri, dan tidak pernah lebih dari dua lapis
-```
-
-### bacaWaktu > bacaTahun
-
-Pada `const bacaTahun = (i: number): [number, number] => {`
-
-```text
-"2025", "tahun 2025", "tahun 25", "tahun lalu" sesudah nama bulan atau kuartal
-```
-
-### bacaWaktu > bacaAtom
-
-Pada `const bacaAtom = (i: number, bolehHari = false, bertanggal = false): Atom | null => {`
-
-```text
-`bertanggal`: angkanya sudah ditulis sebagai tanggal, jadi "10 bulan lalu" berarti tanggal 10 di bulan lalu
-```
-
-Pada `return null;`
-
-```text
-"10/11" bisa tanggal, bisa pecahan
-```
-
-Pada `if (angka(x, 31)) {`
-
-```text
-"5 November 2026"
-```
-
-Pada `if (jumlah && /^(hari|minggu|bulan)$/.test(y ?? "") && (z === "depan" || (z === "ke" && k[i + 3] === "depan"))`
-
-```text
-"7 hari ke depan" mulai hari ini
-```
-
-Pada `if (jumlah === 1 && y === "bulan") return pasti(rentang(geserHari(isoUtc(new Date(Math.min(Date.UTC(t, b - 2, `
-
-```text
-"sebulan terakhir" dan "setahun terakhir" dihitung mundur dari hari ini, bukan dari awal bulannya
-```
-
-### bacaWaktu > jadi
-
-Pada `const jadi = (a: Atom, tahunLain = 0): PeriodeData | null => {`
-
-```text
-Bulan tanpa tahun berarti yang terakhir terjadi.
-```
-
-### bacaWaktu > dibandingkan
-
-Pada `const dibandingkan = k.some((x, i) => MEMBANDINGKAN.test(x) || (x === "kurang" && k[i + 1] === "dari"));`
-
-```text
-"2025 naik berapa dari 2024": dua periode yang dibandingkan, bukan awal rentang
-```
-
-### bacaWaktu > sama
-
-Pada `const sama = k.slice(i, i + 6).join(" ").match(/^(?:(?:periode|bulan|rentang|waktu|tanggal) )?(?:(?:yang|yg) )`
-
-```text
-"periode yang sama tahun lalu" adalah pembanding
-```
-
-### bacaWaktu
-
-Pada `if (k[i] === "1" && /^(minggu|bulan|tahun)$/.test(k[i + 1] ?? "") && k[i + 2] === "ini") {`
-
-```text
-"setahun ini" bisa tahun berjalan, bisa dua belas bulan terakhir
-```
-
-Pada `if (awalan === "dari" && dibandingkan) {`
-
-```text
-"naik berapa dari Oktober ke November": dua periode yang dibandingkan, bukan rentang
-```
-
-### bacaWaktu > terdepan
-
-Pada `const terdepan = hasil.at(-1);`
-
-```text
-"tahun 2025 bulan Mei" dan "2025 Januari sampai Maret": tahunnya ditulis lebih dulu
-```
-
-### bacaWaktu > penghubung
-
-Pada `const penghubung = k[a.lanjut] === "sampai" || k[a.lanjut] === "-" || (awalan === "antara" && k[a.lanjut] === `
-
-```text
-rentang: awal sampai akhir
-```
-
-### bacaWaktu
-
-Pada `if (penghubung && a.jenis === "hari" && !a.bulan) {`
-
-```text
-"3-6 bulan terakhir" dan "1 sampai 10 bulan lalu" punya lebih dari satu cara baca
-```
-
-Pada `if (z && !z.bulan && z.jenis === "hari") z = a.jenis !== "hari" ? null : a.bulan ? { ...z, bulan: a.bulan, tah`
-
-```text
-"Jan-25" bisa tanggal 25, bisa tahun 2025
-```
-
-Pada `if (p && p.dari > akhirnya && !c.tahun && !c.tetap) p = jadi(c, ta - 1);`
-
-```text
-"25 Desember sampai 5 Januari 2026": awalnya di tahun sebelumnya
-```
-
-Pada `if (p && p.dari <= akhirnya && dibandingkan && !hasil.length && a.jenis !== "hari" && q && !k.slice(ujung).som`
-
-```text
-"naik berapa dari Oktober sampai November" bisa satu rentang, bisa dua periode yang dibandingkan
-```
-
-### bacaWaktu > lalu
-
-Pada `const lalu = hasil.at(-1), jarak = lalu ? k.slice(lalu.ujung, i) : [], bersambung = !!lalu && jarak.length > 0`
-
-```text
-"dibanding bulan sebelumnya" memakai periode sebelum ini, atau periode pertanyaan sebelumnya
-```
-
-### bacaWaktu > [ta, ba]
-
-Pada `const [ta, ba] = pecah(acuan.dari), utuh = a.relatif === "bulan" ? bulanPenuh(ta, ba - 1, kini) : acuan.dari.e`
-
-```text
-bulan atau tahun kalender sebelum periode tadi, utuh walau periode tadi masih berjalan
-```
-
-### bacaWaktu
-
-Pada `if (a.jenis === "tahun" && lalu.atom.bulan) { const p = jadi({ ...lalu.atom, tahun: a.tahun }); if (p) { simpa`
-
-```text
-"November 2025 dan 2026" berarti November di dua tahun
-```
-
-Pada `if (a.tahun && lalu.tahunPinjam) { const p = jadi(lalu.atom, a.tahun); if (p) { lalu.w = { ...p, bentuk: "rent`
-
-```text
-"Oktober dan November 2025": tahunnya ditulis sekali
-```
-
-### bacaWaktu > mulaiProyek
-
-Pada `const mulaiProyek = awalan === "mulai" && k.slice(Math.max(0, i - 4), i).some((x) => /^(proyek|event|acara)$/.`
-
-```text
-"proyek yang mulai Oktober" adalah tanggal mulainya, sedangkan "laba mulai Oktober" berarti sejak
-```
-
-### bacaWaktu > batas
-
-Pada `const batas = tepi ? { dari: hariSaja.dari, sampai: hariSaja.sampai } : p, sesudah = geserHari(batas.sampai, 1`
-
-```text
-batasnya sendiri tidak ikut: "setelah Agustus" mulai 1 September
-```
-
-### bacaWaktu
-
-Pada `` else if (awalan === "sampai" && p.dari === kini) simpan(rentang(`${kini.slice(0, 4)}-01-01`, kini, kini), i, a ``
-
-```text
-"sampai hari ini" sama dengan tahun berjalan
-```
-
-Pada `else if (a.jenis === "bulan" && !a.tahun && /^\d\d$/.test(k[a.lanjut] ?? "")) { sisa.push(k.slice(i, a.lanjut `
-
-```text
-angka dua digit sesudah nama bulan bisa berarti tanggal atau tahun
-```
-
-Pada `k.forEach((x, i) => {`
-
-```text
-penanda yang tersisa, kecuali "per bulan", "bulan apa", dan semacamnya
-```
-
-### bacaWaktu > tanggalLepas
-
-Pada `const tanggalLepas = angka(x, 31) > 0 && sesudah === "dan" && hasil.some((r) => r.atom?.jenis === "hari" && r.`
-
-```text
-"1 dan 2 November": tanggal pertama tidak ikut terbaca
-```
-
-### bacaWaktu
-
-Pada `if (!dalam && sisa.length === 1 && !calon.length && !hasil.length) {`
-
-```text
-dua periode tanpa kata penghubung ("laba 2025 untuk acara November") tidak jelas mana yang dimaksud
-"tanggal 1 sampai 10" tanpa bulan, dan "10/11" yang bisa 10 November atau 11 Oktober
-```
-
-Pada `if (dibandingkan && hasil.length === 1 && banding === "tidak" && !sisa.length) {`
-
-```text
-"naik berapa dari bulan lalu": yang satu lagi adalah waktu berjalan, atau periode pertanyaan sebelumnya
-```
-
-Pada `if (dibandingkan && hasil.length === 2 && !sisa.length) {`
-
-```text
-"November naik dari tahun lalu": sebulan dibanding setahun penuh jarang yang dimaksud
-```
-
-Pada `if (dibandingkan && hasil.length > 1 && hasil.every((r) => r.w.dari === hasil[0].w.dari && r.w.sampai === hasi`
-
-```text
-"November naik berapa dari bulan lalu": dua sebutan untuk bulan yang sama
-```
-
-### tanggalTakAda
-
-Pada `export function tanggalTakAda(teks: string, kini: string): string | null {`
-
-```text
-Semua periode yang disebut, dari yang paling lama. Kosong bila tidak ada yang disebut.
-```
-
-Pada `export function tanggalTakAda(teks: string, kini: string): string | null {`
-
-```text
-"31 bulan lalu" atau "30 Februari": kalimat yang menyebut tanggalnya tidak ada, atau null.
-```
+- `PeriodeData`: Membaca periode dari pertanyaan ("bulan lalu", "5 sampai 20 November", "sejak Oktober") dengan aturan tetap, jadi batas tanggalnya tidak bergantung pada hitungan model. Semua tanggal berbentuk YYYY-MM-DD menurut waktu Jakarta.
+
+  Kata yang terpakai ditandai di `kata`. Selebihnya diperiksa pahamData.ts: kata yang tidak dimengerti siapa pun membuat jawabannya berupa pilihan, bukan angka. Penunjuk waktu yang terbaca setengah masuk `sisa`.
+- `PeriodeData`: akhir yang sebenarnya bila `sampai` dipotong di hari ini, misalnya 31 Desember untuk "bulan ini"
+- `tanggalLengkap`: Rentang dengan tanggalnya ditulis lengkap, misalnya "1 sampai 30 November 2026".
+- `rentang`: Rentang dengan label. Bila sedang berjalan, akhirnya hari ini, sama dengan bawaan halaman laporan.
+- `periodeSebelum`: Rentang yang sama satu bulan atau satu tahun sebelumnya. Bulan utuh tetap bulan utuh.
+- `bulanDalam`: Bulan demi bulan di dalam periode, paling banyak dua belas yang terakhir.
+- `SatuWaktu`: "rentang" bisa dipakai apa adanya. Selebihnya hanya jelas untuk saldo pada satu tanggal: "awal tahun 2026", "akhir bulan lalu", "per 31 Oktober", dan "sampai Oktober" (tanpa awal). "dari" adalah "dari Januari" tanpa akhir, yang bisa berarti sejak Januari atau Januari saja.
+- `SatuWaktu`: periode yang disebut utuh, misalnya tahun 2026 untuk "awal tahun 2026"
+- `SatuWaktu`: ditulis dengan "sejak" atau "setelah", jadi bukan keadaan pada satu tanggal
+- `SatuWaktu`: nama bulan tanpa tahun; tahunnya dipilih menurut "terakhir terjadi"
+- `SatuWaktu`: tahun jatuh temponya dipilih yang paling dekat dengan hari ini
+- `Waktu > sisa`: kata penunjuk waktu yang tidak dimengerti, atau yang punya lebih dari satu cara baca
+- `Waktu > calon`: cara baca yang mungkin untuk `sisa`; satu isi bisa dua periode yang dibandingkan
+- `Waktu > kata`: semua kata di pertanyaan; `pakai` berarti sudah dimengerti sebagai waktu
+- `RUTIN`: "Agustus-2025", "Q3/2025", "H1-2026", "3Q25": garisnya bagian dari satu periode, bukan rentang
+- `RUTIN`: minggu di dalam bulan dihitung dari tanggal 1; rentangnya ditulis di jawaban
+- `RUTIN`: "tiga bulan september" bukan tanggal 3 September, sedangkan "tanggal 3 bulan september" dan "1-15 bulan november" memang tanggal
+- `ORDINAL`: "kuartal ketiga" dan "semester kedua"
+- `kataWaktu`: Potongan kalimat menjadi kata. Tanggal bergaris tetap satu kata, rentang seperti "jan-mar" dipecah.
+- `kataWaktu`: tahun-bulan-tanggal, tanggal/bulan/tahun, bulan/tahun, tanggal/bulan
+- `Atom`: Satu penunjuk waktu. `tahun` 0 berarti tidak ditulis, `bulan` 0 berarti baru tanggalnya ("5" pada "5 sampai 20 November").
+- `MEMBANDINGKAN`: Kata yang membandingkan dua periode atau menanyakan perubahannya.
+- `PENANDA`: Kata yang menunjuk waktu. Bila tidak terpakai, periodenya belum jelas.
+- `bacaWaktu`: Semua penunjuk waktu di pertanyaan, dari yang paling lama. `dasar` adalah periode pertanyaan sebelumnya.
+- `bacaWaktu`: bacaan di dalam bacaan hanya untuk potongan pendek yang disusun sendiri, dan tidak pernah lebih dari dua lapis
+- `bacaWaktu > bacaTahun`: "2025", "tahun 2025", "tahun 25", "tahun lalu" sesudah nama bulan atau kuartal
+- `bacaWaktu > bacaAtom`: `bertanggal`: angkanya sudah ditulis sebagai tanggal, jadi "10 bulan lalu" berarti tanggal 10 di bulan lalu
+- `bacaWaktu > bacaAtom`: "10/11" bisa tanggal, bisa pecahan
+- `bacaWaktu > bacaAtom`: "5 November 2026"
+- `bacaWaktu > bacaAtom`: "7 hari ke depan" mulai hari ini
+- `bacaWaktu > bacaAtom`: "sebulan terakhir" dan "setahun terakhir" dihitung mundur dari hari ini, bukan dari awal bulannya
+- `bacaWaktu > jadi`: Bulan tanpa tahun berarti yang terakhir terjadi.
+- `bacaWaktu > dibandingkan`: "2025 naik berapa dari 2024": dua periode yang dibandingkan, bukan awal rentang
+- `bacaWaktu > sama`: "periode yang sama tahun lalu" adalah pembanding
+- `bacaWaktu`: "setahun ini" bisa tahun berjalan, bisa dua belas bulan terakhir
+- `bacaWaktu`: "naik berapa dari Oktober ke November": dua periode yang dibandingkan, bukan rentang
+- `bacaWaktu > terdepan`: "tahun 2025 bulan Mei" dan "2025 Januari sampai Maret": tahunnya ditulis lebih dulu
+- `bacaWaktu > penghubung`: rentang: awal sampai akhir
+- `bacaWaktu`: "3-6 bulan terakhir" dan "1 sampai 10 bulan lalu" punya lebih dari satu cara baca
+- `bacaWaktu`: "Jan-25" bisa tanggal 25, bisa tahun 2025
+- `bacaWaktu`: "25 Desember sampai 5 Januari 2026": awalnya di tahun sebelumnya
+- `bacaWaktu`: "naik berapa dari Oktober sampai November" bisa satu rentang, bisa dua periode yang dibandingkan
+- `bacaWaktu > lalu`: "dibanding bulan sebelumnya" memakai periode sebelum ini, atau periode pertanyaan sebelumnya
+- `bacaWaktu`: bulan atau tahun kalender sebelum periode tadi, utuh walau periode tadi masih berjalan
+- `bacaWaktu`: "November 2025 dan 2026" berarti November di dua tahun
+- `bacaWaktu`: "Oktober dan November 2025": tahunnya ditulis sekali
+- `bacaWaktu > mulaiProyek`: "proyek yang mulai Oktober" adalah tanggal mulainya, sedangkan "laba mulai Oktober" berarti sejak
+- `bacaWaktu > batas`: batasnya sendiri tidak ikut: "setelah Agustus" mulai 1 September
+- `bacaWaktu`: "sampai hari ini" sama dengan tahun berjalan
+- `bacaWaktu`: angka dua digit sesudah nama bulan bisa berarti tanggal atau tahun
+- `bacaWaktu`: penanda yang tersisa, kecuali "per bulan", "bulan apa", dan semacamnya
+- `bacaWaktu > tanggalLepas`: "1 dan 2 November": tanggal pertama tidak ikut terbaca
+- `bacaWaktu`: dua periode tanpa kata penghubung ("laba 2025 untuk acara November") tidak jelas mana yang dimaksud "tanggal 1 sampai 10" tanpa bulan, dan "10/11" yang bisa 10 November atau 11 Oktober
+- `bacaWaktu`: "naik berapa dari bulan lalu": yang satu lagi adalah waktu berjalan, atau periode pertanyaan sebelumnya
+- `bacaWaktu`: "November naik dari tahun lalu": sebulan dibanding setahun penuh jarang yang dimaksud
+- `bacaWaktu`: "November naik berapa dari bulan lalu": dua sebutan untuk bulan yang sama
+- `tanggalTakAda`: Semua periode yang disebut, dari yang paling lama. Kosong bila tidak ada yang disebut.
+- `tanggalTakAda`: "31 bulan lalu" atau "30 Februari": kalimat yang menyebut tanggalnya tidak ada, atau null.
