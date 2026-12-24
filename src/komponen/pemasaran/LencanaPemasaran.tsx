@@ -22,12 +22,6 @@ import {
   type GayaLabel,
 } from "@/lib/labelPemasaran";
 
-/*
- * Lencana modul Pemasaran (D6 §7.10, §7.12). Satu komponen per enum, dengan peta bertipe Record<Enum, ...> dari
- * labelPemasaran.ts, karena enum yang berbeda memakai kunci yang sama (DISETUJUI, DITINJAU, SELESAI). Tanpa hook,
- * jadi bisa dipakai di komponen server maupun klien.
- */
-
 function Lencana({ gaya }: { gaya: GayaLabel }) {
   return <span className={kelasLencana(gaya.warna)}>{gaya.label}</span>;
 }
@@ -36,7 +30,6 @@ export function LencanaStatusKonten({ status }: { status: StatusKonten }) {
   return <Lencana gaya={STATUS_KONTEN[status]} />;
 }
 
-/** Tidak merender apa pun untuk TIDAK_ADA. */
 export function LencanaPersetujuanKonten({ status }: { status: StatusPersetujuanKonten }) {
   const gaya = STATUS_PERSETUJUAN_KONTEN[status];
   return gaya ? <Lencana gaya={gaya} /> : null;
@@ -62,7 +55,6 @@ export function LencanaStatusKampanye({ status }: { status: StatusKampanye }) {
   return <Lencana gaya={STATUS_KAMPANYE[status]} />;
 }
 
-/** Titik warna platform; `denganLabel` menambah nama platform di sebelahnya. */
 export function TitikPlatform({ platform, denganLabel = false }: { platform: PlatformKonten; denganLabel?: boolean }) {
   const titik = <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${TITIK_PLATFORM[platform]}`} aria-hidden="true" />;
   if (!denganLabel) return titik;

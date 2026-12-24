@@ -12,15 +12,8 @@ export type NilaiIklan = {
   catatan: string | null;
 };
 
-/** Pilihan kreatif: berkas yang terlihat bagi pembaca, dikelompokkan menurut asalnya. */
 export type KelompokKreatif = { label: string; berkas: { id: string; nama: string }[] };
 
-/**
- * Formulir iklan (D6 §7.8 no. 4), di dalam <details> halaman detail kampanye. Pilihan kreatif berasal dari lampiran
- * kampanye dan berkas hasil tugas desain yang menaut kampanye ini, keduanya sudah disaring hak lihat pembaca; nilai
- * sekarang selalu ikut (kreatif yang tidak terlihat ditulis "Berkas tersembunyi" supaya tidak terlepas saat disimpan).
- * Server tetap memeriksa perusahaan dan hak lihat berkas.
- */
 export default function FormulirIklan({
   aksi,
   awalan,
@@ -36,7 +29,6 @@ export default function FormulirIklan({
   nilai: NilaiIklan;
   setIklan: { id: string; nama: string }[];
   kreatif: KelompokKreatif[];
-  /** kreatif iklan ini bila tidak ada di `kreatif` (mis. tersembunyi bagi pembaca atau sudah dibuang) */
   kreatifSekarang?: { id: string; nama: string } | null;
   tombol: string;
   pesanSukses: string;

@@ -44,19 +44,11 @@ import {
   validasiRujukanLead,
 } from "@/lib/crm";
 
-/*
- * Aksi CRM (D4 §6.2): lead, pindah tahap, catatan, arsip dan pulihkan, konversi ke pelanggan, tindak lanjut, serta
- * pengaturan tahap pipeline dan sumber lead per perusahaan. Setiap aksi memanggil wajibHakAksi lebih dulu; versi
- * ...Formulir membungkus versi lempar dengan jalankanFormulir. Argumen hasil .bind bisa diubah klien, jadi setiap
- * aksi ber-id memeriksa ulang keberadaan, arsip, dan perusahaan barisnya. CRM tidak pernah membuat jurnal (D4 §4).
- */
-
 const RUTE_LEAD = "/crm/lead";
 const RUTE_PIPELINE = "/crm/pipeline";
 const RUTE_DASBOR = "/crm/dasbor";
 const RUTE_TINDAK_LANJUT = "/crm/tindak-lanjut";
 const RUTE_PENGATURAN = "/crm/pengaturan";
-/** Daftar Pilihan menanam editor sumber lead, jadi ikut disegarkan. */
 const RUTE_DAFTAR_PILIHAN = "/pengaturan/daftar-pilihan";
 const ruteLead = (id: string) => `/crm/lead/${id}`;
 
@@ -67,26 +59,20 @@ function revalidasi(...rute: string[]) {
   for (const r of rute) revalidatePath(r);
 }
 
-/** Lead ada dan perusahaannya boleh diakses pengguna (temuan tinjau T1 no. 1); selain itu galat "Lead tidak ditemukan". */
 async function pastikanLeadTerakses(leadId: string) {
   return pastikanTerakses(await db.lead.findUnique({ where: { id: String(leadId ?? "") }, select: { perusahaanId: true } }), "Lead tidak ditemukan");
 }
 
-/** Teks isian dipangkas (kosong = ""). */
 const isian = (fd: FormData, k: string) => {
   const v = fd.get(k);
   return typeof v === "string" ? v.trim() : "";
 };
-
-// ---------- Lead ----------
 
 export async function buatLead(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.buat");
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   const data = bacaIsianLead(dataFormulir, "buat");
   const id = await db.$transaction(async (tx) => {
-    // kunci bersama lebih dulu, baru bawaan: urutan sama dengan aksi pengaturan (kunci eksklusif lalu bawaan), jadi
-    // sisipan tahap bawaan pertama kali tidak bisa saling menunggu dengan tambah tahap atau sumber (tinjauan P22 R1)
     await kunciPengaturanCrm(tx, perusahaanId, false);
     await pastikanBawaanCrm(tx, perusahaanId);
     const rujukan = await validasiRujukanLead(tx, data, { perusahaanId, pengguna });
@@ -126,7 +112,6 @@ export async function buatLeadFormulir(_sebelumnya: StatusFormulir, dataFormulir
   return jalankanFormulir(() => buatLead(dataFormulir));
 }
 
-/** Ubah isian lead tanpa tahap dan perusahaan (D4 §3.4). Tidak ada perubahan = tidak menulis apa pun. */
 export async function ubahLead(leadId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
   const data = bacaIsianLead(dataFormulir, "ubah");
@@ -171,10 +156,6 @@ export async function ubahLeadFormulir(leadId: string, _sebelumnya: StatusFormul
   return jalankanFormulir(() => ubahLead(leadId, dataFormulir));
 }
 
-/**
- * Pindah tahap (D4 §3.3): tahap tujuan milik perusahaan lead; Kalah wajib alasan; tahap sama = tanpa menulis apa pun.
- * Update bersyarat tahap lama mencegah meta "dari" yang salah saat dua orang memindah bersamaan.
- */
 export async function pindahTahapLead(leadId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
   const tahapId = isian(dataFormulir, "tahapId");
@@ -201,7 +182,6 @@ export async function pindahTahapLead(leadId: string, dataFormulir: FormData) {
     await catatAktivitasLead(tx, { leadId, jenis, meta, pengguna });
     if (ditutup) {
       const isi = `${l.tahap.nama} → ${ke.nama}${alasan ? ` (alasan: ${alasan})` : ""}`;
-      // PIC bisa kehilangan lead.lihat atau dinonaktifkan sesudah ditetapkan: periksa ulang sebelum memberi tahu (tinjauan P22 R3)
       const pic = l.picId ? await pastikanPenggunaCrm(tx, l.picId, "PIC").catch(() => null) : null;
       await beritahu(tx, pengguna, { penerima: [pic?.id], judul: `${ke.jenis === "MENANG" ? "Deal menang" : "Deal kalah"}: ${l.nama}`, isi, tautan: tautanLeadNotifikasi(leadId), jenis: "STATUS", perusahaanId: l.perusahaanId });
     }
@@ -213,7 +193,6 @@ export async function pindahTahapLeadFormulir(leadId: string, _sebelumnya: Statu
   return jalankanFormulir(() => pindahTahapLead(leadId, dataFormulir));
 }
 
-/** Jalur papan kanban (seret atau pilihan "Pindah ke tahap"); validasi sama persis dengan formulir. */
 export async function pindahTahapLeadDariPapan(leadId: string, tahapId: string, alasan: string): Promise<StatusFormulir> {
   const fd = new FormData();
   fd.set("tahapId", String(tahapId ?? ""));
@@ -283,12 +262,8 @@ export async function pulihkanLeadFormulir(leadId: string): Promise<StatusFormul
   return jalankanFormulir(() => pulihkanLead(leadId));
 }
 
-// ---------- Konversi ke pelanggan (D4 §3.7, §6.5) ----------
-
-/** Penanda internal: lead sudah diklaim transaksi lain. Tidak pernah keluar dari aksi. */
 class SudahDikonversi extends Error {}
 
-/** P2002 pada kolom kode Pelanggan (meta adaptor memuat nama indeks atau kolom). */
 function kodeBentrok(e: unknown): boolean {
   const g = e as { code?: unknown; meta?: unknown } | null;
   if (g?.code !== "P2002") return false;
@@ -310,17 +285,11 @@ async function pastikanKodePelangganBebas(kode: string) {
   if (await db.pelanggan.findUnique({ where: { kode }, select: { id: true } })) throw new Error(await pesanKodeDipakai(kode));
 }
 
-/** Sesudah konversi: formulir penawaran bila diminta dan tidak terhalang perusahaan lead (tinjauan P32 S1), selain itu detail lead. */
 async function tujuanSesudahKonversi(leadId: string, lanjut: string, pengguna: Parameters<typeof punyaHak>[0]) {
   if (lanjut !== "penawaran" || !punyaHak(pengguna, "penawaran.buat")) return ruteLead(leadId);
   return (await rutePenawaranLead(db, leadId, perusahaanFormulir(await lingkupPerusahaan()))) ?? ruteLead(leadId);
 }
 
-/**
- * Konversi lead menjadi pelanggan baru. Klaim lead atomik (updateMany bersyarat pelangganId null) di transaksi yang
- * sama dengan pembuatan pelanggan: dua klik bersamaan menghasilkan tepat satu pelanggan. Lead yang sudah
- * berpelanggan dianggap sukses (idempoten).
- */
 export async function konversiLeadKePelanggan(leadId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
   pastikanHak(pengguna, "data-induk.tulis");
@@ -341,7 +310,6 @@ export async function konversiLeadKePelanggan(leadId: string, dataFormulir: Form
       try {
         await db.$transaction(async (tx) => {
           const kode = kodeIsian || (await kodePelangganBerikutnya(tx));
-          // karyawan per perusahaan: utamakan karyawan PIC di perusahaan lead, kalau tidak ada yang paling dulu dibuat
           const penjual = lead.picId
             ? ((await tx.karyawan.findFirst({ where: { penggunaId: lead.picId, perusahaanId: lead.perusahaanId }, select: { id: true } })) ??
               (await tx.karyawan.findFirst({ where: { penggunaId: lead.picId }, select: { id: true }, orderBy: { dibuatPada: "asc" } })))
@@ -383,7 +351,6 @@ export async function konversiLeadKePelangganFormulir(leadId: string, _sebelumny
   return jalankanFormulir(() => konversiLeadKePelanggan(leadId, dataFormulir));
 }
 
-/** Tautkan lead ke pelanggan yang sudah ada; data pelanggan tidak diubah. Lead yang sudah berpelanggan: idempoten. */
 export async function tautkanLeadKePelanggan(leadId: string, pelangganId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
   pastikanHak(pengguna, "data-induk.lihat");
@@ -418,8 +385,6 @@ export async function tautkanLeadKePelangganFormulir(leadId: string, pelangganId
   return jalankanFormulir(() => tautkanLeadKePelanggan(leadId, pelangganId, dataFormulir));
 }
 
-// ---------- Tindak lanjut (D4 §3.5) ----------
-
 function bacaJudul(fd: FormData) {
   const judul = isian(fd, "judul");
   if (!judul) throw new Error("Judul pengingat wajib diisi");
@@ -442,7 +407,6 @@ export async function buatTindakLanjut(dataFormulir: FormData) {
   const catatan = bacaCatatanTindakLanjut(dataFormulir);
   const leadId = isian(dataFormulir, "leadId") || null;
   const penerimaIsian = isian(dataFormulir, "ditugaskanKeId");
-  // perusahaan dari lead (isian perusahaanId diabaikan); tanpa lead lewat perusahaanDokumenBaru
   const perusahaanTanpaLead = leadId ? null : await perusahaanDokumenBaru(dataFormulir);
   if (leadId) await pastikanLeadTerakses(leadId);
   await db.$transaction(async (tx) => {
@@ -475,10 +439,6 @@ export async function buatTindakLanjutFormulir(_sebelumnya: StatusFormulir, data
   return jalankanFormulir(() => buatTindakLanjut(dataFormulir));
 }
 
-/**
- * Tindak lanjut di dalam transaksi: ada, dan bila berlead, lead tidak terarsip (lead dikunci FOR SHARE supaya arsip
- * menunggu). Mengembalikan baris tindak lanjut.
- */
 async function tindakLanjutTerbuka(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], id: string) {
   const t = await pastikanTerakses(await tx.tindakLanjut.findUnique({ where: { id: String(id ?? "") } }), "Tindak lanjut tidak ditemukan");
   if (t.leadId) {
@@ -489,10 +449,6 @@ async function tindakLanjutTerbuka(tx: Parameters<Parameters<typeof db.$transact
   return t;
 }
 
-/**
- * Ubah judul, jatuh tempo, catatan, penerima. Jatuh tempo atau penerima berubah = pengingat dikirim lagi
- * (diingatkanPada null), supaya penerima baru tetap diingatkan walau penerima lama sudah (tinjauan P22 S1).
- */
 export async function ubahTindakLanjut(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
   const judul = bacaJudul(dataFormulir);
@@ -527,7 +483,6 @@ export async function ubahTindakLanjutFormulir(id: string, _sebelumnya: StatusFo
   return jalankanFormulir(() => ubahTindakLanjut(id, dataFormulir));
 }
 
-/** Status MENUNGGU, SELESAI, DIBATALKAN ke segala arah; sama = tanpa menulis apa pun. */
 export async function ubahStatusTindakLanjut(id: string, status: string) {
   const pengguna = await wajibHakAksi("lead.ubah");
   if (!(STATUS_TINDAK_LANJUT as readonly string[]).includes(String(status))) throw new Error("Status tindak lanjut tidak dikenal");
@@ -570,21 +525,17 @@ export async function hapusTindakLanjutFormulir(id: string): Promise<StatusFormu
   return jalankanFormulir(() => hapusTindakLanjut(id));
 }
 
-// ---------- Pengaturan tahap pipeline dan sumber lead (D4 §3.2) ----------
-
 const RUTE_PENGATURAN_TAHAP = [RUTE_PENGATURAN, RUTE_PIPELINE, RUTE_LEAD, RUTE_DASBOR];
 
 async function kodePerusahaan(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], perusahaanId: string) {
   return (await tx.perusahaan.findUnique({ where: { id: perusahaanId }, select: { kode: true } }))?.kode ?? perusahaanId;
 }
 
-/** Nama tahap belum dipakai tahap lain perusahaan itu (tanpa beda huruf besar). */
 async function pastikanNamaTahapBebas(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], perusahaanId: string, nama: string, kecualiId?: string) {
   const daftar = await tx.tahapLead.findMany({ where: { perusahaanId, ...(kecualiId ? { id: { not: kecualiId } } : {}) }, select: { nama: true } });
   if (daftar.some((t) => kunciNama(t.nama) === kunciNama(nama))) throw new Error(`Nama tahap "${nama}" sudah dipakai`);
 }
 
-/** Tambah tahap: Berjalan disisipkan setelah tahap Berjalan terakhir; Menang dan Kalah di akhir. */
 export async function tambahTahapLead(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan-crm.ubah");
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
@@ -619,7 +570,6 @@ export async function tambahTahapLeadFormulir(_sebelumnya: StatusFormulir, dataF
   return jalankanFormulir(() => tambahTahapLead(dataFormulir));
 }
 
-/** Tahap dibaca dari basis data (perusahaan dari baris tahap, bukan dari klien) lalu dikunci pengaturan perusahaannya. */
 async function tahapTerkunci(tx: Parameters<Parameters<typeof db.$transaction>[0]>[0], id: string) {
   const awal = await pastikanTerakses(await tx.tahapLead.findUnique({ where: { id: String(id ?? "") }, select: { perusahaanId: true } }), "Tahap tidak ditemukan");
   await kunciPengaturanCrm(tx, awal.perusahaanId, true);
@@ -628,7 +578,6 @@ async function tahapTerkunci(tx: Parameters<Parameters<typeof db.$transaction>[0
   return t;
 }
 
-/** Ubah nama dan jenis. Jenis tahap yang dipakai lead mana pun (termasuk terarsip) tidak bisa diubah. */
 export async function ubahTahapLead(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan-crm.ubah");
   const nama = bacaNamaPengaturan(dataFormulir.get("nama"), "tahap");
@@ -653,7 +602,6 @@ export async function ubahTahapLeadFormulir(id: string, _sebelumnya: StatusFormu
   return jalankanFormulir(() => ubahTahapLead(id, dataFormulir));
 }
 
-/** Geser tahap satu langkah (tukar urutan dengan tetangga). */
 export async function geserTahapLead(id: string, arah: string) {
   const pengguna = await wajibHakAksi("pengaturan-crm.ubah");
   if (arah !== "naik" && arah !== "turun") throw new Error("Arah geser tidak dikenal");
@@ -684,7 +632,6 @@ export async function geserTahapLeadFormulir(id: string, arah: string): Promise<
   return jalankanFormulir(() => geserTahapLead(id, arah));
 }
 
-/** Hapus tahap yang tidak dipakai lead mana pun (termasuk terarsip); urutan dirapikan lagi. */
 export async function hapusTahapLead(id: string) {
   const pengguna = await wajibHakAksi("pengaturan-crm.ubah");
   await db.$transaction(async (tx) => {
@@ -732,7 +679,6 @@ export async function tambahSumberLeadFormulir(_sebelumnya: StatusFormulir, data
   return jalankanFormulir(() => tambahSumberLead(dataFormulir));
 }
 
-/** Hapus sumber; lead yang memakainya tetap menyimpan teksnya. Sumber terakhir tidak bisa dihapus. */
 export async function hapusSumberLead(id: string) {
   const pengguna = await wajibHakAksi("pengaturan-crm.ubah");
   await db.$transaction(async (tx) => {

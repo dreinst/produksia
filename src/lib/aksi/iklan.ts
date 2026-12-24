@@ -15,13 +15,6 @@ import { formatTanggal, tanggalIso } from "@/lib/waktu";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Kampanye, Prisma } from "@/prisma-klien/client";
 
-/*
- * Aksi Perencana Iklan Meta (D6 §6.4): kampanye, set iklan, iklan, dan laporan harian. Setiap aksi memanggil wajibHakAksi
- * lebih dulu. Aksi anak memastikan kampanye induknya aktif dan, untuk aksi ber-id anak, membaca kampanyeId dari basis
- * data (argumen .bind bisa diubah klien, S06 §7.3). Data iklan diketik manual tanpa integrasi API Meta, tidak menjurnal,
- * dan tidak mengirim notifikasi (D6 §3.3 no. 9).
- */
-
 type Klien = Prisma.TransactionClient;
 
 const RUTE_IKLAN = "/pemasaran/iklan";
@@ -52,8 +45,6 @@ function bidangBerubah<T extends object>(lama: T, baru: Partial<Record<keyof T, 
 
 const P2002 = (e: unknown) => (e as { code?: string })?.code === "P2002";
 
-// ---------- Kampanye ----------
-
 export async function buatKampanye(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kampanye.buat");
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
@@ -72,7 +63,6 @@ export async function buatKampanyeFormulir(_sebelumnya: StatusFormulir, dataForm
   return jalankanFormulir(() => buatKampanye(dataFormulir));
 }
 
-/** Ubah kampanye (perusahaan tidak bisa diubah). Status berubah dicatat STATUS; proyek berubah memindah lampiran. */
 export async function ubahKampanye(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kampanye.ubah");
   const isian = bacaIsianKampanye(dataFormulir);
@@ -98,7 +88,6 @@ export async function ubahKampanyeFormulir(id: string, _sebelumnya: StatusFormul
   return jalankanFormulir(() => ubahKampanye(id, dataFormulir));
 }
 
-/** Arsip lunak (D6 §3.3 no. 8): set iklan, iklan, dan laporan tidak diubah tetapi ikut tersembunyi. */
 export async function arsipkanKampanye(id: string) {
   const pengguna = await wajibHakAksi("kampanye.hapus");
   await db.$transaction(async (tx) => {
@@ -114,9 +103,6 @@ export async function arsipkanKampanyeFormulir(id: string): Promise<StatusFormul
   return jalankanFormulir(() => arsipkanKampanye(id));
 }
 
-// ---------- Set iklan ----------
-
-/** Set iklan beserta kampanye aktifnya; kampanyeId dibaca dari basis data. */
 async function setIklanAktif(tx: Klien, id: string) {
   const s = await tx.setIklan.findUnique({ where: { id } });
   if (!s) throw new Error("Set iklan tidak ditemukan");
@@ -139,7 +125,6 @@ export async function buatSetIklanFormulir(kampanyeId: string, _sebelumnya: Stat
   return jalankanFormulir(() => buatSetIklan(kampanyeId, dataFormulir));
 }
 
-/** Ubah set iklan; kampanyenya tidak bisa diganti (menutup S04 §11.1 no. 7). */
 export async function ubahSetIklan(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kampanye.ubah");
   const isian = bacaIsianSetIklan(dataFormulir);
@@ -161,7 +146,6 @@ export async function ubahSetIklanFormulir(id: string, _sebelumnya: StatusFormul
 
 const PESAN_SET_MASIH_BERISI = "Hapus atau pindahkan iklan di set iklan ini dulu";
 
-/** Hapus fisik set iklan; ditolak bila masih berisi iklan (FK Restrict sebagai pengaman). */
 export async function hapusSetIklan(id: string) {
   const pengguna = await wajibHakAksi("kampanye.hapus");
   let kampanyeId = "";
@@ -185,22 +169,13 @@ export async function hapusSetIklanFormulir(id: string): Promise<StatusFormulir>
   return jalankanFormulir(() => hapusSetIklan(id));
 }
 
-// ---------- Iklan ----------
-
 const PESAN_KREATIF_TIDAK_ADA = "Berkas kreatif tidak ditemukan";
 
-/**
- * Berkas kreatif (D6 §3.3 no. 3): berkas yang terlihat bagi pelaku menurut ambilBerkasTerlihat (belum dibuang, isi
- * belum dihapus, hak lihat, folder dan proyek tidak tersembunyi, dan aturan slot tanda tangan dan stempel kop),
- * lalu milik perusahaan kampanye (perbaikan tinjauan P41 R3). Semua kegagalan memakai pesan yang sama supaya
- * keberadaan berkas lain tidak terbaca.
- */
 async function pastikanKreatif(tx: Klien, pengguna: PenggunaSesi, berkasId: string, kampanye: Pick<Kampanye, "perusahaanId">): Promise<void> {
   const b = await ambilBerkasTerlihat(tx, pengguna, berkasId);
   if (!b || b.perusahaanId !== kampanye.perusahaanId) throw new Error(PESAN_KREATIF_TIDAK_ADA);
 }
 
-/** Set iklan tujuan harus milik kampanye yang sama. */
 async function pastikanSetMilik(tx: Klien, setIklanId: string, kampanyeId: string): Promise<void> {
   const s = await tx.setIklan.findUnique({ where: { id: setIklanId }, select: { kampanyeId: true } });
   if (!s || s.kampanyeId !== kampanyeId) throw new Error("Set iklan ini bukan milik kampanye tersebut");
@@ -223,7 +198,6 @@ export async function buatIklanFormulir(kampanyeId: string, _sebelumnya: StatusF
   return jalankanFormulir(() => buatIklan(kampanyeId, dataFormulir));
 }
 
-/** Ubah iklan; boleh pindah ke set iklan lain di kampanye yang sama. Kreatif yang tidak berubah tidak diperiksa ulang. */
 export async function ubahIklan(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kampanye.ubah");
   const isian = bacaIsianIklan(dataFormulir);
@@ -265,11 +239,8 @@ export async function hapusIklanFormulir(id: string): Promise<StatusFormulir> {
   return jalankanFormulir(() => hapusIklan(id));
 }
 
-// ---------- Laporan harian ----------
-
 const pesanLaporanGanda = (tanggal: Date) => `Laporan tanggal ${formatTanggal(tanggal)} untuk kampanye ini sudah ada. Ubah laporan yang ada.`;
 
-/** Satu laporan per kampanye per tanggal (P-65): diperiksa dengan rentang hari, @@unique sebagai pengaman. */
 async function pastikanTanggalBebas(tx: Klien, kampanyeId: string, tanggal: Date, kecualiId?: string): Promise<void> {
   const ada = await tx.metrikIklan.findFirst({ where: { kampanyeId, tanggal: rentangHariLaporan(tanggal), ...(kecualiId ? { id: { not: kecualiId } } : {}) }, select: { id: true } });
   if (ada) throw new Error(pesanLaporanGanda(tanggal));
@@ -280,7 +251,6 @@ export async function catatMetrikIklan(kampanyeId: string, dataFormulir: FormDat
   const isian = bacaIsianMetrik(dataFormulir);
   try {
     await db.$transaction(async (tx) => {
-      // kunci eksklusif kampanye: dua laporan bertanggal sama yang dikirim serentak diperiksa bergiliran
       const kampanye = await kunciKampanyeAktif(tx, kampanyeId, true);
       await pastikanTanggalBebas(tx, kampanye.id, isian.tanggal);
       const m = await tx.metrikIklan.create({ data: { ...isian, kampanyeId: kampanye.id, dicatatOlehNama: pengguna.nama } });
@@ -297,7 +267,6 @@ export async function catatMetrikIklanFormulir(kampanyeId: string, _sebelumnya: 
   return jalankanFormulir(() => catatMetrikIklan(kampanyeId, dataFormulir));
 }
 
-/** Ubah laporan: semua isian diganti, termasuk nilai manual yang dikosongkan (kembali dihitung otomatis). */
 export async function ubahMetrikIklan(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kampanye.ubah");
   const isian = bacaIsianMetrik(dataFormulir);

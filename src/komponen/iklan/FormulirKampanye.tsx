@@ -17,10 +17,6 @@ export type NilaiKampanye = {
   catatan: string | null;
 };
 
-/**
- * Formulir kampanye iklan (D6 §7.7) untuk halaman baru dan ubah. Perusahaan hanya diisi saat membuat (KolomPerusahaan:
- * baca saja di lingkup satu perusahaan, pilihan wajib di gabungan); saat ubah perusahaan tidak bisa diganti.
- */
 export default function FormulirKampanye({
   aksi,
   nilai,
@@ -29,9 +25,7 @@ export default function FormulirKampanye({
 }: {
   aksi: (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
   nilai: NilaiKampanye;
-  /** isian perusahaan untuk kampanye baru; tanpa ini formulir ubah */
   buat?: { lingkup: Lingkup; daftar: RingkasPerusahaan[] };
-  /** pilihan proyek, `label` sudah berawalan kode perusahaan bila perlu */
   proyek: { id: string; label: string }[];
 }) {
   return (

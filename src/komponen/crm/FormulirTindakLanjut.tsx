@@ -3,12 +3,6 @@ import { buatTindakLanjutFormulir } from "@/lib/aksi/crm";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Formulir pengingat tindak lanjut baru (D4 §3.5, §7.3). Dari detail lead: leadId tersembunyi dan perusahaan
- * mengikuti lead. Tanpa lead: halaman mengirim `kolomPerusahaan` (KolomPerusahaan) supaya gabungan wajib memilih.
- * "Tugaskan ke" kosong = pembuat sendiri.
- */
-
 export default function FormulirTindakLanjut({
   leadId,
   kolomPerusahaan,
@@ -17,9 +11,7 @@ export default function FormulirTindakLanjut({
 }: {
   leadId?: string;
   kolomPerusahaan?: ReactNode;
-  /** pengguna aktif pemegang lead.lihat */
   pengguna: { id: string; nama: string }[];
-  /** pengguna sesi, tidak diulang di daftar karena sudah menjadi opsi "Saya" */
   penggunaId: string;
 }) {
   const awalan = leadId ? "tl-lead" : "tl-baru";

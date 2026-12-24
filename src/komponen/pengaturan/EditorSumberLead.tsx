@@ -2,22 +2,13 @@ import { tambahSumberLeadFormulir, hapusSumberLeadFormulir } from "@/lib/aksi/cr
 import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Editor sumber lead satu perusahaan di halaman Daftar Pilihan (P44 e.12). Memakai aksi dan hak Pengaturan CRM yang
- * sudah ada (tambahSumberLead dan hapusSumberLead, wajib pengaturan-crm.ubah); halaman pemasang memegang wajibHak,
- * pilihan perusahaan aktif, dan hanya memasang komponen ini bila pengguna memegang pengaturan-crm.ubah. Perusahaan yang
- * belum punya baris sumber menampilkan daftar bawaan tanpa tombol hapus: menambah sumber pertama menyalin bawaan lebih
- * dulu (pastikanBawaanCrm di aksi), baru sesudah itu butir bisa dihapus.
- */
 export default function EditorSumberLead({
   perusahaan,
   sumber,
   bawaan,
 }: {
   perusahaan: { id: string; nama: string };
-  /** baris sumber milik perusahaan; kosong = belum diatur */
   sumber: { id: string; nama: string }[];
-  /** daftar yang tampil bila belum diatur */
   bawaan: readonly string[];
 }) {
   const diatur = sumber.length > 0;

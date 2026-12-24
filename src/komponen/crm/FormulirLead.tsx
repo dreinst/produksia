@@ -1,11 +1,5 @@
 import Link from "next/link";
 
-/*
- * Isian lead (D4 §7.3, §3.1) di dalam FormulirAksi. Mode buat mengirim perusahaanId tersembunyi dan tahap awal; mode
- * ubah tanpa tahap dan perusahaan. PIC: "" = bawaan (buat: pembuat; ubah: PIC tetap), "-" = tanpa PIC. Tag dikirim
- * sebagai teks dipisah koma, field tambahan sebagai textarea "Nama: Nilai" per baris (kontrak P22).
- */
-
 export type NilaiFormulirLead = {
   nama: string;
   namaUsaha: string;
@@ -35,22 +29,16 @@ export default function FormulirLead({
   batalHref,
 }: {
   mode: "buat" | "ubah";
-  /** wajib untuk mode buat (isian tersembunyi) */
   perusahaanId?: string;
   nilai?: NilaiFormulirLead;
-  /** nama sumber perusahaan lead; mode ubah menambah sumber lama bila sudah dihapus dari daftar */
   sumber: string[];
-  /** pengguna aktif pemegang lead.lihat */
   pengguna: { id: string; nama: string }[];
-  /** PIC tersimpan yang sudah tidak memenuhi syarat (ditandai nonaktif supaya simpan tanpa mengubah PIC tidak gagal) */
   picLama?: { id: string; nama: string } | null;
-  /** tahap berjenis Berjalan, hanya mode buat */
   tahapAwal?: { id: string; nama: string }[];
   batalHref: string;
 }) {
   const v = nilai;
   const sumberTampil = v?.sumber && !sumber.includes(v.sumber) ? [...sumber, v.sumber] : sumber;
-  // PIC lama yang tidak lagi memenuhi syarat dikirim "" (PIC tetap), karena id-nya akan ditolak validasi server
   const picTerpilih = mode === "ubah" ? (picLama ? "" : (v?.picId ?? "-")) : "";
   return (
     <>

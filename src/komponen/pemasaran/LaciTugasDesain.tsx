@@ -19,14 +19,6 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { LencanaPrioritas, LencanaStatusDesain } from "@/komponen/pemasaran/LencanaPemasaran";
 import RiwayatRevisiDesain from "@/komponen/pemasaran/RiwayatRevisiDesain";
 
-/*
- * Laci tugas desain (D6 §7.5). Dibuka lewat ?tugas=id atau ?tugas=baru (prapengisian ?konten= dan ?kampanye=).
- * Komponen server: membaca detail tugas, pilihan formulir, dan hak pembaca sendiri. Tugas milik perusahaan di luar
- * lingkup aktif hanya memberi pemberitahuan (D6 §3.0 no. 5). Konten atau kampanye terkait yang tidak boleh dilihat
- * pembaca dikirim ulang sebagai isian tersembunyi, karena ubah tugas mengganti semua isian. Berkas hasil memakai jenis
- * lampiran hasil-desain bertag HASIL (kontrak P40).
- */
-
 const STATUS_JALUR_SENDIRI: readonly StatusTugasDesain[] = ["DITINJAU", "REVISI"];
 const STATUS_PENINJAU: readonly StatusTugasDesain[] = ["DISETUJUI", "SELESAI"];
 const STATUS_BOLEH_AJUKAN: readonly StatusTugasDesain[] = ["DITUGASKAN", "DIKERJAKAN", "REVISI"];
@@ -59,7 +51,6 @@ export default async function LaciTugasDesain({
   pengguna: PenggunaSesi;
   lingkup: Lingkup;
   tutupHref: string;
-  /** query string tampilan sekarang (tanpa tugas, konten, kampanye), dikirim sebagai isian tersembunyi `kembali` */
   kembali: string;
   kontenAwal?: string | null;
   kampanyeAwal?: string | null;
@@ -76,7 +67,6 @@ export default async function LaciTugasDesain({
     );
   }
   const tMentah = baru ? null : await detailTugasDesain(db, id, pengguna);
-  // perusahaan yang tidak boleh diakses diperlakukan sama dengan data yang tidak ada (temuan tinjau T1 no. 1)
   const t = tMentah && (await bolehAksesPerusahaan(tMentah.perusahaanId)) ? tMentah : null;
   if (!baru && !t) {
     return (
@@ -97,7 +87,6 @@ export default async function LaciTugasDesain({
 
   const lihatKonten = boleh("konten.lihat");
   const lihatKampanye = boleh("kampanye.lihat");
-  // prapengisian tugas baru dari konten atau kampanye (hanya yang aktif dan boleh dilihat pembaca)
   const [kontenMentah, kampanyeMentah] = baru
     ? await Promise.all([
         kontenAwal && lihatKonten
@@ -108,12 +97,9 @@ export default async function LaciTugasDesain({
           : null,
       ])
     : [null, null];
-  // perusahaan yang tidak boleh diakses diperlakukan sama dengan data yang tidak ada (temuan tinjau T1 no. 1)
   const kontenPrefill = kontenMentah && (await bolehAksesPerusahaan(kontenMentah.perusahaanId)) ? kontenMentah : null;
   const kampanyePrefill = kampanyeMentah && (await bolehAksesPerusahaan(kampanyeMentah.perusahaanId)) ? kampanyeMentah : null;
   const induk = kontenPrefill ?? kampanyePrefill;
-  // induk prapengisian milik perusahaan di luar lingkup aktif: hanya pemberitahuan, tanpa formulir dan tanpa membaca
-  // pilihan perusahaan itu (perbaikan tinjauan P43 R1, D6 §3.0 no. 5)
   if (induk && lingkup.perusahaanId !== null && induk.perusahaanId !== lingkup.perusahaanId) {
     return (
       <Laci judul={judulLaci} tutupHref={tutupHref}>
@@ -161,8 +147,6 @@ export default async function LaciTugasDesain({
   const opsiStatus = URUTAN_STATUS_DESAIN.filter((s) => s === statusSekarang || (!STATUS_JALUR_SENDIRI.includes(s) && (peninjau || !STATUS_PENINJAU.includes(s))));
   const bolehUbah = baru || boleh("tugas-desain.ubah");
   const tertautKonten = !!(t?.kontenId ?? kontenPrefill);
-  // Konten yang kuncinya dipegang tugas ini hanya boleh dilepas atau diganti peninjau atau pemegang tugas-desain.hapus
-  // (penjaga ubahTugasDesain). Pembaca lain melihatnya sebagai teks dan nilainya dikirim tersembunyi (tinjauan P43 R5).
   const kontenTerkunci = !!t?.kunciKontenAktif && !peninjau && !boleh("tugas-desain.hapus");
   const judulKontenSekarang = pilihanKonten.find((k) => k.id === kontenSekarang)?.judul ?? "Konten terkait";
 

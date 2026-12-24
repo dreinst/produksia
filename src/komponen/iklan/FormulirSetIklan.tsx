@@ -18,10 +18,6 @@ export type NilaiSetIklan = {
 
 export const SET_IKLAN_KOSONG: NilaiSetIklan = { nama: "", audiens: null, lokasi: null, usia: null, gender: "SEMUA", penempatan: null, anggaran: "0", catatan: null };
 
-/**
- * Formulir set iklan (D6 §7.8 no. 3), dipakai di dalam <details> halaman detail kampanye. `awalan` membuat id isian unik
- * per formulir (mis. "ubah-set-{id}-", spec/06 §7.2).
- */
 export default function FormulirSetIklan({
   aksi,
   awalan,

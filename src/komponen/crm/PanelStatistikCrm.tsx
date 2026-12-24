@@ -6,12 +6,6 @@ import { formatWaktu } from "@/lib/waktu";
 import KartuKpi from "@/komponen/ui/KartuKpi";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
 
-/*
- * Isi dasbor CRM (D4 §7.5): empat KPI, corong pipeline per perusahaan, kinerja sales dan sumber, tren 6 bulan, dan
- * tindak lanjut jatuh tempo. Semua angka dari statistikCrm (agregat di basis data). Kartu "Pendapatan lunas" hanya
- * untuk pemegang faktur.lihat; tanpa hak itu diganti "Tingkat konversi".
- */
-
 const persen = (x: { toFixed(n: number): string }) => `${Number(x.toFixed(1)).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`;
 const angka = (n: number) => n.toLocaleString("id-ID");
 const WARNA_CORONG = { BERJALAN: "bg-blue-600", MENANG: "bg-emerald-600", KALAH: "bg-rose-600" } as const;

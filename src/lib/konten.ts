@@ -36,29 +36,17 @@ import {
   teksWajib,
 } from "@/lib/pemasaran";
 
-/*
- * Pustaka konten media sosial (D6 §6.1). Bukan "use server". Berisi fungsi baca beranda (ringkasanKontenBeranda untuk
- * tab Pemasaran, kontenSaya untuk tab Tugas Saya, dari paket dashboard), penjaga dan efek status konten (D6 §3.1.2),
- * ajukan dan tinjau persetujuan, kirim ke desain (menulis TugasDesain lewat Prisma, L4), pembaca isian formulir, serta
- * fungsi baca halaman Perencana Konten (kalender, kanban, daftar, laci). Fungsi yang menulis selalu menerima tx dari
- * aksi, supaya data, riwayat, log, dan notifikasi tersimpan di satu transaksi.
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
-/** Konten aktif = belum diarsipkan (D6 §3.0 no. 6). */
 export const SYARAT_KONTEN_AKTIF = { diarsipkanPada: null } satisfies Prisma.KontenWhereInput;
 
-/** Jumlah hari ke depan untuk daftar "konten mendatang" beranda (S04 §6.1). */
 export const HARI_KONTEN_MENDATANG = 14;
 
-/** "2026-11-09" + n hari, dihitung dengan Date.UTC supaya bebas zona proses. */
 export function geserTanggalIso(iso: string, hari: number): string {
   const [th, bl, tg] = iso.split("-").map(Number);
   return new Date(Date.UTC(th, bl - 1, tg + hari)).toISOString().slice(0, 10);
 }
 
-/** Awal hari (00.00 jam dinding ZONA_WAKTU) untuk tanggal ISO. */
 export function awalHariLokal(iso: string): Date {
   const d = bacaWaktuLokal(`${iso}T00:00`);
   if (!d) throw new Error(`Tanggal tidak valid: ${iso}`);
@@ -77,17 +65,11 @@ export type KontenMendatang = {
 };
 
 export type RingkasanKontenBeranda = {
-  /** Semua status urut kanban, termasuk yang nol. */
   perStatus: { status: StatusKonten; jumlah: number }[];
   menungguPersetujuan: number;
-  /** Paling banyak 10 konten dengan hari ini ≤ tanggal terbit ≤ hari ini + 14 (ZONA_WAKTU), urut tanggal naik. */
   mendatang: KontenMendatang[];
 };
 
-/**
- * Ringkasan konten untuk panel beranda (D6 §6.6, S04 §6.1). perusahaanId null/undefined = gabungan.
- * Konten arsip tidak ikut. Daftar mendatang memuat status apa pun (termasuk TERBIT), seperti HKA.
- */
 export async function ringkasanKontenBeranda(klien: Klien, perusahaanId?: string | null): Promise<RingkasanKontenBeranda> {
   const where = { ...SYARAT_KONTEN_AKTIF, ...saringPerusahaan(perusahaanId) };
   const hariIni = tanggalIso(new Date());
@@ -111,32 +93,21 @@ export async function ringkasanKontenBeranda(klien: Klien, perusahaanId?: string
   };
 }
 
-/** Alasan konten masuk kartu "Konten saya" di tab Tugas Saya, urut dari yang paling mendesak. */
 export type AlasanKontenSaya = "DITOLAK" | "LEWAT_TERBIT" | "REVISI_DESAIN" | "DESAIN_SIAP" | "AKAN_TERBIT" | "BELUM_DIJADWALKAN" | "BELUM_SELESAI";
 export const URUTAN_ALASAN_KONTEN_SAYA: readonly AlasanKontenSaya[] = [
   "DITOLAK", "LEWAT_TERBIT", "REVISI_DESAIN", "DESAIN_SIAP", "AKAN_TERBIT", "BELUM_DIJADWALKAN", "BELUM_SELESAI",
 ];
 
-/** Status konten yang masih harus dikerjakan penanggung jawabnya (belum masuk desain atau tinjauan). */
 const STATUS_KONTEN_BELUM_SELESAI: readonly StatusKonten[] = ["IDE", "DRAF"];
-/** Status tugas desain yang berarti desainnya sudah bisa dipakai untuk mengajukan konten (D6 §3.2.2). */
 const STATUS_DESAIN_SIAP: readonly StatusTugasDesain[] = ["DISETUJUI", "SELESAI"];
-/** Status konten yang sudah boleh terbit tetapi belum diterbitkan; penerbitan dicatat manual (D6 §3.1). */
 const STATUS_KONTEN_SIAP_TERBIT: readonly StatusKonten[] = ["DISETUJUI", "TERJADWAL"];
 
 export type KontenSaya = Omit<KontenMendatang, "tanggalTerbit"> & {
   tanggalTerbit: Date | null;
-  /** Status tugas desain aktif konten ini (paling banyak satu, D6 §3.2.1), null bila tidak ada. */
   statusDesain: StatusTugasDesain | null;
   alasan: AlasanKontenSaya[];
 };
 
-/**
- * Alasan sebuah konten perlu perhatian penanggung jawabnya: ditolak penyetuju, sudah Disetujui/Terjadwal tetapi tanggal
- * terbitnya sebelum `dari` (awal hari ini) dan belum ditandai Terbit, desainnya sedang direvisi, desainnya sudah
- * disetujui sementara konten masih di tahap Desain (siap diajukan), akan terbit dalam rentang [dari, sampai) dan belum
- * terbit, sudah Disetujui tanpa tanggal terbit, atau masih Ide/Draf. Kosong = tidak perlu tindakan. Murni, diuji langsung.
- */
 export function alasanKontenSaya(
   k: { status: StatusKonten; statusPersetujuan: StatusPersetujuanKonten; tanggalTerbit: Date | null; statusDesain: StatusTugasDesain | null },
   dari: Date,
@@ -153,23 +124,10 @@ export function alasanKontenSaya(
   return alasan;
 }
 
-/**
- * Konten yang alasannya hanya AKAN_TERBIT sementara persetujuannya masih MENUNGGU: yang harus bertindak penyetuju,
- * bukan penanggung jawab konten. Di kartu Konten saya diurutkan paling akhir (sesudah BELUM_SELESAI), supaya ide dan
- * draf tanpa tanggal milik pengguna sendiri tidak terdesak keluar dari batas baris. Murni, diuji langsung.
- */
 export function menungguPenyetujuSaja(k: { statusPersetujuan: StatusPersetujuanKonten; alasan: readonly AlasanKontenSaya[] }): boolean {
   return k.statusPersetujuan === "MENUNGGU" && k.alasan.length > 0 && k.alasan.every((a) => a === "AKAN_TERBIT");
 }
 
-/**
- * Konten yang ditangani pengguna (sebagai Social Media Manager konten itu, atau pembuatnya bila SMM belum diisi) dan
- * perlu tindakan menurut alasanKontenSaya, termasuk yang tanggal terbitnya sudah lewat tetapi belum ditandai Terbit dan
- * yang akan terbit 14 hari ke depan. Hanya konten aktif dalam
- * lingkup perusahaan (null/undefined = gabungan). Urut alasan paling mendesak (yang hanya menunggu penyetuju paling akhir,
- * lihat menungguPenyetujuSaja), lalu tanggal terbit (kosong terakhir).
- * `total` = semua konten yang memenuhi syarat; `baris` paling banyak `batas`.
- */
 export async function kontenSaya(klien: Klien, penggunaId: string, perusahaanId?: string | null, batas = 10): Promise<{ total: number; baris: KontenSaya[] }> {
   const hariIni = tanggalIso(new Date());
   const dari = awalHariLokal(hariIni);
@@ -215,9 +173,6 @@ export async function kontenSaya(klien: Klien, penggunaId: string, perusahaanId?
   return { total: baris.length, baris: baris.slice(0, batas) };
 }
 
-// ---------- Penjaga dan efek status (D6 §3.1.2 sampai §3.1.5) ----------
-
-/** Status tugas desain yang berarti desain sudah boleh dipakai untuk mengajukan konten. */
 const STATUS_DESAIN_BOLEH_AJUKAN: readonly StatusTugasDesain[] = ["DISETUJUI", "SELESAI"];
 
 export const PESAN_KONTEN_TIDAK_ADA = "Konten tidak ditemukan";
@@ -228,14 +183,8 @@ export const PESAN_DESAIN_BELUM_DISETUJUI = "Desain konten ini harus disetujui d
 export const PESAN_SUDAH_ADA_TUGAS = "Konten ini sudah punya tugas desain";
 export const PESAN_DESAINER_KONTEN_TIDAK_BERHAK = "Desainer konten ini sudah tidak aktif atau tidak berhak mengerjakan tugas desain. Pilih desainer";
 
-/** Jalur perubahan status: formulir buat/ubah, atau papan kanban dan tombol pindah. */
 export type JalurStatusKonten = "formulir" | "papan";
 
-/**
- * Penjaga status konten (D6 §3.1.2), diperiksa berurutan. `konten` null = konten baru (persetujuan dianggap TIDAK_ADA).
- * Hanya dipanggil bila status benar-benar berubah (D6 §3.0 no. 9). Di jalur papan, tujuan DITINJAU tidak ditolak di sini
- * karena pemanggil mengalihkannya ke ajukanKontenInternal.
- */
 export function cekStatusKonten(
   pengguna: PenggunaSesi,
   ke: string,
@@ -254,15 +203,12 @@ export function cekStatusKonten(
   }
 }
 
-/** Kunci baris konten (FOR UPDATE) lalu baca ulang. null bila tidak ada atau sudah diarsipkan. */
 export async function kunciKonten(tx: Klien, id: string): Promise<Konten | null> {
   await tx.$queryRaw`SELECT 1 FROM "Konten" WHERE "id" = ${id} FOR UPDATE`;
   return tx.konten.findFirst({ where: { id, ...SYARAT_KONTEN_AKTIF } });
 }
 
-/** Kunci konten aktif; melempar "Konten tidak ditemukan" bila tidak ada atau sudah diarsipkan. */
 export async function kunciKontenAktif(tx: Klien, id: string): Promise<Konten> {
-  // konten perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
   return pastikanTerakses(await kunciKonten(tx, id), PESAN_KONTEN_TIDAK_ADA);
 }
 
@@ -275,13 +221,11 @@ async function tulisRiwayat(tx: Klien, kontenId: string, aksi: "DIAJUKAN" | "DIS
 const logKonten = (tx: Klien, pengguna: PenggunaSesi, konten: Pick<Konten, "id" | "judul" | "perusahaanId">, aksi: string, keterangan: string, meta?: Prisma.InputJsonValue) =>
   catatLogPemasaran(tx, pengguna, { modul: "konten", aksi, jenis: JENIS_LOG_KONTEN, label: konten.judul, entitasId: konten.id, keterangan, meta, perusahaanId: konten.perusahaanId });
 
-/** Ubah status bersyarat keadaan lama (D6 §3.0 no. 7); 0 baris = sudah diubah orang lain. */
 async function ubahBersyarat(tx: Klien, konten: Pick<Konten, "id" | "status" | "statusPersetujuan">, data: { status: StatusKonten; statusPersetujuan?: StatusPersetujuanKonten }, pesan = PESAN_KONTEN_BERUBAH) {
   const { count } = await tx.konten.updateMany({ where: { id: konten.id, status: konten.status, statusPersetujuan: konten.statusPersetujuan, ...SYARAT_KONTEN_AKTIF }, data });
   if (count !== 1) throw new Error(pesan);
 }
 
-/** N3: konten disetujui, ke SMM dan pembuat konten. */
 async function beritahuDisetujui(tx: Klien, pengguna: PenggunaSesi, konten: Pick<Konten, "id" | "judul" | "perusahaanId" | "smmId" | "dibuatOlehId">, masukan: string | null) {
   await kirimNotifikasiPemasaran(tx, {
     penerima: [konten.smmId, konten.dibuatOlehId],
@@ -294,11 +238,6 @@ async function beritahuDisetujui(tx: Klien, pengguna: PenggunaSesi, konten: Pick
   });
 }
 
-/**
- * Tinjauan konten yang sedang MENUNGGU (D6 §3.1.4 langkah 4): SETUJUI memasang status dan persetujuan DISETUJUI,
- * TOLAK memasang status DRAF dan persetujuan DITOLAK. Riwayat, log, dan notifikasi N3 atau N4 di tx yang sama.
- * Validasi keputusan dan masukan dilakukan aksi.
- */
 export async function tinjauKontenInternal(tx: Klien, konten: Konten, pengguna: PenggunaSesi, keputusan: "SETUJUI" | "TOLAK", masukan: string | null): Promise<void> {
   const setuju = keputusan === "SETUJUI";
   const { count } = await tx.konten.updateMany({
@@ -322,13 +261,6 @@ export async function tinjauKontenInternal(tx: Klien, konten: Konten, pengguna: 
   }
 }
 
-/**
- * Efek perubahan status konten (D6 §3.1.2, tabel efek). Prasyarat: `ke` berbeda dari status sekarang, bukan DITINJAU,
- * dan sudah lolos cekStatusKonten. Keluar dari tinjauan saat menunggu menarik pengajuan otomatis, kecuali penyetuju yang
- * memindah ke Disetujui (sama dengan tinjauan setuju). Penyetuju yang memasang Disetujui tanpa pengajuan mencatat
- * "setujui langsung". Konten yang persetujuannya Disetujui lalu dimundurkan ke Ide atau Draf kehilangan persetujuannya
- * (TIDAK_ADA) dengan riwayat DITARIK, jadi harus diajukan dan disetujui ulang.
- */
 export async function terapkanStatusKonten(tx: Klien, konten: Konten, ke: StatusKonten, pengguna: PenggunaSesi): Promise<void> {
   if (ke === konten.status) return;
   if (ke === "DITINJAU") throw new Error("Gunakan tombol Ajukan persetujuan untuk mengirim konten ke tinjauan");
@@ -348,9 +280,6 @@ export async function terapkanStatusKonten(tx: Klien, konten: Konten, ke: Status
     return;
   }
   if ((ke === "IDE" || ke === "DRAF" || ke === "DESAIN") && konten.statusPersetujuan === "DISETUJUI") {
-    // Mundur ke Ide, Draf, atau Desain mencabut persetujuan: isi atau visualnya bisa berubah lagi di tahap itu, jadi konten
-    // harus diajukan dan disetujui ulang sebelum bisa dijadwalkan (tinjauan sisa pekerjaan, temuan 1).
-    // Riwayat DISETUJUI lama tetap ada sebagai jejak, tetapi entri DITARIK di atasnya menandai bahwa sudah tidak berlaku.
     await ubahBersyarat(tx, konten, { status: ke, statusPersetujuan: "TIDAK_ADA" });
     await tulisRiwayat(tx, konten.id, "DITARIK", `Persetujuan dicabut karena konten dimundurkan ke ${labelStatus(ke)}`, pengguna);
     await logKonten(tx, pengguna, konten, "CABUT_SETUJU", `Persetujuan dicabut karena status dipindah dari ${labelStatus(konten.status)} ke ${labelStatus(ke)}`, { dari: konten.status, ke });
@@ -360,10 +289,6 @@ export async function terapkanStatusKonten(tx: Klien, konten: Konten, ke: Status
   await logKonten(tx, pengguna, konten, "STATUS", `Status ${labelStatus(konten.status)} ke ${labelStatus(ke)}`, { dari: konten.status, ke });
 }
 
-/**
- * Ajukan persetujuan (D6 §3.1.3 langkah 2 sampai 5), dipakai semua jalur (tombol, formulir "Simpan & ajukan", papan).
- * Penjaga desain diperiksa dari tugas aktif konten tanpa memandang hak pelaku (S04 §11.1 no. 5). Boleh dari status apa pun.
- */
 export async function ajukanKontenInternal(tx: Klien, konten: Konten, pengguna: PenggunaSesi, catatan: string | null): Promise<void> {
   if (konten.statusPersetujuan === "MENUNGGU") throw new Error(PESAN_SUDAH_MENUNGGU);
   const tugas = await tx.tugasDesain.findUnique({ where: { kunciKontenAktif: konten.id }, select: { status: true } });
@@ -386,7 +311,6 @@ export async function ajukanKontenInternal(tx: Klien, konten: Konten, pengguna: 
   });
 }
 
-/** N1 (D6 §3.4): SMM atau desainer konten yang baru diisi atau diganti (tidak kosong) diberi tahu. */
 export async function beritahuPenugasanKonten(
   tx: Klien,
   pengguna: PenggunaSesi,
@@ -398,9 +322,7 @@ export async function beritahuPenugasanKonten(
 }
 
 export type IsianKirimDesain = {
-  /** kosong = desainer konten */
   desainerId: string | null;
-  /** kosong = tanggal terbit konten dikurangi HARI_TENGGAT_DESAIN hari */
   tenggat: Date | null;
   prioritas: PrioritasDesain;
   deskripsi: string | null;
@@ -408,10 +330,6 @@ export type IsianKirimDesain = {
 
 const URUTAN_PRIORITAS_DESAIN: readonly PrioritasDesain[] = ["RENDAH", "SEDANG", "TINGGI", "MENDESAK"];
 
-/**
- * Isian "Kirim ke desain" (D6 §3.1.5 langkah 3). `awalan` = "" untuk formulir kecil kirimKeDesain, "desain" untuk bagian
- * lipat formulir konten (isian desainDesainerId, desainTenggat, desainPrioritas, desainDeskripsi).
- */
 export function bacaIsianKirimDesain(fd: FormData, awalan: "" | "desain" = ""): IsianKirimDesain {
   const n = (k: string) => (awalan ? `${awalan}${k[0].toUpperCase()}${k.slice(1)}` : k);
   return {
@@ -422,20 +340,12 @@ export function bacaIsianKirimDesain(fd: FormData, awalan: "" | "desain" = ""): 
   };
 }
 
-/** Tenggat bawaan tugas dari konten: tanggal terbit dikurangi 2 hari, dihitung dari tanggal ISO (bukan jam server). */
 export function tenggatBawaanDesain(tanggalTerbit: Date | null): Date | null {
   return tanggalTerbit ? tanggalDariIso(geserHari(tanggalIso(tanggalTerbit), -HARI_TENGGAT_DESAIN)) : null;
 }
 
-/**
- * Kirim ke desain (D6 §3.1.5 langkah 2 sampai 7) di tx pemanggil, sesudah konten dikunci. Membuat TugasDesain lewat
- * Prisma (desain.ts tidak diimpor balik, L4), menaikkan konten Ide/Draf ke Desain, mengisi desainer konten bila kosong,
- * mencatat log tugas BUAT dan TUGASKAN, dan mengirim N5. Mengembalikan id tugas.
- */
 export async function buatTugasDariKonten(tx: Klien, konten: Konten, pengguna: PenggunaSesi, isian: IsianKirimDesain): Promise<string> {
   if (await tx.tugasDesain.findUnique({ where: { kunciKontenAktif: konten.id }, select: { id: true } })) throw new Error(PESAN_SUDAH_ADA_TUGAS);
-  // Isian kosong memakai desainer konten. Bila desainer itu sudah tidak aktif atau tidak berhak, pesannya menunjuk
-  // isian yang harus diisi, bukan pesan umum penanggung jawab (perbaikan tinjauan P41 R7).
   const desainerId = isian.desainerId
     ? await pastikanPenanggungJawab(tx, isian.desainerId, "tugas-desain.ubah", "Desainer")
     : await pastikanPenanggungJawab(tx, konten.desainerId, "tugas-desain.ubah", "Desainer").catch(() => {
@@ -474,10 +384,6 @@ export async function buatTugasDariKonten(tx: Klien, konten: Konten, pengguna: P
   return tugas.id;
 }
 
-/**
- * Catatan konten yang baru dibuat (D6 §6.2 buatKonten): log BUAT; bila dibuat langsung Disetujui oleh penyetuju, riwayat
- * DISETUJUI, log SETUJUI, dan N3; lalu N1 untuk SMM dan desainer.
- */
 export async function catatKontenBaru(tx: Klien, konten: Konten, pengguna: PenggunaSesi): Promise<void> {
   await logKonten(tx, pengguna, konten, "BUAT", `Konten dibuat berstatus ${labelStatus(konten.status)}`);
   if (konten.statusPersetujuan === "DISETUJUI") {
@@ -488,12 +394,9 @@ export async function catatKontenBaru(tx: Klien, konten: Konten, pengguna: Pengg
   await beritahuPenugasanKonten(tx, pengguna, konten, null);
 }
 
-/** Catatan ubah isian konten: log UBAH dengan daftar bidang yang berubah. */
 export async function catatUbahKonten(tx: Klien, konten: Konten, pengguna: PenggunaSesi, bidang: readonly string[]): Promise<void> {
   await logKonten(tx, pengguna, konten, "UBAH", `Diubah: ${bidang.join(", ")}`, { bidang: [...bidang] });
 }
-
-// ---------- Isian formulir konten (D6 §3.1.1) ----------
 
 export type IsianKonten = {
   judul: string;
@@ -505,7 +408,6 @@ export type IsianKonten = {
   tagar: string | null;
   tanggalTerbit: Date | null;
   jamTerbit: string | null;
-  /** status mentah dari formulir (null bila tidak dikirim), divalidasi cekStatusKonten bila berubah */
   status: string | null;
   smmId: string | null;
   desainerId: string | null;
@@ -513,10 +415,6 @@ export type IsianKonten = {
   catatan: string | null;
 };
 
-/**
- * Pembaca isian konten tanpa kueri. Ubah konten mengganti semua isian (seperti PUT HKA); kosong menjadi null. Status
- * yang tidak dikirim bernilai null: pemanggil memakai IDE saat buat dan status sekarang saat ubah.
- */
 export function bacaIsianKonten(fd: FormData): IsianKonten {
   const tanggalTerbit = tanggalOpsional(fd, "tanggalTerbit", "Tanggal terbit");
   const jamTerbit = jamOpsional(fd, "jamTerbit");
@@ -539,36 +437,26 @@ export function bacaIsianKonten(fd: FormData): IsianKonten {
   };
 }
 
-/**
- * Penanggung jawab konten (D6 §3.1.1): SMM harus memegang konten.ubah, desainer tugas-desain.ubah. Nilai yang sama
- * dengan konten lama tidak diperiksa ulang, supaya konten lama tetap bisa diubah walau hak orangnya sudah berubah.
- */
 export async function pastikanPenanggungJawabKonten(tx: Klien, isian: Pick<IsianKonten, "smmId" | "desainerId">, lama: Pick<Konten, "smmId" | "desainerId"> | null): Promise<{ smmId: string | null; desainerId: string | null }> {
   const smmId = isian.smmId && isian.smmId === lama?.smmId ? isian.smmId : await pastikanPenanggungJawab(tx, isian.smmId, "konten.ubah", "Social Media Manager");
   const desainerId = isian.desainerId && isian.desainerId === lama?.desainerId ? isian.desainerId : await pastikanPenanggungJawab(tx, isian.desainerId, "tugas-desain.ubah", "Desainer");
   return { smmId, desainerId };
 }
 
-// ---------- Fungsi baca halaman Perencana Konten (D6 §6.6) ----------
-
 export type SaringanKonten = {
-  /** "YYYY-MM"; kosong = bulan berjalan (ZONA_WAKTU) */
   bulan?: string;
   platform?: PlatformKonten | "";
   status?: StatusKonten | "";
   persetujuan?: StatusPersetujuanKonten | "";
-  /** "" atau undefined = semua, "tanpa" = konten tanpa proyek, selain itu id proyek */
   proyek?: string;
 };
 
 const POLA_BULAN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
-/** Bulan berjalan "YYYY-MM" menurut ZONA_WAKTU. */
 export function bulanBerjalan(sekarang: Date = new Date()): string {
   return tanggalIso(sekarang).slice(0, 7);
 }
 
-/** "2026-12" + n bulan. */
 export function geserBulan(bulan: string, n: number): string {
   const m = POLA_BULAN.exec(bulan);
   if (!m) throw new Error(`Bulan tidak valid: ${bulan}`);
@@ -578,7 +466,6 @@ export function geserBulan(bulan: string, n: number): string {
 type ParamMentah = Record<string, string | string[] | undefined>;
 const satu = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "").trim();
 
-/** Saringan dari query string halaman; nilai tidak dikenal diabaikan (dianggap kosong). */
 export function bacaSaringanKonten(p: ParamMentah): SaringanKonten {
   const pilih = <T extends string>(nilai: string, daftar: readonly T[]): T | "" => ((daftar as readonly string[]).includes(nilai) ? (nilai as T) : "");
   const bulan = satu(p.bulan);
@@ -591,15 +478,11 @@ export function bacaSaringanKonten(p: ParamMentah): SaringanKonten {
   };
 }
 
-/**
- * 42 tanggal "YYYY-MM-DD" kisi kalender bulan `bulan` ("YYYY-MM"): mulai Senin pada atau sebelum tanggal 1, dihitung
- * dengan Date.UTC supaya bebas zona proses.
- */
 export function gridKalender(bulan: string): string[] {
   const m = POLA_BULAN.exec(bulan);
   if (!m) throw new Error(`Bulan tidak valid: ${bulan}`);
   const awal = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
-  const mundur = (awal.getUTCDay() + 6) % 7; // Senin = 0
+  const mundur = (awal.getUTCDay() + 6) % 7;
   return Array.from({ length: 42 }, (_, i) => new Date(Date.UTC(awal.getUTCFullYear(), awal.getUTCMonth(), 1 - mundur + i)).toISOString().slice(0, 10));
 }
 
@@ -633,7 +516,6 @@ const PILIH_KONTEN_RINGKAS = {
 
 type BarisKontenMentah = Prisma.KontenGetPayload<{ select: typeof PILIH_KONTEN_RINGKAS }>;
 
-/** Baris konten ringkas untuk kalender, kanban, dan daftar. `tugasAktif` = tugas desain aktif (paling banyak satu). */
 export type KontenRingkas = Omit<BarisKontenMentah, "tugasDesain"> & { tugasAktif: { id: string; status: StatusTugasDesain } | null };
 
 const ringkas = ({ tugasDesain, ...k }: BarisKontenMentah): KontenRingkas => ({ ...k, tugasAktif: tugasDesain[0] ?? null });
@@ -647,11 +529,6 @@ const URUTAN_TANGGAL: Prisma.KontenOrderByWithRelationInput[] = [
 
 export type SelKalender = { tanggal: string; konten: KontenRingkas[] };
 
-/**
- * Konten kalender (D6 §6.6): konten aktif yang tanggal terbitnya di dalam 42 hari kisi bulan, tersaring platform,
- * status, persetujuan, dan proyek, dikelompokkan per tanggal (ZONA_WAKTU). `tanpaTanggal` = jumlah konten tersaring
- * yang belum dijadwalkan (catatan bawah kalender).
- */
 export async function kontenKalender(klien: Klien, saringan: SaringanKonten, perusahaanId?: string | null): Promise<{ sel: SelKalender[]; tanpaTanggal: number }> {
   const grid = gridKalender(saringan.bulan || bulanBerjalan());
   const where = whereKonten(saringan, perusahaanId);
@@ -664,15 +541,10 @@ export async function kontenKalender(klien: Klien, saringan: SaringanKonten, per
   return { sel: grid.map((tanggal) => ({ tanggal, konten: perTanggal.get(tanggal)! })), tanpaTanggal };
 }
 
-/** Batas kartu per kolom papan (risiko D6 §10.3 no. 12); sisanya lewat tautan ke tampilan Daftar. */
 export const BATAS_KARTU_KOLOM = 100;
 
 export type KolomKonten = { status: StatusKonten; jumlah: number; konten: KontenRingkas[] };
 
-/**
- * Konten papan kanban (D6 §6.6): konten bertanggal di bulan terpilih ditambah konten tanpa tanggal, dikelompokkan per
- * status urut kolom. Tiap kolom paling banyak BATAS_KARTU_KOLOM kartu; `jumlah` = semua konten kolom itu.
- */
 export async function kontenKanban(klien: Klien, saringan: SaringanKonten, perusahaanId?: string | null): Promise<KolomKonten[]> {
   const bulan = saringan.bulan || bulanBerjalan();
   const where = whereKonten(saringan, perusahaanId);
@@ -687,7 +559,6 @@ export async function kontenKanban(klien: Klien, saringan: SaringanKonten, perus
   });
 }
 
-/** Kolom papan konten: id = kunci status, judul = label dan jumlah (D6 §7.2 no. 4). */
 export function kolomKanbanKonten(kolom: readonly KolomKonten[], hrefDaftar?: (status: StatusKonten) => string): KolomKanban[] {
   return kolom.map((k) => ({
     id: k.status,
@@ -697,15 +568,10 @@ export function kolomKanbanKonten(kolom: readonly KolomKonten[], hrefDaftar?: (s
   }));
 }
 
-/** Tanggal dan jam terbit untuk tampilan, mis. "10 Des 2026 10:00"; null bila belum dijadwalkan. */
 export function teksTerbit(k: { tanggalTerbit: Date | null; jamTerbit: string | null }): string | null {
   return k.tanggalTerbit ? `${formatTanggal(k.tanggalTerbit)}${k.jamTerbit ? ` ${k.jamTerbit}` : ""}` : null;
 }
 
-/**
- * Kartu kanban konten (D6 §7.2 no. 4): subjudul platform dan jenis, baris proyek dan tanggal terbit, lencana persetujuan
- * menunggu dan status desain (hanya bila pembaca boleh melihat tugas desain), titik warna platform. Murni.
- */
 export function kartuKanbanKonten(k: KontenRingkas, opsi: { lihatDesain: boolean; href: (id: string) => string }): KartuKanban {
   const lencana: NonNullable<KartuKanban["lencana"]> = [];
   if (k.statusPersetujuan === "MENUNGGU") lencana.push({ teks: "Menunggu persetujuan", nada: "amber" });
@@ -723,10 +589,6 @@ export function kartuKanbanKonten(k: KontenRingkas, opsi: { lihatDesain: boolean
   };
 }
 
-/**
- * Daftar konten (D6 §6.6) dipaginasi param (30 per halaman), cari judul, caption, dan tagar, urut tanggal terbit naik
- * (belum dijadwalkan terakhir) lalu dibuat terbaru.
- */
 export async function kontenDaftar(klien: Klien, saringan: SaringanKonten, param: Pick<ParamDaftar, "q" | "lewati" | "ambil">, perusahaanId?: string | null): Promise<{ total: number; baris: KontenRingkas[] }> {
   const where = whereKonten(saringan, perusahaanId);
   const q = param.q.trim();
@@ -738,7 +600,6 @@ export async function kontenDaftar(klien: Klien, saringan: SaringanKonten, param
   return { total, baris: baris.map(ringkas) };
 }
 
-/** Jumlah riwayat dan revisi yang dimuat laci konten (D6 §3.1.7, §6.6). */
 export const BATAS_RIWAYAT_KONTEN = 100;
 export const BATAS_REVISI_DI_KONTEN = 20;
 
@@ -767,22 +628,11 @@ const PILIH_DETAIL_KONTEN = {
 
 type DetailKontenMentah = Prisma.KontenGetPayload<{ include: typeof PILIH_DETAIL_KONTEN }>;
 export type DetailKonten = Omit<DetailKontenMentah, "tugasDesain"> & {
-  /** tugas desain aktif; null bila tidak ada ATAU pembaca tidak memegang tugas-desain.lihat (D6 §3.1.7) */
   tugasAktif: DetailKontenMentah["tugasDesain"][number] | null;
-  /** benar bila konten punya tugas desain aktif, apa pun hak pembacanya (penjaga ajukan dan kirim ke desain) */
   adaTugasAktif: boolean;
-  /**
-   * benar bila konten tanpa tugas aktif atau desainnya sudah Disetujui/Selesai, apa pun hak pembacanya. Penjaga tombol
-   * "Simpan & ajukan persetujuan", sama dengan ajukanKontenInternal (perbaikan tinjauan P43 R5). Tanpa data tugas.
-   */
   desainSudahBeres: boolean;
 };
 
-/**
- * Laci konten (D6 §6.6): konten beserta perusahaan, proyek, SMM, desainer, riwayat persetujuan (terbaru dulu, 100), dan
- * tugas desain aktif (dengan desainer dan 20 revisi terbaru) yang hanya diisi bila `pengguna` memegang
- * tugas-desain.lihat (perbaikan tinjauan P41 R4). null bila tidak ada atau sudah diarsipkan.
- */
 export async function detailKonten(klien: Klien, id: string, pengguna: PenggunaSesi): Promise<DetailKonten | null> {
   const k = await klien.konten.findFirst({ where: { id, ...SYARAT_KONTEN_AKTIF }, include: PILIH_DETAIL_KONTEN });
   if (!k) return null;

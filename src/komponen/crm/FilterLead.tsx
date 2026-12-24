@@ -1,11 +1,5 @@
 import Link from "next/link";
 
-/*
- * Saringan lead (D4 §7.3), formulir GET tanpa JavaScript dengan gaya FilterPeriode. Dipakai daftar lead (lengkap) dan
- * pipeline (ringkas: cari, sumber, dan PIC; tahap dan status sudah menjadi kolom papan). Nilai yang dipertahankan
- * (q, tag, arsip, perusahaan) dikirim sebagai isian tersembunyi.
- */
-
 export type NilaiFilterLead = { q?: string; tahap?: string; status?: string; sumber?: string; pic?: string; urut?: string };
 export type OpsiTahapFilter = { id: string; nama: string; perusahaan?: { id: string; nama: string } };
 
@@ -31,12 +25,10 @@ export default function FilterLead({
   ringkas = false,
 }: {
   nilai: NilaiFilterLead;
-  /** tahap lingkup; di gabungan berisi perusahaan sehingga dikelompokkan per perusahaan */
   tahap?: OpsiTahapFilter[];
   sumber: string[];
   pengguna: { id: string; nama: string }[];
   tersembunyi?: Record<string, string | undefined>;
-  /** alamat "Atur ulang" (tanpa saringan) */
   aturUlang: string;
   ringkas?: boolean;
 }) {
@@ -53,7 +45,6 @@ export default function FilterLead({
   return (
     <form method="get" className="kartu flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 !p-4" aria-label="Saring lead">
       {Object.entries(tersembunyi).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
-      {/* mode ringkas (pipeline) tidak punya KontrolDaftar, jadi kotak cari ada di sini */}
       {ringkas && (
         <div className="bidang">
           <label className="label" htmlFor="saring-q">

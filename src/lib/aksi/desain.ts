@@ -34,12 +34,6 @@ import {
 import type { TugasDesain } from "@/prisma-klien/client";
 import type { StatusTugasDesain } from "@/prisma-klien/enums";
 
-/*
- * Aksi Tugas Desain (D6 §6.3). Setiap aksi memanggil wajibHakAksi lebih dulu, membaca isian di luar transaksi, lalu
- * menulis tugas, riwayat revisi, log, dan notifikasi N5 sampai N10 di satu transaksi. Urutan kunci sama dengan aksi
- * konten: konten yang ditaut lebih dulu, baru baris tugas. Modul ini tidak membuat jurnal (D6 §4).
- */
-
 const RUTE_DESAIN = "/pemasaran/desain";
 const PESAN_KOSONGKAN_DESAINER = "Kosongkan desainer untuk mengembalikan ke Permintaan";
 const PANJANG_CATATAN_REVISI = 3000;
@@ -51,7 +45,6 @@ function revalidasiDesain(kampanyeId?: string | null) {
   revalidatePath("/");
 }
 
-/** Galat unik kunciKontenAktif (dua penautan serentak) menjadi pesan yang sama dengan pemeriksaan biasa. */
 function terjemahkanUnikTugas(galat: unknown): never {
   if (galatUnikKunciKonten(galat)) throw new Error(PESAN_KONTEN_SUDAH_ADA_TUGAS);
   throw galat;
@@ -64,13 +57,6 @@ function bidangBerubah(lama: TugasDesain, baru: Partial<Record<keyof TugasDesain
     .map(([k]) => k);
 }
 
-// ---------- Buat dan ubah ----------
-
-/**
- * Buat tugas desain manual (D6 §6.3): perusahaan dan proyek kosong diwarisi dari konten lalu kampanye terkait, desainer
- * yang diisi menjadikan status Permintaan sebagai Ditugaskan, konten yang ditaut naik ke Desain, dan peninjau yang
- * membuat langsung Disetujui mencatat revisi #0 beserta N8 dan N10.
- */
 export async function buatTugasDesain(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tugas-desain.buat");
   const isian = bacaIsianTugas(dataFormulir);
@@ -82,7 +68,6 @@ export async function buatTugasDesain(dataFormulir: FormData) {
     id = await db.$transaction(async (tx) => {
       const { konten, kampanye } = await bacaRujukanTugas(tx, pengguna, isian);
       kampanyeId = kampanye?.id ?? null;
-      // anak mewarisi perusahaan induknya; isian perusahaan hanya dipakai tugas tanpa konten dan kampanye (D6 §3.0 no. 5)
       const induk = konten ?? kampanye;
       const perusahaanId = induk ? induk.perusahaanId : await perusahaanDokumenBaru(dataFormulir, tx);
       const proyekId = (await bacaProyekId(dataFormulir, tx, perusahaanId)) ?? konten?.proyekId ?? kampanye?.proyekId ?? null;
@@ -122,11 +107,6 @@ export async function buatTugasDesainFormulir(_sebelumnya: StatusFormulir, dataF
   return jalankanFormulir(() => buatTugasDesain(dataFormulir));
 }
 
-/**
- * Ubah tugas desain (D6 §6.3): ganti semua isian, status lewat penjaga, desainer berganti dicatat TUGASKAN dengan N5,
- * konten baru ditaut dikunci lalu dinaikkan, proyek berubah memindah lampiran (referensi dan hasil), lalu "Simpan &
- * ajukan untuk ditinjau" (lanjut=tinjau) di transaksi yang sama.
- */
 export async function ubahTugasDesain(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tugas-desain.ubah");
   const lanjut = enumWajib(dataFormulir, "lanjut", ["", "tinjau"] as const, "", "Tindak lanjut");
@@ -135,27 +115,18 @@ export async function ubahTugasDesain(id: string, dataFormulir: FormData) {
   try {
     await db.$transaction(async (tx) => {
       const awal = await pastikanTerakses(await tx.tugasDesain.findFirst({ where: { id, ...SYARAT_TUGAS_AKTIF }, select: { id: true, kontenId: true, kampanyeId: true, perusahaanId: true } }), PESAN_TUGAS_TIDAK_ADA);
-      // konten yang baru ditaut dikunci di bacaRujukanTugas sebelum baris tugas, urutan kunci sama dengan ubahKonten
       const rujukan = await bacaRujukanTugas(tx, pengguna, isian, { lama: awal });
       const lama = await kunciTugasAktif(tx, id);
       if (lama.kontenId !== awal.kontenId || lama.kampanyeId !== awal.kampanyeId) throw new Error(PESAN_TUGAS_BERUBAH);
       const proyekId = await bacaProyekId(dataFormulir, tx, lama.perusahaanId);
       const desainerId = await pastikanDesainerTugas(tx, isian.desainerId, lama);
       const kontenId = rujukan.konten?.id ?? null;
-      // Melepas atau mengganti konten yang kuncinya dipegang tugas ini membuka penjaga "desain harus disetujui dulu" di
-      // konten lama, jadi butuh hak yang sama kuatnya dengan arsip tugas atau tinjauan (perbaikan tinjauan P41 S1).
       if (lama.kunciKontenAktif && kontenId !== lama.kontenId && !punyaHak(pengguna, "tugas-desain.hapus") && !punyaHak(pengguna, "tugas-desain.setujui")) {
         throw new Error("Hanya peninjau desain yang boleh melepas atau mengganti konten terkait tugas ini");
       }
-      // Tugas yang sudah Disetujui atau Selesai dipindah ke konten lain belum pernah ditinjau untuk konten itu: kembali
-      // ke Ditugaskan (Permintaan bila tanpa desainer) lewat terapkanStatusDesain, dengan log STATUS dan N7.
       const tinjauUlang = !!kontenId && kontenId !== lama.kontenId && (lama.status === "DISETUJUI" || lama.status === "SELESAI");
       const statusIsian = tinjauUlang ? (desainerId ? "DITUGASKAN" : "PERMINTAAN") : (isian.status ?? lama.status);
-      // desainer diisi pada tugas yang memang masih Permintaan: disimpan Ditugaskan tanpa N7 (N5 penugasan sudah
-      // memberi tahu). Status lama selain Permintaan mengikuti jalur biasa (perbaikan tinjauan P41 S2).
       const otomatis = !!desainerId && statusIsian === "PERMINTAAN" && lama.status === "PERMINTAAN";
-      // Permintaan dengan desainer terisi tidak boleh tersimpan (D6 §3.2.2), jadi tugas yang sudah lewat Permintaan
-      // hanya bisa kembali ke sana sesudah desainernya dikosongkan (perbaikan tinjauan P43 R2)
       if (!!desainerId && statusIsian === "PERMINTAAN" && lama.status !== "PERMINTAAN") throw new Error(PESAN_KOSONGKAN_DESAINER);
       const ke = otomatis ? "DITUGASKAN" : statusIsian;
       if (ke !== lama.status && !otomatis) cekStatusDesain(pengguna, ke, "formulir");
@@ -201,12 +172,6 @@ export async function ubahTugasDesainFormulir(id: string, _sebelumnya: StatusFor
   return jalankanFormulir(() => ubahTugasDesain(id, dataFormulir));
 }
 
-// ---------- Status, tinjauan, arsip ----------
-
-/**
- * Pindah status dari papan atau tombol pindah (D6 §3.2.2): Ditinjau lewat ajukan tinjauan, Disetujui lewat setujui
- * langsung, Revisi lewat minta revisi dengan `catatan` dari dialog kolom Revisi.
- */
 export async function pindahStatusDesain(id: string, ke: string, catatan?: string | null) {
   const pengguna = await wajibHakAksi("tugas-desain.ubah");
   if (!(URUTAN_STATUS_DESAIN as readonly string[]).includes(ke)) throw new Error("Status tidak dikenal");
@@ -225,7 +190,6 @@ export async function pindahStatusDesain(id: string, ke: string, catatan?: strin
   revalidasiDesain(kampanyeId);
 }
 
-/** Prop `pindah` komponen Kanban (D4 §7.4): `alasan` = catatan dialog kolom Revisi. */
 export async function pindahStatusDesainDariPapan(id: string, ke: string, alasan: string): Promise<StatusFormulir> {
   return jalankanFormulir(() => pindahStatusDesain(id, ke, alasan));
 }
@@ -245,7 +209,6 @@ export async function ajukanTinjauanDesainFormulir(id: string): Promise<StatusFo
   return jalankanFormulir(() => ajukanTinjauanDesain(id));
 }
 
-/** Tinjau desain (D6 §3.2.4): hanya dari Ditinjau; SETUJUI atau REVISI dengan catatan wajib. */
 export async function tinjauDesain(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tugas-desain.setujui");
   const keputusan = String(dataFormulir.get("keputusan") ?? "").trim();
@@ -267,7 +230,6 @@ export async function tinjauDesainFormulir(id: string, _sebelumnya: StatusFormul
   return jalankanFormulir(() => tinjauDesain(id, dataFormulir));
 }
 
-/** Arsip lunak (D6 §3.2.5): kunci konten dilepas, jadi konten boleh dikirim ke desain lagi dan diajukan tanpa syarat. */
 export async function arsipkanTugasDesain(id: string) {
   const pengguna = await wajibHakAksi("tugas-desain.hapus");
   let kampanyeId: string | null = null;

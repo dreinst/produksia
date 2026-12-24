@@ -18,11 +18,6 @@ type BarisRevisi = {
   dibuatPada: Date;
 };
 
-/**
- * Riwayat revisi desain (D6 §7.5 no. 7), terbaru dulu. Daftar berkas dibaca dari salinan JSON, tetapi hanya berkas yang
- * lolos ambilBerkasTerlihat bagi pembaca yang diberi nama dan tautan /api/berkas/{id}. Berkas yang sudah dibuang atau
- * tersembunyi bagi pembaca (folder, proyek, slot kop) tampil "Berkas tidak tersedia" tanpa nama (perbaikan tinjauan P43 R4).
- */
 export default async function RiwayatRevisiDesain({ revisi, pengguna }: { revisi: BarisRevisi[]; pengguna: PenggunaSesi }) {
   if (revisi.length === 0) return <p className="text-sm text-slate-500">Belum ada tinjauan.</p>;
   const baris = revisi.map((r) => ({ ...r, sebelumnya: bacaBerkasRevisi(r.berkasSebelumnya), baru: bacaBerkasRevisi(r.berkasBaru) }));

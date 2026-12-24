@@ -11,11 +11,6 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
 const persen = (x: { toFixed(n: number): string }) => `${Number(x.toFixed(1)).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`;
 
-/**
- * Ringkasan CRM untuk tab "Penjualan & CRM" beranda (D4 §7.5). Angka dari statistikCrm menurut lingkup perusahaan.
- * Pada lingkup gabungan tiap tindak lanjut diberi lencana perusahaan, sama dengan tab Tugas Saya. Tautan "Buka dasbor
- * CRM" ke /crm/dasbor, dan judul tindak lanjut ke lead-nya (/crm/lead/{id}) atau ke /crm/tindak-lanjut bila tanpa lead.
- */
 export default async function PanelCrmBeranda({ pengguna, perusahaanId }: { pengguna: PenggunaSesi; perusahaanId: string | null }) {
   if (!punyaHak(pengguna, "lead.lihat")) return null;
   const sekarang = new Date();

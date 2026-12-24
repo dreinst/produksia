@@ -20,18 +20,10 @@ import { LencanaPersetujuanKonten, LencanaPrioritas, LencanaStatusDesain, Lencan
 import RiwayatPersetujuanKonten from "@/komponen/pemasaran/RiwayatPersetujuanKonten";
 import RiwayatRevisiDesain from "@/komponen/pemasaran/RiwayatRevisiDesain";
 
-/*
- * Laci konten di Perencana Konten (D6 §7.3). Dibuka lewat ?konten=id atau ?konten=baru. Komponen server: membaca
- * detail konten, pilihan formulir, dan hak pembaca sendiri, lalu merender isinya di dalam Laci (klien). Konten milik
- * perusahaan di luar lingkup aktif hanya memberi pemberitahuan (D6 §3.0 no. 5). Tombol hanya disembunyikan menurut
- * hak; aksi server tetap memeriksa hak dan keadaan konten.
- */
-
 const STATUS_PENYETUJU: readonly StatusKonten[] = ["DISETUJUI", "TERJADWAL", "TERBIT"];
 
 type Opsi = { id: string; nama: string };
 
-/** Pilihan dengan nilai sekarang selalu ikut, walau sudah tidak ada di daftar. */
 function denganNilai(daftar: Opsi[], nilai: Opsi | null | undefined): Opsi[] {
   return nilai && !daftar.some((d) => d.id === nilai.id) ? [...daftar, nilai] : daftar;
 }
@@ -65,11 +57,8 @@ export default async function LaciKonten({
   pengguna: PenggunaSesi;
   lingkup: Lingkup;
   tutupHref: string;
-  /** query string tampilan sekarang (tanpa konten dan tanggal), dikirim sebagai isian tersembunyi `kembali` */
   kembali: string;
-  /** prapengisian tanggal terbit konten baru ("YYYY-MM-DD") */
   tanggalAwal?: string | null;
-  /** prapengisian proyek konten baru (saringan halaman yang menunjuk satu proyek) */
   proyekAwal?: string | null;
 }) {
   const boleh = (h: Hak) => punyaHak(pengguna, h);
@@ -83,7 +72,6 @@ export default async function LaciKonten({
     );
   }
   const kMentah = baru ? null : await detailKonten(db, id, pengguna);
-  // perusahaan yang tidak boleh diakses diperlakukan sama dengan data yang tidak ada (temuan tinjau T1 no. 1)
   const k = kMentah && (await bolehAksesPerusahaan(kMentah.perusahaanId)) ? kMentah : null;
   if (!baru && !k) {
     return (
@@ -106,7 +94,6 @@ export default async function LaciKonten({
   const perusahaanId = k?.perusahaanId ?? lingkup.perusahaanId;
   const [perusahaanAktif, proyek, smm, desainer] = await Promise.all([
     daftarPerusahaan(),
-    // pola daftarProyekAktif (tanpa batal dan arsip) ditambah perusahaan, untuk kode perusahaan di lingkup gabungan
     db.proyek.findMany({
       where: { status: { notIn: ["BATAL", "DIARSIP"] }, ...saringPerusahaan(perusahaanId) },
       orderBy: { kode: "asc" },
@@ -115,7 +102,6 @@ export default async function LaciKonten({
     pilihanPenanggungJawab(db, "konten.ubah"),
     pilihanPenanggungJawab(db, "tugas-desain.ubah"),
   ]);
-  // Konten baru di lingkup gabungan belum punya perusahaan: pilihan jenis dan pilar = gabungan daftar semua perusahaan aktif.
   const pengaturan = perusahaanId
     ? [await ambilPengaturanPemasaran(db, perusahaanId)]
     : await Promise.all(perusahaanAktif.filter((p) => p.aktif).map((p) => ambilPengaturanPemasaran(db, p.id)));
@@ -294,7 +280,6 @@ export default async function LaciKonten({
 
   const konten = k as DetailKonten;
   const tugas = konten.tugasAktif;
-  // dari detailKonten, jadi tetap benar bagi pembaca tanpa tugas-desain.lihat (perbaikan tinjauan P43 R5)
   const desainBelumBeres = !konten.desainSudahBeres;
   const bolehKirim = boleh("tugas-desain.buat") && !konten.adaTugasAktif;
   const tenggatBawaan = tenggatBawaanDesain(konten.tanggalTerbit);
@@ -363,7 +348,6 @@ export default async function LaciKonten({
               <p className="text-sm text-slate-500">Belum ada tugas desain.</p>
             )
           ) : !tugas ? (
-            // detailKonten tidak mengirim tugas aktif kepada pembaca tanpa tugas-desain.lihat (perbaikan tinjauan P41 R4)
             <p className="text-sm text-slate-500">Konten ini sudah punya tugas desain.</p>
           ) : (
             <div className="space-y-3">
@@ -449,7 +433,6 @@ export default async function LaciKonten({
   );
 }
 
-/** Empat isian "Kirim ke desain" (D6 §3.1.5): nama berawalan `desain` di formulir konten, tanpa awalan di formulir kecil. */
 function IsianKirimDesain({ awalan, opsiDesainer, desainerAwal, tenggatAwal }: { awalan: "" | "desain"; opsiDesainer: Opsi[]; desainerAwal: string | null; tenggatAwal: Date | null }) {
   const n = (k: string) => (awalan ? `${awalan}${k[0].toUpperCase()}${k.slice(1)}` : k);
   const idAwal = awalan ? "konten-desain" : "konten-kirim";

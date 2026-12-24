@@ -6,18 +6,9 @@ import type { PlatformKonten } from "@/prisma-klien/enums";
 import { TITIK_PLATFORM } from "@/lib/labelPemasaran";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Kisi kalender bulanan Perencana Konten (D6 §7.2 no. 3, §7.13). Selalu 42 sel mulai Senin (gridKalender). Tiap konten
- * menaut ke laci konten. Bila boleh membuat konten, klik dua kali sel membuka laci konten baru bertanggal itu, dan tiap
- * sel punya tombol kecil "add" untuk papan ketik dan layar sentuh (tampil saat fokus atau hover, selalu tampil di layar
- * sempit). Tanpa impor basis data; semua label tanggal disiapkan server.
- */
-
 export type SelKalenderKonten = {
   tanggal: string;
-  /** angka hari, mis. "18" */
   hari: string;
-  /** tanggal untuk aria-label, mis. "18 Nov 2026" */
   label: string;
   diBulanIni: boolean;
   hariIni: boolean;
@@ -39,7 +30,6 @@ export default function KalenderKonten({
   sel: SelKalenderKonten[];
   navigasi: NavigasiKalender;
   bolehBuat: boolean;
-  /** URL laci konten baru (sudah berisi "?...konten=baru"); komponen menambah "&tanggal=YYYY-MM-DD" */
   hrefBaru: string;
 }) {
   const router = useRouter();
@@ -76,7 +66,6 @@ export default function KalenderKonten({
             onDoubleClick={
               bolehBuat
                 ? (e) => {
-                    // klik dua kali pada tautan konten atau tombol tambah di dalam sel bukan permintaan konten baru
                     if ((e.target as HTMLElement).closest("a, button")) return;
                     router.push(hrefTanggal(s.tanggal), { scroll: false });
                   }

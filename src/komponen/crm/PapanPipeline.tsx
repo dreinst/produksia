@@ -4,12 +4,6 @@ import { pindahTahapLeadDariPapan } from "@/lib/aksi/crm";
 import Ikon from "@/komponen/ui/Ikon";
 import Kanban, { type DialogAlasanKanban, type KartuKanban, type KolomKanban } from "@/komponen/ui/Kanban";
 
-/*
- * Papan pipeline lead (D4 §3.11, §7.3) di atas Kanban generik P15. Kartu diseret atau dipindah lewat "Pindah ke
- * tahap"; tujuan berjenis Kalah membuka dialog alasan wajib. Validasinya diulang di server (pindahTahapLead menolak
- * Kalah tanpa alasan), jadi dialog di sini hanya kemudahan. Tanpa lead.ubah papan hanya-baca.
- */
-
 export default function PapanPipeline({
   kolom,
   kartu,
@@ -18,7 +12,6 @@ export default function PapanPipeline({
 }: {
   kolom: KolomKanban[];
   kartu: KartuKanban[];
-  /** id tahap berjenis Kalah */
   kolomKalah: string[];
   bolehPindah: boolean;
 }) {

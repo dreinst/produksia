@@ -8,13 +8,6 @@ import Ikon from "@/komponen/ui/Ikon";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Daftar tindak lanjut (D4 §7.3): judul, jatuh tempo, lencana status (Terlambat bila MENUNGGU dan sudah lewat),
- * tautan lead (tidak tampil di detail lead), penerima, catatan, lalu tombol status, Ubah (di <details>), dan Hapus.
- * Tombol memakai pesanSuksesHalaman karena barisnya bisa hilang dari daftar tersaring sesudah aksi; halaman
- * pemakai memasang <PesanSuksesHalaman />.
- */
-
 export type TindakLanjutTampil = {
   id: string;
   judul: string;
@@ -22,7 +15,6 @@ export type TindakLanjutTampil = {
   status: StatusTindakLanjut;
   catatan: string | null;
   leadId: string | null;
-  /** tidak dibutuhkan bila tampilLead false (detail lead) */
   lead?: { nama: string; namaUsaha: string } | null;
   ditugaskanKe: { id: string; nama: string } | null;
   perusahaan?: { kode: string; nama: string; warna: string | null } | null;
@@ -39,11 +31,8 @@ export default function DaftarTindakLanjut({
 }: {
   daftar: TindakLanjutTampil[];
   tampilLead?: boolean;
-  /** lead.ubah: status dan ubah */
   bolehUbah: boolean;
-  /** lead.hapus */
   bolehHapus: boolean;
-  /** pilihan penerima untuk formulir ubah */
   pengguna: { id: string; nama: string }[];
   sekarang?: Date;
   kosong?: string;
@@ -138,7 +127,6 @@ export default function DaftarTindakLanjut({
                         <label className="label" htmlFor={`ubah-tl-${t.id}-penerima`}>
                           Tugaskan ke
                         </label>
-                        {/* "" = penerima tetap (kontrak P22), juga untuk penerima yang sudah tidak memenuhi syarat */}
                         <select id={`ubah-tl-${t.id}-penerima`} name="ditugaskanKeId" defaultValue={penerimaTerdaftar ? (t.ditugaskanKe?.id ?? "") : ""} className="isian isian-kecil">
                           {!penerimaTerdaftar && <option value="">{t.ditugaskanKe!.nama} (nonaktif)</option>}
                           {!t.ditugaskanKe && <option value="">Pilih penerima…</option>}

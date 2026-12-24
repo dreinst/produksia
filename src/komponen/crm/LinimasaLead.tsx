@@ -2,11 +2,6 @@ import { LABEL_JENIS_AKTIVITAS, teksAktivitas } from "@/lib/crm";
 import { formatWaktu } from "@/lib/waktu";
 import type { JenisAktivitasLead } from "@/prisma-klien/enums";
 
-/*
- * Linimasa aktivitas lead (D4 §3.6): lencana jenis, teks yang dirangkai teksAktivitas (meta rusak memberi "?"),
- * pelaku dan waktu. Catatan dicetak apa adanya dengan baris barunya.
- */
-
 export type AktivitasTampil = { id: string; jenis: JenisAktivitasLead; meta: unknown; isi: string | null; penggunaNama: string; dibuatPada: Date };
 
 export default function LinimasaLead({ daftar }: { daftar: AktivitasTampil[] }) {

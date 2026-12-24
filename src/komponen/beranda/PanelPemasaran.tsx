@@ -20,10 +20,6 @@ export type DataPemasaran = {
   iklan: RingkasanIklan | null;
 };
 
-/**
- * Data tab Pemasaran (D7 §3.5): konten bila konten.lihat, tugas desain bila tugas-desain.lihat, iklan bila
- * kampanye.lihat. Bagian tanpa hak bernilai null dan kuerinya tidak dijalankan. Semua menurut lingkup perusahaan.
- */
 export async function muatDataPemasaran(pengguna: PenggunaSesi, perusahaanId: string | null): Promise<DataPemasaran> {
   const [konten, desain, iklan] = await Promise.all([
     punyaHak(pengguna, "konten.lihat") ? ringkasanKontenBeranda(db, perusahaanId) : Promise.resolve(null),
@@ -34,10 +30,8 @@ export async function muatDataPemasaran(pengguna: PenggunaSesi, perusahaanId: st
 }
 
 const rupiah = (n: { toString(): string }) => `Rp ${Number(n).toLocaleString("id-ID")}`;
-/** ROAS dua desimal dengan koma, mis. "3,84x". */
 const kali = (n: { toFixed(d: number): string }) => `${Number(n.toFixed(2)).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x`;
 
-/** Tautan "Buka ..." di kaki kartu, menuju halaman modul yang haknya sama dengan syarat kartu itu. */
 function TautanBuka({ href, ikon, children }: { href: string; ikon: string; children: ReactNode }) {
   return (
     <Link href={href} className="tombol tombol-lembut tombol-kecil">
@@ -47,11 +41,6 @@ function TautanBuka({ href, ikon, children }: { href: string; ikon: string; chil
   );
 }
 
-/**
- * Tab "Pemasaran" beranda (D7 §7.4): kartu Konten, Tugas desain, dan Iklan Meta, masing-masing bersyarat hak, dengan
- * tautan "Buka kalender konten" (konten.lihat), "Buka tugas desain" (tugas-desain.lihat), dan "Buka iklan"
- * (kampanye.lihat). Judul konten mendatang membuka lacinya di Perencana Konten. Lencana memakai LencanaPemasaran.
- */
 export default async function PanelPemasaran({ pengguna, perusahaanId }: { pengguna: PenggunaSesi; perusahaanId: string | null }) {
   if (!punyaHak(pengguna, "konten.lihat") && !punyaHak(pengguna, "tugas-desain.lihat") && !punyaHak(pengguna, "kampanye.lihat")) return null;
   const [data, perusahaan] = await Promise.all([muatDataPemasaran(pengguna, perusahaanId), perusahaanId === null ? daftarPerusahaan(true) : Promise.resolve([])]);
@@ -107,7 +96,6 @@ export default async function PanelPemasaran({ pengguna, perusahaanId }: { pengg
                       {konten.mendatang.map((k) => {
                         const p = petaPerusahaan.get(k.perusahaanId);
                         return (
-                          // Judul memakai lebar penuh; platform dan tanggal tidak dipatahkan; lencana boleh turun ke baris berikutnya.
                           <li key={k.id} className="py-2 text-sm space-y-1">
                             <Link href={`/pemasaran/konten?konten=${k.id}`} className="block font-medium text-slate-800 truncate hover:text-blue-700 hover:underline" title={k.judul}>
                               {k.judul}
