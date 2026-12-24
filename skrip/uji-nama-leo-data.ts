@@ -32,7 +32,7 @@ async function pasang() {
 async function periksa(putaran: string, aktif: string | null) {
   const total = new Map<string, Record<string, unknown>>();
   for (const id of new Set(NAMA.map((x) => x[1]))) total.set(id, (await daftarKeuanganProyek(db as never, {}, id)).total as never);
-  const soal = NAMA.flatMap((n) => JENIS.flatMap((j) => UKURAN.flatMap((u, i) => [[`${u} ${j} ${n[0]}${i % 2 ? " berapa" : ""}`, n, j, u] as const, [`${u} ${j} ${n[0]} 2026`, n, j, ""] as const])));
+  const soal = NAMA.flatMap((n) => JENIS.flatMap((j) => UKURAN.flatMap((u, i) => [[`${u} ${j} ${n[0]}${i % 2 ? " berapa" : ""}`, n, j, u] as const, [`${u} ${j} ${n[0]}${[" 2026", " oktober 2026 berapa", " bulan lalu"][i % 3]}`, n, j, ""] as const])));
   let ke = 0;
   await Promise.all([0, 1, 2, 3].map(async () => {
     for (let k = ke++; k < soal.length; k = ke++) {

@@ -740,7 +740,7 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
   type Bacaan = { baca: Terbaca[]; w: Waktu; x: Kalimat; kata: Waktu["kata"]; lain: Partial<Panggilan>; harusTercatat?: true; mirip?: boolean };
   /** "piutang acara SMARA", "omzet klien Tapussa": kata jenis tepat di depan nama perusahaan sendiri. "berapa klien SMARA" dan "tiap acara SMARA" menanyakan bendanya, jadi tidak termasuk. */
   function berjenis(y: Kalimat): { i: number; jenis: "acara" | "klien" | "vendor" } | null {
-    const i = y.tok.findIndex((t, n) => /^(?:acara|klien|vendor)$/.test(t.k) && y.tok[n + 1]?.k === "P" && !/^(?:berapa|siapa|mana|apa|semua|tiap|jumlah|banyaknya|daftar|rincian|S)$/.test(y.tok[n - 1]?.k ?? "") && !(y.tok[n + 2] && kataNama(w.kata[y.tok[n + 2].a].k)));
+    const i = y.tok.findIndex((t, n) => /^(?:acara|klien|vendor)$/.test(t.k) && y.tok[n + 1]?.k === "P" && !/^(?:berapa|siapa|mana|apa|semua|tiap|jumlah|banyaknya|daftar|rincian|S)$/.test(y.tok[n - 1]?.k ?? "") && !(y.tok[n + 2] && !/^[WPKS]$/.test(y.tok[n + 2].k) && kataNama(w.kata[y.tok[n + 2].a].k)));
     return i < 0 ? null : { i, jenis: y.tok[i].k as "acara" | "klien" | "vendor" };
   }
   /** "piutang SMARA Wedding Organizer": nama tercatat yang memuat nama perusahaan sendiri. Nama terpanjang yang cocok menang. */
@@ -974,6 +974,7 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
     // nama mirip yang tidak menjadi tombol: disebut belum punya angka, atau tidak kebagian tempat karena tombolnya paling banyak tiga
     const sisa = [...new Set(calon.filter((y) => y.mirip && !ada.some((z) => z.siap.nama[0] === y.nama[0])).map((y) => y.nama[0]))], lewat = ada.length >= 3 && sisa.length > 0, tanpaAngka = lewat ? [] : sisa;
     if (ada.length) return { teks: alasan ? `${alasan}, maksudmu ini?` : g.susulan ? "Pertanyaan itu menyambung ke yang sebelumnya. Maksudmu ini?" : mirip ? `Nama itu belum lengkap, maksudmu ini?${tanpaAngka.length ? ` ${sebutNama(tanpaAngka)} belum punya angka untuk itu.` : ""}${lewat ? " Kalau belum ada di sini, tulis nama lengkapnya." : ""}` : diwarisi && ada.length === 1 ? "Yang tadi kamu tanyakan tidak punya angka untuk itu. Maksudmu ini?" : "Itu bisa berarti lebih dari satu angka, maksudmu ini?", pilihan: ada.map(({ label, isian }) => ({ label, isian })), cara: "data: tafsir" };
+    if (mirip && !alasan) return { teks: `Nama itu cocok dengan ${sebutNama(sisa)}, dan yang kubaca belum punya angka untuk itu. Tulis nama lengkapnya.`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: nama belum lengkap" };
     return { teks: `${alasan || `Angkanya belum ada${kosong.length ? ` untuk ${kosong[0]}` : ""}`}${alasan ? ", jadi angkanya belum kutampilkan" : ""}.${w.sisa.length ? CONTOH_WAKTU : ""}`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: periode" };
   });
 }
