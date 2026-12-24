@@ -13,7 +13,8 @@ export const t = (tanya: string, sql: string | null, lain: Partial<UjiData> = {}
 export const laba = (x: W, id: string | null = U) => akrual(LABA, x, id), omzet = (x: W, id: string | null = U) => akrual(PENDAPATAN, x, id), beban = (x: W, id: string | null = U) => akrual(BEBAN, x, id);
 export const akunKas = (x: W, nama: string, id: string | null = U) => `SELECT COALESCE(SUM(b.debit - b.kredit), 0) AS nilai FROM ${BUKU} WHERE a.nama ILIKE '%${nama}%' AND ${KASNYA} AND ${di("j.tanggal", x)}${pt("j", id)}`;
 /** Nilai kontrak dari pesanan dikurangi biaya nyata dari jurnal. */
-export const KONTRAK = `(SELECT COALESCE(SUM(total), 0) FROM "PesananPenjualan" o WHERE o."proyekId" = p.id)`;
+/** Seperti kolom "Kontrak / penawaran" di Keuangan Proyek: pesanan, atau isian manual bila belum ada pesanan. */
+export const KONTRAK = `COALESCE(NULLIF((SELECT COALESCE(SUM(total), 0) FROM "PesananPenjualan" o WHERE o."proyekId" = p.id), 0), p."nilaiKontrak", 0)`;
 export const NYATA = `(SELECT COALESCE(SUM(b.debit - b.kredit), 0) FROM ${BUKU} WHERE b."proyekId" = p.id AND a.jenis = 'BEBAN' AND j.sumber <> 'PENUTUP')`;
 export const RENCANA = `(SELECT COALESCE(SUM(rencana), 0) FROM "BarisAnggaranProyek" r WHERE r."proyekId" = p.id)`;
 export const acara = (isi: string, syarat: string, urut = "") => `SELECT p.nama, ${isi} AS nilai FROM "Proyek" p WHERE ${syarat} ${urut}`;

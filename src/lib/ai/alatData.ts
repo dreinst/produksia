@@ -188,8 +188,9 @@ function rekanan(arah: "piutang" | "utang") {
         ...(saring && k.p.fokus !== "jatuh_tempo" ? { [k.p.fokus]: uangnya(`${nama} ${saring[0]}`, jumlahkan(faktur.filter(saring[2]).map((f) => f.sisa))) } : {}),
         jumlah_faktur: banyak("Faktur belum lunas", faktur.length, "faktur"),
         jumlah_pihak: banyak(`${siapa === "klien" ? "Klien" : "Vendor"} dengan sisa tagihan`, pilih.length, siapa),
+        jumlah_telat: banyak(arah === "piutang" ? "Klien yang telat bayar" : "Vendor yang telat dibayar", pilih.filter((x) => x.faktur.some((f) => f.umurHari > 0)).length, siapa),
       },
-      pendamping: nanti ? [] : saring ? ["total"] : ["jatuh_tempo", "jumlah_faktur"],
+      pendamping: nanti ? [] : saring ? ["total"] : k.p.fokus === "jumlah_telat" ? ["jatuh_tempo"] : ["jatuh_tempo", "jumlah_faktur"],
       daftar: { judul: saring ? `${judul} ${saring[0]}` : judul, kepala: [siapa === "klien" ? "Klien" : "Vendor", saring ? saring[1] : "Sisa"], baris: baris(saring ? pilih.filter((x) => saringannya(x).gt(0)) : pilih, (x) => x.nama, saring ? saringannya : (x) => x.sisa) },
       // tanggalnya adalah tanggal jatuh tempo, bukan tanggal faktur atau posisi
       waktu: nanti ? `jatuh tempo ${k.periode.label}` : undefined,
@@ -404,8 +405,10 @@ async function proyek(k: KonteksAlat): Promise<IsiAlat> {
   const bernama = d.baris.filter((b) => cocok(b.nama, k.p.cari, k.p.tepat)), xs = semua ? bernama : bernama.filter((b) => b.tanggalMulai && b.tanggalMulai >= dari && b.tanggalMulai <= sampai), satu = xs.length === 1 ? xs[0] : null;
   const berAnggaran = xs.filter((b) => b.ringkasan.anggaran.gt(0)), tanpa = xs.length - berAnggaran.length, lebih = berAnggaran.filter((b) => b.ringkasan.aktual.gt(b.ringkasan.anggaran));
   type R = (typeof xs)[number];
+  // nilai kontraknya sama dengan kolom "Kontrak / penawaran" di halaman Keuangan Proyek, dan sumbernya disebut seperti di sana
+  const dariSumber = (s: "MANUAL" | "PENAWARAN") => xs.filter((b) => b.ringkasan.sumberPendapatan === s), manual = dariSumber("MANUAL"), tawar = dariSumber("PENAWARAN");
   const NILAI: Record<string, [string, (b: R) => Desimal, R[]]> = {
-    kontrak: ["Nilai kontrak", (b) => b.ringkasan.kontrak, xs],
+    kontrak: ["Nilai kontrak", (b) => b.ringkasan.pendapatanRencana, xs],
     anggaran: ["Anggaran biaya (NET)", (b) => b.ringkasan.anggaran, berAnggaran],
     aktual: ["Biaya aktual", (b) => b.ringkasan.aktual, xs],
     margin: ["Margin rencana", (b) => b.ringkasan.marginRencana, berAnggaran],
@@ -413,7 +416,8 @@ async function proyek(k: KonteksAlat): Promise<IsiAlat> {
     ditagih: ["Sudah ditagih", (b) => b.ringkasan.ditagih, xs],
     diterima: ["Sudah diterima", (b) => b.ringkasan.diterima, xs],
     piutang: ["Piutang", (b) => b.ringkasan.piutang, xs],
-    belum_ditagih: ["Kontrak yang belum ditagih", (b) => b.ringkasan.belumDitagih, xs],
+    // kontrak isian manual berarti belum ada pesanan maupun faktur, jadi seluruhnya belum ditagih
+    belum_ditagih: ["Kontrak yang belum ditagih", (b) => (b.ringkasan.sumberPendapatan === "MANUAL" ? b.ringkasan.pendapatanRencana : b.ringkasan.belumDitagih), xs],
     sisa_anggaran: ["Sisa anggaran biaya", (b) => b.ringkasan.sisaAnggaran, berAnggaran],
     melebihi_anggaran: ["Biaya aktual di atas anggaran", (b) => b.ringkasan.sisaAnggaran.neg(), lebih],
   };
@@ -441,6 +445,7 @@ async function proyek(k: KonteksAlat): Promise<IsiAlat> {
     catatan: [
       semua ? "" : "Dihitung dari proyek yang mulai pada periode itu.",
       /margin/.test(k.p.fokus) ? "Margin rencana memakai anggaran, belum biaya aktualnya." : "",
+      !/^(?:kontrak|belum_ditagih)$/.test(k.p.fokus) ? "" : satu ? (manual.length ? "Nilai kontraknya isian manual di data proyek." : tawar.length && k.p.fokus === "kontrak" ? "Nilainya dari penawaran yang belum disepakati." : "") : [manual.length ? `${manual.length} proyek memakai nilai kontrak isian manual.` : "", tawar.length && k.p.fokus === "kontrak" ? `Termasuk ${rp(jumlahkan(tawar.map((b) => b.ringkasan.pendapatanRencana)))} dari ${tawar.length} penawaran yang belum disepakati.` : ""].filter(Boolean).join(" "),
       tanpa && !satu && /anggaran|margin/.test(k.p.fokus) ? `${tanpa} proyek tanpa anggaran biaya tidak ikut dihitung.` : "",
       d.jumlahTotal > d.baris.length ? "Dihitung dari 500 proyek terbaru." : "",
     ].filter(Boolean).join(" ") || undefined,
@@ -565,8 +570,8 @@ export const SIFAT: Record<NamaAlat, SifatAlat> = {
   laba_rugi: { hak: HAK_BUKU, halaman: "Laba Rugi", waktu: "rentang", perPerusahaan: true, fokus: ["laba", "pendapatan", "beban", "laba_kotor", "margin"], dasar: () => "", tautan: (k) => `/buku-besar/laba-rugi${q({ ...rentangTautan(k), basis: k.p.basis === "akrual" ? "akrual" : "" })}`, jalan: labaRugi },
   arus_kas: { hak: HAK_BUKU, halaman: "Arus Kas", waktu: "rentang", perPerusahaan: true, fokus: ["kenaikan", "kas_awal", "kas_akhir", "operasi", "investasi", "pendanaan"], dasar: () => "basis kas", tautan: (k) => `/buku-besar/arus-kas${q(rentangTautan(k))}`, jalan: arusKas },
   saldo_kas: { hak: HAK_BUKU, halaman: "Arus Kas", waktu: "titik", perPerusahaan: true, fokus: ["saldo"], dasar: () => "basis kas", tautan: (k) => `/buku-besar/arus-kas${q(rentangTautan(k))}`, jalan: saldoKas },
-  piutang: { hak: HAK_BUKU, halaman: "Laporan Piutang", waktu: "titik", perPerusahaan: true, fokus: ["total", "jatuh_tempo", "belum_jatuh_tempo", "akan_jatuh_tempo", "jumlah_faktur", "jumlah_pihak"], dasar: () => "akrual, dari faktur penjualan yang disetujui", tautan: (k) => `/laporan/piutang${q({ sampai: k.p.fokus === "akan_jatuh_tempo" ? k.kini : k.periode.sampai })}`, jalan: rekanan("piutang") },
-  utang: { hak: HAK_BUKU, halaman: "Laporan Hutang", waktu: "titik", perPerusahaan: true, fokus: ["total", "jatuh_tempo", "belum_jatuh_tempo", "akan_jatuh_tempo", "jumlah_faktur", "jumlah_pihak"], dasar: () => "akrual, dari faktur pembelian yang disetujui", tautan: (k) => `/laporan/hutang${q({ sampai: k.p.fokus === "akan_jatuh_tempo" ? k.kini : k.periode.sampai })}`, jalan: rekanan("utang") },
+  piutang: { hak: HAK_BUKU, halaman: "Laporan Piutang", waktu: "titik", perPerusahaan: true, fokus: ["total", "jatuh_tempo", "belum_jatuh_tempo", "akan_jatuh_tempo", "jumlah_faktur", "jumlah_pihak", "jumlah_telat"], dasar: () => "akrual, dari faktur penjualan yang disetujui", tautan: (k) => `/laporan/piutang${q({ sampai: k.p.fokus === "akan_jatuh_tempo" ? k.kini : k.periode.sampai })}`, jalan: rekanan("piutang") },
+  utang: { hak: HAK_BUKU, halaman: "Laporan Hutang", waktu: "titik", perPerusahaan: true, fokus: ["total", "jatuh_tempo", "belum_jatuh_tempo", "akan_jatuh_tempo", "jumlah_faktur", "jumlah_pihak", "jumlah_telat"], dasar: () => "akrual, dari faktur pembelian yang disetujui", tautan: (k) => `/laporan/hutang${q({ sampai: k.p.fokus === "akan_jatuh_tempo" ? k.kini : k.periode.sampai })}`, jalan: rekanan("utang") },
   penjualan: { hak: HAK_BUKU, halaman: "Ringkasan Pendapatan", waktu: "rentang", perPerusahaan: true, fokus: ["total", "jumlah_faktur", "jumlah_pihak"], dasar: () => "akrual, dari faktur penjualan", tautan: (k) => `/laporan/pendapatan${q({ ...rentangTautan(k), basis: "akrual" })}`, jalan: penjualan },
   pembelian: { hak: ["faktur-pembelian.lihat"], halaman: "Faktur Pembelian", waktu: "rentang", perPerusahaan: true, fokus: ["total", "jumlah_faktur", "jumlah_pihak"], dasar: () => "akrual, menurut tanggal faktur pembelian", tautan: () => "/pembelian/faktur", jalan: pembelian },
   stok: { hak: ["persediaan.lihat", "buku-besar.lihat"], halaman: "Stok per Gudang", waktu: "kini", perPerusahaan: true, fokus: ["jumlah", "nilai", "menipis", "jenis"], dasar: (f) => (f === "nilai" ? "jumlah stok dikali harga beli" : ""), tautan: (k) => `/persediaan${q({ q: k.p.cari })}`, jalan: stok },
