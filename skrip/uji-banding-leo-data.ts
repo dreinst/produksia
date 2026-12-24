@@ -113,6 +113,14 @@ async function utama() {
         }
       }
     }
+    // ukuran kedua dari Kimi yang tidak ditulis penanya tidak mengubah jawabannya menjadi angka lain
+    for (const kedua of [LABA, OMZET, { alat: "laba_rugi", fokus: "beban" }, KAS, PIUTANG, UTANG]) {
+      balas = { jenis: "data", panggilan: [{ ...ISIAN, ...ukuran }, { ...ISIAN, ...kedua, banding: "sebelumnya", perusahaan: "smara" }] };
+      const h = await jawabLeoAi(p, topikUntuk(p), { tanya: kalimat, path: "/", sesi: { ...sesiUji("PEMILIK", aktif), kunci: async () => `banding-${nomor++}` } });
+      if ((!/Rp/.test(h.teks) && !h.tabel) || semua.has(JSON.stringify([h.teks, h.tabel, h.pilihan]))) continue;
+      const pasangan = (kalimat.startsWith("omzet dibanding biaya") && "fokus" in kedua && kedua.fokus === "beban" && /^Pendapatan akrual.*119\.500\.000.*Beban akrual/.test(h.teks)) || (kalimat === "piutang dibanding utang" && kedua === UTANG && /^Piutang D.*Utang D/.test(h.teks));
+      if (!pasangan) salah.push(`${kalimat} + ${kedua.fokus} ${kedua.alat}: ${h.teks.slice(0, 220)}`);
+    }
     if (semua.size > 1) salah.push(`${kalimat} [${aktif}]: ${semua.size} jawaban berbeda menurut isian Kimi`);
   }
   // lanjutan: perusahaan pertanyaan sebelumnya menjadi pihak satunya, dan pasangannya bertahan saat periodenya diganti

@@ -113,6 +113,12 @@ async function utama() {
     assert.ok(!/Rp/.test(h.teks), h.teks);
     assert.deepEqual(h.pilihan!.map((x) => x.label.split(" ")[0]).sort(), ["Piutang", "Utang"]);
   }
+  // bulan rugi disebut lebih dulu, juga bila ukuran pilihan Kimi keliru
+  for (const isian of [{ fokus: "laba", bagi: "bulan" }, { fokus: "beban", bagi: "tidak", daftar: true }, { fokus: "margin", bagi: "bulan", daftar: true }]) for (const t of ["bulan apa aja kita rugi di 2026", "kita rugi di bulan apa aja tahun 2026"]) {
+    balas = pilih({ alat: "laba_rugi", ...isian });
+    const h = await tanya("PEMILIK", t);
+    assert.ok(/^\d+ bulan yang rugi/.test(h.teks) || !/Rp/.test(h.teks), `${t} ${JSON.stringify(isian)}: ${h.teks}`);
+  }
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   for (const t of ["laba akhir november 2026 berapa", "laba november 2026 rasanya zebra", "laba 1 sampai 10 bulan lalu", "laba 3-6 bulan terakhir", "laba naik berapa dari oktober sampai november 2026", "laba sebulan ini", "laba 10/11 berapa", "laba tanggal 1 sampai 10"]) {
     const h = await tanya("PEMILIK", t);

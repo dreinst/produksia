@@ -625,6 +625,9 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
 
   const kata = waktu.kata, semuaPt = sebutPerusahaan(kata, h), kataPt = new Set(h.daftar.flatMap((p) => [p.id, ...pecahNama(p.nama)]));
   let tebakan = false;
+  /** "bulan apa aja kita rugi": hanya yang rugi. Dibaca dari kalimat, juga untuk ukuran yang bukan pilihan Kimi. */
+  const syaratnya = (c: Panggilan): Panggilan["syarat"] => c.alat !== "laba_rugi" || c.fokus !== "laba" || c.bagi === "tidak" || /\b(paling|ter\w+)\b/.test(kalimatnya) ? undefined
+    : /\b(yang|yg|apa|mana|aja|saja)( kita| kami| usaha| perusahaan)? (rugi|merugi|boncos|tekor|minus)\b|\b(rugi|merugi|boncos|tekor)( di| pada)? bulan (apa|mana)\b/.test(kalimatnya) ? "rugi" : /\b(yang|yg) (untung|cuan|profit)\b/.test(kalimatnya) ? "untung" : undefined;
   /** satu pihak perbandingannya tidak bisa dipastikan dari kalimat */
   let lawanKabur: string[] | null = null;
   const barisDiminta = batasDiminta(kalimatnya), ptLain = x.panggilan.some((c) => c.perusahaan === "lain");
@@ -682,20 +685,22 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     c.daftar = !membandingkan && ((c.daftar && DAFTAR.test(s)) || (c.lanjut && kp!.daftar) || PER_NAMA.test(kalimatnya) || (c.bagi === "tidak" && /\b(siapa|mana)\b/.test(s)) || barisDiminta !== null);
     if (/\b(terkecil|terendah|tersedikit|minimal|minimum|paling (kecil|rendah|sedikit|dikit))\b/.test(kalimatnya) || (/^laba/.test(c.alat) && /\bpaling (rugi|merugi|boncos|tekor)\b/.test(kalimatnya))) c.urut = "terkecil";
     else if (/\b(terbesar|tertinggi|terbanyak|tergede|maksimal|paling (besar|tinggi|banyak|gede|untung|cuan|menguntungkan))\b/.test(kalimatnya)) c.urut = "terbesar";
-    if (c.alat === "laba_rugi" && c.fokus === "laba" && c.bagi !== "tidak" && !/\b(paling|ter\w+)\b/.test(kalimatnya)) c.syarat = /\b(yang|yg|apa|mana|aja|saja)( kita| kami| usaha| perusahaan)? (rugi|merugi|boncos|tekor|minus)\b/.test(kalimatnya) ? "rugi" : /\b(yang|yg) (untung|cuan|profit)\b/.test(kalimatnya) ? "untung" : undefined;
+    c.syarat = syaratnya(c);
     // keadaan acara yang ditulis penanya tidak bergantung pada tebakan
     if (c.alat === "proyek" || c.alat === "laba_proyek") c.status = /\b(masih|sedang|lagi) (berjalan|jalan|aktif|berlangsung)\b/.test(kalimatnya) ? "BERJALAN" : /\b(yang|yg|sudah|udah) (selesai|kelar|beres)\b/.test(kalimatnya) ? "SELESAI" : c.status;
     if (barisDiminta) c.batas = Math.max(1, Math.min(BATAS_BARIS, barisDiminta));
   }
   if (x.panggilan[0].antara) x.panggilan = [x.panggilan[0]];
   if (x.panggilan.length === 2 && JSON.stringify(x.panggilan[0]) === JSON.stringify(x.panggilan[1])) x.panggilan.pop();
+  // "omzet dibanding biaya": dua ukuran laba rugi disandingkan dengan dasar yang sama, supaya selisihnya berarti
+  if (x.panggilan.length === 2 && x.panggilan.every((c) => c.alat === "laba_rugi") && x.panggilan[0].basis !== x.panggilan[1].basis) for (const c of x.panggilan) c.basis = "akrual";
   if (!h.bolehGabungan && x.panggilan.some((c) => c.perusahaan === "semua")) return { teks: "Angka gabungan semua perusahaan tidak terbuka untuk akunmu. Sebutkan satu perusahaan.", cara: "data: tanpa gabungan" };
 
  // Kata banding hanya dijawab bila yang dibandingkan terbaca di kalimatnya: dua perusahaan, dua waktu, atau dua ukuran. Isian banding Kimi tidak ikut menentukan.
   const [utama] = x.panggilan, tersebut = new Set(pecahNama(utama.cari)), adaBanding = kata.some((t) => BANDING_KATA.test(t.k) && !tersebut.has(t.k)), duaWaktu = waktu.periode.length > 1 || waktu.banding !== "tidak";
   const satuAlat = utama.alat === "target_forecast" || (utama.alat === "proyek" && /_anggaran$/.test(utama.fokus)), bergabung = GABUNGAN.test(kalimatnya);
   const tanpaPasangan = adaBanding && !lawanKabur && !utama.antara && !duaWaktu && !waktu.sisa.length && x.panggilan.length < 2 && utama.bagi === "tidak" && !satuAlat;
-  const campur = (utama.bagi === "perusahaan" && duaWaktu && (adaBanding || !!utama.antara)) || (!!utama.antara && !SIFAT[utama.alat].perPerusahaan) || (adaBanding && bergabung && (semuaPt.size > 0 || !duaWaktu)) || (!!lawanKabur && duaWaktu);
+  const campur = (utama.bagi === "perusahaan" && duaWaktu && (adaBanding || !!utama.antara)) || (!!utama.antara && !SIFAT[utama.alat].perPerusahaan) || (adaBanding && bergabung && (semuaPt.size > 0 || !duaWaktu)) || (!!lawanKabur && duaWaktu) || (adaBanding && /\bkas\b/.test(s) && /\b(akrual|accrual|fiskal)\b/.test(s));
   if ((campur || tanpaPasangan || (lawanKabur && !lawanKabur.length)) && !yangBelumBisa(kalimatnya)) return { teks: "Aku belum yakin apa yang dibandingkan, jadi angkanya belum kutampilkan. Tulis dua perusahaan atau dua periodenya, misalnya \u201claba November 2026 dibanding Oktober 2026\u201d.", cara: "data: banding belum pasti" };
 
   const hariIni = waktu.periode.every((p) => p.dari === kini && p.sampai === kini);
@@ -774,6 +779,7 @@ export async function jawabData(sesi: SumberSesi, t: TanyaData, kini = hariIniWi
     if (!ragu) x.panggilan.forEach((c, i) => tambah({ ...c }, cocoknya[i], true));
     for (const [i, c] of x.panggilan.entries()) for (const alat of ALAT) for (const fokus of SIFAT[alat].fokus) for (const daftar of [c.daftar, !c.daftar]) {
       const d: Panggilan = { ...c, alat, fokus, daftar, status: alat === c.alat ? c.status : "" };
+      d.syarat = syaratnya(d);
       // rincian laba per akun tidak pernah diminta orang; "laba terbesar" berarti bulan atau acaranya
       if (daftar && daftar !== c.daftar && alat === "laba_rugi" && fokus !== "beban" && fokus !== "pendapatan") continue;
       if (jenisNama(d).length || !d.cari) tambah(d, cocoknya[i], false);
