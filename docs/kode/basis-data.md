@@ -923,7 +923,7 @@ Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekons
 Pada `nilaiKontrak   Decimal?   @db.Decimal(18, 2)`
 
 ```text
-Nilai proposal/kontrak yang disetujui klien dan anggaran biaya — pembanding realisasi di LPJ
+Nilai proposal/kontrak yang disetujui klien dan anggaran biaya, pembanding realisasi di LPJ
 ```
 
 ### Proyek > warna
@@ -2332,7 +2332,7 @@ Pada `model PeminjamanBarang {`
 ```text
 Barang keluar gudang untuk event lalu kembali. Mengurangi StokBarang saat disetujui (lihat
 src/lib/persetujuan.ts, berkas "peminjaman") dan menambah kembali StokBarang saat Gudang
-mengonfirmasi barang kembali, lewat kurangiStok/tambahStok (src/lib/stok.ts) — mutasi relatif
+mengonfirmasi barang kembali, lewat kurangiStok/tambahStok (src/lib/stok.ts), mutasi relatif
 yang diserialisasi Postgres per baris + CHECK DB (jumlah >= 0) sebagai penjamin tidak minus saat
 dua persetujuan bentrok pada barang yang sama. TIDAK menjurnal (bukan transaksi keuangan).
 Status turunan: TERBUKA (ditutupPada null), SELESAI, SELISIH (sisa > 0), DISESUAIKAN (penyesuaianId terisi).
@@ -2426,7 +2426,7 @@ Pada `model LaporanKerusakanBarang {`
 
 ```text
 Barang rusak (tidak bisa dipakai/dijual lagi) dilaporkan Kru/Gudang, disetujui Gudang. Berbeda dari
-Peminjaman Barang: TIDAK ADA alur "kembali" — begitu disetujui, StokBarang berkurang PERMANEN saat
+Peminjaman Barang: TIDAK ADA alur "kembali". Begitu disetujui, StokBarang berkurang PERMANEN saat
 itu juga (lihat src/lib/persetujuan.ts, berkas "kerusakan"), sama pola row-mutation/CHECK DB dengan
 peminjaman (src/lib/stok.ts). Sama seperti peminjaman, TIDAK menjurnal; bila kerugian perlu diakui
 di laporan keuangan, tautkan manual ke Penyesuaian Stok yang sudah disetujui (opsional).
@@ -5184,7 +5184,7 @@ Pada `process.env.UJI_TANPA_SESI = "1";`
 
 ```text
 Seed memanggil aksi server yang sama dengan UI (di luar siklus HTTP), supaya dokumen, stok,
-harga pokok rata-rata, dan jurnal dijamin sinkron — bukan menulis tabel satu per satu.
+harga pokok rata-rata, dan jurnal dijamin sinkron, bukan menulis tabel satu per satu.
 ```
 
 ### jalankan
@@ -5192,7 +5192,7 @@ harga pokok rata-rata, dan jurnal dijamin sinkron — bukan menulis tabel satu p
 Pada `async function jalankan(label: string, fn: () => Promise<void>) {`
 
 ```text
-Aksi server diakhiri redirect()/revalidatePath() yang melempar di luar Next — efek DB-nya sudah tersimpan.
+Aksi server diakhiri redirect()/revalidatePath() yang melempar di luar Next, tetapi efek DB-nya sudah tersimpan.
 ```
 
 ### main

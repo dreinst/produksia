@@ -15,6 +15,7 @@
 
 - [docs/ATURAN-KODE.md](ATURAN-KODE.md): Aturan kode tanpa komentar
 - [docs/KONSEP-GUFINN-PRODUKSIA.md](KONSEP-GUFINN-PRODUKSIA.md): Konsep sambungan Gufinn dan Produksia
+- [docs/LEO-DATA.md](LEO-DATA.md): Aturan jawaban angka Leo: nama, arah utang, susulan, tombol, dan uji
 - [docs/LEO-TARGET-FORECAST.md](LEO-TARGET-FORECAST.md): Leo dan Target & Forecast
 - [docs/README.md](README.md): Daftar isi dokumen
 - [src/aset-cetak/README.md](../src/aset-cetak/README.md): Aset cetak bawaan

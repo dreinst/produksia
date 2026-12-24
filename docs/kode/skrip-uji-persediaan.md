@@ -259,7 +259,7 @@ Pada `const JPEG_PALSU = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 
 
 ```text
 Laporan Kerusakan Barang: pola sama dengan Peminjaman Barang (skrip/uji-peminjaman.ts) TAPI tanpa
-alur "kembali" -- begitu disetujui (di skrip uji, alur persetujuan MATI bawaan, jadi langsung
+alur "kembali", begitu disetujui (di skrip uji, alur persetujuan MATI bawaan, jadi langsung
 DISETUJUI), StokBarang berkurang PERMANEN saat itu juga (lihat src/lib/persetujuan.ts, berkas
 "kerusakan"). Tidak menjurnal. Alur maker-checker sungguhan (DRAFT -> MENUNGGU -> DISETUJUI/DITOLAK)
 diuji terpisah di skrip/uji-persetujuan.ts, sama seperti dokumen lain.
@@ -1029,7 +1029,7 @@ Pada `await jalankan("Kru ajukan kembali sisa 8", () => ajukanKembaliPeminjamanB
 ```text
 Dua panggilan terpisah (bukan digabung dalam satu jalankan()): masing-masing aksi memanggil
 revalidatePath sendiri di akhir, yang melempar galat "di luar request" di skrip uji (ditoleransi
-jalankan()) -- kalau digabung dalam satu lambda, galat dari ajukan akan menghentikan lambda
+jalankan()), kalau digabung dalam satu lambda, galat dari ajukan akan menghentikan lambda
 sebelum sempat memanggil konfirmasi.
 ```
 
@@ -1055,8 +1055,8 @@ Pada `const dokKabelDedi = await db.peminjamanBarang.findMany({ where: { gudangI
 ```text
 PS saldo awal menginjeksikan 30 barang + 1 kabel ke stok; supaya penghapusannya nanti bisa
 membalik dengan bersih (stok cukup untuk dibalik), SEMUA peminjaman yang masih memegang sebagian
-dari stok itu -- termasuk yang "hilang" (dok2, SELISIH) dan kabel Dedi yang tidak pernah
-dikembalikan -- harus dihapus lebih dulu lewat hapusDokumen supaya efeknya ikut dibalik.
+dari stok itu, termasuk yang "hilang" (dok2, SELISIH) dan kabel Dedi yang tidak pernah
+dikembalikan, harus dihapus lebih dulu lewat hapusDokumen supaya efeknya ikut dibalik.
 ```
 
 ## skrip/uji-persediaan.ts

@@ -454,13 +454,13 @@ setujui hanya untuk Superadmin/Pemilik (HAK_TERTINGGI_SAJA); lihat = melihat daf
 Pada `"sdm.lihat",`
 
 ```text
-Data induk Karyawan & Departemen (termasuk gaji pokok/tunjangan) — terpisah dari data-induk, bukan untuk Kasir/Gudang
+Data induk Karyawan & Departemen (termasuk gaji pokok/tunjangan), terpisah dari data-induk, bukan untuk Kasir/Gudang
 ```
 
 Pada `"stok-induk.lihat",`
 
 ```text
-Data induk Barang & Jasa, Kategori Barang, Gudang (lokasi) — dipisah dari data-induk komersial supaya Gudang bisa kelola ini tanpa Pelanggan/Pemasok/Proyek/Bagan Akun
+Data induk Barang & Jasa, Kategori Barang, Gudang (lokasi), dipisah dari data-induk komersial supaya Gudang bisa kelola ini tanpa Pelanggan/Pemasok/Proyek/Bagan Akun
 ```
 
 Pada `"persediaan.lihat",`

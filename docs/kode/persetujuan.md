@@ -125,7 +125,7 @@ Pada `export default function KontrolPersetujuan({ jenis, kode, id, nomor, statu
 ```text
 Tombol alur persetujuan satu dokumen: "Ajukan" untuk pembuatnya, "Setujui"/"Tolak" untuk pemeriksa.
 Tombolnya disembunyikan bila pengguna tidak berhak, TAPI pemeriksaan sungguhannya tetap di aksi
-server (src/lib/aksi/persetujuan.ts) — termasuk aturan pembuat tidak boleh menyetujui dokumennya sendiri.
+server (src/lib/aksi/persetujuan.ts), termasuk aturan pembuat tidak boleh menyetujui dokumennya sendiri.
 ```
 
 ### SelPersetujuan
@@ -1015,7 +1015,7 @@ Pada `pastikanBolehSetujui: async (tx, id, pengguna) => {`
 
 ```text
 Kalau Gudang sendiri yang mengajukan (mau pinjam barang keluar), sesama Gudang tidak boleh
-menyetujui -- harus Pemilik/Superadmin. Kru/Guest tetap bisa disetujui Gudang seperti biasa.
+menyetujui, harus Pemilik/Superadmin. Kru/Guest tetap bisa disetujui Gudang seperti biasa.
 ```
 
 ### BERKAS > kerusakan > posting

@@ -6205,7 +6205,7 @@ Pada `export const KERANJANG_UMUR = ["Belum jatuh tempo", "1–30 hari", "31–6
 
 ```text
 Laporan Piutang (per pelanggan) dan Hutang (per pemasok) per tanggal: sisa tiap faktur yang belum lunas
-dikelompokkan menurut umur terhadap jatuh tempo (belum jatuh tempo, 1–30, 31–60, 61–90, >90 hari).
+dikelompokkan menurut umur terhadap jatuh tempo (belum jatuh tempo, 1 sampai 30, 31 sampai 60, 61 sampai 90, >90 hari).
 ```
 
 ### BarisUmur > terbayar
@@ -6452,8 +6452,8 @@ Pada `function potongBlok(teks: string, bawah: string, buka: string, tutup: stri
 
 ```text
 Memindai potongan HTML dari `buka` sampai penutup `tutup`, satu blok per kemunculan, secara linear.
-Memakai indexOf (bukan regex lazy `[\s\S]*?`) supaya masukan patologis — banyak tag pembuka tanpa
-penutup — tidak memicu pemindaian ulang O(n^2) yang bisa membekukan event loop (DoS).
+Memakai indexOf (bukan regex lazy `[\s\S]*?`) supaya masukan patologis (banyak tag pembuka tanpa
+penutup) tidak memicu pemindaian ulang O(n^2) yang bisa membekukan event loop (DoS).
 ```
 
 ### ambilSel

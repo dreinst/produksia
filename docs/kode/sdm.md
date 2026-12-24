@@ -741,7 +741,7 @@ Pada `const perluPersetujuan = await persetujuanWajib(db);`
 
 ```text
 Alur persetujuan: dokumen gaji dibuat sebagai DRAFT, jurnalnya (beban gaji & kas keluar)
-baru dicatat saat disetujui pengguna lain — kontrol paling penting di siklus penggajian.
+baru dicatat saat disetujui pengguna lain, kontrol paling penting di siklus penggajian.
 ```
 
 ### penggajian > data > periode

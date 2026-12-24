@@ -2596,7 +2596,7 @@ Pada `` klien.$queryRaw<Jumlah>` ``
 Peminjaman Barang tidak mengurangi StokBarang (KEBIJAKAN-AKUNTANSI 8c): barang yang dipinjam sudah termasuk di
 nilai stok di atas, jadi tidak ditambahkan balik di sini.
 Laporan Kerusakan Barang: sama alasannya dengan Peminjaman Barang di atas, tapi tanpa "jumlahKembali"
-(tidak ada alur kembali — begitu disetujui, dianggap rusak permanen selamanya sampai ditautkan).
+(tidak ada alur kembali, begitu disetujui, dianggap rusak permanen selamanya sampai ditautkan).
 ```
 
 Pada `klien.fakturPenjualan.aggregate({ where: { statusPersetujuan: "DISETUJUI", ...saringDok }, _sum: { total: true`

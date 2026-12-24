@@ -282,7 +282,7 @@ Pada `export function EditorKembali({ baris }: { baris: BarisKembali[] }) {`
 ```text
 Isian jumlah per baris (bawaan = batas atas `sisa`); hidden "baris" = JSON [{ barangId, jumlahKembali }].
 Dipakai untuk dua form berbeda: Kru "ajukan kembali" (sisa = belum diklaim) dan Gudang
-"konfirmasi kembali" (sisa = menunggu konfirmasi) — makna `sisa` disesuaikan pemanggil.
+"konfirmasi kembali" (sisa = menunggu konfirmasi), makna `sisa` disesuaikan pemanggil.
 ```
 
 ## src/komponen/persediaan/EditorBarisPenyesuaian.tsx
@@ -405,7 +405,7 @@ Pada `type KlienDb = PrismaClient | Prisma.TransactionClient;`
 
 ```text
 Laporan Kerusakan Barang: pola sama dengan Peminjaman Barang (src/lib/aksi/peminjaman.ts) TAPI tanpa
-alur "kembali" -- begitu disetujui Gudang, StokBarang berkurang PERMANEN saat itu juga (lihat
+alur "kembali", begitu disetujui Gudang, StokBarang berkurang PERMANEN saat itu juga (lihat
 src/lib/persetujuan.ts, berkas "kerusakan"). Tidak menjurnal; kerugian yang perlu jejak akuntansi
 ditautkan manual ke Penyesuaian Stok yang sudah disetujui (opsional, pola sama seperti peminjaman).
 ```

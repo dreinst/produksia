@@ -191,7 +191,7 @@ Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat pengg
 Pada `const sesi = (peran: PenggunaSesi["peran"], hak: readonly Hak[]): PenggunaSesi => ({ id: "x", nama: "Uji", nam`
 
 ```text
-Aksi server diakhiri revalidatePath() yang melempar di luar Next — efek DB-nya sudah tersimpan.
+Aksi server diakhiri revalidatePath() yang melempar di luar Next, tetapi efek DB-nya sudah tersimpan.
 ```
 
 Pada `const sesi = (peran: PenggunaSesi["peran"], hak: readonly Hak[]): PenggunaSesi => ({ id: "x", nama: "Uji", nam`

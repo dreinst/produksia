@@ -200,7 +200,7 @@ ASET = debit normal
 Pada `const journalIds = (`
 
 ```text
-Hanya hapus jurnal yang dibuat SELAMA test ini (berdasarkan waktu), bukan berdasarkan keterangan —
+Hanya hapus jurnal yang dibuat SELAMA test ini (berdasarkan waktu), bukan berdasarkan keterangan,
 keterangan "Setoran modal"/"Setor tunai" juga dipakai data seed dan pernah bikin cleanup salah sasaran.
 ```
 

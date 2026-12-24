@@ -48,7 +48,7 @@ mencegah bounce/pull-to-refresh menembus ke halaman tanpa bug itu.
 Pada `.material-symbols-outlined {`
 
 ```text
-Kelas ikon Material Symbols — font-nya di-self-host lewat next/font (lihat layout.tsx)
+Kelas ikon Material Symbols, font-nya di-self-host lewat next/font (lihat layout.tsx)
 ```
 
 Pada `.judul-halaman {`
@@ -958,7 +958,7 @@ Bilah persen terpakai (D5 §7.3): lebar min(100, persen)%, biru, atau rose bila 
 Pada `export default function FilterPeriode({`
 
 ```text
-Pemilih periode laporan (GET, tanpa JavaScript): dari–sampai atau hanya "per tanggal".
+Pemilih periode laporan (GET, tanpa JavaScript): dari sampai atau hanya "per tanggal".
 Pintasan mengikuti tahun buku: minggu ini, bulan ini, bulan lalu, tahun buku, tahun lalu.
 `tambahan` = isian lain yang ikut dikirim (mis. pilihan proyek/event), `tersembunyi` = parameter yang dipertahankan.
 ```

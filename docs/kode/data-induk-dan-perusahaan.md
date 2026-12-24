@@ -467,7 +467,7 @@ Pada `async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Re
 ```text
 Jumlah Awal di formulir Barang (bidang virtual, lihat konfigurasiDataInduk.ts): kalau diisi,
 barang dibuat SEKALIGUS dengan satu Penyesuaian Stok berjurnal, di transaksi yang sama, jadi
-barang baru langsung punya stok tanpa membuka formulir Penyesuaian Stok terpisah — TANPA
+barang baru langsung punya stok tanpa membuka formulir Penyesuaian Stok terpisah, TANPA
 memutus jejak audit (tetap berjurnal, tetap ikut alur persetujuan bila alur itu menyala).
 Mengembalikan true kalau ditangani di sini (barang sudah dibuat, pemanggil tidak perlu apa-apa lagi).
 ```
@@ -740,7 +740,7 @@ Pada `export async function ubahStokBarang(barangId: string, dataFormulir: FormD
 Ubah "Stok saat ini" langsung dari halaman Barang & Jasa: di belakang layar ini membuat satu
 Penyesuaian Stok berjurnal (jumlahSebelum = stok saat ini di gudang terpilih, jumlahSesudah = nilai
 yang diisi), pola yang sama dengan Jumlah Awal saat barang baru dibuat (lihat
-buatBarangDenganJumlahAwal di atas) — supaya koreksi stok cepat TANPA memutus jejak audit.
+buatBarangDenganJumlahAwal di atas), supaya koreksi stok cepat TANPA memutus jejak audit.
 ```
 
 ### ubahStokBarang > perusahaanId
