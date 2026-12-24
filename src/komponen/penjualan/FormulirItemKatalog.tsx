@@ -7,11 +7,6 @@ import Ikon from "@/komponen/ui/Ikon";
 import type { StatusFormulir } from "@/lib/statusFormulir";
 import { MAKS_KOMPONEN_PAKET, PANJANG_DESKRIPSI_ITEM, PANJANG_KETERANGAN_SUMBER, PANJANG_NAMA_ITEM, PANJANG_SATUAN, PANJANG_SUMBER, SATUAN_DURASI_KATALOG, SATUAN_KATALOG } from "@/lib/katalogBaris";
 
-/*
- * Formulir tambah atau ubah item katalog. Bila komponen paket diisi, harga satuan dihitung dari komponen (server
- * menghitung ulang) dan isian harga dikunci. Pemilik perusahaan hanya dipilih saat item dibuat.
- */
-
 export type NilaiItemKatalog = {
   nama: string;
   deskripsi: string;
@@ -40,10 +35,8 @@ export default function FormulirItemKatalog({
   aksi: (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
   nilaiAwal: NilaiItemKatalog;
   daftarKategori: { id: string; label: string }[];
-  /** diisi hanya saat item baru: pilihan pemilik */
   daftarPerusahaan: { id: string; nama: string }[] | null;
   pilihanKomponen: PilihanKomponen[];
-  /** false bila item ini sudah menjadi komponen paket lain */
   bolehJadiPaket: boolean;
 }) {
   const [komponen, setKomponen] = useState(nilaiAwal.komponen);
@@ -51,7 +44,6 @@ export default function FormulirItemKatalog({
   const paket = komponen.some((k) => k.komponenId);
   const perId = new Map(pilihanKomponen.map((p) => [p.id, p]));
   const hargaPaket = komponen.reduce((s, k) => s + (perId.get(k.komponenId)?.harga ?? 0) * (Number(k.jumlah) || 0), 0);
-  // saat item baru, komponen harus milik perusahaan yang dipilih atau bersama (server memeriksa ulang)
   const pilihanSah = daftarPerusahaan ? pilihanKomponen.filter((p) => p.perusahaanId === null || p.perusahaanId === perusahaan) : pilihanKomponen;
   const ubahKomponen = (i: number, patch: Partial<{ komponenId: string; jumlah: string }>) => setKomponen((s) => s.map((k, j) => (j === i ? { ...k, ...patch } : k)));
 

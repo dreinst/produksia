@@ -1,6 +1,5 @@
 import type { StatusKomersial } from "@/prisma-klien/enums";
 
-/** Label dan warna status klien penawaran (D2 §7.2). */
 export const GAYA_STATUS_KOMERSIAL: Record<StatusKomersial, { label: string; cls: string }> = {
   DRAF: { label: "Belum dikirim", cls: "lencana-slate" },
   TERKIRIM: { label: "Terkirim", cls: "lencana-blue" },

@@ -18,30 +18,21 @@ export type BarisPenyusun = {
   sisa: number;
   harga: number;
   hargaBeli: number;
-  /** penjualan (D2 §7.4): frekuensi mode event, satuan frekuensi, seksi, dan deskripsi baris pesanan */
   frekuensi?: number;
   satuanFrekuensi?: string | null;
   bagian?: string | null;
   deskripsi?: string | null;
 };
 
-/**
- * Props tambahan cabang penjualan (D2 §7.4). Tanpa prop ini komposer berperilaku lama (pembelian tidak pernah
- * mengirimnya). Diskon awal = warisan pesanan (jalur c, tidak dikirim); diubah = jenisDiskon + nilaiDiskon (jalur a).
- * Fee dihitung seperti feeFaktur server dan hanya ditampilkan.
- */
 export type PenjualanPenyusun = {
   mode: "STANDAR" | "EVENT";
   diskon: { jenis: JenisNilaiKlien; nilai: number; diskonPesanan: number; diskonLain: number };
   fee: { jenis: JenisNilaiKlien; nilai: number; feePesanan: number; feeLain: number };
-  /** Σ nilai semua baris pesanan (dasar prorata) */
   subtotalPesanan: number;
   akunFee: string | null;
   teks: { nilai: NilaiTeksDokumen; daftarKop: KopPilihan[] };
   nomorOtomatis: boolean;
-  /** PPN awal komposer dari pesanan (D2 §3.9); undefined = tarif perusahaan seperti semula */
   ppnAwal?: number;
-  /** pesanan tanpa termin ber-PPN 0%: komposer tetap mulai dari tarif perusahaan, tetapi memberi peringatan */
   ppnPesananNol?: boolean;
 };
 
@@ -56,30 +47,21 @@ export type PropsPenyusun = {
   pesanan: { id: string; nomor: string; tanggal: string; status: string };
   rekanan: { kode: string; nama: string };
   daftarBaris: BarisPenyusun[];
-  /** dokumen tahap sebelumnya: SJ (penjualan) atau TB (pembelian) */
   dokumenSebelumnya: { nomor: string; tanggal: string }[];
   pemetaan: null | {
-    akunLawan: string; // Piutang (penjualan) / Hutang (pembelian)
-    pendapatanAtauPersediaan: string; // Pendapatan (penjualan) / Barang belum ditagih (pembelian)
+    akunLawan: string;
+    pendapatanAtauPersediaan: string;
     hpp?: string;
     persediaan?: string;
-    ppn?: string; // PPN Keluaran (penjualan) / PPN Masukan (pembelian)
-    barangTerkirim?: string; // penjualan: lawan HPP untuk barang yang sudah dikirim (SJ)
-    uangMuka?: string; // penjualan: Uang Muka Pelanggan
-    diskon?: string; // penjualan: Diskon Penjualan (kontra-pendapatan)
+    ppn?: string;
+    barangTerkirim?: string;
+    uangMuka?: string;
+    diskon?: string;
   };
-  /** status PKP perusahaan & tarif bawaan; non-PKP selalu 0% */
   pajak: { pkp: boolean; tarif: number };
   terminHari: number;
-  /** Penjualan: sisa uang muka pesanan yang bisa dipakai mengurangi piutang faktur ini */
   uangMukaTersedia?: number;
-  /** Penjualan: event pesanan; pendapatan sebaiknya diakui (difaktur) setelah acara selesai (PSAK 72) */
   event?: { kode: string; nama: string; tanggalSelesai: string | null; selesai: boolean } | null;
-  /**
-   * Mata uang transaksi yang bisa dipilih (selain rupiah) beserta kurs terakhir yang tercatat.
-   * Nilai baris faktur tetap diisi dalam RUPIAH; mata uang + kurs dipakai untuk mencatat nilai
-   * tagihan dalam mata uang transaksinya (nilaiAsli) dan untuk penilaian kembali piutang/hutang.
-   */
   mataUang?: { daftar: { id: string; kode: string; nama: string; kursTerakhir: number | null }[]; bawaanId: string | null };
   penjualan?: PenjualanPenyusun;
 };
@@ -91,12 +73,10 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
   const adalahPenjualan = p.mode === "penjualan";
   const pj = adalahPenjualan ? p.penjualan : undefined;
   const event = pj?.mode === "EVENT";
-  // diskon cabang penjualan baru: null = warisan pesanan (tidak dikirim, server jalur c)
   const [diskonIsian, setDiskonIsian] = useState<{ jenis: JenisNilaiKlien; nilai: string } | null>(null);
   const [status, aksiFormulir, sedangProses] = useActionState(p.aksi, { galat: null });
   const [isian, setIsian] = useState(p.daftarBaris.map((b) => ({ barangId: b.barangId, jumlah: b.sisa, harga: b.harga })));
   const [ppnPersen, setPpnPersen] = useState(p.pajak.pkp ? (pj?.ppnAwal ?? p.pajak.tarif) : 0);
-  // penjualan: tarif pesanan yang berbeda dari tarif sekarang (mis. 11 lawan 12) ikut ditawarkan; pembelian tetap 0 dan tarif
   const opsiPpn = [...new Set([0, p.pajak.tarif, ...(pj?.ppnAwal !== undefined ? [pj.ppnAwal] : [])])];
   const uangMukaTersedia = adalahPenjualan ? (p.uangMukaTersedia ?? 0) : 0;
   const [uangMukaInput, setUangMukaInput] = useState(uangMukaTersedia);
@@ -108,7 +88,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
 
   const hitung = useMemo(() => {
     if (pj) {
-      // angka sama dengan server: sen bulat, diskon dan fee prorata pesanan (hitungDokumenKlien.ts)
       const r = ringkasanFakturKlien({
         baris: isian.map((x, i) => ({ jumlah: x.jumlah, harga: x.harga, frekuensi: p.daftarBaris[i].frekuensi })),
         menutup: isian.every((x, i) => x.jumlah >= p.daftarBaris[i].sisa),
@@ -128,7 +107,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
     const subtotal = isian.reduce((s, r) => s + r.jumlah * r.harga, 0);
     const hargaPokok = isian.reduce((s, r, i) => s + r.jumlah * p.daftarBaris[i].hargaBeli, 0);
     const jumlahValid = isian.every((r, i) => r.jumlah >= 0 && r.jumlah <= p.daftarBaris[i].sisa) && isian.some((r) => r.jumlah > 0);
-    // Diskon faktur (penjualan): DPP PPN = subtotal − diskon; pendapatan tetap dijurnal bruto, diskon ke akun kontra
     const diskon = adalahPenjualan ? Math.max(0, Math.min(diskonInput, subtotal)) : 0;
     const dpp = subtotal - diskon;
     const ppn = Math.round(dpp * ppnPersen) / 100;
@@ -163,7 +141,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
       ].filter((r) => r.debit > 0 || r.kredit > 0 || hitung.subtotal === 0);
   const totalDebit = barisJurnalPratinjau.reduce((s, r) => s + r.debit, 0);
   const totalKredit = barisJurnalPratinjau.reduce((s, r) => s + r.kredit, 0);
-  // penjualan baru: dibandingkan per sen supaya sisa pembulatan float tidak memberi tanda "Tidak seimbang"
   const seimbang = pj ? Math.round(totalDebit * 100) === Math.round(totalKredit * 100) : totalDebit === totalKredit;
 
   const pengaman = [
@@ -207,7 +184,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
       }}
     >
       <input type="hidden" name="pesananId" value={p.pesanan.id} />
-      {/* penjualan baru: baris per id baris pesanan (jalur ID); tanpa prop penjualan JSON lama */}
       <input type="hidden" name="baris" value={JSON.stringify(pj ? isian.map((r, i) => ({ barisPesananId: p.daftarBaris[i].id, barangId: r.barangId, jumlah: r.jumlah })) : isian)} />
       <input type="hidden" name="ppnPersen" value={ppnPersen} />
       {adalahPenjualan && <input type="hidden" name="uangMuka" value={hitung.uangMuka} />}
@@ -217,7 +193,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
       <input type="hidden" name="mataUangId" value={mataUangId} />
       {mataUangDipilih && <input type="hidden" name="kurs" value={kursInput} />}
 
-      {/* Kepala halaman */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="min-w-0">
           <nav className="flex items-center gap-1 text-xs text-slate-500 mb-1" aria-label="Jejak halaman">
@@ -257,7 +232,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
 
       <fieldset disabled={sedangProses} className="contents">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Kiri */}
           <div className="lg:col-span-8 flex flex-col gap-4">
             <section className="kartu">
               <div className="kepala-kartu">
@@ -337,7 +311,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
                     {p.daftarBaris.map((b, i) => {
                       const r = isian[i];
                       const salah = r.jumlah < 0 || r.jumlah > b.sisa;
-                      // mode event: judul seksi disisipkan saat seksi berganti (D2 §7.4)
                       const judulSeksi = event && b.bagian && b.bagian !== p.daftarBaris[i - 1]?.bagian ? b.bagian : null;
                       return (
                         <Fragment key={b.id}>
@@ -434,7 +407,6 @@ export default function PenyusunFaktur(p: PropsPenyusun) {
             )}
           </div>
 
-          {/* Kanan */}
           <div className="lg:col-span-4 flex flex-col gap-4">
             <section className="kartu" data-leo="ringkasan-faktur">
               <div className="kepala-kartu">

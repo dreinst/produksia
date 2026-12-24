@@ -18,14 +18,8 @@ type Props =
       jenis: "pesanan";
       pesananId: string;
       progres: ProgresTermin;
-      /** hak pesanan.ubah: terbitkan dan batalkan tagihan */
       bolehUbah: boolean;
-      /** tautan "Catat pembayaran" (uang-muka.buat dan pesanan belum difaktur semua) */
       bolehBayar: boolean;
-      /**
-       * uang-muka.lihat dan penerimaan.lihat: angka diterima, dibayar, sisa, progres, dan status bayar per butir.
-       * Tanpa itu panel hanya menampilkan rencana dan status tagih (tinjauan P27 R4).
-       */
       lihatBayar: boolean;
     };
 
@@ -39,11 +33,6 @@ const GAYA_STATUS_BUTIR: Record<StatusButirTermin, string> = {
 const persen = (x: Angka) => `${D(x).toNumber().toLocaleString("id-ID")}%`;
 const tanggal = (d: Date | null) => (d ? formatTanggal(d) : "-");
 
-/**
- * Termin pembayaran (D2 §3.8, §7.3). Penawaran: tabel rencana saja (nilai termasuk PPN dari brutoRencana, butir
- * terakhir menutup sisa PPN). Pesanan: progres dari hitungProgresTermin beserta tombol per butir (terbitkan dan
- * batalkan tagihan memakai aksi P25, catat pembayaran ke formulir uang muka). Tombol cetak tagihan dipasang P45.
- */
 export default function PanelTermin(p: Props) {
   if (p.jenis === "penawaran") {
     const rencana = brutoRencana(p.butir, p.ppnPersen);
@@ -144,7 +133,6 @@ export default function PanelTermin(p: Props) {
                       {b.lewatJatuhTempo && <span className="lencana lencana-rose">Lewat jatuh tempo</span>}
                     </span>
                   ) : (
-                    // status bayar (Lunas, Dibayar sebagian, lewat jatuh tempo) bersumber dari uang muka dan penerimaan
                     <span className={`lencana ${b.ditagihPada ? GAYA_STATUS_BUTIR.Ditagih : GAYA_STATUS_BUTIR["Belum ditagih"]}`}>{b.ditagihPada ? "Ditagih" : "Belum ditagih"}</span>
                   )}
                 </td>
@@ -169,19 +157,10 @@ export default function PanelTermin(p: Props) {
   );
 }
 
-/**
- * Tombol per butir. Tanpa lihatBayar (tinjauan perbaikan P27 R5) tombol hanya mengikuti status tagih, supaya pemegang
- * pesanan.ubah tanpa hak lihat uang muka dan penerimaan tidak bisa menyimpulkan butir mana yang sudah dibayar dari
- * tombol yang muncul. Server tetap menolak terbitkan butir yang sudah lunas, batal butir yang sudah dibayar, dan bayar
- * yang melebihi sisa.
- */
 function AksiButir({ pesananId, butir: b, bolehUbah, bolehBayar, lihatBayar }: { pesananId: string; butir: ProgresTermin["butir"][number]; bolehUbah: boolean; bolehBayar: boolean; lihatBayar: boolean }) {
   const terbit = bolehUbah && !b.ditagihPada && (!lihatBayar || b.sisa.gt(0));
-  // server menolak batal bila butir sudah punya uang muka; dibayar menghitung semua uang muka butir
   const batal = bolehUbah && !!b.ditagihPada && (!lihatBayar || b.dibayar.isZero());
   const bayar = bolehBayar && (!lihatBayar || b.sisa.gt(0));
-  // PDF tagihan termin hanya untuk butir yang sudah diterbitkan (halaman pesanan sudah memeriksa pesanan.lihat, hak cetak
-  // tagihan termin); angka bayar di PDF disaring dataCetakUntukPengguna, jadi tidak bergantung lihatBayar
   const cetak = !!b.ditagihPada;
   if (!terbit && !batal && !bayar && !cetak) return null;
   return (

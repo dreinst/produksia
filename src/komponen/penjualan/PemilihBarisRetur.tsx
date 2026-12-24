@@ -2,10 +2,6 @@
 
 import { useState } from "react";
 
-/**
- * `id` (opsional, retur penjualan): id baris faktur. Bila ada, JSON memakai `barisFakturId` dan `sisa` menjadi batas
- * isian; tanpa `id` (retur pembelian) perilaku lama per barangId.
- */
 type BarisFakturOpsi = { id?: string; barangId: string; labelBarang: string; jumlah: number; sisa?: number };
 
 export default function PemilihBarisRetur({ daftarBaris }: { daftarBaris: BarisFakturOpsi[] }) {

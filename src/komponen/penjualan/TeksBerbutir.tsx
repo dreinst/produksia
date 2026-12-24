@@ -1,10 +1,5 @@
 import { uraiTeksBerbutir, type BarisTeks, type PotonganTeks } from "@/lib/teksBerbutir";
 
-/*
- * Teks berbutir (deskripsi baris, catatan, syarat) sebagai paragraf dan daftar (D2 §6.3, §7.2). Isinya dirender
- * sebagai teks React biasa, tanpa dangerouslySetInnerHTML, jadi markup di teks pengguna tidak pernah dijalankan.
- */
-
 function Isi({ isi }: { isi: PotonganTeks[] }) {
   return (
     <>
@@ -15,7 +10,6 @@ function Isi({ isi }: { isi: PotonganTeks[] }) {
 
 type Blok = { jenis: "paragraf"; isi: PotonganTeks[] } | { jenis: "daftar"; butir: { isi: PotonganTeks[]; sub: PotonganTeks[][] }[] };
 
-/** Butir berurutan menjadi satu daftar; sub-butir menempel ke butir sebelumnya (atau butir kosong bila tidak ada). */
 function kelompokkan(baris: BarisTeks[]): Blok[] {
   const hasil: Blok[] = [];
   for (const b of baris) {

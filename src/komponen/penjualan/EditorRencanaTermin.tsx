@@ -4,12 +4,6 @@ import { useState } from "react";
 import Ikon from "@/komponen/ui/Ikon";
 import { pratinjauTerminKlien } from "@/lib/hitungDokumenKlien";
 
-/*
- * Editor rencana termin (D2 §3.8, §7.4). Butir terakhir selalu menutup sisa nilai kontrak, jadi jenis dan nilainya
- * tidak diisi. Angka pratinjau dari pratinjauTerminKlien (meniru selesaikanRencana dan brutoRencana server). Isian
- * tersembunyi `namaInput` berisi JSON [{ label, mode, nilai, jatuhTempo }] yang dibaca bacaRencanaTermin.
- */
-
 export type ButirTerminAwal = { label: string; mode: "PERSEN" | "NOMINAL"; nilai: string; jatuhTempo: string };
 type Butir = ButirTerminAwal & { kunci: number };
 
@@ -31,14 +25,12 @@ export default function EditorRencanaTermin({
   nilaiAwal = [],
   namaInput = "rencanaTermin",
 }: {
-  /** total dokumen sebelum PPN */
   basis: number;
   ppnPersen: number;
   nilaiAwal?: readonly ButirTerminAwal[];
   namaInput?: string;
 }) {
   const [butir, setButir] = useState<Butir[]>(() => nilaiAwal.map((b) => ({ ...b, kunci: kunciBaru() })));
-  // butir terakhir dikirim tanpa nilai dan berjenis persen: server menutup sisanya
   const kiriman = butir.map((b, i) => (i === butir.length - 1 ? { label: b.label, mode: "PERSEN", nilai: "", jatuhTempo: b.jatuhTempo } : { label: b.label, mode: b.mode, nilai: b.nilai, jatuhTempo: b.jatuhTempo }));
   const pratinjau = pratinjauTerminKlien(kiriman, basis, ppnPersen);
 

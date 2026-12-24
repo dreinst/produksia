@@ -8,12 +8,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { aturAktifItemKatalogFormulir, aturAktifKategoriKatalogFormulir, simpanKategoriKatalogFormulir, urutkanKatalogFormulir } from "@/lib/aksi/katalog";
 
-/*
- * Halaman kelola katalog harga (klien): cari, tampilkan nonaktif, tambah dan ubah kategori, aktif/nonaktif, dan
- * urutan kategori serta item lewat seret (layar lebar) atau tombol naik turun (semua layar). Urutan dikirim sebagai
- * daftar lengkap satu wadah; server menolak daftar dari layar basi.
- */
-
 export type KategoriKelola = { id: string; nama: string; indukId: string | null; urutan: number; aktif: boolean };
 export type ItemKelola = {
   id: string;
@@ -66,7 +60,6 @@ export default function KelolaKatalog({ kategori, item }: { kategori: KategoriKe
       if (!h.galat) router.refresh();
     });
 
-  /** Pindahkan `id` ke posisi `ke` (indeks di daftar lengkap wadah), lalu simpan urutan lengkap wadah itu. */
   const simpanUrutan = (jenis: "kategori" | "item", wadah: string | null, ids: string[], id: string, ke: number) => {
     const dari = ids.indexOf(id);
     if (dari < 0 || ke < 0 || ke >= ids.length || dari === ke) return;
@@ -78,7 +71,6 @@ export default function KelolaKatalog({ kategori, item }: { kategori: KategoriKe
   const idsKategori = (wadah: string | null) => (wadah ? anakDari(wadah) : akar).map((k) => k.id);
   const idsItem = (wadah: string | null) => semuaItemDi(wadah).map((i) => i.id);
 
-  /** Geser satu langkah di antara saudara yang tampil (yang tersembunyi tetap di tempatnya relatif). */
   const geser = (jenis: "kategori" | "item", wadah: string | null, tampil: string[], id: string, arah: -1 | 1) => {
     const ids = jenis === "kategori" ? idsKategori(wadah) : idsItem(wadah);
     const tetangga = tampil[tampil.indexOf(id) + arah];
@@ -294,7 +286,6 @@ export default function KelolaKatalog({ kategori, item }: { kategori: KategoriKe
   );
 }
 
-/** Formulir tambah (kategori null) atau ubah kategori. Induk hanya kategori tingkat atas. */
 function FormKategori({ kategori, akar, adaAnak = false, selesai }: { kategori: KategoriKelola | null; akar: KategoriKelola[]; adaAnak?: boolean; selesai?: () => void }) {
   const awalan = kategori ? `ubah-${kategori.id}` : "baru";
   return (

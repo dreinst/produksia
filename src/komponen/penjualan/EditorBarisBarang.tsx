@@ -6,9 +6,7 @@ type OpsiBarang = { id: string; kode: string; nama: string; hargaBawaan: number;
 type Row = { barangId: string; jumlah: number; harga: number };
 type Props = {
   daftarBarang: OpsiBarang[];
-  /** false = harga terkunci mengikuti harga bawaan (pengguna tanpa hak "harga.nego") */
   bolehNego?: boolean;
-  /** true untuk Pemilik/Superadmin: boleh di bawah harga minimum barang */
   bolehBawahMinimum?: boolean;
 };
 

@@ -1,10 +1,5 @@
 import { PilihKopSurat, type KopPilihan } from "@/komponen/penjualan/IsianTeksDokumen";
 
-/*
- * Isian kuitansi penerimaan dan uang muka (D2 §7.5): judul, nomor cetak, terima dari, keperluan, kop, dan catatan
- * (penerimaan). Tanpa hook, boleh menjadi anak FormulirAksi. Nama isian = KOLOM_TEKS_PENERIMAAN atau
- * KOLOM_TEKS_UANG_MUKA ditambah kopSuratId dan nomorCetak.
- */
 export default function IsianKwitansi({
   nilai = {},
   daftarKop,
@@ -16,9 +11,7 @@ export default function IsianKwitansi({
   nilai?: Partial<Record<string, string | null>>;
   daftarKop: readonly KopPilihan[];
   nomorOtomatis?: boolean;
-  /** placeholder "Terima dari" */
   namaPelanggan?: string;
-  /** penerimaan punya kolom catatan; uang muka tidak */
   denganCatatan?: boolean;
   awalan?: string;
 }) {

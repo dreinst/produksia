@@ -3,18 +3,9 @@
 import { useState } from "react";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Editor teks baris untuk halaman Ubah tampilan penawaran, pesanan, dan faktur (D2 §7.2). Hanya kolom tampilan yang
- * diubah: nama tampil, deskripsi, satuan, keterangan, seksi (mode event), dan urutan. Jumlah, harga, dan barang tidak
- * pernah ikut terkirim. Isian tersembunyi `baris` berisi JSON [{ id, nama, deskripsi, satuan, keterangan, urutan,
- * bagian? }] untuk semua baris (bacaBarisTampilan); nama yang tidak berubah tidak diperiksa hak nego di server.
- */
-
 export type BarisTeksAwal = {
   id: string;
-  /** label katalog, mis. "JSA-001 - Sound system" */
   label: string;
-  /** nama dan satuan katalog untuk placeholder (kosong = memakai katalog) */
   namaKatalog: string;
   satuanKatalog: string;
   nama: string;
@@ -31,9 +22,7 @@ export default function EditorTeksBaris({
   daftarSeksi = [],
 }: {
   baris: readonly BarisTeksAwal[];
-  /** mode event: kolom seksi tampil dan ikut terkirim */
   event: boolean;
-  /** tanpa hak nego harga, nama tampil baca saja (mengganti nama butuh harga.nego, D2 §7.4) */
   bolehNego: boolean;
   daftarSeksi?: readonly string[];
 }) {

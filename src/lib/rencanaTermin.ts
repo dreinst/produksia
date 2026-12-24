@@ -4,25 +4,16 @@ import { D, format, jumlahkan, terbesar, uang, type Desimal } from "@/lib/uang";
 import { hitungPpn } from "@/lib/pengaturanPerusahaan";
 import { tanggalIso } from "@/lib/waktu";
 
-/*
- * Rencana termin penawaran dan pesanan (D2 §3.8): validasi dan hitung butir, nilai termasuk PPN, batas pembayaran per
- * butir, aturan ubah, dan progres per pesanan. Berkas ini bukan "use server": pembantu untuk aksi (P23, P25) dan
- * halaman. Tagihan termin bukan faktur dan tidak pernah menyentuh jurnal; pembayarannya berupa uang muka.
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export const MAKS_BUTIR_TERMIN = 4;
 export const PANJANG_LABEL_TERMIN = 40;
 const NILAI_TERMIN_MAKS = D("100000000000000");
 
-/** Satu butir kiriman formulir (isian tersembunyi `rencanaTermin`, JSON larik). */
 export type ButirTerminMasukan = { label?: unknown; mode?: unknown; nilai?: unknown; jatuhTempo?: unknown };
 
-/** Butir hasil hitung, siap disimpan ke RencanaTermin. */
 export type ButirTermin = { no: number; label: string; mode: JenisNilai; nilai: Desimal; jumlah: Desimal; persen: Desimal; jatuhTempo: Date | null };
 
-/** Membaca isian `rencanaTermin`. Tidak ada, kosong, atau "[]" berarti tanpa termin. */
 export function bacaRencanaTermin(dataFormulir: FormData, kunci = "rencanaTermin"): ButirTerminMasukan[] {
   const mentah = dataFormulir.get(kunci);
   const teks = typeof mentah === "string" ? mentah.trim() : "";
@@ -37,7 +28,6 @@ export function bacaRencanaTermin(dataFormulir: FormData, kunci = "rencanaTermin
   return hasil as ButirTerminMasukan[];
 }
 
-/** Tanggal "YYYY-MM-DD" dibaca jam 12.00 (pola aksi lama, mis. prive); kosong = null, salah = galat. */
 function bacaTanggalButir(nilai: unknown, n: number): Date | null {
   const teks = typeof nilai === "string" ? nilai.trim() : nilai == null ? "" : String(nilai);
   if (!teks) return null;
@@ -49,10 +39,6 @@ function bacaTanggalButir(nilai: unknown, n: number): Date | null {
   return tanggal;
 }
 
-/**
- * Menyelesaikan rencana termin terhadap basis (= total dokumen, DPP kontrak sebelum PPN). Butir terakhir selalu
- * menutup sisa (basis dikurangi butir sebelumnya), jadi jumlah semua butir tepat sama dengan basis.
- */
 export function selesaikanRencana(butir: readonly ButirTerminMasukan[], basisMentah: Desimal | number | string): ButirTermin[] {
   if (butir.length === 0) return [];
   if (butir.length > MAKS_BUTIR_TERMIN) throw new Error(`Rencana termin maksimal ${MAKS_BUTIR_TERMIN} butir`);
@@ -86,33 +72,21 @@ export function selesaikanRencana(butir: readonly ButirTerminMasukan[], basisMen
     }
     if (jumlah.lte(0)) throw new Error(terakhir ? "Termin sebelumnya sudah menutup seluruh nilai kontrak" : `Termin ${n} harus lebih dari nol`);
     terpakai = terpakai.plus(jumlah);
-    // persen butir terakhir juga menutup sisa, jadi jumlah persen yang tampil dan tercetak selalu 100
     const persen = terakhir ? terbesar(D(100).minus(jumlahkan(hasil.map((h) => h.persen))), D(0)) : uang(jumlah.div(basis).mul(100));
     hasil.push({ no: n, label: label || `Termin ${n}`, mode, nilai, jumlah, persen, jatuhTempo });
   });
   return hasil;
 }
 
-/** Nilai satu jumlah termasuk PPN dokumen: jumlah + hitungPpn(jumlah, tarif). Dipakai untuk butir selain yang terakhir. */
 export function brutoButir(jumlah: Desimal | number | string, ppnPersen: Desimal | number | string): Desimal {
   const j = uang(jumlah);
   return j.plus(hitungPpn(j, D(ppnPersen)));
 }
 
-/**
- * Nilai kontrak termasuk PPN: total + hitungPpn(total, pesanan.ppnPersen), satu kali pembulatan PPN. Untuk pesanan
- * bertermin, ini juga batas Σ uang muka per pesanan (KONTRAK-TAMBAHAN P23), sehingga termin terakhir bisa dibayar penuh.
- */
 export function nilaiBrutoKontrak(total: Desimal | number | string, ppnPersen: Desimal | number | string): Desimal {
   return brutoButir(total, ppnPersen);
 }
 
-/**
- * Nilai termasuk PPN setiap butir satu rencana (tampilan, cetak, batas pembayaran, dan progres memakai fungsi ini).
- * Butir diurutkan menurut nomor. Butir selain yang terakhir = brutoButir(jumlah); butir terakhir = nilaiBrutoKontrak(Σ
- * jumlah) dikurangi Σ bruto butir sebelumnya, jadi PPN ditutup butir terakhir seperti DPP-nya dan Σ bruto selalu sama
- * dengan nilai kontrak termasuk PPN. Hasil sejajar dengan butir terurut.
- */
 export function brutoRencana<T extends { no: number; jumlah: Desimal | number | string }>(
   butir: readonly T[],
   ppnPersen: Desimal | number | string,
@@ -127,26 +101,16 @@ export function brutoRencana<T extends { no: number; jumlah: Desimal | number | 
   });
 }
 
-/**
- * Butir yang nilainya termasuk PPN 0 atau kurang ditolak saat rencana disimpan (tinjauan P22 R2): butir terakhir =
- * kontrak bruto dikurangi bruto butir sebelumnya, yang bisa 0 bila butir sebelumnya dibulatkan ke atas pada nominal sen.
- * Butir seperti itu akan langsung "Lunas" tanpa dibayar. Pesan sama dengan pratinjauTerminKlien.
- */
 export function periksaBrutoRencana<T extends { no: number; jumlah: Desimal | number | string }>(butir: readonly T[], ppnPersen: Desimal | number | string) {
   for (const { butir: b, bruto } of brutoRencana(butir, ppnPersen)) {
     if (bruto.lte(0)) throw new Error(`Termin ${b.no} terlalu kecil setelah PPN dibulatkan`);
   }
 }
 
-/** Data Prisma butir baru (nested create di penawaran atau pesanan). perusahaanId selalu milik induk (D2 §10.6 no. 7). */
 export function dataButirTermin(butir: readonly ButirTermin[], perusahaanId: string) {
   return butir.map((b) => ({ perusahaanId, no: b.no, label: b.label, mode: b.mode, nilai: b.nilai, jumlah: b.jumlah, persen: b.persen, jatuhTempo: b.jatuhTempo }));
 }
 
-/**
- * Salinan butir penawaran untuk pesanan hasil konversi (D2 §3.8, §3.9): jumlah dan persen disalin persis karena
- * basisnya sama; nomor cetak dan tanggal tagih tidak ikut.
- */
 export function salinButirKePesanan(
   butir: readonly { perusahaanId: string; no: number; label: string; mode: JenisNilai; nilai: Desimal | number | string; jumlah: Desimal | number | string; persen: Desimal | number | string; jatuhTempo: Date | null }[],
 ) {
@@ -155,7 +119,6 @@ export function salinButirKePesanan(
     .map((b) => ({ perusahaanId: b.perusahaanId, no: b.no, label: b.label, mode: b.mode, nilai: D(b.nilai), jumlah: D(b.jumlah), persen: D(b.persen), jatuhTempo: b.jatuhTempo, nomorCetak: null, ditagihPada: null }));
 }
 
-/** Rencana termin pesanan hanya boleh diganti selama tidak satu butir pun sudah ditagih atau dibayar. */
 export function pastikanRencanaPesananBolehDiubah(butir: readonly { label: string; ditagihPada: Date | null; jumlahUangMuka: number }[]) {
   const terkunci = butir.find((b) => b.ditagihPada || b.jumlahUangMuka > 0);
   if (terkunci) {
@@ -163,16 +126,10 @@ export function pastikanRencanaPesananBolehDiubah(butir: readonly { label: strin
   }
 }
 
-/** Tagihan termin hanya bisa dibatalkan selama belum ada uang muka untuk butir itu. */
 export function pastikanTagihanBolehDibatalkan(butir: { label: string; jumlahUangMuka: number }) {
   if (butir.jumlahUangMuka > 0) throw new Error(`Termin ${butir.label} sudah dibayar; hapus uang mukanya dulu`);
 }
 
-/**
- * Batas pembayaran satu butir (murni): butir harus milik pesanan uang muka, dan Σ uang muka butir + jumlah baru tidak
- * boleh melebihi nilai butir termasuk PPN menurut brutoRencana (butir terakhir menutup sisa PPN). `rencana` berisi
- * semua butir pesanan itu. Batas per pesanan tetap diperiksa aksi uang muka (lihat nilaiBrutoKontrak).
- */
 export function periksaBatasTermin(p: {
   butir: { pesananId: string | null; no: number; label: string };
   rencana: readonly { no: number; jumlah: Desimal | number | string }[];
@@ -190,11 +147,6 @@ export function periksaBatasTermin(p: {
   return { bruto, sisa };
 }
 
-/**
- * Mengunci baris butir (FOR UPDATE) di dalam transaksi pemanggil, lalu membaca butir, rencana pesanannya, dan uang muka
- * butir itu SESUDAH kunci didapat. Semua jalur yang bergantung pada "butir sudah dibayar atau belum" (bayar termin,
- * batal tagihan) wajib lewat sini supaya tidak berlomba. null bila butir tidak ada.
- */
 export async function kunciButirTermin(tx: Klien, rencanaTerminId: string) {
   await tx.$queryRaw`SELECT 1 FROM "RencanaTermin" WHERE "id" = ${rencanaTerminId} FOR UPDATE`;
   const butir = await tx.rencanaTermin.findUnique({
@@ -216,11 +168,6 @@ export async function kunciButirTermin(tx: Klien, rencanaTerminId: string) {
   return { butir, jumlahUangMuka: um._count._all, dibayar: um._sum.jumlah ?? D(0) };
 }
 
-/**
- * Batas pembayaran butir di dalam transaksi uang muka: lewat kunciButirTermin, jadi dua pembayaran bersamaan untuk butir
- * yang sama (atau pembayaran dan batal tagihan) tidak sama-sama lolos. PPN memakai tarif pesanan. Mengembalikan butir
- * untuk keterangan (label).
- */
 export async function pastikanPembayaranTermin(tx: Klien, p: { rencanaTerminId: string; pesananId: string; jumlah: Desimal }) {
   const k = await kunciButirTermin(tx, p.rencanaTerminId);
   if (!k || !k.butir.pesanan) throw new Error("Termin tidak ditemukan di pesanan ini");
@@ -229,11 +176,6 @@ export async function pastikanPembayaranTermin(tx: Klien, p: { rencanaTerminId: 
   return butir;
 }
 
-/**
- * Pemeriksaan batalkanTagihanTermin (P25, D2 §6.2) di dalam transaksi batal tagihan: butir dikunci lalu uang mukanya
- * dihitung ulang, sehingga tagihan tidak bisa dibatalkan bersamaan dengan pembayaran butir yang sama. Butir harus
- * milik pesanan (bukan penawaran). Mengembalikan butir (nomorCetak lama untuk meta log).
- */
 export async function pastikanBatalTagihanTermin(tx: Klien, rencanaTerminId: string) {
   const k = await kunciButirTermin(tx, rencanaTerminId);
   if (!k || !k.butir.pesananId) throw new Error("Termin tidak ditemukan di pesanan ini");
@@ -263,11 +205,6 @@ export type ProgresTermin = { nilaiKontrakBruto: Desimal; butir: ButirProgres[];
 
 type Uang = Desimal | number | string;
 
-/**
- * Progres termin satu pesanan (D2 §3.8, dihitung, tidak disimpan). Semua uang muka pesanan dihitung, termasuk yang
- * belum disetujui, sama dengan batas pembayaran butir. Penerimaan faktur dihitung jumlah ditambah potongan pajak,
- * yaitu nilai piutang yang lunas (rumus sisa faktur lama). Lewat jatuh tempo dibandingkan per hari di ZONA_WAKTU.
- */
 export function hitungProgresTermin(
   m: {
     total: Uang;
@@ -294,7 +231,6 @@ export function hitungProgresTermin(
   return { nilaiKontrakBruto, butir, dpTanpaTermin, totalDiterima, belumDibayar: terbesar(nilaiKontrakBruto.minus(totalDiterima), nol) };
 }
 
-/** Progres termin pesanan dari basis data; null bila pesanan tidak ada. */
 export async function progresTermin(klien: Klien, pesananId: string, hariIni: Date = new Date()): Promise<ProgresTermin | null> {
   const pesanan = await klien.pesananPenjualan.findUnique({
     where: { id: pesananId },

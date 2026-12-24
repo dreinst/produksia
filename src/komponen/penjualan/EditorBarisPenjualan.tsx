@@ -6,18 +6,9 @@ import { angkaKlien, nilaiBarisKlien, subtotalKlien } from "@/lib/hitungDokumenK
 import { PILIHAN_BEBAS } from "@/lib/barangLainLain";
 import { barisDariKategori, isiDariKatalog, itemKategori, kategoriTurunan, type ItemKatalogBaris, type KategoriBaris } from "@/lib/katalogBaris";
 
-/*
- * Editor baris penawaran dan pesanan penjualan (D2 §7.4). Dikendalikan PenyusunDokumenPenjualan (baris ikut ringkasan
- * dan rencana termin). Barang JASA-LAIN tidak ada di daftar (disaring halaman); baris bebas dikirim dengan barangId
- * kosong dan nama. Mode standar menyembunyikan frekuensi dan seksi (server memaksa frekuensi 1). EditorBarisBarang
- * lama tetap dipakai pembelian.
- */
-
-/** Barang yang ditawarkan; kolom katalog (kategori, durasi, urutan, paket) opsional untuk barang tambahan halaman ubah. */
 export type OpsiBarangPenjualan = ItemKatalogBaris & { kode: string; hargaMinimum: number };
 export type BarisEditor = {
   kunci: number;
-  /** "" = belum dipilih, BEBAS = item bebas tanpa katalog, selain itu id barang */
   barangId: string;
   nama: string;
   deskripsi: string;
@@ -30,19 +21,16 @@ export type BarisEditor = {
   keterangan: string;
 };
 
-/** Pilihan "Item bebas". Komponen server memakai PILIHAN_BEBAS dari barangLainLain.ts (nilainya sama). */
 export const BEBAS = PILIHAN_BEBAS;
 let urutKunci = 0;
 export const kunciBarisBaru = () => ++urutKunci;
 export const barisKosong = (): BarisEditor => ({ kunci: kunciBarisBaru(), barangId: "", nama: "", deskripsi: "", jumlah: "1", satuan: "", frekuensi: "", satuanFrekuensi: "", harga: "0", bagian: "", keterangan: "" });
 
-/** Baris yang dipakai server: punya barang atau nama, dan jumlah > 0 (uraiBarisDokumen membuang sisanya diam-diam). */
 export function barisDipakai(b: BarisEditor): boolean {
   const adaBarang = b.barangId !== "" && b.barangId !== BEBAS;
   return (adaBarang || b.nama.trim() !== "") && angkaKlien(b.jumlah) > 0;
 }
 
-/** Isian JSON `baris` (bentuk D2 §3.3). Frekuensi dan seksi hanya di mode event. */
 export function barisKiriman(daftar: readonly BarisEditor[], event: boolean) {
   return daftar.map((b) => {
     const isi: Record<string, string> = {
@@ -92,13 +80,11 @@ export default function EditorBarisPenjualan({
         const t = seksi.trim();
         if (!t) return Number.MAX_SAFE_INTEGER;
         const k = daftarSeksi.findIndex((x) => x.toLocaleLowerCase("id-ID") === t.toLocaleLowerCase("id-ID"));
-        // seksi di luar daftar: sesudah seksi daftar, berkelompok menurut kemunculan pertama
         return k >= 0 ? k : daftarSeksi.length + s.findIndex((b) => b.bagian.trim().toLocaleLowerCase("id-ID") === t.toLocaleLowerCase("id-ID"));
       };
       return s.map((b, i) => ({ b, i, k: indeks(b.bagian) })).sort((x, y) => x.k - y.k || x.i - y.i).map((x) => x.b);
     });
 
-  // subtotal per kelompok seksi berdampingan (mode event), ditampilkan di bawah baris terakhir kelompok
   const kunciSeksi = (b: BarisEditor) => b.bagian.trim().toLocaleLowerCase("id-ID");
   const subtotalSeksi = (i: number) => {
     const kelompok: BarisEditor[] = [];
@@ -107,7 +93,6 @@ export default function EditorBarisPenjualan({
   };
   const kolom = event ? 10 : 8;
 
-  // pemilih bertingkat katalog: kategori per baris hanya menyaring pilihan barang (tidak dikirim ke server)
   const [kategoriBaris, setKategoriBaris] = useState<Record<number, string>>({});
   const [kategoriTambah, setKategoriTambah] = useState("");
   const adaKategori = daftarKategori.length > 0;
@@ -122,7 +107,6 @@ export default function EditorBarisPenjualan({
     const baru = barisDariKategori(kategoriTambah, daftarKategori, daftarBarang);
     if (baru.length === 0) return;
     ubahSemua((s) => [
-      // baris kosong yang belum diisi apa pun diganti isi kategori
       ...s.filter((b) => barisDipakai(b) || b.barangId !== "" || b.nama.trim() !== "" || b.deskripsi.trim() !== ""),
       ...baru.map((i) => ({ ...barisKosong(), ...i })),
     ]);
@@ -137,7 +121,6 @@ export default function EditorBarisPenjualan({
           ))}
         </datalist>
       )}
-      {/* tabel baris tetap tabel di HP; petunjuk dan bayangan tepi menandakan kolom lain bisa digeser (tinjauan akhir no. 10) */}
       <p className="petunjuk flex items-center gap-1 md:hidden">
         <Ikon nama="swap_horiz" className="!text-[16px] shrink-0" />
         Geser tabel ke samping untuk Harga, Keterangan, Jumlah, dan tombol hapus baris.
@@ -166,8 +149,6 @@ export default function EditorBarisPenjualan({
                 const minimum = barang?.hargaMinimum ?? 0;
                 const diBawahBawaan = Boolean(barang) && harga < (barang?.hargaBawaan ?? 0);
                 const diBawahMinimum = minimum > 0 && harga < minimum;
-                // tanpa hak nego harga dan nama baca saja, termasuk baris bebas dari nilai awal (halaman ubah): server
-                // selalu menolak baris bebas untuk pengguna tanpa harga.nego (periksaHakBarisBebas)
                 const hargaTerkunci = !bolehNego;
                 const akhirKelompok = event && b.bagian.trim() !== "" && (i === baris.length - 1 || kunciSeksi(baris[i + 1]) !== kunciSeksi(b));
                 return (
