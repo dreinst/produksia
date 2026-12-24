@@ -306,8 +306,10 @@ async function labaProyek(k: KonteksAlat): Promise<IsiAlat> {
     sumber = { label: "Laba Rugi", href: `/buku-besar/laba-rugi${q({ ...rentangTautan(k), basis: "akrual", proyek: g.length === 1 ? g[0].id : "" })}` };
   } else {
     const d = await daftarKeuanganProyek(k.klien, { status: statusProyek(k), q: k.p.cari || undefined }, k.perusahaanId);
-    // penawaran yang belum disepakati bukan pendapatan
-    xs = d.baris.map((b) => ({ nama: b.nama, masuk: b.ringkasan.sumberPendapatan === "PENAWARAN" ? D(0) : b.ringkasan.pendapatanRencana, biaya: b.ringkasan.aktual }));
+    // sama dengan nilai kontrak di alat proyek dan kolom Kontrak / penawaran; yang masih penawaran disebut di catatan
+    const tawar = d.baris.filter((b) => b.ringkasan.sumberPendapatan === "PENAWARAN" && (d.baris.length === 1 || b.ringkasan.aktual.gt(0)) && cocok(b.nama, k.p.cari, k.p.tepat));
+    if (tawar.length) catatan.push(tawar.length === 1 && d.baris.length === 1 ? "Nilai kontraknya dari penawaran yang belum disepakati." : `Termasuk ${rp(jumlahkan(tawar.map((b) => b.ringkasan.pendapatanRencana)))} dari ${tawar.length} penawaran yang belum disepakati.`);
+    xs = d.baris.map((b) => ({ nama: b.nama, masuk: b.ringkasan.pendapatanRencana, biaya: b.ringkasan.aktual }));
     if (d.jumlahTotal > d.baris.length) catatan.push("Dihitung dari 500 proyek terbaru.");
     if (d.baris.length === 1) {
       const b = d.baris[0];
