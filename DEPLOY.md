@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/dreinst/produksia/main/deploy/pasan
 bash pasang.sh produksia.contoh.id
 ```
 
-Skrip ini memasang Node 22, PostgreSQL 16, Caddy, ufw, fail2ban; membuat pengguna sistem `produksia`, basis data `produksia` dengan kata sandi acak (tersimpan di `/srv/produksia/app/.env`), meng-clone repo ke `/srv/produksia/app`, build pertama (migrasi otomatis), memasang layanan `produksia`, timer backup harian, dan Caddyfile. Boleh dijalankan ulang bila terputus.
+Skrip ini memasang Node 22, PostgreSQL 16, Caddy, ufw, fail2ban; membuat pengguna sistem `produksia`, basis data `produksia` dengan kata sandi acak (tersimpan di `/srv/produksia/app/.env`), meng-clone repo ke `/srv/produksia/app`, build pertama (tanpa migrasi, lihat catatan di bagian Manual), memasang layanan `produksia`, timer backup harian, dan Caddyfile. Boleh dijalankan ulang bila terputus.
 
 4. Buka `https://produksia.contoh.id`. Basis data masih kosong, jadi halaman masuk menampilkan **pemasangan awal**: buat akun Pemilik pertama. Setelah itu terapkan **Pengaturan → Bagan Akun Standar**, isi Pemetaan Akun, lalu tambah pengguna lain.
 
@@ -43,7 +43,7 @@ chown -R produksia:produksia /srv/produksia/.ssh && chmod 700 /srv/produksia/.ss
 
 Lalu di GitHub → Settings → Secrets and variables → Actions, isi `VPS_HOST` (IP/nama host), `VPS_SSH_KEY` (isi berkas `produksia-deploy`, kunci privat), dan `VPS_SSH_PORT` bila bukan 22. Workflow juga bisa dijalankan manual dari tab Actions.
 
-**Manual:** `ssh produksia@server 'bash /srv/produksia/app/deploy/deploy.sh'`. Skrip menarik kode, `npm ci`, `npm run build` (menjalankan `prisma migrate deploy` lebih dulu), menyalin aset ke keluaran standalone, restart layanan, dan menunggu `/api/sehat` menjawab.
+**Manual:** `ssh produksia@server 'bash /srv/produksia/app/deploy/deploy.sh'`. Skrip menarik kode, `npm ci`, `npm run build` (`prisma generate` lalu `next build`), menyalin aset ke keluaran standalone, restart layanan, dan menunggu `/api/sehat` menjawab. Skrip ini tidak menjalankan migrasi. Bila rilisnya membawa migrasi baru, atau basis datanya masih kosong sesudah `pasang-server.sh`, jalankan `npx prisma migrate deploy --config prisma7.config.ts` dari `/srv/produksia/app` sebagai pengguna `produksia`, lalu ulangi `deploy.sh`. Produksi sekarang berjalan di Coolify, yang membangun `Dockerfile` dan tidak memakai skrip ini; migrasinya dijalankan terpisah sebelum rilis.
 
 ## 3. Operasional harian
 
@@ -80,7 +80,7 @@ sudo systemctl start produksia
 
 ## 6. Masalah umum
 
-- **Migrasi gagal saat deploy**: lihat pesan di keluaran `deploy.sh` / `journalctl -u produksia`. Perbaiki di kode, push lagi; basis data tidak tersentuh sebelum migrasi sukses.
+- **Halaman gagal sesudah deploy karena tabel atau kolom belum ada**: `deploy.sh` tidak menjalankan migrasi. Cek dengan `npx prisma migrate status --config prisma7.config.ts`, lalu jalankan `npx prisma migrate deploy --config prisma7.config.ts`. Bila migrasinya gagal, baca pesan di keluaran perintah itu.
 - **HTTPS belum aktif**: DNS belum mengarah ke server atau port 80/443 tertutup. Cek `journalctl -u caddy -n 50`.
 - **`/api/sehat` menjawab 503**: PostgreSQL mati atau `DATABASE_URL` salah. `systemctl status postgresql`.
 - **Port 3000 dipakai proses lain**: ubah `PORT` di unit systemd dan di Caddyfile.

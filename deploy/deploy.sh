@@ -11,7 +11,7 @@ git log -1 --format='%h %s'
 echo "== Dependensi"
 npm ci --no-audit --no-fund --loglevel=error
 
-echo "== Build (migrasi + generate + next build)"
+echo "== Build (prisma generate + next build, tanpa migrasi)"
 npm run build
 
 echo "== Aset standalone"
