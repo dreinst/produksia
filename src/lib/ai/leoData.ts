@@ -15,8 +15,8 @@ import { sesiSaatIni } from "@/lib/otentikasi";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { menyentuhSandi, samarkan } from "@/lib/ai/samarkan";
 import { bacaWaktu, tanggalTakAda, bulanDalam, labelTanggal, periodeSebelum, rentang, tahunPenuh, tanggalLengkap, type PeriodeData, type SatuWaktu, type Waktu } from "@/lib/ai/periodeData";
-import { NETRAL, antarPerusahaan, bacaBentuk, KOSAKATA, seragamkan, tanyaArah, type Isi, type JenisNama, type Kalimat, type Terbaca } from "@/lib/ai/bentukData";
-import { ALAT, bersihNama, cocokNama, rp, SIFAT, SINONIM, URUT, type Baris, type Fakta, type IsiAlat, type KonteksAlat, type NamaAlat, type ParamAlat } from "@/lib/ai/alatData";
+import { UTANG_KE_VENDOR, NETRAL, antarPerusahaan, bacaBentuk, KOSAKATA, seragamkan, tanyaArah, type Isi, type JenisNama, type Kalimat, type Terbaca } from "@/lib/ai/bentukData";
+import { ALAT, bersihNama, cocokNama, rp, sebutNama, SIFAT, SINONIM, URUT, type Baris, type Fakta, type IsiAlat, type KonteksAlat, type NamaAlat, type ParamAlat } from "@/lib/ai/alatData";
 import type { PrismaClient } from "@/prisma-klien/client";
 
 /** Pembacaan alat yang terjadi, untuk uji. */
@@ -818,7 +818,9 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
   }
 
   if (PAJAK.test(s) && BENDA.test(s)) return ditolak({ teks: "Produksia tidak menghitung laba fiskal atau pajak penghasilan, jadi angka itu tidak kutampilkan. Yang ada laba menurut pembukuan, tanyakan \u201claba tahun ini berapa\u201d.", sumber: halamanAlat(pengguna, h, "laba_rugi", w, kini), cara: "data: pajak" });
-  if (!lebihPanjang && antarPerusahaan(tanya, x)) return ditolak({ teks: "Aku belum bisa membaca utang, piutang, atau transaksi antarperusahaan, jadi angkanya tidak kutampilkan.", sumber: tautanBila(pengguna, ["antar-perusahaan.lihat"], "Transaksi Antar Perusahaan", "/buku-besar/antar-perusahaan"), cara: "data: antarperusahaan" });
+  // "utang SMARA ke Tenda Makmur": lawannya vendor tercatat, jadi bukan utang antarperusahaan
+  const keVendor = async () => { for (const b of bacaBentuk(x, (b) => utuh(b) && b.id === UTANG_KE_VENDOR && waktuPas(b, w, x))) if ((await cariNama(rapiCari(w.kata.slice(b.nama![0], b.nama![1] + 1).map((t) => t.k).join(" ")))).get("vendor")?.length) return true; return false; };
+  if (!lebihPanjang && antarPerusahaan(tanya, x) && !(await keVendor())) return ditolak({ teks: "Aku belum bisa membaca utang, piutang, atau transaksi antarperusahaan, jadi angkanya tidak kutampilkan.", sumber: tautanBila(pengguna, ["antar-perusahaan.lihat"], "Transaksi Antar Perusahaan", "/buku-besar/antar-perusahaan"), cara: "data: antarperusahaan" });
   if (BENDA.test(s) && tanyaArah(x)) {
     const alat: NamaAlat = /piutang/.test(x.s) ? "piutang" : /utang/.test(x.s) ? "utang" : /acara/.test(x.s) ? "laba_proyek" : /klien|penjualan/.test(x.s) ? "penjualan" : /vendor|pembelian/.test(x.s) ? "pembelian" : /barang|stok/.test(x.s) ? "stok" : "laba_rugi";
     return ditolak({ teks: "Aku belum bisa memilih mana yang naik atau turun, jadi angkanya tidak kutampilkan. Yang bisa kubandingkan satu ukuran di dua waktu, misalnya \u201claba bulan ini dibanding bulan lalu\u201d.", sumber: halamanAlat(pengguna, h, alat, w, kini), cara: "data: arah" });
