@@ -2113,7 +2113,7 @@ yang merujuk perusahaan itu (KEY SHARE) tidak tertahan. Unggah gambar kop lewat 
 Pada `const KOLOM_TEKS = {`
 
 ```text
-Kolom teks kop (D3 §3.5): batas khusus kop dari komentar skema, penimpa identitas dari batas Perusahaan (D1 §3.7).
+Kolom teks kop (D3 §3.5): batas khusus kop dari catatan skema di docs/kode/basis-data.md, penimpa identitas dari batas Perusahaan (D1 §3.7).
 ```
 
 ### KOLOM_TANPA_NILAI_LOG
@@ -3209,7 +3209,7 @@ Data contoh cetak (D3 §1.6): angka uji generator D'Pro (spec/10 §4.3, contoh/*
 (spec/02 §4). Dipakai pratinjau template dan uji tata letak. Bentuknya data D2 (uang string toFixed(2)) supaya
 melewati dariDataPenjualan yang sama dengan dokumen nyata. Murni data, tanpa basis data dan tanpa berkas.
 
-Data rekaan ditandai di komentarnya: kwitansi dan invoice tulisan Nawasena, kwitansi SMARA, rincian baris HKA
+Data rekaan ditandai di docs/kode/dokumen-dan-cetak.md (bagian src/lib/cetak/contoh.ts): kwitansi dan invoice tulisan Nawasena, kwitansi SMARA, rincian baris HKA
 "Nawasena" dan "Evoked" (arsip HKA hanya memuat subtotalnya), serta rincian baris invoice tulisan DPRO 8.261.539.
 ```
 

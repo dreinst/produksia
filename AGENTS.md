@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Kode tanpa komentar
+
+Jangan menulis komentar di kode. Penjelasan ditulis di berkas .md. Baca `docs/ATURAN-KODE.md`, dan sebelum commit jalankan `node skrip/pindah-komentar.mjs --cek`.

@@ -1569,7 +1569,7 @@ Pada `const sama = (a: { toString(): string }, b: number) => Number(a.toString()
 
 ```text
 Tes unit rumus PPh 21 (tanpa BPJS: D'Production tidak memotong BPJS) dengan tabel tarif yang tersimpan di basis data (migrasi 20261126090000). Setiap
-angka harapan dihitung tangan di komentarnya, supaya bisa dicek ulang tanpa menjalankan kode.
+angka harapan dihitung tangan di docs/kode/skrip-uji-akuntansi.md (bagian skrip/uji-pph21.ts), supaya bisa dicek ulang tanpa menjalankan kode.
 ```
 
 ### main
