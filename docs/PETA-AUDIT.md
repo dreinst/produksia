@@ -1,6 +1,6 @@
 # Peta audit
 
-Titik mulai untuk memeriksa repo ini. Bagian 1 sampai 13 diurutkan menurut risiko: uang dan buku besar dulu, tampilan terakhir. Dibaca terhadap kode di cabang perbaikan/cacat-pembayaran, 25 Des 2026. Nama berkas, fungsi, penjaga database, dan skrip uji di sini diperiksa `skrip/cek-peta-audit.mjs`; kebenaran kalimatnya tetap harus kamu cocokkan ke kode.
+Titik mulai untuk memeriksa repo ini. Bagian 1 sampai 13 diurutkan menurut risiko: uang dan buku besar dulu, tampilan terakhir. Dibaca terhadap kode per 25 Des 2026, sesudah perbaikan pembayaran dan Leo data digabung. Nama berkas, fungsi, penjaga database, dan skrip uji di sini diperiksa `skrip/cek-peta-audit.mjs`; kebenaran kalimatnya tetap harus kamu cocokkan ke kode.
 
 ## Cara memakai
 
@@ -62,7 +62,7 @@ Harus selalu benar:
 - Pembayaran dan retur hanya untuk faktur yang disetujui dan tidak dibatalkan, dan sisanya dihitung sesudah induknya dikunci (KEBIJAKAN-AKUNTANSI.md bagian 8m).
 - Faktur mengambil harga pokok dari surat jalan yang belum difaktur, dan satu surat jalan tidak dihitung dua kali.
 
-Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
+Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`, `kunciFakturValas`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
 Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`.
 Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8).
 Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran; do npx tsx skrip/uji-$u.ts || break; done`
@@ -94,8 +94,8 @@ Harus selalu benar:
 - Transaksi antar perusahaan selalu menghasilkan dua jurnal.
 
 Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/baganAkun.ts` (`pastikanAkunKasBank`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/selisihKurs.ts`.
-Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-mata-uang`, dan `uji-multi-perusahaan`.
-Jalankan: `for u in rekonsiliasi prive basis-kas mata-uang multi-perusahaan pendapatan akun-kas; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-mata-uang`, `uji-serentak-kurs` (dua penilaian kurs bersamaan, juga dengan pembayaran valas), dan `uji-multi-perusahaan`.
+Jalankan: `for u in rekonsiliasi prive basis-kas mata-uang multi-perusahaan pendapatan akun-kas serentak-kurs; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum dijaga:
 - Akun tidak punya kolom aktif, jadi akun kas yang sudah tidak dipakai tetap bisa dipilih selama ditandai kas atau bank.
@@ -217,11 +217,14 @@ Harus selalu benar:
 - Leo hanya menawarkan panduan yang sesuai hak penggunanya.
 - Pertanyaan yang menyentuh sandi dijawab dari panduan dan tidak dikirim ke layanan AI.
 - Jawaban AI yang tidak lolos pemeriksaan diganti jawaban panduan.
-- Leo tidak membaca data transaksi.
+- Hanya Pemilik dan Superadmin yang punya hak buku besar yang mendapat jawaban angka (`bolehTanyaData`). Hak tiap alat dan perusahaan yang boleh dilihat diperiksa lagi sebelum membaca.
+- Angka dibaca aplikasi sendiri di transaksi READ ONLY, dan hanya bila seluruh kalimat cocok dengan satu bentuk terdaftar yang artinya satu. Selain itu Leo memberi tombol pilihan atau menolak tanpa angka.
+- Kimi tidak pernah menerima hasil bacaan. Untuk pertanyaan data di luar daftar bentuk, yang dikirim hanya kalimat pengguna yang sudah disamarkan (paling panjang 500 huruf), dan jawabannya hanya dipakai untuk mengenali jenis pertanyaannya. Untuk pertanyaan cara pakai, yang dikirim kalimat yang disamarkan, nama halaman yang dibuka, peran, dan panduan menurut hak penanya.
 
-Kode: `src/app/api/leo/route.ts`, `src/lib/leo.ts` (`topikUntuk`), `src/lib/leoObrolan.ts` (`jawabLeo`), `src/lib/ai/leoKimi.ts` (`jawabLeoAi`, `periksaJawaban`), `src/lib/ai/samarkan.ts` (`menyentuhSandi`, `memuatRahasia`, `samarkan`), `src/lib/ai/batasLeo.ts` (`pakaiJatah`), `src/lib/ai/kimi.ts` (`kimiAktif`, `tanyaKimi`).
-Bukti: `uji-leo-ai` memakai layanan tiruan; `uji-leo-target` memeriksa panduan dan hitungan Target & Forecast.
-Jalankan: `for u in leo-ai leo-target target-integrasi; do npx tsx skrip/uji-$u.ts || break; done`
+Kode panduan dan AI: `src/app/api/leo/route.ts`, `src/lib/leo.ts` (`topikUntuk`), `src/lib/leoObrolan.ts` (`jawabLeo`), `src/lib/ai/leoKimi.ts` (`jawabLeoAi`, `pesanPengguna`, `periksaJawaban`), `src/lib/ai/samarkan.ts` (`menyentuhSandi`, `memuatRahasia`, `samarkan`), `src/lib/ai/batasLeo.ts` (`pakaiJatah`), `src/lib/ai/kimi.ts` (`kimiAktif`, `tanyaKimi`).
+Kode data: `src/lib/ai/leoData.ts` (`bolehTanyaData`, `hakBaca`, `jalankanAlat`, `bacaSaja`, `jawabBentuk`, `jawabData`), `src/lib/ai/bentukData.ts` (`daftarBentuk`, `bacaBentuk`), `src/lib/ai/alatData.ts` (`SIFAT`), `src/lib/ai/periodeData.ts` (`bacaWaktu`). Aturan jawabannya di docs/LEO-DATA.md.
+Bukti: `uji-leo-ai` memakai layanan tiruan; `uji-leo-target` memeriksa panduan dan hitungan Target & Forecast; `uji-leo-data`, `uji-bentuk-leo-data`, `uji-peran-leo-data`, dan `uji-tanggal-sama-leo-data` membandingkan jawaban dengan SQL tersendiri.
+Jalankan: `for u in leo-ai leo-target target-integrasi; do npx tsx skrip/uji-$u.ts || break; done`, lalu `npm run siapkan-leo` dan `npm run uji-leo` di database kosong yang namanya memuat leo_data.
 
 Belum diuji: jatah 10 pertanyaan per menit dan 150 per hari disimpan di memori proses, jadi kembali nol saat aplikasi dimulai ulang dan tidak dibagi bila prosesnya lebih dari satu.
 
@@ -234,12 +237,14 @@ Nomor 1 sampai 5 berasal dari membaca kode dan belum diulang.
 3. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
 4. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
 5. Retur atas faktur yang sudah lunas membuat sisa faktur itu negatif, artinya kelebihan milik pelanggan atau pemasok. Aplikasi belum punya dokumen pengembaliannya, dan `periksaSinkron` tidak menganggapnya salah.
-6. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Bila `TZ` tidak Asia/Jakarta, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya. Sudah diulang di database lokal dengan proses UTC; nilai `TZ` di produksi belum dicek.
+6. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Env TZ server harus Asia/Jakarta; docker-compose.yml dan DEPLOY.md menyetelnya. Di proses UTC, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya.
+7. Nilai persediaan bisa bergeser dari buku besar saat beberapa operasi stok barang yang sama berjalan bersamaan, karena harga pokok rata-rata dibaca sebelum barisnya dikunci. Stok per gudang tetap benar. Sudah diulang di database lokal, belum diperbaiki.
+8. Nomor pesanan penjualan, pesanan pembelian, dan surat jalan belum memakai `nomorDokumenTerkunci`. Dua kiriman bersamaan bisa ditolak karena nomor bentrok; tidak ada nomor ganda.
 
 Dokumen lama yang bertentangan dengan kode:
 
 - KEBIJAKAN-AKUNTANSI.md bagian 8c menulis peminjaman tidak lewat persetujuan. Kode punya jenis peminjaman di `BERKAS`, dan `src/lib/aksi/peminjaman.ts` menolak pengembalian sebelum dokumennya disetujui.
-- README.md menyebut 77 skrip uji dan 36 model; yang ada 127 skrip dan 138 model. ARCHITECTURE.md bagian 6.4 menyebut 22 jenis dokumen berhak, sedangkan `uji-hak-akses` menghitung 37.
+- ARCHITECTURE.md bagian 6.4 menyebut 22 jenis dokumen berhak, sedangkan `uji-hak-akses` menghitung 37.
 
 ## Tidak perlu dibaca
 

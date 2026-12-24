@@ -188,7 +188,7 @@ Pengaturan → **Perusahaan & Pajak** menyimpan nama perusahaan, status **PKP**,
 - **Mengurangi stok → `kurangiStok()`** (`src/lib/stok.ts`), yang mengecek ketersediaan; DB juga punya `CHECK ("jumlah" >= 0)`. Baris **JASA** tidak pernah menyentuh stok/HPP (`jenisBarang`). Barang masuk selalu lewat `perbaruiHargaRata` (rata-rata bergerak).
 - **Dokumen yang mengubah uang/stok wajib menjurnal** lewat fungsi di `src/lib/akuntansi.ts` di dalam `$transaction` yang sama, dengan nomor dokumen di keterangan jurnal. Tambahkan pemeriksaan ke `src/lib/sinkron.ts` bila memperkenalkan saldo baru yang harus cocok dengan dokumen.
 - **Label formulir** selalu `htmlFor` + `id` pada isiannya (bisa diklik, ramah pembaca layar).
-- Skrip regresi: 77 suite di `skrip/uji-*.ts` (+ `uji-sinkron` dijalankan terakhir). Jalankan semua sebelum commit:
+- Skrip regresi: semua `skrip/uji-*.ts` (+ `uji-sinkron` dijalankan terakhir). Jalankan semua sebelum commit:
   `for s in skrip/uji-*.ts; do npx tsx $s; done`
 - **Tabel** dalam `.kartu.kartu-tabel > .bungkus-tabel`, form `grid-cols-1 md:grid-cols-2`, elemen lebar penuh `md:col-span-2`.
 - Hasil audit lengkap & daftar pekerjaan yang masih terbuka: `AUDIT.md`.
@@ -224,7 +224,7 @@ Label status yang tampil (Draf, Sebagian, Diproses, Lunas, Dikonversi, Dibatalka
 
 ## Struktur singkat
 
-- `prisma/schema.prisma` — seluruh model data (36 model + `Sesi`, 6 enum)
+- `prisma/schema.prisma` — seluruh model data
 - `src/proxy.ts` — pemeriksaan cookie sesi di tepi: tanpa cookie → `/masuk`
 - `src/app/(publik)/masuk` — halaman masuk & pemasangan awal (tanpa kerangka aplikasi)
 - `src/app/(aplikasi)/` — semua halaman aplikasi; `layout.tsx`-nya memasang sidebar/topbar dengan identitas pengguna
