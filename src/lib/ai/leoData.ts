@@ -687,6 +687,8 @@ function wariskan(r: Rujukan, w: Waktu, lalu: Warisan): Susulan | null {
       baru.push(...cocok(y, true).map((b) => ({ ...b, isi: b.isi.filter((i) => i.jenis === jenis) })).filter((b) => b.isi.length && b.nama![0] === awal && b.nama![1] === kata.length - 1));
       if (baru.length) break;
     }
+    // "klien sudah bayar berapa" sesudah satu acara: uang yang sudah diterima dari acara itu
+    if (!baru.length && jenis === "acara" && /^(?=.*\bklien\b)(?=.*\bbayar\b)(?!.*\b(?:belum|utang|telat|siapa|mana)\b)/.test(x.s)) baru.push({ id: "acara: diterima", isi: [{ alat: "proyek", fokus: "diterima", jenis }], nama: [awal, kata.length - 1], pemilik: "aktif" } as Terbaca);
   } else baru.push(...cocok(x, false));
   const [b] = baru;
   if (!b || b.kedua || b.antara || b.duaWaktu) return null;
@@ -778,8 +780,8 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
     const milikSendiri = punya(/^[PS]$/) || panjang, acaranya = bernama && bentuknya.every((b) => b.isi.some((i) => i.jenis === "acara"));
     const awalan = /^(?:kalau|terus|dan) /.test(y.s), potongan = !bertanya && !berWaktu && !berPt && !bernama && !khusus && y.tok.length < 4;
     const susulan = menunjuk || sebelumnya || !bacaan.length || (berAkhiran && !(berWaktu && (milikSendiri || acaranya))) || (awalan && !(berWaktu && (milikSendiri || bernama))) || (potongan && (!!lalu || konteksBasi(kunci)));
-    // "yang harus dibayar minggu ini berapa" tidak menyebut siapa pun, jadi masih bisa menyambung
-    const lengkap = !susulan && (khusus || bernama || (berWaktu && milikSendiri) || (!/^yang /.test(y.s) && ((bertanya && (berWaktu || berPt)) || (berWaktu && berPt))));
+    // tanpa perusahaan atau waktu, "laba november berapa" sesudah "laba SMARA" bisa masih soal SMARA; keduanya ditawarkan bila berbeda
+    const lengkap = !susulan && (khusus || bernama || (berWaktu && milikSendiri) || (!/^yang /.test(y.s) && berWaktu && berPt));
     return { r, bacaan, bentuknya, bernama, berWaktu, berPt, susulan, lengkap, cukup: berWaktu && !sebelumnya && (milikSendiri || bernama) };
   }
   type Golongan = ReturnType<typeof golongkan>;
@@ -910,7 +912,9 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
   if ("tolak" in hasil) return ditolak(hasil.tolak);
   const { tercatat, dicari, selisih, kedua, calon } = hasil;
   // "utang berapa" sesudah "laba SMARA": bisa pertanyaan baru, bisa masih soal SMARA. Dua-duanya ditawarkan bila angkanya memang berbeda
-  for (const y of warisan) if (!("alasan" in pilihPeriode(y.c, y.w, kini) && calon.length) && !calon.some((z) => samaArti(z.c, y.c) && samaWaktu(z, y))) calon.push(y);
+  // cakupan tadi berbeda tetapi tidak punya bacaan untuk ukuran ini: yang bawaan tetap ditawarkan, tidak langsung dijawab
+  let diwarisi = !!lalu && !g.susulan && !g.lengkap && !g.berPt && lalu.cakupan.some((q) => !!q.panggilan.cari || (q.panggilan.perusahaan !== "aktif" && q.panggilan.perusahaan !== h.aktif));
+  for (const y of warisan) if (!("alasan" in pilihPeriode(y.c, y.w, kini) && calon.length) && !calon.some((z) => samaArti(z.c, y.c) && samaWaktu(z, y))) { calon.push(y); diwarisi = true; }
   if (!calon.length) {
     const lain = tercatat && [...tercatat][0];
     if (lain) return ditolak({ teks: `${bersihNama(lain[1][0].nama)} tercatat sebagai ${SEBUTAN_JENIS[lain[0]]}, jadi angka yang kamu tanya belum kutampilkan.`, cara: "data: jenis nama lain" });
