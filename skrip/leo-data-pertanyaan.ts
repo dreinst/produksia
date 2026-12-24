@@ -101,7 +101,7 @@ export const TANYA_DATA: TanyaUji[] = [
   q("barang apa yang stoknya paling sedikit di SMARA", `SELECT b.nama, SUM(s.jumlah) AS nilai FROM "StokBarang" s JOIN "Barang" b ON b.id = s."barangId" WHERE s.jumlah <> 0${pt("b", S)} GROUP BY b.nama ORDER BY 2 LIMIT 1`, { alat: "stok", fokus: "jumlah", daftar: true, urut: "terkecil", batas: 1, perusahaan: S }, { nama: true }),
   q("ada berapa jenis barang di stok Tapussa", `SELECT COUNT(DISTINCT b.id) AS nilai FROM "StokBarang" s JOIN "Barang" b ON b.id = s."barangId" WHERE TRUE${pt("b", P)}`, { alat: "stok", fokus: "jenis", perusahaan: P }),
   // proyek
-  q("proyek mana yang nilai kontraknya paling besar", `${proyek("k.n", U, " AND k.n IS NOT NULL")} ORDER BY 2 DESC LIMIT 1`, { alat: "proyek", fokus: "kontrak", daftar: true, batas: 1 }, { nama: true }),
+  q("proyek mana yang nilai kontrak paling besar", `${proyek("k.n", U, " AND k.n IS NOT NULL")} ORDER BY 2 DESC LIMIT 1`, { alat: "proyek", fokus: "kontrak", daftar: true, batas: 1 }, { nama: true }),
   q("berapa proyek yang masih berjalan di Tapussa", `SELECT COUNT(*) AS nilai FROM "Proyek" p WHERE p.status = 'BERJALAN'${pt("p", P)}`, { alat: "proyek", fokus: "jumlah", status: "BERJALAN", perusahaan: P }),
   q("total anggaran NET proyek tahun 2025 berapa", `SELECT SUM(r.rencana) AS nilai FROM "BarisAnggaranProyek" r JOIN "Proyek" p ON p.id = r."proyekId" WHERE ${di(`p."tanggalMulai"`, tahun(2025))}${pt("p", U)}`, { alat: "proyek", fokus: "anggaran" }),
   q("event mana yang margin persennya paling kecil di 2026", `${proyek("ROUND(100 * (k.n - g.n) / k.n, 1)", U, ` AND g.n > 0 AND ${di(`p."tanggalMulai"`, tahun(2026))}`)} ORDER BY 2 LIMIT 1`, { alat: "proyek", fokus: "margin_persen", daftar: true, urut: "terkecil", batas: 1 }, { nama: true }),
