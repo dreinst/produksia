@@ -468,7 +468,7 @@ function isianDari(c: Panggilan, hp: Exclude<HasilPeriode, Tolak>, h: HakBaca): 
 const cakupanDari = (x: Siap, h: HakBaca): Cakupan => ({ panggilan: x.c.perusahaan === "aktif" && !x.c.antara ? { ...x.c, perusahaan: h.aktif ?? "aktif" } : x.c, periode: x.periode.bawaan ? [] : x.periode.asal.filter((p) => p.label !== SEMUA_WAKTU) });
 
 /** Paling banyak tiga tombol. Tiap tafsir dijalankan dulu, jadi yang ditawarkan pasti punya angka. */
-async function susunPilihan(sesi: SumberSesi, klien: PrismaClient, h: HakBaca, calon: Calon[], kini: string): Promise<(PilihanData & { siap: Siap })[]> {
+async function susunPilihan(sesi: SumberSesi, klien: PrismaClient, h: HakBaca, calon: Calon[], kini: string, kosong: string[] = []): Promise<(PilihanData & { siap: Siap })[]> {
   const hasil: (PilihanData & { siap: Siap })[] = [];
   let jalan = 0;
   for (const { c, nama, w } of calon) {
@@ -480,6 +480,7 @@ async function susunPilihan(sesi: SumberSesi, klien: PrismaClient, h: HakBaca, c
       if ("alasan" in periode) continue;
       try {
         const r = await kerjakan(sesi, klien, c, h, periode, kini, nama);
+        if (!r.berangka && r.tafsir) kosong.push(r.tafsir);
         if (r.berangka && !hasil.some((x) => x.label === r.tafsir)) hasil.push({ label: r.tafsir, isian: isianDari(c, periode, h), siap: { c, nama, periode } });
       } catch (galat) {
         if (!(galat instanceof TanpaHak)) throw galat;
@@ -716,7 +717,7 @@ const NAMA_HALAMAN = /^(laba rugi|harga pokok|kas (masuk|keluar|kecil)|target fo
 export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hariIniWib()): Promise<JawabanData | null> {
   // "di bulan yang sama" menunjuk seperti "di bulan itu"; waktunya selalu diambil dari cakupan yang diingat
   let waktuItu = "";
-  const pengguna = await sesi.pengguna(), tanya = kalimat.replace(/\b(?:yang|yg) sama\b(?! (?:dengan|kayak|seperti)\b)/gi, "itu").replace(/\b(?:(?:di|pada|untuk) )?(bulan|tahun|periode|waktu|tanggal) (?:itu|tadi|tersebut|tsb)\b/gi, (_, b: string) => { waktuItu = b.toLowerCase(); return "itu"; });
+  const pengguna = await sesi.pengguna(), tanya = kalimat.replace(/\b(?:yang|yg) sama\b(?! (?:dengan|kayak|seperti|tahun lalu|tahun kemarin)\b)/gi, "itu").replace(/\b(?:(?:di|pada|untuk) )?(bulan|tahun|periode|waktu|tanggal) (?:itu|tadi|tersebut|tsb)\b/gi, (_, b: string) => { waktuItu = b.toLowerCase(); return "itu"; });
   if (!pengguna || !bolehTanyaData(pengguna) || menyentuhSandi(tanya) || CARA.test(rapi(tanya))) return null;
   const s = rapi(tanya), h = await hakBaca(pengguna, await sesi.aktif()), kunci = await sesi.kunci(), lalu = ambilKonteks(kunci);
   const w = gabungTotal(bacaWaktu(tanya, kini), s.replace(/[-/]/g, " "), kini), pt = sebutPerusahaan(w.kata, h), x = seragamkan(w, pt);
@@ -921,13 +922,13 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
       }
       return jawabSiap(sesi, klien, h, kunci, siap, kini, selisih, dasar);
     }
-    const alasan = "alasan" in hp && calon.length === 1 ? (w.sisa.length ? tanggalTakAda(s, kini) : null) ?? hp.alasan : "", ada = await susunPilihan(sesi, klien, h, calon, kini);
+    const alasan = "alasan" in hp && calon.length === 1 ? (w.sisa.length ? tanggalTakAda(s, kini) : null) ?? hp.alasan : "", kosong: string[] = [], ada = await susunPilihan(sesi, klien, h, calon, kini, kosong);
     // tafsir lain tidak punya angka, jadi yang tersisa hanya arti kalimatnya sendiri
     if (!g.susulan && !alasan && ada.length === 1 && ada[0].siap.c === satu.c && !satu.ragu && bacaan.length) return jawabSiap(sesi, klien, h, kunci, [ada[0].siap], kini, false, dasar);
     const siap = ada.length ? ada.map((y) => y.siap) : calon.flatMap((y) => { const periode = pilihPeriode(y.c, y.w, kini); return "alasan" in periode ? [] : [{ c: y.c, nama: y.nama, periode }]; });
     if (siap.length) simpanKonteks(kunci, { cakupan: siap.slice(0, 3).map((y) => cakupanDari(y, h)), dasar }); else lupakanKonteks(kunci);
     if (ada.length) return { teks: alasan ? `${alasan}, maksudmu ini?` : g.susulan ? "Pertanyaan itu menyambung ke yang sebelumnya. Maksudmu ini?" : "Itu bisa berarti lebih dari satu angka, maksudmu ini?", pilihan: ada.map(({ label, isian }) => ({ label, isian })), cara: "data: tafsir" };
-    return { teks: `${alasan || "Angkanya belum ada"}${alasan ? ", jadi angkanya belum kutampilkan" : ""}.${w.sisa.length ? CONTOH_WAKTU : ""}`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: periode" };
+    return { teks: `${alasan || `Angkanya belum ada${kosong.length ? ` untuk ${kosong[0]}` : ""}`}${alasan ? ", jadi angkanya belum kutampilkan" : ""}.${w.sisa.length ? CONTOH_WAKTU : ""}`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: periode" };
   });
 }
 
