@@ -176,7 +176,7 @@ function rekanan(arah: "piutang" | "utang") {
     const pilih = l.kelompok.filter((x) => cocok(x.nama, k.p.cari, k.p.tepat)), faktur = pilih.flatMap((x) => x.faktur), lewat = faktur.filter((f) => f.umurHari > 0);
     const SARING: Record<string, [string, string, (f: (typeof faktur)[number]) => boolean]> = {
       jatuh_tempo: ["lewat jatuh tempo", "Lewat jatuh tempo", (f) => f.umurHari > 0], belum_jatuh_tempo: ["yang belum jatuh tempo", "Belum jatuh tempo", (f) => f.umurHari <= 0],
-      akan_jatuh_tempo: ["belum lunas yang jatuh tempo", "Jatuh tempo", (f) => !!f.jatuhTempo && f.jatuhTempo >= rentang.dari && f.jatuhTempo <= rentang.sampai],
+      akan_jatuh_tempo: ["belum lunas", "Jatuh tempo", (f) => !!f.jatuhTempo && f.jatuhTempo >= rentang.dari && f.jatuhTempo <= rentang.sampai],
     };
     const saring = SARING[k.p.fokus];
     const nama = k.p.cari && pilih.length === 1 ? `${judul} ${bersihNama(pilih[0].nama)}` : k.p.cari ? `${judul} ${siapa} yang cocok` : judul;
@@ -191,6 +191,8 @@ function rekanan(arah: "piutang" | "utang") {
       },
       pendamping: nanti ? [] : saring ? ["total"] : ["jatuh_tempo", "jumlah_faktur"],
       daftar: { judul: saring ? `${judul} ${saring[0]}` : judul, kepala: [siapa === "klien" ? "Klien" : "Vendor", saring ? saring[1] : "Sisa"], baris: baris(saring ? pilih.filter((x) => saringannya(x).gt(0)) : pilih, (x) => x.nama, saring ? saringannya : (x) => x.sisa) },
+      // tanggalnya adalah tanggal jatuh tempo, bukan tanggal faktur atau posisi
+      waktu: nanti ? `jatuh tempo ${k.periode.label}` : undefined,
       kosong: faktur.length ? undefined : k.p.cari ? `Tidak ada ${arah} yang cocok dengan nama itu` : `Tidak ada ${arah} yang tercatat`,
     };
   };
