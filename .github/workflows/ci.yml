@@ -9,7 +9,7 @@ jobs:
   uji:
     name: Tipe · lint · regresi · build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
 
     services:
       postgres:
@@ -28,6 +28,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://produksia:produksia@localhost:5432/produksia_ci
       UJI_TANPA_SESI: "1"
+      TZ: Asia/Jakarta
 
     steps:
       - uses: actions/checkout@v4
@@ -63,8 +64,18 @@ jobs:
       - name: Data contoh
         run: npx tsx prisma/seed.ts
 
-      - name: Regresi (semua skrip/uji-*.ts + pemeriksaan sinkron)
+      - name: Regresi (skrip/uji-*.ts selain leo-data)
         run: npm run uji
+
+      - name: Data contoh Leo
+        env:
+          DATABASE_URL: postgresql://produksia:produksia@localhost:5432/leo_data
+        run: npm run siapkan-leo
+
+      - name: Regresi Leo data (skrip/uji-*leo-data.ts)
+        env:
+          DATABASE_URL: postgresql://produksia:produksia@localhost:5432/leo_data
+        run: npm run uji-leo
 
       - name: Build produksi
         run: npx next build

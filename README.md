@@ -102,7 +102,8 @@ Superadmin dan Pemilik juga bisa bertanya angka ke Leo ("laba bulan ini berapa")
 ```bash
 npm run dev      # migrasi + generate Prisma Client otomatis, lalu server dev di :3000
 npm run seed     # kosongkan & isi data contoh (perusahaan D'Production Event Organizer)
-npm run uji      # semua suite regresi
+npm run uji      # suite regresi, selain yang membaca data contoh Leo
+npm run siapkan-leo && npm run uji-leo   # suite data Leo; DATABASE_URL harus ke basis data kosong yang namanya memuat leo_data
 npm run siapkan  # bangkitkan Prisma Client ke src/prisma-klien (tidak ikut git)
 npm run tipe     # siapkan, tipe rute Next.js, lalu tsc
 npm run skrip -- skrip/uji-buku-besar.ts   # siapkan, lalu satu skrip lewat tsx
@@ -238,7 +239,7 @@ Label status yang tampil (Draf, Sebagian, Diproses, Lunas, Dikonversi, Dibatalka
 - `src/lib/pengaturanPerusahaan.ts` (PKP, tarif PPN, termin, akun pajak), halaman `pengaturan/perusahaan`
 - `src/lib/aksi/hapusDokumen.ts` (hapus dokumen dengan pembalikan efek), `pengaturan/log-aktivitas` (jejak audit)
 - `skrip/uji-{sinkron,uang-muka,pindah-barang,tutup-buku,pph-final,hak-akses,lupa-kata-sandi,pelepasan-aset,proyek,rekonsiliasi,prive,hapus,laporan,pajak,persediaan,bagan-akun,penjualan,pembelian,buku-besar,aset-tetap,pengaman}.ts` — regresi (`npm run uji`; `UJI_PERAN=KASIR` dsb. meniru peran lain; pembantu bersama di `skrip/bantuan.ts`); `skrip/subset-font-ikon.sh` — pangkas font ikon; `skrip/cetak-bagan-akun.ts` — tabel bagan akun untuk BAGAN-AKUN.md
-- `.github/workflows/ci.yml` — CI: tsc, eslint, migrasi + seed di PostgreSQL, 21 suite regresi, `next build`
+- `.github/workflows/ci.yml` — CI di Node 22 (`.nvmrc`, sama dengan `Dockerfile`): tsc, eslint, komentar, peta audit, migrasi + seed di PostgreSQL, `npm run uji`, `npm run uji-leo` di basis data `leo_data`, `next build`, dan pembangunan kedua image
 
 Peta lengkap, model data, dan alur tiap modul: `ARCHITECTURE.md`.
 

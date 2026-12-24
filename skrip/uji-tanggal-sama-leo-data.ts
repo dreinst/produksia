@@ -1,5 +1,6 @@
 import "./jam-uji";
 import "dotenv/config";
+import { spawnSync } from "node:child_process";
 import { db } from "@/lib/db";
 import { hariIniWib } from "@/lib/waktu";
 import { jawabBentuk } from "@/lib/ai/leoData";
@@ -75,4 +76,8 @@ async function utama() {
   if (salah.length) { console.log(`SALAH ${salah.length}`); for (const s of salah) console.log(s); process.exitCode = 1; } else console.log("Perbandingan tanggal yang sama lolos.");
   await db.$disconnect();
 }
-utama();
+if (process.env.JAM_UJI) utama();
+else
+  for (const JAM_UJI of Object.keys(WAKTU)) {
+    if (spawnSync("npx", ["tsx", ...process.argv.slice(1)], { env: { ...process.env, JAM_UJI }, stdio: "inherit" }).status !== 0) process.exitCode = 1;
+  }

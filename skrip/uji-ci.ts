@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { pastikan } from "./bantuan";
 
 const ci = readFileSync(".github/workflows/ci.yml", "utf8");
-for (const perintah of ["npx tsc --noEmit -p .", "npx eslint", "node skrip/pindah-komentar.mjs --cek", "node skrip/cek-peta-audit.mjs", "npm run uji", "npx next build", "docker build --target runner -t produksia-app:ci .", "docker build --target migrasi -t produksia-migrasi:ci ."]) {
+for (const perintah of ["npx tsc --noEmit -p .", "npx eslint", "node skrip/pindah-komentar.mjs --cek", "node skrip/cek-peta-audit.mjs", "npm run uji", "npm run siapkan-leo", "npm run uji-leo", "npx next build", "docker build --target runner -t produksia-app:ci .", "docker build --target migrasi -t produksia-migrasi:ci ."]) {
   pastikan(ci.split("\n").some((b) => b.trim() === `run: ${perintah}`), `CI menjalankan ${perintah}`);
 }
 

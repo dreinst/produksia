@@ -21,7 +21,9 @@
     "preseed": "npm run siapkan",
     "seed": "tsx prisma/reset.ts && tsx prisma/seed.ts",
     "preuji": "npm run siapkan",
-    "uji": "for s in skrip/uji-*.ts; do npx tsx \"$s\" || exit 1; done",
+    "uji": "for s in skrip/uji-*.ts; do case \"$s\" in *leo-data.ts) ;; *) npx tsx \"$s\" || exit 1 ;; esac; done",
+    "siapkan-leo": "prisma migrate deploy --config prisma7.config.ts && tsx prisma/seed.ts && tsx skrip/isi-contoh-data-leo.ts",
+    "uji-leo": "for s in skrip/uji-*leo-data.ts; do npx tsx \"$s\" || exit 1; done",
     "migrasi": "prisma migrate deploy --config prisma7.config.ts && prisma generate --config prisma7.config.ts"
   },
   "dependencies": {
