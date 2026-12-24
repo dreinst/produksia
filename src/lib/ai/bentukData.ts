@@ -325,7 +325,7 @@ tambah("barang vendor: harga", [`(?:harga )?(?:net )?(?:satuan )?(?<harga>termur
 
 /** Semua kata yang dipakai pola atau penyeragaman. Nama yang isinya hanya kata seperti ini tidak dianggap nama. */
 export const KOSAKATA: ReadonlySet<string> = new Set([...daftarBentuk.flatMap((b) => b.pola.source.replace(/\(\?<\w+>|\\S|\(\?[:!=]/g, " ").split(/[^a-z]+/)), ...SERAGAM.keys(), ...SERAGAM.values(), ...UNGKAPAN.flatMap(([p]) => p.source.split(/[^a-z]+/)), ...NETRAL,
-  ..."mau ingin sebelum setelah sesudah sampai sejak antara antar sesama tanpa kecuali selain hanya cuma bukan jangan rata naik turun lebih kurang kira sekitar semua seluruh sebagian lama baru lalu depan besok kemarin nanti owner bos direktur final gagal bila jika ketika saat sambil setiap sering selalu lagi juga pun malah hari minggu bulan tahun awal akhir dulu itu ini adalah oleh atas bawah luar dalam tentang soal hal data angka gaji".split(" ").filter((x) => x !== "gaji")].filter((x) => x.length > 1));
+  ..."mau ingin sebelum setelah sesudah sampai sejak antara antar sesama tanpa kecuali selain hanya cuma bukan jangan rata naik turun lebih kurang kira sekitar semua seluruh sebagian lama baru lalu depan besok kemarin nanti owner bos direktur final gagal dikurangi ditambah dikali dibagi bila jika ketika saat sambil setiap sering selalu lagi juga pun malah hari minggu bulan tahun awal akhir dulu itu ini adalah oleh atas bawah luar dalam tentang soal hal data angka gaji".split(" ").filter((x) => x !== "gaji")].filter((x) => x.length > 1));
 
 export type Kalimat = { tok: Tok[]; s: string; pt: string[] };
 /** Kalimat yang sudah diseragamkan. `pt` nomor kata yang menyebut perusahaan sendiri beserta id-nya. */
@@ -341,6 +341,8 @@ export function seragamkan(w: Waktu, pt: Map<number, string>): Kalimat {
     const pangkal = t.k.length > 5 && t.k.endsWith("nya") && ada(t.k.slice(0, -3)) ? t.k.slice(0, -3) : t.k;
     tok.push({ k: SERAGAM.get(pangkal) ?? pangkal, a: i, z: i });
   });
+  // "untung gak bulan lalu" bertanya, tetapi "laba tidak di bulan lalu" mengingkari: "tidak" di tengah kalimat bukan "gak"
+  tok.forEach((t, i) => { if (/^(?:tidak|tdk)$/.test(kata[t.a].k) && i < tok.length - 1 && !/^(?:atau|apa)$/.test(tok[i - 1]?.k ?? "")) t.k = "tidak"; });
   for (const [p, g] of UNGKAPAN) tok = gabungkan(tok, p, g);
   const buka = tok.map((t) => t.k).join(" ").match(PEMBUKA)?.[0].trim() ?? "";
   // "kita utang berapa": kitanya pelaku, bukan pembuka, jadi hanya dibuang bila diikuti ajakan
