@@ -208,6 +208,8 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Nomor dokumen pembayaran dan nomor jurnal otomatis diambil sesudah mengunci awalannya, jadi dua pembayaran sah yang bersamaan tidak lagi gagal karena bentrok nomor.
 - Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
 - Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
+- `periksaSinkron` menandai piutang atau utang tidak sinkron bila ada faktur yang dibayar atau diretur melebihi totalnya, atau faktur belum sah yang punya pembayaran atau retur, walaupun jumlah keseluruhannya cocok dengan buku besar. Nomor fakturnya tampil di halaman Integritas.
+- Retur atas faktur yang sudah lunas tetap boleh dan membuat sisa faktur itu negatif: nilainya kelebihan bayar milik pelanggan atau tagihan kita ke pemasok. Itu tidak dianggap salah catat, jadi tidak menandai tidak sinkron.
 
 ## 9. Yang sengaja belum dibuat
 

@@ -1,9 +1,9 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
-import { D, type Desimal } from "@/lib/uang";
+import { D, format, type Desimal } from "@/lib/uang";
 import { akunKeuanganProyek } from "@/lib/keuanganProyek";
 
-export type Perbandingan = { bukuBesar: Desimal; dokumen: Desimal; selisih: Desimal; sinkron: boolean };
+export type Perbandingan = { bukuBesar: Desimal; dokumen: Desimal; selisih: Desimal; sinkron: boolean; masalah?: string[] };
 export type HasilSinkron = {
   pemetaanAda: boolean;
   seimbang: boolean;
@@ -19,20 +19,54 @@ export type HasilSinkron = {
 };
 
 const TOLERANSI = D(1);
+const nm = (nama: string) => Prisma.raw(`"${nama}"`);
 
 function banding(bukuBesar: Desimal, dokumen: Desimal): Perbandingan {
   const selisih = bukuBesar.minus(dokumen);
   return { bukuBesar, dokumen, selisih, sinkron: selisih.abs().lte(TOLERANSI) };
 }
 
+function denganMasalah(hasil: Perbandingan, masalah: string[]): Perbandingan {
+  return masalah.length ? { ...hasil, sinkron: false, masalah } : hasil;
+}
+
 type Jumlah = { nilai: Desimal | number | null }[];
 const satu = (r: Jumlah) => D(r[0]?.nilai ?? 0);
+
+const TAGIHAN = {
+  jual: { faktur: "FakturPenjualan", bayar: "PenerimaanPenjualan", retur: "ReturPenjualan", uangMuka: Prisma.sql`f."uangMuka"` },
+  beli: { faktur: "FakturPembelian", bayar: "PembayaranPembelian", retur: "ReturPembelian", uangMuka: Prisma.sql`0` },
+} as const;
+
+export async function periksaTagihanPerDokumen(klien: PrismaClient | Prisma.TransactionClient, sisi: keyof typeof TAGIHAN, perusahaanId?: string): Promise<string[]> {
+  const t = TAGIHAN[sisi];
+  const baris = await klien.$queryRaw<{ nomor: string; sah: boolean; lebih: Desimal; bayar: Desimal; retur: Desimal }[]>`
+    WITH d AS (
+      SELECT f."nomor", f."total", ${t.uangMuka} AS "uangMuka",
+             (f."statusPersetujuan" = 'DISETUJUI' AND f."status" <> 'DIBATALKAN') AS sah,
+             COALESCE(b.jumlah, 0) AS bayar, COALESCE(r.jumlah, 0) AS retur, COALESCE(r2.jumlah, 0) AS "returSebelumBayar"
+        FROM ${nm(t.faktur)} f
+        LEFT JOIN (SELECT "fakturId", SUM("jumlah" + "potonganPajak") AS jumlah, MAX("tanggal") AS akhir FROM ${nm(t.bayar)} GROUP BY 1) b ON b."fakturId" = f."id"
+        LEFT JOIN (SELECT "fakturId", SUM("total") AS jumlah FROM ${nm(t.retur)} GROUP BY 1) r ON r."fakturId" = f."id"
+        LEFT JOIN LATERAL (SELECT SUM(x."total") AS jumlah FROM ${nm(t.retur)} x WHERE x."fakturId" = f."id" AND x."tanggal" <= b.akhir) r2 ON TRUE
+       ${perusahaanId ? Prisma.sql`WHERE f."perusahaanId" = ${perusahaanId}` : Prisma.empty}
+    ), h AS (
+      SELECT *, GREATEST("uangMuka" + bayar + "returSebelumBayar" - "total", "uangMuka" - "total", retur - "total") AS lebih FROM d
+    )
+    SELECT "nomor", sah, lebih, bayar, retur FROM h
+     WHERE lebih > 0 OR (NOT sah AND (bayar > 0 OR retur > 0))
+     ORDER BY "nomor" LIMIT 20`;
+  return baris.map((b) =>
+    b.sah ? `${b.nomor} dibayar atau diretur melebihi totalnya sebesar ${format(b.lebih)}` : `${b.nomor} belum sah tetapi punya ${D(b.bayar).gt(0) ? `pembayaran ${format(b.bayar)}` : `retur ${format(b.retur)}`}`,
+  );
+}
 
 export async function periksaSinkron(klien: PrismaClient = db, opsi: { perusahaanId?: string } = {}): Promise<HasilSinkron> {
   const p = opsi.perusahaanId || undefined;
   const saringJurnal = p ? { jurnal: { perusahaanId: p } } : {};
   const saringDok = p ? { perusahaanId: p } : {};
   const milikBarang = p ? Prisma.sql` AND b."perusahaanId" = ${p}` : Prisma.empty;
+  const [masalahPiutang, masalahHutang] = await Promise.all([periksaTagihanPerDokumen(klien, "jual", p), periksaTagihanPerDokumen(klien, "beli", p)]);
   const [pemetaan, total, akunPersediaanBarang, nilaiStokRaw, nilaiRusakRaw, fakturJual, terimaJual, returJual, fakturBeli, bayarBeli, returBeli, belumDitagihRaw, terkirimRaw, uangMukaAgg, akunMitra, talanganAgg, modalMitraAgg] = await Promise.all([
     klien.pemetaanAkun.findUnique({ where: { id: "default" } }),
     p ? klien.barisJurnal.aggregate({ where: saringJurnal, _sum: { debit: true, kredit: true } }) : klien.barisJurnal.aggregate({ _sum: { debit: true, kredit: true } }),
@@ -72,7 +106,7 @@ export async function periksaSinkron(klien: PrismaClient = db, opsi: { perusahaa
   const nol = D(0);
   const kosong = banding(nol, nol);
   if (!pemetaan) {
-    return { pemetaanAda: false, seimbang: totalDebit.equals(totalKredit), totalDebit, totalKredit, persediaan: kosong, piutang: kosong, hutang: kosong, barangBelumDitagih: kosong, barangTerkirim: kosong, uangMuka: kosong, hutangMitra: kosong };
+    return { pemetaanAda: false, seimbang: totalDebit.equals(totalKredit), totalDebit, totalKredit, persediaan: kosong, piutang: denganMasalah(kosong, masalahPiutang), hutang: denganMasalah(kosong, masalahHutang), barangBelumDitagih: kosong, barangTerkirim: kosong, uangMuka: kosong, hutangMitra: kosong };
   }
 
   const akunPersediaan = [...new Set([pemetaan.persediaanId, ...akunPersediaanBarang.map((b) => b.akunPersediaanId!)])];
@@ -94,9 +128,9 @@ export async function periksaSinkron(klien: PrismaClient = db, opsi: { perusahaa
 
   const persediaan = banding(saldo(akunPersediaan, true), satu(nilaiStokRaw).plus(satu(nilaiRusakRaw)));
   const sisaPiutang = D(fakturJual._sum.total ?? 0).minus(fakturJual._sum.uangMuka ?? 0).minus(terimaJual._sum.jumlah ?? 0).minus(terimaJual._sum.potonganPajak ?? 0).minus(returJual._sum.total ?? 0);
-  const piutang = banding(saldo([pemetaan.piutangUsahaId], true), sisaPiutang);
+  const piutang = denganMasalah(banding(saldo([pemetaan.piutangUsahaId], true), sisaPiutang), masalahPiutang);
   const sisaHutang = D(fakturBeli._sum.total ?? 0).minus(bayarBeli._sum.jumlah ?? 0).minus(bayarBeli._sum.potonganPajak ?? 0).minus(returBeli._sum.total ?? 0);
-  const hutang = banding(saldo([pemetaan.utangUsahaId], false), sisaHutang);
+  const hutang = denganMasalah(banding(saldo([pemetaan.utangUsahaId], false), sisaHutang), masalahHutang);
   const barangBelumDitagih = pemetaan.barangBelumDitagihId ? banding(saldo([pemetaan.barangBelumDitagihId], false), satu(belumDitagihRaw)) : kosong;
   const barangTerkirim = pemetaan.barangTerkirimId ? banding(saldo([pemetaan.barangTerkirimId], true), satu(terkirimRaw)) : kosong;
   const nilaiUangMuka = D(uangMukaAgg._sum.jumlah ?? 0).minus(uangMukaAgg._sum.jumlahDipakai ?? 0);
@@ -173,8 +207,6 @@ export type KodeKonsistensi =
   | "BERKAS_ENTITAS"
   | "KOP_DOKUMEN";
 export type HasilKonsistensi = { konsisten: boolean; total: number; rincian: { kode: KodeKonsistensi; label: string; jumlah: number }[] };
-
-const nm = (nama: string) => Prisma.raw(`"${nama}"`);
 
 const bedaInduk = (t: string, fk: string, ti: string, kp = "perusahaanId", kpAnak = "perusahaanId") =>
   Prisma.sql`SELECT COUNT(*) FROM ${nm(t)} a JOIN ${nm(ti)} b ON b."id" = a.${nm(fk)} WHERE a.${nm(kpAnak)} <> b.${nm(kp)}`;
