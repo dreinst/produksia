@@ -619,14 +619,22 @@ type Warisan = Cakupan & Pick<Konteks, "dasar">;
 const AWALAN_SUSULAN = /^(?:(?:kalau|terus|dan|yang|untuk|di|punya|khusus) )+/;
 /** Alat yang menjawab tentang benda atau dokumen, tidak tentang keuangan perusahaan. */
 const TENTANG_BENDA: ReadonlySet<string> = new Set(["stok", "vendor_barang", "rancangan", "menunggu_persetujuan"]);
+const setahun = (p: PeriodeData) => p.dari.endsWith("-01-01") && p.sampai.slice(5) > "01-31";
 /** "kalau bulan lalu?", "kalau SMARA?", "per bulan?", "terkecil?": mengubah satu hal, selebihnya sama dengan pertanyaan sebelumnya. */
-function gantiSatuHal(x: Kalimat, w: Waktu, lalu: Warisan): { c: Panggilan; w: Waktu } | null {
+function gantiSatuHal(x: Kalimat, w: Waktu, lalu: Warisan, kini: string): { c: Panggilan; w: Waktu } | null {
   const c: Panggilan = { ...lalu.panggilan }, awalan = x.s.match(AWALAN_SUSULAN)?.[0] ?? "", inti = x.s.slice(awalan.length).replace(/(?: (?:gimana|berapa|saja))+$/, "");
   const lama = waktuDari(lalu.periode), baru = w.periode.length ? w : lama, sendiri = !!lalu.panggilan.cari;
   if (inti === "sekarang") return SIFAT[c.alat].waktu === "titik" && c.fokus !== "akan_jatuh_tempo" && c.bagi !== "bulan" && lama.periode.length ? { c: { ...c, banding: "tidak" }, w: waktuDari([]) } : null;
   if (/^dibanding(?: dengan)? W$/.test(inti)) {
     // "bulan lalu" sesudah "laba oktober" bisa September atau November; yang ditawarkan menurut hari ini, dan tombolnya menulis bulannya
-    const [p] = lama.periode, q = w.periode.length === 2 ? w : { ...w, sisa: w.sisa.filter((y) => y !== w.periode[0]?.label), periode: [p, ...w.periode].filter(Boolean).sort((a, b) => (a.dari < b.dari ? -1 : 1)) };
+    const [p] = lama.periode;
+    // "dibanding tahun lalu?" sesudah satu bulan: bulan yang sama setahun sebelumnya. Rentang lain tidak punya padanan yang pasti
+    if (p && w.periode.length === 1 && setahun(w.periode[0]) && !setahun(p)) {
+      const akhirBulan = new Date(Date.UTC(Number(p.dari.slice(0, 4)), Number(p.dari.slice(5, 7)), 0)).toISOString().slice(0, 10), sama = periodeSebelum(p, "tahun_sebelumnya", kini);
+      if (!p.dari.endsWith("-01") || (p.sampai !== akhirBulan && !(p.sampai === kini && kini <= akhirBulan)) || sama.dari.slice(0, 4) !== w.periode[0].dari.slice(0, 4)) return null;
+      w = { ...w, sisa: w.sisa.filter((y) => y !== w.periode[0].label), periode: waktuDari([sama]).periode };
+    }
+    const q = w.periode.length === 2 ? w : { ...w, sisa: w.sisa.filter((y) => y !== w.periode[0]?.label), periode: [p, ...w.periode].filter(Boolean).sort((a, b) => (a.dari < b.dari ? -1 : 1)) };
     return c.daftar || c.bagi !== "tidak" || c.banding !== "tidak" || lama.periode.length !== 1 || q.periode.length !== 2 || q.sisa.length || q.periode[0].dari === q.periode[1].dari || SIFAT[c.alat].waktu === "kini" || c.fokus === "akan_jatuh_tempo" ? null : { c, w: q };
   }
   if (w.sisa.length || w.periode.length > 1 || w.banding !== "tidak") return null;
@@ -782,7 +790,7 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
     for (const q of semua) {
       if (g.berWaktu && q.panggilan.fokus === "jatuh_tempo" && semua.some((y) => y.panggilan.fokus === "akan_jatuh_tempo")) continue;
       if ((waktuItu === "bulan" && !(q.periode.length === 1 && q.periode[0].dari.slice(0, 7) === q.periode[0].sampai.slice(0, 7))) || (waktuItu === "tahun" && !q.periode.every((p) => /-01-01$/.test(p.dari)))) continue;
-      const l: Warisan = { ...q, dasar }, v = bacaWaktu(tanya, kini, l.periode.at(-1)), xv = saring(seragamkan(v, pt), pakai), rv = bacaRujukan(xv, v, q.panggilan.cari ? jenisCari(q.panggilan) : undefined), satu = q.tanpaUkuran || rv.jenis.length ? null : gantiSatuHal(rv.x, v, l);
+      const l: Warisan = { ...q, dasar }, v = bacaWaktu(tanya, kini, l.periode.at(-1)), xv = saring(seragamkan(v, pt), pakai), rv = bacaRujukan(xv, v, q.panggilan.cari ? jenisCari(q.panggilan) : undefined), satu = q.tanpaUkuran || rv.jenis.length ? null : gantiSatuHal(rv.x, v, l, kini);
       if (satu?.c.antara) satu.c.antara = satu.c.antara.map((p) => (p === "aktif" ? (h.aktif ?? "") : p));
       let calon: Calon[] = [];
       if (satu) { if (!satu.c.antara || (new Set(satu.c.antara).size === satu.c.antara.length && !satu.c.antara.some((p) => !p || p === "semua"))) calon = (satu.c.fokus === "akan_jatuh_tempo" ? terdekat(satu.w, kini) : [satu.w]).map((y) => ({ c: satu.c, nama: [], w: y })); }
