@@ -193,6 +193,15 @@ async function utama() {
     if (!tombol) assert.ok(!h.pilihan && /Rp/.test(h.teks), `${dulu} >> ${kalimat} harus langsung: ${h.teks}`);
     else { assert.ok(!/Rp/.test(h.teks) && label.length === tombol.length, `${dulu} >> ${kalimat}: ${h.teks} ${label}`); tombol.forEach((p, i) => assert.match(label[i], p)); }
   }
+  // proyek yang baru punya penawaran: laba dan nilai kontrak memakai angka yang sama
+  const PROYEK_TAWAR = "uji-leo-tawar", hapusTawar = async () => { await db.penawaranPenjualan.deleteMany({ where: { id: PROYEK_TAWAR } }); await db.proyek.deleteMany({ where: { id: PROYEK_TAWAR } }); };
+  await hapusTawar();
+  try {
+    await db.proyek.create({ data: { id: PROYEK_TAWAR, kode: "UJI-TAWAR", nama: "Zirkon Pekan Raya", perusahaanId: "smara", status: "BERJALAN" } });
+    await db.penawaranPenjualan.create({ data: { id: PROYEK_TAWAR, nomor: "UJI-TAWAR", tanggal: new Date("2026-11-20T03:00:00Z"), status: "DRAF", total: 41500000, proyekId: PROYEK_TAWAR, perusahaanId: "smara", pelangganId: (await db.pelanggan.findFirstOrThrow()).id } });
+    for (const [k, p] of [["nilai kontrak Zirkon Pekan Raya", /: Rp 41\.500\.000/], ["laba acara Zirkon Pekan Raya", /Nilai kontrak Rp 41\.500\.000[\s\S]*penawaran/]] as [string, RegExp][]) assert.match((await tanya("PEMILIK", k, { sesi: baruSaja(`tawar-${k}`) })).teks, p);
+  } finally { await hapusTawar(); }
+
   for (const [dulu, susulan, harap] of [
     ["laba SMARA november 2026", "omzetnya?", /^Pendapatan akrual SMARA, 1 sampai 30 November 2026/], ["laba acara Kirana Expo", "biayanya?", /Kirana Expo.*Rp 95\.000\.000/], ["", "omzetnya?", /^(?!.*Rp)/], ["laba acara Kirana Expo", "stoknya?", /belum lengkap/],
     ["", "siapa utang terbesar kita", /^Utang terbesar/], ["", "siapa utang terbesar ke kita", /^Piutang terbesar/], ["", "utang ke kita berapa", /^Piutang /], ["", "utang kita berapa", /^Utang /],
