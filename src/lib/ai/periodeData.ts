@@ -44,9 +44,32 @@ const bulanPenuh = (t: number, b: number, kini: string, sampaiB = b) => {
 };
 export const tahunPenuh = (t: number, kini: string) => rentang(`${t}-01-01`, `${t}-12-31`, kini);
 
+const geserBulan = (iso: string, n: number) => {
+  const [t, b, h] = pecah(iso), awal = new Date(Date.UTC(t, b - 1 + n, 1)), habis = akhirBulan(awal.getUTCFullYear(), awal.getUTCMonth() + 1);
+  return `${isoUtc(awal).slice(0, 8)}${dua(h === akhirBulan(t, b) ? habis : Math.min(h, habis))}`;
+};
+const jarakHari = (a: string, b: string) => Math.round((utc(b).getTime() - utc(a).getTime()) / 86_400_000);
+
+export function samaTanggal(lama: PeriodeData, baru: PeriodeData, kini: string): PeriodeData {
+  if (!baru.penuh || lama.penuh || lama.dari >= baru.dari) return lama;
+  const [t, b, h] = pecah(lama.dari), [t2, b2, h2] = pecah(baru.dari), n = (t2 - t) * 12 + b2 - b;
+  const sampai = h === h2 && lama.sampai === geserBulan(baru.penuh, -n) ? geserBulan(baru.sampai, -n)
+    : jarakHari(lama.dari, lama.sampai) === jarakHari(baru.dari, baru.penuh) ? geserHari(lama.dari, jarakHari(baru.dari, baru.sampai)) : lama.sampai;
+  return sampai >= lama.sampai ? lama : { ...lama, ...rentang(lama.dari, sampai, kini) };
+}
+export const sandingkan = <T extends PeriodeData>(xs: T[], kini: string): T[] => {
+  const baru = xs.find((x) => x.penuh);
+  return baru ? xs.map((x) => ({ ...x, ...samaTanggal(x, baru, kini) })) : xs;
+};
+
 /** Rentang yang sama satu bulan atau satu tahun sebelumnya. Bulan utuh tetap bulan utuh. */
 export function periodeSebelum(p: PeriodeData, cara: "sebelumnya" | "tahun_sebelumnya", kini: string): PeriodeData {
   const [t, b, h] = pecah(p.dari), [t2, b2, h2] = pecah(p.sampai);
+  if (p.penuh && cara === "sebelumnya") {
+    const [t3, b3, h3] = pecah(p.penuh), n = (t3 - t) * 12 + b3 - b + 1, hari = jarakHari(p.dari, p.penuh) + 1;
+    const mundur = h === 1 && h3 === akhirBulan(t3, b3) ? (b === 1 && n > 6 ? 12 : n) : 0;
+    return samaTanggal(mundur ? rentang(geserBulan(p.dari, -mundur).slice(0, 8) + "01", geserBulan(p.penuh, -mundur), kini) : rentang(geserHari(p.dari, -hari), geserHari(p.dari, -1), kini), p, kini);
+  }
   if (cara === "tahun_sebelumnya" || (b === 1 && h === 1 && (b2 - b > 2 || t2 > t))) return rentang(`${t - 1}-${dua(b)}-${dua(Math.min(h, akhirBulan(t - 1, b)))}`, `${t2 - 1}-${dua(b2)}-${dua(h2 === akhirBulan(t2, b2) ? akhirBulan(t2 - 1, b2) : Math.min(h2, akhirBulan(t2 - 1, b2)))}`, kini);
   if (h === 1) {
     const n = (t2 - t) * 12 + b2 - b + 1, awal = new Date(Date.UTC(t, b - 1 - n, 1)), ujung = new Date(Date.UTC(t2, b2 - 1 - n, 1)), habis = akhirBulan(ujung.getUTCFullYear(), ujung.getUTCMonth() + 1);
@@ -435,7 +458,8 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData, dalam
   if (dibandingkan && hasil.length > 1 && hasil.every((r) => r.w.dari === hasil[0].w.dari && r.w.sampai === hasil[0].w.sampai)) { const p = hasil[0].w; sisa.push(p.label); calon.push([periodeSebelum(p, "sebelumnya", kini), p]); }
   hasil.forEach((r, i) => { if (i && !dibandingkan && !k.slice(hasil[i - 1].ujung, r.mulai).some((x) => SAMBUNG.test(x))) sisa.push(r.w.label); });
   const unik = hasil.map((r) => r.w).filter((p, i, xs) => xs.findIndex((y) => y.dari === p.dari && y.sampai === p.sampai) === i).sort((x, y) => (x.dari < y.dari ? -1 : x.dari > y.dari ? 1 : x.sampai < y.sampai ? -1 : 1));
-  return { periode: unik, sisa, banding, ...(calon.length ? { calon } : {}), kata: k.map((x, i) => ({ k: x, pakai: pakai.has(i) })) };
+  const pasang = <T extends PeriodeData>(xs: T[]) => (dibandingkan ? sandingkan(xs, kini) : xs);
+  return { periode: pasang(unik), sisa, banding, ...(calon.length ? { calon: calon.map(pasang) } : {}), kata: k.map((x, i) => ({ k: x, pakai: pakai.has(i) })) };
 }
 
 /** Semua periode yang disebut, dari yang paling lama. Kosong bila tidak ada yang disebut. */

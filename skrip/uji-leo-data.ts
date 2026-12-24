@@ -100,7 +100,7 @@ async function utama() {
     // angka tanggal yang diikuti "bulan lalu" adalah tanggal di bulan itu
     ["laba tanggal 1 sampai 10 bulan lalu", "2026-11-01..2026-11-10"], ["laba tgl 20-25 bulan lalu", "2026-11-20..2026-11-25"], ["laba tanggal 5 bulan ini", "2026-12-05..2026-12-05"], ["laba tgl 1-15 bulan november 2026", "2026-11-01..2026-11-15"], ["laba setahun ini", "2026-01-01..2026-12-24"], ["laba Q-3 2025", "2025-07-01..2025-09-30"],
     // yang dibandingkan adalah A dan B
-    ["laba naik berapa dari oktober ke november 2026", "2026-10-01..2026-10-31", "2026-11-01..2026-11-30"], ["laba nov 2025 vs 2026", "2025-11-01..2025-11-30", "2026-11-01..2026-11-30"], ["omzet naik gak dari bulan lalu", "2026-11-01..2026-11-30", "2026-12-01..2026-12-24"], ["laba turun berapa dari 2024 ke 2025", "2024-01-01..2024-12-31", "2025-01-01..2025-12-31"], ["laba agustus sampai oktober 2026", "2026-08-01..2026-10-31"],
+    ["laba naik berapa dari oktober ke november 2026", "2026-10-01..2026-10-31", "2026-11-01..2026-11-30"], ["laba nov 2025 vs 2026", "2025-11-01..2025-11-30", "2026-11-01..2026-11-30"], ["omzet naik gak dari bulan lalu", "2026-11-01..2026-11-24", "2026-12-01..2026-12-24"], ["laba turun berapa dari 2024 ke 2025", "2024-01-01..2024-12-31", "2025-01-01..2025-12-31"], ["laba agustus sampai oktober 2026", "2026-08-01..2026-10-31"],
     ["laba 30 november 2026", "2026-11-30..2026-11-30"], ["laba februari 2024", "2024-02-01..2024-02-29"], ["laba"],
   ];
   for (const [tanya, ...harap] of TERBACA) {
@@ -184,7 +184,8 @@ async function utama() {
     ["laba acara Kirana Expo", "klien sudah bayar berapa", [...(TAHUN_BARU ? [] : [/^Uang yang diterima dari klien/]), /^Sudah diterima proyek Kirana Expo/]], ["laba oktober 2026", "laba SMARA berapa", [...(TAHUN_BARU ? [] : [/SMARA, 1 Januari/]), /SMARA, 1 sampai 31 Oktober 2026/]],
     ["laba november 2026", "laba november 2026 berapa", null], ["laba november 2026", "saldo kas sekarang berapa", null],
     ["laba SMARA november 2026", "dibanding tahun lalu?", TAHUN_BARU ? [] : [/SMARA, 1 sampai 30 November 2025 dibanding 1 sampai 30 November 2026/]], ...([["laba oktober sampai november 2026", "1 Oktober", "30 November"], ["laba semester 1 2026", "1 Januari", "30 Juni"], ["omzet kuartal 1 2026", "1 Januari", "31 Maret"], ["laba januari sampai november 2026", "1 Januari", "30 November"]] as const).map(([dulu, awal, akhir]) => [dulu, "dibanding tahun lalu?", TAHUN_BARU ? [] : [new RegExp(`${awal} sampai ${akhir} 2025 dibanding ${awal} sampai ${akhir} 2026`)]] as [string, string, RegExp[]]),
-    ["laba tahun ini", "dibanding tahun lalu?", TAHUN_BARU ? [/, 1 Januari 2026 dibanding 1 Januari 2027/] : [new RegExp(`1 Januari sampai (\\d+ Desember) 2025 dibanding 1 Januari sampai \\1 2026`)]], ["laba 2024", "dibanding 2025?", [/1 Januari sampai 31 Desember 2024 dibanding 1 Januari sampai 31 Desember 2025/]], ["laba 2025", "dibanding tahun ini?", []],
+    ["laba tahun ini", "dibanding tahun lalu?", TAHUN_BARU ? [/, 1 Januari 2026 dibanding 1 Januari 2027/] : [new RegExp(`1 Januari sampai (\\d+ Desember) 2025 dibanding 1 Januari sampai \\1 2026`)]], ["laba 2024", "dibanding 2025?", [/1 Januari sampai 31 Desember 2024 dibanding 1 Januari sampai 31 Desember 2025/]], ["laba 2025", "dibanding tahun ini?", TAHUN_BARU ? [] : [/1 Januari sampai (\d+ Desember) 2025 dibanding 1 Januari sampai \1 2026/]],
+    ...(TAHUN_BARU ? [] : [["laba bulan ini", "dibanding bulan lalu?", [/1 sampai (\d+) November 2026 dibanding 1 sampai \1 Desember 2026/]]] as [string, string, RegExp[]][]),
   ] as [string, string, RegExp[] | null][]) {
     const sesi = baruSaja(`uji-cakupan-${dulu}-${kalimat}`);
     await tanya("PEMILIK", dulu, { sesi });

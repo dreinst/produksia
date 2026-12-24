@@ -25,7 +25,17 @@ Leo hanya menulis angka bila seluruh kalimat cocok dengan satu bentuk terdaftar 
 - Susulan seperti "omzetnya?" atau "kalau oktober?" tidak pernah langsung dijawab angka. Tombolnya berisi pertanyaan lengkap.
 - Kalimat utuh yang tidak menyebut perusahaan, acara, atau waktu mendapat tombol cakupan bawaan dan cakupan tadi bila keduanya berbeda. Bila sama, dijawab langsung.
 - "klien sudah bayar berapa" sesudah satu acara juga menawarkan uang yang sudah diterima dari acara itu.
-- "dibanding tahun lalu?" membandingkan rentang yang sama di tahun lalu: bulan, kuartal, semester, atau rentang lain di dalam satu tahun. Tahun berjalan dibandingkan sampai tanggal yang sama. Setahun penuh tidak pernah dibandingkan dengan sebagian tahun, jadi "dibanding tahun ini?" sesudah laba 2025 ditolak. Tahun lalu dihitung dari hari ini, jadi pada Januari 2027 susulan itu ditolak sesudah pertanyaan tentang November 2026.
+- "dibanding tahun lalu?" membandingkan rentang yang sama di tahun lalu: bulan, kuartal, semester, atau rentang lain di dalam satu tahun. Tahun berjalan dibandingkan sampai tanggal yang sama. "dibanding tahun ini?" sesudah laba 2025 juga memakai tanggal yang sama di kedua tahun. Tahun lalu dihitung dari hari ini, jadi pada Januari 2027 susulan itu ditolak sesudah pertanyaan tentang November 2026.
+
+## Perbandingan dengan periode yang masih berjalan
+
+- Bila salah satu periodenya belum selesai (tahun, semester, kuartal, bulan, atau minggu), periode lawannya dipotong di tanggal yang sama. Pada 25 Desember 2026, "laba tahun ini dibanding tahun lalu" dan "laba 2026 dibanding 2025" sama-sama memakai 1 Januari sampai 25 Desember. Kedua rentangnya ditulis di jawaban.
+- Bila kedua periodenya sudah selesai, keduanya utuh: "laba 2025 dibanding 2024". Hari terakhir suatu periode dihitung sudah selesai, jadi pada 31 Desember Desember dibandingkan dengan November penuh.
+- Akhir bulan dipasangkan dengan akhir bulan. Pada 28 Februari 2027, "kuartal ini dibanding kuartal lalu" memakai 1 Januari sampai 28 Februari lawan 1 Oktober sampai 30 November. Tanggal yang tidak ada di bulan lawannya memakai hari terakhir bulan itu. Minggu dipasangkan menurut harinya.
+- "Naik atau turun" tanpa menyebut lawannya memakai periode sejenis tepat sebelumnya: minggu lalu, bulan lalu, kuartal lalu, semester lalu, atau tahun lalu.
+- Saldo kas, piutang, dan utang dibandingkan menurut posisinya di tanggal yang sama, misalnya 25 Desember 2026 lawan 25 November 2026.
+- "laba november dan desember 2026" meminta dua angka, bukan perbandingan. Keduanya ditulis utuh, dan selama Desember belum selesai Leo tidak menulis naik atau turun.
+- Ujinya `skrip/uji-tanggal-sama-leo-data.ts`: 96 kalimat per perusahaan, nilainya dihitung ulang dengan SQL sendiri. Rentang acuannya ditulis untuk `JAM_UJI` 25 dan 31 Desember 2026, 1 Januari, 28 Februari, dan 31 Maret 2027.
 
 ## Tombol
 
