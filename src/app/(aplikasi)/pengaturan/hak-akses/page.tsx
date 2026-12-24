@@ -75,7 +75,6 @@ export default async function HalamanHakAkses() {
                   {PERAN_DAPAT_DIATUR.map((p) => (
                     <th key={p} className="text-center border-l border-slate-200">
                       {LABEL_PERAN[p]}
-                      {/* Penanda: peran ini dirender lengkap, jadi kotak yang tidak dicentang berarti dicabut. */}
                       <input type="hidden" name="peranDirender" value={p} />
                     </th>
                   ))}

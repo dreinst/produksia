@@ -18,7 +18,7 @@ export default async function HalamanProfil() {
         <div className="kartu space-y-4">
           <div className="flex items-center gap-4">
             {foto ? (
-              // eslint-disable-next-line @next/next/no-img-element -- foto privat dari API berhak akses, bukan aset statis
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={`/api/foto/${foto.id}`} alt="" className="w-14 h-14 rounded-full object-cover border" />
             ) : (
               <span className="w-14 h-14 rounded-full bg-navy text-white flex items-center justify-center font-heading font-bold text-lg">

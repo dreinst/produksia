@@ -1,10 +1,6 @@
 import { randomBytes, scrypt as scryptDenganCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
-/*
- * Hash kata sandi memakai scrypt bawaan Node (tanpa pustaka luar), garam acak 16 byte per pengguna.
- * Dipisah dari otentikasi.ts supaya bisa dipakai skrip seed tanpa menyeret modul Next.js.
- */
 const scrypt = promisify(scryptDenganCallback) as (kataSandi: string, garam: Buffer, panjang: number) => Promise<Buffer>;
 
 export const PANJANG_KATA_SANDI_MINIMUM = 8;

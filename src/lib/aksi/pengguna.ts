@@ -17,7 +17,6 @@ function bacaTeks(dataFormulir: FormData, nama: string): string {
   return typeof nilai === "string" ? nilai.trim() : "";
 }
 
-/** `peranLama` = peran pengguna yang diubah; peran usang (Kasir) hanya boleh dipertahankan, tidak diberikan baru. */
 function bacaPeran(dataFormulir: FormData, peranLama?: PeranPengguna): PeranPengguna {
   const nilai = bacaTeks(dataFormulir, "peran") as PeranPengguna;
   if (!DAFTAR_PERAN.includes(nilai)) throw new Error("Peran tidak dikenal");
@@ -25,11 +24,6 @@ function bacaPeran(dataFormulir: FormData, peranLama?: PeranPengguna): PeranPeng
   return nilai;
 }
 
-/**
- * Peran tambahan dari formulir. undefined berarti formulir tidak mengirim isian peran tambahan (penanda
- * peranTambahanDikirim=1 tidak ada), jadi kolomnya tidak diubah. Nilai yang sama dengan peran utama dan
- * duplikat dibuang; hasilnya diurutkan supaya perbandingan perubahan stabil.
- */
 function bacaPeranTambahan(dataFormulir: FormData, peranUtama: PeranPengguna): PeranPengguna[] | undefined {
   if (dataFormulir.get("peranTambahanDikirim") !== "1") return undefined;
   const nilai = [...new Set(dataFormulir.getAll("peranTambahan").map(String))];
@@ -39,7 +33,6 @@ function bacaPeranTambahan(dataFormulir: FormData, peranUtama: PeranPengguna): P
   return (nilai as PeranPengguna[]).filter((p) => p !== peranUtama).sort();
 }
 
-/** Aturan siapa boleh menyentuh akun siapa: akun Superadmin/Pemilik hanya oleh Superadmin/Pemilik. */
 async function ambilSasaran(pelaku: PenggunaSesi, id: string) {
   const sasaran = await db.pengguna.findUnique({ where: { id } });
   if (!sasaran || !(await penggunaTercakup(pelaku, sasaran.id))) throw new Error("Pengguna tidak ditemukan");
@@ -67,7 +60,6 @@ export async function buatPengguna(dataFormulir: FormData) {
   const kataSandi = bacaTeks(dataFormulir, "kataSandi");
   const peran = bacaPeran(dataFormulir);
   const peranTambahan = bacaPeranTambahan(dataFormulir, peran) ?? [];
-  // Wajib untuk semua peran KECUALI Guest (tamu/pihak luar, tidak selalu punya WhatsApp terdaftar).
   const nomorTelepon = bacaNomorTelepon(bacaTeks(dataFormulir, "nomorTelepon"), peran !== "GUEST");
 
   if (!nama) throw new Error("Nama wajib diisi");
@@ -76,8 +68,6 @@ export async function buatPengguna(dataFormulir: FormData) {
   if (peranTertinggi(peran) && !peranTertinggi(pelaku.peran)) throw new Error("Hanya Superadmin atau Pemilik yang bisa membuat akun Superadmin/Pemilik");
   await pastikanNamaPenggunaBebas(namaPengguna);
 
-  // Pengguna baru tanpa baris akses = semua perusahaan; pelaku berakses terbatas hanya boleh membuat pengguna dengan
-  // akses seluas aksesnya sendiri (temuan tinjau T1 no. 1)
   const aksesPelaku = await idPerusahaanTerakses(pelaku);
   await db.pengguna.create({
     data: {
@@ -109,7 +99,7 @@ export async function ubahPengguna(id: string, dataFormulir: FormData) {
   if (peranTertinggi(sasaran.peran) && (!peranTertinggi(peran) || !aktif)) await pastikanMasihAdaPemilikAktif(sasaran.id);
 
   await db.pengguna.update({ where: { id }, data: { nama, namaPengguna, email, nomorTelepon, peran, aktif, ...(tambahan !== undefined ? { peranTambahan: tambahan } : {}) } });
-  if (!aktif || peran !== sasaran.peran || tambahanBerubah) await hapusSemuaSesiPengguna(id); // paksa masuk ulang dengan hak baru
+  if (!aktif || peran !== sasaran.peran || tambahanBerubah) await hapusSemuaSesiPengguna(id);
   revalidatePath(HALAMAN);
   revalidatePath(`${HALAMAN}/${id}`);
 }
@@ -122,7 +112,6 @@ export async function aturUlangKataSandi(id: string, dataFormulir: FormData) {
   if (galatKekuatan) throw new Error(galatKekuatan);
 
   await db.pengguna.update({ where: { id }, data: { kataSandiHash: await hashKataSandi(kataSandi) } });
-  // permintaan "lupa kata sandi" yang masih terbuka otomatis selesai
   await db.permintaanAturUlang.updateMany({ where: { penggunaId: id, status: { in: ["MENUNGGU", "TAUTAN"] } }, data: { status: "SELESAI", token: null, selesaiPada: new Date(), ditanganiOleh: pelaku.nama, ditanganiPada: new Date() } });
   if (id !== pelaku.id) await hapusSemuaSesiPengguna(id);
   revalidatePath(HALAMAN);
@@ -136,12 +125,10 @@ export async function hapusPengguna(id: string) {
 
   await db.$transaction([
     db.karyawan.updateMany({ where: { penggunaId: id }, data: { penggunaId: null } }),
-    db.pengguna.delete({ where: { id } }), // sesi ikut terhapus (onDelete: Cascade)
+    db.pengguna.delete({ where: { id } }),
   ]);
   revalidatePath(HALAMAN);
 }
-
-// ---------- Varian untuk <FormulirAksi> ----------
 
 export async function buatPenggunaFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => buatPengguna(dataFormulir));
@@ -152,12 +139,9 @@ export async function ubahPenggunaFormulir(id: string, _sebelumnya: StatusFormul
 export async function aturUlangKataSandiFormulir(id: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => aturUlangKataSandi(id, dataFormulir));
 }
-// Dipakai lewat .bind(null, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 export async function hapusPenggunaFormulir(id: string) {
   return jalankanFormulir(() => hapusPengguna(id));
 }
-
-// ---------- Permintaan atur ulang kata sandi (lupa kata sandi) ----------
 
 const UMUR_TAUTAN_MS = 24 * 60 * 60 * 1000;
 
@@ -170,7 +154,6 @@ async function ambilPermintaan(pelaku: PenggunaSesi, id: string) {
   return p;
 }
 
-/** Membuat tautan sekali pakai (berlaku 24 jam) untuk diberikan langsung ke pengguna (WhatsApp/telepon/lisan). */
 export async function buatTautanAturUlang(id: string) {
   const pelaku = await wajibHakAksi("pengguna.kelola");
   const p = await ambilPermintaan(pelaku, id);
@@ -186,7 +169,6 @@ export async function buatTautanAturUlang(id: string) {
   revalidatePath(HALAMAN);
 }
 
-/** Menolak/menutup permintaan tanpa mengubah kata sandi. */
 export async function tolakPermintaanAturUlang(id: string) {
   const pelaku = await wajibHakAksi("pengguna.kelola");
   const p = await ambilPermintaan(pelaku, id);
@@ -205,19 +187,12 @@ export async function tolakPermintaanAturUlangFormulir(id: string) {
   return jalankanFormulir(() => tolakPermintaanAturUlang(id));
 }
 
-/**
- * Akses perusahaan pengguna (AksesPerusahaan, brief integrasi 7.3). Minimal satu perusahaan; pengguna yang dicentang
- * semua perusahaan boleh memakai lingkup "Semua perusahaan" (bila perannya juga punya hak itu). Akses akun sendiri tidak
- * bisa diubah, sama dengan peran, supaya admin tidak mengunci dirinya sendiri.
- */
 export async function aturAksesPerusahaan(id: string, dataFormulir: FormData) {
   const pelaku = await wajibHakAksi("pengguna.kelola");
   const sasaran = await ambilSasaran(pelaku, id);
   if (sasaran.id === pelaku.id) throw new Error("Akses perusahaan akun sendiri tidak bisa diubah; minta Superadmin/Pemilik lain melakukannya");
   const isian = [...new Set(dataFormulir.getAll("perusahaanId").map(String).filter(Boolean))];
   if (isian.length === 0) throw new Error("Pilih minimal satu perusahaan");
-  // Pelaku hanya boleh memberi akses ke perusahaan yang ia akses sendiri (temuan tinjau T1 no. 1); sasaran yang aksesnya
-  // lebih luas dari pelaku sudah ditolak ambilSasaran
   const aksesPelaku = await idPerusahaanTerakses(pelaku);
   if (aksesPelaku && isian.some((p) => !aksesPelaku.includes(p))) throw new Error("Perusahaan tidak ditemukan");
   const dipilih = isian.sort();

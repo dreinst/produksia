@@ -14,14 +14,12 @@ export default async function HalamanPengguna() {
     select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, _count: { select: { sesi: true } } },
     orderBy: [{ peran: "asc" }, { nama: "asc" }],
   });
-  // peran usang (Kasir) tidak ditawarkan; dokumen penjualan dan nego harga cukup Admin
   const peranBolehDibuat = DAFTAR_PERAN.filter((p) => !peranUsang(p) && (!peranTertinggi(p) || peranTertinggi(saya.peran)));
   const semuaPermintaan = await db.permintaanAturUlang.findMany({
     where: { status: { in: ["MENUNGGU", "TAUTAN"] } },
     include: { pengguna: { select: { nama: true, namaPengguna: true, peran: true } } },
     orderBy: { dibuatPada: "asc" },
   });
-  // pengguna yang aksesnya lebih luas dari pengelola ini (dan permintaan atur ulangnya) tidak ditampilkan (temuan tinjau T1 no. 1)
   const tercakup = new Set((await Promise.all(semuaPengguna.map(async (p) => ((await penggunaTercakup(saya, p.id)) ? p.id : null)))).filter(Boolean));
   const daftarPengguna = semuaPengguna.filter((p) => tercakup.has(p.id));
   const permintaan = semuaPermintaan.filter((p) => tercakup.has(p.penggunaId));

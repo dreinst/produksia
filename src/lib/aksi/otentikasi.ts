@@ -25,7 +25,6 @@ function bacaTeks(dataFormulir: FormData, nama: string): string {
   return typeof nilai === "string" ? nilai.trim() : "";
 }
 
-/** Hanya izinkan tujuan di dalam situs ini (cegah open redirect). */
 function tujuanAman(nilai: string): string {
   return nilai.startsWith("/") && !nilai.startsWith("//") ? nilai : "/";
 }
@@ -35,12 +34,10 @@ export async function masuk(dataFormulir: FormData) {
   const kataSandi = bacaTeks(dataFormulir, "kataSandi");
   if (!namaPengguna || !kataSandi) throw new Error("Nama pengguna dan kata sandi wajib diisi");
 
-  // Batasi laju: tolak lebih awal bila akun/IP terkunci karena terlalu banyak percobaan gagal (anti brute-force).
   const ip = await bacaIpKlien();
   await pastikanBolehCoba(namaPengguna, ip);
 
   const pengguna = await db.pengguna.findUnique({ where: { namaPengguna } });
-  // Tetap hitung hash walau akun tidak ada, supaya lama respons tidak membocorkan keberadaan akun
   const cocok = pengguna
     ? await verifikasiKataSandi(kataSandi, pengguna.kataSandiHash)
     : (await hashKataSandi(kataSandi), false);
@@ -52,7 +49,6 @@ export async function masuk(dataFormulir: FormData) {
 
   await resetPercobaanMasuk(namaPengguna);
   await buatSesi(pengguna.id);
-  // Catatan masuk modul auth (D7 §3.7.3); galatnya ditangkap catatMasuk sehingga tidak menggagalkan masuk
   await catatMasuk(db, pengguna);
   redirect(tujuanAman(bacaTeks(dataFormulir, "kembali")));
 }
@@ -66,8 +62,6 @@ export async function keluar() {
   redirect("/masuk");
 }
 
-/** Dipakai sekali saat basis data belum punya pengguna sama sekali (pemasangan awal). */
-/** Bandingkan dua string dengan waktu tetap (cegah timing attack pada kunci pemasangan). */
 function samaAman(a: string, b: string): boolean {
   const ba = Buffer.from(a), bb = Buffer.from(b);
   if (ba.length !== bb.length) return false;
@@ -77,10 +71,7 @@ function samaAman(a: string, b: string): boolean {
 export async function buatPemilikPertama(dataFormulir: FormData) {
   if ((await db.pengguna.count()) > 0) throw new Error("Akun pemilik sudah ada. Silakan masuk.");
 
-  // Cegah perebutan akun: di produksi, membuat Pemilik pertama wajib memakai KUNCI_PEMASANGAN dari server.
-  // Basis data kosong yang terekspos internet tidak bisa direbut anonim. Setel env di server, buat akun, lalu hapus env-nya.
   if (process.env.NODE_ENV === "production") {
-    // trim kedua sisi: spasi/baris-baru tak sengaja (di env server maupun tempelan pengguna) tidak boleh menggagalkan kunci
     const kunciServer = (process.env.KUNCI_PEMASANGAN ?? "").trim();
     if (!kunciServer) throw new Error("Pemasangan awal dinonaktifkan. Minta admin server menyetel KUNCI_PEMASANGAN, lalu muat ulang.");
     const kunciKirim = String(dataFormulir.get("kunciPemasangan") ?? "").trim();
@@ -124,7 +115,6 @@ export async function gantiKataSandi(dataFormulir: FormData) {
   if (baru === lama) throw new Error("Kata sandi baru harus berbeda dari yang lama");
 
   await db.pengguna.update({ where: { id: saya.id }, data: { kataSandiHash: await hashKataSandi(baru) } });
-  // Keluarkan semua perangkat lain, lalu buat sesi baru untuk perangkat ini
   await hapusSemuaSesiPengguna(saya.id);
   await buatSesi(saya.id);
 }
@@ -133,11 +123,6 @@ export async function gantiKataSandiFormulir(_sebelumnya: StatusFormulir, dataFo
   return jalankanFormulir(() => gantiKataSandi(dataFormulir));
 }
 
-/**
- * Foto profil: satu-satunya bidang profil yang boleh diubah SENDIRI oleh peran apa pun (termasuk
- * Kru/Guest). Nama, email, nomor WhatsApp, dan peran cuma bisa diubah Superadmin/Pemilik lewat
- * Pengaturan › Pengguna (src/lib/aksi/pengguna.ts) - lihat batasan di src/app/(aplikasi)/profil/page.tsx.
- */
 export async function ubahFotoProfil(dataFormulir: FormData) {
   const saya = await penggunaSaatIni();
   if (!saya) throw new Error("Sesi sudah berakhir. Silakan masuk kembali.");
@@ -165,13 +150,6 @@ export async function hapusFotoProfilFormulir() {
   return jalankanFormulir(() => hapusFotoProfil());
 }
 
-// ---------- Lupa kata sandi (tanpa email: ditangani Superadmin/Pemilik/Admin lewat tautan sekali pakai) ----------
-
-/**
- * Pengguna yang lupa kata sandi mengirim permintaan dari halaman masuk. Pesan yang tampil selalu sama
- * (tidak membocorkan apakah nama pengguna ada). Permintaan yang masih terbuka tidak digandakan.
- * Permintaan baru memberi tahu pemegang pengguna.kelola lewat lonceng (lihat beritahuPermintaanAturUlang).
- */
 export async function mintaAturUlang(dataFormulir: FormData) {
   const namaPengguna = bacaTeks(dataFormulir, "namaPengguna").toLowerCase();
   if (!namaPengguna) throw new Error("Nama pengguna wajib diisi");
@@ -183,11 +161,6 @@ export async function mintaAturUlang(dataFormulir: FormData) {
   await beritahuPermintaanAturUlang(permintaan.id, pengguna);
 }
 
-/**
- * Notifikasi lonceng untuk semua pengguna aktif pemegang pengguna.kelola (selain peminta). Dijalankan sesudah
- * permintaan tersimpan dan di luar transaksinya: bila gagal, permintaan tetap ada dan galatnya hanya dicatat
- * di log server, sehingga respons ke peminta tidak berubah.
- */
 async function beritahuPermintaanAturUlang(permintaanId: string, peminta: { id: string; nama: string; namaPengguna: string }) {
   try {
     const penerima = await penggunaDenganHak(db, "pengguna.kelola");
@@ -209,7 +182,6 @@ export async function mintaAturUlangFormulir(_sebelumnya: StatusFormulir, dataFo
   return jalankanFormulir(() => mintaAturUlang(dataFormulir));
 }
 
-/** Membaca tautan: sah bila status TAUTAN dan belum kedaluwarsa. */
 export async function periksaTautanAturUlang(token: string) {
   if (!token) return null;
   const p = await db.permintaanAturUlang.findUnique({ where: { token }, include: { pengguna: { select: { id: true, nama: true, namaPengguna: true, aktif: true } } } });
@@ -217,7 +189,6 @@ export async function periksaTautanAturUlang(token: string) {
   return p;
 }
 
-/** Pengguna memakai tautan: kata sandi baru disimpan, semua sesi lama dicabut, langsung masuk. */
 export async function pakaiTautanAturUlang(token: string, dataFormulir: FormData) {
   const p = await periksaTautanAturUlang(token);
   if (!p) throw new Error("Tautan atur ulang tidak berlaku, sudah dipakai, atau kedaluwarsa. Minta tautan baru ke Superadmin/Pemilik.");
@@ -234,7 +205,6 @@ export async function pakaiTautanAturUlang(token: string, dataFormulir: FormData
     db.logAktivitas.create({ data: { penggunaId: p.penggunaId, penggunaNama: p.pengguna.nama, aksi: "ATUR ULANG", jenis: "Kata Sandi", nomor: p.pengguna.namaPengguna, keterangan: "Kata sandi diganti lewat tautan atur ulang; semua sesi lama dicabut" } }),
   ]);
   await buatSesi(p.penggunaId);
-  // sesi dari tautan atur ulang juga masuk sungguhan, jadi ikut dicatat sebagai MASUK modul auth
   await catatMasuk(db, p.pengguna);
   redirect("/");
 }

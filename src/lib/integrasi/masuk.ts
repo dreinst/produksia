@@ -2,40 +2,21 @@ import { db } from "@/lib/db";
 import { Prisma } from "@/prisma-klien/client";
 import { headerJawaban, lewatProxy, periksaTanda, sha256Hex } from "@/lib/integrasi/tanda";
 
-/*
- * Pembungkus rute masuk /api/integrasi/v1/* (dipanggil dproabsent lewat jaringan Docker `coolify`). Urutan:
- *  1. tolak yang lewat Traefik (403): header x-real-ip atau x-forwarded-server;
- *  2. periksa tanda tangan HMAC dan selisih waktu (401), kunci dan rahasia dari env INTEGRASI_ABSEN_KUNCI dan
- *     INTEGRASI_ABSEN_RAHASIA (rahasia hanya di env; basis data hanya menyimpan hash badan permintaan);
- *  3. PUT dan POST wajib Idempotency-Key. Jawaban disimpan 7 hari di KunciIdempotensi; kunci yang sama untuk
- *     permintaan yang sama dijawab ulang (header Idempotent-Replayed), untuk permintaan lain ditolak 422, dan yang
- *     masih diproses ditolak 409. Kunci yang macet "sedang diproses" (proses mati di tengah jalan) lebih dari 5 menit
- *     dianggap kedaluwarsa dan diklaim ulang (temuan tinjau T2 no. 8);
- *  4. badan lebih dari 1 MB ditolak 413 sebelum dibaca seluruhnya;
- *  5. setiap jawaban, termasuk galat, ditandatangani (X-Waktu, X-Tanda; lihat tanda.ts) supaya dproabsent bisa
- *     memastikan jawaban dari Produksia dan untuk permintaan itu.
- * Rute ada di JALUR_PUBLIK (src/lib/hakAkses.ts) supaya tidak dialihkan ke /masuk; pemeriksaan sesi diganti tanda tangan.
- */
-
 export const KLIEN_ABSEN = "absen";
 const SIMPAN_MS = 7 * 86_400_000;
-/** Klaim Idempotency-Key berstatus 0 lebih lama dari ini dianggap macet (proses mati sebelum menyimpan jawaban). */
 const MACET_MS = 5 * 60_000;
-/** Batas badan permintaan; rekap terbesar (sekitar 200 crew) jauh di bawah ini. */
 export const BATAS_BADAN = 1_000_000;
 
 export type Jawaban = { status: number; data: unknown };
 export const jawab = (status: number, data: unknown): Jawaban => ({ status, data });
 export const galat = (status: number, pesan: string): Jawaban => ({ status, data: { galat: pesan } });
 
-/** Jawaban JSON; bila rahasia ada, ditandatangani terhadap X-Tanda permintaan. */
 function json(j: Jawaban, tanda: { rahasia: string; tandaPermintaan: string }, header: Record<string, string> = {}) {
   const badan = JSON.stringify(j.data ?? null);
   const ttd = tanda.rahasia ? headerJawaban({ rahasia: tanda.rahasia, status: j.status, tandaPermintaan: tanda.tandaPermintaan, badan }) : {};
   return new Response(badan, { status: j.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...header, ...ttd } });
 }
 
-/** Baca badan dengan batas ukuran: null bila melewati batas (Content-Length atau isi sebenarnya). */
 async function bacaBadanTerbatas(request: Request, batas = BATAS_BADAN): Promise<string | null> {
   const panjang = Number(request.headers.get("content-length") ?? "");
   if (Number.isFinite(panjang) && panjang > batas) return null;
@@ -104,7 +85,6 @@ export function ruteIntegrasi<P = Record<string, never>>(penangan: Penangan<P>) 
     if (!kunci || kunci.length > 200) return kirim(galat(400, "Idempotency-Key wajib untuk PUT dan POST."));
     const hash = sha256Hex(`${metode}\n${pathQuery}\n${badan}`);
     const batas = new Date(Date.now() - SIMPAN_MS);
-    // kunci kedaluwarsa, dan klaim "sedang diproses" yang macet lebih dari MACET_MS, dilepas dulu
     await db.kunciIdempotensi.deleteMany({ where: { kunci, OR: [{ dibuatPada: { lt: batas } }, { status: 0, dibuatPada: { lt: new Date(Date.now() - MACET_MS) } }] } });
     const baru = await db.$executeRaw`
       INSERT INTO "KunciIdempotensi" ("kunci", "klien", "metode", "jalur", "hashPermintaan", "status", "dibuatPada")
@@ -119,12 +99,10 @@ export function ruteIntegrasi<P = Record<string, never>>(penangan: Penangan<P>) 
     }
     const hasil = await jalankan();
     if (hasil.status >= 500) {
-      // galat server tidak disimpan, supaya kiriman ulang dengan kunci yang sama dicoba lagi
       await db.kunciIdempotensi.delete({ where: { kunci } }).catch(() => undefined);
     } else {
       await db.kunciIdempotensi.update({ where: { kunci }, data: { status: hasil.status, jawaban: (hasil.data ?? Prisma.JsonNull) as Prisma.InputJsonValue } });
     }
-    // bersih-bersih kunci kedaluwarsa sesekali (indeks dibuatPada)
     if (Math.random() < 0.05) await db.kunciIdempotensi.deleteMany({ where: { dibuatPada: { lt: batas } } }).catch(() => undefined);
     return kirim(hasil);
   };

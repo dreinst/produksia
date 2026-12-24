@@ -15,20 +15,17 @@ export default async function HalamanUbahPengguna({ params }: { params: Promise<
     where: { id },
     select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true, aktif: true, dibuatPada: true, karyawan: { select: { kode: true, nama: true, perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } } },
   });
-  // pengguna yang aksesnya lebih luas dari pengelola ini diperlakukan seperti tidak ada (temuan tinjau T1 no. 1)
   if (!pengguna || !(await penggunaTercakup(saya, pengguna.id))) notFound();
   const [daftarSemua, barisAkses, aksesSaya] = await Promise.all([
     daftarPerusahaan(true),
     db.aksesPerusahaan.findMany({ where: { penggunaId: pengguna.id }, select: { perusahaanId: true } }),
     idPerusahaanTerakses(saya),
   ]);
-  // pengelola hanya bisa memberi perusahaan yang ia akses sendiri
   const semuaPerusahaan = aksesSaya ? daftarSemua.filter((p) => aksesSaya.includes(p.id)) : daftarSemua;
   const aksesTersimpan = barisAkses.length ? new Set(barisAkses.map((a) => a.perusahaanId)) : null;
 
   const diriSendiri = pengguna.id === saya.id;
   const bolehSentuh = !peranTertinggi(pengguna.peran) || peranTertinggi(saya.peran);
-  // peran usang (Kasir) hanya tampil untuk pengguna yang memang masih berperan itu
   const peranTersedia = DAFTAR_PERAN.filter((p) => p === pengguna.peran || (!peranUsang(p) && (!peranTertinggi(p) || peranTertinggi(saya.peran))));
 
   return (

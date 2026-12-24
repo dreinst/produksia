@@ -19,11 +19,8 @@ export default async function HalamanKasMasuk({ searchParams }: { searchParams: 
   const bolehHapus = punyaHak(pengguna, "kas-masuk.hapus");
   const bolehBuat = punyaHak(pengguna, "kas-masuk.buat");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = jurnal miliknya, akun milik perusahaan itu atau bersama, dan
-  // proyeknya; gabungan = kueri lama ditambah kolom Perusahaan, pilihan berpemilik diberi akhiran kode perusahaan.
   const lingkup = await lingkupPerusahaan();
   const p = lingkup.perusahaanId;
-  // pilihan formulir: lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4); daftar tetap memakai p
   const pf = perusahaanFormulir(lingkup);
   const cari = { sumber: "KAS_MASUK" as const, ...(param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }] } : {}) };
   const where = p ? { AND: [cari, { perusahaanId: p }] } : cari;
@@ -45,8 +42,6 @@ export default async function HalamanKasMasuk({ searchParams }: { searchParams: 
 
       {bolehBuat && (
       <FormulirAksi aksi={buatKasMasukFormulir} verifikasi={{ judul: "Periksa kas masuk", peringatan: [PERINGATAN_PENDAPATAN_TANPA_FAKTUR, PERINGATAN_TANPA_EVENT] }} className="kartu grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
-        {/* utama: hanya isian tersembunyi supaya formulir peran lama tetap sama (penyimpangan P17); lingkup lain dan
-            gabungan: KolomPerusahaan (pilihan wajib di gabungan, supaya Pemilik bisa mencatat lagi) */}
         {pf === PERUSAHAAN_UTAMA ? (
           <input type="hidden" name="perusahaanId" value={pf} />
         ) : (

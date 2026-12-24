@@ -1,4 +1,3 @@
-/** Aturan nama pengguna (identitas masuk) dan email kontak, dipakai aksi otentikasi & kelola pengguna. */
 export const POLA_NAMA_PENGGUNA = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 
 export function bacaNamaPengguna(nilai: string): string {
@@ -17,10 +16,8 @@ export function bacaEmailOpsional(nilai: string): string | null {
   return bersih;
 }
 
-/** Nomor WhatsApp format Indonesia yang disimpan langsung berawalan 62 tanpa plus, mis. 6281234567890. Wajib untuk semua peran KECUALI GUEST. */
 export const POLA_NOMOR_TELEPON = /^62[1-9][0-9]{7,13}$/;
 
-/** Menormalkan masukan (+62..., 62..., atau 08...) ke bentuk simpan 62...; spasi, tanda hubung, dan kurung dibuang. */
 export function bacaNomorTelepon(nilai: string, wajib: boolean): string | null {
   let bersih = nilai.trim().replace(/[\s\-()]/g, "");
   if (!bersih) {
