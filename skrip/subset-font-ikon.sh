@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Memangkas font ikon Material Symbols Outlined (variable font penuh ±3,9 MB) menjadi hanya ikon
-# yang benar-benar dipakai di src/ (puluhan KB). Jalankan ulang setiap kali ada ikon baru.
-#
-# Butuh fonttools + brotli:  python3 -m pip install fonttools brotli
-# Atau arahkan ke biner lain: PYFTSUBSET=/path/ke/pyftsubset skrip/subset-font-ikon.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,8 +12,6 @@ if [ ! -f "$SUMBER" ]; then
   curl -fsSL -o "$SUMBER" "$URL"
 fi
 
-# Ikon yang dipakai = nilai nama="…" (komponen <Ikon>), ikon="…" / ikon: "…" (prop & daftar menu),
-# dan literal di dalam nama={a ? "x" : "y"}. Kalau ikon dikirim lewat nama prop lain, tambahkan polanya di sini.
 IKON=$(
   {
     grep -rhoE 'nama="[a-z_0-9]+"' src
@@ -27,7 +20,6 @@ IKON=$(
     grep -rhoE 'nama=\{[^}]*\}' src | grep -oE '"[a-z_0-9]+"'
   } | grep -oE '[a-z_0-9]+' | sort -u
 )
-# Nama ikon → glyph lewat ligatur (fitur rlig/rclt); sebagian ikon punya varian "nama.fill" untuk sumbu FILL=1
 GLYPHS=$(printf '%s\n' $IKON | sed 's/\(.*\)/\1,\1.fill/' | paste -sd, -)
 
 "$PYFTSUBSET" "$SUMBER" \

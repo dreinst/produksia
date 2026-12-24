@@ -27,7 +27,6 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://produksia:produksia@localhost:5432/produksia_ci
-      # Skrip regresi memanggil aksi server di luar HTTP (lihat penggunaSaatIni di src/lib/otentikasi.ts)
       UJI_TANPA_SESI: "1"
 
     steps:
@@ -47,9 +46,6 @@ jobs:
           npx prisma generate --config prisma7.config.ts
 
       - name: Hasilkan tipe rute Next.js
-        # tsc butuh LayoutProps/PageProps dkk. yang di-generate Next.js ke .next/types;
-        # di checkout baru (tanpa .next/ dari dev/build sebelumnya) itu belum ada,
-        # jadi tsc gagal dengan "Cannot find name 'LayoutProps'" tanpa langkah ini.
         run: npx next typegen
 
       - name: Pemeriksaan tipe
@@ -62,8 +58,6 @@ jobs:
         run: npx tsx prisma/seed.ts
 
       - name: Regresi (semua skrip/uji-*.ts + pemeriksaan sinkron)
-        # Daftar skrip TIDAK di-hardcode di sini, supaya skrip uji baru otomatis ikut
-        # dijalankan tanpa perlu mengedit workflow ini (lihat "uji" di package.json).
         run: npm run uji
 
       - name: Build produksi

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Backup harian basis data Produksia: pg_dump format custom (terkompresi) ke /srv/produksia/backup,
-# simpan 30 hari terakhir. Bila /srv/produksia/backup.env berisi RCLONE_REMOTE (mis. "gdrive:produksia-backup"),
-# berkas juga disalin ke sana dengan rclone.
 set -euo pipefail
 DIR=/srv/produksia
 TUJUAN="$DIR/backup"

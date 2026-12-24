@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Pasang jail fail2ban Produksia di server (aman diulang): PgBouncer (ban di DOCKER-USER) + recidive,
-# dan matikan X11Forwarding sshd. Butuh PgBouncer sudah logging ke file (pasang-pgbouncer.sh terbaru).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 install -m 644 deploy/fail2ban/action.d/iptables-docker.conf /etc/fail2ban/action.d/iptables-docker.conf

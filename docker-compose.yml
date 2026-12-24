@@ -1,7 +1,3 @@
-# Produksia di server Docker/Coolify: PostgreSQL sendiri (volume), migrasi sekali jalan, aplikasi dirutekan Traefik
-# (proxy Coolify) lewat jaringan `coolify` dengan HTTPS Let's Encrypt otomatis.
-#   cp .env.docker.example .env.docker  (isi DOMAIN & DB_PASSWORD)
-#   docker compose --env-file .env.docker up -d --build
 name: produksia
 
 services:
@@ -23,9 +19,6 @@ services:
     networks: [internal]
 
   pgbouncer:
-    # pooler untuk klien di luar server: TLS wajib, mode transaksi; konfigurasi di ${PGBOUNCER_DIR}
-    # (dibuat oleh deploy/docker/pasang-pgbouncer.sh). Port 6432 hanya dibuka di 127.0.0.1 server (sejak Des 2026,
-    # tidak lagi ke internet); klien luar memakai tailnet atau terowongan SSH.
     image: edoburu/pgbouncer:v1.25.2-p0
     restart: unless-stopped
     ports:
@@ -65,7 +58,6 @@ services:
         condition: service_completed_successfully
     networks: [internal, coolify]
     labels:
-      # meniru label yang dipasang Coolify pada aplikasinya (middleware gzip & redirect didefinisikan ulang di sini)
       traefik.enable: "true"
       traefik.docker.network: coolify
       traefik.http.middlewares.gzip.compress: "true"

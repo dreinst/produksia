@@ -1,6 +1,3 @@
-# Produksia: image produksi multi-tahap (Next.js standalone). Image runtime (tahap terakhir, yang dibangun Coolify)
-# tidak berisi Prisma CLI, folder migrasi, maupun skrip. Migrasi dan skrip impor dijalankan dari image tahap
-# `migrasi`: docker build --target migrasi -t produksia-migrasi:<commit> .  (lihat DEPLOY.md bagian 11).
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -9,16 +6,11 @@ RUN npm ci --no-audit --no-fund --loglevel=error
 FROM node:22-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-# URL tiruan: generate & build tidak menyentuh basis data (semua halaman dinamis), hanya butuh variabelnya ada
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate --config prisma7.config.ts && npx next build
 
-# Alat rilis sekali jalan: Prisma CLI, prisma/migrations, skrip/ (impor-integrasi-absen, impor-katalog beserta
-# skrip/data), dan tsx. Tanpa next build supaya cepat dibangun. DATABASE_URL wajib diberikan saat docker run (lewat --env-file, jangan di baris perintah).
-# Perintah bawaan = migrate deploy; skrip impor dijalankan dengan mengganti perintahnya, mis.
-#   docker run --rm --network coolify --env-file db.env produksia-migrasi:<commit> npx tsx skrip/impor-katalog.ts
 FROM node:22-alpine AS migrasi
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1

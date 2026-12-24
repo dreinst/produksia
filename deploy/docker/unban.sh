@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-# Alat superadmin: lihat & buka blokir IP di semua lapisan proteksi (fail2ban, crowdsec, psad, iptables).
-# Jalankan sebagai root di server.
-#
-#   bash unban.sh <IP>            → tampilkan status & BUKTI (read-only; aman) untuk menilai hacker vs bukan
-#   bash unban.sh <IP> lepas      → buka blokir IP dari semua lapisan
-#   bash unban.sh <IP> percaya    → buka blokir + masukkan ke daftar tepercaya (tak akan diblokir lagi)
-#   bash unban.sh daftar          → daftar semua IP yang sedang diblokir
-#
-# "kecuali hacker": alat ini TIDAK menebak sendiri. Ia menampilkan berapa kali & di mana IP gagal
-# plus contoh barisnya, lalu Anda yang memutuskan. IP kantor/rumah karyawan biasanya sedikit gagal
-# dan dari lokasi wajar; peretas = ratusan percobaan, banyak user, dari IP asing.
 set -uo pipefail
 ip="${1:-}"; aksi="${2:-status}"
 
@@ -31,7 +20,6 @@ fi
 echo "$ip" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' || { echo "IP tidak valid: $ip"; exit 1; }
 
 echo "════ IP $ip ════"
-# --- status di tiap lapisan ---
 terban=0
 g "fail2ban"
 for j in $(fail2ban-client status 2>/dev/null | awk -F: '/Jail list/{gsub(/,/," ");print $2}'); do
@@ -42,7 +30,6 @@ ada cscli && { g "crowdsec"; cscli decisions list -o human 2>/dev/null | grep "$
 g "iptables"
 iptables -S INPUT DOCKER-USER 2>/dev/null | grep "$ip" | sed 's/^/  /' || echo "  tidak ada aturan DROP langsung"
 
-# --- BUKTI untuk menilai ---
 g "BUKTI (untuk menilai hacker vs bukan)"
 echo "  • SSH gagal dari IP ini:  $(grep -h "$ip" /var/log/auth.log* 2>/dev/null | grep -c 'Failed\|Invalid')"
 echo "  • Auth DB (PgBouncer) gagal: $(grep -h "$ip" /data/produksia/pgbouncer/log/pgbouncer.log* 2>/dev/null | grep -c 'authentication failed\|no such user')"
@@ -55,7 +42,6 @@ if [ "$aksi" = "status" ]; then
   exit 0
 fi
 
-# --- aksi buka blokir ---
 g "MEMBUKA BLOKIR $ip"
 for j in $(fail2ban-client status 2>/dev/null | awk -F: '/Jail list/{gsub(/,/," ");print $2}'); do
   fail2ban-client set "$j" unbanip "$ip" >/dev/null 2>&1 && echo "  fail2ban[$j]: dibuka"

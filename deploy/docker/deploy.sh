@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Memperbarui Produksia di server Docker/Coolify: tarik kode, build image, jalankan migrasi, ganti kontainer
-# tanpa menyentuh data (volume produksia-db), lalu cek /api/sehat dari dalam jaringan.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 CABANG="${CABANG:-main}"

@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Pasang Produksia di VPS Ubuntu 24.04 LTS yang masih kosong. Jalankan sebagai root, sekali saja
-# (boleh diulang; skrip ini aman dijalankan lagi):
-#   curl -fsSL https://raw.githubusercontent.com/dreinst/produksia/main/deploy/pasang-server.sh -o pasang.sh
-#   bash pasang.sh produksia.contoh.id
-# Hasil: Node 22, PostgreSQL 16, Caddy (HTTPS otomatis), pengguna sistem `produksia`, aplikasi di
-# /srv/produksia/app sebagai layanan systemd di 127.0.0.1:3000, backup harian, firewall.
 set -euo pipefail
 DOMAIN="${1:-}"
 [ -n "$DOMAIN" ] || { echo "pakai: bash pasang-server.sh <domain>"; exit 1; }

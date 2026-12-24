@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Memperbarui Produksia di server (dijalankan sebagai pengguna `produksia`, juga oleh GitHub Actions):
-# tarik kode terbaru, pasang dependensi, build (migrasi basis data otomatis lewat prebuild),
-# salin aset ke keluaran standalone, restart layanan, lalu cek kesehatan.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CABANG="${CABANG:-main}"

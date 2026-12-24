@@ -1,16 +1,9 @@
 #!/usr/bin/env bash
-# Menyiapkan direktori konfigurasi PgBouncer di server (sekali jalan, aman diulang):
-# sertifikat TLS self-signed 10 tahun (SAN = IP server + nama sslip), userlist dari DB_PASSWORD di .env.docker,
-# salinan pgbouncer.ini, izin berkas untuk uid pengguna di dalam image, lalu menulis nilai lingkungan untuk klien luar
-# ke /data/produksia/klien-luar-env.txt (hanya root).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 IP="${IP_SERVER:-$(curl -fsS --max-time 10 https://api.ipify.org || hostname -I | awk '{print $1}')}"
 DIR="${PGBOUNCER_DIR:-/data/produksia/pgbouncer}"
 IMAGE="${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.25.2-p0}"
-# Host yang dipakai klien HARUS nama DNS (bukan IP): driver pg tidak mengirim nama server untuk host IP sehingga
-# verifikasi sertifikat gagal. Bawaan nama sslip.io (selalu mengarah ke IP ini); isi DB_HOST_PUBLIK bila punya domain sendiri
-# (nama itu ikut dimasukkan ke SAN sertifikat saat pertama dibuat).
 HOST_DB="${DB_HOST_PUBLIK:-produksia.$IP.sslip.io}"
 set -a; . ./.env.docker; set +a
 mkdir -p "$DIR/tls"

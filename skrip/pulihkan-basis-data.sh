@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Memulihkan berkas cadangan ke basis data UJI yang TERPISAH (bawaan: produksia_restore_test).
-#
-#   skrip/pulihkan-basis-data.sh                          # pakai cadangan terakhir
-#   skrip/pulihkan-basis-data.sh cadangan/produksia-....dump
-#   DB_UJI_PEMULIHAN=produksia_coba skrip/pulihkan-basis-data.sh <berkas>
-#
-# Basis data tujuan DIBUAT ULANG dari nol setiap kali (drop lalu create), jadi hasil pemulihan
-# selalu bersih. Skrip ini MENOLAK memulihkan ke basis data pengembangan yang dipakai aplikasi,
-# supaya tidak pernah menimpa data kerja: itu pemisahan yang membuat uji pemulihan aman dijalankan
-# kapan saja, termasuk lewat cron.
 
 set -euo pipefail
 # shellcheck source=skrip/lib-basis-data.sh
@@ -29,7 +19,6 @@ NAMA_DB_SUMBER="$(nama_basis_data "$URL")"
   galat "DB_UJI_PEMULIHAN ($DB_UJI_PEMULIHAN) sama dengan basis data pengembangan. Pemulihan harus ke basis data terpisah."
 
 URL_UJI="$(url_libpq "$(url_untuk_basis_data "$URL" "$DB_UJI_PEMULIHAN")")"
-# psql butuh basis data yang pasti ada untuk menjalankan DROP/CREATE DATABASE
 URL_ADMIN="$(url_libpq "$(url_untuk_basis_data "$URL" "postgres")")"
 
 pesan "== Pemulihan cadangan ke basis data uji =="
@@ -41,8 +30,6 @@ psql --quiet --no-psqlrc "$URL_ADMIN" -c "DROP DATABASE IF EXISTS \"$DB_UJI_PEMU
 psql --quiet --no-psqlrc "$URL_ADMIN" -c "CREATE DATABASE \"$DB_UJI_PEMULIHAN\";" >/dev/null
 pesan "Basis data uji dibuat ulang."
 
-# --no-owner & --no-acl: objek jadi milik pengguna yang memulihkan.
-# Keluaran pg_restore ditahan dulu; hanya ditampilkan bila ada masalah.
 LOG_PULIH="$(mktemp)"
 if pg_restore --no-owner --no-acl --exit-on-error --dbname="$URL_UJI" "$BERKAS" >"$LOG_PULIH" 2>&1; then
   pesan "Pemulihan selesai tanpa galat."

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Backup harian basis data Produksia (kontainer): pg_dump format custom ke <dir app>/backup, simpan 30 hari.
-# Pasang di cron root: 30 2 * * * /data/produksia/app/deploy/docker/backup.sh >> /var/log/produksia-backup.log 2>&1
-# Bila RCLONE_REMOTE diisi di .env.docker (mis. gdrive:produksia-backup), berkas juga disalin dengan rclone.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 TUJUAN="$PWD/backup"

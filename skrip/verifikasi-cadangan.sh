@@ -1,21 +1,4 @@
 #!/usr/bin/env bash
-# Membuktikan sebuah cadangan BENAR-BENAR bisa dipulihkan dan datanya utuh.
-#
-#   skrip/verifikasi-cadangan.sh                          # verifikasi cadangan terakhir
-#   skrip/verifikasi-cadangan.sh cadangan/produksia-....dump
-#
-# Langkahnya: pulihkan cadangan ke basis data uji terpisah (skrip/pulihkan-basis-data.sh), lalu
-# bandingkan hasilnya dengan basis data sumber. Yang diperiksa:
-#
-#   1. Jumlah baris tabel kunci SAMA antara sumber dan hasil pemulihan
-#      (Pengguna, Akun, Jurnal, BarisJurnal, FakturPenjualan, FakturPembelian, StokBarang, LogAktivitas)
-#   2. Total debit = total kredit di BarisJurnal hasil pemulihan (buku besar tetap seimbang)
-#   3. Tidak ada jurnal yang barisnya hilang (setiap Jurnal punya minimal 1 BarisJurnal)
-#   4. Tidak ada BarisJurnal yatim (jurnalId/akunId menunjuk baris yang tidak ada)
-#   5. Nilai debit/kredit tidak ada yang negatif
-#
-# "Perintah selesai tanpa galat" TIDAK dianggap bukti. Yang dianggap bukti adalah angka-angka di
-# atas cocok; itulah sebabnya perbandingannya dicetak apa adanya.
 
 set -euo pipefail
 # shellcheck source=skrip/lib-basis-data.sh
@@ -27,7 +10,6 @@ if [ -z "$BERKAS" ]; then
   BERKAS="$(cat "$DIR_CADANGAN/.cadangan-terakhir")"
 fi
 
-# Pulihkan dulu ke basis data uji
 "$(dirname "${BASH_SOURCE[0]}")/pulihkan-basis-data.sh" "$BERKAS"
 
 URL_MENTAH="$(baca_database_url)"
