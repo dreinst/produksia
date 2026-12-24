@@ -12,11 +12,6 @@ import PanelSistem from "@/komponen/beranda/PanelSistem";
 import PanelPemasaran from "@/komponen/beranda/PanelPemasaran";
 import PanelProyek from "@/komponen/beranda/PanelProyek";
 
-/**
- * Beranda untuk tab selain keuangan (D7 §7.4). Kepala sapaan, lingkup perusahaan, dan tanggal; baris tab bila
- * lebih dari satu; panel tab sebagai komponen server async di dalam Suspense. Semua angka panel mengikuti
- * lingkupPerusahaan() (null = gabungan).
- */
 export default async function DasborModul({ tab, daftarTab, pengguna }: { tab: KodeTab; daftarTab: readonly KodeTab[]; pengguna: PenggunaSesi }) {
   const lingkup = await lingkupPerusahaan();
   const perusahaanId = lingkup.perusahaanId;
@@ -40,7 +35,6 @@ export default async function DasborModul({ tab, daftarTab, pengguna }: { tab: K
   );
 }
 
-/** Panel per tab; tiap panel async punya Suspense sendiri (D7 §3.5 no. 6). */
 function IsiTab({ tab, pengguna, perusahaanId }: { tab: KodeTab; pengguna: PenggunaSesi; perusahaanId: string | null }) {
   switch (tab) {
     case "saya":

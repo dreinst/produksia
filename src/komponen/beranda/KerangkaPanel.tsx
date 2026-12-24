@@ -1,4 +1,3 @@
-/** Kerangka kerlip selama panel tab beranda dimuat (pola KerangkaTren). */
 export default function KerangkaPanel() {
   return (
     <div className="space-y-5" aria-busy="true">

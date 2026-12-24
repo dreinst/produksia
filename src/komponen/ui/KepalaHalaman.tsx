@@ -4,9 +4,6 @@ import type { ReactNode } from "react";
 
 type Jejak = { label: string; href?: string };
 
-/**
- * Kepala halaman ala Stitch: breadcrumb kecil → judul + lencana → tombol aksi di kanan.
- */
 export default function KepalaHalaman({
   jejak,
   judul,

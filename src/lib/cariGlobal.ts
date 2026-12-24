@@ -8,13 +8,6 @@ import { daftarPerusahaan, idPerusahaanTerakses, saringPerusahaan } from "@/lib/
 import { formatTanggal } from "@/lib/waktu";
 import { loloskanWildcard, normalkanKataCari } from "@/lib/daftar";
 
-/*
- * Pencarian global kelompok "Pekerjaan & Berkas" (D7 §3.6, §6.8, DESAIN G12, R1, H5). Kelompok lama di /cari tetap
- * lintas perusahaan; kelompok di sini mengikuti lingkup aktif (perusahaanId null = gabungan). Tiap kelompok hanya
- * dikueri bila pengguna memegang haknya, paling banyak 10 hasil, dan hanya untuk kata kunci minimal 2 karakter.
- * Tautan setiap hasil menuju halaman yang memang boleh dibuka pemegang hak kelompok itu.
- */
-
 export const MIN_KATA_CARI = 2;
 export const BATAS_CARI = 10;
 
@@ -23,28 +16,18 @@ export type HasilCari = {
   judul: string;
   sub?: string;
   href: string;
-  /** perusahaan pemilik data, untuk lencana di lingkup gabungan */
   perusahaanId?: string;
-  /** kelompok Perusahaan: benar bila perusahaan ini lingkup aktif sekarang */
   lingkupAktif?: boolean;
 };
 
 export type JenisKelompokCari = "proyek" | "dokumen-mitra" | "lead" | "konten" | "tugas-desain" | "kampanye" | "berkas" | "perusahaan";
 export type KelompokCari = { jenis: JenisKelompokCari; label: string; hasil: HasilCari[] };
 
-/**
- * Syarat nomor dokumen penjualan untuk /cari (D2 §8.3): nomor internal ATAU nomor cetak, tanpa beda huruf besar.
- * Dipakai penawaran, faktur, dan penerimaan. `%` dan `_` dicocokkan apa adanya (loloskanWildcard).
- */
 export function syaratNomorDokumen(term: string): { OR: [{ nomor: Prisma.StringFilter }, { nomorCetak: Prisma.StringFilter }] } {
   const ci = { contains: loloskanWildcard(term), mode: "insensitive" as const };
   return { OR: [{ nomor: ci }, { nomorCetak: ci }] };
 }
 
-/**
- * Tautan hasil Proyek (HAK.md §7 no. 14): detail proyek bila proyek.lihat, selain itu LPJ bila rekonsiliasi.lihat,
- * selain itu daftar data induk proyek. null bila tidak memegang satu pun.
- */
 export function tautanProyekCari(pengguna: Pick<PenggunaSesi, "hak">, id: string): string | null {
   if (pengguna.hak.includes("proyek.lihat")) return `/proyek/${id}`;
   if (pengguna.hak.includes("rekonsiliasi.lihat")) return `/rekonsiliasi/event/${id}`;
@@ -71,7 +54,6 @@ async function cariProyek(pengguna: PenggunaSesi, term: string, perusahaanId: st
   }));
 }
 
-/** Talangan mitra dan pembayaran ke mitra menurut nomor, masing-masing hanya bagi pemegang hak lihatnya (P37). */
 async function cariDokumenMitra(pengguna: PenggunaSesi, term: string, perusahaanId: string | null): Promise<HasilCari[] | null> {
   const talangan = punyaHak(pengguna, "talangan-mitra.lihat");
   const bayar = punyaHak(pengguna, "pembayaran-mitra.lihat");
@@ -95,11 +77,6 @@ async function cariDokumenMitra(pengguna: PenggunaSesi, term: string, perusahaan
   }));
 }
 
-/**
- * Semua kelompok "Pekerjaan & Berkas" yang boleh dilihat pengguna, urut tetap: Proyek, Dokumen mitra, Lead, Konten,
- * Tugas desain, Kampanye, Berkas, Perusahaan. Kelompok tanpa hak tidak ikut; kelompok yang boleh tetapi kosong juga
- * tidak ikut. Kata kunci di bawah MIN_KATA_CARI karakter menghasilkan [].
- */
 export async function cariPekerjaan(pengguna: PenggunaSesi, q: string, perusahaanId: string | null): Promise<KelompokCari[]> {
   const term = normalkanKataCari(q);
   if (term.length < MIN_KATA_CARI) return [];
@@ -110,7 +87,6 @@ export async function cariPekerjaan(pengguna: PenggunaSesi, q: string, perusahaa
     boleh("lead.lihat") ? cariLead(db, term, perusahaanId) : Promise.resolve(null),
     cariPemasaran(db, term, pengguna, perusahaanId),
     boleh("berkas.lihat") ? cariBerkas(db, pengguna, term, perusahaanId) : Promise.resolve(null),
-    // kelompok Perusahaan hanya menawarkan perusahaan yang boleh diakses (temuan tinjau T1 no. 1)
     Promise.all([daftarPerusahaan(), idPerusahaanTerakses(pengguna)]).then(([semua, ids]) => (ids ? semua.filter((p) => ids.includes(p.id)) : semua)),
   ]).then(([proyek, dokumenMitra, lead, pemasaran, berkas, perusahaan]) => ({ proyek, dokumenMitra, lead, pemasaran, berkas, perusahaan }));
 

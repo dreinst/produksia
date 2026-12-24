@@ -2,13 +2,6 @@
 
 import { useEffect } from "react";
 
-/**
- * Di HP, tabel daftar ber-kelas `tabel-kartu` tampil sebagai kartu (lihat globals.css). Label tiap nilai diambil dari
- * judul kolom: komponen ini menyalin teks <th> ke atribut data-label tiap <td> sesuai urutan kolom (colSpan dihitung),
- * dan mengulanginya saat baris berganti (saringan, halaman berikutnya). Data label tidak memuat nilai, hanya judul.
- * Tabel yang belum dihidrasi React (bagian halaman yang masih mengalir) dilewati dulu supaya atributnya tidak membuat
- * hidrasi tidak cocok; tanda sudah dihidrasi adalah properti __reactFiber pada elemen tabel.
- */
 const sudahDihidrasi = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber"));
 export default function LabelTabelKartu() {
   useEffect(() => {

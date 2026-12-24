@@ -4,15 +4,6 @@ import { formatTanggal } from "@/lib/waktu";
 import Ikon from "@/komponen/ui/Ikon";
 import { Rp } from "@/komponen/ui/Lencana";
 
-/**
- * Catatan laporan gabungan (D1 §4.6, §7.1): penjumlahan semua perusahaan tanpa eliminasi, dengan saldo Piutang dan
- * Hutang Antar Perusahaan per tanggal `sampai`. Halaman merendernya hanya saat lingkup gabungan (Neraca, Neraca Saldo,
- * Laba Rugi, Arus Kas, Perubahan Modal; Laba Rugi dan Arus Kas memakai periode.sampai). Jumlah perusahaan = perusahaan
- * aktif ditambah perusahaan arsip yang masih punya jurnal, karena jurnal keduanya ikut dijumlah. Akun antar perusahaan
- * yang tidak bisa dipakai tidak menggagalkan halaman; alasannya ditampilkan (kolom `masalah`). Selama ada masalah,
- * saldo akun yang bermasalah terbaca nol, jadi angka selisih tidak ditampilkan dan tidak diberi peringatan satu sisi
- * (tinjauan P15 butir 9, tinjauan P17 butir 3).
- */
 export default async function CatatanGabungan({ sampai }: { sampai: Date }) {
   const [saldo, jumlah] = await Promise.all([
     saldoAntarPerusahaan(db, sampai),

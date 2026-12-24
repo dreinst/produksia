@@ -11,26 +11,15 @@ import { LencanaStatus } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Tab "Tugas Saya" (D7 §3.5, §7.4): tugas desain saya, konten saya, tindak lanjut saya, dan yang menunggu persetujuan
- * pengguna (dokumen maker-checker, konten, dan tinjauan desain). Tiap kartu hanya tampil bila relevan bagi hak
- * pengguna (kartuTugasSaya). Judul tugas, konten, dan tindak lanjut menaut ke laci atau lead-nya, dan baris konten
- * serta desain yang menunggu menaut ke daftar Perencana Konten dan Tugas Desain. Tiap tautan hanya dipasang bila
- * pengguna memegang hak lihat halaman tujuannya (KODE_MENUNGGU_PEMASARAN dan TAUTAN_MENUNGGU).
- */
-
 type BarisMenunggu = { kode: string; label: string; jumlah: number };
 
-/** Kode baris "menunggu" modul Pemasaran; sisanya dokumen maker-checker yang ditangani halaman /persetujuan. */
 export const KODE_MENUNGGU_PEMASARAN: readonly string[] = ["konten", "desain"];
 
-/** Tautan baris "menunggu" Pemasaran beserta hak lihat halaman tujuannya. */
 export const TAUTAN_MENUNGGU: Readonly<Record<string, { href: string; hak: Hak }>> = {
   konten: { href: "/pemasaran/konten?tampilan=daftar&persetujuan=MENUNGGU", hak: "konten.lihat" },
   desain: { href: "/pemasaran/desain?tampilan=daftar&status=DITINJAU", hak: "tugas-desain.lihat" },
 };
 
-/** Judul baris sebagai tautan bila `href` ada, selain itu teks biasa dengan gaya yang sama. */
 function JudulBaris({ href, judul }: { href: string | null; judul: string }) {
   if (!href) return <div className="font-medium text-slate-800 truncate" title={judul}>{judul}</div>;
   return (
@@ -46,10 +35,6 @@ type SaringMenunggu = {
   OR: ({ diajukanOlehId: null } | { diajukanOlehId: { not: string } })[];
 };
 
-/**
- * Baris kartu "Menunggu persetujuan Anda": hak setujui yang membuka baris itu dan cara menghitungnya. Satu-satunya
- * sumber daftar hak setujui Tugas Saya; HAK_SETUJUI_TUGAS_SAYA (penentu kartu tampil) diturunkan dari sini.
- */
 const BARIS_MENUNGGU: readonly {
   kode: string;
   label: string;
@@ -65,8 +50,6 @@ const BARIS_MENUNGGU: readonly {
     kode: "peminjaman",
     label: "Peminjaman Barang",
     hak: "peminjaman.setujui",
-    // Ajuan pengguna GUDANG hanya boleh disetujui Pemilik/Superadmin (pastikanBolehSetujui peminjaman di src/lib/persetujuan.ts),
-    // jadi bagi peran lain tidak dihitung. Syarat ditambahkan lewat AND supaya OR pemisahan tugas tetap utuh.
     hitung: (where, _perusahaanId, pengguna) =>
       db.peminjamanBarang.count({
         where: peranTertinggi(pengguna.peran) ? where : { ...where, AND: [{ OR: [{ diajukanOlehId: null }, { diajukanOleh: { peran: { not: "GUDANG" } } }] }] },
@@ -89,19 +72,8 @@ const BARIS_MENUNGGU: readonly {
   },
 ];
 
-/** Hak setujui yang dihitung kartu "Menunggu persetujuan Anda", diturunkan dari BARIS_MENUNGGU. */
 export const HAK_SETUJUI_TUGAS_SAYA: readonly Hak[] = BARIS_MENUNGGU.map((b) => b.hak);
 
-/**
- * Kartu tab Tugas Saya yang relevan bagi pengguna (murni, diuji langsung):
- * - tugas desain: pemegang tugas-desain.ubah (yang bisa ditugasi desain, D6 §3.2.1). Bila ia juga boleh membuat tugas
- *   (peminta, mis. SOSMED, ADMIN, PEMILIK), kartunya hanya tampil saat memang ada tugas aktif yang ditugaskan kepadanya,
- *   supaya peminta tidak mendapat kartu kosong. Pelaksana murni (DESAINER) selalu mendapat kartunya.
- * - konten saya: pemegang konten.ubah.
- * - tindak lanjut: pemegang lead.lihat.
- * - menunggu persetujuan: pemegang minimal satu hak di HAK_SETUJUI_TUGAS_SAYA.
- * jumlahTugasDesainSaya = tugas aktif yang ditugaskan ke pengguna (null bila belum dihitung).
- */
 export function kartuTugasSaya(pengguna: Pick<PenggunaSesi, "hak">, jumlahTugasDesainSaya: number | null) {
   const boleh = (h: Hak) => pengguna.hak.includes(h);
   return {
@@ -112,7 +84,6 @@ export function kartuTugasSaya(pengguna: Pick<PenggunaSesi, "hak">, jumlahTugasD
   };
 }
 
-/** Lencana alasan di kartu Konten saya; AKAN_TERBIT dan BELUM_SELESAI sudah terbaca dari tanggal dan lencana status. */
 export const LENCANA_ALASAN: Partial<Record<AlasanKontenSaya, GayaLabel>> = {
   DITOLAK: { label: "Ditolak", warna: "rose" },
   LEWAT_TERBIT: { label: "Lewat tanggal terbit", warna: "rose" },
@@ -121,12 +92,6 @@ export const LENCANA_ALASAN: Partial<Record<AlasanKontenSaya, GayaLabel>> = {
   DESAIN_SIAP: { label: "Desain siap, ajukan", warna: "emerald" },
 };
 
-/**
- * Jumlah dokumen maker-checker berstatus MENUNGGU yang boleh pengguna setujui dan bukan ajuannya sendiri
- * (pemisahan tugas, sama dengan pastikanBukanPengaju), ditambah konten yang menunggu persetujuan (konten.setujui) dan
- * tugas desain yang menunggu tinjauan (tugas-desain.setujui), dalam lingkup perusahaan (null = gabungan). Konten dan
- * desain tidak memakai pemisahan tugas karena penyetuju boleh meninjau ajuannya sendiri (D6 §3.1.4).
- */
 export async function menungguPersetujuanSaya(pengguna: PenggunaSesi, perusahaanId: string | null): Promise<BarisMenunggu[]> {
   const where: SaringMenunggu = {
     statusPersetujuan: "MENUNGGU",
@@ -229,7 +194,6 @@ export default async function PanelSaya({ pengguna, perusahaanId }: { pengguna: 
                       <div className="flex flex-wrap items-center gap-1.5">
                         {p && <LencanaPerusahaan kode={p.kode} warna={p.warna} nama={p.nama} />}
                         <span className={kelasLencana(STATUS_KONTEN[k.status].warna)}>{STATUS_KONTEN[k.status].label}</span>
-                        {/* seperti PanelPemasaran; Ditolak sudah tampil lewat lencana alasan, jadi di sini hanya Menunggu persetujuan */}
                         {k.statusPersetujuan === "MENUNGGU" && STATUS_PERSETUJUAN_KONTEN.MENUNGGU && (
                           <span className={kelasLencana(STATUS_PERSETUJUAN_KONTEN.MENUNGGU.warna)}>{STATUS_PERSETUJUAN_KONTEN.MENUNGGU.label}</span>
                         )}

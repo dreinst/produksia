@@ -2,16 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Angka yang berjalan naik dari 0 ke nilai akhir saat pertama tampil (kira-kira 0,9 detik, easing keluar).
- * Format Rupiah id-ID. Bila pengguna memilih "kurangi gerakan", nilai akhir langsung tampil.
- */
 export default function AngkaBergerak({ nilai, awalan = "Rp ", durasi = 900, className }: { nilai: number; awalan?: string; durasi?: number; className?: string }) {
   const [tampil, setTampil] = useState(nilai);
   const mulai = useRef<number | null>(null);
 
   useEffect(() => {
-    // kurangi gerakan atau nilai 0: biarkan nilai akhir (state awal) tampil apa adanya
     if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || nilai === 0) return;
     let bingkai = 0;
     const langkah = (t: number) => {

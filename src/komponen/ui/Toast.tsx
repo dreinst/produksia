@@ -3,12 +3,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Toast sukses di bawah tengah layar (Figma 10:777 dan 10:783), mis. "Barang tersimpan" sesudah laci tambah ditutup.
- * Disimpan di luar React supaya tetap tampil walau komponen pengirimnya (isi laci) sudah dilepas. <PenampilToast />
- * dipasang sekali di halaman yang memakainya; pesan hilang sendiri sesudah beberapa detik.
- */
-
 type Pesan = { teks: string; id: number } | null;
 let pesanSaatIni: Pesan = null;
 let urutan = 0;
@@ -41,7 +35,6 @@ export default function PenampilToast({ lama = 3500 }: { lama?: number }) {
     const t = window.setTimeout(() => hapus(pesan.id), lama);
     return () => window.clearTimeout(t);
   }, [pesan, lama]);
-  // pesan lama dibuang saat penampilnya dilepas (pindah halaman)
   useEffect(() => () => void (pesanSaatIni = null), []);
 
   return (

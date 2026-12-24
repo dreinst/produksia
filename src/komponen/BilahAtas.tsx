@@ -26,10 +26,8 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
   const router = useRouter();
   const refCari = useRef<HTMLInputElement>(null);
   const refTombolCari = useRef<HTMLButtonElement>(null);
-  // Di bawah 1024 px kotak cari dilipat menjadi tombol ikon, lalu terbuka selebar bilah atas.
   const [cariTerbuka, setCariTerbuka] = useState(false);
   const [menuTransaksi, setMenuTransaksi] = useState(false);
-  // Pindah halaman, termasuk lewat tombol mundur browser, menutup kotak cari dan menu yang terbuka.
   const jalur = usePathname();
   const [jalurTerakhir, setJalurTerakhir] = useState(jalur);
   if (jalur !== jalurTerakhir) {
@@ -40,7 +38,7 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
   const tautanBoleh = tautanTransaksiBaru.filter((l) => punyaHak(pengguna, l.hak));
 
   const bukaCari = () => {
-    flushSync(() => setCariTerbuka(true)); // isian harus sudah tampil sebelum bisa difokuskan
+    flushSync(() => setCariTerbuka(true));
     refCari.current?.focus();
   };
   const tutupCari = () => {
@@ -48,7 +46,6 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
     refTombolCari.current?.focus();
   };
 
-  // ⌘K / Ctrl+K memfokuskan kotak pencarian
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -125,7 +122,6 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
             className="group sm:relative"
             onMouseLeave={() => setMenuTransaksi(false)}
             onBlur={(e) => {
-              // fokus keluar dari tombol dan menu (tab/klik di tempat lain) → tutup
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenuTransaksi(false);
             }}
             onKeyDown={(e) => {
@@ -143,8 +139,6 @@ export default function BilahAtas({ pengguna, saatMenu }: { pengguna: PenggunaSe
               <Ikon nama="add" className="!text-[18px]" />
               <span className="hidden sm:inline">Transaksi Baru</span>
             </button>
-            {/* Di bawah 640 px menu menempel ke tepi kanan bilah atas, karena tombolnya terlalu ke kiri untuk menu selebar ini. */}
-            {/* pt-2 menjembatani celah antara tombol dan menu supaya hover tidak terputus */}
             <div
               role="menu"
               className={`absolute right-0 top-full pt-2 w-64 z-40 max-sm:right-4 max-sm:top-[52px] transition-all duration-150 ${

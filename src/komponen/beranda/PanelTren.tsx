@@ -6,10 +6,6 @@ import GrafikTren from "@/komponen/ui/GrafikTren";
 
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
-/**
- * Kartu tren kas 12 bulan di beranda (basis kas: uang yang masuk dan keluar untuk operasi). Komponen server async di dalam <Suspense>.
- * perusahaanId kosong = gabungan (perilaku lama); diisi = jurnal dan akun kas perusahaan itu saja (D1 §4.8).
- */
 export default async function PanelTren({ tahun, perusahaanId = null }: { tahun: number; perusahaanId?: string | null }) {
   const tren = perusahaanId ? await labaRugiKasBulanan(db, tahun, { perusahaanId }) : await labaRugiKasBulanan(db, tahun);
   const bulan = tren.bulan.map((m) => ({ bulan: m.bulan, pendapatan: m.diterima, bebanPokok: m.dikeluarkan, bebanLain: D(0), labaBersih: m.surplus }));
@@ -23,7 +19,6 @@ export default async function PanelTren({ tahun, perusahaanId = null }: { tahun:
             <div className="flex items-center gap-4 text-xs text-slate-600">
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-navy-terang" /> Kas masuk {rp(Number(tren.total.diterima))}</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-oranye" /> Kas keluar {rp(Number(tren.total.dikeluarkan))}</span>
-              {/* halaman Laba Rugi membaca lingkup perusahaan yang sama (P17, R15) */}
               <Link href={`/buku-besar/laba-rugi?dari=${tahun}-01-01&sampai=${tahun}-12-31&tampilan=bulanan`} className="tombol tombol-lembut tombol-kecil">
                 Laba Rugi per bulan
               </Link>

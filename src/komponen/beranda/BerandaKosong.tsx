@@ -1,7 +1,6 @@
 import Ikon from "@/komponen/ui/Ikon";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 
-/** Beranda bagi pengguna yang tidak memegang hak satu tab pun (D7 §3.5 no. 5). */
 export default function BerandaKosong({ pengguna }: { pengguna: PenggunaSesi }) {
   const namaDepan = pengguna.nama.trim().split(/\s+/)[0] || pengguna.nama;
   return (

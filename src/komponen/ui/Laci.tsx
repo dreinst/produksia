@@ -6,30 +6,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Laci samping kanan (D6 §7.10), pola DialogVerifikasi. Dibuka lewat parameter URL (mis. ?konten=id), jadi menutup
- * laci berarti pindah ke `tutupHref` (URL yang sama tanpa parameter laci). Escape, klik lapisan, dan tombol Tutup
- * menutup laci, kecuali sedang ada dialog lain di dalamnya (pratinjau gambar, dialog konfirmasi) yang memakai Escape
- * sendiri. Bila ada isian yang sudah diubah tetapi belum disimpan, laci menanyakan dulu lewat dialog kecil di dalamnya.
- * Fokus pindah ke judul saat dibuka dan saat judul berganti (mis. "Konten baru" menjadi "Detail konten" sesudah
- * simpan), Tab dan Shift+Tab berputar di dalam laci, halaman di belakangnya dibuat `inert`, dan gulirnya dikunci.
- * Server merender laci di tempatnya (tetap terbaca tanpa JavaScript). Sesudah terpasang di klien, laci dipindah ke
- * document.body lewat portal, karena anak langsung <main className="animasi-masuk"> menyisakan transform dari animasi
- * masuk, sehingga `fixed` di dalamnya hanya menutupi kolom konten, bukan seluruh layar.
- */
-
 const BISA_DIFOKUS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Elemen di dalam `wadah` yang bisa dicapai Tab dan sedang tampil (bukan di dalam <details> tertutup atau inert). */
 function elemenFokus(wadah: HTMLElement): HTMLElement[] {
   return [...wadah.querySelectorAll<HTMLElement>(BISA_DIFOKUS)].filter((el) => el.getClientRects().length > 0 && !el.closest("[inert]"));
 }
 
-/**
- * Tab dan Shift+Tab berputar di dalam `wadah` (pola jebakFokus Kanban). Event React dari portal (mis. dialog pratinjau
- * gambar di document.body) tetap merambat ke panel laci; event yang asalnya di luar `wadah` dibiarkan supaya Tab di
- * dialog itu tidak direbut laci.
- */
 function putarFokus(e: KeyboardEventReact<HTMLElement>, wadah: HTMLElement | null) {
   if (e.key !== "Tab" || !wadah) return;
   if (!(e.target instanceof Node) || !wadah.contains(e.target)) return;
@@ -51,11 +33,6 @@ function putarFokus(e: KeyboardEventReact<HTMLElement>, wadah: HTMLElement | nul
   }
 }
 
-/**
- * Isian yang nilainya sudah diubah pengguna dari nilai bawaannya. Hanya elemen yang pernah menerima input atau change
- * yang diperiksa, supaya pilihan terkendali (tanpa defaultSelected) tidak dianggap berubah. Formulir yang sukses
- * disimpan dipasang ulang FormulirAksi, jadi elemen lamanya sudah lepas dari dokumen.
- */
 function adaIsianBerubah(panel: HTMLElement, disentuh: Set<Element>): boolean {
   for (const el of disentuh) {
     if (!el.isConnected || !panel.contains(el)) continue;
@@ -74,7 +51,6 @@ function adaIsianBerubah(panel: HTMLElement, disentuh: Set<Element>): boolean {
   return false;
 }
 
-/** Permintaan tutup laci terdekat (tanya dulu bila ada isian berubah), untuk tombol Batal di dalam isi laci. */
 const KonteksTutupLaci = createContext<(() => void) | null>(null);
 export function useTutupLaci(): (() => void) | null {
   return useContext(KonteksTutupLaci);
@@ -88,7 +64,6 @@ export default function Laci({
   lebar = "md",
 }: {
   judul: string;
-  /** Kalimat pendek di bawah judul (mis. "Isi data barang atau jasa baru."). */
   subjudul?: string;
   tutupHref: string;
   children: ReactNode;
@@ -106,16 +81,13 @@ export default function Laci({
   const [diPortal, setDiPortal] = useState(false);
   const [tanyaTutup, setTanyaTutup] = useState(false);
 
-  // pindah ke document.body sekali sesudah hidrasi (render pertama harus sama dengan HTML server)
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setDiPortal(true), []);
 
-  // kunci gulir dan buat saudara laci di body `inert` selama laci terbuka; dipulihkan saat laci dilepas
   useEffect(() => {
     if (!diPortal) return;
     const lama = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // pengumum rute Next dibiarkan, supaya perpindahan isi laci (mis. sesudah simpan) tetap diumumkan pembaca layar
     const dibuatInert = [...document.body.children].filter(
       (el): el is HTMLElement => el instanceof HTMLElement && el !== akar.current && !el.inert && el.tagName !== "SCRIPT" && el.tagName !== "NEXT-ROUTE-ANNOUNCER",
     );
@@ -126,7 +98,6 @@ export default function Laci({
     };
   }, [diPortal]);
 
-  // fokus ke judul saat dibuka dan saat isi laci berganti (instance yang sama dipakai ulang sesudah pengalihan)
   useEffect(() => {
     if (!diPortal) return;
     disentuh.current.clear();
@@ -135,13 +106,11 @@ export default function Laci({
 
   const tutup = useCallback(() => router.push(tutupHref, { scroll: false }), [router, tutupHref]);
 
-  /** Tutup langsung bila tidak ada isian berubah; selain itu tanya dulu di dalam laci. */
   const mintaTutup = useCallback(() => {
     if (panel.current && adaIsianBerubah(panel.current, disentuh.current)) setTanyaTutup(true);
     else tutup();
   }, [tutup]);
 
-  /** Kembali ke isian tanpa menutup; fokus ke judul supaya tidak jatuh ke body saat dialog tanya hilang. */
   const batalTutup = useCallback(() => {
     kembaliKeJudul.current = true;
     setTanyaTutup(false);
@@ -150,7 +119,6 @@ export default function Laci({
   useEffect(() => {
     const tekan = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      // dialog lain (modal) yang terbuka di dalam laci menangani Escape-nya sendiri
       const modalLain = [...document.querySelectorAll('[aria-modal="true"]')].some((el) => el !== panel.current);
       if (modalLain) return;
       e.preventDefault();
@@ -161,7 +129,6 @@ export default function Laci({
     return () => window.removeEventListener("keydown", tekan);
   }, [mintaTutup, batalTutup, tanyaTutup]);
 
-  // dialog tanya: fokus ke tombol aman; sesudah batal, fokus ke judul begitu isi laci tidak lagi inert
   useEffect(() => {
     if (tanyaTutup) tanya.current?.querySelector<HTMLButtonElement>("button")?.focus();
     else if (kembaliKeJudul.current) {

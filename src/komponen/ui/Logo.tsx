@@ -1,7 +1,3 @@
-/**
- * Logo Produksia (dibangkitkan dari public/logo/*.svg, lihat skrip pembuat di dokumentasi).
- * Lettermark "P" navy dengan aksen diagonal oranye; wordmark Poppins Bold sebagai path agar tampil sama di mana pun.
- */
 const NAVY = "#0B2141";
 const NAVY_TERANG = "#17417A";
 const ORANYE = "#F86E18";
@@ -12,7 +8,6 @@ const KATA = "M12.5 35.71H8.59V45H2.29V19.11H12.5Q15.6 19.11 17.74 20.18Q19.88 2
 
 type Varian = "terang" | "gelap";
 
-/** Huruf P saja (kotak 64). `varian="gelap"` untuk latar navy/hitam. */
 export function Lettermark({ ukuran = 32, varian = "terang", className }: { ukuran?: number; varian?: Varian; className?: string }) {
   const id = `lm-${varian}`;
   return (
@@ -35,7 +30,6 @@ export function Lettermark({ ukuran = 32, varian = "terang", className }: { ukur
   );
 }
 
-/** Logo horizontal: lettermark + wordmark. `tinggi` dalam piksel. */
 export default function Logo({ tinggi = 32, varian = "terang", className }: { tinggi?: number; varian?: Varian; className?: string }) {
   const id = `logo-${varian}`;
   const warna = varian === "gelap" ? "#fff" : NAVY;

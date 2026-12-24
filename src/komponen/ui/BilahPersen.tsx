@@ -1,6 +1,3 @@
-/**
- * Bilah persen terpakai (D5 §7.3): lebar min(100, persen)%, biru, atau rose bila lebih. persen null = bilah kosong.
- */
 export default function BilahPersen({ persen, lebih }: { persen: number | null; lebih: boolean }) {
   const lebar = persen === null ? 0 : Math.max(0, Math.min(100, persen));
   return (

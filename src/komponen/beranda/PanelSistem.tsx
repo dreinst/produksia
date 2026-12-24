@@ -10,22 +10,10 @@ import KartuKpi from "@/komponen/ui/KartuKpi";
 
 const TUJUH_HARI_MS = 7 * 24 * 60 * 60 * 1000;
 
-/**
- * Warna lencana aksi log untuk catatan tanpa modul (BUAT hijau, UBAH biru, HAPUS merah, lainnya abu-abu).
- * Sumbernya gayaAksiLog di src/lib/log.ts; fungsi ini tetap diekspor untuk pemakai lama.
- */
 export function kelasLencanaAksiLog(aksi: string): string {
   return gayaAksiLog(aksi, null);
 }
 
-/*
- * Log dalam lingkup (saringLogLingkup): satu perusahaan = log perusahaan itu ditambah log tingkat sistem
- * (perusahaanId null). Pencatat lama tidak mengisi perusahaanId (DESAIN G13), jadi catatan tanpa perusahaan bisa
- * berasal dari perusahaan lain; karena itu panel menandainya di subjudul.
- * Daftar terbaru memuat catatan yang boleh dilihat pengguna (syaratLogTerlihat dengan ruang berkas tersembunyinya,
- * D7 §3.7.4). Tanpa penglihat, hanya
- * catatan tanpa modul yang dimuat (terbuka bagi semua pemegang log-aktivitas.lihat), tanpa catatan berjenis SDM.
- */
 export async function muatRingkasanSistem(perusahaanId: string | null, sekarang: Date = new Date(), penglihat: PenggunaSesi | null = null) {
   const sejak = new Date(sekarang.getTime() - TUJUH_HARI_MS);
   const lingkup = saringLogLingkup(perusahaanId);
@@ -34,7 +22,6 @@ export async function muatRingkasanSistem(perusahaanId: string | null, sekarang:
     daftarPerusahaan(false, db),
     db.pengguna.count(),
     db.pengguna.count({ where: { aktif: true } }),
-    // catatan MASUK modul auth (D7 §3.7.3) baru ditulis sejak P04; selama belum ada satu pun, angka masuk tidak bermakna
     db.logAktivitas.count({ where: { modul: "auth" } }),
     db.logAktivitas.count({ where: { AND: [lingkup, { aksi: "MASUK", modul: "auth", waktu: { gte: sejak } }] } }),
     db.logAktivitas.count({ where: { AND: [lingkup, { waktu: { gte: sejak } }] } }),
@@ -48,7 +35,6 @@ export async function muatRingkasanSistem(perusahaanId: string | null, sekarang:
   return { perusahaanAktif: perusahaan.length, pengguna, penggunaAktif, pencatatanMasukAktif: logAuth > 0, masuk7Hari, aktivitas7Hari, terbaru };
 }
 
-/** Tab "Sistem" beranda (D7 §3.5): butuh pengguna.kelola dan log-aktivitas.lihat. */
 export default async function PanelSistem({ pengguna, perusahaanId }: { pengguna: PenggunaSesi; perusahaanId: string | null }) {
   if (!punyaHak(pengguna, "pengguna.kelola") || !punyaHak(pengguna, "log-aktivitas.lihat")) return null;
   const data = await muatRingkasanSistem(perusahaanId, new Date(), pengguna);

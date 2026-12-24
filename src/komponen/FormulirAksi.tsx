@@ -13,28 +13,15 @@ type Props = {
   aksi: (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
   children: ReactNode;
   className?: string;
-  /** Kalau diisi, tampil dialog konfirmasi sebelum kirim (dipakai untuk aksi hapus). */
   pesanKonfirmasi?: string;
-  /** Pesan sukses untuk aksi yang TIDAK redirect (mis. simpan pengaturan). */
   pesanSukses?: string;
-  /**
-   * Pesan sukses untuk aksi yang ikut melenyapkan formulir ini (mis. baris terhapus sesudah revalidasi). Ditampilkan
-   * oleh <PesanSuksesHalaman /> yang dipasang halaman di luar baris.
-   */
   pesanSuksesHalaman?: string;
-  /** Kalau diisi, sebelum kirim tampil dialog ringkasan isian + peringatan (verifikasi singkat agar tidak salah input). */
   verifikasi?: Verifikasi;
-  /**
-   * Alamat tujuan sesudah aksi yang TIDAK redirect berhasil (mis. halaman ubah kembali ke detail). Dipakai formulir
-   * berisi <select> terkendali: React mengatur ulang formulir sesudah aksi, sehingga pilihan terkendali tampil kembali ke
-   * opsi pertama walau state-nya benar.
-   */
   alihkanKe?: string;
 };
 
 const rupiah = (n: number) => n.toLocaleString("id-ID");
 
-/** Ringkasan hidden "baris" (JSON dari editor baris): barang (jumlah × harga) atau jurnal (debit/kredit). */
 function ringkasBaris(form: HTMLFormElement, mentah: string): string {
   let daftar: Record<string, unknown>[];
   try {
@@ -44,14 +31,9 @@ function ringkasBaris(form: HTMLFormElement, mentah: string): string {
   }
   if (!Array.isArray(daftar)) return "-";
   const teksOpsi = (id: unknown) => form.querySelector<HTMLOptionElement>(`option[value="${CSS.escape(String(id))}"]`)?.textContent?.trim() ?? String(id);
-  // baris bebas penjualan (barangId kosong, bernama) ikut diringkas; JSON lama tidak punya `nama` sehingga hasilnya sama
   const terisi = daftar.filter((b) => b.barangId || b.akunId || b.karyawanId || b.nama);
   if (terisi.length === 0) return "-";
   if (terisi[0].barangId !== undefined) {
-    // Formulir penawaran/pesanan penjualan baru (PenyusunDokumenPenjualan, bertanda isian jenisFee): jumlah baris hanya
-    // subtotal sebelum diskon, fee, dan PPN, jadi labelnya "Subtotal baris", dan angkanya dihitung dalam sen bulat lewat
-    // hitungDokumenKlien seperti server. Baris berkunci frekuensi atau nama di formulir lain dibulatkan per baris ke sen.
-    // JSON lama tetap memakai hitungan semula.
     const penyusunBaru = form.elements.namedItem("jenisFee") !== null;
     const nilai = (b: Record<string, unknown>) => {
       const v = Number(b.jumlah ?? 0) * Number(b.frekuensi || 1) * Number(b.harga ?? 0);
@@ -76,7 +58,6 @@ function ringkasBaris(form: HTMLFormElement, mentah: string): string {
   return `${terisi.length} baris · Debit Rp ${rupiah(debit)} · Kredit Rp ${rupiah(kredit)}`;
 }
 
-/** Ringkasan hidden "rencanaTermin" (JSON editor termin penjualan): jumlah butir. */
 function ringkasTermin(mentah: string): string {
   try {
     const daftar = JSON.parse(mentah);
@@ -86,7 +67,6 @@ function ringkasTermin(mentah: string): string {
   }
 }
 
-/** Membaca isian formulir menjadi ringkasan label → nilai, plus peringatan menurut aturan. */
 function susunRingkasan(form: HTMLFormElement, v: Verifikasi): RingkasanVerifikasi {
   const baris: { label: string; nilai: string }[] = [];
   for (const el of Array.from(form.elements)) {
@@ -119,19 +99,10 @@ function susunRingkasan(form: HTMLFormElement, v: Verifikasi): RingkasanVerifika
   return { judul: v.judul ?? "Periksa sebelum disimpan", baris, peringatan };
 }
 
-/**
- * Pembungkus <form> untuk aksi server:
- * - menampilkan pesan galat validasi dari server (via useActionState)
- * - menonaktifkan semua isian saat pengiriman berjalan (cegah dobel-klik)
- * - opsional: konfirmasi sebelum kirim, atau dialog verifikasi (ringkasan isian + peringatan)
- */
 export default function FormulirAksi({ aksi, children, className, pesanKonfirmasi, pesanSukses, pesanSuksesHalaman, verifikasi, alihkanKe }: Props) {
-  // saluran dari <SaluranPesanSukses> terdekat, supaya pesan halaman tampil di penampil kartu yang sama
   const saluranPesan = useSaluranPesanSukses();
-  // Tanpa pesanSuksesHalaman, aksi server dipakai langsung seperti semula.
   const aksiDipakai = pesanSuksesHalaman
     ? async (sebelumnya: StatusFormulir, dataFormulir: FormData) => {
-        // alamat dicatat sebelum await: pesan dibuang bila pengguna sudah pindah halaman saat aksi berjalan
         const alamatAwal = umumkanPesanSukses(null);
         const hasil = await aksi(sebelumnya, dataFormulir);
         if (hasil.ok && !hasil.galat) umumkanPesanSukses(pesanSuksesHalaman, alamatAwal, saluranPesan);
@@ -140,8 +111,6 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
     : aksi;
   const [status, aksiFormulir, sedangProses] = useActionState(aksiDipakai, { galat: null });
   const [ringkasan, setRingkasan] = useState<RingkasanVerifikasi | null>(null);
-  // Aksi sukses tanpa redirect: isian dipasang ulang (ganti key) supaya state komponen klien
-  // (mis. pratinjau foto, editor baris) ikut kosong seperti input biasa yang direset React.
   const [statusTerakhir, setStatusTerakhir] = useState(status);
   const [kunciIsian, setKunciIsian] = useState(0);
   if (status !== statusTerakhir) {
@@ -153,8 +122,6 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
     if (alihkanKe && status.ok && !status.galat) router.push(alihkanKe);
   }, [status, alihkanKe, router]);
   const formRef = useRef<HTMLFormElement>(null);
-  // Pesan galat tampil di atas formulir; pada formulir panjang di HP tombol kirim ada di bawah sehingga pesannya di luar
-  // layar dan terlihat seolah tidak terjadi apa-apa. Pesan baru digulir ke layar seperlunya.
   const refGalat = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = refGalat.current;
@@ -164,8 +131,6 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
   }, [status]);
   const sudahDiverifikasi = useRef(false);
   const pengirim = useRef<HTMLElement | null>(null);
-  // Isian dibungkus <fieldset class="contents"> (agar bisa dinonaktifkan sekaligus), jadi jarak "space-y-*"
-  // milik <form> tidak sampai ke isian. Diterjemahkan ke flex kolom + gap yang berlaku untuk anak fieldset.
   const kelas = className?.replace(/(^|\s)space-y-(\d+(?:\.\d+)?)(?=\s|$)/g, "$1flex flex-col gap-$2");
 
   return (
@@ -181,7 +146,6 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
           }
           if (verifikasi && !sudahDiverifikasi.current) {
             e.preventDefault();
-            // tombol yang ditekan ikut dikirim ulang saat pengguna menekan "Ya, simpan" (mis. name="lanjut" value="faktur")
             pengirim.current = ((e.nativeEvent as SubmitEvent).submitter as HTMLElement | null) ?? null;
             setRingkasan(susunRingkasan(e.currentTarget, verifikasi));
             return;

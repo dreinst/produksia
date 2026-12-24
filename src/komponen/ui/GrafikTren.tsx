@@ -6,7 +6,6 @@ const L = 720, T = 200, KIRI = 8, KANAN = 8, ATAS = 14, BAWAH = 28;
 function jalur(nilai: number[], maks: number) {
   const lebar = L - KIRI - KANAN, tinggi = T - ATAS - BAWAH;
   const titik = nilai.map((v, i) => [KIRI + (lebar * i) / (nilai.length - 1), ATAS + tinggi - (maks > 0 ? (v / maks) * tinggi : 0)] as const);
-  // kurva halus (Catmull-Rom → Bézier) supaya garis tidak patah-patah
   let d = `M${titik[0][0].toFixed(1)} ${titik[0][1].toFixed(1)}`;
   for (let i = 0; i < titik.length - 1; i++) {
     const p0 = titik[Math.max(0, i - 1)], p1 = titik[i], p2 = titik[i + 1], p3 = titik[Math.min(titik.length - 1, i + 2)];
@@ -19,10 +18,6 @@ function jalur(nilai: number[], maks: number) {
 
 const ringkas = (n: number) => (n >= 1e9 ? `${(n / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M` : n >= 1e6 ? `${(n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt` : n >= 1e3 ? `${(n / 1e3).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb` : `${n}`);
 
-/**
- * Grafik area 12 bulan: pendapatan (navy) dan beban (oranye), gradasi lembut, garis "menggambar" saat tampil.
- * SVG murni tanpa pustaka; tiap bulan punya <title> untuk tooltip bawaan browser.
- */
 export default function GrafikTren({ bulan, tahun, label = { masuk: "pendapatan", keluar: "beban" } }: { bulan: LabaRugiBulan[]; tahun: number; label?: { masuk: string; keluar: string } }) {
   const pendapatan = bulan.map((b) => Number(b.pendapatan));
   const beban = bulan.map((b) => Number(b.bebanPokok) + Number(b.bebanLain));

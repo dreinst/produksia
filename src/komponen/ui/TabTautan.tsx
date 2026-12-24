@@ -1,9 +1,5 @@
 import Link from "next/link";
 
-/**
- * Tab berupa tautan GET (D5 §7.3): tab aktif ditandai aria-current="page". Tanpa JavaScript, jadi isi tab dirender
- * server sesuai parameter URL.
- */
 export default function TabTautan({ aktif, daftar, label = "Bagian halaman" }: { aktif: string; daftar: { kunci: string; label: string; href: string; ikon?: string }[]; label?: string }) {
   return (
     <nav aria-label={label} className="flex flex-wrap gap-1 border-b border-slate-200">

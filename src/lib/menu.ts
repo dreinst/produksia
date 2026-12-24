@@ -1,26 +1,13 @@
 import type { PeranPengguna } from "@/prisma-klien/enums";
 import { hanyaTambahBarang, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 
-/*
- * Data menu bilah samping, tanpa basis data dan tanpa React (dipakai BilahSamping.tsx dan skrip/uji-menu.ts).
- * Paket yang menambah halaman memasang entri menunya di sini bersamaan dengan halamannya; uji-menu.ts menolak
- * tautan yang rutenya belum ada dan perubahan menu peran lama yang tidak tercatat.
- * Penyaringan di sini hanya menyembunyikan tautan; pengaman sesungguhnya tetap wajibHak di tiap halaman.
- */
-
-/** Jenis dokumen yang sudah tersambung ke alur persetujuan (lihat BERKAS di src/lib/persetujuan.ts). */
 export const DOKUMEN_PERSETUJUAN = ["faktur", "faktur-pembelian", "kas-masuk", "kas-keluar", "penyesuaian", "peminjaman", "kerusakan", "aset", "penggajian", "talangan-mitra", "pembayaran-mitra"] as const;
 
 export type TautanNavigasi = { href: string; label: string; kode?: string; hak: Hak; ikon?: string };
 export type Grup = { judul: string; ikon: string; tautan: TautanNavigasi[] };
 export type TautanBerikon = TautanNavigasi & { ikon: string };
-/** Tautan tunggal di blok atas (Beranda, Persetujuan, ...): syarat tampilnya tidak selalu satu kunci hak. */
 export type TautanAtas = { href: string; label: string; ikon: string; boleh: (pengguna: PenggunaSesi) => boolean };
 
-/*
- * Data grup. Nama konstanta dan pembagian operasional/administrasi di bawah ini adalah bentuk data lama yang dijaga
- * uji-menu.ts (salinan beku). Letak grup di bilah samping diatur terpisah oleh SUSUNAN_BAGIAN di bawah.
- */
 export const GRUP_OPERASIONAL: Grup[] = [
   {
     judul: "Penjualan",
@@ -36,7 +23,6 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" },
     ],
   },
-  // CRM (D4 §7.1, D7 §7.8, DESAIN R2/R3): Pengaturan CRM ada di tautan pengaturan, bukan di grup ini
   {
     judul: "CRM",
     ikon: "handshake",
@@ -47,7 +33,6 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/crm/tindak-lanjut", label: "Tindak Lanjut", hak: "lead.lihat" },
     ],
   },
-  // Pemasaran (D6 §7.1, D7 §7.8, DESAIN R4): Konten dan Desain dipasang P42, Iklan P43
   {
     judul: "Pemasaran",
     ikon: "campaign",
@@ -182,40 +167,27 @@ export const TAUTAN_PENGATURAN: TautanBerikon[] = [
   { href: "/pengaturan/berkas", label: "Akses Berkas", ikon: "lock", hak: "berkas.akses-penuh" },
 ];
 
-/** Grup lipat "Pengaturan" di bilah samping: semua tautan pengaturan, urutannya sama dengan TAUTAN_PENGATURAN. */
 export const GRUP_PENGATURAN: Grup = { judul: "Pengaturan", ikon: "settings", tautan: TAUTAN_PENGATURAN };
 
 export type KunciBagian = "operasional" | "keuangan" | "administrasi";
 export type SusunanBagian = { kunci: KunciBagian; judul: string; terbukaBawaan: boolean; grup: readonly string[] };
 
-/**
- * Tiga bagian bilah samping, urut tampil. `grup` berisi judul grup; grup yang tidak disebut di sini tidak tampil,
- * jadi grup baru wajib didaftarkan ke salah satu bagian (uji-menu.ts menolak grup yang tertinggal).
- * `terbukaBawaan` berlaku selama pengguna belum memilih sendiri; bagian yang memuat halaman aktif tetap dibuka.
- */
 export const SUSUNAN_BAGIAN: readonly SusunanBagian[] = [
   { kunci: "operasional", judul: "Operasional", terbukaBawaan: true, grup: ["Penjualan", "CRM", "Pemasaran", "Pembelian", "Persediaan"] },
   { kunci: "keuangan", judul: "Keuangan", terbukaBawaan: false, grup: ["Target & Forecast", "Kas & Bank", "Buku Besar", "Laporan", "Rekonsiliasi", "Aset Tetap"] },
   { kunci: "administrasi", judul: "Administrasi", terbukaBawaan: false, grup: ["SDM", "Data Induk", "Pengaturan"] },
 ];
 
-/**
- * Gudang, Kru & Guest tidak melihat Beranda dan kotak masuk Persetujuan: perannya murni operasional (Gudang:
- * input/output stok; Kru/Guest: hanya ajukan peminjaman), dan persetujuan Kru/Guest sendiri sudah ada langsung
- * di halaman Peminjaman Barang. Yang dinilai hanya peran utama.
- */
 export const PERAN_TANPA_BERANDA: ReadonlySet<PeranPengguna> = new Set<PeranPengguna>(["GUDANG", "KRU", "GUEST"]);
 
 export function bolehBeranda(pengguna: PenggunaSesi): boolean {
   return !PERAN_TANPA_BERANDA.has(pengguna.peran);
 }
 
-/** Kotak masuk persetujuan tampil bagi siapa pun yang boleh membuat atau menyetujui dokumen yang ikut alur itu (kecuali PERAN_TANPA_BERANDA). */
 export function bolehPersetujuan(pengguna: PenggunaSesi): boolean {
   return bolehBeranda(pengguna) && DOKUMEN_PERSETUJUAN.some((k) => punyaHak(pengguna, `${k}.buat` as Hak) || punyaHak(pengguna, `${k}.setujui` as Hak));
 }
 
-/** Blok tautan tunggal paling atas, urut tampil. */
 export const TAUTAN_ATAS: TautanAtas[] = [
   { href: "/", label: "Dashboard", ikon: "space_dashboard", boleh: bolehBeranda },
   { href: "/persetujuan", label: "Persetujuan", ikon: "verified", boleh: bolehPersetujuan },
@@ -223,31 +195,24 @@ export const TAUTAN_ATAS: TautanAtas[] = [
   { href: "/proyek", label: "Proyek & Event", ikon: "event_note", boleh: (p) => punyaHak(p, "proyek.lihat") },
 ];
 
-/** Menyaring grup & tautan sesuai hak; grup tanpa tautan tersisa dibuang. */
 export function saringGrup(daftar: readonly Grup[], pengguna: PenggunaSesi): Grup[] {
   return daftar
     .map((g) => ({
       ...g,
       tautan: g.tautan
         .filter((l) => punyaHak(pengguna, l.hak))
-        // peran tanpa harga (Gudang) hanya melihat barang fisik, jadi menunya cukup "Barang"
         .map((l) => (l.href === "/data-induk/barang" && hanyaTambahBarang(pengguna) ? { ...l, label: "Barang" } : l)),
     }))
     .filter((g) => g.tautan.length > 0);
 }
 
 export type MenuTerlihat = {
-  /** Beranda, Persetujuan, dan tautan tunggal atas lain yang boleh. */
   atas: TautanAtas[];
-  /** Grup dari GRUP_OPERASIONAL. */
   operasional: Grup[];
-  /** Persediaan dan Data Induk. */
   administrasi: Grup[];
-  /** Tautan pengaturan; di bilah samping menjadi isi grup "Pengaturan". */
   pengaturan: TautanBerikon[];
 };
 
-/** Menu yang dirender untuk pengguna ini: tautan tanpa hak dan grup kosong sudah dibuang. */
 export function menuTerlihat(pengguna: PenggunaSesi): MenuTerlihat {
   return {
     atas: TAUTAN_ATAS.filter((t) => t.boleh(pengguna)),
@@ -260,11 +225,6 @@ export function menuTerlihat(pengguna: PenggunaSesi): MenuTerlihat {
 export type BagianMenu = { kunci: KunciBagian; judul: string; terbukaBawaan: boolean; grup: Grup[] };
 export type MenuBagian = { atas: TautanAtas[]; bagian: BagianMenu[] };
 
-/**
- * Menu seperti yang dirender bilah samping: hasil menuTerlihat disusun ke tiga bagian menurut SUSUNAN_BAGIAN.
- * Tautan, hak, dan urutan di dalam grup tidak diubah. Bagian tanpa grup tersisa dibuang, jadi peran bermenu
- * sedikit tidak mendapat judul bagian kosong.
- */
 export function menuBagian(pengguna: PenggunaSesi): MenuBagian {
   const m = menuTerlihat(pengguna);
   const perJudul = new Map<string, Grup>([...m.operasional, ...m.administrasi].map((g) => [g.judul, g]));
@@ -278,7 +238,6 @@ export function menuBagian(pengguna: PenggunaSesi): MenuBagian {
   return { atas: m.atas, bagian };
 }
 
-/** Semua href di data menu (tanpa penyaringan hak), untuk pemeriksaan rute. */
 export function semuaHrefMenu(): string[] {
   return [
     ...TAUTAN_ATAS.map((t) => t.href),
@@ -287,16 +246,11 @@ export function semuaHrefMenu(): string[] {
   ];
 }
 
-/**
- * Penanda tautan aktif: cocok bila path sama dengan href atau berada di bawahnya. Pengecualian untuk href yang
- * menjadi awalan rute milik tautan lain (/aset-tetap vs /aset-tetap/penyusutan, /rekonsiliasi vs /rekonsiliasi/kas-bank,
- * /proyek vs /proyek/keuangan dan /proyek/{id}/keuangan milik Keuangan Proyek, D5 §7.6).
- */
 export function aktifDi(href: string, pathname: string): boolean {
   if (href === "/proyek") return pathname === "/proyek" || (/^\/proyek\/[^/]+$/.test(pathname) && pathname !== "/proyek/keuangan");
   if (href === "/proyek/keuangan") return pathname === "/proyek/keuangan" || /^\/proyek\/[^/]+\/keuangan(\/|$)/.test(pathname);
   if (href === "/aset-tetap") return pathname === "/aset-tetap" || pathname === "/aset-tetap/baru" || /^\/aset-tetap\/[^/]+\/lepas$/.test(pathname);
-  if (href === "/data-induk/pemasok" && (pathname === "/data-induk/pemasok/barang" || pathname === "/data-induk/pemasok/pesanan-wa")) return false; // punya tautan menu sendiri
+  if (href === "/data-induk/pemasok" && (pathname === "/data-induk/pemasok/barang" || pathname === "/data-induk/pemasok/pesanan-wa")) return false;
   if (href === "/rekonsiliasi") return pathname === "/rekonsiliasi" || pathname.startsWith("/rekonsiliasi/event");
   return pathname === href || pathname.startsWith(href + "/");
 }

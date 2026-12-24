@@ -14,10 +14,6 @@ import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { aktifDi, menuBagian, type BagianMenu, type Grup, type KunciBagian } from "@/lib/menu";
 import type { RingkasPerusahaan } from "@/lib/perusahaan";
 
-/*
- * Tinggi baris: 44 px di HP (target sentuh), 32 px di desktop untuk tautan atas dan grup, 28 px untuk sub-tautan.
- * Label panjang dipotong dengan elipsis dan tetap terbaca lewat title.
- */
 const BARIS = "min-h-11 md:min-h-8";
 const BARIS_SUB = "min-h-11 md:min-h-7";
 
@@ -51,7 +47,6 @@ function GrupNavigasi({
         <span className="flex-1 min-w-0 truncate" title={group.judul}>{group.judul}</span>
         <Ikon nama="expand_more" className={`!text-[16px] shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {/* Panel tertutup tetap ada di DOM (atribut hidden) supaya tautannya ikut terbaca perayap dan uji asap. */}
       <div id={panelId} hidden={!open} className="ml-[21px] border-l border-slate-200/80 pl-[9px] py-0.5 space-y-0.5 text-[13px]">
         {group.tautan.map((l) => {
           const aktif = aktifDi(l.href, pathname);
@@ -92,11 +87,6 @@ function TautanTunggal({ href, label, ikon, pathname, saatNavigasi }: { href: st
   );
 }
 
-/*
- * Pilihan lipat bagian (Operasional, Keuangan, Administrasi) diingat di localStorage. Dibaca lewat
- * useSyncExternalStore: render server dan render pertama klien sama-sama memakai bawaan (snapshot null), pilihan
- * tersimpan baru dipakai sesudah hidrasi. Bila localStorage tidak bisa dipakai, pilihan hanya diingat di memori.
- */
 const KUNCI_LIPAT = "produksia.bilah-samping.bagian";
 type PilihanLipat = Partial<Record<KunciBagian, boolean>>;
 const pendengarLipat = new Set<() => void>();
@@ -124,7 +114,6 @@ function simpanLipat(pilihan: PilihanLipat) {
   try {
     window.localStorage.setItem(KUNCI_LIPAT, lipatDiMemori);
   } catch {
-    // penyimpanan diblokir peramban: cukup di memori
   }
   pendengarLipat.forEach((f) => f());
 }
@@ -139,12 +128,7 @@ function uraiLipat(teks: string | null): PilihanLipat {
   }
 }
 
-/**
- * Tiga bagian yang bisa dilipat, masing-masing berisi grup akordeon: di seluruh menu hanya satu grup terbuka.
- * Grup dan bagian yang memuat halaman aktif terbuka saat halaman dimuat (state direset lewat key={pathname}).
- */
 function AkordeonNavigasi({ pengguna, pathname, saatNavigasi }: { pengguna: PenggunaSesi; pathname: string; saatNavigasi: () => void }) {
-  // Data dan aturan penyaringan menu ada di src/lib/menu.ts; komponen ini hanya merender.
   const { atas, bagian } = menuBagian(pengguna);
   const memuatAktif = (g: Grup) => g.tautan.some((l) => aktifDi(l.href, pathname));
 
@@ -154,7 +138,6 @@ function AkordeonNavigasi({ pengguna, pathname, saatNavigasi }: { pengguna: Peng
 
   const pilihan = uraiLipat(useSyncExternalStore(langgananLipat, bacaLipat, () => null));
   const kunciAktif = bagian.find((b) => b.grup.some(memuatAktif))?.kunci ?? null;
-  // Bagian halaman aktif terbuka apa pun pilihan tersimpannya; pengguna tetap bisa melipatnya sampai pindah halaman.
   const [aktifDilipat, setAktifDilipat] = useState(false);
   const terbuka = (b: BagianMenu) => {
     if (b.kunci === kunciAktif) return !aktifDilipat;
@@ -211,7 +194,6 @@ function AkordeonNavigasi({ pengguna, pathname, saatNavigasi }: { pengguna: Peng
   );
 }
 
-/** Kaki bilah: titik status basis data (keterangannya di title dan teks pembaca layar) dan kredit pembuat. */
 function KakiBilah() {
   const [keadaan, setKeadaan] = useState<"memeriksa" | "ok" | "galat">("memeriksa");
   useEffect(() => {
@@ -252,7 +234,6 @@ export default function BilahSamping({
   namaPerusahaan: string;
   tahunBuku: number;
   daftarTahun: number[];
-  /** lingkup perusahaan aktif; null = gabungan semua perusahaan */
   perusahaanAktif: RingkasPerusahaan | null;
   daftarPerusahaan: RingkasPerusahaan[];
   bolehGabungan: boolean;
@@ -263,7 +244,6 @@ export default function BilahSamping({
   const hariIni = new Date();
   const tahunBerjalan = tahunBuku === hariIni.getFullYear();
   const akhirTahunBuku = tahunBerjalan ? `${tahunBuku}-${String(hariIni.getMonth() + 1).padStart(2, "0")}-${String(hariIni.getDate()).padStart(2, "0")}` : `${tahunBuku}-12-31`;
-  // tahun buku berlaku untuk semua perusahaan: hanya pengguna berakses penuh (sama dengan syarat lingkup gabungan)
   const bolehGantiTahun = punyaHak(pengguna, "pengaturan.tulis") && bolehGabungan;
   const gabungan = perusahaanAktif === null;
   const jumlahPerusahaanAktif = daftarPerusahaan.filter((p) => p.aktif).length;
@@ -277,7 +257,6 @@ export default function BilahSamping({
         className={`fixed left-0 top-0 z-50 h-full w-72 max-w-[85vw] md:w-64 md:max-w-none kaca border-r border-slate-200/60 flex flex-col
           transition-transform duration-200 md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
-        {/* Merek */}
         <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100/80 shrink-0">
           <Link href="/" onClick={saatTutup} className="flex flex-col gap-1 min-w-0" aria-label="Produksia, ke beranda">
             <Logo tinggi={26} />
@@ -298,7 +277,6 @@ export default function BilahSamping({
           </div>
         </div>
 
-        {/* Perusahaan / tahun buku */}
         <details className="p-3 shrink-0 relative group">
           <summary
             className="bg-slate-50 border border-slate-200/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between list-none cursor-pointer select-none hover:bg-slate-100 [&::-webkit-details-marker]:hidden"
@@ -365,12 +343,10 @@ export default function BilahSamping({
           </div>
         </details>
 
-        {/* Menu */}
         <div className="px-3 py-1 flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: "touch" }}>
           <AkordeonNavigasi key={pathname} pengguna={pengguna} pathname={pathname} saatNavigasi={saatTutup} />
         </div>
 
-        {/* Kaki */}
         <div className="px-3 py-2.5 border-t border-slate-100 shrink-0">
           <KakiBilah />
         </div>

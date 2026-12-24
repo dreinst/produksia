@@ -6,16 +6,6 @@ import { createPortal } from "react-dom";
 import type { StatusFormulir } from "@/lib/statusFormulir";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Papan kanban generik (D4 §7.4, ditambah lencana, titik, dan dialogAlasan dari D6 §7.10; DESAIN F10). Dipakai CRM
- * (pipeline lead) dan Pemasaran (konten, tugas desain). Kartu bisa diseret ke kolom lain atau dipindah lewat pilihan
- * "Pindah ke tahap" lalu tombol "Pindah" (layar sentuh dan papan ketik). Memilih tujuan belum memindah kartu, supaya
- * panah papan ketik pada pilihan yang tertutup tidak langsung memindah kartu (tinjauan P15 butir 2, WCAG 3.2.2).
- * Pemindahan optimistis: kartu langsung pindah, kembali ke posisi lama bila aksi `pindah` mengembalikan galat. Data
- * segar datang dari revalidatePath di aksi. Sesudah pindah lewat papan ketik atau dialog, fokus kembali ke pilihan
- * tujuan kartu itu di kolom barunya.
- */
-
 export type NadaKanban = "blue" | "emerald" | "rose" | "amber" | "slate";
 export type KolomKanban = { id: string; judul: string; ringkasan?: string; nada?: NadaKanban; lebihBanyak?: { jumlah: number; href: string } };
 export type KartuKanban = {
@@ -25,9 +15,7 @@ export type KartuKanban = {
   subjudul?: string;
   baris?: string[];
   href?: string;
-  /** lencana kecil di kaki kartu, dirender `lencana lencana-<nada>` */
   lencana?: { teks: string; nada: NadaKanban }[];
-  /** kelas warna titik di depan subjudul, mis. "bg-pink-500" */
   titik?: string;
 };
 export type DialogAlasanKanban = { judul: string; label: string; wajib: boolean };
@@ -41,7 +29,6 @@ const GARIS_NADA: Record<NadaKanban, string> = {
 };
 
 type Permintaan = { kartuId: string; kolomId: string };
-/** objek baru setiap kali diminta, supaya efek fokus berjalan lagi walau kartunya sama */
 type MintaFokus = { kartuId: string };
 
 export default function Kanban({
@@ -57,10 +44,8 @@ export default function Kanban({
   kartu: KartuKanban[];
   bolehPindah: boolean;
   pindah: (kartuId: string, kolomId: string, alasan: string) => Promise<StatusFormulir>;
-  /** per kolomId tujuan: pemindahan ke kolom itu meminta alasan lebih dulu */
   dialogAlasan?: Record<string, DialogAlasanKanban>;
   kosong?: string;
-  /** angka jumlah kartu di kepala kolom; bawaan mati karena pemakai D4 dan D6 sudah menaruh jumlah di judul atau ringkasan */
   tampilkanJumlah?: boolean;
 }): ReactElement {
   const [tampil, pindahOptimis] = useOptimistic(kartu, (daftar: KartuKanban[], p: Permintaan) => daftar.map((k) => (k.id === p.kartuId ? { ...k, kolomId: p.kolomId } : k)));
@@ -70,14 +55,8 @@ export default function Kanban({
   const [sorot, setSorot] = useState<string | null>(null);
   const [fokus, setFokus] = useState<MintaFokus | null>(null);
   const pilihan = useRef(new Map<string, HTMLSelectElement>());
-  /** permintaan fokus yang sudah tuntas; dibandingkan per objek karena tiap permintaan adalah objek baru */
   const terpenuhi = useRef<MintaFokus | null>(null);
 
-  // Kartu yang pindah dipasang ulang di kolom lain, sehingga fokus jatuh ke body. Kembalikan ke pilihan tujuan kartu
-  // itu, juga bila kartu kembali ke kolom lama karena galat. Fokus yang sudah dipindah pengguna tidak direbut.
-  // Permintaan dianggap tuntas begitu aksi selesai dan data akhirnya sudah dirender (tidak sedang dalam transisi),
-  // supaya data segar berikutnya (revalidatePath aksi lain, router.refresh) tidak menarik fokus ke kartu ini lagi
-  // (tinjauan P19 temuan 2). Selama dialog alasan terbuka, permintaan ditahan.
   useEffect(() => {
     if (!fokus || dialog || terpenuhi.current === fokus) return;
     const aktif = document.activeElement;
@@ -102,7 +81,6 @@ export default function Kanban({
 
   function minta(kartuId: string, kolomId: string, dariPilihan = false) {
     if (!bolehPindah) return;
-    // permintaan fokus lama dibuang saat kartu dipindah dengan seret, supaya fokus tidak melompat ke kartu sebelumnya
     setFokus(dariPilihan ? { kartuId } : null);
     const k = tampil.find((x) => x.id === kartuId);
     if (!k || k.kolomId === kolomId || !kolom.some((x) => x.id === kolomId)) return;
@@ -120,7 +98,6 @@ export default function Kanban({
           {pesan.teks}
         </p>
       )}
-      {/* wilayah live selalu terpasang; hanya isinya yang berganti supaya pembaca layar mengumumkannya */}
       <div role="status" aria-live="polite" className={pesan && !pesan.galat ? "rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" : "sr-only"}>
         {pesan && !pesan.galat ? pesan.teks : ""}
       </div>
@@ -245,13 +222,8 @@ export default function Kanban({
   );
 }
 
-/**
- * Pilihan tujuan dan tombol "Pindah" per kartu. Pilihan hanya menyimpan tujuan; kartu baru dipindah saat tombol
- * ditekan (tinjauan P15 butir 2).
- */
 function PindahKartu({ tujuan, daftarkan, onPindah }: { tujuan: KolomKanban[]; daftarkan: (el: HTMLSelectElement | null) => void; onPindah: (kolomId: string) => void }) {
   const [pilih, setPilih] = useState("");
-  // tujuan yang sudah tidak ada (kartu baru pindah ke kolom itu) dianggap belum dipilih
   const nilai = tujuan.some((x) => x.id === pilih) ? pilih : "";
   return (
     <div className="flex items-center gap-1.5">
@@ -278,12 +250,6 @@ function PindahKartu({ tujuan, daftarkan, onPindah }: { tujuan: KolomKanban[]; d
   );
 }
 
-/**
- * Dialog alasan sebelum pindah ke kolom tertentu (mis. Kalah). Pola DialogVerifikasi; isian hilang saat ditutup.
- * Dirender ke document.body lewat portal seperti Laci: papan dipasang di dalam <main className="animasi-masuk"> yang
- * menyisakan transform, sehingga lapisan `fixed` tanpa portal hanya menutupi kolom konten (tinjauan P43 R7). Dialog
- * hanya muncul sesudah interaksi di klien, jadi portal langsung tidak mengganggu hidrasi.
- */
 function DialogAlasan({ isi, onBatal, onKonfirmasi }: { isi: DialogAlasanKanban; onBatal: () => void; onKonfirmasi: (alasan: string) => void }) {
   const [alasan, setAlasan] = useState("");
   const kotak = useRef<HTMLTextAreaElement>(null);
@@ -291,8 +257,6 @@ function DialogAlasan({ isi, onBatal, onKonfirmasi }: { isi: DialogAlasanKanban;
   const batal = useRef(onBatal);
   const kosong = isi.wajib && alasan.trim() === "";
 
-  // onBatal dari induk berganti di setiap render; simpan yang terbaru supaya efek di bawah tidak berjalan ulang
-  // dan tidak merebut fokus kembali ke isian alasan (tinjauan P15 butir 6)
   useEffect(() => {
     batal.current = onBatal;
   });
@@ -306,7 +270,6 @@ function DialogAlasan({ isi, onBatal, onKonfirmasi }: { isi: DialogAlasanKanban;
     return () => window.removeEventListener("keydown", tutup);
   }, []);
 
-  // Tab dan Shift+Tab berputar di dalam dialog (aria-modal)
   function jebakFokus(e: KeyboardEventReact<HTMLDivElement>) {
     if (e.key !== "Tab" || !bingkai.current) return;
     const bisa = [...bingkai.current.querySelectorAll<HTMLElement>("textarea, button:not([disabled])")];

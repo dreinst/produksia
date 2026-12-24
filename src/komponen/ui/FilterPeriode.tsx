@@ -3,11 +3,6 @@ import Ikon from "@/komponen/ui/Ikon";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/**
- * Pemilih periode laporan (GET, tanpa JavaScript): dari–sampai atau hanya "per tanggal".
- * Pintasan mengikuti tahun buku: minggu ini, bulan ini, bulan lalu, tahun buku, tahun lalu.
- * `tambahan` = isian lain yang ikut dikirim (mis. pilihan proyek/event), `tersembunyi` = parameter yang dipertahankan.
- */
 export default function FilterPeriode({
   dari,
   sampai,

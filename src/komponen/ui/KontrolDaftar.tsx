@@ -2,10 +2,6 @@ import Link from "next/link";
 import Ikon from "@/komponen/ui/Ikon";
 import type { ParamDaftar } from "@/lib/daftar";
 
-/**
- * Baris kontrol di atas tabel daftar: kotak cari (GET, tanpa JavaScript) + paginasi.
- * Pencarian selalu mengembalikan ke halaman 1; paginasi mempertahankan kata kunci.
- */
 export default function KontrolDaftar({
   param,
   total,
@@ -16,12 +12,7 @@ export default function KontrolDaftar({
   param: ParamDaftar;
   total: number;
   placeholder?: string;
-  /** Parameter query lain yang harus dipertahankan (mis. filter akun). */
   tambahan?: Record<string, string | undefined>;
-  /**
-   * Apakah ada saringan data yang aktif (untuk pesan "Tidak ada hasil" saat daftar kosong). Bawaannya: ada isian
-   * `tambahan` yang terisi. Kirim `false` bila `tambahan` hanya parameter yang dipertahankan, bukan saringan daftar.
-   */
   adaSaringan?: boolean;
 }) {
   const { q, hal, ambil, lewati } = param;
@@ -63,7 +54,6 @@ export default function KontrolDaftar({
             q ? (
               <>Tidak ada hasil untuk “{q}”</>
             ) : disaring ? (
-              // saringan tambahan aktif tanpa kata kunci (temuan P04 butir 3): datanya ada, hanya tidak cocok
               "Tidak ada hasil"
             ) : (
               "Belum ada data"

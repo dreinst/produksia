@@ -1,7 +1,3 @@
-/**
- * Batang horizontal per status (corong, jumlah per status). Lebar = nilai ÷ max(1, Σ nilai) × 100%.
- * cls mengganti warna isi batang (bawaan bg-blue-600).
- */
 export default function BatangStatus({ data, label }: { data: { label: string; nilai: number; cls?: string }[]; label?: string }) {
   const total = Math.max(1, data.reduce((s, d) => s + d.nilai, 0));
   return (

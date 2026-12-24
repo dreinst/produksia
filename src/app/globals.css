@@ -1,17 +1,10 @@
 @import "tailwindcss";
 
-/*
- * Design system "Precision Ledger" (dari paket Stitch, lihat DESIGN.md):
- * - Kanvas #f8fafc, kartu putih dengan border tipis & bayangan sangat halus
- * - Helvetica untuk seluruh teks (judul, isi, angka); angka memakai tabular-nums agar rata di tabel
- * - Satu tema terang; sinyal finansial: emerald (kredit/lunas), rose (debit/jatuh tempo), amber (draft/menunggu)
- */
 @theme inline {
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --color-canvas: #f8fafc;
-  /* Identitas merek Produksia: navy sebagai warna utama, oranye sebagai aksen tindakan */
   --color-navy: #0b2141;
   --color-navy-terang: #17417a;
   --color-navy-lembut: #0e2342;
@@ -33,22 +26,12 @@ body {
 
 body {
   background: var(--color-canvas);
-  color: #1e293b; /* slate-800 */
+  color: #1e293b;
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
   -webkit-font-smoothing: antialiased;
-  /* Jaring pengaman lebar mobile: kalau ada elemen anak (mis. tabel lebar di dalam grid/flex tanpa
-     min-width:0) mencoba memaksa lebih lebar dari layar, potong di sini alih-alih membuat SELURUH
-     halaman perlu di-zoom-out. Elemen yang memang perlu digeser (tabel di .bungkus-tabel) tetap bisa
-     digeser di dalam kotaknya sendiri karena sudah overflow-x:auto sendiri.
-     HANYA di body, bukan html: overflow-x non-visible di html membuat browser otomatis mengubah
-     overflow-y-nya jadi auto juga, sehingga html DAN body sama-sama jadi kotak scroll terpisah
-     (dua scroller bertumpuk) -> scroll trackpad/mouse jadi macet-macet, cuma scrollbar asli yang jalan. */
   overflow-x: hidden;
-  /* "none" di body mematikan scroll elemen overflow-y-auto bersarang (mis. daftar menu sidebar
-     yang fixed) di WebKit/iOS (Safari & Chrome iOS sama-sama pakai WebKit). "contain" tetap
-     mencegah bounce/pull-to-refresh menembus ke halaman tanpa bug itu. */
   overscroll-behavior-y: contain;
 }
 
@@ -64,7 +47,6 @@ body {
   background: transparent;
 }
 
-/* Kelas ikon Material Symbols — font-nya di-self-host lewat next/font (lihat layout.tsx) */
 .material-symbols-outlined {
   font-family: var(--font-material), "Material Symbols Outlined", sans-serif;
   font-weight: normal;
@@ -84,7 +66,6 @@ body {
 }
 
 @layer components {
-  /* ---------- Tipografi ---------- */
   .judul-halaman {
     @apply font-heading text-xl sm:text-2xl font-bold tracking-tight text-slate-900;
   }
@@ -104,7 +85,6 @@ body {
     @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400;
   }
 
-  /* ---------- Kartu ---------- */
   .kartu {
     @apply bg-white rounded-2xl border border-slate-200/70 p-5 md:p-6;
     box-shadow: var(--shadow-card);
@@ -130,8 +110,6 @@ body {
   .bungkus-tabel {
     @apply overflow-x-auto;
   }
-  /* Bayangan di tepi kotak geser yang masih menyimpan kolom (teknik background local/scroll): tepi kanan berbayang
-     selama tabel belum digeser ke ujung, tepi kiri sesudah digeser. Sel tabel harus transparan. */
   .bayangan-geser {
     background:
       linear-gradient(to right, white 30%, rgb(255 255 255 / 0)) left / 2rem 100% no-repeat local,
@@ -140,7 +118,6 @@ body {
       radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / 0.18), transparent) right / 0.75rem 100% no-repeat scroll;
   }
 
-  /* ---------- Tombol ---------- */
   .tombol {
     @apply inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-60 disabled:cursor-not-allowed;
   }
@@ -169,7 +146,6 @@ body {
     @apply text-xs font-semibold text-rose-600 hover:underline;
   }
 
-  /* ---------- Form ---------- */
   .label {
     @apply text-[13px] font-semibold text-slate-800 flex items-center justify-between gap-2;
   }
@@ -198,7 +174,6 @@ body {
     @apply flex flex-col gap-1;
   }
 
-  /* ---------- Tabel ---------- */
   .tabel {
     @apply w-full text-left border-collapse text-[13px] text-slate-700;
   }
@@ -226,9 +201,6 @@ body {
   .tabel .kosong {
     @apply py-8 text-center text-sm text-slate-400;
   }
-  /* Kolom aksi (Ubah/Hapus) tetap terlihat & bisa ditekan di layar sempit tanpa harus
-     menggeser tabel yang lebar sampai ke ujung kanan dulu. Pasang di <th>/<td> terakhir
-     (kolom aksi) tabel yang punya banyak kolom. */
   .th-lekat,
   .td-lekat {
     @apply sticky right-0 z-10;
@@ -243,8 +215,6 @@ body {
   .tabel tbody tr:hover .td-lekat {
     background: var(--color-slate-50, #f8fafc);
   }
-  /* Daftar di HP (tahap 1 butir 5): tabel ber-kelas tabel-kartu tampil sebagai kartu, satu baris satu kartu, 30 data
-     per halaman tetap sama. Label tiap nilai diisi LabelTabelKartu dari judul kolom (atribut data-label). */
   @media (max-width: 767px) {
     .kartu-tabel:has(table.tabel-kartu) {
       @apply border-0 bg-transparent shadow-none rounded-none overflow-visible;
@@ -305,8 +275,6 @@ body {
       @apply block;
     }
   }
-  /* Tabel RAB rancangan (komponen TabelRab): rapat seperti spreadsheet, isian tanpa bingkai sampai disentuh. Di HP satu
-     barang menjadi kartu ringkas: hanya sel pertama yang tampil sampai barisnya dibuka (data-buka). */
   .kartu-rab {
     overflow: clip;
   }
@@ -393,7 +361,6 @@ body {
     @apply md:hidden;
   }
   @media (min-width: 768px) and (max-width: 1279px) {
-    /* relative: teks khusus pembaca layar di dalam tabel berposisi absolute dan ikut melebarkan halaman tanpa ini */
     .geser-rab {
       @apply relative overflow-x-auto;
     }
@@ -401,7 +368,6 @@ body {
       min-width: 66rem;
     }
   }
-  /* catatan panjang di kolom sempit bisa membuat satu baris setinggi layar, jadi dipotong sampai diklik atau difokuskan */
   @media (min-width: 768px) {
     .sel-catatan:not(:focus) {
       max-height: 3.875rem;
@@ -485,7 +451,6 @@ body {
     @apply border-b border-slate-100;
   }
 
-  /* ---------- Badge ---------- */
   .lencana {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap;
   }
@@ -515,7 +480,6 @@ body {
   }
 }
 
-/* ---------- Gerak: animasi halus, dimatikan bila pengguna memilih "kurangi gerakan" ---------- */
 @keyframes muncul {
   from {
     opacity: 0;
@@ -607,7 +571,6 @@ body {
   }
 }
 
-/* ---------- Kedalaman: kanvas aurora, kartu berlapis, ubin ikon, panel navy, tombol berkilau ---------- */
 @keyframes hanyut-a {
   0% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(6vw, 4vh, 0) scale(1.08); }
@@ -622,7 +585,6 @@ body {
   from { transform: translateX(-130%) skewX(-18deg); }
   to { transform: translateX(230%) skewX(-18deg); }
 }
-/* aurora: dua blob gradasi buram di belakang seluruh konten (tetap di kompositor, tidak mengganggu data) */
 body {
   position: relative;
   isolation: isolate;
@@ -636,7 +598,6 @@ body {
   background-image: radial-gradient(rgba(11, 33, 65, 0.055) 0.7px, transparent 0.7px);
   background-size: 22px 22px;
 }
-/* tanpa filter: blur() (mahal di GPU perangkat lemah); kelembutan datang dari gradasi radial itu sendiri */
 .aurora::before,
 .aurora::after {
   content: "";
@@ -668,7 +629,6 @@ body {
       0 1px 2px rgba(11, 33, 65, 0.05),
       0 10px 28px -18px rgba(11, 33, 65, 0.22);
   }
-  /* kartu statistik: garis aksen gradasi di atas, muncul penuh saat hover */
   .kartu-statistik {
     position: relative;
     overflow: hidden;
@@ -727,7 +687,6 @@ body {
   .panel-navy > * {
     position: relative;
   }
-  /* tombol utama & aksen: gradasi tipis + sorot dalam + kilatan saat hover */
   .tombol-utama,
   .tombol-aksen {
     position: relative;
@@ -759,14 +718,9 @@ body {
     transform: translateX(-130%) skewX(-18deg);
     pointer-events: none;
   }
-  /* tabel: baris sorot dengan garis aksen di kiri */
   .tabel tbody tr:hover {
     box-shadow: inset 3px 0 0 rgba(23, 65, 122, 0.45);
   }
-  /* bilah samping & atas: lapisan kaca tipis */
-  /* Hanya backdrop-filter tanpa awalan: lightningcss (pengecil CSS Next) menambah -webkit- sendiri sesuai target peramban.
-     Bila -webkit-backdrop-filter ditulis sesudahnya, versi tanpa awalan ikut terbuang di build produksi dan Chrome tidak
-     memburamkan apa pun, sehingga laci menu di HP tembus pandang (skrip/uji-css-kaca.ts menjaganya). */
   .kaca {
     background: rgba(255, 255, 255, 0.82);
     backdrop-filter: blur(14px) saturate(1.2);
@@ -789,7 +743,6 @@ body {
   }
 }
 
-/* ---------- Grafik tren: garis menggambar diri, area & titik memudar masuk ---------- */
 @keyframes gambar-garis {
   from { stroke-dashoffset: 1600; }
   to { stroke-dashoffset: 0; }
@@ -811,24 +764,18 @@ body {
   }
 }
 
-/* ---------- Halaman masuk: latar ringan, satu sorot navy sangat lembut ---------- */
 .latar-masuk {
   background:
     radial-gradient(60vw 40vh at 50% -10%, rgba(23, 65, 122, 0.1), transparent 70%),
     var(--color-canvas);
 }
 
-/* Sorotan langkah panduan Leo, dibersihkan saat pindah langkah atau menutup panel. */
 [data-leo-sorot="true"] { outline: 3px solid #f97316; outline-offset: 5px; scroll-margin-block: 8rem; }
 
-/* Tombol Tanya Leo di pojok kanan bawah. Ruang di dasar halaman membuat isi paling bawah selalu bisa digulir ke atas tombol. */
 [data-leo-tombol] { bottom: calc(var(--leo-tombol, 0px) + 1rem); }
 body:has([data-leo-tombol]) [data-isi-aplikasi] { padding-bottom: 5rem; }
 
-/* Panel Leo. Tinggi panel dan bilah simpan diukur di Leo.tsx, lalu halaman diberi ruang supaya semua isinya
-   bisa digulir keluar dari balik panel. Lebar halaman tidak berubah saat panel dibuka. */
 [data-leo-panel] { bottom: calc(var(--leo-dasar, 0px) + 1rem); max-height: calc(100dvh - 6rem - var(--leo-dasar, 0px)); overflow-y: auto; }
 body:has([data-leo-panel]) [data-isi-aplikasi] { padding-bottom: calc(var(--leo-tinggi, 24rem) + var(--leo-dasar, 0px) + 2rem); }
 
-/* Dialog pemeriksaan dan laci harus bisa ditekan penuh, jadi Leo menyingkir sampai dialognya ditutup. */
 body:has([aria-modal="true"]) :is([data-leo-panel], [data-leo-tombol]) { visibility: hidden; }
