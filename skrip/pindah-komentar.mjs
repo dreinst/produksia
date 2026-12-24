@@ -328,7 +328,7 @@ function penandaRingkas(jenis, mentah) {
   if (!polaPenanda.test(isi)) return null;
   let inti = isi.trim();
   const ts_ = inti.match(/^@ts-(expect-error|ignore|nocheck|check)/);
-  if (ts_) inti = ts_[0];
+  if (ts_) inti = ts_[1] === "expect-error" ? `${ts_[0]} uji-tipe` : ts_[0];
   else if (/^eslint/.test(inti)) inti = inti.split(/\s--\s/)[0].trim();
   if (mentah.startsWith("/*")) return `/* ${inti} */`;
   return `${mentah.startsWith("#") ? "#" : "//"} ${inti}`;
