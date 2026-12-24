@@ -1,5 +1,6 @@
 import type { Prisma } from "@/prisma-klien/client";
 import { catatJurnal, ambilPemetaanAkun } from "@/lib/akuntansi";
+import { kunciFakturValas } from "@/lib/kunciDokumen";
 import { kursPada } from "@/lib/mataUang";
 import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { D, format, uang, jumlahkan, type Desimal } from "@/lib/uang";
@@ -106,6 +107,7 @@ export async function jalankanRevaluasi(
   tanggal: Date,
   perusahaanId?: string | null,
 ): Promise<{ ringkasan: RingkasanRevaluasi; nomorJurnal: string | null; jurnalPerPerusahaan: JurnalRevaluasiPerusahaan[] }> {
+  await kunciFakturValas(tx, tanggal, perusahaanId);
   const ringkasan = await hitungRevaluasi(tx, tanggal, perusahaanId);
   if (ringkasan.baris.length === 0) return { ringkasan, nomorJurnal: null, jurnalPerPerusahaan: [] };
 
