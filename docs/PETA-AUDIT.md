@@ -1,6 +1,6 @@
 # Peta audit
 
-Titik mulai untuk memeriksa repo ini. Bagian 1 sampai 13 diurutkan menurut risiko: uang dan buku besar dulu, tampilan terakhir. Dibaca terhadap kode di commit a2cd96c. Nama berkas, fungsi, penjaga database, dan skrip uji di sini diperiksa `skrip/cek-peta-audit.mjs`; kebenaran kalimatnya tetap harus kamu cocokkan ke kode.
+Titik mulai untuk memeriksa repo ini. Bagian 1 sampai 13 diurutkan menurut risiko: uang dan buku besar dulu, tampilan terakhir. Dibaca terhadap kode di cabang perbaikan/cacat-pembayaran, 25 Des 2026. Nama berkas, fungsi, penjaga database, dan skrip uji di sini diperiksa `skrip/cek-peta-audit.mjs`; kebenaran kalimatnya tetap harus kamu cocokkan ke kode.
 
 ## Cara memakai
 
@@ -31,8 +31,8 @@ Harus selalu benar:
 Kode: `src/lib/akuntansi.ts` (`catatJurnal`, `ambilPemetaanAkun`), `src/lib/baganAkun.ts` (`pastikanAkunRinci`, `pastikanAkunMilik`), `src/lib/aksi/jurnal.ts` (`buatJurnalSeimbang`, `buatJurnalManual`), `src/lib/sinkron.ts` (`periksaSinkron`).
 Jurnal juga ditulis langsung, tanpa lewat `catatJurnal`, di `src/lib/tutupBukuInti.ts`, `src/lib/aksi/asetTetap.ts`, `src/lib/aksi/pajak.ts`, `src/lib/aksi/prive.ts`, dan `src/lib/aksi/jurnal.ts`. Periksa keseimbangan di tiap tempat itu.
 Penjaga database: trigger `baris_jurnal_proyek_sah`, `jurnal_proyek_sah`, `jurnal_proyek_ke_baris`, `proyek_pemilik_jurnal_sah`.
-Bukti: `uji-buku-besar` menolak jurnal timpang dan memeriksa saldo; `uji-jurnal-perusahaan` menolak akun perusahaan lain; `uji-dimensi-proyek-baris` mencoba menembus trigger; `uji-sinkron` membandingkan buku besar dengan dokumen.
-Jalankan: `for u in buku-besar jurnal-perusahaan jurnal-penjualan dimensi-proyek-baris sinkron; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-buku-besar` menolak jurnal timpang dan memeriksa saldo; `uji-jurnal-perusahaan` menolak akun perusahaan lain; `uji-dimensi-proyek-baris` mencoba menembus trigger; `uji-sinkron-dokumen` memastikan tagihan negatif dan pembayaran atas dokumen tidak sah dilaporkan; `uji-sinkron` membandingkan buku besar dengan dokumen.
+Jalankan: `for u in buku-besar jurnal-perusahaan jurnal-penjualan dimensi-proyek-baris sinkron sinkron-dokumen; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji atau belum dijaga: database tidak punya CHECK untuk debit sama dengan kredit maupun nilai negatif di BarisJurnal. SQL langsung atau penulis jurnal baru bisa menyimpan jurnal timpang, dan baru terlihat dari `periksaSinkron`.
 
@@ -47,8 +47,8 @@ Harus selalu benar:
 
 Kode: `src/lib/tutupBuku.ts` (`kunciTahunBuku`, `pastikanTahunTerbuka`, `barisJurnalPenutup`), `src/lib/tutupBukuInti.ts` (`tutupTahunDalamTransaksi`, `bukaKembaliTahunDalamTransaksi`, `periksaSiapTutup`), `src/lib/aksi/tutupBuku.ts`, `src/lib/laporan.ts` (`bacaPeriode`).
 Penjaga database: indeks unik `PengajuanPerubahan_menunggu_tahun_key` (satu pengajuan menunggu per tahun). Kunci tahun adalah advisory lock, bukan constraint.
-Bukti: `uji-tutup-buku` memeriksa isi jurnal penutup dan penolakan sesudahnya; `uji-tutup-buku-perusahaan` memeriksa laba per perusahaan; `uji-laporan` dan `uji-laporan-perusahaan` memeriksa neraca dan laba rugi.
-Jalankan: `for u in tutup-buku tutup-buku-perusahaan laporan laporan-perusahaan; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-tutup-buku` memeriksa isi jurnal penutup dan penolakan sesudahnya; `uji-tutup-buku-perusahaan` memeriksa laba per perusahaan; `uji-laporan` dan `uji-laporan-perusahaan` memeriksa neraca dan laba rugi; `uji-tanggal-wib` memeriksa tanggal hari ini dan larangan masa depan di sekitar tengah malam dan 07.00 WIB.
+Jalankan: `for u in tutup-buku tutup-buku-perusahaan laporan laporan-perusahaan tanggal-wib; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji: `pastikanTahunTerbuka` harus dipanggil sendiri oleh tiap aksi. Tidak ada uji yang mendaftar semua penulis jurnal lalu memastikan panggilannya ada.
 
@@ -59,16 +59,15 @@ Harus selalu benar:
 - Penerimaan ditambah potongan pajak tidak melebihi sisa faktur.
 - Uang muka yang dipakai tidak melebihi uang muka yang tersedia.
 - Retur tidak melebihi jumlah yang difaktur, dan membalik diskon menurut bagiannya.
+- Pembayaran dan retur hanya untuk faktur yang disetujui dan tidak dibatalkan, dan sisanya dihitung sesudah induknya dikunci (KEBIJAKAN-AKUNTANSI.md bagian 8m).
 - Faktur mengambil harga pokok dari surat jalan yang belum difaktur, dan satu surat jalan tidak dihitung dua kali.
 
-Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`.
+Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
 Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`.
-Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya.
-Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8).
+Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji:
-- `buatPenerimaan` membaca sisa faktur sebelum transaksi dan tanpa mengunci barisnya. Dua penerimaan yang hampir bersamaan bisa sama-sama lolos (lihat Perlu diperiksa nomor 1).
-- `buatPenerimaan` dan `buatRetur` tidak memeriksa status persetujuan faktur (Perlu diperiksa nomor 2).
 - `uji-penjualan` hanya mencetak nilai yang diharapkan tanpa membandingkannya. Lulusnya skrip itu berarti alurnya tidak melempar galat, belum berarti angkanya benar.
 
 ## 4. Pembelian dan utang
@@ -80,10 +79,10 @@ Harus selalu benar:
 
 Kode: `src/lib/aksi/pembelian.ts` (`buatPenerimaanBarang`, `buatFakturPembelian`, `buatPembayaranPembelian`, `buatReturPembelian`), `src/lib/akuntansi.ts` (`catatJurnalPenerimaanBarang`, `catatJurnalFakturPembelian`, `catatJurnalPembayaranPembelian`).
 Penjaga database: tidak ada. Berbeda dengan sisi penjualan, jumlah diterima dan jumlah difaktur di BarisPesananPembelian tidak punya CHECK.
-Bukti: `uji-persediaan` memeriksa selisih harga pesanan dan faktur; `uji-pajak` memeriksa PPN masukan dan PPh 23; `uji-satukan-pemasok` memeriksa penggabungan pemasok.
+Bukti: `uji-bayar-dokumen-sah` dan `uji-serentak-pembayaran` di bagian 3 juga mencakup pembelian; `uji-persediaan` memeriksa selisih harga pesanan dan faktur; `uji-pajak` memeriksa PPN masukan dan PPh 23; `uji-satukan-pemasok` memeriksa penggabungan pemasok.
 Jalankan: `for u in pembelian persediaan pajak satukan-pemasok hapus; do npx tsx skrip/uji-$u.ts || break; done`
 
-Belum diuji: dua penerimaan barang atau dua pembayaran yang bersamaan, pembayaran atas faktur yang belum disetujui, dan pesanan dengan barang yang sama di dua baris (Perlu diperiksa nomor 1 sampai 3). `uji-pembelian` juga hanya mencetak nilai harapan.
+Belum diuji: pesanan dengan barang yang sama di dua baris (Perlu diperiksa nomor 1). `uji-pembelian` juga hanya mencetak nilai harapan.
 
 ## 5. Kas dan bank
 
@@ -94,12 +93,12 @@ Harus selalu benar:
 - Mutasi hanya dicocokkan dengan baris buku yang akun dan nominalnya sama.
 - Transaksi antar perusahaan selalu menghasilkan dua jurnal.
 
-Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/selisihKurs.ts`.
-Bukti: `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-mata-uang`, dan `uji-multi-perusahaan`.
-Jalankan: `for u in rekonsiliasi prive basis-kas mata-uang multi-perusahaan pendapatan; do npx tsx skrip/uji-$u.ts || break; done`
+Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/baganAkun.ts` (`pastikanAkunKasBank`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/selisihKurs.ts`.
+Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-mata-uang`, dan `uji-multi-perusahaan`.
+Jalankan: `for u in rekonsiliasi prive basis-kas mata-uang multi-perusahaan pendapatan akun-kas; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum dijaga:
-- `buatKasMasuk`, `buatKasKeluar`, `buatPenerimaan`, `buatUangMuka`, dan `buatPembayaranPembelian` tidak memeriksa tanda kas atau bank di server; pembatasnya hanya pilihan di formulir. Prive, penggajian, setoran PPh 21, dan pembayaran mitra memeriksanya.
+- Akun tidak punya kolom aktif, jadi akun kas yang sudah tidak dipakai tetap bisa dipilih selama ditandai kas atau bank.
 - Transaksi antar perusahaan tidak melewati persetujuan. Itu keputusan di KEBIJAKAN-AKUNTANSI.md bagian 8f, jadi yang diperiksa adalah siapa yang memegang haknya.
 
 ## 6. Persediaan dan harga pokok
@@ -187,14 +186,15 @@ Harus selalu benar:
 - Sandi disimpan sebagai hash scrypt, token sesi sebagai SHA-256.
 - Lima kegagalan per akun atau dua puluh per alamat IP dalam 15 menit menahan percobaan berikutnya.
 - Semua sesi pengguna dicabut saat sandinya berganti.
-- Permintaan atur ulang sandi menjawab sama untuk akun yang ada maupun tidak ada.
+- Permintaan atur ulang sandi menjawab sama untuk akun yang ada maupun tidak ada, dan paling banyak lima kali per alamat IP dalam 15 menit.
+- Alamat IP dibaca dari sisi proxy (`JUMLAH_PROXY`, lihat DEPLOY.md), dan alamat pribadi tidak dihitung sebagai satu orang di batas atur ulang.
 
 Kode: `src/lib/aksi/otentikasi.ts` (`masuk`, `buatPemilikPertama`, `gantiKataSandi`, `mintaAturUlang`, `pakaiTautanAturUlang`), `src/lib/kataSandi.ts`, `src/lib/batasMasuk.ts`, `src/lib/aksi/pengguna.ts` (`buatTautanAturUlang`), `src/proxy.ts`.
 `src/proxy.ts` hanya melihat ada tidaknya cookie. Pemeriksaan sesi yang sebenarnya ada di `penggunaSaatIni`.
-Bukti: `uji-batas-masuk`, `uji-lupa-kata-sandi`, dan `uji-lupa-kata-sandi-notifikasi`.
-Jalankan: `for u in batas-masuk lupa-kata-sandi lupa-kata-sandi-notifikasi; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-batas-masuk`, `uji-batas-atur-ulang`, `uji-lupa-kata-sandi`, dan `uji-lupa-kata-sandi-notifikasi`.
+Jalankan: `for u in batas-masuk batas-atur-ulang lupa-kata-sandi lupa-kata-sandi-notifikasi; do npx tsx skrip/uji-$u.ts || break; done`
 
-Belum diuji: `masuk` dan `buatPemilikPertama` lewat HTTP, dan tujuan sesudah login (Perlu diperiksa nomor 6 sampai 9).
+Belum diuji: `masuk` dan `buatPemilikPertama` lewat HTTP, dan tujuan sesudah login (Perlu diperiksa nomor 3 dan 4).
 
 ## 12. Berkas dan cetak
 
@@ -227,23 +227,19 @@ Belum diuji: jatah 10 pertanyaan per menit dan 150 per hari disimpan di memori p
 
 ## Perlu diperiksa
 
-Nomor 1 (penerimaan penjualan) dan nomor 2 (penerimaan penjualan) sudah diulang di database lokal. Sisanya berasal dari membaca kode dan belum diulang.
+Nomor 1 sampai 5 berasal dari membaca kode dan belum diulang.
 
-1. Bayar atau terima melebihi sisa saat dua kiriman hampir bersamaan. `buatPenerimaan` meloloskan pembayaran ganda pada 2 dari 25 percobaan. Pola yang sama ada di `buatPembayaranPembelian`, `buatRetur`, `buatReturPembelian`, `buatUangMuka`, `buatFakturPembelian`, dan `buatPenerimaanBarang`; untuk penerimaan barang, 25 percobaan tidak menghasilkan kelebihan. Yang sering menahan adalah bentrok nomor dokumen, dan itu kebetulan.
-2. Faktur yang masih DRAFT bisa menerima pembayaran lewat `buatPenerimaan`. Akibatnya saldo piutang negatif, dan `periksaSinkron` tetap melaporkan sinkron.
-3. `buatFakturPembelian` mencari baris pesanan menurut barang, sehingga barang yang muncul di dua baris menumpuk di baris pertama.
-4. `nomorDokumenBerikutnya` di `src/lib/penomoran.ts` mengurutkan nomor sebagai teks empat digit. Sesudah 9999 dokumen per awalan per tahun, nomor berikutnya bentrok.
-5. Empat halaman mengisi tanggal hari ini dari waktu UTC: `src/app/(aplikasi)/kas-bank/prive/page.tsx`, `src/app/(aplikasi)/aset-tetap/baru/page.tsx`, `src/app/(aplikasi)/aset-tetap/[id]/lepas/page.tsx`, dan `src/app/(aplikasi)/pengaturan/mata-uang/page.tsx`. Antara 00.00 dan 07.00 WIB isian awalnya tanggal kemarin. `hariIniWib` di `src/lib/waktu.ts` sudah benar.
-6. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
-7. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
-8. `lajuAturUlangTerlampaui` di `src/lib/batasMasuk.ts` tidak dipanggil siapa pun, jadi `mintaAturUlang` tidak dibatasi per IP.
-9. `bacaIpKlien` di `src/lib/batasMasuk.ts` memakai alamat paling kiri dari X-Forwarded-For. Batas per IP hanya berarti bila proxy menimpa header itu.
+1. `buatFakturPembelian` mencari baris pesanan menurut barang, sehingga barang yang muncul di dua baris menumpuk di baris pertama.
+2. `nomorDokumenBerikutnya` di `src/lib/penomoran.ts` mengurutkan nomor sebagai teks empat digit. Sesudah 9999 dokumen per awalan per tahun, nomor berikutnya bentrok.
+3. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
+4. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
+5. Retur atas faktur yang sudah lunas membuat sisa faktur itu negatif, artinya kelebihan milik pelanggan atau pemasok. Aplikasi belum punya dokumen pengembaliannya, dan `periksaSinkron` tidak menganggapnya salah.
+6. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Bila `TZ` tidak Asia/Jakarta, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya. Sudah diulang di database lokal dengan proses UTC; nilai `TZ` di produksi belum dicek.
 
 Dokumen lama yang bertentangan dengan kode:
 
 - KEBIJAKAN-AKUNTANSI.md bagian 8c menulis peminjaman tidak lewat persetujuan. Kode punya jenis peminjaman di `BERKAS`, dan `src/lib/aksi/peminjaman.ts` menolak pengembalian sebelum dokumennya disetujui.
-- ARCHITECTURE.md bagian 10, README.md, dan DEPLOY.md menulis `npm run build` menjalankan migrasi. Sekarang perintah itu hanya membangkitkan Prisma Client. `deploy/deploy.sh` mengandalkan anggapan lama itu, jadi jalur tersebut tidak pernah memigrasi database.
-- README.md menyebut 77 skrip uji dan 36 model; yang ada 117 skrip dan 138 model. ARCHITECTURE.md bagian 6.4 menyebut 22 jenis dokumen berhak, sedangkan `uji-hak-akses` menghitung 37.
+- README.md menyebut 77 skrip uji dan 36 model; yang ada 127 skrip dan 138 model. ARCHITECTURE.md bagian 6.4 menyebut 22 jenis dokumen berhak, sedangkan `uji-hak-akses` menghitung 37.
 
 ## Tidak perlu dibaca
 
