@@ -7,6 +7,8 @@ import PemilihBarisRetur from "@/komponen/penjualan/PemilihBarisRetur";
 import { saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { sisaReturPerBaris } from "@/lib/dokumenPenjualan";
 import { D } from "@/lib/uang";
+import DokumenBelumSah from "@/komponen/DokumenBelumSah";
+import { alasanBelumSah } from "@/lib/dokumenSah";
 
 export default async function HalamanReturPenjualanBaru({
   searchParams,
@@ -43,6 +45,9 @@ export default async function HalamanReturPenjualanBaru({
       </div>
     );
   }
+
+  const alasan = alasanBelumSah(faktur);
+  if (alasan) return <DokumenBelumSah judul={`Retur untuk Faktur ${faktur.nomor}`} alasan={alasan} href={`/penjualan/faktur/${faktur.id}`} label="Buka faktur" />;
 
   const sisa = sisaReturPerBaris(faktur.baris, faktur.retur.flatMap((r) => r.baris));
   const barisUntukPemilih = faktur.baris.map((l) => {

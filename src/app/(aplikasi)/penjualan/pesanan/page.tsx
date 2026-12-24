@@ -115,7 +115,7 @@ export default async function HalamanPesananPenjualan({ searchParams }: { search
                       Kirim
                     </Link>
                   )}
-                  {!difakturSemua && boleh("uang-muka.buat") && (
+                  {!difakturSemua && o.status !== "DIBATALKAN" && boleh("uang-muka.buat") && (
                     <Link href={`/penjualan/uang-muka/baru?pesananId=${o.id}`} className="tombol-tautan">
                       Uang Muka
                     </Link>

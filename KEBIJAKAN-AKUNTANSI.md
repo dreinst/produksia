@@ -198,6 +198,12 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Alokasi Biaya Proyek (ALB) memindahkan biaya yang sudah tercatat tanpa proyek ke beberapa proyek lewat satu dokumen yang melalui persetujuan. Jurnal JU-ALB mendebit akun beban per proyek dan mengkredit akun yang sama tanpa proyek, jadi laba rugi perusahaan tidak berubah. Totalnya tidak boleh melebihi biaya akun itu yang belum berproyek dari awal tahun sampai tanggal dokumen; batas ini diperiksa lagi saat disetujui. Alokasi yang disetujui dibatalkan lewat jurnal pembalik bertanggal sama, jurnalnya tidak bisa dihapus dari Jurnal Umum. Kalau jurnal biaya asal dihapus sesudah dialokasikan, biaya tanpa proyek akun itu bisa menjadi negatif; batalkan alokasinya dulu.
 - Jurnal Umum manual tetap boleh langsung memakai proyek per baris. Alokasi dipakai untuk memindah biaya yang sudah dibukukan, karena hasilnya mengubah laporan dan bagi hasil proyek sehingga perlu disetujui pengguna lain.
 
+## 8m. Pembayaran, retur, dan uang muka
+
+- Pembayaran dan retur hanya dicatat atas faktur yang sudah disetujui dan tidak dibatalkan. Faktur berstatus DRAFT, MENUNGGU, atau DITOLAK belum masuk piutang atau utang, jadi pembayarannya ditolak di server dengan menyebut nomor fakturnya. Aturannya sama dengan yang dipakai laporan piutang, laporan utang, dan `periksaSinkron`.
+- Uang muka dan faktur tidak bisa dibuat atas pesanan yang dibatalkan. Pesanan penjualan tidak melewati persetujuan, jadi hanya status batalnya yang diperiksa.
+- Honor event yang dibatalkan atau belum disetujui tidak bisa dilunasi, termasuk bila pembatalannya terjadi saat pelunasan sedang dikirim.
+
 ## 9. Yang sengaja belum dibuat
 
 - Diskon di Penawaran/Pesanan (baru di Faktur).
@@ -217,6 +223,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 ## Riwayat
 
+- 25 Des 2026: penjagaan pembayaran, retur, dan uang muka (bagian 8m).
 - 2 Des 2026: proyek menjadi dimensi baris jurnal, Kas Keluar bisa dibagi ke beberapa proyek, dan dokumen Alokasi Biaya Proyek (bagian 8l).
 - 25 Nov 2026: peminjaman barang tidak lagi mengurangi StokBarang di kode, sesuai kebijakan 8c; tersedia = stok dikurangi yang di luar.
 - 25 Nov 2026: pembatalan penggajian yang disetujui memakai jurnal pembalik, bukan hapus fisik (bagian 8k).

@@ -5,6 +5,8 @@ import { lingkupPerusahaan, saringMilikAtauBersama, bolehAksesPerusahaan } from 
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatReturPembelianFormulir } from "@/lib/aksi/pembelian";
 import PemilihBarisRetur from "@/komponen/penjualan/PemilihBarisRetur";
+import DokumenBelumSah from "@/komponen/DokumenBelumSah";
+import { alasanBelumSah } from "@/lib/dokumenSah";
 
 export default async function HalamanReturPembelianBaru({
   searchParams,
@@ -39,6 +41,9 @@ export default async function HalamanReturPembelianBaru({
       </div>
     );
   }
+
+  const alasan = alasanBelumSah(faktur);
+  if (alasan) return <DokumenBelumSah judul={`Retur untuk Faktur ${faktur.nomor}`} alasan={alasan} href="/pembelian/faktur" label="Kembali ke Faktur Pembelian" />;
 
   const daftarGudang = await db.gudang.findMany({ where: saringMilikAtauBersama(faktur.perusahaanId), orderBy: { nama: "asc" } });
 

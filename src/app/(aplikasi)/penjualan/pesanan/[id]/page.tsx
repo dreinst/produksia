@@ -93,7 +93,7 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
                 Kirim
               </Link>
             )}
-            {!difakturSemua && boleh("uang-muka.buat") && (
+            {!difakturSemua && p.status !== "DIBATALKAN" && boleh("uang-muka.buat") && (
               <Link href={`/penjualan/uang-muka/baru?pesananId=${p.id}`} className="tombol tombol-garis">
                 <Ikon nama="payments" className="!text-[18px]" />
                 Uang Muka
@@ -180,7 +180,7 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
             pesananId={p.id}
             progres={progres}
             bolehUbah={boleh("pesanan.ubah")}
-            bolehBayar={!difakturSemua && boleh("uang-muka.buat")}
+            bolehBayar={!difakturSemua && p.status !== "DIBATALKAN" && boleh("uang-muka.buat")}
             lihatBayar={boleh("uang-muka.lihat") && boleh("penerimaan.lihat")}
           />
         </Kartu>

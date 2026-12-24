@@ -11,6 +11,7 @@ import { D, format, uang, kali, bacaUang, jumlahkan, terkecil, terbesar, type De
 import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, jenisBarang } from "@/lib/stok";
 import { catatJurnalPengiriman, catatJurnalFakturPenjualan, catatJurnalPenerimaanPenjualan, catatJurnalReturPenjualan, catatJurnalUangMuka, tandaiProyek } from "@/lib/akuntansi";
 import { bacaProyekId } from "@/lib/proyek";
+import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
@@ -472,6 +473,7 @@ export async function buatFaktur(dataFormulir: FormData) {
     include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }] }, uangMuka: true, faktur: { select: { fee: true, diskon: true } } },
   });
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
+  pastikanDokumenSah({ nomor: pesanan.nomor, status: pesanan.status }, "faktur");
   if (pengirimanId) {
     const sj = await db.pengirimanPesanan.findUnique({ where: { id: pengirimanId }, select: { pesananId: true } });
     if (!sj || sj.pesananId !== pesananId) throw new Error("Surat jalan tidak ditemukan di pesanan ini");
@@ -634,6 +636,7 @@ export async function buatPenerimaan(dataFormulir: FormData) {
   if (potonganPajak.gt(0) && !pengaturan.akunPph23DimukaId) throw new Error(pesanAkunPajakBelumDiatur("Akun Pajak Dibayar Dimuka (PPh 23)", pengaturan.nama));
 
   const faktur = await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fakturId }, include: { penerimaan: true, retur: true, pesanan: { select: { proyekId: true } } } });
+  pastikanDokumenSah(faktur, "pembayaran");
   if (faktur.status === "LUNAS") throw new Error("Faktur ini sudah lunas");
   const perusahaanId = perusahaanDariInduk(faktur, dataFormulir);
   await pastikanAkunMilik(db, [akunId], perusahaanId);
@@ -692,6 +695,8 @@ export async function buatRetur(dataFormulir: FormData) {
   );
   const perusahaanId = perusahaanDariInduk(faktur, dataFormulir);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
+
+  pastikanDokumenSah(faktur, "retur");
 
   const returSebelumnya = faktur.retur.flatMap((r) => r.baris);
   const barisRetur = siapkanBarisRetur(faktur, returSebelumnya, masukan);
@@ -769,6 +774,7 @@ export async function buatUangMuka(dataFormulir: FormData) {
   );
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
   await pastikanAkunMilik(db, [akunId], perusahaanId);
+  pastikanDokumenSah({ nomor: pesanan.nomor, status: pesanan.status }, "uang muka");
   if (pesanan.baris.every((b) => D(b.jumlahDifaktur).gte(b.jumlah))) throw new Error(`${pesanan.nomor} sudah difaktur seluruhnya; uang muka tidak lagi bisa ditambahkan`);
   let nilaiBruto: Desimal;
   if (pesanan.rencanaTermin.length > 0) nilaiBruto = nilaiBrutoKontrak(pesanan.total, pesanan.ppnPersen);

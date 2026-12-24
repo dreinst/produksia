@@ -16,6 +16,7 @@ import {
 } from "@/lib/akuntansi";
 import { tandaiProyek } from "@/lib/akuntansi";
 import { bacaProyekId } from "@/lib/proyek";
+import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
@@ -289,6 +290,7 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
   if (potonganPajak.gt(0) && !pengaturan.akunPph23DipotongId) throw new Error(pesanAkunPajakBelumDiatur("Akun Hutang PPh 23", pengaturan.nama));
 
   const faktur = await db.fakturPembelian.findUniqueOrThrow({ where: { id: fakturId }, include: { pembayaran: true, retur: true, pesanan: { select: { proyekId: true } } } });
+  pastikanDokumenSah(faktur, "pembayaran");
   if (faktur.status === "LUNAS") throw new Error("Faktur ini sudah lunas");
   const perusahaanId = perusahaanDariInduk(faktur, dataFormulir);
   await pastikanAkunMilik(db, [akunId], perusahaanId);
@@ -337,6 +339,7 @@ export async function buatReturPembelian(dataFormulir: FormData) {
     PESAN_DATA_TIDAK_ADA,
     pengguna,
   );
+  pastikanDokumenSah(faktur, "retur");
 
   for (const l of daftarBaris) {
     const difaktur = jumlahkan(faktur.baris.filter((il) => il.barangId === l.barangId).map((il) => il.jumlah));

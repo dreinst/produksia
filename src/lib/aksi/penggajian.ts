@@ -350,7 +350,9 @@ export async function lunasiHonorEvent(dataFormulir: FormData) {
   if (tanggal < new Date(g.tanggal.toISOString().slice(0, 10))) throw new Error("Tanggal pelunasan tidak boleh sebelum tanggal honor");
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "Penggajian" WHERE "id" = ${id} FOR UPDATE`;
-    const lagi = await tx.penggajian.findUniqueOrThrow({ where: { id }, select: { jurnalPelunasanId: true, baris: { where: { jenisKaryawan: { not: "INHOUSE" } }, select: { karyawanId: true } } } });
+    const lagi = await tx.penggajian.findUniqueOrThrow({ where: { id }, select: { jurnalPelunasanId: true, dibatalkanPada: true, statusPersetujuan: true, baris: { where: { jenisKaryawan: { not: "INHOUSE" } }, select: { karyawanId: true } } } });
+    if (lagi.dibatalkanPada) throw new Error(`${g.nomor} sudah dibatalkan`);
+    if (lagi.statusPersetujuan !== "DISETUJUI") throw new Error(`${g.nomor} belum disetujui`);
     if (lagi.jurnalPelunasanId) throw new Error(`${g.nomor} sudah dilunasi`);
     await pastikanRekeningTerverifikasi(tx, lagi.baris.map((b) => b.karyawanId), `Pelunasan ${g.nomor}`);
     const jurnal = await catatJurnalPelunasanHonor(tx, id, akunKasId, tanggal);
