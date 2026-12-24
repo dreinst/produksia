@@ -78,7 +78,7 @@ function meleset(b: Bukti): string | null {
   if (!new RegExp(BULAN.join("|")).test(b.kalimat) && !/\b(sampai|sebelum|sesudah|setelah|mulai|\\d+|awal|akhir|sejak|dari)\b/.test(b.kalimat)) for (const [p, dari, sampai] of RENTANG) if (p.test(b.kalimat) && !/\d (bulan|tahun) lalu|dibanding/.test(b.kalimat) && !waktu(b, (j) => KEADAAN.test(j.alat) || (j.dari === dari && j.sampai === sampai))) return `rentang ${p.source}`;
   const pt = new Set(b.jalan.map((j) => j.pt));
   if (!/smara|tapussa|semua|konsolidasi|gabungan|grup|per |tiap|perusahaan|pt|gabung/.test(b.kalimat) && [...pt].some((x) => x !== "utama")) return "perusahaan yang tidak disebut";
-  if (/smara/.test(b.kalimat) && !/kita|tapussa|dibanding/.test(b.kalimat) && [...pt].some((x) => x !== "smara")) return "perusahaan di luar SMARA";
+  if (/smara/.test(b.kalimat) && !/kita|tapussa|banding|ketimbang|versus|vs|lawan/.test(b.kalimat) && [...pt].some((x) => x !== "smara")) return "perusahaan di luar SMARA";
   return null;
 }
 
