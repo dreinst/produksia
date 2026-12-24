@@ -155,7 +155,7 @@ for (const [nama, u] of Object.entries(UKURAN)) {
   const bagi = (bg: "bulan" | "perusahaan", e: string, siapaMilik: string) => {
     tambah(`${nama}: per ${bg}`, [`${TOT}${inti}${siapaMilik} tiap ${e}(?: W)?(?: ${Q})?`, `${TOT}${inti}${siapaMilik}(?: W)? tiap ${e}(?: ${Q})?`], (x) => [{ ...berbasis(u, x), bagi: bg }], { hub: u.hub });
     tambah(`${nama}: ${bg} terbesar atau terkecil`, [
-      `(?:W )?${e} ${APA}(?: yang)? ${inti}${siapaMilik}(?: yang)? ${BESAR}${siapaMilik}(?: W)?${b}`, `(?:W )?${inti}${siapaMilik}(?: yang)? ${BESAR}(?: W)?(?: (?:ada )?di)? ${e} ${APA}(?: W)?`, `${inti}${siapaMilik}(?: tiap ${e})?(?: W)?(?: tiap ${e})? ${e} (?:mana|apa)(?: yang)? ${BESAR}`,
+      `(?:W )?${e} ${APA}(?: yang)? ${inti}${siapaMilik}(?: yang)? ${BESAR}${siapaMilik}(?: W)?${b}`, `(?:W )?${inti}${siapaMilik}(?: yang)? ${BESAR}(?: W)?(?: (?:ada )?di)? ${e} ${APA}(?: W)?`, `${inti}${siapaMilik}(?: tiap ${e})?(?: W)?(?: tiap ${e})? ${e} (?:mana|apa)(?: yang)? ${BESAR}`, `${inti}${siapaMilik}(?: tiap ${e}(?: W)?| W tiap ${e}) mana(?: yang)? ${BESAR}`,
       `(?:W )?${e}(?: (?:dengan|yang))? ${inti}(?: yang)? ${BESAR}(?: W)?(?: (?:${APA}))?`,
     ], (x) => [{ ...berbasis(u, x), bagi: bg, urut: urut(x) }], { hub: u.hub });
   };

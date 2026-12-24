@@ -346,7 +346,7 @@ async function kerjakan(sesi: SumberSesi, klien: PrismaClient, c: Panggilan, h: 
       // tabel bulan urut waktu dan lengkap; bulan tanpa transaksi tetap tampak
       const barisnya = perPt ? [...xs.map((x) => [x.nama, x.teks]), ...(c.antara ? hasil.filter((x) => !xs.some((y) => y.nama === x.label)).map((x) => [x.label, "belum ada"]) : [])] : hasil.map((x) => [x.label, kosong(x) ? "belum ada" : x.f!.teks]);
       // perusahaan yang ditanyakan tetapi tidak punya transaksi ikut disebut, supaya "terkecil" tidak menyesatkan
-      const kosongnya = perPt ? hasil.filter((x) => !xs.some((y) => y.nama === x.label)).map((x) => x.label) : [], belumAda = kosongnya.length ? [`${c.antara ? kosongnya.join(" dan ") : "Perusahaan lain"} belum punya data untuk itu.`] : [];
+      const kosongnya = perPt ? hasil.filter((x) => !xs.some((y) => y.nama === x.label)).map((x) => x.label) : [], belumAda = kosongnya.length ? [`${kosongnya.join(", ").replace(/, ([^,]+)$/, " dan $1")} belum punya data untuk itu.`] : [];
       const total = !perPt && sifat.waktu === "rentang" && isi[0].satuan === "Rp" && !/^kas_/.test(c.fokus) ? isi.reduce((n, x) => n.plus(x.nilai), D(0)) : null;
       if (c.syarat) {
         // semua yang rugi (atau untung) disebut menurut urutan waktunya, tidak hanya yang paling besar
