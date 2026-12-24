@@ -16,6 +16,7 @@
 - [docs/ATURAN-KODE.md](ATURAN-KODE.md): Aturan kode tanpa komentar
 - [docs/KONSEP-GUFINN-PRODUKSIA.md](KONSEP-GUFINN-PRODUKSIA.md): Konsep sambungan Gufinn dan Produksia
 - [docs/LEO-TARGET-FORECAST.md](LEO-TARGET-FORECAST.md): Leo dan Target & Forecast
+- [docs/PETA-AUDIT.md](PETA-AUDIT.md): Peta audit, titik mulai memeriksa kode menurut risiko
 - [docs/README.md](README.md): Daftar isi dokumen
 - [src/aset-cetak/README.md](../src/aset-cetak/README.md): Aset cetak bawaan
 
