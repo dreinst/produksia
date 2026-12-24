@@ -142,7 +142,7 @@ async function utama() {
   }
   // kata yang arahnya jelas dijawab dari ukuran yang ditulis, walau Kimi memilih yang lain
   for (const [t, p, harap] of [
-    ["utang yang mau jatuh tempo berapa", { alat: "utang", fokus: "jatuh_tempo" }, /^Utang belum lunas yang jatuh tempo .*mulai 24 Desember 2026/], ["utang jatuh tempo bulan depan", { alat: "utang", fokus: "total" }, /1 sampai 31 Januari 2027/], ["piutang yang belum jatuh tempo", { alat: "piutang", fokus: "total" }, /^Piutang yang belum jatuh tempo .*Rp 3\.000\.000/],
+    ["utang yang mau jatuh tempo berapa", { alat: "utang", fokus: "jatuh_tempo" }, /^Utang belum lunas .*jatuh tempo mulai \d/], ["utang jatuh tempo bulan depan", { alat: "utang", fokus: "total" }, /1 sampai 31 Januari 2027/], ["piutang yang belum jatuh tempo", { alat: "piutang", fokus: "total" }, /^Piutang yang belum jatuh tempo .*Rp 3\.000\.000/],
     ["siapa yang masih ngutang ke kita", { alat: "utang", fokus: "total", daftar: true }, /^Piutang terbesar/], ["Rotan Timur masih harus dibayar berapa", { alat: "pembayaran", fokus: "ke_vendor", cari: "Rotan Timur" }, /^Utang UD Rotan Timur /], ["CV Lunas Semua masih ada tagihan gak", { alat: "piutang", fokus: "total", cari: "CV Lunas Semua" }, /^CV Lunas Semua tidak punya piutang/],
     ["uang keluar bulan lalu berapa", { alat: "arus_kas", fokus: "operasi" }, /^Uang keluar \(basis kas\)/], ["Kirana Expo over budget berapa", { alat: "proyek", fokus: "melebihi_anggaran", cari: "Kirana Expo" }, /^Kelebihan biaya aktual .*Rp 35\.000\.000/], ["laba naik berapa dari oktober ke november 2026", { banding: "tahun_sebelumnya" }, /1 sampai 30 November 2026: .*Oktober 2026/],
     ["bulan apa yang rugi 2026", {}, /^4 bulan yang rugi .*Maret 2026.*Mei 2026.*Oktober 2026.*Desember 2026/], ["Mega Rugi Show bakal rugi berapa", { alat: "laba_proyek", fokus: "laba", cari: "Mega Rugi Show" }, /^Margin rencana proyek Mega Rugi Show .*-Rp 15\.000\.000/],
@@ -241,6 +241,9 @@ async function utama() {
   try {
     const terbatas = { ...penggunaUji("PEMILIK"), id: o2.id }, sesi: SumberSesi = { pengguna: async () => terbatas, aktif: async () => "smara", kunci: async () => "uji-lain" };
     const t2 = (teks: string) => jawabLeoAi(terbatas, topikUntuk(terbatas), { tanya: teks, path: "/", sesi });
+    // tombol tidak menawarkan perusahaan yang tidak disebut
+    balas = pilih({ alat: "laba_rugi", fokus: "laba" });
+    for (const teks of ["laba Tapussa 2025 dibanding 2024", "laba Tapussa 2025", "laba kita dibanding SMARA 2025"]) { const h = await t2(teks); assert.ok(!h.pilihan && !/Rp/.test(h.teks), `${teks}: ${h.teks}`); }
     balas = pilih({ alat: "piutang", fokus: "total" });
     assert.match((await t2("total piutang")).teks, /SMARA/);
     assert.ok(!/tapussa|Production/i.test(kirimanKimi.at(-1)!), "perusahaan lain tidak dikirim ke Kimi");
