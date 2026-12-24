@@ -1,7 +1,3 @@
-/**
- * Mencetak Bagan Akun Standar sebagai tabel Markdown (dipakai untuk BAGAN-AKUN.md).
- * Pakai: npx tsx skrip/cetak-bagan-akun.ts
- */
 import { BAGAN_AKUN_STANDAR, KEPUTUSAN_KURASI, PEMETAAN_STANDAR, kedalamanAkun } from "../src/lib/baganAkunStandar";
 
 const LABEL_JENIS: Record<string, string> = { ASET: "Aset", KEWAJIBAN: "Kewajiban", MODAL: "Ekuitas", PENDAPATAN: "Pendapatan", BEBAN: "Beban" };

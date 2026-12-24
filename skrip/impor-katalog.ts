@@ -3,18 +3,6 @@ import { readFileSync } from "node:fs";
 import { db } from "../src/lib/db";
 import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "../src/lib/imporKatalog";
 
-/*
- * Impor katalog harga dari berkas JSON hasil ekstrak proposal.
- *   npx tsx skrip/impor-katalog.ts [berkas.json] [--periksa | --terapkan]
- * Bawaan berkas: skrip/data/katalog-pertukin-089.json (proposal 089/DPRO/P7/XII/2026).
- *   --periksa   hanya mencocokkan total dengan PDF dan menampilkan rencana, tanpa membuka basis data.
- *   (bawaan)    uji kering: impor dijalankan penuh di satu transaksi lalu DIBATALKAN, jadi hitungan dan galatnya
- *               sama dengan impor sungguhan tetapi tidak ada yang tersimpan (tinjauan akhir no. 9).
- *   --terapkan  menulis kategori dan item ke perusahaan di berkas (idempoten: aman dijalankan ulang; item hasil impor
- *               versi pertama dikurasi sekali, sesudahnya tidak diubah lagi).
- * Basis data dari DATABASE_URL.
- */
-
 const rp = (x: number) => `Rp ${x.toLocaleString("id-ID")}`;
 
 async function main() {
@@ -59,7 +47,6 @@ async function main() {
   console.log(`Harga belum ditetapkan: ${belum.map((i) => i.nama).join("; ") || "-"}`);
   if (hanyaPeriksa) return;
 
-  // uji kering: galat penanda di akhir transaksi membatalkan semua penulisan
   const BATAL = Symbol("uji-kering");
   let hasil: Awaited<ReturnType<typeof imporKatalog>> | undefined;
   try {

@@ -1,22 +1,15 @@
 import { db } from "../src/lib/db";
 import type { Prisma } from "../src/prisma-klien/client";
 
-/** Komentar basis data replika (COMMENT ON DATABASE), sama dengan yang dipakai skrip impor RAB. */
 export const KOMENTAR_REPLIKA = "REPLIKA-IMPOR-RAB";
 
-/** Nilai argumen `--nama=isi`; undefined bila tidak ada. */
 export const argumen = (nama: string) => process.argv.find((a) => a.startsWith(`${nama}=`))?.slice(nama.length + 1);
 
-/** Menolak argumen yang salah ketik, supaya mis. "--terapkn" tidak diam-diam menjadi mode rencana. */
 export function pastikanArgumen(dikenal: readonly string[]): void {
   const asing = process.argv.slice(2).filter((a) => !dikenal.some((d) => (d.endsWith("=") ? a.startsWith(d) : a === d)));
   if (asing.length) throw new Error(`Argumen tidak dikenal: ${asing.join(" ")}`);
 }
 
-/**
- * Menjalankan `kerja` dalam satu transaksi. Tanpa `terapkan` transaksinya baca saja. Basis data yang tidak ditandai
- * replika ditolak kecuali ada --produksi.
- */
 export async function dalamTransaksi(terapkan: boolean, kerja: (tx: Prisma.TransactionClient) => Promise<void>): Promise<void> {
   await db.$transaction(async (tx) => {
     if (!terapkan) await tx.$executeRawUnsafe("SET TRANSACTION READ ONLY");

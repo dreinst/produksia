@@ -1,4 +1,3 @@
-/* Mengukur jawaban Leo untuk pertanyaan Admin: npx tsx skrip/ukur-leo.ts [setel|akhir|kedua] [rinci] */
 import { hitungHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { topikUntuk } from "../src/lib/leo";
 import { cariTopikLeo, panduanTepat } from "../src/lib/leoCari";
@@ -13,9 +12,7 @@ export function ukur(bagian: "akhir" | "setel" | "semua" | "kedua", rinci = fals
   for (const p of bagian === "kedua" ? PERTANYAAN_KEDUA : PERTANYAAN) {
     if (bagian !== "semua" && bagian !== "kedua" && p.akhir !== (bagian === "akhir")) continue;
     n.jumlah++;
-    // Sama dengan kirim() di Leo.tsx: hasil teratas dijawab bila tepat, selain itu Leo mengaku dan menawarkan topik.
     const hasil = cariTopikLeo(p.tanya, topik), tepat = !!hasil[0] && panduanTepat(p.tanya, hasil[0]);
-    // "?topik": pihaknya tidak disebut, jadi yang benar adalah menawarkan pilihan yang memuat topik itu
     const pilihan = p.benar[0]?.startsWith("?") ? p.benar[0].slice(1) : null;
     const h = pilihan ? (tepat ? "salah" : hasil.some((t) => t.id === pilihan) ? "benar" : "tidakDijawab") : !tepat ? (p.benar.length ? "tidakDijawab" : "benar") : p.benar.includes(hasil[0].id) ? "benar" : "salah";
     n[h]++;
@@ -25,7 +22,6 @@ export function ukur(bagian: "akhir" | "setel" | "semua" | "kedua", rinci = fals
   }
   return n;
 }
-/** Salah arah = topik yang dijawab langsung di luar yang boleh, atau pertanyaan tidak jelas yang tetap dijawab. */
 export function ukurArah(rinci = false, peran: PenggunaSesi["peran"] = "ADMIN") {
   const topik = topikPeran(peran);
   const n = { jumlah: 0, dijawab: 0, ditawari: 0, salahArah: 0, tawaranKurang: 0 };

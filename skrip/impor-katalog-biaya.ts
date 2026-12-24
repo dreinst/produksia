@@ -6,26 +6,9 @@ import { susunRencanaImpor, terapkanRencanaImpor, type PetaKategori } from "../s
 import { format } from "../src/lib/uang";
 import { KATEGORI_BAWAAN, terapkanKategoriAnggaranBawaan } from "../src/lib/kategoriAnggaran";
 
-/*
- * Impor Katalog Biaya dari berkas usulan ekstraksi kwitansi dan proposal (kontrak: KONTRAK-KATALOG.md).
- *
- *   npx tsx skrip/impor-katalog-biaya.ts [--berkas=PATH] [--peta-kategori=PATH] [--buat-kategori] [--terapkan]
- *
- * Bawaan hanya menampilkan rencana tanpa menulis apa pun. --terapkan menulis dalam satu transaksi. Dijalankan dua kali
- * tidak menggandakan: item yang sudah ada (nama sama tanpa beda huruf besar) tidak diubah, hanya kategori yang belum
- * tertaut ditambahkan; beda harga dilaporkan untuk diajukan lewat halaman Katalog Biaya. Item perluDicek masuk berstatus
- * menunggu verifikasi, item berharga 0 ditandai perlu dicek dan Pemilik diberi notifikasi.
- *
- * Kategori usulan yang tidak cocok dengan kategori yang ada dipetakan lewat skrip/peta-kategori-katalog.json, atau
- * berkas lain lewat --peta-kategori (bentuk {"peta": {"nama usulan": "nama kategori"}} atau objeknya langsung). Yang
- * tetap tidak cocok dilaporkan sebagai "belum terpetakan" dan dilewati; kategori baru (urutan 1000) hanya dibuat dengan
- * --buat-kategori, dipakai sesudah user menyetujui daftar itu.
- */
-
 const BERKAS_BAWAAN = "/Users/mcdonny/ndru/produksia-katalog/katalog-usulan.json";
 const PETA_BAWAAN = join(__dirname, "peta-kategori-katalog.json");
 
-/** Membaca berkas peta: {"peta": {...}} atau objek nama usulan ke nama kategori langsung. */
 function bacaPeta(berkas: string): PetaKategori {
   const isi: unknown = JSON.parse(readFileSync(berkas, "utf8"));
   const peta = isi && typeof isi === "object" && "peta" in isi ? (isi as { peta: unknown }).peta : isi;
@@ -43,7 +26,6 @@ async function main() {
   if (tidakDikenal.length) throw new Error(`Argumen tidak dikenal: ${tidakDikenal.join(" ")}`);
 
   const data: unknown = JSON.parse(readFileSync(berkas, "utf8"));
-  // sama dengan aplikasi (pastikanAdaKategori): tabel kategori yang masih kosong diisi 9 kategori bawaan dulu
   const kategoriKosong = (await db.kategoriAnggaran.count()) === 0;
   if (kategoriKosong && terapkan) {
     const h = await terapkanKategoriAnggaranBawaan(db);

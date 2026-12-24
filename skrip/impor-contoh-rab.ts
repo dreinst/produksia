@@ -6,16 +6,6 @@ import { db } from "../src/lib/db";
 import type { Prisma } from "../src/prisma-klien/client";
 import { PANJANG, type IsiContohRab } from "../src/lib/tabelRab";
 
-/*
- * Memuat RAB acara lama sebagai contoh rancangan (ContohRab) dari berkas di luar repo (isinya harga asli).
- *
- *   npx tsx skrip/impor-contoh-rab.ts --rab=<folder> [--terapkan]
- *
- * Jalankan sesudah skrip/impor-acuan-event.ts, karena jenis event-nya harus sudah ada. Tanpa --terapkan hanya mencetak
- * rencana. Aman diulang: contoh bersidik sama dilewati. Rancangan yang sudah dibuat tidak ikut berubah, karena isinya
- * disalin saat dibuat.
- */
-
 type BarangMentah = {
   deskripsi: string; rincian: string[]; vendor: string | null; kategori: string; net: number | null; jual: number; cek: string[];
   pakai: { qty: number; satuan: string; freq: number; satuanFreq: string; ukuran: string; cara: string; netSatuan: number | null; jualLama: number | null };
@@ -25,7 +15,6 @@ type Mentah = {
   totalNet: number; totalJual: number; bagian: { judul: string; barang: BarangMentah[] }[];
 };
 
-/** Naikkan bila cara ubah di bawah berganti, supaya impor ulang menulis lagi. */
 const VERSI = "1";
 const potong = (t: string, n: number) => [...t.trim()].slice(0, n).join("");
 
@@ -38,7 +27,6 @@ function ubah(m: Mentah): { isi: IsiContohRab; jumlah: number; berNet: number } 
       if (!(p.qty > 0) || !(p.freq > 0) || !x.deskripsi || !x.kategori) throw new Error(`${m.kunci}: baris tidak lengkap (${x.deskripsi})`);
       net += (p.netSatuan ?? 0) * p.qty * p.freq; jual += x.jual;
       if (p.cara === "1 paket" && !cek.length) cek.push("Harga satuannya tidak habis dibagi, jadi dihitung sebagai 1 paket");
-      // NET 0 di RAB lama berarti tidak dicatat, bukan gratis, jadi dibiarkan kosong supaya Pemilik mengisinya
       const netSatuan = p.netSatuan || null;
       if (p.netSatuan === 0) cek.push("NET tertulis 0 di RAB contoh");
       jumlah++; if (netSatuan) berNet++;
@@ -58,7 +46,6 @@ async function main() {
   const alamat = new URL(process.env.DATABASE_URL ?? "");
   console.log(`Basis data ${alamat.hostname}:${alamat.port}${alamat.pathname}, mode ${terapkan ? "TERAPKAN" : "rencana"}`);
   const daftar = readdirSync(folder).filter((n) => n.endsWith(".json")).map((f) => { const teks = readFileSync(join(folder, f), "utf8"); return { m: JSON.parse(teks) as Mentah, sidik: createHash("sha256").update(VERSI + teks).digest("hex") }; });
-  // contoh dengan barang terbanyak di depan, yang ditahan selalu paling belakang
   const urut = daftar.map((d) => ({ ...d, ...ubah(d.m) })).sort((a, b) => Number(a.m.ditahan) - Number(b.m.ditahan) || b.jumlah - a.jumlah || a.m.status.localeCompare(b.m.status) || a.m.kunci.localeCompare(b.m.kunci));
   await db.$transaction(async (tx) => {
     const ada = new Map((await tx.contohRab.findMany({ select: { kunci: true, sidik: true, urut: true } })).map((x) => [x.kunci, x]));

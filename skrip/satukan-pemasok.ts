@@ -5,45 +5,21 @@ import { kunciNamaPemasok as kunci } from "../src/lib/namaPemasok";
 import type { Prisma } from "../src/prisma-klien/client";
 import { argumen, dalamTransaksi, pastikanArgumen } from "./tujuan-basis-data";
 
-/*
- * Menyatukan pemasok kembar menurut daftar di luar repo (isinya nama vendor asli), sekaligus mengisi bidang usaha, jumlah
- * acara menurut RAB, dan nama lain.
- *
- *   npx tsx skrip/satukan-pemasok.ts --daftar=<berkas.json> [--terapkan] [--produksi]
- *   npx tsx skrip/satukan-pemasok.ts --hanya=<berkas.json> [--terapkan] [--produksi]
- *   npx tsx skrip/satukan-pemasok.ts --batal [--terapkan] [--produksi]      membatalkan langkah terakhir
- *                                                                          (pemasok yang sudah diubah orang dibiarkan)
- *
- * --hanya dijalankan sesudah penyatuan: hanya pemasok di daftar itu yang tinggal, yang lain dikeluarkan bersama nama lain dan
- * barangnya. Berkasnya: [{ "kode", "nama", "usaha", "bidang", "kontak", "namaLain": [] }]. Pemasok yang dipakai dokumen pembelian,
- * dibuat pengguna, atau sudah punya isian kontak dari orang tidak dikeluarkan.
- *
- * Berkas: { "tahunAcara": 2026, "vendor": [{ "nama", "bidang", "jumlahAcara", "gabung": [nama di Pemasok], "alias": [] }] }
- *
- * Tanpa --terapkan hanya mencetak rencana. Semua ditulis dalam satu transaksi dan aman diulang. Rujukan ke Pemasok dicari
- * dari katalog PostgreSQL, jadi tabel baru ikut pindah. Baris anggaran tidak diubah: nama vendor di sana dikenali lewat
- * AliasPemasok. Bidang yang sudah diisi orang tidak ditimpa. Keadaan awal disimpan di PenyatuanPemasok untuk --batal.
- */
-
 type Tx = Prisma.TransactionClient;
 type Vendor = { nama: string; bidang?: string | null; jumlahAcara?: number | null; gabung: string[]; alias?: string[] };
 type Berkas = { tahunAcara: number; vendor: Vendor[] };
 type Rujukan = { tabel: string; kolom: string };
 type Rujuk = Rujukan & { id: string[] };
 type Pindah = Rujukan & { dari: string; id: string[] };
-/** Baris disimpan sebagai teks jsonb dari PostgreSQL supaya angka dan waktunya kembali persis. */
 type Kelompok = { targetId: string; kode: string; sebelum: string; sesudah: string; sumber: string[]; pindah: Pindah[]; barangDihapus: string[]; bersamaDiubah: { id: string; dari: boolean }[]; aliasBaru: string[]; aliasKunci: string[]; punyaTarget: Rujuk[] };
 type Terpilih = { kode: string; nama: string; usaha?: string | null; bidang?: string | null; kontak?: string | null; namaLain?: string[] };
 type Diisi = { id: string; kode: string; sebelum: string; sesudah: string };
 type Keluar = { kode: string; nama: string; pemasok: string; alias: string[]; barang: string[]; pesananWa: string[] };
-/** Catatan langkah --hanya di PenyatuanPemasok.isi; langkah penyatuan berupa larik Kelompok. */
 type IsiKeluar = { langkah: "hanya"; diisi: Diisi[]; keluar: Keluar[] };
 
-/** Id pemasok dari impor RAB. Yang idnya lain dibuat pengguna. */
 const AWALAN_ID_IMPOR = "cimprab";
 const PELAKU = "Skrip satukan pemasok";
 const KOLOM_KONTAK = ["alamat", "telepon", "mataUangId"] as const;
-/** Kolom yang diisi --hanya dari berkasnya. */
 const KOLOM_DAFTAR = ["usaha", "bidang", "kontak"] as const;
 const kutip = (n: string) => `"${n.replace(/"/g, '""')}"`;
 
@@ -62,7 +38,6 @@ function bacaBerkas(alamat: string): Berkas {
   return b;
 }
 
-/** Semua kolom yang merujuk Pemasok menurut kunci asing. Kolom pemasokId tanpa kunci asing dianggap salah skema. */
 async function cariRujukan(tx: Tx): Promise<Rujukan[]> {
   const fk = await tx.$queryRaw<(Rujukan & { kolomJumlah: number })[]>`
     SELECT r.relname::text AS tabel, a.attname::text AS kolom, cardinality(c.conkey)::int AS "kolomJumlah"
@@ -75,7 +50,6 @@ async function cariRujukan(tx: Tx): Promise<Rujukan[]> {
   return fk.map(({ tabel, kolom: k }) => ({ tabel, kolom: k }));
 }
 
-/** Menahan tulisan lain ke Pemasok dan semua perujuknya sampai transaksi selesai, supaya tidak ada baris baru yang ikut terhapus. */
 async function kunciTabel(tx: Tx, rujukan: Rujukan[]): Promise<void> {
   const tabel = [...new Set(["Pemasok", ...rujukan.map((r) => r.tabel)])].map(kutip).join(", ");
   await tx.$executeRawUnsafe(`LOCK TABLE ${tabel} IN SHARE ROW EXCLUSIVE MODE`);
@@ -94,7 +68,6 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
   const kelompok: Kelompok[] = [];
   const log: { nomor: string; keterangan: string; entitasId: string }[] = [];
   const hilang: string[] = [], dilewati: string[] = [];
-  // jalan ulang: pemasok hasil penyatuan sebelumnya tetap yang dipertahankan, dan yang sudah diubah orang tidak dikembalikan
   const catatan = await tx.penyatuanPemasok.findMany({ select: { isi: true, dibuatPada: true }, orderBy: { dibuatPada: "asc" } });
   const pernah = new Map<string, { data: Record<string, unknown>; aliasKunci: Set<string>; pada: Date }>();
   for (const c of catatan) if (Array.isArray(c.isi)) for (const k of c.isi as unknown as Kelompok[]) {
@@ -105,17 +78,14 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
   for (const v of b.vendor) {
     const kunciGabung = new Set([v.nama, ...v.gabung].map(kunci));
     const anggota = semua.filter((p) => kunciGabung.has(kunci(p.nama)));
-    // sudah disatukan pada jalan sebelumnya: namanya tinggal alias (dan mungkin sudah diganti orang)
     const lewatAlias = new Set([...kunciGabung].flatMap((k) => alias.get(k) ?? []));
     const pemilikAlias = semua.filter((p) => lewatAlias.has(p.id) && !anggota.includes(p));
     if (pemilikAlias.length + (anggota.length ? 1 : 0) > 1) {
-      // mis. pemasoknya diganti nama orang; belum tentu masih vendor yang sama, jadi tidak digabung dan vendor lain tetap jalan
       dilewati.push(`${v.nama}: sebagian namanya sudah menjadi nama lain dari ${pemilikAlias.map((p) => `${p.nama} (${p.kode})`).join(", ")}, sedangkan ${anggota.map((p) => `${p.nama} (${p.kode})`).join(", ")} masih berdiri sendiri`);
       continue;
     }
     anggota.push(...pemilikAlias);
     if (anggota.length === 0) { hilang.push(v.nama); continue; }
-    // urutan pilihan: hasil penyatuan sebelumnya, pemilik nama lain, lalu yang namanya sama dengan vendornya
     const bobot = (p: (typeof anggota)[number]) => 4 * Number(pernah.has(p.id)) + 2 * Number(lewatAlias.has(p.id)) + Number(kunci(p.nama) === kunci(v.nama));
     const target = anggota.reduce((a, p) => (bobot(p) > bobot(a) ? p : a));
     const sumber = anggota.filter((p) => p !== target);
@@ -139,7 +109,7 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
     const aliasBaru = new Map<string, string>();
     for (const nama of [...anggota.map((p) => p.nama), ...v.gabung.filter((g) => anggota.some((p) => kunci(p.nama) === kunci(g))), ...(v.alias ?? [])]) {
       if (nama === namaAkhir || alias.has(kunci(nama)) || aliasBaru.has(kunci(nama))) continue;
-      if (dulu?.aliasKunci.has(kunci(nama))) continue; // dilepas orang sesudah penyatuan
+      if (dulu?.aliasKunci.has(kunci(nama))) continue;
       aliasBaru.set(kunci(nama), nama);
     }
     for (const k of [...aliasBaru.keys(), ...kunciGabung]) {
@@ -150,7 +120,6 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
     if (sumber.length === 0 && Object.keys(ubah).length === 0 && aliasBaru.size === 0) continue;
 
     const ids = sumber.map((p) => p.id);
-    // baris RAB yang sama tercatat di beberapa nama yang kini satu: sisakan satu, utamakan milik target
     const barang = await tx.barangPemasok.findMany({ where: { pemasokId: { in: [target.id, ...ids] } }, select: { id: true, pemasokId: true, kunciSumber: true, bersama: true }, orderBy: { id: "asc" } });
     barang.sort((x, y) => Number(y.pemasokId === target.id) - Number(x.pemasokId === target.id));
     const simpan = new Map<string, (typeof barang)[number]>(), buang: typeof barang = [];
@@ -171,7 +140,6 @@ async function satukan(tx: Tx, b: Berkas, terapkan: boolean): Promise<void> {
       }
     }
 
-    // dokumen yang sudah milik target sebelum penyatuan; selain ini dan yang dipindah berarti dokumen baru saat batal
     const punyaTarget: Rujuk[] = [];
     if (sumber.length) for (const r of rujukan) if (r.tabel !== "AliasPemasok") {
       const baris = await tx.$queryRawUnsafe<{ id: string }[]>(`SELECT "id" FROM ${kutip(r.tabel)} WHERE ${kutip(r.kolom)} = $1 ORDER BY "id"`, target.id);
@@ -241,12 +209,11 @@ async function hanya(tx: Tx, daftar: Terpilih[], terapkan: boolean): Promise<voi
     const data: (typeof ubahan)[number]["data"] = {};
     for (const k of KOLOM_DAFTAR) {
       const isi = v[k] ?? null, lama = dulu.get(p.id);
-      if (isi !== p[k] && !(lama && lama[k] !== p[k])) data[k] = isi; // yang sudah diubah orang sesudah langkah ini dibiarkan
+      if (isi !== p[k] && !(lama && lama[k] !== p[k])) data[k] = isi;
     }
     if (Object.keys(data).length) ubahan.push({ id: p.id, kode: p.kode, data });
   }
 
-  // nama yang masih menunggu dilebur tidak boleh ikut keluar bersama barangnya
   const milikTerpilih = new Set(daftar.flatMap((v) => [v.nama, ...(v.namaLain ?? [])].map(kunci)));
   const dokumen = rujukan.filter((r) => !["AliasPemasok", "BarangPemasok", "PesananWaPemasok"].includes(r.tabel));
   const calon = semua.filter((p) => !kode.has(p.kode)), keluar: typeof calon = [];
@@ -285,7 +252,7 @@ async function hanya(tx: Tx, daftar: Terpilih[], terapkan: boolean): Promise<voi
     langkah: "hanya", diisi: dicatat,
     keluar: keluar.map((p) => ({ kode: p.kode, nama: p.nama, pemasok: baris.get(p.id)!, alias: aliasLama.get(p.id) ?? [], barang: barangLama.get(p.id) ?? [], pesananWa: pesananWa.filter((w) => w.pemasokId === p.id).map((w) => w.id) })),
   };
-  const { count } = await tx.pemasok.deleteMany({ where: { id: { in: ids } } }); // nama lain dan barang ikut (CASCADE), pesanan WhatsApp dilepas (SET NULL)
+  const { count } = await tx.pemasok.deleteMany({ where: { id: { in: ids } } });
   if (count !== ids.length) throw new Error("Jumlah pemasok yang terhapus tidak sesuai rencana");
   const { id } = await tx.penyatuanPemasok.create({ data: { isi: isi as unknown as Prisma.InputJsonValue } });
   await tx.logAktivitas.create({ data: { penggunaNama: PELAKU, aksi: "KELUARKAN", jenis: "Pemasok", modul: "pemasok", nomor: "Daftar pemasok", keterangan: ringkas, meta: { penyatuanId: id, kode: keluar.map((p) => p.kode) } } });
@@ -324,14 +291,13 @@ async function batalkanHanya(tx: Tx, r: { id: string; dibuatPada: Date }, isi: I
   await tx.logAktivitas.create({ data: { penggunaNama: PELAKU, aksi: "BATAL_KELUARKAN", jenis: "Pemasok", modul: "pemasok", nomor: "Daftar pemasok", keterangan: `${keluar.length} pemasok dimasukkan lagi, ${diisi.length} isian dikembalikan${terhalang ? `, ${terhalang} dibiarkan` : ""}`, meta: { penyatuanId: r.id } } });
 }
 
-/** Baris barang yang proyek atau baris anggarannya sudah dihapus kembali tanpa tautan itu, sama seperti aturan kunci asingnya. */
 async function tanpaTautanHilang(tx: Tx, teks: string): Promise<string> {
   const { proyekId, barisAnggaranId } = JSON.parse(teks) as { proyekId: string | null; barisAnggaranId: string | null };
   const buang: string[] = [];
   if (proyekId && !(await tx.proyek.count({ where: { id: proyekId } }))) buang.push("proyekId");
   if (barisAnggaranId && !(await tx.barisAnggaranProyek.count({ where: { id: barisAnggaranId } }))) buang.push("barisAnggaranId");
   if (!buang.length) return teks;
-  const [{ isi }] = await tx.$queryRaw<{ isi: string }[]>`SELECT (${teks}::jsonb - ${buang}::text[])::text AS isi`; // tetap lewat jsonb supaya angkanya tidak berubah
+  const [{ isi }] = await tx.$queryRaw<{ isi: string }[]>`SELECT (${teks}::jsonb - ${buang}::text[])::text AS isi`;
   return isi;
 }
 
@@ -387,7 +353,6 @@ async function batalkan(tx: Tx, terapkan: boolean): Promise<void> {
     for (const s of k.bersamaDiubah) await tx.barangPemasok.update({ where: { id: s.id }, data: { bersama: s.dari } });
     for (const b of k.barangDihapus) await sisipTeks(tx, "BarangPemasok", b);
   }
-  // yang terhalang tetap tercatat, jadi --batal bisa diulang untuk sisanya
   if (terhalang.size) await tx.penyatuanPemasok.update({ where: { id: r.id }, data: { isi: [...terhalang.keys()] as unknown as Prisma.InputJsonValue } });
   else await tx.penyatuanPemasok.delete({ where: { id: r.id } });
   const keterangan = `Penyatuan ${r.dibuatPada.toISOString()} dibatalkan, ${kelompok.length} pemasok dikembalikan${terhalang.size ? `, ${terhalang.size} dibiarkan (${[...terhalang.keys()].map((k) => k.kode).join(", ")})` : ""}${baru.length ? `. Dokumen baru yang perlu diperiksa: ${baru.join("; ")}` : ""}`;

@@ -3,11 +3,6 @@ import { db } from "../src/lib/db";
 import { terapkanBaganAkunStandar } from "../src/lib/baganAkun";
 import { terapkanDataFlagship } from "../src/lib/flagshipStandar";
 
-/*
- * Menyiapkan buku PRODUKSI (tanpa data dummy): terapkan Bagan Akun Standar EO/WO + pemetaan akun,
- * lalu set identitas perusahaan = D'Production Event Organizer. Idempoten (aman diulang).
- * Jalankan dengan DATABASE_URL + DB_SSL_CA produksi.
- */
 async function main() {
   const hasil = await terapkanBaganAkunStandar(db);
   const flagship = await terapkanDataFlagship(db);

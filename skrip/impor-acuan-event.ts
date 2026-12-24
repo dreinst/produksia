@@ -7,16 +7,6 @@ import type { Prisma } from "../src/prisma-klien/client";
 import { kunciButir, type IsiAcuan } from "../src/lib/acuanEvent";
 import { gabungBarisKembar, kunciNamaPemasok } from "../src/lib/namaPemasok";
 
-/*
- * Memuat acuan RAB per jenis event dan barang per pemasok dari berkas di luar repo (isinya harga asli).
- *
- *   npx tsx skrip/impor-acuan-event.ts --acuan=<folder> [--barang=<berkas.json> --perlu-dicek=<slug,slug>] [--terapkan]
- *
- * Tanpa --terapkan hanya mencetak rencana. Aman diulang: acuan bersidik sama dilewati, barang di-upsert per pemasok dan
- * kunci sumber. Pemasok dicari lewat nama lalu nama lainnya, dan tidak dibuat; nama yang tidak ditemukan dilaporkan. --perlu-dicek wajib ada bersama --barang
- * (boleh kosong) supaya acara yang sumbernya belum pasti tidak lolos tanpa tanda. Slug = bagian kunciSumber sebelum "|".
- */
-
 type BarangMentah = {
   vendor: string; tertulisDiRab: string | null; bersamaVendorLain: boolean; barang: string; kategori: string; satuan: string | null;
   jumlah: number | null; netSatuan: number | null; net: number | null; proyek: string; kodeProyek: string | null; kunciSumber: string;
@@ -72,7 +62,6 @@ async function main() {
       const pemasok = new Map((await tx.aliasPemasok.findMany({ select: { kunci: true, pemasokId: true } })).map((a) => [a.kunci, a.pemasokId]));
       for (const p of await tx.pemasok.findMany({ select: { id: true, nama: true } })) pemasok.set(kunciNamaPemasok(p.nama), p.id);
       const kode = new Map((await tx.proyek.findMany({ select: { id: true, kode: true } })).map((p) => [p.kode, p.id]));
-      // kunciSumber baris anggaran hasil impor berawalan "<penanda>:", jadi yang dibandingkan bagian sesudah titik dua pertama
       const baris = new Map((await tx.barisAnggaranProyek.findMany({ where: { kunciSumber: { contains: "|" } }, select: { id: true, proyekId: true, kunciSumber: true } })).map((b) => [b.kunciSumber!.replace(/^[^:|]*:/, ""), b]));
       const hilang = new Set<string>();
       let tulis = 0, tertaut = 0, ditandai = 0;

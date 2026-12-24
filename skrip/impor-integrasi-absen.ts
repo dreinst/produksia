@@ -8,36 +8,12 @@ import { rapikanTelepon } from "../src/lib/karyawan";
 import { tanggalIso } from "../src/lib/waktu";
 import { D } from "../src/lib/uang";
 
-/*
- * Impor satu kali (idempoten) dari dproabsent dan dproduction ke Produksia (brief integrasi absen):
- *   1. crew dproabsent (User peran CREW) menjadi Karyawan perusahaan utama, kunci absenUserId;
- *   2. 51 acara absen ditautkan ke Proyek lewat TautanAcaraAbsen (tabel keputusan di bawah), acara tanpa padanan
- *      dibuatkan Proyek baru di utama bertanda "dibuat dari absen";
- *   3. honor lama dproduction (Assignment) menjadi ArsipHonorLama NONAKTIF tanpa jurnal.
- *
- * Sumber dibaca dari berkas JSON hasil ekspor SELECT saja (ekspor-sumber.sh), bukan koneksi langsung, jadi skrip ini
- * tidak pernah menyentuh basis data sumber. Berkas sumber berisi nomor HP dan rekening: jangan dicetak.
- *
- * Pakai:  npx tsx skrip/impor-integrasi-absen.ts --sumber <folder> [--terapkan] [--laporan <berkas.json>]
- * Tanpa --terapkan hanya menghitung dan mencetak ringkasan (tidak menulis). Menjalankan ulang aman: karyawan dicocokkan
- * lewat absenUserId, tautan lewat absenEventId, Proyek baru lewat kode ABS-<id>, arsip lewat id Assignment.
- * Menjalankan ulang tidak menimpa perubahan sesudah impor pertama (temuan tinjau T1 no. 6): karyawan yang sudah ada
- * hanya diisi kolom yang masih kosong (status tidak disentuh; sinkron berikutnya lewat API integrasi), tautan acara
- * yang sudah ada tidak diubah, dan Proyek ABS-* yang pernah dibuat lalu dihapus tidak dibuat lagi (dicatat di
- * StatusIntegrasi "impor_absen_proyek_dibuat"). Kode CRW-* yang sudah dipakai karyawan lain dilaporkan sebagai
- * bentrok dan dilewati. Dengan --terapkan semua penulisan berjalan dalam satu transaksi.
- */
-
 type CrewAbsen = { id: number; name: string; phone: string; bankAccount: string | null; active: boolean; legacyId: number | null; createdAt: string; absenPertama: string | null };
 type AcaraAbsen = { id: number; name: string; client: string | null; startAt: string; endAt: string | null; active: boolean };
 type CrewDprod = { id: number; name: string; whatsapp: string | null; legacyId: number | null; active: boolean };
 type EventDprod = { id: number; name: string; client: string | null; location: string | null; startAt: string | null; endAt: string | null };
 type Assignment = { id: number; workspaceEventId: number; crewId: number; jobdesc: string | null; honor: number; paid: boolean; paidAt: string | null };
 
-/**
- * Keputusan pencocokan 51 acara absen. KUAT = tanggal beririsan dan nama/klien jelas sama. DIPERIKSA = diputuskan
- * manual dari tanggal, nama, klien, dan lokasi (alasan di kolom ketiga). BARU = tidak ada padanan, Proyek dibuat.
- */
 const KEPUTUSAN: [number, string, "KUAT" | "DIPERIKSA" | "BARU", string?][] = [
   [296, "BARU", "BARU", "Pelantikan Petugas Kemendagri 2 Jun 2025: tidak ada proyek Kemendagri di bulan itu (Savana 25 Jun acara lain), 0 crew absen"],
   [297, "EV25-001", "DIPERIKSA", "D'Pro Bromo BI Kalbar 28 Jun: hari terakhir Gathering BI Kalbar di Bromo (25 sampai 28 Jun), klien sama"],
@@ -103,10 +79,8 @@ if (!folder) {
   process.exit(2);
 }
 const baca = <T>(n: string): T => JSON.parse(readFileSync(join(folder, n), "utf8")) as T;
-/** Waktu sumber (Prisma, kolom tanpa zona) disimpan UTC. */
 const waktu = (s: string | null | undefined) => (s ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s.replace(" ", "T")}Z`) : null);
 
-/** Isi bankAccount dproabsent sering bukan nomor rekening ("...", 4 digit). Hanya 5 sampai 20 digit yang dipakai. */
 function rekeningDari(teks: string | null): string | null {
   const s = (teks ?? "").trim();
   if (!/^[\d\s.-]+$/.test(s)) return null;
@@ -120,7 +94,6 @@ function teleponAman(teks: string | null): string | null {
     return null;
   }
 }
-/** Selisih hari antar dua rentang tanggal (0 = beririsan), memakai tanggal jam dinding server. */
 function jarakHari(a1: Date, a2: Date, b1: Date, b2: Date): number {
   const h = (d: Date) => Date.parse(`${tanggalIso(d)}T00:00:00Z`) / 86400000;
   if (h(a2) < h(b1)) return h(b1) - h(a2);
@@ -139,7 +112,6 @@ async function main(db: Klien) {
   const tugas = baca<Assignment[]>("dprod-assignment.json");
   const laporan: Record<string, unknown> = { terapkan, waktu: new Date().toISOString() };
 
-  // ---------- 1. Crew ----------
   const akunCrew = await db.akun.findUnique({ where: { kode: "5-1200" }, select: { id: true } });
   if (!akunCrew) console.warn("Akun 5-1200 tidak ada; akun beban crew dikosongkan");
   const sudah = new Map((await db.karyawan.findMany({ where: { absenUserId: { not: null } }, select: { id: true, absenUserId: true } })).map((k) => [k.absenUserId!, k.id]));
@@ -155,7 +127,6 @@ async function main(db: Klien) {
     if (!pertama) hitungCrew.tanpaAbsen++;
     const milikAbsen = { nama: c.name.trim(), telepon, status: c.active ? "AKTIF" : "NONAKTIF", bankRekening: rekening, bankAtasNama: rekening ? c.name.trim() : null };
     if (sudah.has(c.id)) {
-      // hanya kolom yang masih kosong; nama dan status yang sudah ada tidak ditimpa
       const kini = await db.karyawan.findUniqueOrThrow({ where: { id: sudah.get(c.id)! }, select: { telepon: true, bankRekening: true, bankAtasNama: true } });
       const isi = Object.fromEntries((["telepon", "bankRekening", "bankAtasNama"] as const).filter((k) => kini[k] == null && milikAbsen[k] != null).map((k) => [k, milikAbsen[k]]));
       if (Object.keys(isi).length) {
@@ -189,7 +160,6 @@ async function main(db: Klien) {
   }
   laporan.crew = { sumber: crew.length, ...hitungCrew, bentrokKode };
 
-  // ---------- 2. Tautan acara ----------
   const keputusan = new Map(KEPUTUSAN.map(([id, kode, cara, alasan]) => [id, { kode, cara, alasan }]));
   const tanpaKeputusan = acara.filter((a) => !keputusan.has(a.id)).map((a) => a.id);
   if (tanpaKeputusan.length) throw new Error(`Acara absen tanpa keputusan pencocokan: ${tanpaKeputusan.join(", ")}`);
@@ -201,8 +171,6 @@ async function main(db: Klien) {
   const sekarang = new Date();
   const tautanAda = new Set((await db.tautanAcaraAbsen.findMany({ select: { absenEventId: true } })).map((t) => t.absenEventId));
   const penanda = await db.statusIntegrasi.findUnique({ where: { kunci: KUNCI_PROYEK_DIBUAT } });
-  // Impor pertama sebelum penanda ini ada sudah membuat semua Proyek ABS-*; tandai semuanya supaya yang sudah dihapus
-  // manual tidak dibuat lagi.
   const imporLama = !penanda && (await db.tautanAcaraAbsen.count({ where: { caraCocok: { in: ["KUAT", "DIPERIKSA", "BARU"] } } })) > 0;
   const pernahDibuat = new Set<number>(penanda ? JSON.parse(penanda.nilai || "[]") : imporLama ? KEPUTUSAN.filter((k) => k[1] === "BARU").map((k) => k[0]) : []);
   const hitungTautan = { sudahAda: 0, proyekDihapusDilewati: [] as number[] };
@@ -211,7 +179,6 @@ async function main(db: Klien) {
     const mulai = waktu(a.startAt)!;
     const selesai = waktu(a.endAt) ?? mulai;
     if (tautanAda.has(a.id)) {
-      // tautan yang sudah ada (termasuk yang dipindah atau dilepas sesudahnya) tidak diubah
       hitungTautan.sudahAda++;
       continue;
     }
@@ -261,7 +228,6 @@ async function main(db: Klien) {
   }
   laporan.tautan = { total: acara.length, ...hitungTautan, kuat: KEPUTUSAN.filter((k) => k[2] === "KUAT").length, diperiksa: KEPUTUSAN.filter((k) => k[2] === "DIPERIKSA").length, baru: KEPUTUSAN.filter((k) => k[2] === "BARU").length, rincian: daftarTautan };
 
-  // ---------- 3. Arsip honor ----------
   const karyawanAbsen = new Map((await db.karyawan.findMany({ where: { absenUserId: { not: null } }, select: { id: true, absenUserId: true, telepon: true, nama: true } })).map((k) => [k.absenUserId!, k]));
   const absenPerLegacy = new Map(crew.filter((c) => c.legacyId != null).map((c) => [c.legacyId!, c.id]));
   const absenPerHp = new Map(crew.map((c) => [teleponAman(c.phone), c.id]));
@@ -276,9 +242,6 @@ async function main(db: Klien) {
     else if (absenPerNama.get(c.name.trim().toLowerCase())?.length === 1) [idAbsen, cara] = [absenPerNama.get(c.name.trim().toLowerCase())![0], "nama"];
     tautCrew.set(c.id, { karyawanId: idAbsen != null ? (karyawanAbsen.get(idAbsen)?.id ?? null) : null, cara });
   }
-  // Event dproduction ke Proyek lewat acara absen bernama sama (huruf dan angka saja, huruf kecil): ke-49 event lama
-  // juga tercatat di dproabsent, jadi tautannya mengikuti keputusan pencocokan acara di atas. Tanggal WorkspaceEvent
-  // dproduction adalah tanggal kerja di aplikasi lama, bukan tanggal acara, jadi tidak dipakai untuk mencocokkan.
   const normal = (x: string | null | undefined) => (x ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const kodeAcara = new Map(KEPUTUSAN.map(([id, kode]) => [id, kode === "BARU" ? `ABS-${id}` : kode]));
   const acaraPerNama = new Map<string, number[]>();
@@ -320,7 +283,6 @@ async function main(db: Klien) {
   let arsipTautDiperbarui = 0;
   if (terapkan) {
     arsipBaru = (await db.arsipHonorLama.createMany({ data: baris, skipDuplicates: true })).count;
-    // isi honor tidak pernah diubah; hanya tautan karyawan dan proyek yang disegarkan bila hasil pencocokan berubah
     const lama = new Map((await db.arsipHonorLama.findMany({ select: { id: true, karyawanId: true, proyekId: true, caraTaut: true } })).map((r) => [r.id, r]));
     for (const b of baris) {
       const r = lama.get(b.id);
@@ -351,10 +313,6 @@ async function main(db: Klien) {
   if (!terapkan) console.log("Uji kering: belum ada yang ditulis. Tambahkan --terapkan untuk menulis.");
 }
 
-/**
- * Pesan galat ringkas tanpa isi data (temuan tinjau T1 no. 10): galat Prisma memuat argumen kueri (bisa berisi nomor
- * HP atau rekening), jadi hanya nama, kode, dan baris pertama yang dicetak.
- */
 function pesanAman(e: unknown): string {
   if (!(e instanceof Error)) return "galat tidak dikenal";
   if (!e.name.startsWith("PrismaClient")) return e.message.split("\n")[0].slice(0, 300);

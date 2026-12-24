@@ -1,4 +1,3 @@
-/* Mengukur jawaban obrolan Leo: npx tsx skrip/ukur-obrolan.ts [setel|kedua|ketiga] */
 import { hitungHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { topikUntuk } from "../src/lib/leo";
 import { jawabLeo } from "../src/lib/leoObrolan";
