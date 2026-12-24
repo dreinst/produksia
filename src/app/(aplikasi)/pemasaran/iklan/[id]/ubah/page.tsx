@@ -7,11 +7,6 @@ import { ubahKampanyeFormulir } from "@/lib/aksi/iklan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirKampanye from "@/komponen/iklan/FormulirKampanye";
 
-/*
- * Ubah kampanye (D6 §7.7). Perusahaan kampanye tidak bisa diganti, jadi pilihan proyek hanya proyek perusahaan itu
- * (ditambah proyek sekarang walau sudah batal atau diarsipkan). Kampanye milik perusahaan di luar lingkup aktif hanya
- * memberi pemberitahuan (D6 §3.0 no. 5).
- */
 export default async function HalamanUbahKampanye({ params }: { params: Promise<{ id: string }> }) {
   await wajibHak("kampanye.ubah");
   const { id } = await params;

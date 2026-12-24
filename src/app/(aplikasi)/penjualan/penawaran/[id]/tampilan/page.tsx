@@ -9,7 +9,6 @@ import type { NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import { nomorTampil } from "../../../_detail/bagian";
 import { FormulirTampilanSurat, KepalaTampilan, barisTeksAwal, muatOpsiTampilan } from "../../../_tampilan/bagian";
 
-/** Ubah tampilan penawaran (D2 §7.1), juga untuk penawaran yang sudah dikonversi: teks, kop, nomor cetak, add on, baris. */
 export default async function HalamanTampilanPenawaran({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penawaran.ubah");
   const { id } = await params;

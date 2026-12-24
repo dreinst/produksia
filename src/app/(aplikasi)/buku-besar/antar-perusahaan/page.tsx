@@ -11,11 +11,6 @@ import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { NomorDokumen, Rp } from "@/komponen/ui/Lencana";
 
-/**
- * Daftar Transaksi Antar Perusahaan (D1 §7.2). Lingkup satu perusahaan menampilkan transaksi yang perusahaan itu
- * menjadi pemberi ATAU penerima; gabungan menampilkan semua. Hapus lewat hapusDokumen("antarPerusahaan") membalik
- * kedua jurnalnya.
- */
 export default async function HalamanAntarPerusahaan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("antar-perusahaan.lihat");
   const bolehBuat = punyaHak(pengguna, "antar-perusahaan.buat");

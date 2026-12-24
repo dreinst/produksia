@@ -12,7 +12,6 @@ export default async function HalamanReturPenjualan({ searchParams }: { searchPa
   const pengguna = await wajibHak("retur-penjualan.lihat");
   const bolehHapus = punyaHak(pengguna, "retur-penjualan.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya; gabungan = semua + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { faktur: { nomor: cocokTeks(param.q) } }, { faktur: { pelanggan: { nama: cocokTeks(param.q) } } }] } : {};
   const where = { AND: [cari, saringPerusahaan(perusahaanId)] };

@@ -10,18 +10,11 @@ import Ikon from "@/komponen/ui/Ikon";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Pengaturan CRM per perusahaan (D4 §7.2, §3.2, DESAIN R3): tahap pipeline (ubah nama dan jenis, geser, hapus,
- * tambah) dan sumber lead (tambah, hapus). ?perusahaan= memilih perusahaan aktif; kosong = lingkup aktif, gabungan =
- * perusahaan pertama. Invarian tahap diperiksa ulang di server (periksaInvarianTahap).
- */
-
 export default async function HalamanPengaturanCrm({ searchParams }: { searchParams: Promise<{ perusahaan?: string | string[] }> }) {
   await wajibHak("pengaturan-crm.ubah");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
   const [lingkup, aktifSemua] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan()]);
-  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const aktif = aktifSemua.filter((x) => !terakses || terakses.includes(x.id));
   const p = aktif.find((x) => x.id === pilihan) ?? aktif.find((x) => x.id === lingkup.perusahaanId) ?? aktif[0];

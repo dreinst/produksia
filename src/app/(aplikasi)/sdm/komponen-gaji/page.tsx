@@ -10,10 +10,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 
 const rp = (v: { toString(): string }) => `Rp ${Number(v).toLocaleString("id-ID")}`;
 
-/**
- * Komponen gaji berversi (karyawan inhouse): pengajuan oleh pemegang hak Penggajian, keputusan oleh Owner. Versi
- * berlaku di bulan P = versi disetujui dengan bulan mulai paling akhir yang <= P. Riwayat tidak pernah ditimpa.
- */
 export default async function HalamanKomponenGaji() {
   const pengguna = await wajibHak("penggajian.lihat");
   const bolehAjukan = punyaHak(pengguna, "penggajian.buat");

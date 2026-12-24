@@ -6,7 +6,6 @@ import { daftarPerusahaan, idPerusahaanTerakses, lingkupPerusahaan, saringAksesA
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirItemKatalog from "@/komponen/penjualan/FormulirItemKatalog";
 
-/** Tambah item katalog. ?kategori=<id> memilih kategori awal (tombol "+ Item" di halaman katalog). */
 export default async function HalamanItemKatalogBaru({ searchParams }: { searchParams: Promise<{ kategori?: string | string[] }> }) {
   await wajibHak("katalog.kelola");
   const q = await searchParams;
@@ -17,7 +16,6 @@ export default async function HalamanItemKatalogBaru({ searchParams }: { searchP
     idPerusahaanTerakses(),
     lingkupPerusahaan(),
   ]);
-  // perusahaan lingkup aktif di urutan pertama, sisanya perusahaan aktif yang boleh diakses
   const boleh = perusahaan.filter((p) => !terakses || terakses.includes(p.id));
   const urut = [...boleh.filter((p) => p.id === lingkup.perusahaanId), ...boleh.filter((p) => p.id !== lingkup.perusahaanId)];
   return (

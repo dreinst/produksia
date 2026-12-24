@@ -4,51 +4,17 @@ import { kursPada } from "@/lib/mataUang";
 import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { D, format, uang, jumlahkan, type Desimal } from "@/lib/uang";
 
-/*
- * Penilaian kembali (revaluasi) piutang & hutang mata uang asing.
- *
- * Kenapa perlu: faktur mata uang asing dibukukan ke IDR dengan kurs saat dokumen dibuat (snapshot),
- * jadi saldo Piutang/Hutang Usaha di buku besar masih memakai kurs lama. Pada akhir periode saldo
- * yang masih terbuka harus dinilai dengan kurs penutup; selisihnya adalah laba/rugi kurs BELUM
- * TEREALISASI (unrealized), diakui ke akun Selisih Kurs (PemetaanAkun › Selisih Kurs).
- *
- * Cara hitungnya:
- *   saldo terbuka (mata uang asing) = saldo terbuka rupiah menurut kurs dokumen / kurs dokumen
- *   selisih                         = saldo terbuka (asing) × (kurs baru − kurs yang sedang dibawa)
- *   kurs yang sedang dibawa         = `kursRevaluasi` bila pernah dinilai, kalau belum = `kurs` dokumen
- *
- * Karena kurs yang sedang dibawa disimpan di dokumen, menjalankan penilaian dua kali pada kurs yang
- * sama menghasilkan nol (idempoten), dan penilaian periode berikutnya hanya mencatat perubahan sejak
- * penilaian terakhir. Tidak perlu jurnal pembalik di awal periode.
- *
- * Tanda:
- *   piutang naik (rupiah)  → aset naik    → LABA kurs  : Dr Piutang / Cr Selisih Kurs
- *   piutang turun          → aset turun   → RUGI kurs  : Dr Selisih Kurs / Cr Piutang
- *   hutang naik (rupiah)   → kewajiban naik → RUGI kurs: Dr Selisih Kurs / Cr Hutang
- *   hutang turun           → kewajiban turun → LABA kurs: Dr Hutang / Cr Selisih Kurs
- *
- * Batas yang disengaja: fungsi ini hanya laba/rugi kurs BELUM terealisasi atas piutang & hutang usaha.
- * Laba/rugi kurs TEREALISASI saat pelunasan belum ditangani; lihat DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md
- * bagian "Pertanyaan desain yang masih terbuka".
- *
- * Per perusahaan (D1 §4.4): setiap faktur dinilai di perusahaannya sendiri, dan jalankanRevaluasi membuat satu jurnal
- * JU-SK per perusahaan yang punya selisih. Tanpa perusahaanId semua perusahaan dinilai sekaligus.
- */
-
 type Tx = Prisma.TransactionClient;
 
 export type BarisRevaluasi = {
   jenis: "PIUTANG" | "HUTANG";
-  /** Perusahaan faktur; jurnal selisihnya dicatat di perusahaan ini */
   perusahaanId: string;
   nomor: string;
   rekanan: string;
   kodeMataUang: string;
-  /** Saldo terbuka dalam mata uang transaksi */
   saldoAsli: Desimal;
   kursLama: Desimal;
   kursBaru: Desimal;
-  /** Selisih rupiah: positif = nilai rupiah saldo naik */
   selisih: Desimal;
 };
 
@@ -57,22 +23,15 @@ export type RingkasanRevaluasi = {
   baris: BarisRevaluasi[];
   totalPiutang: Desimal;
   totalHutang: Desimal;
-  /** Laba (positif) atau rugi (negatif) kurs bersih */
   labaRugi: Desimal;
 };
 
 const NOL = D(0);
 
-/** Kurs yang saldo terbuka dokumen sedang dibawa: hasil penilaian terakhir, atau kurs dokumen. */
 function kursDibawa(dok: { kurs: Desimal | number | string; kursRevaluasi: Desimal | number | string | null }): Desimal {
   return dok.kursRevaluasi === null ? D(dok.kurs) : D(dok.kursRevaluasi);
 }
 
-/**
- * Hitung penilaian kembali per `tanggal` tanpa menulis apa pun (pratinjau).
- * Hanya faktur DISETUJUI dengan mata uang asing dan saldo terbuka > 0 yang ikut. `perusahaanId` diisi: hanya faktur
- * perusahaan itu; kosong: semua perusahaan.
- */
 export async function hitungRevaluasi(tx: Tx, tanggal: Date, perusahaanId?: string | null): Promise<RingkasanRevaluasi> {
   const milik = perusahaanId ? { perusahaanId } : {};
   const [fakturJual, fakturBeli] = await Promise.all([
@@ -86,7 +45,6 @@ export async function hitungRevaluasi(tx: Tx, tanggal: Date, perusahaanId?: stri
     }),
   ]);
 
-  // kurs penutup per mata uang, dibaca sekali per mata uang
   const kursBaruPer = new Map<string, Desimal>();
   const kursBaruUntuk = async (mataUangId: string) => {
     const ada = kursBaruPer.get(mataUangId);
@@ -132,11 +90,9 @@ export async function hitungRevaluasi(tx: Tx, tanggal: Date, perusahaanId?: stri
 
   const totalPiutang = jumlahkan(baris.filter((b) => b.jenis === "PIUTANG").map((b) => b.selisih));
   const totalHutang = jumlahkan(baris.filter((b) => b.jenis === "HUTANG").map((b) => b.selisih));
-  // piutang naik = laba; hutang naik = rugi
   return { tanggal, baris, totalPiutang, totalHutang, labaRugi: totalPiutang.minus(totalHutang) };
 }
 
-/** Ringkasan untuk sebagian baris (mis. satu perusahaan). */
 function ringkasUntuk(tanggal: Date, baris: BarisRevaluasi[]): RingkasanRevaluasi {
   const totalPiutang = jumlahkan(baris.filter((b) => b.jenis === "PIUTANG").map((b) => b.selisih));
   const totalHutang = jumlahkan(baris.filter((b) => b.jenis === "HUTANG").map((b) => b.selisih));
@@ -145,12 +101,6 @@ function ringkasUntuk(tanggal: Date, baris: BarisRevaluasi[]): RingkasanRevaluas
 
 export type JurnalRevaluasiPerusahaan = { perusahaanId: string; kode: string; nomor: string; ringkasan: RingkasanRevaluasi };
 
-/**
- * Jalankan penilaian kembali: satu jurnal JU-SK bertanggal `tanggal` per perusahaan yang punya selisih, lalu kurs yang
- * dibawa tiap faktur diperbarui. `perusahaanId` kosong = semua perusahaan. Mengembalikan ringkasan gabungan,
- * `nomorJurnal` (nomor bila tepat satu jurnal, nomor-nomor digabung ", " bila lebih, null bila tidak ada selisih), dan
- * rincian jurnal per perusahaan.
- */
 export async function jalankanRevaluasi(
   tx: Tx,
   tanggal: Date,
@@ -164,7 +114,6 @@ export async function jalankanRevaluasi(
     throw new Error("Pemetaan akun 'Selisih Kurs' belum diatur (Pengaturan › Pemetaan Akun). Akun ini menampung laba/rugi kurs.");
   }
 
-  // kelompok per perusahaan, urut seperti daftar perusahaan (utama lebih dulu)
   const perusahaan = await tx.perusahaan.findMany({
     where: { id: { in: [...new Set(ringkasan.baris.map((b) => b.perusahaanId))] } },
     orderBy: [{ urutan: "asc" }, { nama: "asc" }],
@@ -174,7 +123,6 @@ export async function jalankanRevaluasi(
   for (const p of perusahaan) {
     const kelompok = ringkasUntuk(tanggal, ringkasan.baris.filter((b) => b.perusahaanId === p.id));
     const { totalPiutang, totalHutang } = kelompok;
-    // Selisih kurs bersih dari sisi akun Selisih Kurs: laba dikredit, rugi didebit
     const laba = totalPiutang.minus(totalHutang);
     const barisJurnal = [
       {
@@ -197,7 +145,6 @@ export async function jalankanRevaluasi(
       },
     ];
 
-    // keterangan utama sama persis dengan sebelum multi perusahaan; perusahaan lain diberi kodenya
     const jurnal = await catatJurnal(
       tx,
       "JU-SK",
@@ -209,7 +156,6 @@ export async function jalankanRevaluasi(
     if (jurnal) jurnalPerPerusahaan.push({ perusahaanId: p.id, kode: p.kode, nomor: jurnal.nomor, ringkasan: kelompok });
   }
 
-  // Kurs yang dibawa diperbarui hanya untuk faktur yang ikut dinilai (nomor faktur unik global)
   for (const b of ringkasan.baris) {
     if (b.jenis === "PIUTANG") await tx.fakturPenjualan.update({ where: { nomor: b.nomor }, data: { kursRevaluasi: b.kursBaru, revaluasiPada: tanggal } });
     else await tx.fakturPembelian.update({ where: { nomor: b.nomor }, data: { kursRevaluasi: b.kursBaru, revaluasiPada: tanggal } });

@@ -2,21 +2,13 @@ import type { PrismaClient } from "@/prisma-klien/client";
 import { D, type Desimal } from "@/lib/uang";
 import { saldoAkunPeriode, susunHierarki, type BarisLaporan, type OpsiPerusahaan, type Periode } from "@/lib/laporan";
 
-/*
- * Ringkasan Pendapatan periode, dibaca dari buku besar (akun jenis PENDAPATAN, tanpa jurnal penutup)
- * supaya totalnya selalu sama dengan baris Pendapatan di Laba Rugi.
- * Per pelanggan: baris jurnal Faktur/Retur Penjualan ditelusuri ke pelanggan fakturnya; baris pendapatan
- * dari Kas Masuk, Jurnal Umum, atau pelepasan aset tidak punya pelanggan dan dikumpulkan sebagai satu baris.
- * Per jenis layanan: hierarki akun pendapatan (Event / Produksi / Sewa × Reguler / Flagship, dst.).
- */
-
 export type PendapatanPelanggan = {
-  id: string | null; // null = tanpa pelanggan
+  id: string | null;
   kode: string;
   nama: string;
   jumlahFaktur: number;
-  faktur: Desimal; // pendapatan dari faktur (DPP)
-  retur: Desimal; // pengurang dari retur penjualan
+  faktur: Desimal;
+  retur: Desimal;
   bersih: Desimal;
 };
 export type RingkasanPendapatan = {
@@ -29,10 +21,6 @@ export type RingkasanPendapatan = {
 
 export const TANPA_PELANGGAN = "Tanpa pelanggan (kas masuk, jurnal umum, lainnya)";
 
-/**
- * `opsi.perusahaanId` diisi (D1 §4.6): baris jurnal dan saldo layanan hanya dari jurnal perusahaan itu. Kosong: semua
- * perusahaan, sama persis dengan sebelumnya.
- */
 export async function ringkasanPendapatan(klien: PrismaClient, periode: Periode, opsi: OpsiPerusahaan = {}): Promise<RingkasanPendapatan> {
   const rentang = { gte: periode.dari, lte: periode.sampai };
   const p = opsi.perusahaanId || null;

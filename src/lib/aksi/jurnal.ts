@@ -17,7 +17,6 @@ import { akunGajiBawaan } from "@/lib/sdm";
 import { pastikanProyekMilik, proyekSeragam } from "@/lib/akuntansi";
 import { FILTER_TANPA_PROYEK } from "@/lib/filterProyek";
 
-/** `proyekId`: tidak diisi = ikut proyek kepala formulir, null = tanpa proyek, teks = proyek baris itu (tahap 3). */
 type InputBarisJurnal = { akunId: string; debit: Desimal; kredit: Desimal; keterangan?: string; proyekId?: string | null };
 
 function bacaBarisJurnal(raw: FormDataEntryValue | null): InputBarisJurnal[] {
@@ -37,17 +36,12 @@ function bacaBarisJurnal(raw: FormDataEntryValue | null): InputBarisJurnal[] {
         debit: uang(l.debit as string | number | undefined),
         kredit: uang(l.kredit as string | number | undefined),
         keterangan: l.keterangan ? String(l.keterangan) : undefined,
-        // isian proyek baris: kosong = ikut kepala, "tanpa" = tanpa proyek, selain itu id proyek
         ...(proyek ? { proyekId: proyek === FILTER_TANPA_PROYEK ? null : proyek } : {}),
       };
     })
     .filter((l) => l.debit.gt(0) || l.kredit.gt(0));
 }
 
-/**
- * Jurnal manual dan kas langsung (D1 §4.1): jalur jurnal.create tanpa catatJurnal, jadi perusahaan dan pemeriksaan
- * pemilik akun diisi di sini. `perusahaanId` disisipkan sebelum `proyekId` karena fungsi ini privat.
- */
 async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJurnal[], sumber: SumberJurnal, prefix: string, perusahaanId: string, proyekId: string | null = null) {
   if (daftarBaris.length < 2) throw new Error("Jurnal minimal punya 2 baris (debit & kredit) dengan nominal > 0");
   if (daftarBaris.some((l) => !l.akunId)) throw new Error("Setiap baris jurnal harus memilih akun");
@@ -64,10 +58,8 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
   if (totalDebit.isZero()) throw new Error("Jumlah jurnal tidak boleh nol");
   await pastikanAkunRinci(db, daftarBaris.map((l) => l.akunId));
   await pastikanAkunMilik(db, daftarBaris.map((l) => l.akunId), perusahaanId);
-  // dimensi proyek per baris (tahap 3): bawaan proyek kepala, baris boleh menimpanya; proyek wajib milik perusahaan jurnal
   const proyekBaris = daftarBaris.map((l) => (l.proyekId === undefined ? proyekId : l.proyekId));
   await pastikanProyekMilik(db, proyekBaris, perusahaanId);
-  // Pemeriksaan tahun dan pencatatan di satu transaksi supaya kunci tahun (tinjauan P12 R3) dipegang sampai jurnal tersimpan
   return db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, new Date());
 
@@ -80,7 +72,6 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
         sumber,
         perusahaanId,
         proyekId: proyekSeragam(proyekBaris),
-        // Satu baris Jurnal = sudah masuk buku besar, jadi statusnya selalu DISETUJUI (lihat schema.prisma)
         statusPersetujuan: "DISETUJUI",
         baris: {
           create: daftarBaris.map((l, i) => ({
@@ -98,8 +89,6 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
   });
 }
 
-// ---------- Jurnal Umum (manual) ----------
-
 export async function buatJurnalManual(dataFormulir: FormData) {
   await wajibHakAksi("jurnal.buat");
   const keterangan = String(dataFormulir.get("keterangan") ?? "");
@@ -111,8 +100,6 @@ export async function buatJurnalManual(dataFormulir: FormData) {
   revalidatePath("/buku-besar/jurnal");
   redirect("/buku-besar/jurnal");
 }
-
-// ---------- Kas Masuk / Kas Keluar ----------
 
 function bacaFormulirKas(dataFormulir: FormData) {
   const akunKasId = String(dataFormulir.get("akunKasId") ?? "");
@@ -126,15 +113,8 @@ function bacaFormulirKas(dataFormulir: FormData) {
   return { akunKasId, akunLawanId, keterangan, jumlah, karyawanId };
 }
 
-/**
- * Kasbon: akun lawan = akun kasbon (pemetaan "piutangKasbon", bawaan 1-1700 Piutang Lain-lain) wajib menyebut
- * karyawan, supaya subledger kasbon per karyawan selalu cocok dengan saldo akunnya. Karyawan hanya boleh diisi untuk
- * akun itu.
- */
 async function periksaKasbon(akunLawanId: string, karyawanId: string | null, perusahaanId: string) {
   const gaji = await akunGajiBawaan(db);
-  // setoran PPh 21 wajib lewat dokumen Setoran PPh 21 (keputusan user sesudah tahap 2 no. 4), supaya penjaga pembatalan
-  // penggajian membaca masa yang benar-benar disetor
   if (gaji.hutangPph21?.id === akunLawanId) throw new Error(`Akun ${gaji.hutangPph21.kode} ${gaji.hutangPph21.nama} hanya disetor lewat SDM › Setoran PPh 21`);
   const akunKasbon = gaji.piutangKasbon;
   const kasbon = akunKasbon?.id === akunLawanId;
@@ -143,11 +123,6 @@ async function periksaKasbon(akunLawanId: string, karyawanId: string | null, per
   if (karyawanId) await pastikanKaryawanMilik(db, [karyawanId], perusahaanId);
 }
 
-/**
- * Rincian Kas Keluar per proyek (tahap 3) dari isian JSON `rincianProyek`. Kosong = tidak dibagi. Bila diisi: minimal
- * dua rincian, jumlah tiap rincian positif, totalnya sama dengan jumlah dokumen, proyek tidak berulang, tidak bersama
- * proyek kepala atau kasbon, dan proyeknya milik perusahaan dokumen.
- */
 async function bacaRincianProyek(
   dataFormulir: FormData,
   ctx: { jenis: "MASUK" | "KELUAR"; jumlah: Desimal; proyekId: string | null; karyawanId: string | null; perusahaanId: string },
@@ -179,7 +154,6 @@ async function bacaRincianProyek(
   if (new Set(kunci).size !== kunci.length) throw new Error("Satu proyek hanya boleh muncul sekali di rincian (termasuk Tanpa proyek)");
   const total = jumlahkan(rincian.map((r) => r.jumlah));
   if (!total.equals(ctx.jumlah)) throw new Error(`Total rincian proyek ${format(total)} belum sama dengan jumlah ${format(ctx.jumlah)}`);
-  // proyek perusahaan yang tidak boleh diakses diperlakukan seperti tidak ada (sama dengan bacaProyekId)
   for (const r of rincian) if (r.proyekId) await bacaProyekId(formulirProyek(r.proyekId), db, ctx.perusahaanId);
   return rincian;
 }
@@ -190,14 +164,6 @@ function formulirProyek(proyekId: string): FormData {
   return f;
 }
 
-/**
- * Kas Masuk / Kas Keluar.
- *
- * Dengan alur persetujuan menyala, dokumennya disimpan lebih dulu di DokumenKas (DRAFT) dan BELUM
- * menjadi baris Jurnal: di Produksia keberadaan satu baris Jurnal berarti sudah masuk buku besar,
- * jadi draf kas tidak boleh berupa Jurnal. Jurnal KM/KK dibuat saat dokumen disetujui.
- * Dengan alur persetujuan mati, perilakunya sama seperti sebelumnya: langsung menjadi jurnal.
- */
 async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(jenis === "MASUK" ? "kas-masuk.buat" : "kas-keluar.buat");
   const { akunKasId, akunLawanId, keterangan, jumlah, karyawanId } = bacaFormulirKas(dataFormulir);
@@ -210,7 +176,6 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
   const label = jenis === "MASUK" ? "Kas Masuk" : "Kas Keluar";
 
   const langsung = !(await persetujuanWajib(db));
-  // kasbon dan Kas Keluar berincian proyek selalu lewat DokumenKas: dokumen itulah subledger kasbon dan tempat rinciannya
   if (langsung && !karyawanId && rincianProyek.length === 0) {
     await buatJurnalSeimbang(
       keterangan || label,
@@ -233,11 +198,8 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
   }
 
   await pastikanAkunRinci(db, [akunKasId, akunLawanId]);
-  // draf dengan akun milik perusahaan lain ditolak sekarang, sama dengan mode langsung, tidak menunggu disetujui
   await pastikanAkunMilik(db, [akunKasId, akunLawanId], perusahaanId);
   const nomor = await nomorDokumenBerikutnya(db.dokumenKas, jenis === "MASUK" ? "KM" : "KK");
-  // Kasbon tanpa alur persetujuan tetap disimpan sebagai DokumenKas (langsung disetujui dan dijurnal), karena
-  // dokumen inilah subledger kasbon per karyawan.
   await db.$transaction(async (tx) => {
     const d = await tx.dokumenKas.create({
       data: {
@@ -261,8 +223,6 @@ export async function buatKasMasuk(dataFormulir: FormData) {
 export async function buatKasKeluar(dataFormulir: FormData) {
   return buatDokumenKas("KELUAR", dataFormulir);
 }
-
-// ---------- Varian untuk <FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
 
 export async function buatJurnalManualFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => buatJurnalManual(dataFormulir));

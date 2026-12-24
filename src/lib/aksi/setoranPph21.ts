@@ -13,11 +13,6 @@ import { dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib, dataDraf 
 import { catatAktivitas } from "@/lib/log";
 import { POLA_MASA, POLA_NTPN, postingSetoranPph21, pph21TerutangMasa, setoranMasa } from "@/lib/setoranPph21";
 
-/**
- * Buat Setoran PPh 21 satu masa pajak (keputusan user sesudah tahap 2 no. 4). Wajib NTPN (16 huruf/angka) atau rujukan
- * bukti. Jumlah tidak boleh melebihi PPh 21 terutang masa itu dikurangi setoran lain yang masih berlaku. Selama alur
- * persetujuan menyala, dokumen dibuat sebagai draf dan jurnalnya dicatat saat disetujui pengguna lain.
- */
 export async function buatSetoranPph21(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
   const masa = String(dataFormulir.get("masaPajak") ?? "").trim();
@@ -45,7 +40,6 @@ export async function buatSetoranPph21(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
-    // satu masa dikunci per perusahaan supaya dua setoran serentak tidak melampaui terutang bersama-sama
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`setoran-pph21:${perusahaanId}:${masa}`}))`;
     const terutang = await pph21TerutangMasa(tx, perusahaanId, masa);
     const sudah = await setoranMasa(tx, perusahaanId, masa);

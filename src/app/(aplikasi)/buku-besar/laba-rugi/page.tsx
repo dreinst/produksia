@@ -40,8 +40,6 @@ export default async function HalamanLabaRugi({ searchParams }: { searchParams: 
   const param = await searchParams;
   const pengaturan = await ambilPengaturanPerusahaan(db);
   const periode = bacaPeriode(param, pengaturan.tahunBuku);
-  // Lingkup perusahaan (D1 §7.4 butir 4, §8.4; R15): proyek dan jurnal perusahaan lingkup. Subjudul diawali nama
-  // perusahaan atau "Gabungan {n} perusahaan", kecuali di utama supaya tampilan peran lama tetap sama.
   const lingkup = await lingkupPerusahaan();
   const lp = lingkup.perusahaanId;
   const awalan = lp === PERUSAHAAN_UTAMA ? "" : lp ? `${lingkup.perusahaan?.nama ?? lp}. ` : `Gabungan ${await db.perusahaan.count({ where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] } })} perusahaan. `;

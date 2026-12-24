@@ -12,14 +12,6 @@ import { KUNCI_PARAMETER_PPH } from "@/lib/penggajianHitung";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma } from "@/prisma-klien/client";
 
-/*
- * Tarif PPh 21 berversi yang bisa diubah Owner (keputusan user sesudah tahap 2 no. 3): tabel TER A/B/C, TER harian,
- * Pasal 17, dan parameter (PTKP, biaya jabatan, ambang lepas, pengali tanpa NPWP). Versi baru berlaku mulai tanggal
- * tertentu; versi lama tetap tersimpan sebagai riwayat dan dipakai untuk tanggal sebelum itu. Versi baru ditolak bila
- * berlaku mulai pada atau sebelum dokumen gaji atau honor yang sudah disetujui (angka dokumen itu tidak boleh berubah
- * makna). Setiap perubahan dicatat di log aktivitas.
- */
-
 async function wajibOwner() {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   if (pengguna.peran !== "PEMILIK" && pengguna.peran !== "SUPERADMIN") throw new Error("Tarif PPh 21 hanya bisa diubah Owner");
@@ -33,7 +25,6 @@ function bacaBerlaku(dataFormulir: FormData): Date {
   return new Date(`${teks}T00:00:00Z`);
 }
 
-/** Tolak versi yang berlaku mundur sebelum dokumen gaji/honor disetujui (acuan gaji bulanan = akhir bulannya). */
 async function pastikanTidakMundur(tx: Prisma.TransactionClient, berlaku: Date) {
   const bulan = berlaku.toISOString().slice(0, 7);
   const dok = await tx.penggajian.findFirst({
@@ -52,7 +43,6 @@ async function catat(tx: Prisma.TransactionClient, pengguna: PenggunaSesi, nomor
   await catatAktivitas(tx, pengguna, { aksi: "UBAH", jenis: "Tarif PPh 21", nomor, keterangan, modul: "pengaturan", meta });
 }
 
-/** Simpan versi baru satu tabel lapisan. Isian `lapisan` = JSON [{ batasAtas: number|null, persen: number }]. */
 export async function simpanVersiTabelPph(dataFormulir: FormData) {
   const pengguna = await wajibOwner();
   const tabel = String(dataFormulir.get("tabel") ?? "");
@@ -61,7 +51,6 @@ export async function simpanVersiTabelPph(dataFormulir: FormData) {
   let mentah: unknown;
   const teks = dataFormulir.get("lapisanTeks");
   if (typeof teks === "string") {
-    // satu lapisan per baris: "<batas atas> <persen>", batas "-" untuk lapisan terakhir; titik ribuan dan koma desimal boleh
     mentah = teks
       .split(/\r?\n/)
       .map((b) => b.trim())
@@ -104,7 +93,6 @@ export async function simpanVersiTabelPph(dataFormulir: FormData) {
   revalidatePath("/pengaturan/tarif-pph21");
 }
 
-/** Simpan versi baru satu parameter PPh 21. */
 export async function simpanParameterPph(dataFormulir: FormData) {
   const pengguna = await wajibOwner();
   const kunci = String(dataFormulir.get("kunci") ?? "");

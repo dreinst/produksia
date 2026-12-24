@@ -24,14 +24,9 @@ import RingkasanNilaiDokumen from "@/komponen/penjualan/RingkasanNilaiDokumen";
 import TabelBarisDokumen, { barisTampil } from "@/komponen/penjualan/TabelBarisDokumen";
 import { DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, nomorTampil } from "../../_detail/bagian";
 
-/**
- * Detail penawaran penjualan (D2 §7.3). Tidak mengikuti lingkup perusahaan (lingkup hanya pilihan tampilan, D1).
- * Ubah (draf) dan Ubah tampilan dipasang P28; tombol Cetak dari TombolCetakDokumen.
- */
 export default async function HalamanDetailPenawaran({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penawaran.lihat");
   const { id } = await params;
-  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
   if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="penawaran" id={id} />;
   const p = await db.penawaranPenjualan.findUnique({
     where: { id },
@@ -123,7 +118,6 @@ export default async function HalamanDetailPenawaran({ params }: { params: Promi
         <Kartu judul="Informasi" className="lg:col-span-2">
           <DaftarInfo
             isi={[
-              // otomatis, sama dengan dokumen cetak (src/lib/tujuanDokumen.ts)
               ["Kepada", tujuanOtomatis(p, p.pelanggan).kepada],
               ["U.p.", tujuanOtomatis(p, p.pelanggan).up],
               ["Alamat tujuan", p.kepadaAlamat],

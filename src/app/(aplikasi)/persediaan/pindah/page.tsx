@@ -14,7 +14,6 @@ export default async function HalamanPindahBarang({ searchParams }: { searchPara
   const pengguna = await wajibHak("pindah-barang.lihat");
   const bolehHapus = punyaHak(pengguna, "pindah-barang.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q
     ? { OR: [{ nomor: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }, { gudangAsal: { nama: cocokTeks(param.q) } }, { gudangTujuan: { nama: cocokTeks(param.q) } }] }

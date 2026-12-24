@@ -23,18 +23,9 @@ import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
 import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import { BarisTurunan, DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, nomorTampil } from "../../_detail/bagian";
 
-/**
- * Detail pesanan penjualan (D2 §7.3) dengan termin pembayaran. Tombol Kirim, Uang Muka, dan Fakturkan memakai syarat
- * yang sama dengan daftar pesanan. Ubah tampilan dan ubah termin dipasang P28; Cetak tagihan ada di panel termin untuk butir yang sudah ditagih.
- *
- * Pesanan tidak punya dokumen cetak sendiri; yang dikirim ke klien adalah tagihan termin. Unduh PDF, Cetak, dan kartu
- * pratinjau memakai butir termin pilihan (?termin=id), bawaan butir terakhir yang sudah ditagih, kalau belum ada butir
- * pertama (tercetak DRAF). Pesanan tanpa termin hanya menampilkan keterangan.
- */
 export default async function HalamanDetailPesanan({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ termin?: string | string[] }> }) {
   const pengguna = await wajibHak("pesanan.lihat");
   const { id } = await params;
-  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
   if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="pesanan" id={id} />;
   const { termin: terminDiminta } = await searchParams;
   const p = await db.pesananPenjualan.findUnique({
@@ -62,7 +53,6 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
 
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const tampil = nomorTampil(p);
-  // syarat tombol sama dengan daftar pesanan (src/app/(aplikasi)/penjualan/pesanan/page.tsx)
   const terkirimSemua = p.baris.every((l) => Number(l.jumlahTerkirim) >= Number(l.jumlah));
   const difakturSemua = p.baris.every((l) => Number(l.jumlahDifaktur) >= Number(l.jumlah));
   const progres =
@@ -71,7 +61,6 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
       : null;
   const terminTerakhirDitagih = [...p.rencanaTermin].filter((b) => b.ditagihPada).sort((a, b) => b.ditagihPada!.getTime() - a.ditagihPada!.getTime() || b.no - a.no)[0];
   const terminCetak = p.rencanaTermin.find((b) => b.id === terminDiminta) ?? terminTerakhirDitagih ?? p.rencanaTermin[0] ?? null;
-  // dihitung dari daftar yang sudah disaring hak, supaya kartu tidak tampil kosong (tinjauan P27 R5)
   const adaTurunan =
     !!p.penawaran ||
     (boleh("pengiriman.lihat") && p.pengiriman.length > 0) ||
@@ -137,7 +126,6 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
         <Kartu judul="Informasi" className="lg:col-span-2">
           <DaftarInfo
             isi={[
-              // otomatis, sama dengan dokumen cetak (src/lib/tujuanDokumen.ts)
               ["Kepada", tujuanOtomatis(p, p.pelanggan).kepada],
               ["U.p.", tujuanOtomatis(p, p.pelanggan).up],
               ["Alamat tujuan", p.kepadaAlamat],

@@ -25,18 +25,14 @@ export default async function HalamanNeracaSaldo({ searchParams }: { searchParam
   await wajibHak("buku-besar.lihat");
   const pengaturan = await ambilPengaturanPerusahaan(db);
   const periode = bacaPeriode(await searchParams, pengaturan.tahunBuku);
-  // Lingkup perusahaan (D1 §7.4 butir 4). Subjudul diawali nama perusahaan atau "Gabungan {n} perusahaan", kecuali di
-  // utama supaya tampilan peran lama tetap sama (penyimpangan P17).
   const lingkup = await lingkupPerusahaan();
   const p = lingkup.perusahaanId;
   const awalan = p === PERUSAHAAN_UTAMA ? "" : p ? `${lingkup.perusahaan?.nama ?? p}. ` : `Gabungan ${await db.perusahaan.count({ where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] } })} perusahaan. `;
   const daftarAkun = await db.akun.findMany({
-    // neraca saldo sebelum penutupan: jurnal penutup tahun (JU-TUTUP) tidak disertakan
     include: { barisJurnal: { where: { jurnal: { tanggal: { gte: periode.dari, lte: periode.sampai }, sumber: { not: "PENUTUP" }, ...saringPerusahaan(p) } }, select: { debit: true, kredit: true } } },
     orderBy: { kode: "asc" },
   });
 
-  // Saldo akun rinci dari jurnalnya; akun kelompok = jumlah seluruh keturunannya
   const dasar: BarisNeraca[] = daftarAkun.map((a) => {
     const totalDebit = a.barisJurnal.reduce((s, l) => s + Number(l.debit), 0);
     const totalKredit = a.barisJurnal.reduce((s, l) => s + Number(l.kredit), 0);

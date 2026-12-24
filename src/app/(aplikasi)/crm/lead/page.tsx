@@ -15,11 +15,6 @@ import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { LencanaStatus, Rp } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Daftar lead (D4 §7.2, §3.10): saringan tahap, status, sumber, PIC, tag, urutan, dan arsip (hanya lead.hapus),
- * menurut lingkup perusahaan. Gabungan menambah kolom perusahaan.
- */
-
 const satu = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() || undefined : undefined);
 
 export default async function HalamanLead({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

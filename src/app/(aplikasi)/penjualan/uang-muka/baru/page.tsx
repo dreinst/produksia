@@ -14,15 +14,12 @@ import { nilaiBrutoKontrak, progresTermin } from "@/lib/rencanaTermin";
 export default async function HalamanUangMukaBaru({ searchParams }: { searchParams: Promise<{ pesananId?: string | string[]; rencanaTerminId?: string | string[] }> }) {
   await wajibHak("uang-muka.buat");
   const q = await searchParams;
-  // parameter berulang berupa larik dan diabaikan, supaya tidak masuk ke penyaring Prisma
   const pesananId = typeof q.pesananId === "string" ? q.pesananId : undefined;
   const rencanaTerminId = typeof q.rencanaTerminId === "string" ? q.rencanaTerminId : undefined;
   const pesananMentah = pesananId
     ? await db.pesananPenjualan.findUnique({ where: { id: pesananId }, include: { pelanggan: true, baris: true, uangMuka: { orderBy: { tanggal: "asc" } }, rencanaTermin: { select: { id: true } } } })
     : null;
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
-  // dokumen anak (D1 §8.4): kas milik perusahaan pesanan atau bersama, pajak dan kop dari perusahaan pesanan
   const perusahaanId = pesanan?.perusahaanId ?? PERUSAHAAN_UTAMA;
   const [daftarAkun, pengaturan, daftarKop, formatNomor, progres] = await Promise.all([
     daftarAkunKasBank(db, pesanan?.perusahaanId),
@@ -46,14 +43,12 @@ export default async function HalamanUangMukaBaru({ searchParams }: { searchPara
   }
 
   const rp = (n: number) => n.toLocaleString("id-ID");
-  // batas sama dengan buatUangMuka: pesanan bertermin memakai PPN pesanan dan nilai kontrak termin, tanpa termin rumus lama
   const nilaiBruto = progres
     ? Number(nilaiBrutoKontrak(pesanan.total, pesanan.ppnPersen))
     : Number(pesanan.total) + (pengaturan.pkp ? Number(hitungPpn(D(pesanan.total), pengaturan.tarifPpnPersen)) : 0);
   const sudahDp = pesanan.uangMuka.reduce((s, u) => s + Number(u.jumlah), 0);
   const dipakai = pesanan.uangMuka.reduce((s, u) => s + Number(u.jumlahDipakai), 0);
   const batas = Math.max(Math.round((nilaiBruto - sudahDp) * 100) / 100, 0);
-  // butir termin terpilih (?rencanaTerminId): jumlah bawaan = sisa butir, dibatasi batas pesanan
   const butirTerpilih = progres?.butir.find((b) => b.id === rencanaTerminId) ?? null;
   const maks = butirTerpilih ? Math.min(Number(butirTerpilih.sisa), batas) : batas;
   const difakturSemua = pesanan.baris.every((b) => Number(b.jumlahDifaktur) >= Number(b.jumlah));
@@ -119,7 +114,6 @@ export default async function HalamanUangMukaBaru({ searchParams }: { searchPara
           </div>
           <div className="bidang">
             <label className="label" htmlFor="jumlah">Jumlah Uang Muka *</label>
-            {/* batas peramban = batas pesanan, karena pilihan termin bisa diganti; batas per butir diperiksa server */}
             <input id="jumlah" type="number" name="jumlah" step="0.01" min={0} max={batas} defaultValue={maks} required className="isian" />
             <span className="petunjuk">
               Maksimal {rp(batas)}.{progres && " Bila memilih termin, jumlah tidak boleh melebihi sisa termin itu (tertera di pilihan termin)."}

@@ -13,7 +13,6 @@ export default async function HalamanJurnal({ searchParams }: { searchParams: Pr
   const pengguna = await wajibHak("jurnal.lihat");
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = jurnal miliknya; gabungan = kueri lama dengan lencana perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;

@@ -16,8 +16,6 @@ export default async function HalamanLaporanPrive({ searchParams }: { searchPara
   await wajibHak("buku-besar.lihat");
   const pengaturan = await ambilPengaturanPerusahaan(db);
   const periode = bacaPeriode(await searchParams, pengaturan.tahunBuku);
-  // Lingkup perusahaan (D1 §7.4 butir 4). Subjudul diawali nama perusahaan atau "Gabungan {n} perusahaan", kecuali di
-  // utama supaya tampilan peran lama tetap sama (penyimpangan P17).
   const lingkup = await lingkupPerusahaan();
   const lp = lingkup.perusahaanId;
   const awalan = lp === PERUSAHAAN_UTAMA ? "" : lp ? `${lingkup.perusahaan?.nama ?? lp}. ` : `Gabungan ${await db.perusahaan.count({ where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] } })} perusahaan. `;

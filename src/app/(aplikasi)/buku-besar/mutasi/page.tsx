@@ -14,8 +14,6 @@ export default async function HalamanBukuBesarMutasi({
   await wajibHak("buku-besar.lihat");
   const { akunId } = await searchParams;
 
-  // Lingkup perusahaan (D1 §8.4): akun milik perusahaan itu atau bersama, dan mutasi hanya dari jurnal perusahaan itu
-  // sehingga saldo berjalan akun bersama = saldo di buku perusahaan lingkup. Gabungan = semua jurnal.
   const { perusahaanId: p } = await lingkupPerusahaan();
   const [daftarAkunMentah, semuaPerusahaan] = await Promise.all([
     db.akun.findMany({ where: { kelompok: false, ...saringMilikAtauBersama(p) }, orderBy: { kode: "asc" } }),
@@ -34,7 +32,6 @@ export default async function HalamanBukuBesarMutasi({
     : [];
 
   const isDebitNormal = akun ? NORMAL_DEBIT.has(akun.jenis) : true;
-  // saldo berjalan: akumulasi tanpa mutasi variabel luar (aturan lint react-hooks/immutability)
   const isian = daftarBaris.reduce<(typeof daftarBaris[number] & { runningBalance: number })[]>((acc, l) => {
     const sebelumnya = acc.length ? acc[acc.length - 1].runningBalance : 0;
     const delta = isDebitNormal ? Number(l.debit) - Number(l.kredit) : Number(l.kredit) - Number(l.debit);

@@ -6,10 +6,6 @@ import { buatPerusahaanFormulir } from "@/lib/aksi/perusahaan";
 import FormPerusahaan, { nilaiAkunPajak } from "@/komponen/FormPerusahaan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
-/**
- * Perusahaan baru (D1 §7.2). Nilai awal pajak dari pengaturan utama. Pilihan akun pajak hanya akun bersama, karena
- * perusahaan yang belum ada tidak punya akun sendiri; akun yang dikosongkan disalin dari baris "default" oleh aksi.
- */
 export default async function HalamanPerusahaanBaru() {
   await wajibHak("pengaturan.tulis");
   const [pengaturan, daftarAkun, urutanTerakhir] = await Promise.all([
@@ -22,7 +18,6 @@ export default async function HalamanPerusahaanBaru() {
     db.perusahaan.aggregate({ _max: { urutan: true } }),
   ]);
   const bersama = new Set(daftarAkun.map((a) => a.id));
-  // akun pajak utama yang bukan akun bersama tidak ditawarkan (aksi juga tidak menyalinnya)
   const akunUtama = Object.fromEntries(
     (["akunPpnKeluaranId", "akunPpnMasukanId", "akunPph23DimukaId", "akunPph23DipotongId", "akunBebanPphFinalId", "akunHutangPphFinalId"] as const).map((k) => [k, pengaturan[k] && bersama.has(pengaturan[k]) ? pengaturan[k] : null]),
   ) as Parameters<typeof nilaiAkunPajak>[0];

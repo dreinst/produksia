@@ -7,7 +7,6 @@ type Row = { proyekId: string; jumlah: number; keterangan: string };
 
 const barisKosong = (): Row => ({ proyekId: "", jumlah: 0, keterangan: "" });
 
-/** Baris proyek tujuan Alokasi Biaya Proyek; dikirim sebagai JSON di isian `baris`. */
 export default function EditorAlokasiProyek({
   daftarProyek,
 }: {

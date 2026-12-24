@@ -7,11 +7,6 @@ type Row = { proyekId: string; jumlah: number; keterangan: string };
 
 const barisKosong = (): Row => ({ proyekId: "", jumlah: 0, keterangan: "" });
 
-/**
- * Rincian Kas Keluar per proyek (tahap 3): satu pembayaran dibagi ke beberapa proyek. Tiap rincian menjadi satu baris
- * jurnal akun lawan dengan proyeknya; baris kas tetap satu supaya cocok dengan satu mutasi bank. Dikirim sebagai JSON
- * di isian `rincianProyek`; kosong = tidak dibagi (Proyek / Event di atas berlaku untuk seluruh jumlah).
- */
 export default function RincianProyekKas({ daftarProyek }: { daftarProyek: OpsiProyek[] }) {
   const [aktif, setAktif] = useState(false);
   const [isian, setIsian] = useState<Row[]>([barisKosong(), barisKosong()]);

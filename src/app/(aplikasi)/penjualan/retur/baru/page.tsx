@@ -26,9 +26,7 @@ export default async function HalamanReturPenjualanBaru({
         },
       })
     : null;
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const faktur = fakturMentah && (await bolehAksesPerusahaan(fakturMentah.perusahaanId)) ? fakturMentah : null;
-  // dokumen anak (D1 §8.4): gudang milik perusahaan faktur atau bersama
   const daftarGudang = await db.gudang.findMany({ where: saringMilikAtauBersama(faktur?.perusahaanId), orderBy: { nama: "asc" } });
 
   if (!fakturId || !faktur) {
@@ -46,7 +44,6 @@ export default async function HalamanReturPenjualanBaru({
     );
   }
 
-  // per baris faktur (D2 §7.6): retur menunjuk barisFakturId, sisa sudah dikurangi retur sebelumnya
   const sisa = sisaReturPerBaris(faktur.baris, faktur.retur.flatMap((r) => r.baris));
   const barisUntukPemilih = faktur.baris.map((l) => {
     const frekuensi = D(l.frekuensi);

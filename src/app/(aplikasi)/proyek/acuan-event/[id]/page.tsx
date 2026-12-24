@@ -17,16 +17,6 @@ import { barangUntukTim, barisTabel, type IsiContohRab, type TabelRancangan } fr
 import { D } from "@/lib/uang";
 import { formatWaktu } from "@/lib/waktu";
 
-/*
- * Satu rancangan RAB. Yang dikirim ke peramban bergantung pada grade-event.kelola: tanpa hak itu butir dilewatkan
- * butirUntukTim dan bagian harga (NET, grade, margin, total acara nyata, peringatan berisi rupiah, riwayat persetujuan)
- * tidak disusun; yang dikirim hanya harga resmi butir terpilih yang sudah dibulatkan. Selama Pemilik belum memilih grade,
- * harganya belum ada. Sesudah disetujui, harga dibaca dari potret, jadi margin grade yang berubah tidak menggesernya.
- *
- * Rancangan berbentuk tabel (kolom tabel terisi) memakai TabelRab; bentuk lama tetap dibuka dengan EditorRancangan.
- */
-
-/** Kategori yang selalu ditawarkan, selain yang sudah dipakai di rancangannya. */
 const KATEGORI = ["Produksi", "Vendor", "Logistik", "Talent / Artis", "Kru / Tenaga Kerja", "Pemasaran", "Venue", "Operasional", "Lainnya"];
 
 const teksTanggal = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -44,7 +34,6 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
   const hariH = r.tanggalAcara?.toISOString().slice(0, 10) ?? null;
   const namaAcara = new Map(isi.proyek.map((p) => [p.kunci, p.nama]));
 
-  // potret versi terbesar berlaku selama statusnya DISETUJUI; sesudah dibuka untuk revisi, semuanya tinggal riwayat
   const riwayat = await db.persetujuanRancangan.findMany({ where: { rancanganId: id }, orderBy: { versi: "desc" } });
   const berlaku = r.statusPersetujuan === "DISETUJUI" ? riwayat[0] : undefined;
   const grade = await db.gradeEvent.findMany({ orderBy: { kode: "asc" }, select: { kode: true, margin: true } });
@@ -89,7 +78,6 @@ export default async function HalamanRancangan({ params }: { params: Promise<{ i
 
   const terkunci = !!r.diterapkanPada || r.statusPersetujuan === "DISETUJUI" || (r.statusPersetujuan === "MENUNGGU" && !lihatNet);
   const kepala = { nama: r.nama, peserta: r.peserta, hari: r.hari, titik: r.titik, tanggalAcara: hariH ?? "" };
-  // data-label ditulis di sini, tidak menunggu LabelTabelKartu, karena isi tab ikut dihidrasi bersama TabelRab
   const timeline = (
     <div className="kartu kartu-tabel">
       <div className="kepala-kartu">

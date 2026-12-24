@@ -9,12 +9,6 @@ import PapanPipeline from "@/komponen/crm/PapanPipeline";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import type { KartuKanban, KolomKanban, NadaKanban } from "@/komponen/ui/Kanban";
 
-/*
- * Pipeline lead (D4 §3.11, §7.2): satu perusahaan per papan karena tahap tiap perusahaan berbeda; gabungan memilih
- * lewat ?perusahaan= (bawaan perusahaan pertama). Ringkasan kolom dihitung dari SEMUA lead yang cocok saringan,
- * kartu paling banyak 100 terbaru per kolom dengan tautan sisanya ke daftar lead (membawa saringan yang aktif).
- */
-
 const MAKS_KARTU = 100;
 const NADA: Record<JenisTahapLead, NadaKanban> = { BERJALAN: "blue", MENANG: "emerald", KALAH: "rose" };
 const satu = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() || undefined : undefined);

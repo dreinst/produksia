@@ -63,7 +63,6 @@ function BarisSinkron({ label, hasil, tebal }: { label: ReactNode; hasil: HasilS
   );
 }
 
-/** Jalankan satu pemeriksaan; galatnya dicetak ke log server dan hasilnya null, supaya baris lain tetap tampil. */
 async function cobaPeriksa<T>(nama: string, kerja: () => Promise<T>): Promise<T | null> {
   try {
     return await kerja();
@@ -73,20 +72,9 @@ async function cobaPeriksa<T>(nama: string, kerja: () => Promise<T>): Promise<T 
   }
 }
 
-/**
- * Integritas per perusahaan (D1 §7.2, R4, R6): periksaSinkron untuk tiap perusahaan aktif dan perusahaan arsip yang
- * punya jurnal, lalu gabungan; plus periksaKonsistensiPerusahaan yang dihitung langsung (tanpa simpanan beranda) dan
- * invarian catatan konsumsi surat jalan (periksaKonsumsiSj, tinjauan perbaikan P27 R4).
- * Biaya periksaSinkron dikali jumlah perusahaan, jadi hanya dijalankan di halaman ini. Pemeriksaan dijalankan satu
- * per satu (paralelisme di dalam satu periksaSinkron sudah cukup mengisi pool koneksi), dan galat satu pemeriksaan
- * hanya menandai barisnya (tinjauan P19 temuan 1).
- */
 export default async function HalamanIntegritasPerusahaan() {
   const pengguna = await wajibHak("buku-besar.lihat");
-  // tautan ke Perusahaan & Pajak hanya untuk yang boleh membukanya (ADMIN punya buku-besar.lihat tanpa pengaturan.tulis)
   const bolehPengaturan = punyaHak(pengguna, "pengaturan.tulis");
-  // pengguna dengan akses terbatas hanya melihat perusahaannya; pemeriksaan gabungan dan lintas perusahaan (yang bisa
-  // menyebut nomor dokumen perusahaan lain) hanya untuk akses semua perusahaan (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const aksesPenuh = !terakses;
   const daftar = await db.perusahaan.findMany({
@@ -102,7 +90,6 @@ export default async function HalamanIntegritasPerusahaan() {
   const subledger: (BarisSubledger[] | null)[] = [];
   for (const p of daftar) subledger.push(await cobaPeriksa(`subledger gaji ${p.kode}`, () => periksaSubledgerGaji(db, p.id)));
   const subledgerGabungan = aksesPenuh ? await cobaPeriksa("subledger gaji gabungan", () => periksaSubledgerGaji(db)) : null;
-  // tinjauan akhir no. 2: akun beban yang sudah dialokasikan ke proyek tidak boleh bersaldo tanpa proyek negatif
   const tanpaProyekNegatif = await cobaPeriksa("beban tanpa proyek negatif", async () => {
     const temuan = await periksaTanpaProyekNegatif(db, daftar.map((p) => p.id));
     const akun = await db.akun.findMany({ where: { id: { in: temuan.map((t) => t.akunId) } }, select: { id: true, kode: true, nama: true } });

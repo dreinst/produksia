@@ -1,31 +1,13 @@
 import type { JenisAkun } from "@/prisma-klien/enums";
 
-/*
- * Bagan Akun Standar untuk usaha Event Organizer / Wedding Organizer (EO/WO).
- * Hasil kurasi dari catatan tangan pemilik (10 September 2026), lihat BAGAN-AKUN.md untuk
- * keputusan tiap butir yang semula "pending".
- *
- * Penomoran format standar: X-YZWW
- *   X  = jenis (1 Aset, 2 Kewajiban, 3 Ekuitas, 4 Pendapatan, 5 Beban)
- *   Y  = kelompok (akun induk, tidak bisa dijurnal)
- *   Z  = akun rinci di bawah kelompok; WW dipakai untuk anak tingkat ketiga
- * Celah nomor sengaja disisakan agar akun baru bisa disisipkan tanpa menomori ulang.
- *
- * asal:  ASLI      = persis dari catatan tangan
- *        USUL      = tambahan/perbaikan sesuai standar akuntansi (SAK EMKM)
- *        KEPUTUSAN = butir yang semula pending, diputuskan saat kurasi
- */
 export type AsalAkun = "ASLI" | "USUL" | "KEPUTUSAN";
 
 export type AkunStandar = {
   kode: string;
   nama: string;
   jenis: JenisAkun;
-  /** kode akun induk; urutan daftar menjamin induk selalu didefinisikan lebih dulu */
   induk?: string;
-  /** akun kelompok: hanya wadah, tidak menerima jurnal */
   kelompok?: boolean;
-  /** tampil sebagai pilihan akun Kas/Bank */
   kasBank?: boolean;
   asal: AsalAkun;
   keterangan?: string;
@@ -34,7 +16,6 @@ export type AkunStandar = {
 const A = "ASET", K = "KEWAJIBAN", M = "MODAL", P = "PENDAPATAN", B = "BEBAN";
 
 export const BAGAN_AKUN_STANDAR: readonly AkunStandar[] = [
-  // ---------- 1. ASET ----------
   { kode: "1-1000", nama: "Aset Lancar", jenis: A, kelompok: true, asal: "ASLI" },
   { kode: "1-1100", nama: "Kas", jenis: A, induk: "1-1000", kasBank: true, asal: "ASLI", keterangan: "Uang tunai di brankas / kas kecil" },
   { kode: "1-1200", nama: "Bank", jenis: A, induk: "1-1000", kelompok: true, asal: "KEPUTUSAN", keterangan: "Coretan di bawah 'Kas' dibaca sebagai 'Bank'; dibuat kelompok agar tiap rekening jadi anak sendiri" },
@@ -65,7 +46,6 @@ export const BAGAN_AKUN_STANDAR: readonly AkunStandar[] = [
   { kode: "1-3100", nama: "Obligasi", jenis: A, induk: "1-3000", asal: "ASLI" },
   { kode: "1-3200", nama: "Investasi Lainnya", jenis: A, induk: "1-3000", asal: "ASLI", keterangan: "Saham, reksa dana, deposito > 1 tahun" },
 
-  // ---------- 2. KEWAJIBAN ----------
   { kode: "2-1000", nama: "Kewajiban Lancar", jenis: K, kelompok: true, asal: "ASLI" },
   { kode: "2-1100", nama: "Hutang Usaha", jenis: K, induk: "2-1000", asal: "ASLI", keterangan: "Tagihan vendor yang belum dibayar (dipakai otomatis oleh Faktur Pembelian)" },
   { kode: "2-1200", nama: "Uang Muka Pelanggan / DP Klien", jenis: K, induk: "2-1000", asal: "USUL", keterangan: "DP yang diterima sebelum event lewat menu Uang Muka (Penjualan); dipakai mengurangi piutang saat Faktur Penjualan" },
@@ -85,13 +65,11 @@ export const BAGAN_AKUN_STANDAR: readonly AkunStandar[] = [
   { kode: "2-2200", nama: "Hutang Pihak Berelasi", jenis: K, induk: "2-2000", asal: "USUL", keterangan: "Pinjaman dari pemilik/keluarga/afiliasi" },
   { kode: "2-2300", nama: "Hutang Leasing / Pembiayaan Kendaraan", jenis: K, induk: "2-2000", asal: "USUL" },
 
-  // ---------- 3. EKUITAS ----------
   { kode: "3-1000", nama: "Modal Disetor / Modal Pemilik", jenis: M, asal: "USUL" },
   { kode: "3-2000", nama: "Laba Ditahan", jenis: M, asal: "USUL", keterangan: "Akumulasi laba tahun-tahun sebelumnya" },
   { kode: "3-3000", nama: "Laba / Rugi Tahun Berjalan", jenis: M, asal: "USUL" },
   { kode: "3-4000", nama: "Prive", jenis: M, asal: "USUL", keterangan: "Pengambilan pribadi pemilik (saldo normal debit)" },
 
-  // ---------- 4. PENDAPATAN ----------
   { kode: "4-1000", nama: "Pendapatan Event", jenis: P, kelompok: true, asal: "KEPUTUSAN", keterangan: "Matriks catatan: Reguler/Flagship × Event/Produksi/Sewa → tiap jenis layanan punya anak Reguler & Flagship" },
   { kode: "4-1100", nama: "Pendapatan Event Reguler", jenis: P, induk: "4-1000", asal: "KEPUTUSAN", keterangan: "Event pesanan klien (wedding, gathering, launching). Akun bawaan Faktur Penjualan" },
   { kode: "4-1200", nama: "Pendapatan Event Flagship", jenis: P, induk: "4-1000", asal: "KEPUTUSAN", keterangan: "Program unggulan milik sendiri (festival/konser tahunan): pendapatan flagship yang bukan tiket, sponsor, atau tenant" },
@@ -110,7 +88,6 @@ export const BAGAN_AKUN_STANDAR: readonly AkunStandar[] = [
   { kode: "4-9100", nama: "Pendapatan Bunga Bank", jenis: P, induk: "4-9000", asal: "USUL" },
   { kode: "4-9200", nama: "Pendapatan Lainnya", jenis: P, induk: "4-9000", asal: "USUL", keterangan: "Selisih kurs, penjualan aset, dll." },
 
-  // ---------- 5. BEBAN ----------
   { kode: "5-1000", nama: "Beban Pokok Pendapatan", jenis: B, kelompok: true, asal: "USUL", keterangan: "Biaya yang melekat langsung pada pendapatan; menghasilkan laba kotor" },
   { kode: "5-1100", nama: "Harga Pokok Penjualan", jenis: B, induk: "5-1000", asal: "USUL", keterangan: "Nilai persediaan barang yang terjual (dipakai otomatis oleh modul stok)" },
   { kode: "5-1200", nama: "Biaya Langsung Event", jenis: B, induk: "5-1000", asal: "USUL", keterangan: "Vendor, crew lepas, sewa venue per event" },
@@ -183,7 +160,6 @@ export const BAGAN_AKUN_STANDAR: readonly AkunStandar[] = [
   { kode: "5-9550", nama: "Penyusutan Inventaris Kantor", jenis: B, induk: "5-9500", asal: "USUL" },
 ];
 
-/** Kode akun yang dipakai pemetaan otomatis Penjualan/Pembelian bila pemetaan belum diatur. */
 export const PEMETAAN_STANDAR = {
   piutangUsaha: "1-1300",
   persediaan: "1-1600",
@@ -201,7 +177,6 @@ export const PEMETAAN_STANDAR = {
   selisihKurs: "5-8530",
 } as const;
 
-/** Butir yang semula "pending" di catatan, beserta keputusan kurasinya (ditampilkan di halaman Bagan Akun). */
 export const KEPUTUSAN_KURASI: readonly { butir: string; keputusan: string }[] = [
   { butir: "Struktur Pendapatan (Reguler/Flagship × Event/Produksi/Sewa)", keputusan: "Dibaca sebagai matriks: tiga kelompok layanan (Event 4-1000, Produksi 4-2000, Sewa 4-3000), masing-masing punya anak Reguler dan Flagship. Reguler = pesanan klien; Flagship = program unggulan milik sendiri. Faktur Penjualan memakai 4-1100 sebagai bawaan." },
   { butir: "Arti \"Adm. Permit Udf.\"", keputusan: "Administrasi Perizinan (5-3600): biaya pengurusan izin keramaian, izin venue, kepolisian, dan surat-surat event." },

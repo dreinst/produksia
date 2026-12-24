@@ -10,7 +10,6 @@ export type NilaiLaporan = {
   klik: number;
   leads: number;
   konversi: number;
-  /** null = otomatis */
   hasil: number | null;
   pendapatan: string;
   ctrManual: string | null;
@@ -35,12 +34,6 @@ export const LAPORAN_KOSONG: NilaiLaporan = {
   catatan: null,
 };
 
-/**
- * Formulir laporan hasil harian (D6 §7.8 no. 5). Tanggal laporan baru bawaan hari ini menurut ZONA_WAKTU
- * (tanggalIso(new Date())). Kotak CTR, CPC, dan CPM hanya berisi angka manual (kosong = dihitung otomatis), jadi mengubah
- * belanja atau klik selalu memperbarui hitungannya. `aturan` = kolom dasar hasil otomatis tujuan kampanye (aturanHasil),
- * null untuk tujuan tanpa hitungan otomatis.
- */
 export default function FormulirLaporanIklan({
   aksi,
   awalan,

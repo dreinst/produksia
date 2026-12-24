@@ -15,12 +15,6 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import AngkaMargin from "@/komponen/proyek/AngkaMargin";
 import TitikWarnaProyek from "@/komponen/proyek/TitikWarnaProyek";
 
-/*
- * Keuangan Proyek (D5 §7.2): anggaran, biaya aktual, dan margin semua proyek dalam lingkup perusahaan. Saringan status
- * bawaan "Semua status" (P-60). Total dihitung dari semua proyek tersaring (paling banyak 500), tabel dipaginasi 25.
- * Angka dari daftarKeuanganProyek, fungsi yang sama dengan panel Keuangan Proyek di beranda.
- */
-
 const rp = (v: { toString(): string }) => `Rp ${Number(v.toString()).toLocaleString("id-ID")}`;
 
 export default async function HalamanKeuanganProyek({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

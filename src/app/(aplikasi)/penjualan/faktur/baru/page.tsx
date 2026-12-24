@@ -13,7 +13,6 @@ import { KOLOM_TEKS_FAKTUR, subtotalBaris } from "@/lib/dokumenPenjualan";
 import { KUNCI_AKUN_FEE } from "@/lib/akuntansi";
 import { akunPemetaanTambahan } from "@/lib/baganAkun";
 
-/** Pendapatan diakui setelah acara (PSAK 72): event tanpa tanggal selesai dianggap boleh difaktur. */
 function eventSudahSelesai(tanggalSelesai: Date | null) {
   return !tanggalSelesai || tanggalSelesai.getTime() <= Date.now();
 }
@@ -36,7 +35,6 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
         },
       })
     : null;
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
 
   if (!pesananId || !pesanan) {
@@ -62,7 +60,6 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
     nomorDokumenBerikutnya(db.fakturPenjualan, "FJ"),
   ]);
 
-  // dokumen anak (D1 §8.4): pajak, termin, kop, dan nomor cetak dari perusahaan pesanan
   const perusahaanId = pesanan.perusahaanId;
   const [pengaturan, daftarKop, pengaturanDokumen, formatNomor, akunFee] = await Promise.all([
     ambilPengaturanPerusahaan(db, perusahaanId),
@@ -75,16 +72,11 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
   const opsiMataUang = await opsiMataUangDokumen(db);
   const hariIni = new Date();
   const tempo = tanggalJatuhTempo(pengaturan.terminHari, hariIni);
-  // tanggal kalender lokal (B-11): toISOString memberi tanggal UTC yang salah antara 00.00 dan 07.00 WIB
   const iso = (d: Date) => tanggalIso(d);
-  // teks surat warisan pesanan; syarat pembayaran kosong memakai bawaan perusahaan (sama dengan bacaTeksDokumen server)
   const teksWarisan: Record<string, string | null> = { kopSuratId: pesanan.kopSuratId };
   for (const k of KOLOM_TEKS_FAKTUR) teksWarisan[k] = k === "judulCetak" ? null : pesanan[k];
   teksWarisan.syaratPembayaran = pesanan.syaratPembayaran?.trim() ? pesanan.syaratPembayaran : (pengaturanDokumen?.syaratPembayaran ?? null);
   const label = (a: { kode: string; nama: string }) => `${a.kode} • ${a.nama}`;
-  // PPN awal komposer = PPN pesanan (D2 §3.9) bila pesanan bertermin (termin bruto dan batas uang muka dihitung dengan
-  // PPN itu) atau PPN-nya bukan 0. Pesanan lama tanpa termin bernilai 0 bawaan migrasi, jadi tetap mulai dari tarif
-  // perusahaan seperti semula.
   const ppnAwalPesanan = pesanan.rencanaTermin.length > 0 || Number(pesanan.ppnPersen) > 0 ? Number(pesanan.ppnPersen) : undefined;
 
   return (
@@ -132,7 +124,6 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
         teks: { nilai: teksWarisan, daftarKop },
         nomorOtomatis: !!formatNomor?.aktif,
         ppnAwal: ppnAwalPesanan,
-        // pesanan baru yang sengaja 0% tidak bisa dibedakan dari pesanan lama (bawaan 0): cukup diberi peringatan
         ppnPesananNol: ppnAwalPesanan === undefined,
       }}
       dokumenSebelumnya={pesanan.pengiriman.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal.toISOString() }))}

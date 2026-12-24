@@ -7,11 +7,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 import KelolaKatalog, { type ItemKelola } from "@/komponen/penjualan/KelolaKatalog";
 
-/*
- * Katalog harga (hak katalog.kelola): kategori dua tingkat dan item untuk penyusunan proposal. Item = Barang & Jasa
- * yang sama dengan data induk, jadi barang stok lama ikut tampil (tanpa kategori bila belum dikelompokkan). Item
- * semua perusahaan yang boleh diakses ditampilkan dengan lencananya, supaya urutan satu kategori selalu lengkap.
- */
 export default async function HalamanKatalog() {
   await wajibHak("katalog.kelola");
   const akses = await saringAksesAtauBersama();

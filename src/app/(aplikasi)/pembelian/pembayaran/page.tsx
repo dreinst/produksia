@@ -10,11 +10,9 @@ import { NomorDokumen, labelMetodeBayar } from "@/komponen/ui/Lencana";
 
 export default async function HalamanPembayaranPembelian({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("pembayaran.lihat");
-  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
   const lihatHarga = bolehLihatHarga(pengguna);
   const bolehHapus = punyaHak(pengguna, "pembayaran.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { faktur: { nomor: cocokTeks(param.q) } }, { pemasok: { nama: cocokTeks(param.q) } }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;

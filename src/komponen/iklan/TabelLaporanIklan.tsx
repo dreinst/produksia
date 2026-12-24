@@ -6,7 +6,6 @@ import PesanSuksesHalaman, { SaluranPesanSukses } from "@/komponen/PesanSuksesHa
 import { Rp } from "@/komponen/ui/Lencana";
 import FormulirLaporanIklan from "@/komponen/iklan/FormulirLaporanIklan";
 
-/** Angka desimal dua digit gaya Indonesia (CTR, ROAS), mis. "2,11". */
 export function duaDesimal(n: { toString(): string } | number): string {
   return Number(n.toString()).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -17,12 +16,6 @@ function TandaManual({ ada }: { ada: boolean }) {
   return ada ? <span className="ml-1 rounded bg-amber-50 px-1 text-[10px] font-semibold text-amber-700">manual</span> : null;
 }
 
-/**
- * Tabel laporan hasil harian kampanye (D6 §7.8 no. 5): satu baris per tanggal (terbaru dulu) dengan nilai turunan,
- * tanda "manual" untuk CTR, CPC, CPM, dan hasil yang diketik, baris kaki Total dari jumlah angka dasar, serta aksi Ubah
- * (formulir dalam <details>, id isian berawalan unik) dan Hapus menurut hak. Pesan "Laporan dihapus." memakai saluran
- * sendiri yang ditampilkan di atas tabel, bukan di kartu Berkas kampanye (perbaikan tinjauan P43 R3).
- */
 const SALURAN_LAPORAN = "laporan-iklan";
 
 export default function TabelLaporanIklan({

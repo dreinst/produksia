@@ -4,7 +4,6 @@ import { punyaHak } from "@/lib/hakAkses";
 import { buatCsv, buatXlsx } from "@/lib/lembarKerja";
 import { lembarTemplat } from "@/lib/imporKaryawan";
 
-/** Templat impor karyawan (CSV atau XLSX) berisi kepala kolom dan satu baris contoh. Hak sama dengan halaman impor. */
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {

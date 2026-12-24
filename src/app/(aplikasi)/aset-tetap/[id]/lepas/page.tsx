@@ -20,8 +20,6 @@ export default async function HalamanLepasAset({ params }: { params: Promise<{ i
     lingkupPerusahaan(),
   ]);
   if (!aset || !(await bolehAksesPerusahaan(aset.perusahaanId))) notFound();
-  // Dokumen anak (D1 §7.4 butir 3): jurnal pelepasan milik perusahaan aset, jadi akun kas dan akun laba/rugi yang
-  // ditawarkan milik perusahaan itu atau bersama, apa pun lingkupnya. Server memeriksa ulang (pastikanAkunMilik).
   const [akunKas, akunLabaRugi] = await Promise.all([
     daftarAkunKasBank(db, aset.perusahaanId),
     db.akun.findMany({ where: { kelompok: false, jenis: { in: ["PENDAPATAN", "BEBAN"] }, ...saringMilikAtauBersama(aset.perusahaanId) }, orderBy: { kode: "asc" } }),
@@ -38,7 +36,6 @@ export default async function HalamanLepasAset({ params }: { params: Promise<{ i
         judul={`Lepas Aset ${aset.kode} · ${aset.nama}`}
         subjudul="Menjual atau menghapusbukukan aset: aset & akumulasi penyusutannya dikeluarkan dari neraca, selisih harga jual vs nilai buku diakui sebagai laba/rugi pelepasan."
         lencana={
-          // perusahaan aset tampil bila berbeda dari lingkup (mis. gabungan); lingkup yang sama tetap seperti dulu
           lingkup.perusahaanId !== aset.perusahaanId ? (
             <>
               <LencanaStatus status={aset.status} />

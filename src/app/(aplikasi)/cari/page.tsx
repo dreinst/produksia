@@ -16,20 +16,11 @@ type Hit = { nomor: string; nomorCetak?: string | null; tanggal?: Date; status?:
 export default async function HalamanCari({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const pengguna = await wajibMasuk();
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
-  // Dinormalkan sekali (larik, byte NUL, panjang). Kueri lama di bawah tetap memakai contains biasa, jadi `%` dan `_`
-  // berlaku sebagai wildcard di kelompok lama seperti sebelum peleburan. Nomor penawaran, faktur, dan penerimaan
-  // (syaratNomorDokumen) serta kartu Pekerjaan & Berkas mencocokkannya apa adanya.
   const term = normalkanKataCari((await searchParams).q);
   const ci = { contains: term, mode: "insensitive" as const };
-  // Kelompok lama lintas perusahaan, tetapi hanya perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1).
-  // Barang dan akun boleh milik bersama (perusahaanId null), jadi yang bersama tetap tampil.
   const [akses, aksesBersama] = await Promise.all([saringAksesPerusahaan(pengguna), saringAksesAtauBersama(pengguna)]);
   const dan = <W,>(where: W) => ({ AND: [akses, where] });
 
-  // Tiap kelompok hasil hanya dikueri bila pemanggil punya hak-lihat modul terkait,
-  // supaya /cari tidak membocorkan dokumen (mis. jurnal & mutasi kas) ke peran yang dilarang.
-  // Kelompok lama tetap lintas perusahaan (DESAIN G12); penawaran, faktur, dan penerimaan juga dicari lewat nomor cetak
-  // (D2 §8.3) dan menaut ke halaman detailnya.
   const [sq, so, dov, inv, rcp, ret, po, gr, pinv, pp, pret, ju, daftarPelanggan, daftarPemasok, daftarBarang, daftarAkun] = term
     ? await Promise.all([
         boleh("penawaran.lihat") ? db.penawaranPenjualan.findMany({ where: dan(syaratNomorDokumen(term)), include: { pelanggan: true }, take: 10 }) : [],
@@ -73,7 +64,6 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
     ...daftarAkun.map((m) => ({ kode: m.kode, nama: m.nama, href: "/data-induk/akun", jenis: "Akun" })),
   ];
 
-  // Kelompok "Pekerjaan & Berkas" (D7 §3.6): mengikuti lingkup aktif, minimal MIN_KATA_CARI karakter
   const lingkup = await lingkupPerusahaan();
   const [pekerjaan, semuaPerusahaan] = await Promise.all([cariPekerjaan(pengguna, term, lingkup.perusahaanId), lingkup.perusahaanId === null ? daftarPerusahaan(true) : Promise.resolve([])]);
   const petaPerusahaan = new Map(semuaPerusahaan.map((p) => [p.id, p]));
@@ -163,7 +153,6 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
   );
 }
 
-/** Kartu ketiga "Pekerjaan & Berkas": hasil cariPekerjaan per jenis, dengan lencana jenis dan perusahaan (gabungan). */
 function KartuPekerjaan({
   term,
   kelompok,

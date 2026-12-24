@@ -14,19 +14,13 @@ import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { tanggalIso } from "@/lib/waktu";
 
-/**
- * Perusahaan aset baru: isian perusahaanId, kalau kosong lingkup aktif (D1 §8.3). Formulir aset mengirim perusahaan
- * sejak P18 (pilihan wajib di gabungan). Pemanggil tanpa isian di lingkup gabungan (mis. skrip) tetap memakai pemilik
- * akun yang dipilih, dan utama bila semua akunnya bersama (perilaku sebelum multi perusahaan). Akun milik dua
- * perusahaan berbeda ditolak pastikanAkunMilik sesudahnya.
- */
 async function perusahaanAsetBaru(dataFormulir: FormData, akunIds: string[]): Promise<string> {
   const isian = String(dataFormulir.get("perusahaanId") ?? "").trim();
   if (isian || (await lingkupPerusahaan()).perusahaanId) return perusahaanDokumenBaru(dataFormulir);
   const milik = await db.akun.findFirst({ where: { id: { in: akunIds }, perusahaanId: { not: null } }, select: { perusahaanId: true }, orderBy: { kode: "asc" } });
   const dariAkun = new FormData();
   dariAkun.set("perusahaanId", milik?.perusahaanId ?? PERUSAHAAN_UTAMA);
-  return perusahaanDokumenBaru(dariAkun); // memeriksa perusahaan ada dan aktif
+  return perusahaanDokumenBaru(dariAkun);
 }
 
 export async function buatAsetTetap(dataFormulir: FormData) {
@@ -38,7 +32,6 @@ export async function buatAsetTetap(dataFormulir: FormData) {
   const akunAsetId = String(dataFormulir.get("akunAsetId") ?? "");
   const akunBebanPenyusutanId = String(dataFormulir.get("akunBebanPenyusutanId") ?? "");
   const akunAkumulasiPenyusutanId = String(dataFormulir.get("akunAkumulasiPenyusutanId") ?? "");
-  // opsional: Kas/Bank atau Hutang yang dikredit, kosong berarti aset sudah tercatat, tidak dijurnal lagi
   const akunPembayaranId = String(dataFormulir.get("akunPembayaranId") ?? "") || null;
 
   if (!kode || !nama) throw new Error("Kode dan nama aset wajib diisi");
@@ -58,12 +51,9 @@ export async function buatAsetTetap(dataFormulir: FormData) {
   if (akunPembayaranId && akunPembayaranId === akunAsetId) throw new Error("Akun pembayaran tidak boleh sama dengan akun aset");
   const semuaAkun = [akunAsetId, akunBebanPenyusutanId, akunAkumulasiPenyusutanId, ...(akunPembayaranId ? [akunPembayaranId] : [])];
   await pastikanAkunRinci(db, semuaAkun);
-  // D1 §8.3: aset milik satu perusahaan; keempat akunnya bersama atau milik perusahaan itu
   const perusahaanId = await perusahaanAsetBaru(dataFormulir, semuaAkun);
   await pastikanAkunMilik(db, semuaAkun, perusahaanId);
 
-  // Alur persetujuan: aset dicatat sebagai DRAFT dulu; jurnal perolehannya baru dibuat saat disetujui,
-  // dan penyusutan bulanan hanya menghitung aset yang sudah DISETUJUI.
   const perluPersetujuan = await persetujuanWajib(db);
   const tanggal = tanggalPerolehan ? new Date(tanggalPerolehan) : new Date();
 
@@ -99,21 +89,16 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
   await wajibHakAksi("penyusutan.buat");
   const teksPeriode = String(dataFormulir.get("periode") ?? "");
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(teksPeriode)) throw new Error("Periode wajib dipilih (format YYYY-MM)");
-  // Kunci periode di PenyusutanAset tetap tanggal 1 UTC (data lama memakai bentuk ini)
   const periode = new Date(`${teksPeriode}-01T00:00:00.000Z`);
-  // Jurnal bertanggal hari terakhir periode (jam 12 waktu server, sama dengan tanggal penggajian), bukan hari klik
   const tanggalJurnal = akhirPeriode(teksPeriode);
   const periodeBerjalan = tanggalIso(new Date()).slice(0, 7);
   if (teksPeriode > periodeBerjalan) throw new Error(`Penyusutan hanya bisa diproses sampai periode berjalan (${periodeBerjalan})`);
 
-  // Aset yang masih DRAFT/MENUNGGU/DITOLAK belum masuk buku besar, jadi belum boleh disusutkan.
-  // Lingkup satu perusahaan hanya menyusutkan aset perusahaan itu; gabungan semua perusahaan (D1 §4.4).
   const daftarAset = await db.asetTetap.findMany({
     where: { status: "AKTIF", statusPersetujuan: "DISETUJUI", ...saringPerusahaan((await lingkupPerusahaan()).perusahaanId) },
     include: { penyusutan: true, perusahaan: { select: { kode: true, urutan: true, nama: true } } },
   });
 
-  // Aset yang baru diperoleh sesudah periode ini belum disusutkan di periode ini
   const sudahDiperoleh = daftarAset.filter((a) => bulanPerolehan(a.tanggalPerolehan) <= teksPeriode);
   if (daftarAset.length > 0 && sudahDiperoleh.length === 0) {
     throw new Error(`Periode ${teksPeriode} sebelum tanggal perolehan semua aset aktif`);
@@ -122,10 +107,6 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
   if (akanDiproses.length === 0) {
     throw new Error("Semua aset aktif sudah punya jurnal penyusutan untuk periode ini");
   }
-  // Periode harus berurutan per aset: periode pertama = bulan perolehan, berikutnya = bulan sesudah periode terakhir.
-  // Aset yang sudah habis disusutkan tidak menahan periode berikutnya. Aset yang tertinggal dilewati dengan peringatan,
-  // supaya satu aset tidak menahan penyusutan aset lain dan perusahaan lain (temuan tinjau T1 no. 8). Bila semua
-  // aset yang akan diproses tertinggal, prosesnya ditolak seperti sebelumnya.
   const tertinggal: string[] = [];
   const tidakTertinggal = akanDiproses.filter((a) => {
     const sudah = jumlahkan(a.penyusutan.map((d) => d.jumlah));
@@ -137,18 +118,15 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
     return false;
   });
   if (tertinggal.length && !tidakTertinggal.length) throw new Error(`${tertinggal.join("; ")}. Proses periode berurutan mulai dari yang paling lama`);
-  // Aset dengan periode lebih baru yang sudah diproses tidak diisi mundur
   const urutBenar = tidakTertinggal.filter((a) => !a.penyusutan.some((d) => d.periode.getTime() > periode.getTime()));
 
   const zero = D(0);
-  // satu jurnal JU-PNY per perusahaan aset (D1 §4.4); urutan kelompok mengikuti urutan perusahaan
   type Kelompok = { kode: string; daftarBaris: { akunId: string; debit: Desimal; kredit: Desimal; keterangan: string }[]; catatanPenyusutan: { asetId: string; jumlah: Desimal }[] };
   const kelompok = new Map<string, Kelompok>();
   const urut = [...urutBenar].sort((a, b) => a.perusahaan.urutan - b.perusahaan.urutan || a.perusahaan.nama.localeCompare(b.perusahaan.nama));
   for (const a of urut) if (!kelompok.has(a.perusahaanId)) kelompok.set(a.perusahaanId, { kode: a.perusahaan.kode, daftarBaris: [], catatanPenyusutan: [] });
 
   for (const aset of urutBenar) {
-    // garis lurus: (harga perolehan - nilai sisa) / umur; bulan terakhir mengambil sisa agar total pas
     const dasarPenyusutan = D(aset.hargaPerolehan).minus(aset.nilaiSisa);
     const jumlahBulanan = uang(dasarPenyusutan.div(aset.umurBulan));
     const sudahDisusutkan = jumlahkan(aset.penyusutan.map((d) => d.jumlah));
@@ -171,14 +149,11 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
   }
 
   await db.$transaction(async (tx) => {
-    // urutan pemeriksaan sama dengan sebelumnya: akun rinci dulu, lalu tahun buku
     await pastikanAkunRinci(tx, berisi.flatMap(([, k]) => k.daftarBaris.map((b) => b.akunId)));
-    // tahun buku dicek memakai tanggal jurnal (akhir periode), bukan hari ini
     await pastikanTahunTerbuka(tx, tanggalJurnal);
     for (const [perusahaanId, k] of berisi) {
       const nomor = await nomorDokumenBerikutnya(tx.jurnal, "JU-PNY");
       await pastikanAkunMilik(tx, k.daftarBaris.map((b) => b.akunId), perusahaanId);
-      // keterangan utama sama persis dengan sebelum multi perusahaan; perusahaan lain diberi kodenya
       const jurnal = await tx.jurnal.create({
         data: {
           nomor,
@@ -203,7 +178,6 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
   redirect(`/aset-tetap/penyusutan${tertinggal.length ? `?peringatan=${encodeURIComponent(`Dilewati: ${tertinggal.join("; ")}. Proses periode yang tertinggal dulu.`)}` : ""}`);
 }
 
-/** "YYYY-MM" bulan perolehan menurut jam dinding server (tanggal isian disimpan sebagai tengah malam UTC). */
 function bulanPerolehan(t: Date): string {
   return tanggalIso(t).slice(0, 7);
 }
@@ -213,13 +187,10 @@ function bulanBerikut(p: string): string {
   return bl === 12 ? `${th + 1}-01` : `${th}-${String(bl + 1).padStart(2, "0")}`;
 }
 
-/** Hari terakhir periode "YYYY-MM", jam 12 waktu server. */
 function akhirPeriode(p: string): Date {
   const [th, bl] = p.split("-").map(Number);
   return new Date(th, bl, 0, 12, 0, 0, 0);
 }
-
-// ---------- Varian untuk <FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
 
 export async function buatAsetTetapFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => buatAsetTetap(dataFormulir));
@@ -228,13 +199,6 @@ export async function jalankanPenyusutanBulananFormulir(_sebelumnya: StatusFormu
   return jalankanFormulir(() => jalankanPenyusutanBulanan(dataFormulir));
 }
 
-// ---------- Pelepasan aset (dijual / dihapusbukukan) ----------
-
-/**
- * Mengeluarkan aset dari pembukuan: Dr Kas/Bank (harga jual) · Dr Akumulasi Penyusutan (yang sudah disusutkan)
- * · Dr/Cr akun laba-rugi pelepasan (selisih harga jual vs nilai buku) · Cr akun Aset (harga perolehan).
- * Status aset menjadi DIJUAL/DIHAPUS sehingga tidak ikut penyusutan berikutnya.
- */
 export async function lepasAset(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pelepasan-aset.buat");
   const asetId = String(dataFormulir.get("asetId") ?? "");
@@ -257,7 +221,6 @@ export async function lepasAset(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     const aset = await tx.asetTetap.findUniqueOrThrow({ where: { id: asetId }, include: { penyusutan: true, pelepasan: true } });
-    // aset perusahaan lain diperlakukan seperti tidak ada, dengan pesan P2025 yang sama (temuan tinjau T1 no. 1)
     await pastikanTerakses(aset, PESAN_DATA_TIDAK_ADA);
     if (aset.status !== "AKTIF" || aset.pelepasan) throw new Error(`${aset.kode} sudah dilepas (${aset.status})`);
     if (aset.statusPersetujuan !== "DISETUJUI") throw new Error(`${aset.kode} belum disetujui, jadi belum masuk buku besar dan belum bisa dilepas`);
@@ -275,7 +238,6 @@ export async function lepasAset(dataFormulir: FormData) {
       ...(labaRugi.gt(0) ? [{ akunId: akunLabaRugiId, debit: zero, kredit: labaRugi, keterangan: `Laba pelepasan ${aset.kode}` }] : []),
     ];
     await pastikanAkunRinci(tx, baris.map((b) => b.akunId));
-    // pelepasan mewarisi perusahaan aset (D1 §8.3)
     await pastikanAkunMilik(tx, baris.map((b) => b.akunId), aset.perusahaanId);
     const nomor = await nomorDokumenBerikutnya(tx.jurnal, "JU-LPS");
     const jurnal = await tx.jurnal.create({

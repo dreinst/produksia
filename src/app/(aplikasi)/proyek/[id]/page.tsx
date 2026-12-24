@@ -19,13 +19,6 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import PilihWarnaProyek from "@/komponen/proyek/PilihWarnaProyek";
 import TitikWarnaProyek from "@/komponen/proyek/TitikWarnaProyek";
 
-/*
- * Ringkasan satu proyek (D5 §7.2): pekerjaan per modul, tampilan dan klien, akses berkas proyek (D7 §3.3.7), dan berkas
- * proyek, tanpa angka keuangan. Halaman detail memakai perusahaan proyek itu sendiri, bukan lingkup aktif (D5 §4.7).
- * Kartu Dokumen mitra memberi jalan membuat talangan dan pembayaran bagi peran yang diberi hak dokumennya walau tidak
- * melihat halaman keuangan (D5 §7.2).
- */
-
 function jadwal(mulai: Date | null, selesai: Date | null): string {
   if (mulai && selesai) return `${formatTanggal(mulai)} s.d. ${formatTanggal(selesai)}`;
   if (mulai) return formatTanggal(mulai);
@@ -33,7 +26,6 @@ function jadwal(mulai: Date | null, selesai: Date | null): string {
   return "Tanpa jadwal";
 }
 
-// tinjauan P37 R2: aksi buat dokumen mitra mengalihkan ke sini bila pembuatnya tidak boleh membuka detail dokumen
 const PESAN_TERSIMPAN: Record<string, string> = { talangan: "Talangan mitra tersimpan.", bayar: "Pembayaran ke mitra tersimpan." };
 
 export default async function HalamanRingkasanProyek({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tersimpan?: string | string[] }> }) {
@@ -67,7 +59,6 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
     aksesPenuh ? db.pengguna.findMany({ where: { aktif: true }, orderBy: [{ nama: "asc" }, { id: "asc" }], select: { id: true, nama: true, peran: true, peranTambahan: true } }) : [],
   ]);
   const hitung = hitungan.get(proyek.id) ?? {};
-  // Penugasan crew (PenugasanProyek). Honor hanya untuk yang berhak SDM.
   const lihatHonor = boleh("sdm.lihat");
   const isiHonor = boleh("sdm.tulis");
   const [penugasan, pilihanKaryawan] = await Promise.all([
@@ -270,7 +261,6 @@ export default async function HalamanRingkasanProyek({ params, searchParams }: {
             <Ikon nama="handshake" className="!text-[20px] text-slate-500" />
             Dokumen mitra
           </h2>
-          {/* tinjauan P37 S2: dokumen mitra tidak bisa dicatat untuk perusahaan yang diarsipkan */}
           {proyek.perusahaan.aktif ? (
             <div className="flex flex-wrap gap-3">
               {boleh("talangan-mitra.buat") && (

@@ -12,12 +12,10 @@ import { lingkupPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanFakturPembelian({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("faktur-pembelian.lihat");
-  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
   const lihatHarga = bolehLihatHarga(pengguna);
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("faktur-pembelian.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { pemasok: { nama: cocokTeks(param.q) } }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;

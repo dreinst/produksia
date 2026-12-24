@@ -23,7 +23,6 @@ export default async function HalamanPenerimaanBarangBaru({
       : null,
     lingkupPerusahaan(),
   ]);
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
 
   if (!pesananId || !pesanan) {
@@ -41,7 +40,6 @@ export default async function HalamanPenerimaanBarangBaru({
     );
   }
 
-  // Gudang milik perusahaan dokumen induk atau bersama (D1 §7.4 butir 3); server tetap menolak gudang perusahaan lain (P13)
   const daftarGudang = await db.gudang.findMany({ where: saringMilikAtauBersama(pesanan.perusahaanId), orderBy: { nama: "asc" } });
 
   const barisUntukPemilih = pesanan.baris.map((l) => ({
@@ -57,7 +55,6 @@ export default async function HalamanPenerimaanBarangBaru({
       <h1 className="judul-halaman">Penerimaan untuk Pesanan {pesanan.nomor}</h1>
       <p className="redup">
         Pemasok: {pesanan.pemasok.nama}
-        {/* perusahaan dokumen tampil bila berbeda dari lingkup (mis. gabungan); lingkup yang sama tetap seperti dulu */}
         {lingkup.perusahaanId !== pesanan.perusahaanId && (
           <>
             {" "}&middot; Perusahaan <LencanaPerusahaan kode={pesanan.perusahaan.kode} warna={pesanan.perusahaan.warna} nama={pesanan.perusahaan.nama} />

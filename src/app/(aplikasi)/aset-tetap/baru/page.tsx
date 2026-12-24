@@ -7,12 +7,9 @@ import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormul
 
 export default async function HalamanAsetTetapBaru() {
   await wajibHak("aset.buat");
-  // Dokumen akar (D1 §7.4 butir 2, KONTRAK-TAMBAHAN P18): lingkup satu perusahaan = akun milik perusahaan itu atau
-  // bersama; gabungan dan lingkup arsip = semua akun, yang berpemilik diberi akhiran kode. Server tetap memvalidasi.
   const lingkup = await lingkupPerusahaan();
   const p = perusahaanFormulir(lingkup);
   const [daftarAkun, semuaPerusahaan] = await Promise.all([
-    // gabungan dan lingkup arsip: akun milik perusahaan arsip tidak ditawarkan, karena pasti ditolak server (tinjauan P18 R3)
     db.akun.findMany({ where: { kelompok: false, ...(p ? saringMilikAtauBersama(p) : { OR: [{ perusahaanId: null }, { perusahaan: { aktif: true } }] }) }, include: { perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } }),
     daftarPerusahaan(),
   ]);
@@ -24,8 +21,6 @@ export default async function HalamanAsetTetapBaru() {
       <h1 className="judul-halaman">Aset Tetap Baru</h1>
 
       <FormulirAksi aksi={buatAsetTetapFormulir} className="kartu grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* pola formulir akar halaman lama (KONTRAK-TAMBAHAN): utama hanya isian tersembunyi supaya tampilan peran lama
-            tetap sama; lingkup lain bidang baca saja; gabungan dan lingkup arsip pilihan wajib */}
         {lingkup.perusahaanId === PERUSAHAAN_UTAMA && p ? (
           <input type="hidden" name="perusahaanId" value={p} />
         ) : (

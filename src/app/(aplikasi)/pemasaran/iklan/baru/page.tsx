@@ -7,11 +7,6 @@ import { buatKampanyeFormulir } from "@/lib/aksi/iklan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirKampanye from "@/komponen/iklan/FormulirKampanye";
 
-/*
- * Kampanye baru (D6 §7.7). Nilai awal: tujuan Prospek, anggaran 0, status Direncanakan, proyek dari saringan halaman
- * daftar (?proyek=) bila proyek itu aktif di lingkup. Di lingkup gabungan perusahaan wajib dipilih, dan pilihan proyek
- * diberi kode perusahaan (server menolak proyek milik perusahaan lain).
- */
 export default async function HalamanKampanyeBaru({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await wajibHak("kampanye.buat");
   const sp = await searchParams;

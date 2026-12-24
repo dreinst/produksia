@@ -18,10 +18,6 @@ import LencanaProyek from "@/komponen/proyek/LencanaProyek";
 import { LencanaStatusKampanye } from "@/komponen/pemasaran/LencanaPemasaran";
 import { duaDesimal } from "@/komponen/iklan/TabelLaporanIklan";
 
-/*
- * Perencana Iklan Meta (D6 §7.6): enam KPI ringkasanIklan dan tabel kampanye per lingkup perusahaan aktif, dengan
- * saringan proyek dan status. Data iklan dicatat manual tanpa integrasi API Meta.
- */
 export default async function HalamanIklanMeta({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("kampanye.lihat");
   const sp = await searchParams;

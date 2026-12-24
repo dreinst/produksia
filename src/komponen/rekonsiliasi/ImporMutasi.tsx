@@ -17,7 +17,6 @@ const KOLOM: { kunci: "tanggal" | "keterangan" | "referensi" | "masuk" | "keluar
   { kunci: "saldo", label: "Saldo" },
 ];
 
-/** Dua langkah: pilih berkas lalu lihat pratinjau, kemudian simpan. */
 export default function ImporMutasi({ daftarAkun, contohCsv }: { daftarAkun: Akun[]; contohCsv: string }) {
   const [status, aksiPratinjau, memuat] = useActionState<StatusPratinjau, FormData>(pratinjauMutasiFormulir, { galat: null });
   const [statusImpor, aksiImpor, mengimpor] = useActionState<StatusFormulir, FormData>(imporMutasiFormulir, { galat: null });

@@ -36,11 +36,6 @@ function bacaBaris(raw: FormDataEntryValue | null): BarisMasuk[] {
     .filter((r) => r.proyekId || !r.jumlah.isZero());
 }
 
-/**
- * Buat Alokasi Biaya Proyek (tahap 3). Satu akun beban sumber, minimal satu proyek tujuan dengan nominal positif,
- * proyek tidak berulang dan milik perusahaan dokumen. Selama alur persetujuan menyala dokumen dibuat sebagai draf dan
- * jurnalnya dicatat saat disetujui pengguna lain; saldo tanpa proyek diperiksa lagi saat itu.
- */
 export async function buatAlokasiBiayaProyek(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("jurnal.buat");
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
@@ -60,7 +55,6 @@ export async function buatAlokasiBiayaProyek(dataFormulir: FormData) {
   if (baris.some((b) => !b.proyekId)) throw new Error("Setiap baris alokasi wajib memilih proyek");
   if (baris.some((b) => !b.jumlah.gt(0))) throw new Error("Jumlah setiap proyek wajib lebih dari nol");
   if (new Set(baris.map((b) => b.proyekId)).size !== baris.length) throw new Error("Satu proyek hanya boleh muncul sekali");
-  // proyek perusahaan yang tidak boleh diakses diperlakukan seperti tidak ada (sama dengan bacaProyekId di formulir lain)
   for (const b of baris) {
     const f = new FormData();
     f.set("proyekId", b.proyekId);

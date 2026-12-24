@@ -3,12 +3,6 @@ import Link from "next/link";
 import { formatTanggal } from "@/lib/waktu";
 import TeksBerbutir from "@/komponen/penjualan/TeksBerbutir";
 
-/*
- * Potongan tata letak bersama lima halaman detail dokumen penjualan (P27). Folder berawalan garis bawah tidak menjadi
- * rute Next.js.
- */
-
-/** Daftar label dan nilai dua kolom; isian kosong (null, undefined, "") tidak dirender. */
 export function DaftarInfo({ isi }: { isi: readonly (readonly [string, ReactNode])[] }) {
   const ada = isi.filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== false);
   return (
@@ -23,7 +17,6 @@ export function DaftarInfo({ isi }: { isi: readonly (readonly [string, ReactNode
   );
 }
 
-/** Kartu ber-judul dengan isi bebas. */
 export function Kartu({ judul, aksi, children, className = "" }: { judul: string; aksi?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`kartu space-y-4 ${className}`} aria-label={judul}>
@@ -51,9 +44,7 @@ const LABEL_TEKS: [keyof TeksSurat, string][] = [
   ["catatanKanan", "Catatan kanan"],
   ["syaratPembayaran", "Syarat pembayaran"],
 ];
-// infoBank lama tidak ditampilkan lagi: rekening dokumen selalu rekening perusahaan penerbit (src/lib/tujuanDokumen.ts)
 
-/** Kartu "Teks surat" (D2 §7.3); tidak dirender bila semua teks kosong. */
 export function KartuTeksSurat({ teks }: { teks: TeksSurat }) {
   const ada = LABEL_TEKS.filter(([k]) => teks[k]?.trim());
   if (ada.length === 0) return null;
@@ -71,12 +62,10 @@ export function KartuTeksSurat({ teks }: { teks: TeksSurat }) {
   );
 }
 
-/** Nomor tampil dokumen: nomor cetak bila ada, kalau tidak nomor internal. */
 export const nomorTampil = (d: { nomor: string; nomorCetak?: string | null }) => d.nomorCetak || d.nomor;
 
 export const LABEL_TAMPILAN_EVENT: Record<string, string> = { RINCI: "Rinci: satu halaman", RINGKAS: "Ringkas: ringkasan + lampiran RAB" };
 
-/** Satu baris daftar "Dokumen turunan": tautan hanya bila halaman tujuan ada dan pengguna berhak melihatnya. */
 export function BarisTurunan({ jenis, nomor, nomorCetak, tanggal, href, children }: { jenis: string; nomor: string; nomorCetak?: string | null; tanggal?: Date; href?: string; children?: ReactNode }) {
   const label = `${jenis} ${nomorCetak || nomor}`;
   return (

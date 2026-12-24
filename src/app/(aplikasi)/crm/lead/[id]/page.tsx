@@ -18,12 +18,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { LencanaPersetujuan, LencanaStatus, Rp } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Detail lead (D4 §7.2): kepala dengan tahap dan aksi, kolom kiri (pindah tahap, rincian, dokumen penjualan), kolom
- * kanan (pengingat tindak lanjut, riwayat aktivitas). Lead terarsip tetap bisa dibuka pemegang lead.lihat, dengan
- * spanduk arsip; semua formulir ubah disembunyikan. Lead perusahaan lain boleh dibuka (D4 §3.13 no. 5).
- */
-
 export default async function HalamanDetailLead({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("lead.lihat");
   const boleh = (h: Parameters<typeof punyaHak>[1]) => punyaHak(pengguna, h);
@@ -91,9 +85,6 @@ export default async function HalamanDetailLead({ params }: { params: Promise<{ 
     ...field.map(([k, v]) => [k, v || "-"] as [string, string]),
   ];
 
-  // Buat penawaran (D4 §3.8): berpelanggan langsung ke formulir; belum lewat konversi bila boleh; selain itu nonaktif.
-  // Formulir penawaran baru hanya menerima lead perusahaan lingkup aktif (tinjauan P32 S1), jadi lead perusahaan
-  // lain atau perusahaan arsip mendapat tombol nonaktif dengan keterangan.
   const halangan = halanganPenawaranLead(lead.perusahaan, perusahaanFormulir(lingkup));
   const tombolPenawaran = !boleh("penawaran.buat") ? null : halangan && (lead.pelangganId || bolehKonversi) ? (
     <span className="inline-flex flex-wrap items-center gap-2">

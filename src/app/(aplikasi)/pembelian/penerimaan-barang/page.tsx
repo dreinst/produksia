@@ -15,14 +15,12 @@ export default async function HalamanPenerimaanBarang({ searchParams }: { search
   const bolehHapus = punyaHak(pengguna, "penerimaan-barang.hapus");
   const bolehBuat = punyaHak(pengguna, "penerimaan-barang.buat");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { pesanan: { nomor: cocokTeks(param.q) } }, { pesanan: { pemasok: { nama: cocokTeks(param.q) } } }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;
   const [total, daftarPenerimaan, antrean] = await Promise.all([
     db.penerimaanBarang.count({ where }),
     db.penerimaanBarang.findMany({ where, include: { perusahaan: { select: { kode: true, nama: true, warna: true } }, pesanan: { include: { pemasok: true } }, gudang: true }, orderBy: { tanggal: "desc" }, skip: param.lewati, take: param.ambil }),
-    // Antrean kerja: jalan masuk Gudang ke formulir Terima Barang, karena halaman Pesanan Pembelian bukan haknya
     bolehBuat ? pesananMenungguDiterima(perusahaanId) : null,
   ]);
 

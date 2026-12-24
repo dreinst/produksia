@@ -26,19 +26,14 @@ export default async function HalamanDataInduk({
   if (!configLengkap) notFound();
   const hak = hakDataInduk(entitas);
   const pengguna = await wajibHak(hak.lihat);
-  // Barang & Jasa punya halaman sendiri sesuai Figma (tabel, saringan, laci tambah); slug lain tetap tabel generik
   if (entitas === "barang") return <HalamanBarang pengguna={pengguna} searchParams={searchParams} />;
-  // Kategori Barang & Jasa: satu daftar pohon untuk barang dan jasa (Figma 18:3)
   if (entitas === "kelompok-barang") return <HalamanKategori pengguna={pengguna} searchParams={searchParams} />;
-  // Pemasok: bidang usaha, nama lain, dan barangnya ikut tampil dan ikut dicari
   if (entitas === "pemasok") return <HalamanPemasok pengguna={pengguna} searchParams={searchParams} />;
   const bolehTulis = punyaHak(pengguna, hak.tulis);
-  // Gudang tidak menerima harga sama sekali: kolom dan isian harga dibuang sebelum dirender (src/lib/hakAkses.ts)
   const lihatHarga = bolehLihatHarga(pengguna);
   const config = lihatHarga ? configLengkap : konfigurasiTanpaHarga(configLengkap);
 
   const param = await bacaParamDaftar(searchParams);
-  // data induk berpemilik disaring lingkup perusahaan aktif (D1 §3.2, §3.5); gabungan tanpa saringan
   const lingkup = await lingkupPerusahaan();
   const saringan =
     config.saringLingkup === "perusahaan" ? saringPerusahaan(lingkup.perusahaanId) : config.saringLingkup === "milikAtauBersama" ? saringMilikAtauBersama(lingkup.perusahaanId) : {};
@@ -94,7 +89,6 @@ export default async function HalamanDataInduk({
                   {config.kolom.map((kolom) => {
                     const angka = config.bidang.find((b) => b.nama === kolom.key)?.jenis === "number";
                     const mentah = ambilNilai(rekaman, kolom.key);
-                    // pemilik kosong pada akun, gudang, dan jasa berarti dipakai bersama semua perusahaan
                     if (kolom.key === "perusahaan.kode" && mentah == null) {
                       return (
                         <td key={kolom.key} className="text-slate-500">

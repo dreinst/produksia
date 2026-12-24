@@ -8,7 +8,6 @@ import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
 import { nomorTampil } from "../../../_detail/bagian";
 import { KepalaTampilan, muatOpsiTampilan } from "../../../_tampilan/bagian";
 
-/** Ubah tampilan kuitansi penerimaan (D2 §7.1): judul, nomor kuitansi, terima dari, digunakan untuk, kop, catatan. */
 export default async function HalamanTampilanPenerimaan({ params }: { params: Promise<{ id: string }> }) {
   await wajibHak("penerimaan.ubah");
   const { id } = await params;

@@ -14,11 +14,6 @@ import type { NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import type { NilaiAwalPenyusun } from "@/komponen/penjualan/PenyusunDokumenPenjualan";
 import { nomorTampil } from "../../../_detail/bagian";
 
-/**
- * Ubah penawaran draf (D2 §7.1): FormulirDokumenPenjualan terisi nilai tersimpan dengan ubahPenawaranFormulir. Formulir
- * selalu mengirim seluruh isian (kontrak P25), jadi baris, rencana termin, dan teks diganti seluruhnya. Penawaran yang
- * sudah dikonversi hanya mendapat kartu info dan tautan ke Ubah tampilan.
- */
 export default async function HalamanUbahPenawaran({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penawaran.ubah");
   const { id } = await params;
@@ -60,8 +55,6 @@ export default async function HalamanUbahPenawaran({ params }: { params: Promise
   }
 
   const opsi = await muatOpsiDokumenPenjualan(p.perusahaanId, "penawaran");
-  // pilihan yang tersimpan tetapi tidak ada di daftar (proyek selesai atau arsip, barang yang sudah tidak ditawarkan)
-  // tetap ditampilkan supaya tidak hilang diam-diam saat disimpan; server tetap memvalidasi kepemilikannya
   if (p.proyek && !opsi.daftarProyek.some((x) => x.id === p.proyek!.id)) opsi.daftarProyek.push({ id: p.proyek.id, kode: p.proyek.kode, nama: p.proyek.nama });
   for (const b of p.baris) {
     if (b.barang.kode === KODE_BARANG_LAIN || opsi.daftarBarang.some((x) => x.id === b.barangId)) continue;
@@ -87,7 +80,6 @@ export default async function HalamanUbahPenawaran({ params }: { params: Promise
     venue: p.venue,
     tanggalEvent: p.tanggalEvent,
     baris: p.baris.map((b) => ({
-      // baris JASA-LAIN = item bebas; kirimannya barangId kosong dan nama, sama seperti saat dibuat
       barangId: b.barang.kode === KODE_BARANG_LAIN ? PILIHAN_BEBAS : b.barangId,
       nama: b.nama ?? "",
       deskripsi: b.deskripsi ?? "",
@@ -109,7 +101,6 @@ export default async function HalamanUbahPenawaran({ params }: { params: Promise
     rencanaTermin: p.rencanaTermin.map((b, i) => ({
       label: b.label,
       mode: b.mode,
-      // butir terakhir selalu menutup sisa, nilainya tidak diisi
       nilai: i === terakhir ? "" : b.nilai.toString(),
       jatuhTempo: b.jatuhTempo ? tanggalIso(b.jatuhTempo) : "",
     })),

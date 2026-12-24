@@ -7,10 +7,6 @@ import type { RingkasPerusahaan } from "@/lib/perusahaan";
 const angka = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 const tgl = (d: Date | null) => (d ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-");
 
-/**
- * Tabel umur piutang/hutang: subtotal per rekanan + rincian faktur. `perusahaan` hanya dikirim di lingkup gabungan:
- * setiap faktur diberi lencana perusahaannya (D1 §8.4). Tanpa prop itu tampilannya sama dengan sebelumnya.
- */
 export default function TabelUmur({
   laporan,
   labelRekanan,

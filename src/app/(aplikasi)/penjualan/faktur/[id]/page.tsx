@@ -21,14 +21,9 @@ import RingkasanNilaiDokumen from "@/komponen/penjualan/RingkasanNilaiDokumen";
 import TabelBarisDokumen, { barisTampil } from "@/komponen/penjualan/TabelBarisDokumen";
 import { BarisTurunan, DaftarInfo, Kartu, KartuTeksSurat, LABEL_TAMPILAN_EVENT, nomorTampil } from "../../_detail/bagian";
 
-/**
- * Detail faktur penjualan (D2 §7.3): persetujuan, uang muka terpakai, penerimaan, dan retur. Terima Bayar dan Retur
- * memakai syarat daftar faktur (hanya faktur DISETUJUI). Ubah tampilan dipasang P28; tombol Cetak (pratinjau, unduh, simpan PDF ke lampiran) dari TombolCetakDokumen.
- */
 export default async function HalamanDetailFaktur({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("faktur.lihat");
   const { id } = await params;
-  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
   if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="faktur" id={id} />;
   const f = await db.fakturPenjualan.findUnique({
     where: { id },
@@ -57,7 +52,6 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
   const disetujui = f.statusPersetujuan === "DISETUJUI";
   const terbayar = jumlahkan(f.penerimaan.map((r) => D(r.jumlah).plus(D(r.potonganPajak))));
   const retur = jumlahkan(f.retur.map((r) => r.total));
-  // urut tanggal kuitansi DP, sama dengan data cetak faktur
   const pemakaian = [...f.pemakaianUangMuka].sort((a, b) => a.uangMuka.tanggal.getTime() - b.uangMuka.tanggal.getTime() || a.uangMuka.nomor.localeCompare(b.uangMuka.nomor));
 
   return (
@@ -117,7 +111,6 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
         <Kartu judul="Informasi" className="lg:col-span-2">
           <DaftarInfo
             isi={[
-              // otomatis, sama dengan dokumen cetak (src/lib/tujuanDokumen.ts)
               ["Kepada", tujuanOtomatis(f, f.pelanggan).kepada],
               ["U.p.", tujuanOtomatis(f, f.pelanggan).up],
               ["Alamat tujuan", f.kepadaAlamat],
@@ -178,7 +171,6 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
         <TabelBarisDokumen baris={f.baris.map(barisTampil)} mode={f.mode} />
       </section>
 
-      {/* rincian penerimaan dan retur hanya untuk pemegang hak lihat jenisnya; angka agregat tetap di Ringkasan (tinjauan P27 R3) */}
       {(lihatPenerimaan || lihatRetur) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {lihatPenerimaan && (

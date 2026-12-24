@@ -10,13 +10,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
-/*
- * Jadikan pelanggan (D4 §3.7, §7.2): data yang disalin, pelanggan yang mirip (tautkan), dan formulir pelanggan baru.
- * Lead yang sudah berpelanggan langsung diarahkan (idempoten), ke penawaran baru bila ?lanjut=penawaran. Lanjut ke
- * penawaran tidak dijalankan bila perusahaan lead bukan perusahaan lingkup aktif atau sudah diarsipkan (tinjauan P32
- * S1): halaman ini dan detail lead menampilkan keterangannya.
- */
-
 export default async function HalamanKonversiLead({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lanjut?: string | string[] }> }) {
   await wajibHak("lead.ubah");
   const pengguna = await wajibHak("data-induk.tulis");
@@ -27,7 +20,6 @@ export default async function HalamanKonversiLead({ params, searchParams }: { pa
     include: { pic: { select: { nama: true, karyawan: { select: { nama: true, perusahaanId: true }, orderBy: { dibuatPada: "asc" } } } }, perusahaan: { select: { id: true, nama: true, aktif: true } } },
   });
   if (!lead || !(await bolehAksesPerusahaan(lead.perusahaanId))) notFound();
-  // karyawan per perusahaan: penjual = karyawan PIC di perusahaan lead, kalau tidak ada yang pertama (sama dengan aksi)
   const penjualPic = lead.pic?.karyawan.find((k) => k.perusahaanId === lead.perusahaanId) ?? lead.pic?.karyawan[0] ?? null;
   if (lead.dihapusPada) redirect(`/crm/lead/${id}`);
   const halangan = q.lanjut === "penawaran" ? halanganPenawaranLead(lead.perusahaan, perusahaanFormulir(await lingkupPerusahaan())) : null;

@@ -20,13 +20,8 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
   const pengguna = await wajibHak("rekonsiliasi.lihat");
   const bolehTulis = punyaHak(pengguna, "rekonsiliasi.tulis");
   const param = await searchParams;
-  // Lingkup perusahaan (D1 §8.4, R-12): pilihan akun = akun kas/bank milik perusahaan lingkup atau bersama. Perhitungan
-  // per akun TIDAK disaring perusahaan, karena saldo rekening koran mencakup semua jurnal akun itu.
   const { perusahaanId: p } = await lingkupPerusahaan();
   const [daftarAkun, pengaturan, semuaPerusahaan, terakses] = await Promise.all([daftarAkunKasBank(db, p), ambilPengaturanPerusahaan(db), daftarPerusahaan(true), idPerusahaanTerakses()]);
-  // Akun bersama (keputusan user sesudah tahap 2 no. 5, temuan tinjau T2 no. 2): jurnal perusahaan yang tidak boleh
-  // diakses tetap dihitung di saldo dan tampil sebagai baris, tetapi nomor, keterangan, dan kode perusahaannya disamarkan
-  // dan tidak bisa dipilih untuk dicocokkan.
   const terlihat = (perusahaanId: string) => !terakses || terakses.includes(perusahaanId);
   const kodePerusahaan = new Map(semuaPerusahaan.map((x) => [x.id, x.kode]));
   const akhiran = (milik: string | null) => (!p && milik ? ` · ${kodePerusahaan.get(milik) ?? milik}` : "");
@@ -42,15 +37,11 @@ export default async function HalamanRekonsiliasiKasBank({ searchParams }: { sea
     db.barisJurnal.findMany({ where: { akunId, jurnal: { tanggal: { gte: periode.dari, lte: periode.sampai } } }, include: { jurnal: { select: { nomor: true, tanggal: true, keterangan: true, perusahaanId: true } }, mutasiBank: { select: { id: true, tanggal: true, perluPerhatian: true, dikonfirmasiPada: true } } }, orderBy: { jurnal: { tanggal: "asc" } } }),
     db.barisJurnal.aggregate({ where: { akunId, jurnal: { tanggal: { lte: periode.sampai } } }, _sum: { debit: true, kredit: true } }),
     db.mutasiBank.findFirst({ where: { akunId, tanggal: { lte: periode.sampai }, saldo: { not: null } }, orderBy: [{ tanggal: "desc" }, { diimporPada: "desc" }], select: { saldo: true } }),
-    // Di lingkup utama, akun bersama baru perlu catatan bila memang ada jurnal perusahaan lain di akun ini (tinjauan P18 S1)
     p === PERUSAHAAN_UTAMA && !akun.perusahaanId
       ? db.barisJurnal.count({ where: { akunId, jurnal: { perusahaanId: { not: PERUSAHAAN_UTAMA } } } })
       : Promise.resolve(0),
   ]);
-  // R-12: rekening bersama tidak bisa direkonsiliasi per perusahaan. Di lingkup utama catatan hanya tampil bila akun ini
-  // juga dipakai perusahaan lain, jadi tampilan peran lama (semua jurnal milik utama) tetap sama.
   const dipakaiLain = !akun.perusahaanId && (p !== PERUSAHAAN_UTAMA || jurnalLainUtama > 0);
-  // Nomor jurnal milik perusahaan di luar lingkup tunggal diberi akhiran kode perusahaannya
   const nomorJurnal = (j: { nomor: string; perusahaanId: string }) =>
     !terlihat(j.perusahaanId) ? "Jurnal perusahaan lain" : p && j.perusahaanId !== p ? `${j.nomor} · ${kodePerusahaan.get(j.perusahaanId) ?? j.perusahaanId}` : j.nomor;
   const saldoBuku = D(saldoBukuAgg._sum.debit ?? 0).minus(D(saldoBukuAgg._sum.kredit ?? 0));

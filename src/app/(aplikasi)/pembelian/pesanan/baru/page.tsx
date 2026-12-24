@@ -9,15 +9,11 @@ import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormul
 
 export default async function HalamanPesananPembelianBaru() {
   await wajibHak("pesanan-pembelian.buat");
-  // Dokumen akar (D1 §7.4 butir 2): lingkup satu perusahaan = barang milik perusahaan itu atau bersama dan proyeknya;
-  // gabungan = semua pilihan, yang berpemilik diberi akhiran kode perusahaan. Server tetap memvalidasi (P13).
-  // Lingkup perusahaan arsip diperlakukan seperti gabungan karena dokumennya dibuat untuk perusahaan aktif lain.
   const lingkup = await lingkupPerusahaan();
   const p = perusahaanFormulir(lingkup);
   const [daftarPemasok, daftarBarang, daftarProyek, perusahaanAktif] = await Promise.all([
     db.pemasok.findMany({ orderBy: { nama: "asc" } }),
     db.barang.findMany({ where: saringMilikAtauBersama(p), include: { perusahaan: { select: { kode: true } } }, orderBy: { nama: "asc" } }),
-    // sama dengan daftarProyekAktif(db, p), ditambah kode perusahaan untuk akhiran di gabungan
     db.proyek.findMany({ where: { status: { notIn: ["BATAL", "DIARSIP"] }, ...saringPerusahaan(p) }, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, perusahaan: { select: { kode: true } } } }),
     daftarPerusahaan(),
   ]);
@@ -35,8 +31,6 @@ export default async function HalamanPesananPembelianBaru() {
       <h1 className="judul-halaman">Pesanan Pembelian Baru</h1>
 
       <FormulirAksi aksi={buatPesananPembelianFormulir} verifikasi={{ judul: "Periksa pesanan pembelian", peringatan: [PERINGATAN_TANPA_EVENT] }} className="kartu grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* pola formulir akar halaman lama (KONTRAK-TAMBAHAN): utama hanya isian tersembunyi supaya tampilan peran lama
-            tetap sama; lingkup lain bidang baca saja; gabungan dan lingkup arsip pilihan wajib */}
         {lingkup.perusahaanId === PERUSAHAAN_UTAMA && p ? (
           <input type="hidden" name="perusahaanId" value={p} />
         ) : (

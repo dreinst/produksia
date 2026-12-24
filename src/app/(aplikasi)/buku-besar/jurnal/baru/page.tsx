@@ -9,10 +9,7 @@ import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormul
 
 export default async function HalamanJurnalBaru() {
   await wajibHak("jurnal.buat");
-  // Dokumen akar (D1 §7.4 butir 2, §8.4): lingkup satu perusahaan = akun milik perusahaan itu atau bersama dan
-  // proyeknya; gabungan = semua, yang berpemilik diberi akhiran kode perusahaan. Server tetap memvalidasi (P13).
   const lingkup = await lingkupPerusahaan();
-  // lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4)
   const p = perusahaanFormulir(lingkup);
   const [akun, daftarProyek, semuaPerusahaan] = await Promise.all([
     db.akun.findMany({ where: { kelompok: false, ...saringMilikAtauBersama(p) }, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, perusahaanId: true } }),
@@ -28,8 +25,6 @@ export default async function HalamanJurnalBaru() {
       <h1 className="judul-halaman">Jurnal Umum Baru</h1>
 
       <FormulirAksi aksi={buatJurnalManualFormulir} verifikasi={{ judul: "Periksa jurnal umum", peringatan: [PERINGATAN_TANPA_EVENT] }} className="kartu grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* utama: hanya isian tersembunyi supaya formulir peran lama tetap sama (penyimpangan P17); lingkup lain dan
-            gabungan: KolomPerusahaan (pilihan wajib di gabungan, supaya Pemilik bisa mencatat lagi) */}
         {p === PERUSAHAAN_UTAMA ? (
           <input type="hidden" name="perusahaanId" value={p} />
         ) : (

@@ -24,7 +24,6 @@ export default async function HalamanBaganAkunStandar() {
   const kodeAda = new Set(daftarAda.map((a) => a.kode));
   const peta = new Map(BAGAN_AKUN_STANDAR.map((a) => [a.kode, a]));
   const belumAda = BAGAN_AKUN_STANDAR.filter((a) => !kodeAda.has(a.kode));
-  // kode standar yang sudah dipakai akun lain dengan jenis atau tanda kelompok berbeda (tidak diubah saat diterapkan)
   const akunAda = new Map(daftarAda.map((a) => [a.kode, a]));
   const berbeda = new Map(
     BAGAN_AKUN_STANDAR.flatMap((a) => {

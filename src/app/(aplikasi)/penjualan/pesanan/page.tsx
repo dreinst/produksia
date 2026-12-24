@@ -14,19 +14,16 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import FilterProyek from "@/komponen/proyek/FilterProyek";
 import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 
-/** Butir termin lunas: Σ uang muka butir >= nilai butir termasuk PPN (brutoRencana, sama dengan progres termin). */
 function terminLunas(rencana: readonly { no: number; jumlah: Desimal; uangMuka: { jumlah: Desimal }[] }[], ppnPersen: Desimal) {
   return brutoRencana(rencana, ppnPersen).filter(({ butir, bruto }) => jumlahkan(butir.uangMuka.map((u) => u.jumlah)).gte(bruto)).length;
 }
 
 export default async function HalamanPesananPenjualan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("pesanan.lihat");
-  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
   const lihatHarga = bolehLihatHarga(pengguna);
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("pesanan.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4) dan saringan proyek ?proyek= (D5 §7.3); pencarian tidak berubah (D2 §7.1)
   const lihatProyek = punyaHak(pengguna, "proyek.lihat");
   const [{ perusahaanId }, f] = await Promise.all([lingkupPerusahaan(), searchParams.then((sp) => filterProyekSah(db, bacaFilterProyek(sp)))]);
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { pelanggan: { nama: cocokTeks(param.q) } }] } : {};
@@ -51,7 +48,6 @@ export default async function HalamanPesananPenjualan({ searchParams }: { search
       skip: param.lewati,
       take: param.ambil,
     }),
-    // pilihan saringan proyek hanya untuk pemegang proyek.lihat; ?proyek= tetap menyaring tanpa hak itu
     lihatProyek ? db.proyek.findMany({ where: saringPerusahaan(perusahaanId), orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, status: true } }) : Promise.resolve([]),
   ]);
   const gabungan = !perusahaanId;

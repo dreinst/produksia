@@ -15,12 +15,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
-/*
- * Kategori Anggaran Proyek (D5 §7.2): kategori dan pemetaan akun beban ke kategori. Kategori dan pemetaan berlaku
- * untuk semua perusahaan (bagan akun bersama), jadi halaman ini tidak mengikuti lingkup. Akun berkode pemetaan bawaan
- * yang dilewati karena jenis, bentuk, atau namanya berbeda dari bagan standar tampil sebagai daftar periksa.
- */
-
 const MAKS_TINGKAT = 20;
 
 export default async function HalamanKategoriAnggaran() {
@@ -47,7 +41,6 @@ export default async function HalamanKategoriAnggaran() {
     for (let a = perId.get(id); a?.indukId && perId.has(a.indukId) && n < MAKS_TINGKAT; a = perId.get(a.indukId)) n++;
     return n;
   };
-  /** Kategori efektif dan akun asal pemetaannya (padanan penentuKategori, ditambah sumbernya untuk tampilan). */
   const efektif = (id: string): { kategori: string; dari: string | null } | null => {
     const dilihat = new Set<string>();
     for (let a = perId.get(id); a && !dilihat.has(a.id) && dilihat.size < MAKS_TINGKAT; a = a.indukId ? perId.get(a.indukId) : undefined) {

@@ -20,9 +20,7 @@ export default async function HalamanPengirimanBaru({
         include: { pelanggan: true, baris: { include: { barang: true }, orderBy: [{ urutan: "asc" }, { id: "asc" }] } },
       })
     : null;
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
-  // dokumen anak (D1 §8.4): gudang milik perusahaan pesanan atau bersama
   const daftarGudang = await db.gudang.findMany({ where: saringMilikAtauBersama(pesanan?.perusahaanId), orderBy: { nama: "asc" } });
 
   if (!pesananId || !pesanan) {
@@ -43,7 +41,6 @@ export default async function HalamanPengirimanBaru({
   const barisUntukPemilih = pesanan.baris.map((l) => ({
     id: l.id,
     barangId: l.barangId,
-    // nama tampil dan seksi (D2 §8.3); baris lama tanpa nama dan seksi memberi teks yang sama
     labelBarang: `${l.barang.kode} - ${l.nama ?? l.barang.nama}${l.bagian ? ` · ${l.bagian}` : ""}`,
     jumlah: Number(l.jumlah),
     jumlahTerkirim: Number(l.jumlahTerkirim),

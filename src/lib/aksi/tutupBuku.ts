@@ -34,37 +34,23 @@ async function segarkan() {
   revalidatePath("/", "layout");
 }
 
-/**
- * Tutup buku dan buka kembali menulis jurnal SEMUA perusahaan sekaligus, jadi hanya untuk pengguna yang punya akses ke
- * semua perusahaan (temuan tinjau T1 no. 1). Berlaku juga untuk yang mengajukannya.
- */
 async function pastikanAksesSemua(): Promise<void> {
   const ids = await idPerusahaanTerakses();
   if (aksesSemuaPerusahaan(ids && new Set(ids), await db.perusahaan.findMany({ select: { id: true } }))) return;
   throw new Error("Tutup buku berlaku untuk semua perusahaan, jadi hanya bisa dijalankan pengguna yang punya akses ke semua perusahaan");
 }
 
-/** Pelaku langsung (Pemilik/Superadmin): pengaju sekaligus penyetuju, seperti dataLangsungDisetujui. */
 function pelakuLangsung(pengguna: PenggunaSesi): PelakuTutupBuku {
   const id = idPenggunaTersimpan(pengguna);
   return { id, nama: pengguna.nama, diajukanOlehId: id, diajukanPada: new Date() };
 }
 
-/**
- * Selain Pemilik/Superadmin, tutup dan buka kembali tahun buku menjadi pengajuan ke Pemilik (keputusan pemilik sesudah
- * panduan Admin). Pemeriksaan yang sama dengan aksi langsung dijalankan lebih dulu supaya pengajuan yang pasti gagal
- * tidak terkirim, lalu diulang saat Pemilik menyetujui (src/lib/pengajuanPerubahan.ts).
- */
 async function ajukan(pengguna: PenggunaSesi, jenis: "TUTUP_BUKU" | "BUKA_BUKU", tahun: number) {
   await db.$transaction((tx) => buatPengajuanPerubahan(tx, pengguna, { jenis, tahun }));
   revalidatePath(HALAMAN);
   revalidatePath("/persetujuan");
 }
 
-/**
- * Menutup tahun buku untuk SEMUA perusahaan sekaligus (inti di tutupTahunDalamTransaksi, src/lib/tutupBukuInti.ts).
- * Pemilik/Superadmin langsung; peran lain (Admin) mengirim pengajuan yang baru dijalankan saat Pemilik menyetujuinya.
- */
 export async function tutupTahun(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tutup-buku.buat");
   await pastikanAksesSemua();
@@ -75,10 +61,6 @@ export async function tutupTahun(dataFormulir: FormData) {
   await segarkan();
 }
 
-/**
- * Membuka kembali tahun yang sudah ditutup (inti di bukaKembaliTahunDalamTransaksi). Pemilik/Superadmin langsung;
- * peran lain mengirim pengajuan ke Pemilik.
- */
 export async function bukaKembaliTahun(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("tutup-buku.buat");
   await pastikanAksesSemua();

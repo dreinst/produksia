@@ -17,12 +17,9 @@ export default async function HalamanPerubahanModal({ searchParams }: { searchPa
   const pengaturan = await ambilPengaturanPerusahaan(db);
   const periode = bacaPeriode(await searchParams, pengaturan.tahunBuku);
   const sebelum = new Date(periode.dari.getTime() - 1);
-  // Lingkup perusahaan (D1 §7.4 butir 4). Subjudul diawali nama perusahaan atau "Gabungan {n} perusahaan", kecuali di
-  // utama supaya tampilan peran lama tetap sama (penyimpangan P17).
   const lingkup = await lingkupPerusahaan();
   const p = lingkup.perusahaanId;
   const awalan = p === PERUSAHAAN_UTAMA ? "" : p ? `${lingkup.perusahaan?.nama ?? p}. ` : `Gabungan ${await db.perusahaan.count({ where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] } })} perusahaan. `;
-  // perusahaan yang SAMA di keempat panggilan (D1 §4.6, S08 §3.2)
   const [lr, neracaAwal, neracaAkhir] = await Promise.all([
     hitungLabaRugi(db, periode, { perusahaanId: p }),
     hitungNeraca(db, sebelum, periode.dariTeks, { perusahaanId: p }),

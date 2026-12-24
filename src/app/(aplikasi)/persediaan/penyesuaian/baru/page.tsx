@@ -10,11 +10,8 @@ import PesanLingkupArsip from "@/komponen/PesanLingkupArsip";
 
 export default async function HalamanPenyesuaianBaru({ searchParams }: { searchParams: Promise<{ gudangId?: string }> }) {
   const pengguna = await wajibHak("penyesuaian.buat");
-  // Gudang tidak menerima harga: harga pokok tidak dikirim, server yang menilai selisihnya (src/lib/aksi/persediaan.ts)
   const lihatHarga = bolehLihatHarga(pengguna);
   const { gudangId } = await searchParams;
-  // Dokumen persediaan milik pemilik barang (P13): lingkup satu perusahaan = barang, gudang, dan akun lawan miliknya atau
-  // bersama; gabungan = semua, yang berpemilik diberi akhiran kode. Barang perusahaan arsip tidak ditawarkan (ditolak server).
   const lingkup = await lingkupPerusahaan();
   const p = lingkup.perusahaanId;
   const arsip = lingkupArsip(lingkup);
@@ -24,7 +21,6 @@ export default async function HalamanPenyesuaianBaru({ searchParams }: { searchP
     db.akun.findMany({ where: { kelompok: false, jenis: { in: ["MODAL", "BEBAN", "PENDAPATAN"] }, ...saringMilikAtauBersama(p) }, include: { perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } }),
     db.pemetaanAkun.findUnique({ where: { id: "default" } }),
   ]);
-  // stok hanya untuk gudang dan barang yang ditawarkan, supaya angka perusahaan lain tidak ikut terkirim (tinjauan P16 R3)
   const daftarStok = await db.stokBarang.findMany({ where: { gudangId: { in: daftarGudang.map((g) => g.id) }, barangId: { in: daftarBarang.map((b) => b.id) } } });
   const akhiran = (milik: { kode: string } | null) => (!p && milik ? ` · ${milik.kode}` : "");
   const gudangTerpilih = daftarGudang.find((g) => g.id === gudangId) ?? daftarGudang[0];
@@ -53,7 +49,6 @@ export default async function HalamanPenyesuaianBaru({ searchParams }: { searchP
         <FormulirAksi aksi={buatPenyesuaianPersediaanFormulir} className="kartu grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bidang">
             <label className="label" htmlFor="gudangId">Gudang *</label>
-            {/* ganti gudang = muat ulang halaman agar stok sekarang ikut berubah */}
             <select id="gudangId" name="gudangId" required className="isian" defaultValue={gudangTerpilih.id} key={gudangTerpilih.id}>
               {daftarGudang.map((g) => (
                 <option key={g.id} value={g.id}>

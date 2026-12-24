@@ -9,10 +9,6 @@ import { db } from "@/lib/db";
 import { hakDataInduk } from "@/lib/hakAkses";
 import { wajibHak } from "@/lib/otentikasi";
 
-/*
- * Barang per pemasok: cari nama barang untuk melihat pemasoknya, atau buka satu pemasok (?pemasok=id) untuk melihat
- * daftar barangnya. Kolom NET hanya untuk Superadmin dan Pemilik (src/lib/barangPemasok.ts).
- */
 export default async function HalamanBarangPemasok({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak(hakDataInduk("pemasok").lihat);
   const mentah = await searchParams;

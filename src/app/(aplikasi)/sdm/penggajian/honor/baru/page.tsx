@@ -10,11 +10,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import EditorHonorEvent from "@/komponen/sdm/EditorHonorEvent";
 
-/**
- * Honor Event baru untuk satu proyek, dari rekap kehadiran absen yang belum dipakai. Honor selalu dibukukan di DPRO
- * (keputusan user sesudah tahap 2 no. 1); syarat akses dan lingkup diperiksa pratinjauHonorEvent dan ditampilkan
- * sebagai galat.
- */
 export default async function HalamanHonorEventBaru({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await wajibHak("penggajian.buat");
   const sp = await searchParams;
@@ -123,7 +118,6 @@ export default async function HalamanHonorEventBaru({ searchParams }: { searchPa
   );
 }
 
-/** Tanggal terakhir bulan YYYY-MM sebagai teks YYYY-MM-DD. */
 function akhirBulanTeks(bulan: string) {
   const [t, b] = bulan.split("-").map(Number);
   return new Date(Date.UTC(t, b, 0)).toISOString().slice(0, 10);

@@ -13,11 +13,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { LencanaPersetujuan, NomorDokumen } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Detail Pembayaran ke Mitra (D5 §7.2): rincian, alur persetujuan, hapus, dan bukti transfer. Dokumen yang tidak milik
- * proyek di URL memberi 404. Sesudah dihapus, pengguna dibawa ke tab Bagi hasil (atau halaman yang boleh ia buka).
- */
-
 export default async function HalamanDetailBayarMitra({ params }: { params: Promise<{ id: string; dokId: string }> }) {
   const pengguna = await wajibHak("pembayaran-mitra.lihat");
   const boleh = (h: Parameters<typeof punyaHak>[1]) => punyaHak(pengguna, h);

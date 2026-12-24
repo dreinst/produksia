@@ -7,7 +7,6 @@ import { KOLOM_TEKS_SURAT } from "@/lib/dokumenPenjualan";
 import type { NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import { FormulirTampilanSurat, KepalaTampilan, barisTeksAwal, muatOpsiTampilan } from "../../../_tampilan/bagian";
 
-/** Ubah tampilan pesanan penjualan (D2 §7.1): teks surat, kop, isian event, dan teks baris. Pesanan tidak punya nomor cetak. */
 export default async function HalamanTampilanPesanan({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("pesanan.ubah");
   const { id } = await params;

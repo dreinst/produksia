@@ -12,7 +12,6 @@ import FormulirItemKatalog from "@/komponen/penjualan/FormulirItemKatalog";
 const rupiah = (n: unknown) => Number(n).toLocaleString("id-ID");
 const waktu = (d: Date) => d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
 
-/** Ubah item katalog, dengan riwayat harga dan paket yang memakai item ini. */
 export default async function HalamanItemKatalog({ params }: { params: Promise<{ id: string }> }) {
   await wajibHak("katalog.kelola");
   const { id } = await params;
@@ -29,7 +28,6 @@ export default async function HalamanItemKatalog({ params }: { params: Promise<{
   );
   if (b.kode === KODE_BARANG_LAIN) notFound();
   const pilihan = await muatPilihanFormulirKatalog(db, await saringAksesAtauBersama(), b.id, b.kelompokId);
-  // komponen lama yang kini nonaktif tetap bisa dipertahankan
   const ada = new Set(pilihan.pilihanKomponen.map((p) => p.id));
   const hilang = b.komponenPaket.filter((k) => !ada.has(k.komponenId)).map((k) => k.komponenId);
   if (hilang.length) {

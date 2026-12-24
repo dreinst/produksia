@@ -24,7 +24,6 @@ export default async function HalamanPembayaranPembelianBaru({
       : null,
     lingkupPerusahaan(),
   ]);
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const faktur = fakturMentah && (await bolehAksesPerusahaan(fakturMentah.perusahaanId)) ? fakturMentah : null;
 
   if (!fakturId || !faktur) {
@@ -42,7 +41,6 @@ export default async function HalamanPembayaranPembelianBaru({
     );
   }
 
-  // Akun kas dan pengaturan pajak dari perusahaan faktur (D1 §7.4 butir 3), sama dengan yang dipakai aksi (P13)
   const [daftarAkun, pengaturan] = await Promise.all([daftarAkunKasBank(db, faktur.perusahaanId), ambilPengaturanPerusahaan(db, faktur.perusahaanId)]);
 
   const paid = faktur.pembayaran.reduce((s, p) => s + Number(p.jumlah) + Number(p.potonganPajak), 0);
@@ -56,7 +54,6 @@ export default async function HalamanPembayaranPembelianBaru({
         Pemasok: {faktur.pemasok.nama} &middot; Total {Number(faktur.total).toLocaleString("id-ID")}
         {Number(faktur.ppn) > 0 && <> (termasuk PPN {Number(faktur.ppn).toLocaleString("id-ID")})</>}
         {diretur > 0 && <> &middot; retur {diretur.toLocaleString("id-ID")}</>} &middot; Sisa hutang: <strong>{sisa.toLocaleString("id-ID")}</strong>
-        {/* perusahaan dokumen tampil bila berbeda dari lingkup (mis. gabungan); lingkup yang sama tetap seperti dulu */}
         {lingkup.perusahaanId !== faktur.perusahaanId && (
           <>
             {" "}&middot; Perusahaan <LencanaPerusahaan kode={faktur.perusahaan.kode} warna={faktur.perusahaan.warna} nama={faktur.perusahaan.nama} />

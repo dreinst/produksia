@@ -12,28 +12,14 @@ import PesanSuksesHalaman from "@/komponen/PesanSuksesHalaman";
 import EditorSumberLead from "@/komponen/pengaturan/EditorSumberLead";
 import EditorSeksiDokumen from "@/komponen/pengaturan/EditorSeksiDokumen";
 
-/*
- * Daftar Pilihan (D7 §3.8, §7.7, D6 §7.9, DESAIN R11): satu halaman untuk daftar pilihan per perusahaan yang
- * datanya milik domain masing-masing. Jenis dan pilar konten memakai editor D6 (PengaturanDaftarPemasaran). Sumber
- * lead (D4, EditorSumberLead, hanya bagi pemegang pengaturan-crm.ubah) dan seksi baris dokumen (D2, EditorSeksiDokumen)
- * punya editor tertanam yang memanggil aksi dan hak halaman asalnya (Pengaturan CRM dan Dokumen & Nomor Cetak). Halaman
- * ini tidak punya aksi server sendiri dan tidak menulis data (bawaan hanya ditampilkan).
- * ?perusahaan= memilih perusahaan aktif; kosong = lingkup aktif, gabungan = "Pilih perusahaan dulu", perusahaan arsip
- * atau id tak dikenal = kotak amber tanpa editor.
- */
-
 export default async function HalamanDaftarPilihan({ searchParams }: { searchParams: Promise<{ perusahaan?: string | string[] }> }) {
   const pengguna = await wajibHak("pengaturan.tulis");
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
   const [lingkup, aktifSemua, semuaMentah] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(), daftarPerusahaan(true)]);
-  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const aktif = aktifSemua.filter((x) => !terakses || terakses.includes(x.id));
   const semua = semuaMentah.filter((x) => !terakses || terakses.includes(x.id));
-  // ?perusahaan= yang diisi tidak pernah jatuh ke lingkup: perusahaan arsip atau id tak dikenal memberi kotak amber
-  // (perbaikan tinjauan P44 R1). Tanpa ?perusahaan= atau dengan nilai kosong, lingkup aktif dipakai; lingkup perusahaan
-  // arsip juga diberi tahu.
   const diminta = pilihan || lingkup.perusahaanId || undefined;
   const p = diminta ? (aktif.find((x) => x.id === diminta) ?? null) : null;
   const arsip = diminta && !p ? (semua.find((x) => x.id === diminta) ?? null) : null;

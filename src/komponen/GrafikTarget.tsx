@@ -1,7 +1,5 @@
-/** Uang tetap desimal pada sumber; konversi ke number hanya untuk koordinat grafik. Tabel mendampingi grafik. */
 export default function GrafikTarget({label,bulan,nilai,target,bawah,atas}:{label:string;bulan:string[];nilai:number[];target?:(number|null)[];bawah?:number[];atas?:number[]}) {
   if(!nilai.length)return null;
-  // Bulan di luar periode target bernilai null dan tidak digambar.
   const titik=(target??[]).flatMap((v,i)=>v===null?[]:[{i,v}]), nilaiTarget=titik.map(t=>t.v);
   const min=Math.min(0,...nilai,...nilaiTarget,...(bawah??[]));
   const max=Math.max(1,...nilai,...nilaiTarget,...(atas??[]));

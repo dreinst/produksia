@@ -6,8 +6,6 @@ import { daftarKeuanganProyek } from "@/lib/keuanganProyek";
 import { laporanPiutang, laporanHutang } from "@/lib/laporanRekanan";
 import { type BulanRiwayat, type DasarTarget, forecastKas, proyeksiBulanan, susunRiwayat } from "@/lib/targetKeuangan";
 
-/** Realisasi laba proyek = pendapatan dikurangi semua beban bertanda proyek, berdasarkan tanggal jurnal.
- * Bukan total margin kontrak, sehingga faktur dan termin tidak dihitung ulang sebagai pendapatan. */
 export async function muatTargetKeuangan(perusahaanId: string | null, tahun: number, dasar: DasarTarget, sekarang = new Date()) {
   const tanggalAcuan = new Date(sekarang.toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
   const tahunKini = tanggalAcuan.getFullYear();
@@ -22,11 +20,9 @@ export async function muatTargetKeuangan(perusahaanId: string | null, tahun: num
     laporanPiutang(db, batas, perusahaanId), laporanHutang(db, batas, perusahaanId),
   ]);
   const bulan = bulanan.bulan.map((b,i) => ({ bulan: i + 1, pendapatan: dasar === "BERSIH" ? b.pendapatan : proyekBulanan[i].pendapatan, laba: dasar === "BERSIH" ? b.labaBersih : proyekBulanan[i].laba }));
-  // Forecast selalu mulai bulan berjalan dan memakai semua bulan selesai, juga yang ada di tahun sebelumnya.
   const kini = { tahun: tahunKini, bulan: tanggalAcuan.getMonth() + 1 };
   const riwayat = susunRiwayat(riwayatBaris, kini);
   const proyeksi = proyeksiBulanan(riwayat, kini);
-  // Untuk peringatan laba turun: bulan selesai sampai akhir tahun terpilih.
   const tren = tahun > tahunKini ? [] : riwayat.filter(b => b.tahun <= tahun).map(b => b.laba);
   const kasAwal = D(saldo._sum.debit ?? 0).minus(saldo._sum.kredit ?? 0);
   const hariMulai = new Date(`${sekarang.toLocaleDateString("en-CA", {timeZone:"Asia/Jakarta"})}T00:00:00+07:00`);
@@ -42,7 +38,6 @@ export async function muatTargetKeuangan(perusahaanId: string | null, tahun: num
   };
 }
 
-/** Laba per bulan kalender dari jurnal pertama, dijumlahkan di PostgreSQL menurut zona waktu usaha. */
 async function riwayatLaba(perusahaanId: string | null, dasar: DasarTarget): Promise<BulanRiwayat[]> {
   const rows = await db.$queryRaw<{ tahun: number; bulan: number; laba: Desimal; transaksi: number }[]>`
     SELECT EXTRACT(YEAR FROM t.wib)::int AS tahun, EXTRACT(MONTH FROM t.wib)::int AS bulan, SUM(t.nilai) AS laba, COUNT(*)::int AS transaksi

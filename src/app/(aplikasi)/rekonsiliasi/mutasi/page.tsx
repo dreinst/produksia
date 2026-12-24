@@ -11,8 +11,6 @@ import { daftarPerusahaan, lingkupPerusahaan, saringMilikAtauBersama } from "@/l
 
 export default async function HalamanImporMutasi() {
   await wajibHak("rekonsiliasi.tulis");
-  // Lingkup perusahaan (D1 §8.4): pilihan akun dan berkas yang sudah diimpor hanya untuk akun kas/bank milik perusahaan
-  // lingkup atau bersama; gabungan = semua, akun berpemilik diberi akhiran kode
   const { perusahaanId: p } = await lingkupPerusahaan();
   const akunLingkup = p ? { akun: saringMilikAtauBersama(p) } : {};
   const [daftarAkun, berkas, cocok, semuaPerusahaan] = await Promise.all([

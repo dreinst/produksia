@@ -44,12 +44,10 @@ function Langkah({ nomor, judul, keterangan, children }: { nomor: string; judul:
 export default async function HalamanLpjEvent({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("rekonsiliasi.lihat");
   const { id } = await params;
-  // proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
   const milik = await db.proyek.findUnique({ where: { id }, select: { perusahaanId: true } });
   if (!milik || !(await bolehAksesPerusahaan(milik.perusahaanId))) notFound();
   const r = await ringkasanProyek(db, id);
   if (!r) notFound();
-  // perusahaan proyek (D1 §8.4) dan sisa hutang mitra proyek: talangan disetujui dikurangi pengembalian modal disetujui (D5 §8 no. 24)
   const [pemilik, talangan, modalKembali] = await Promise.all([
     db.proyek.findUnique({ where: { id }, select: { perusahaan: { select: { kode: true, nama: true, warna: true } } } }),
     db.talanganMitra.aggregate({ where: { proyekId: id, statusPersetujuan: "DISETUJUI" }, _sum: { jumlah: true } }),
@@ -92,7 +90,6 @@ export default async function HalamanLpjEvent({ params }: { params: Promise<{ id
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* ===== PEMASUKAN ===== */}
         <div className="space-y-4">
           <h2 className="font-heading font-bold text-slate-900">Pemasukan: proposal, pesanan, LPJ, kas masuk</h2>
           <Langkah nomor="1" judul="Proposal disetujui & Pesanan" keterangan="Penawaran dan pesanan event ini">
@@ -143,7 +140,6 @@ export default async function HalamanLpjEvent({ params }: { params: Promise<{ id
           </Langkah>
         </div>
 
-        {/* ===== PENGELUARAN ===== */}
         <div className="space-y-4">
           <h2 className="font-heading font-bold text-slate-900">Pengeluaran: pengadaan, pembelian, beban, kas keluar</h2>
           <Langkah nomor="1" judul="Pengadaan & pembelian" keterangan="Pesanan pembelian, faktur, dan pembayarannya">

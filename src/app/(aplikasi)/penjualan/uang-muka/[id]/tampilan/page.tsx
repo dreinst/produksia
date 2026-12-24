@@ -8,7 +8,6 @@ import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
 import { nomorTampil } from "../../../_detail/bagian";
 import { KepalaTampilan, muatOpsiTampilan } from "../../../_tampilan/bagian";
 
-/** Ubah tampilan kuitansi uang muka (D2 §7.1): judul, nomor kuitansi, terima dari, digunakan untuk, kop. */
 export default async function HalamanTampilanUangMuka({ params }: { params: Promise<{ id: string }> }) {
   await wajibHak("uang-muka.ubah");
   const { id } = await params;

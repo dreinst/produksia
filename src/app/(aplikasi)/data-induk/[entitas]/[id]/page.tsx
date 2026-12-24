@@ -28,29 +28,23 @@ export default async function HalamanUbahDataInduk({
   const configLengkap = ambilKonfigurasiEntitas(entitas);
   if (!configLengkap) notFound();
   const pengguna = await wajibHak(hakDataInduk(entitas).tulis);
-  // Gudang tidak menerima harga sama sekali: isian harga dibuang dan formulir hanya menerima kolom yang ditampilkan
   const lihatHarga = bolehLihatHarga(pengguna);
   const config = lihatHarga ? configLengkap : konfigurasiTanpaHarga(configLengkap);
 
   const rekaman = await delegasiBaca(config.model).findUnique({ where: { id } });
   if (!rekaman || !(await bolehAksesPerusahaan(typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null))) notFound();
-  // Gudang hanya menambah barang (tahap 1 butir 2): data barang tampil baca saja, jasa tidak tampil sama sekali
   const bacaSaja = config.slug === "barang" && hanyaTambahBarang(pengguna);
   if (bacaSaja && rekaman.jenis !== "BARANG") notFound();
   const daftarOpsi = await ambilDaftarOpsi(config);
-  // pemilik yang sudah diarsipkan tetap muncul di pilihan supaya tidak tergeser saat data ini disimpan ulang
   const pemilik = typeof rekaman.perusahaanId === "string" ? rekaman.perusahaanId : null;
   if (pemilik && daftarOpsi.perusahaanId && !daftarOpsi.perusahaanId.some((o) => o.id === pemilik)) {
     const arsip = await db.perusahaan.findUnique({ where: { id: pemilik }, select: { id: true, nama: true } });
     if (arsip) daftarOpsi.perusahaanId = [...daftarOpsi.perusahaanId, { id: arsip.id, label: `${arsip.nama} (diarsipkan)` }];
   }
-  // stok dan laporan kerusakan barang memakai gudang dan akun milik pemilik barang atau bersama (D1 §3.3)
   const milikBarang = saringMilikAtauBersama(config.slug === "barang" ? (pemilik ?? PERUSAHAAN_UTAMA) : null);
   const judul = String(rekaman.nama ?? rekaman.kode ?? config.label);
-  // Hanya id & ukuran; isi (Bytes) dilayani terpisah lewat /api/foto/[id]
   const daftarFoto = config.slug === "barang" ? await db.foto.findMany({ where: { barangId: id }, select: { id: true, ukuran: true, urutan: true }, orderBy: { urutan: "asc" } }) : null;
   const bolehLaporKerusakan = config.slug === "barang" && rekaman.jenis === "BARANG" && punyaHak(pengguna, "kerusakan.buat");
-  // "Stok" & "Lapor barang rusak" sama-sama butuh stok per gudang barang ini; satu kueri dipakai berdua.
   const daftarGudangStok = config.slug === "barang" && rekaman.jenis === "BARANG"
     ? await db.gudang.findMany({
         where: milikBarang,
@@ -119,7 +113,6 @@ export default async function HalamanUbahDataInduk({
               {daftarGudangStok.length > 1 ? (
                 <div className="bidang">
                   <label className="label" htmlFor="gudangId">Gudang *</label>
-                  {/* hanya id, kode, nama: stok bertipe Decimal tidak boleh dikirim ke komponen klien */}
                   <PemilihGudang daftarGudang={daftarGudangStok.map((g) => ({ id: g.id, kode: g.kode, nama: g.nama }))} gudangId={gudangId} />
                 </div>
               ) : (
@@ -154,7 +147,7 @@ export default async function HalamanUbahDataInduk({
             <div className="mb-4 flex flex-wrap gap-4">
               {daftarFoto.map((f) => (
                 <div key={f.id} className="flex flex-col items-center gap-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- foto privat dari API berhak akses, bukan aset statis */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/foto/${f.id}`} alt="" loading="lazy" className="h-20 w-20 object-cover rounded-lg border" />
                   <span className="text-xs text-slate-500">{Math.round(f.ukuran / 1000)} KB</span>
                   <FormulirAksi aksi={hapusFotoBarangFormulir.bind(null, f.id)} pesanKonfirmasi="Hapus foto ini?" className="inline">
@@ -203,16 +196,11 @@ export default async function HalamanUbahDataInduk({
   );
 }
 
-/** Hanya kolom fisik barang yang diteruskan, supaya harga dan akun tidak ikut ke pohon render. */
 function ambilKolomFisik(r: Record<string, unknown>): Record<string, unknown> {
   const { kode, nama, jenis, satuan, warna, stokMinimum, deskripsi } = r;
   return { kode, nama, jenis, satuan, warna, stokMinimum: Number(String(stokMinimum ?? 0)), deskripsi };
 }
 
-/**
- * Data barang baca saja untuk peran yang hanya menambah barang (Gudang). Hanya kolom fisik yang dibaca dari rekaman,
- * jadi harga dan akun khusus tidak ikut dirender.
- */
 function RincianBarang({ rekaman, kelompok }: { rekaman: Record<string, unknown>; kelompok: string | null }) {
   const teks = (v: unknown) => (v === null || v === undefined || v === "" ? "-" : String(v));
   const isi: [string, string][] = [

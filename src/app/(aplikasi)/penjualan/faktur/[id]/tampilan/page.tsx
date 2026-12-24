@@ -9,10 +9,6 @@ import type { NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import { nomorTampil } from "../../../_detail/bagian";
 import { FormulirTampilanSurat, KepalaTampilan, barisTeksAwal, muatOpsiTampilan } from "../../../_tampilan/bagian";
 
-/**
- * Ubah tampilan faktur penjualan (D2 §7.1): teks surat, kop, nomor cetak, jatuh tempo, isian event, dan teks baris.
- * Nomor cetak faktur yang sudah disetujui hanya bisa diganti pemegang faktur.setujui (diperiksa server).
- */
 export default async function HalamanTampilanFaktur({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("faktur.ubah");
   const { id } = await params;

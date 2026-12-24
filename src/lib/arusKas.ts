@@ -3,13 +3,6 @@ import { db } from "@/lib/db";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import type { OpsiPerusahaan, Periode } from "@/lib/laporan";
 
-/*
- * Laporan arus kas metode langsung, langsung dari jurnal: setiap jurnal yang menyentuh akun kas/bank
- * dipecah menurut akun lawannya (kredit − debit lawan = kas masuk). Karena tiap jurnal seimbang,
- * Σ arus = perubahan saldo kas/bank, dicek ulang ke buku besar (harus persis sama).
- * Klasifikasi akun lawan: Modal & kewajiban jangka panjang (2-2xxx) → pendanaan;
- * aset tetap & investasi (1-2xxx, 1-3xxx) → investasi; selebihnya → operasi.
- */
 export type KelasArus = "OPERASI" | "INVESTASI" | "PENDANAAN";
 export type BarisArus = { id: string; kode: string; nama: string; kelompok: false; kedalaman: 0; jumlah: Desimal };
 export type ArusKas = {
@@ -36,11 +29,6 @@ export function kelasArus(akun: { jenis: string; kode: string }): KelasArus {
   return "OPERASI";
 }
 
-/**
- * `opsi.perusahaanId` diisi (D1 §4.6): akun kas milik perusahaan itu atau bersama, dan hanya jurnal perusahaan itu,
- * untuk saldo maupun arus. Karena tiap jurnal seimbang dan milik satu perusahaan, `cocok` tetap berlaku per perusahaan.
- * Kosong: semua perusahaan, kuerinya sama persis dengan sebelumnya.
- */
 export async function hitungArusKas(klien: PrismaClient = db, periode: Periode, opsi: OpsiPerusahaan = {}): Promise<ArusKas> {
   const p = opsi.perusahaanId || null;
   const akunKas = await klien.akun.findMany({ where: { kasBank: true, kelompok: false, ...(p ? { OR: [{ perusahaanId: p }, { perusahaanId: null }] } : {}) }, orderBy: { kode: "asc" } });
@@ -61,7 +49,7 @@ export async function hitungArusKas(klien: PrismaClient = db, periode: Periode, 
   const kumpul: Record<KelasArus, Map<string, BarisArus>> = { OPERASI: new Map(), INVESTASI: new Map(), PENDANAAN: new Map() };
   for (const j of daftarJurnal) {
     for (const b of j.baris) {
-      if (b.akun.kasBank) continue; // perpindahan antar kas/bank saling meniadakan
+      if (b.akun.kasBank) continue;
       const masuk = D(b.kredit).minus(b.debit);
       if (masuk.isZero()) continue;
       const kelas = kelasArus(b.akun);

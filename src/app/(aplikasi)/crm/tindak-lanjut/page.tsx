@@ -15,12 +15,6 @@ import FormulirTindakLanjut from "@/komponen/crm/FormulirTindakLanjut";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 
-/*
- * Tindak lanjut (D4 §7.2, §3.5): pengingat baru tanpa lead, saringan status (bawaan Menunggu), milik (bawaan saya),
- * dan jatuh tempo, paginasi 50. Tindak lanjut milik lead terarsip tidak tampil. Lingkup satu perusahaan menyaring
- * perusahaan tindak lanjut; gabungan menampilkan semua dengan lencana perusahaan.
- */
-
 const STATUS: { nilai: string; label: string }[] = [
   { nilai: "MENUNGGU", label: "Menunggu" },
   { nilai: "SELESAI", label: "Selesai" },

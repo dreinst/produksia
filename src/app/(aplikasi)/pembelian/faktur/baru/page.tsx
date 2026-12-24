@@ -20,7 +20,6 @@ export default async function HalamanFakturPembelianBaru({ searchParams }: { sea
         include: { pemasok: true, baris: { include: { barang: true } }, penerimaanBarang: { orderBy: { tanggal: "asc" } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
       })
     : null;
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const pesanan = pesananMentah && (await bolehAksesPerusahaan(pesananMentah.perusahaanId)) ? pesananMentah : null;
 
   if (!pesananId || !pesanan) {
@@ -44,7 +43,6 @@ export default async function HalamanFakturPembelianBaru({ searchParams }: { sea
     nomorDokumenBerikutnya(db.fakturPembelian, "FB"),
   ]);
 
-  // PPN, termin, dan akun pajak dari perusahaan pesanan, sama dengan yang dipakai aksi (D1 §7.4 butir 3, P13)
   const pengaturan = await ambilPengaturanPerusahaan(db, pesanan.perusahaanId);
   const [akunPpn, akunBelumDitagih] = await Promise.all([
     pengaturan.akunPpnMasukanId ? db.akun.findUnique({ where: { id: pengaturan.akunPpnMasukanId } }) : null,
@@ -93,8 +91,6 @@ export default async function HalamanFakturPembelianBaru({ searchParams }: { sea
       mataUang={{ daftar: opsiMataUang, bawaanId: pesanan.pemasok.mataUangId }}
     />
   );
-  // Perusahaan pesanan ditampilkan bila berbeda dari lingkup (mis. gabungan), karena PPN, termin, dan akun pajak di
-  // formulir ini milik perusahaan itu (tinjauan P16 R4). PenyusunFaktur milik P26, jadi keterangannya di luar komponen.
   if (lingkup.perusahaanId === pesanan.perusahaanId) return penyusun;
   return (
     <div className="space-y-4">

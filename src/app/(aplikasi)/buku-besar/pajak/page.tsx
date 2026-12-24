@@ -20,19 +20,12 @@ const lencanaPajak = (p: PengaturanPajak) => (
   <span className={`lencana ${p.pkp ? "lencana-blue" : "lencana-slate"}`}>{p.pkp ? `PKP · PPN ${angka(p.tarifPpnPersen)}%` : "Non-PKP"}</span>
 );
 
-/** Tautan langsung ke isian pajak perusahaan itu, karena akun pajak sekarang diatur per perusahaan (tinjauan P19 temuan 4). */
 const peringatanAkun = (perusahaanId: string, nama: string) => (
   <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
     Akun PPh Final {nama} belum diatur. Buka <Link href={`/pengaturan/perusahaan/${encodeURIComponent(perusahaanId)}`} className="font-semibold underline">Perusahaan &amp; Pajak, {nama}</Link>.
   </div>
 );
 
-/**
- * Tabel per masa pajak SATU perusahaan. Tombol Catat mengirim perusahaanId tersembunyi, jadi angka di konfirmasi
- * sama dengan yang dibukukan catatPphFinal (pengaturan, omzet, dan tarif perusahaan itu). `namaPerusahaan` hanya
- * diisi di gabungan, untuk membedakan konfirmasi antar perusahaan. Perusahaan yang diarsipkan (`aktif` false) tidak
- * mendapat tombol Catat karena catatPphFinal menolaknya; Hapus tetap ada.
- */
 function TabelMasaPajak(p: { r: RingkasanPajak; pengaturan: PengaturanPajak; perusahaanId: string; namaPerusahaan?: string; aktif: boolean; tahun: number; bolehTulis: boolean; bolehHapus: boolean }) {
   const { r, pengaturan, tahun } = p;
   const sekarang = new Date();
@@ -113,7 +106,6 @@ export default async function HalamanPajak({ searchParams }: { searchParams: Pro
   const bolehKasKeluar = punyaHak(pengguna, "kas-keluar.lihat") && punyaHak(pengguna, "kas-keluar.buat");
   const { tahun: tahunParam } = await searchParams;
   const lingkup = await lingkupPerusahaan();
-  // tahun buku global (baris default); pengaturan pajak lain dibaca per perusahaan
   const global = await ambilPengaturanPerusahaan(db);
   const tahun = Number(tahunParam) >= 2000 && Number(tahunParam) <= 2100 ? Number(tahunParam) : global.tahunBuku;
   const navigasiTahun = (
@@ -159,10 +151,6 @@ export default async function HalamanPajak({ searchParams }: { searchParams: Pro
   );
 }
 
-/**
- * Lingkup gabungan: ringkasan dijumlah dari semua perusahaan (PPh Final = jumlah PPh Final per perusahaan), lalu satu
- * tabel per perusahaan yang punya angka pajak tahun itu, ditambah utama. Catat dan Hapus dilakukan per perusahaan.
- */
 async function HalamanPajakGabungan(p: { tahun: number; navigasiTahun: ReactNode; bolehTulis: boolean; bolehHapus: boolean; bolehKasKeluar: boolean }) {
   const { tahun } = p;
   const g = await ringkasanPajakGabungan(db, tahun);
@@ -181,7 +169,6 @@ async function HalamanPajakGabungan(p: { tahun: number; navigasiTahun: ReactNode
         aksi={p.navigasiTahun}
       />
 
-      {/* saldo antar perusahaan per akhir tahun itu, atau hari ini untuk tahun berjalan (D1 §7.4, KONTRAK-TAMBAHAN P17) */}
       <CatatanGabungan sampai={sampaiCatatan} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -207,7 +194,6 @@ async function HalamanPajakGabungan(p: { tahun: number; navigasiTahun: ReactNode
   );
 }
 
-/** Kas Keluar ditaut hanya bagi yang boleh membuka halamannya (kas-keluar.lihat) dan membuat setoran (kas-keluar.buat). */
 function CatatanPajak({ pphFinalPersen, tautKasKeluar }: { pphFinalPersen: string | null; tautKasKeluar: boolean }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm">

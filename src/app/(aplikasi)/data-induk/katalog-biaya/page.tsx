@@ -12,14 +12,6 @@ import GulirKeSini from "@/komponen/ui/GulirKeSini";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { NomorDokumen, Rp } from "@/komponen/ui/Lencana";
 
-/*
- * Data Induk › Katalog Biaya (src/lib/katalogBiaya.ts): item biaya baku per kategori anggaran dengan satuan dan harga
- * paten, dipilih di Baris Anggaran proyek. Pemegang hak lihat anggaran proyek melihat katalog. Pemegang
- * katalog-biaya.kelola menambah item dan mengubah harga: Pemilik/Superadmin langsung, peran lain lewat pengajuan ke
- * Pemilik (halaman Persetujuan). Satu panel ubah (harga, rincian, atau riwayat) tampil di atas daftar lewat parameter
- * alamat, supaya item yang ada di beberapa kategori tidak menggandakan formulirnya.
- */
-
 const JALUR = "/data-induk/katalog-biaya";
 const STATUS_SARING = ["semua", "aktif", "menunggu", "nonaktif", "harga0"] as const;
 type SaringStatus = (typeof STATUS_SARING)[number];
@@ -75,10 +67,8 @@ export default async function HalamanKatalogBiaya({ searchParams }: { searchPara
     .filter((g) => g.item.length > 0);
   const menungguAju = item.reduce((n, i) => n + i.pengajuan.length, 0);
   const perluVerifikasi = item.filter((i) => i.status !== "TERVERIFIKASI" && i.pengajuan.length === 0).length;
-  // dihitung tanpa saringan supaya spanduk tetap memberi tahu walau daftar sedang disaring
   const jumlahHargaNol = await db.itemBiaya.count({ where: { harga: 0, status: { not: "DITOLAK" } } });
 
-  // panel di atas daftar: item dicari ulang tanpa saringan supaya panel tetap tampil walau item tersaring
   const idPanel = panelHarga || panelUbah || panelRiwayat;
   const itemPanel = idPanel
     ? await db.itemBiaya.findUnique({

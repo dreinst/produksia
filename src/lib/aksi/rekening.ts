@@ -8,10 +8,6 @@ import { empatAkhir } from "@/lib/rekening";
 import { catatAktivitas } from "@/lib/log";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 
-/**
- * Verifikasi rekening karyawan yang berubah (temuan tinjau T2 no. 4). Hanya pemegang hak SDM ubah, dan bukan pengguna
- * yang terakhir mengubah rekening itu. Sesudahnya pelunasan honor dan gaji untuk karyawan ini boleh lagi.
- */
 export async function verifikasiRekening(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("sdm.tulis");
   const id = String(dataFormulir.get("karyawanId") ?? "");

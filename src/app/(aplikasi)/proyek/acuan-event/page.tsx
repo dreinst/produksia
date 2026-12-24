@@ -7,15 +7,8 @@ import { punyaHak } from "@/lib/hakAkses";
 import { wajibHak } from "@/lib/otentikasi";
 import { lingkupPerusahaan, saringAksesPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
 
-/*
- * Acuan RAB per jenis event: pilih jenis dan satu RAB acara lama, lalu tabelnya disalin menjadi rancangan. Kelengkapan
- * NET dan catatan sumber tiap contoh, juga jumlah acuan ber-NET, hanya disusun untuk pemegang grade-event.kelola. Urutan
- * contohnya menurut jumlah barang, sama untuk semua peran, jadi tidak membocorkan kelengkapan NET.
- */
-
 const tanggal = (d: Date | null) => (d ? d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "Belum ada");
 
-/** "2026-04-23" atau "2026-12" menjadi "April 2026". */
 const teksBulan = (t: string) => new Date(`${t.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 
 export default async function HalamanAcuanEvent() {

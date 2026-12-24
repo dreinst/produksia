@@ -14,7 +14,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import TargetSkenario from "@/komponen/TargetSkenario";
 
 const rp = (n: { toString(): string }) => `Rp ${Number(n.toString()).toLocaleString("id-ID", {maximumFractionDigits:0})}`;
-/** Kolom pertama rata kiri, angka rata kanan tanpa terpotong; di HP tabelnya digeser ke samping. */
 const TABEL_ANGKA = "w-full text-sm [&_td]:whitespace-nowrap [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-right [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-right [&_th:first-child]:text-left";
 const bulanNama = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const namaBulan = (b: { tahun: number; bulan: number }) => `${bulanNama[b.bulan-1]} ${b.tahun}`;

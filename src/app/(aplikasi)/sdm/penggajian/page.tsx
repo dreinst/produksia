@@ -20,18 +20,15 @@ export default async function HalamanPenggajian({ searchParams }: { searchParams
   const bolehBuat = punyaHak(pengguna, "penggajian.buat");
   const bolehHapus = punyaHak(pengguna, "penggajian.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = penggajiannya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { bulan: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;
-  // Rekap absen (Honor Event selalu di DPRO): tampil untuk pengguna berakses DPRO dengan lingkup DPRO atau semua
   const rekap = await rekapAbsen(perusahaanId);
   const [total, daftar] = await Promise.all([
     db.penggajian.count({ where }),
     db.penggajian.findMany({
       where,
       include: { akunKas: true, proyek: { select: { kode: true } }, jurnal: { select: { nomor: true } }, jurnalPembalik: { select: { nomor: true } }, baris: { select: { id: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
-      // bulan, bukan kunci periode (perusahaan selain utama berakhiran @id); periode hanya pemecah seri
       orderBy: [{ bulan: "desc" }, { periode: "desc" }],
       skip: param.lewati,
       take: param.ambil,

@@ -10,8 +10,6 @@ import PesanLingkupArsip from "@/komponen/PesanLingkupArsip";
 
 export default async function HalamanPindahBarangBaru() {
   await wajibHak("pindah-barang.buat");
-  // Dokumen persediaan milik pemilik barang (P13): lingkup satu perusahaan = barang dan gudang miliknya (gudang bersama
-  // ikut); gabungan = semua, yang berpemilik diberi akhiran kode. Barang perusahaan arsip tidak ditawarkan (ditolak server).
   const lingkup = await lingkupPerusahaan();
   const p = lingkup.perusahaanId;
   const arsip = lingkupArsip(lingkup);
@@ -19,11 +17,9 @@ export default async function HalamanPindahBarangBaru() {
     db.gudang.findMany({ where: saringMilikAtauBersama(p), include: { perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } }),
     db.barang.findMany({ where: { jenis: "BARANG", ...(p ? { perusahaanId: p } : {}), perusahaan: { aktif: true } }, include: { perusahaan: { select: { kode: true } } }, orderBy: { kode: "asc" } }),
   ]);
-  // stok hanya untuk gudang dan barang yang ditawarkan, supaya angka perusahaan lain tidak ikut terkirim (tinjauan P16 R3)
   const daftarStok = await db.stokBarang.findMany({ where: { gudangId: { in: daftarGudang.map((g) => g.id) }, barangId: { in: daftarBarang.map((b) => b.id) } } });
   const akhiran = (milik: { kode: string } | null) => (!p && milik ? ` · ${milik.kode}` : "");
   const petaStok: Record<string, Record<string, number>> = {};
-  // tersedia untuk dipindah = stok dikurangi yang sedang dipinjam dari gudang itu
   const diLuar = await petaDiLuar(db, { barangIds: daftarBarang.map((b) => b.id) });
   for (const s of daftarStok) (petaStok[s.gudangId] ??= {})[s.barangId] = Number(s.jumlah) - Number(diLuar.get(kunciDiLuar(s.barangId, s.gudangId)) ?? 0);
 

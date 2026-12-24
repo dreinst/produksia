@@ -18,19 +18,6 @@ import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
 import type { Prisma } from "@/prisma-klien/client";
 import { mitraIndukDariNama } from "@/lib/mitra";
 
-/*
- * Aksi mitra proyek, Talangan Mitra, dan Pembayaran ke Mitra (D5 §3.9 sampai §3.11, §6.2). Jurnalnya dicatat
- * src/lib/jurnalMitra.ts: langsung di transaksi buat bila persetujuan mati, atau saat disetujui lewat BERKAS.
- *
- * Urutan kunci keuangan proyek (KONTRAK-TAMBAHAN, tinjauan P33 S1): baris dokumen, lalu Proyek (kunciBarisProyek,
- * FOR NO KEY UPDATE), lalu MitraProyek (kunciBarisMitra). Ubah daftar mitra mengunci proyek (total persen, urutan)
- * lalu mitra. Buat dokumen mitra hanya mengunci mitra (dokumennya belum ada, total persen tidak tersentuh). Tidak ada
- * jalur di sini yang menyisipkan baris ber-FK ke penawaran atau pesanan, jadi kunci dokumen sumber tidak diperlukan.
- *
- * Rute /proyek/{id}/keuangan dan halaman dokumen mitra dibuat paket halaman keuangan proyek. Sampai halaman Persetujuan
- * memuat dokumen mitra, aksi buat dokumen mitra tidak dipasang di UI (kontrak P35).
- */
-
 const MODUL = "bagi-hasil" as const;
 const PANJANG_NAMA_MITRA = 120;
 const PANJANG_URAIAN = 200;
@@ -41,11 +28,6 @@ type Tx = Prisma.TransactionClient;
 
 const ruteKeuangan = (proyekId: string) => `/proyek/${proyekId}/keuangan`;
 
-/**
- * Tujuan sesudah dokumen mitra dibuat (tinjauan P37 R2). Detail dokumen butuh hak lihat jenisnya, jadi pemegang hak buat
- * saja dikembalikan ke ringkasan proyek dengan pesan sukses (?tersimpan=), atau tetap di formulir (pesan sukses
- * FormulirAksi) bila ringkasan proyek pun tidak boleh dibuka.
- */
 function alihkanSesudahBuat(pengguna: PenggunaSesi, proyekId: string, hakLihat: Hak, detail: string, jenis: "talangan" | "bayar") {
   if (punyaHak(pengguna, hakLihat)) redirect(detail);
   if (punyaHak(pengguna, "proyek.lihat")) redirect(`/proyek/${proyekId}?tersimpan=${jenis}`);
@@ -68,7 +50,6 @@ const teks = (fd: FormData, k: string) => {
 const panjang = (s: string) => [...s].length;
 
 async function ambilProyek(proyekId: string) {
-  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1); mitra dan dokumen mitra ikut proyeknya
   return pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan");
 }
 
@@ -77,8 +58,6 @@ function bacaCatatan(fd: FormData): string | null {
   if (catatan && panjang(catatan) > PANJANG_CATATAN) throw new Error(`Catatan maksimal ${PANJANG_CATATAN} karakter`);
   return catatan;
 }
-
-// ---------- Mitra proyek (D5 §3.9) ----------
 
 type IsianMitra = { nama: string; mode: "PERSEN" | "NOMINAL"; nilai: Desimal; catatan: string | null };
 
@@ -94,7 +73,6 @@ function bacaIsianMitra(fd: FormData): IsianMitra {
   return { nama, mode, nilai, catatan: bacaCatatan(fd) };
 }
 
-/** Total persen mitra proyek ini (tanpa `kecuali`) ditambah nilai baru tidak boleh lebih dari 100%. Di bawah kunci proyek. */
 async function pastikanTotalPersen(tx: Tx, proyekId: string, isian: IsianMitra, kecuali?: string) {
   if (isian.mode !== "PERSEN") return;
   const lain = await tx.mitraProyek.aggregate({ where: { proyekId, mode: "PERSEN", ...(kecuali ? { id: { not: kecuali } } : {}) }, _sum: { nilai: true } });
@@ -113,7 +91,6 @@ export async function tambahMitraProyek(proyekId: string, dataFormulir: FormData
     await kunciBarisProyek(tx, proyek.id);
     await pastikanTotalPersen(tx, proyek.id, isian);
     const terakhir = await tx.mitraProyek.aggregate({ where: { proyekId: proyek.id }, _max: { urutan: true } });
-    // data induk Mitra: nama yang sama (huruf besar kecil dan spasi diabaikan) memakai mitra yang sudah ada
     const induk = await mitraIndukDariNama(tx, isian.nama);
     const mitra = await tx.mitraProyek.create({
       data: { proyekId: proyek.id, mitraIndukId: induk.id, nama: induk.nama, mode: isian.mode, nilai: isian.nilai, catatan: isian.catatan, urutan: (terakhir._max.urutan ?? 0) + 1 },
@@ -136,14 +113,12 @@ export async function tambahMitraProyekFormulir(proyekId: string, _sebelumnya: S
   return jalankanFormulir(() => tambahMitraProyek(proyekId, dataFormulir));
 }
 
-/** Mitra dibaca ulang di dalam transaksi sesudah kunci; harus milik proyek dari argumen terikat. */
 async function mitraDiProyek(tx: Tx, proyekId: string, mitraId: string) {
   const m = await tx.mitraProyek.findUnique({ where: { id: String(mitraId ?? "") }, select: { id: true, proyekId: true, nama: true, mode: true, nilai: true, urutan: true, catatan: true } });
   if (!m || m.proyekId !== proyekId) throw new Error("Mitra tidak ditemukan di proyek ini");
   return m;
 }
 
-/** Ubah nama, jenis bagian, nilai, dan catatan. Tetap boleh walau mitra sudah punya pembayaran (HKA). */
 export async function ubahMitraProyek(proyekId: string, mitraId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("bagi-hasil.ubah");
   const isian = bacaIsianMitra(dataFormulir);
@@ -174,10 +149,6 @@ export async function ubahMitraProyekFormulir(proyekId: string, mitraId: string,
   return jalankanFormulir(() => ubahMitraProyek(proyekId, mitraId, dataFormulir));
 }
 
-/**
- * Pindah urutan mitra satu langkah (naik/turun). Urutan nominal tetap menentukan siapa dibayar lebih dulu. Daftar
- * diurut ulang 1..n supaya urutan kembar (data lama) tetap bisa ditukar; baris mitra ditulis urut id.
- */
 export async function pindahUrutanMitra(proyekId: string, mitraId: string, arah: "naik" | "turun") {
   const pengguna = await wajibHakAksi("bagi-hasil.ubah");
   if (arah !== "naik" && arah !== "turun") throw new Error("Arah urutan tidak dikenal");
@@ -215,13 +186,11 @@ export async function pindahUrutanMitraFormulir(proyekId: string, mitraId: strin
   return jalankanFormulir(() => pindahUrutanMitra(proyekId, mitraId, arah));
 }
 
-/** Hapus mitra yang belum punya dokumen (status apa pun). Pembayaran dicek lebih dulu, lalu talangan (D5 §3.9). */
 export async function hapusMitraProyek(proyekId: string, mitraId: string) {
   const pengguna = await wajibHakAksi("bagi-hasil.hapus");
   const proyek = await ambilProyek(proyekId);
   await db.$transaction(async (tx) => {
     await kunciBarisProyek(tx, proyek.id);
-    // DELETE butuh FOR UPDATE; diambil langsung supaya sisipan dokumen baru (KEY SHARE) menunggu sampai hapus selesai
     await tx.$queryRaw`SELECT 1 FROM "MitraProyek" WHERE "id" = ${String(mitraId ?? "")} FOR UPDATE`;
     const mitra = await mitraDiProyek(tx, proyek.id, mitraId);
     const bayar = await tx.pembayaranMitra.findMany({ where: { mitraId: mitra.id }, select: { nomor: true }, orderBy: { nomor: "asc" } });
@@ -247,9 +216,6 @@ export async function hapusMitraProyekFormulir(proyekId: string, mitraId: string
   return jalankanFormulir(() => hapusMitraProyek(proyekId, mitraId));
 }
 
-// ---------- Dokumen mitra (D5 §3.10, §3.11) ----------
-
-/** Tanggal formulir: kosong = hari ini, siang hari supaya tidak bergeser hari, tidak boleh di masa depan. */
 function bacaTanggal(fd: FormData): Date {
   const t = teks(fd, "tanggal");
   const tanggal = t ? new Date(`${t}T12:00:00`) : new Date();
@@ -266,7 +232,6 @@ function bacaJumlah(fd: FormData): Desimal {
   return jumlah;
 }
 
-/** Mitra wajib dipilih dan milik proyek ini (pemeriksaan awal, diulang di transaksi sesudah kunci). */
 async function pastikanMitraAwal(proyekId: string, fd: FormData) {
   const mitraId = teks(fd, "mitraId");
   if (!mitraId) throw new Error("Mitra wajib dipilih");
@@ -275,10 +240,6 @@ async function pastikanMitraAwal(proyekId: string, fd: FormData) {
   return mitraId;
 }
 
-/**
- * Talangan Mitra: biaya proyek yang dibayar mitra dengan uangnya sendiri (D5 §3.10). Perusahaan = perusahaan proyek.
- * Persetujuan mati: langsung DISETUJUI dan jurnal JU-TLM di transaksi yang sama. Menyala: DRAFT tanpa jurnal.
- */
 export async function buatTalanganMitra(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("talangan-mitra.buat");
   const proyek = await ambilProyek(proyekId);
@@ -334,10 +295,6 @@ export async function buatTalanganMitraFormulir(proyekId: string, _sebelumnya: S
   return jalankanFormulir(() => buatTalanganMitra(proyekId, dataFormulir));
 }
 
-/**
- * Pembayaran ke Mitra (D5 §3.11). MODAL dibatasi sisa modal mitra: dicek di transaksi buat di bawah kunci baris mitra
- * (draf yang belum ditolak ikut memesan sisa), lalu dicek ulang saat posting. LABA tidak dibatasi.
- */
 export async function buatPembayaranMitra(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pembayaran-mitra.buat");
   const proyek = await ambilProyek(proyekId);
@@ -357,7 +314,6 @@ export async function buatPembayaranMitra(proyekId: string, dataFormulir: FormDa
   const perluPersetujuan = await persetujuanWajib(db);
 
   const dok = await db.$transaction(async (tx) => {
-    // sisaModalMitra dengan kunci mengunci baris mitra; LABA cukup kunciBarisMitra (urutan kunci sama)
     if (jenis === "MODAL") {
       const sisa = await sisaModalMitra(tx, mitraId, { hanyaDisetujui: false, kunci: true });
       const mitraCek = await mitraDiProyek(tx, proyek.id, mitraId);

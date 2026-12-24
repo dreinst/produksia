@@ -3,24 +3,13 @@ import { D, jumlahkan, uang, type Desimal } from "@/lib/uang";
 import { ZONA_WAKTU, akarDari, keturunanDari, type AkunSaldo } from "@/lib/laporan";
 import { ambilPengaturanPerusahaan, type PengaturanPajak } from "@/lib/pengaturanPerusahaan";
 
-/*
- * Ringkasan pajak per bulan. Omzet usaha (dasar PPh Final 0,5%, PP 55/2022 Pasal 60: "sebelum dikurangi potongan penjualan")
- * dibaca dari BUKU BESAR: semua akun jenis PENDAPATAN kecuali kelompok Diskon Penjualan (kontra) dan kelompok
- * Pendapatan Lain-lain (bunga bank, laba pelepasan aset: sudah kena pajak final sendiri / bukan penghasilan usaha).
- * Dengan begitu pendapatan yang dicatat lewat Kas Masuk atau jurnal umum (tanpa faktur) tetap ikut omzet, dan diskon
- * tidak mengurangi omzet. `omzetFaktur` = bagian dari dokumen (Σ bruto faktur − retur), `omzetLain` = sisanya.
- * PPN keluaran/masukan (bila PKP) dan PPh 23 tetap dari dokumen. Dipakai halaman Pajak & SPT dan aksi catatPphFinal.
- */
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export type PajakBulan = {
-  periode: string; // YYYY-MM
+  periode: string;
   bulan: number;
-  /** omzet bruto usaha (buku besar), dasar PPh Final */
   omzet: Desimal;
-  /** bagian omzet yang berasal dari faktur penjualan − retur (bruto sebelum diskon) */
   omzetFaktur: Desimal;
-  /** omzet di luar faktur: kas masuk / jurnal umum langsung ke akun pendapatan usaha */
   omzetLain: Desimal;
   ppnKeluaran: Desimal;
   ppnMasukan: Desimal;
@@ -28,10 +17,6 @@ export type PajakBulan = {
   pph23DipotongKlien: Desimal;
   pph23KitaPotong: Desimal;
   pphFinal: Desimal;
-  /**
-   * PPh Final yang sudah dicatat untuk periode itu. Tanpa perusahaan (gabungan) satu periode bisa punya catatan di
-   * beberapa perusahaan: jumlah dan omzet dijumlah, id = catatan pertama, nomorJurnal hanya bila catatannya tunggal.
-   */
   tercatat: { id: string; jumlah: Desimal; omzet: Desimal; tarifPersen: Desimal; nomorJurnal: string | null; jumlahCatatan: number } | null;
 };
 export type RingkasanPajak = {
@@ -50,15 +35,10 @@ export function hitungPphFinal(omzet: Desimal, tarifPersen: Desimal): Desimal {
   return omzet.lte(0) ? D(0) : uang(omzet.mul(tarifPersen).div(100));
 }
 
-/**
- * `perusahaanId` diisi: dokumen, catatan PPh Final, dan omzet buku besar hanya milik perusahaan itu (D1 §4.7).
- * Kosong: semua perusahaan (perilaku lama).
- */
 export async function ringkasanPajak(klien: Klien, tahun: number, tarifPphFinal: Desimal, perusahaanId?: string | null): Promise<RingkasanPajak> {
   const dari = new Date(tahun, 0, 1), sampai = new Date(tahun, 11, 31, 23, 59, 59, 999);
   const milik = perusahaanId ? { perusahaanId } : {};
   const rentang = { tanggal: { gte: dari, lte: sampai }, ...milik };
-  // Faktur yang belum disetujui belum menjadi penyerahan di buku besar, jadi PPN & DPP-nya belum dihitung
   const rentangDisetujui = { ...rentang, statusPersetujuan: "DISETUJUI" as const };
   const [fj, rj, fb, rb, trm, byr, tercatat, pemetaan, daftarAkun, agregat] = await Promise.all([
     klien.fakturPenjualan.findMany({ where: rentangDisetujui, select: { tanggal: true, dpp: true, diskon: true, ppn: true } }),
@@ -70,7 +50,6 @@ export async function ringkasanPajak(klien: Klien, tahun: number, tarifPphFinal:
     klien.pphFinalBulanan.findMany({ where: { periode: { startsWith: `${tahun}-` }, ...milik }, include: { jurnal: { select: { nomor: true } } }, orderBy: { id: "asc" } }),
     klien.pemetaanAkun.findUnique({ where: { id: "default" } }),
     klien.akun.findMany({ where: { jenis: "PENDAPATAN" }, select: { id: true, kode: true, nama: true, jenis: true, kelompok: true, indukId: true } }),
-    // Σ per akun pendapatan per bulan (zona waktu usaha), tanpa jurnal penutup
     klien.$queryRaw<{ akunId: string; bulan: number; debit: Desimal; kredit: Desimal }[]>`
       SELECT bj."akunId",
              EXTRACT(MONTH FROM ((j."tanggal" AT TIME ZONE 'UTC') AT TIME ZONE ${ZONA_WAKTU}))::int AS bulan,
@@ -137,19 +116,11 @@ export async function ringkasanPajak(klien: Klien, tahun: number, tarifPphFinal:
 export type PajakPerusahaan = { perusahaan: { id: string; kode: string; nama: string; aktif: boolean }; pengaturan: PengaturanPajak; ringkasan: RingkasanPajak };
 export type RingkasanPajakGabungan = {
   tahun: number;
-  /** semua perusahaan (termasuk yang diarsipkan), urut menurut urutan lalu nama */
   perPerusahaan: PajakPerusahaan[];
-  /** penjumlahan per perusahaan; pphFinal = Σ PPh Final tiap perusahaan */
   total: RingkasanPajak["total"];
   totalPphFinalTercatat: Desimal;
 };
 
-/**
- * Ringkasan pajak gabungan (D1 §4.7, perbaikan tinjauan P10 butir 4). Tiap perusahaan wajib pajak sendiri, jadi
- * ringkasannya dihitung per perusahaan dengan pengaturan dan tarif PPh Final perusahaan itu. Omzet, PPN, dan PPh 23
- * gabungan sama dengan penjumlahan biasa, tetapi PPh Final gabungan = jumlah PPh Final per perusahaan, bukan tarif x
- * omzet gabungan: omzet negatif (retur) satu perusahaan tidak mengurangi PPh Final perusahaan lain.
- */
 export async function ringkasanPajakGabungan(klien: Klien, tahun: number): Promise<RingkasanPajakGabungan> {
   const daftar = await klien.perusahaan.findMany({ select: { id: true, kode: true, nama: true, aktif: true }, orderBy: [{ urutan: "asc" }, { nama: "asc" }] });
   const perPerusahaan = await Promise.all(
@@ -167,11 +138,6 @@ export async function ringkasanPajakGabungan(klien: Klien, tahun: number): Promi
   };
 }
 
-/**
- * Benar bila ringkasan setahun punya angka atau catatan PPh Final (dipakai halaman Pajak gabungan untuk memilih
- * perusahaan). Angka per bulan ikut diperiksa: omzet +X di satu bulan dan -X di bulan lain membuat total setahun nol,
- * tetapi PPh Final bulan positif tetap ada dan ikut dijumlah di kartu gabungan.
- */
 export function adaAngkaPajak(r: RingkasanPajak): boolean {
   const t = r.total;
   return (

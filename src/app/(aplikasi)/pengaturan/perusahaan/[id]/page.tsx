@@ -10,10 +10,6 @@ import FormPerusahaan, { nilaiAkunPajak } from "@/komponen/FormPerusahaan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/**
- * Ubah satu perusahaan (D1 §7.2): identitas, kontak, rekening cetak, penanda tangan, dan pajak. Untuk utama, isian
- * nama, pajak, dan akun pajak sama dengan halaman Perusahaan & Pajak lama dan tetap tersimpan di baris "default".
- */
 export default async function HalamanUbahPerusahaan({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("pengaturan.tulis");
   const { id } = await params;
@@ -22,17 +18,13 @@ export default async function HalamanUbahPerusahaan({ params }: { params: Promis
   const utama = id === PERUSAHAAN_UTAMA;
   const [pengaturan, semuaAkun, tanpaPengaturan] = await Promise.all([
     ambilPengaturanPerusahaan(db, id),
-    // akun pajak milik perusahaan ini atau bersama; akun perusahaan lain ditolak saat simpan
     db.akun.findMany({
       where: { kelompok: false, jenis: { in: ["ASET", "KEWAJIBAN", "BEBAN"] }, ...saringMilikAtauBersama(id) },
       orderBy: { kode: "asc" },
       select: { id: true, kode: true, nama: true, jenis: true, perusahaanId: true },
     }),
-    // perusahaan lain (termasuk arsip) yang masih memakai baris "default"; aturannya sama dengan pastikanAkunPajakSah
     utama ? db.perusahaan.count({ where: { id: { not: PERUSAHAAN_UTAMA }, pengaturan: { is: null } } }) : Promise.resolve(0),
   ]);
-  // Selama baris "default" masih dipakai perusahaan lain, server menolak akun milik utama sebagai akun pajak utama.
-  // Pilihan dibatasi ke akun bersama ditambah akun yang sedang tersimpan (tinjauan P19 temuan 3).
   const hanyaBersama = utama && tanpaPengaturan > 0;
   const idTersimpan = new Set<string | null>([
     pengaturan.akunPpnKeluaranId,
@@ -80,7 +72,6 @@ export default async function HalamanUbahPerusahaan({ params }: { params: Promis
         }
         nilai={{
           ...perusahaan,
-          // utama: nama dari baris pengaturan "default", sama dengan kartu bilah samping dan halaman lama
           nama: utama ? pengaturan.nama : perusahaan.nama,
           pkp: pengaturan.pkp,
           tarifPpnPersen: Number(pengaturan.tarifPpnPersen),
@@ -90,7 +81,6 @@ export default async function HalamanUbahPerusahaan({ params }: { params: Promis
         }}
       />
 
-      {/* tautan pengaturan cetak lain ditambahkan paket pemiliknya (P32, P44) saat halamannya ada */}
       <div className="kartu space-y-2">
         <h2 className="judul-kartu">Dokumen cetak</h2>
         <ul className="text-sm space-y-1">

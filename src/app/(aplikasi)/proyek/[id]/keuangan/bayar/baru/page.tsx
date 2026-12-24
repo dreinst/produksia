@@ -16,12 +16,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { BidangPerusahaanProyek, PesanPerusahaanDiarsipkan } from "@/komponen/proyek/PerusahaanDokumenMitra";
 import IsianBayarMitra, { type MitraIsianBayar } from "@/komponen/proyek/IsianBayarMitra";
 
-/*
- * Formulir Pembayaran ke Mitra (D5 §7.2): pengembalian modal atau bagi laba. Angka hak dan terutang mitra (nilai bawaan
- * jenis dan jumlah) hanya dimuat untuk pemegang bagi-hasil.lihat; tanpa hak itu isian tetap bisa dipakai tanpa nilai
- * bawaan. Akun kas/bank disaring perusahaan proyek. Aksi buatPembayaranMitra memvalidasi ulang semuanya.
- */
-
 export default async function HalamanBayarMitraBaru({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("pembayaran-mitra.buat");
   const { id } = await params;
@@ -32,7 +26,6 @@ export default async function HalamanBayarMitraBaru({ params, searchParams }: { 
   const jejak = [{ label: "Keuangan Proyek", href: keuangan ? "/proyek/keuangan" : undefined }, { label: proyek.kode, href: keuangan ?? undefined }, { label: "Bayar mitra" }];
   const daftarMitra = await db.mitraProyek.findMany({ where: { proyekId: proyek.id }, orderBy: [{ urutan: "asc" }, { dibuatPada: "asc" }, { id: "asc" }], select: { id: true, nama: true } });
 
-  // tinjauan P37 S2: perusahaan proyek yang diarsipkan tidak menerima dokumen mitra baru, jadi formulir tidak dijalankan
   if (!proyek.perusahaan.aktif)
     return (
       <div className="space-y-6">
@@ -62,8 +55,6 @@ export default async function HalamanBayarMitraBaru({ params, searchParams }: { 
   const bh = lihatBagi ? (await ringkasanKeuanganProyek(db, proyek.id, { denganBagiHasil: true }))?.bagiHasil ?? null : null;
   const angka = new Map((bh?.mitra ?? []).map((m) => [m.id, m]));
   const n = (v: { toString(): string }) => Number(v.toString());
-  // tinjauan P37 S1: sisa modal sama dengan batas server buatPembayaranMitra (draf dan pengajuan MODAL yang belum ditolak
-  // ikut memesan sisa), tanpa kunci karena halaman hanya membaca
   const sisaServer = new Map<string, number>();
   const adaDraf = new Set<string>();
   if (bh) {

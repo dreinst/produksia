@@ -15,16 +15,10 @@ import { D } from "@/lib/uang";
 
 const HALAMAN = "/rekonsiliasi/kas-bank";
 
-/*
- * Kepemilikan perusahaan (temuan tinjau T1 no. 1): mutasi bank ikut akun kas/bank-nya. Akun milik perusahaan di luar
- * AksesPerusahaan pengguna diperlakukan seperti tidak ada. Akun bersama boleh, tetapi baris jurnal yang disentuh
- * (dicocokkan atau dilepas) harus milik perusahaan yang boleh diakses.
- */
 async function akunTerakses(akunId: string, pesan: string) {
   return pastikanTerakses(await db.akun.findUnique({ where: { id: akunId }, select: { id: true, kode: true, kasBank: true, perusahaanId: true } }), pesan);
 }
 
-/** true bila baris jurnal (lewat jurnalnya) milik perusahaan yang boleh diakses; null (tidak ada pasangan) selalu boleh. */
 async function barisJurnalTerakses(barisJurnalId: string | null): Promise<boolean> {
   if (!barisJurnalId) return true;
   const b = await db.barisJurnal.findUnique({ where: { id: barisJurnalId }, select: { jurnal: { select: { perusahaanId: true } } } });
@@ -35,7 +29,6 @@ async function catat(pengguna: { id: string; nama: string }, aksi: string, nomor
   await db.logAktivitas.create({ data: { penggunaId: pengguna.id === "skrip-uji" ? null : pengguna.id, penggunaNama: pengguna.nama, aksi, jenis: "Rekonsiliasi", nomor, keterangan } });
 }
 
-/** Tahap 1 impor: baca berkas → hasil baca (dipakai halaman pratinjau). */
 export async function pratinjauMutasi(dataFormulir: FormData) {
   await wajibHakAksi("rekonsiliasi.tulis");
   const berkas = dataFormulir.get("berkas");
@@ -55,7 +48,6 @@ export async function pratinjauMutasi(dataFormulir: FormData) {
   return { nama, hasil: bacaMutasi(isi, nama, manual, bacaSudutPandang(dataFormulir)), isi };
 }
 
-/** Tahap 2 impor: simpan baris terbaca ke MutasiBank; baris yang sidiknya sudah ada dilewati. */
 export async function imporMutasi(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const akunId = String(dataFormulir.get("akunId") ?? "");
@@ -85,17 +77,12 @@ export async function imporMutasi(dataFormulir: FormData) {
   return { baru, ganda, diabaikan: hasil.diabaikan.length };
 }
 
-/**
- * Pencocokan otomatis: mutasi yang belum dicocokkan dipasangkan dengan baris jurnal akun yang sama,
- * nominal & arah sama (masuk = debit kas, keluar = kredit kas), tanggal selisih ≤ toleransi hari, belum dipakai.
- */
 export async function cocokkanOtomatis(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const toleransi = Math.min(Math.max(Number(dataFormulir.get("toleransiHari") ?? 3), 0), 31);
   if (!akunId) throw new Error("Akun kas/bank wajib dipilih");
   await akunTerakses(akunId, "Akun kas/bank tidak ditemukan");
-  // akun bersama: hanya jurnal perusahaan yang boleh diakses yang jadi calon pasangan
   const saringJurnal = await saringAksesPerusahaan();
   const [mutasi, baris] = await Promise.all([
     db.mutasiBank.findMany({ where: { akunId, barisJurnalId: null }, orderBy: { tanggal: "asc" } }),
@@ -114,7 +101,6 @@ export async function cocokkanOtomatis(dataFormulir: FormData) {
     const pilih = kandidat[0];
     if (!pilih) continue;
     terpakai.add(pilih.id);
-    // tanggal buku ≠ tanggal rekening → cocok tapi perlu dicek orang (checkbox "Perlu perhatian")
     const bedaTanggal = pilih.jurnal.tanggal.toDateString() !== m.tanggal.toDateString();
     await db.$transaction([
       db.mutasiBank.update({ where: { id: m.id }, data: { barisJurnalId: pilih.id, perluPerhatian: bedaTanggal, dikonfirmasiPada: null } }),
@@ -128,7 +114,6 @@ export async function cocokkanOtomatis(dataFormulir: FormData) {
   return { cocok, perhatian, sisa: mutasi.length - cocok };
 }
 
-/** Menyimpan centang "sudah dicek" untuk mutasi yang perlu perhatian (cocok otomatis tapi beda tanggal). */
 export async function konfirmasiPerhatian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const akunId = String(dataFormulir.get("akunId") ?? "");
@@ -146,7 +131,6 @@ export async function konfirmasiPerhatian(dataFormulir: FormData) {
   revalidatePath(HALAMAN);
 }
 
-/** Pencocokan manual satu mutasi ↔ satu baris jurnal (nominal & arah harus sama). */
 export async function cocokkanManual(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const mutasiId = String(dataFormulir.get("mutasiId") ?? "");
@@ -173,7 +157,6 @@ export async function cocokkanManual(dataFormulir: FormData) {
   revalidatePath(HALAMAN);
 }
 
-/** Melepas pencocokan satu mutasi. */
 export async function lepasCocok(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const mutasiId = String(dataFormulir.get("mutasiId") ?? "");
@@ -189,7 +172,6 @@ export async function lepasCocok(dataFormulir: FormData) {
   revalidatePath(HALAMAN);
 }
 
-/** Menghapus mutasi impor (mis. salah berkas); pencocokannya ikut dilepas. */
 export async function hapusMutasi(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("rekonsiliasi.tulis");
   const akunId = String(dataFormulir.get("akunId") ?? "");
@@ -197,7 +179,6 @@ export async function hapusMutasi(dataFormulir: FormData) {
   if (!akunId || !berkas) throw new Error("Akun dan nama berkas wajib");
   await akunTerakses(akunId, "Akun kas/bank tidak ditemukan");
   const daftar = await db.mutasiBank.findMany({ where: { akunId, berkas }, select: { id: true, barisJurnalId: true } });
-  // pencocokan dengan jurnal perusahaan lain (akun bersama) tidak boleh dilepas pengguna ini
   for (const d of daftar) if (!(await barisJurnalTerakses(d.barisJurnalId))) throw new Error("Mutasi tidak ditemukan");
   await db.$transaction([
     db.barisJurnal.updateMany({ where: { id: { in: daftar.map((d) => d.barisJurnalId).filter((x): x is string => !!x) } }, data: { rekonsiliasiPada: null } }),
@@ -228,7 +209,6 @@ export async function konfirmasiPerhatianFormulir(_sebelumnya: StatusFormulir, d
   return jalankanFormulir(() => konfirmasiPerhatian(dataFormulir));
 }
 
-/** Hasil pratinjau yang aman dikirim ke komponen klien (tanpa Decimal). */
 export type StatusPratinjau = StatusFormulir & {
   pratinjau?: {
     nama: string;

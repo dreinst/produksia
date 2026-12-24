@@ -32,13 +32,9 @@ type Terbaru = {
 
 export default async function Beranda({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibMasuk();
-  // Gudang murni input/output stok; Beranda (ringkasan keuangan) di luar fokusnya (permintaan pemilik).
   if (pengguna.peran === "GUDANG") redirect("/data-induk/barang");
-  // Kru/Guest cuma punya hak Peminjaman Barang; Beranda tidak berguna baginya dan haknya tidak cukup untuk memuat data di halaman ini.
   if (pengguna.peran === "KRU" || pengguna.peran === "GUEST") redirect("/persediaan/peminjaman");
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
-  // Beranda per tab (D7 §3.5): tab ditentukan hak. Tab keuangan hanya bagi pemegang beranda-keuangan.lihat
-  // (bawaan Admin, Kasir, Pemilik, Superadmin). Tab lain kembali lebih awal, sebelum kueri keuangan dijalankan.
   const daftarTab = tabBeranda(pengguna);
   const tab = pilihTab(daftarTab, (await searchParams).tab);
   if (tab === null) return <BerandaKosong pengguna={pengguna} />;
@@ -46,8 +42,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const now = new Date();
   const labelPeriode = now.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
 
-  // Lingkup perusahaan (D1 §3.2): gabungan = angka persis seperti sebelum multi perusahaan;
-  // satu perusahaan = dokumen, jurnal, stok, dan akun kas disaring perusahaanId.
   const lingkup = await lingkupPerusahaan();
   const lingkupId = lingkup.perusahaanId;
   const gabungan = lingkupId === null;
@@ -72,14 +66,11 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     pembayaranTerbaru,
   } = await muatDataBerandaKeuangan(lingkupId, now);
 
-  // Kartu Integritas & Sinkronisasi tidak lagi di Dashboard (tahap 1 butir 6); pemeriksaannya tetap di
-  // Pengaturan > Perusahaan > Integritas (/pengaturan/perusahaan/integritas).
   const [pengaturan, permintaanLupa] = await Promise.all([
     ambilPengaturanPerusahaan(db),
     boleh("pengguna.kelola") ? db.permintaanAturUlang.count({ where: { status: { in: ["MENUNGGU", "TAUTAN"] } } }) : Promise.resolve(0),
   ]);
 
-  // ---- KPI 1: Piutang ----
   const barisPiutang = fakturJualBelumLunas.map((i) => ({
     sisa: Number(i.total) - Number(i.uangMuka) - i.penerimaan.reduce((s, r) => s + Number(r.jumlah) + Number(r.potonganPajak), 0) - i.retur.reduce((s, r) => s + Number(r.total), 0),
     overdue: !!i.jatuhTempo && i.jatuhTempo < now,
@@ -87,7 +78,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const ar = barisPiutang.reduce((s, r) => s + r.sisa, 0);
   const piutangLewatTempo = barisPiutang.filter((r) => r.overdue).reduce((s, r) => s + r.sisa, 0);
 
-  // ---- KPI 2: Utang ----
   const barisUtang = fakturBeliBelumLunas.map((i) => ({
     sisa: Number(i.total) - i.pembayaran.reduce((s, p) => s + Number(p.jumlah) + Number(p.potonganPajak), 0) - i.retur.reduce((s, r) => s + Number(r.total), 0),
     overdue: !!i.jatuhTempo && i.jatuhTempo < now,
@@ -95,21 +85,16 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const ap = barisUtang.reduce((s, r) => s + r.sisa, 0);
   const jumlahUtangLewatTempo = barisUtang.filter((r) => r.overdue).length;
 
-  // ---- Saldo per akun & KPI 3: Kas & Bank (akun ASET bernama kas/bank) ----
   const jumlahPerAkun = new Map(agregatAkun.map((g) => [g.akunId, { debit: Number(g._sum.debit ?? 0), kredit: Number(g._sum.kredit ?? 0) }]));
   const saldoAkun = daftarAkun.map((a) => {
     const { debit, kredit } = jumlahPerAkun.get(a.id) ?? { debit: 0, kredit: 0 };
     return { ...a, debit, kredit, balance: NORMAL_DEBIT.has(a.jenis) ? debit - kredit : kredit - debit };
   });
-  // akun bertanda kas/bank; kalau belum ada yang ditandai, tebak dari nama
-  // dalam lingkup satu perusahaan hanya akun kas milik perusahaan itu atau bersama
   const bertanda = saldoAkun.filter((a) => a.kasBank && !a.kelompok && akunDalamLingkup(a, lingkupId));
   const akunKas = bertanda.length > 0 ? bertanda : saldoAkun.filter((a) => a.jenis === "ASET" && !a.kelompok && akunDalamLingkup(a, lingkupId) && /\b(kas|bank)\b/i.test(a.nama));
   const kas = akunKas.reduce((s, a) => s + a.balance, 0);
-  // rincian kartu: di lingkup satu perusahaan rekening milik perusahaan itu tampil lebih dulu
   const akunKasTampil = urutkanAkunKas(akunKas, lingkupId);
 
-  // ---- KPI 4: Persediaan ----
   const nilaiPersediaan = daftarStok.reduce((s, st) => s + Number(st.jumlah) * Number(st.barang.hargaBeli), 0);
   const diBawahMinimum = daftarStok.filter((st) => Number(st.barang.stokMinimum) > 0 && Number(st.jumlah) < Number(st.barang.stokMinimum));
   const perGudang = Object.values(
@@ -123,32 +108,27 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     .sort((a, b) => b.nilai - a.nilai)
     .slice(0, 2);
 
-  // ---- Neraca saldo cepat ----
   const totalDebit = saldoAkun.reduce((s, a) => s + a.debit, 0);
   const totalKredit = saldoAkun.reduce((s, a) => s + a.kredit, 0);
   const jumlahJenis = (t: string) => saldoAkun.filter((a) => a.jenis === t).reduce((s, a) => s + a.balance, 0);
   const labaBerjalan = jumlahJenis("PENDAPATAN") - jumlahJenis("BEBAN");
   const seimbang = Math.abs(totalDebit - totalKredit) < 0.005;
 
-  // ---- Alur dokumen ----
   const totalPenawaran = penawaranDraf.reduce((s, q) => s + Number(q.total), 0);
   const totalPesanan = pesananAktif.reduce((s, o) => s + Number(o.total), 0);
   const totalPenerimaan = penerimaanBulanIni.reduce((s, r) => s + Number(r.jumlah), 0);
 
-  // ---- Peringatan stok: rasio jumlah / min terendah ----
   const peringatan = daftarStok
     .filter((st) => Number(st.barang.stokMinimum) > 0)
     .map((st) => ({ st, ratio: Number(st.jumlah) / Number(st.barang.stokMinimum) }))
     .sort((a, b) => a.ratio - b.ratio)
     .slice(0, 3);
 
-  // ---- Penyusutan bulan ini ----
   const kunciPeriode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const periode = new Date(`${kunciPeriode}-01T00:00:00.000Z`);
   const penyusutanBulanan = daftarAset.reduce((s, a) => s + (Number(a.hargaPerolehan) - Number(a.nilaiSisa)) / a.umurBulan, 0);
   const penyusutanTercatat = daftarAset.length > 0 && daftarAset.every((a) => a.penyusutan.some((d) => d.periode.getTime() === periode.getTime()));
 
-  // ---- Transaksi terbaru (gabungan) ----
   const terbaru: Terbaru[] = [
     ...fakturTerbaru.map((d) => ({
       nomor: d.nomor, tanggal: d.tanggal, siapa: d.pelanggan.nama, jumlah: Number(d.total), status: d.status, perusahaan: d.perusahaan,
@@ -197,7 +177,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           <Link href="/pengaturan/pengguna" className="tombol tombol-kecil tombol-utama">Buka Pengguna</Link>
         </div>
       )}
-      {/* Hero */}
       <div className="kartu space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -244,7 +223,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         </div>
       </div>
 
-      {/* Ringkasan angka */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <Ringkasan
           judul="Piutang Usaha"
@@ -289,7 +267,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         />
       </div>
 
-      {/* Alur dokumen */}
       <div className="kartu">
         <div className="kepala-kartu">
           <div>
@@ -325,7 +302,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 daftarBarang-awal">
-        {/* Kiri */}
         <div className="lg:col-span-8 space-y-7">
           <div className="kartu kartu-tabel">
             <div className="kepala-kartu">
@@ -431,7 +407,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           </div>
         </div>
 
-        {/* Kanan */}
         <div className="lg:col-span-4 space-y-7">
           <div className="kartu space-y-4">
             <div className="flex items-center justify-between">

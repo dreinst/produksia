@@ -19,10 +19,6 @@ type Butir = {
 
 const JEDA_MUAT_MS = 120_000;
 
-/**
- * Lonceng notifikasi di bilah atas (D7 §7.5). Data dari GET /api/notifikasi: saat dipasang, saat panel dibuka,
- * tiap 2 menit selama tab terlihat, dan saat tab kembali terlihat. Galat muat diabaikan diam-diam.
- */
 export default function LoncengNotifikasi() {
   const router = useRouter();
   const refPanel = useRef<HTMLDetailsElement>(null);
@@ -38,12 +34,10 @@ export default function LoncengNotifikasi() {
       setBelumDibaca(data.belumDibaca);
       setDaftar(data.terbaru);
     } catch {
-      // jaringan putus atau server sibuk: coba lagi pada putaran berikutnya
     }
   }, []);
 
   useEffect(() => {
-    // muat pertama ditunda ke putaran berikutnya supaya setState tidak terjadi langsung di dalam efek
     const awal = window.setTimeout(() => void muat(), 0);
     const selang = window.setInterval(() => {
       if (document.visibilityState === "visible") void muat();
@@ -80,7 +74,6 @@ export default function LoncengNotifikasi() {
     try {
       await tandaiSemuaNotifikasiDibaca();
     } catch {
-      // diabaikan; daftar dimuat ulang di bawah
     }
     await muat();
     router.refresh();

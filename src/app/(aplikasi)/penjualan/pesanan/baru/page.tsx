@@ -9,7 +9,6 @@ export default async function HalamanPesananPenjualanBaru({ searchParams }: { se
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
   const [lingkup, perusahaanAktif] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses()]);
-  // lingkup satu perusahaan aktif = perusahaan itu; gabungan dan lingkup arsip memilih perusahaan penerbit (D2 §7.1)
   const p = perusahaanFormulir(lingkup);
   const terpilih = perusahaanAktif.find((x) => x.id === (p ?? pilihan)) ?? null;
 
@@ -30,7 +29,6 @@ export default async function HalamanPesananPenjualanBaru({ searchParams }: { se
         jenis="pesanan"
         aksi={buatPesananFormulir}
         perusahaan={terpilih}
-        // pola formulir akar halaman lama (KONTRAK-TAMBAHAN): utama hanya isian tersembunyi
         tampilPerusahaan={p === PERUSAHAAN_UTAMA ? "tersembunyi" : p ? "bacaSaja" : { gantiHref: "/penjualan/pesanan/baru" }}
         opsi={opsi}
         bolehNego={punyaHak(pengguna, "harga.nego")}

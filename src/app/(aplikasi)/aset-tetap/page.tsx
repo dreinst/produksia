@@ -17,7 +17,6 @@ export default async function HalamanAsetTetap({ searchParams }: { searchParams:
   const bolehLepas = boleh("pelepasan-aset.buat");
   const bolehHapusLepas = boleh("pelepasan-aset.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = asetnya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ kode: cocokTeks(param.q) }, { nama: cocokTeks(param.q) }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;

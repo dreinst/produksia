@@ -12,7 +12,6 @@ import Ikon from "@/komponen/ui/Ikon";
 
 type Pilihan = { id: string; kode: string; nama: string; perusahaanId: string | null };
 
-/** Pilihan dikelompokkan: "Bersama" (tanpa pemilik) lalu satu kelompok per perusahaan (kode). Kelompok kosong dibuang. */
 function kelompokkan(daftar: Pilihan[], perusahaan: RingkasPerusahaan[]) {
   const kelompok = [{ label: "Bersama", isi: daftar.filter((x) => x.perusahaanId === null) }, ...perusahaan.map((p) => ({ label: p.kode, isi: daftar.filter((x) => x.perusahaanId === p.id) }))];
   return kelompok.filter((k) => k.isi.length > 0);
@@ -40,29 +39,20 @@ function PilihBerkelompok({ id, label, wajib, kosong, kelompok, petunjuk }: { id
   );
 }
 
-/**
- * Formulir Transaksi Antar Perusahaan (D1 §7.2). Pemberi mengikuti pola dokumen akar (KolomPerusahaan: baca saja di
- * lingkup satu perusahaan, pilihan wajib di gabungan). Penerima selalu pilihan wajib (KolomPerusahaan selaluPilih,
- * kontrak P24) tanpa bawaan, supaya tidak sama dengan pemberi. Akun dan event dikelompokkan per perusahaan; server
- * memeriksa pemiliknya terhadap perusahaan yang dipilih.
- */
 export default async function HalamanAntarPerusahaanBaru() {
   const pengguna = await wajibHak("antar-perusahaan.buat");
   const lingkup = await lingkupPerusahaan();
-  // lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4)
   const pf = perusahaanFormulir(lingkup);
   const [semuaPerusahaan, akun, proyek, akunAp] = await Promise.all([
     daftarPerusahaan(true),
     db.akun.findMany({ where: { kelompok: false }, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, perusahaanId: true } }),
     db.proyek.findMany({ where: { status: { notIn: ["BATAL", "DIARSIP"] } }, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, perusahaanId: true } }),
-    // akun yang ada tetapi tidak sah membuat aksi menolak dengan pesan yang sama; di sini ditampilkan sebagai peringatan
     akunAntarPerusahaan(db).then(
       (a) => ({ ...a, galat: null as string | null }),
       (e: Error) => ({ piutang: null, hutang: null, galat: e.message }),
     ),
   ]);
   const aktif = semuaPerusahaan.filter((p) => p.aktif);
-  // akun antar perusahaan ditambahkan sistem, jadi tidak ditawarkan sebagai akun lawan
   const idAkunAp = new Set([akunAp.piutang?.id, akunAp.hutang?.id].filter((x): x is string => !!x));
   const akunLawan = akun.filter((a) => !idAkunAp.has(a.id));
   const akunPemberi = pf ? akunLawan.filter((a) => a.perusahaanId === null || a.perusahaanId === pf) : akunLawan;
@@ -113,7 +103,6 @@ export default async function HalamanAntarPerusahaanBaru() {
         </fieldset>
 
         <KolomPerusahaan lingkup={lingkup} daftar={aktif} nama="pemberiId" label="Perusahaan pemberi" />
-        {/* penerima tanpa bawaan (lingkup dikosongkan) supaya tidak otomatis sama dengan pemberi */}
         <KolomPerusahaan lingkup={{ perusahaanId: null, perusahaan: null, bolehGabungan: lingkup.bolehGabungan }} daftar={pf ? aktif.filter((p) => p.id !== pf) : aktif} nama="penerimaId" label="Perusahaan penerima" selaluPilih />
 
         <div className="bidang">

@@ -8,11 +8,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import FormulirLead from "@/komponen/crm/FormulirLead";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
-/*
- * Ubah lead (D4 §7.2, §3.4). Tanpa tahap dan perusahaan. PIC yang sudah tidak memenuhi syarat tetap tampil
- * "(nonaktif)" dan dikirim kosong (PIC tetap); sumber yang sudah dihapus dari daftar tetap bisa dipertahankan.
- */
-
 export default async function HalamanUbahLead({ params }: { params: Promise<{ id: string }> }) {
   await wajibHak("lead.ubah");
   const { id } = await params;

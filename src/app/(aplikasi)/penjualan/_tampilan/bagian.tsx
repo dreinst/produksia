@@ -9,12 +9,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import IsianTeksDokumen, { type KopPilihan, type NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import EditorTeksBaris, { type BarisTeksAwal } from "@/komponen/penjualan/EditorTeksBaris";
 
-/*
- * Potongan bersama halaman Ubah tampilan dokumen penjualan (P28, D2 §7.1). Folder berawalan garis bawah tidak menjadi
- * rute. Semua formulir memakai ubahTampilanDokumenFormulir: hanya kolom daftar putih KOLOM_TAMPILAN yang ditulis,
- * jadi nilai uang tidak pernah berubah lewat halaman ini.
- */
-
 export const LABEL_JENIS_TAMPILAN: Record<JenisDokumenPenjualan, { daftar: string; href: string }> = {
   penawaran: { daftar: "Penawaran", href: "/penjualan/penawaran" },
   pesanan: { daftar: "Pesanan", href: "/penjualan/pesanan" },
@@ -23,7 +17,6 @@ export const LABEL_JENIS_TAMPILAN: Record<JenisDokumenPenjualan, { daftar: strin
   uangMuka: { daftar: "Uang Muka", href: "/penjualan/uang-muka" },
 };
 
-/** Kepala halaman tampilan dengan jejak ke daftar dan detail dokumen. */
 export function KepalaTampilan({ jenis, id, tampil }: { jenis: JenisDokumenPenjualan; id: string; tampil: string }) {
   const j = LABEL_JENIS_TAMPILAN[jenis];
   return (
@@ -40,7 +33,6 @@ export function KepalaTampilan({ jenis, id, tampil }: { jenis: JenisDokumenPenju
   );
 }
 
-/** Kop surat (belum dihapus, bawaan dulu) dan daftar seksi perusahaan dokumen. */
 export async function muatOpsiTampilan(perusahaanId: string) {
   const [daftarKop, pengaturan] = await Promise.all([
     db.kopSurat.findMany({ where: { perusahaanId, dihapusPada: null }, orderBy: [{ bawaan: "desc" }, { nama: "asc" }], select: { id: true, nama: true, bawaan: true } }),
@@ -59,7 +51,6 @@ type BarisPrisma = {
   barang: { kode: string; nama: string; satuan: string };
 };
 
-/** Baris dokumen menjadi nilai awal EditorTeksBaris. Baris JASA-LAIN tidak menampilkan kode sistemnya. */
 export function barisTeksAwal(baris: readonly BarisPrisma[]): BarisTeksAwal[] {
   return baris.map((b) => ({
     id: b.id,
@@ -74,7 +65,6 @@ export function barisTeksAwal(baris: readonly BarisPrisma[]): BarisTeksAwal[] {
   }));
 }
 
-/** Isian event (namaEvent, venue, tanggalEvent, tampilanEvent) untuk dokumen bermode event. */
 export function IsianEvent({ nilai }: { nilai: { tampilanEvent: string; namaEvent: string | null; venue: string | null; tanggalEvent: string | null } }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -110,11 +100,6 @@ export function IsianEvent({ nilai }: { nilai: { tampilanEvent: string; namaEven
   );
 }
 
-/**
- * Formulir tampilan penawaran, pesanan, dan faktur: isian khusus jenis (`tambahan`), isian event bila mode event,
- * teks surat (`IsianTeksDokumen`), dan teks baris (`EditorTeksBaris`). Nomor cetak kosong berarti nomor internal,
- * karena ubah tampilan tidak mengalokasikan nomor otomatis.
- */
 export function FormulirTampilanSurat({
   jenis,
   id,

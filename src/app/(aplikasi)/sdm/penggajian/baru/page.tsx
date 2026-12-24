@@ -17,10 +17,6 @@ import { PERUSAHAAN_UTAMA, daftarPerusahaanTerakses, lingkupPerusahaan, perusaha
 
 export default async function HalamanPenggajianBaru({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await wajibHak("penggajian.buat");
-  // Satu proses gaji = karyawan satu perusahaan (D1 §2.4.3, KONTRAK-TAMBAHAN P18). Lingkup satu perusahaan aktif:
-  // perusahaan lingkup (utama hanya isian tersembunyi, pola formulir halaman lama). Gabungan dan lingkup arsip:
-  // pemilih perusahaan (GET ?perusahaan=) dulu, supaya daftar karyawan, akun kas, dan event yang terisi awal milik
-  // perusahaan itu saja. Server tetap memvalidasi (pastikanKaryawanMilik, pastikanAkunMilik).
   const [lingkup, semuaPerusahaan, sp] = await Promise.all([lingkupPerusahaan(), daftarPerusahaanTerakses(), searchParams]);
   const p = perusahaanFormulir(lingkup);
   const mentah = Array.isArray(sp.perusahaan) ? sp.perusahaan[0] : sp.perusahaan;
@@ -31,10 +27,8 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
   const periodeMentah = Array.isArray(sp.periode) ? sp.periode[0] : sp.periode;
   const periode = periodeMentah && /^\d{4}-(0[1-9]|1[0-2])$/.test(periodeMentah) && periodeMentah <= bulanIni ? periodeMentah : bulanIni;
   const [daftarAkunKas, daftarProyek, gaji] = pf ? await Promise.all([daftarAkunKasBank(db, pf), daftarProyekAktif(db, pf), akunGajiBawaan()]) : [[], [], await akunGajiBawaan()];
-  // baris awal dihitung dengan rumus yang sama dengan saat disimpan (src/lib/penggajianSiapkan.ts)
   let siap: Awaited<ReturnType<typeof pratinjauGajiBulanan>> | null = null;
   if (pf) {
-    // tanpa isian: semua karyawan yang memenuhi syarat dengan isian bawaan
     try {
       const awal = await siapkanGajiBulanan(db, pf, periode);
       siap = await pratinjauGajiBulanan(pf, periode, awal.baris.map((b) => ({ karyawanId: b.karyawan.id, alpa: b.hasil.alpa, bulanTerakhir: b.hasil.metodePph === "PASAL17_TAHUNAN" })));
@@ -103,7 +97,6 @@ export default async function HalamanPenggajianBaru({ searchParams }: { searchPa
         verifikasi={{ judul: "Periksa proses gaji", peringatan: [PERINGATAN_TANPA_EVENT] }}
       >
         {dipilih ? (
-          // tinjauan P18 R2: perusahaan formulir tampil di dalam formulir, supaya tidak tertukar dengan pemilih di atas
           <>
             <div className="bidang">
               <input type="hidden" name="perusahaanId" value={dipilih.id} />

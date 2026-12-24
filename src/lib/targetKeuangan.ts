@@ -22,14 +22,11 @@ export function angkaTarget(s: FormDataEntryValue | null, label: string, persen 
   return n;
 }
 
-/** Satu bulan kalender yang sudah selesai. `transaksi` = jumlah baris jurnal laba rugi pada bulan itu. */
 export type BulanRiwayat = { tahun: number; bulan: number; laba: Desimal; transaksi: number };
 export type BulanProyeksi = { tahun: number; bulan: number; nilai: Desimal; bawah: Desimal; atas: Desimal };
 export const MINIMAL_BULAN_FORECAST = 3;
 const geser = (tahun: number, bulan: number, n: number) => { const i = tahun * 12 + bulan - 1 + n; return { tahun: Math.floor(i / 12), bulan: i % 12 + 1 }; };
 
-/** Mengurutkan bulan dari transaksi pertama sampai sebelum bulan berjalan. Bulan kosong di tengah tetap nol,
- * sedangkan bulan sebelum transaksi pertama tidak ada datanya sehingga tidak ikut. */
 export function susunRiwayat(baris: BulanRiwayat[], kini: { tahun: number; bulan: number }): BulanRiwayat[] {
   const urutan = (b: { tahun: number; bulan: number }) => b.tahun * 12 + b.bulan;
   const isi = new Map(baris.filter(b => b.transaksi > 0 && urutan(b) < urutan(kini)).map(b => [urutan(b), b]));
@@ -42,15 +39,12 @@ export function susunRiwayat(baris: BulanRiwayat[], kini: { tahun: number; bulan
   return hasil;
 }
 
-/** Forecast enam bulan mulai bulan berjalan. `riwayat` berasal dari susunRiwayat dan boleh melewati pergantian tahun.
- * Tanpa tiga bulan bertransaksi, atau bila tiga bulan terakhir kosong semua, tidak ada angka yang dikembalikan. */
 export function proyeksiBulanan(riwayat: BulanRiwayat[], kini: { tahun: number; bulan: number }) {
   const bertransaksi = riwayat.filter(b => b.transaksi > 0).length, sampel = riwayat.slice(-3);
   const dasar = { bertransaksi, kurang: Math.max(0, MINIMAL_BULAN_FORECAST - bertransaksi), sampel, musiman: false };
   if (dasar.kurang || sampel.every(b => !b.transaksi)) return { ...dasar, cukup: false as const, rata: D(0), simpangan: D(0), bulan: [] as BulanProyeksi[] };
   const rata = jumlahkan(sampel.map(b => b.laba)).div(sampel.length);
   const simpangan = jumlahkan(sampel.map(b => b.laba.minus(rata).abs())).div(sampel.length);
-  // Musiman hanya bila dua belas bulan terakhir lengkap sebagai pembanding, dan dibatasi agar tidak meledak.
   const setahun = riwayat.length >= 12 ? riwayat.slice(-12) : [];
   const rataMusim = setahun.length ? jumlahkan(setahun.map(b => b.laba)).div(12) : D(0), musiman = rataMusim.gt(0);
   const bulan = Array.from({ length: 6 }, (_, i): BulanProyeksi => {
@@ -62,7 +56,6 @@ export function proyeksiBulanan(riwayat: BulanRiwayat[], kini: { tahun: number; 
   return { ...dasar, cukup: true as const, musiman, rata, simpangan, bulan };
 }
 
-/** Delapan minggu kas mulai hari ini. Utang lewat tempo dianggap dibayar di minggu pertama; piutang lewat tempo tidak dihitung masuk. */
 export function forecastKas(kasAwal: Desimal, hariMulai: Date, piutang: { jatuhTempo: Date | null; sisa: Desimal }[], hutang: { jatuhTempo: Date | null; sisa: Desimal }[]) {
   const antara = (xs: typeof piutang, dari: Date | null, sampai: Date) => jumlahkan(xs.filter(f => f.jatuhTempo && (!dari || f.jatuhTempo >= dari) && f.jatuhTempo < sampai).map(f => f.sisa));
   const utangLewatTempo = antara(hutang, null, hariMulai);
@@ -78,17 +71,13 @@ export function forecastKas(kasAwal: Desimal, hariMulai: Date, piutang: { jatuhT
 }
 
 type AngkaProyek = { anggaran: Desimal; pendapatanRencana: Desimal; ditagih: Desimal; marginPerkiraan: Desimal; sumberPendapatan: string };
-/** Tanpa anggaran biaya, margin rencana selalu tampak 100%, jadi labanya tidak dihitung. */
 export const adaAnggaran = (r: { anggaran: Desimal }) => r.anggaran.gt(0);
-/** Potensi laba dari sisa yang belum ditagih, memakai marginPerkiraan: tiap kategori memakai yang lebih besar antara
- * anggaran dan biaya tercatat, jadi biaya yang melewati anggaran menurunkan potensi sampai minus. null = anggaran biaya belum diisi, jadi belum bisa dihitung. */
 export function potensiProyek(r: AngkaProyek) {
   const peluang = r.sumberPendapatan === "PENAWARAN" ? D("0.3") : r.sumberPendapatan === "TIDAK_ADA" ? D(0) : D(1);
   if (!adaAnggaran(r)) return { peluang, laba: null };
   const sisa = r.pendapatanRencana.minus(r.ditagih);
   return { peluang, laba: r.pendapatanRencana.gt(0) && sisa.gt(0) ? sisa.mul(r.marginPerkiraan.div(r.pendapatanRencana)).mul(peluang) : D(0) };
 }
-/** Ringkasan sekelompok proyek: yang tanpa anggaran dikeluarkan dari laba dan margin, lalu disebut jumlah dan nilainya. */
 export function ringkasProyek(proyek: AngkaProyek[]) {
   const dihitung = proyek.filter(adaAnggaran), tanpa = proyek.filter(r => !adaAnggaran(r));
   const pendapatan = jumlahkan(dihitung.map(r => r.pendapatanRencana));

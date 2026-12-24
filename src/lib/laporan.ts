@@ -2,22 +2,12 @@ import { Prisma, type PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 
-/*
- * Laporan keuangan dari buku besar: Laba Rugi (periode) dan Neraca / posisi keuangan (per tanggal).
- * Laba Rugi mengabaikan jurnal penutup (JU-TUTUP) supaya tahun yang sudah ditutup tetap terbaca.
- * Neraca menyertakannya: tahun yang ditutup sudah pindah ke akun Laba Ditahan, sedangkan laba tahun-tahun
- * yang belum ditutup dan laba tahun berjalan dihitung langsung dari jurnal supaya neraca selalu seimbang.
- */
-
-/** Zona waktu usaha untuk pengelompokan per bulan di SQL (tanggal tersimpan UTC). */
 export const ZONA_WAKTU = process.env.ZONA_WAKTU ?? "Asia/Jakarta";
 
 export type Periode = { dari: Date; sampai: Date; dariTeks: string; sampaiTeks: string };
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/** ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD, bawaan: awal tahun berjalan s.d. hari ini (waktu lokal server). */
-/** Periode laporan dari query string; bawaan = tahun buku (sampai hari ini bila tahun berjalan, selain itu sampai 31 Des). */
 export function bacaPeriode(p: Record<string, string | string[] | undefined>, tahunBuku?: number): Periode {
   const ambil = (k: string) => {
     const v = Array.isArray(p[k]) ? p[k][0] : p[k];
@@ -44,22 +34,12 @@ export type AkunSaldo = {
   indukId: string | null;
   debit: Desimal;
   kredit: Desimal;
-  /** saldo pada posisi normal (aset & beban: debit − kredit; lainnya: kredit − debit) */
   saldo: Desimal;
 };
 
 const NORMAL_DEBIT = new Set(["ASET", "BEBAN"]);
 
-/** Saldo tiap akun rinci dari jurnal bertanggal dalam [dari, sampai]; `tanpaPenutup` mengabaikan jurnal penutup tahun. */
-/**
- * Filter tambahan laporan: proyek/event tertentu dan perusahaan tertentu (D1 §4.6). Keduanya kosong = semua,
- * hasilnya sama persis dengan sebelum ada isian itu. perusahaanId menyaring jurnal menurut Jurnal.perusahaanId.
- */
 export type OpsiLaporan = { proyekId?: string | null; perusahaanId?: string | null };
-/**
- * Opsi laporan yang hanya bisa disaring perusahaan (neraca, arus kas, ringkasan pendapatan). `proyekId?: never` membuat
- * tsc menolak OpsiLaporan yang membawa proyekId, supaya saringan proyek tidak diabaikan diam-diam (tinjauan P14 R5).
- */
 export type OpsiPerusahaan = { perusahaanId?: string | null; proyekId?: never };
 
 export async function saldoAkunPeriode(klien: PrismaClient, dari: Date | null, sampai: Date, tanpaPenutup = false, opsi: OpsiLaporan = {}): Promise<AkunSaldo[]> {
@@ -67,7 +47,6 @@ export async function saldoAkunPeriode(klien: PrismaClient, dari: Date | null, s
     klien.akun.findMany({ orderBy: { kode: "asc" } }),
     klien.barisJurnal.groupBy({
       by: ["akunId"],
-      // saringan proyek dibaca dari baris jurnal (tahap 3), saringan lain dari kepala jurnal
       where: { ...(opsi.proyekId ? { proyekId: opsi.proyekId } : {}), jurnal: { tanggal: { ...(dari ? { gte: dari } : {}), lte: sampai }, ...(tanpaPenutup ? { sumber: { not: "PENUTUP" as const } } : {}), ...(opsi.perusahaanId ? { perusahaanId: opsi.perusahaanId } : {}) } },
       _sum: { debit: true, kredit: true },
     }),
@@ -82,7 +61,6 @@ export async function saldoAkunPeriode(klien: PrismaClient, dari: Date | null, s
 
 export type BarisLaporan = { id: string; kode: string; nama: string; kelompok: boolean; kedalaman: number; jumlah: Desimal };
 
-/** Menyusun baris laporan berjenjang (kelompok = subtotal keturunan); baris bernilai nol disembunyikan. */
 export function susunHierarki(daftar: AkunSaldo[], pilih: (a: AkunSaldo) => boolean): { baris: BarisLaporan[]; total: Desimal } {
   const terpilih = daftar.filter(pilih);
   const idTerpilih = new Set(terpilih.map((a) => a.id));
@@ -141,7 +119,6 @@ export type LabaRugi = {
   labaBersih: Desimal;
 };
 
-/** Laba Rugi periode: pendapatan − beban pokok (kelompok yang memuat akun HPP) = laba kotor; − beban lain = laba bersih. */
 export async function hitungLabaRugi(klien: PrismaClient = db, periode: Periode, opsi: OpsiLaporan = {}): Promise<LabaRugi> {
   const [daftar, pemetaan] = await Promise.all([saldoAkunPeriode(klien, periode.dari, periode.sampai, true, opsi), klien.pemetaanAkun.findUnique({ where: { id: "default" } })]);
   const akarPokok = akarDari(daftar, pemetaan?.hppId);
@@ -179,11 +156,6 @@ export type Neraca = {
   seimbang: boolean;
 };
 
-/**
- * Neraca per tanggal: aset = kewajiban + ekuitas (akun) + laba tahun-tahun lalu + laba tahun berjalan.
- * `opsi.perusahaanId` diisi: hanya jurnal perusahaan itu (D1 §4.6). Setiap jurnal seimbang dan milik satu perusahaan,
- * jadi Neraca tiap perusahaan seimbang sendiri. Kosong: semua perusahaan, sama persis dengan sebelumnya.
- */
 export async function hitungNeraca(klien: PrismaClient = db, sampai: Date, sampaiTeks: string, opsi: OpsiPerusahaan = {}): Promise<Neraca> {
   const awalTahun = new Date(sampai.getFullYear(), 0, 1);
   const milik: OpsiLaporan = opsi.perusahaanId ? { perusahaanId: opsi.perusahaanId } : {};
@@ -224,11 +196,8 @@ export async function hitungNeraca(klien: PrismaClient = db, sampai: Date, sampa
 export type LabaRugiBulan = { bulan: number; pendapatan: Desimal; bebanPokok: Desimal; bebanLain: Desimal; labaBersih: Desimal };
 export type LabaRugiBulanan = { tahun: number; bulan: LabaRugiBulan[]; total: Omit<LabaRugiBulan, "bulan"> };
 
-/** Laba Rugi per bulan dalam satu tahun (untuk tampilan bulanan), tanpa jurnal penutup, opsional per proyek. */
 export async function hitungLabaRugiBulanan(klien: PrismaClient = db, tahun: number, opsi: OpsiLaporan = {}): Promise<LabaRugiBulanan> {
   const dari = new Date(tahun, 0, 1), sampai = new Date(tahun, 11, 31, 23, 59, 59, 999);
-  // Dijumlahkan di PostgreSQL per akun per bulan; tidak ada baris jurnal yang dimuat ke memori.
-  // Tanggal disimpan UTC, bulan dihitung menurut zona waktu usaha (sama dengan getMonth() di server Indonesia).
   const [agregat, pemetaan, daftarAkun] = await Promise.all([
     klien.$queryRaw<{ akunId: string; jenis: string; bulan: number; debit: Desimal; kredit: Desimal }[]>`
       SELECT bj."akunId", a."jenis"::text AS jenis,

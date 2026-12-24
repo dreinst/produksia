@@ -13,10 +13,8 @@ import { kunciDiLuar, petaDiLuar } from "@/lib/stok";
 
 export default async function HalamanPersediaan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("persediaan.lihat");
-  // Gudang tidak menerima harga: kolom harga, margin, dan nilai rupiah persediaan tidak dihitung maupun dirender
   const lihatHarga = bolehLihatHarga(pengguna);
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4, §8.4): stok menurut pemilik barang; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const milik = perusahaanId ? { barang: { perusahaanId } } : undefined;
   const cari = param.q

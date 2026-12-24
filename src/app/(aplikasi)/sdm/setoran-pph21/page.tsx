@@ -13,10 +13,6 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
 const rp = (v: { toString(): string } | number) => `Rp ${Number(v.toString()).toLocaleString("id-ID")}`;
 
-/**
- * Setoran PPh 21 per masa pajak (keputusan user sesudah tahap 2 no. 4). Ringkasan per masa membandingkan PPh 21
- * terutang (penggajian disetujui) dengan yang sudah disetor; pembatalan penggajian di masa yang sudah disetor ditolak.
- */
 export default async function HalamanSetoranPph21() {
   const pengguna = await wajibHak("penggajian.lihat");
   const bolehBuat = punyaHak(pengguna, "penggajian.buat");

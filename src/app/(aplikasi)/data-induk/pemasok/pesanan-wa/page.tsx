@@ -5,10 +5,6 @@ import { bacaParamDaftar, cocokTeks, loloskanWildcard, normalkanKataCari } from 
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 
-/*
- * Pesanan ke vendor yang dibaca bot dari WhatsApp (skrip/impor-pesanan-wa.ts). Sumbernya chat pribadi, jadi hanya untuk
- * Superadmin dan Pemilik lewat hak grade-event.kelola yang terkunci. Hash chat tidak dibaca dari basis data.
- */
 export default async function HalamanPesananWa({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await wajibHak("grade-event.kelola");
   const param = { ...(await bacaParamDaftar(searchParams)), q: normalkanKataCari((await searchParams).q) };

@@ -2,10 +2,6 @@ import type { PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 
-/*
- * Laporan Piutang (per pelanggan) dan Hutang (per pemasok) per tanggal: sisa tiap faktur yang belum lunas
- * dikelompokkan menurut umur terhadap jatuh tempo (belum jatuh tempo, 1–30, 31–60, 61–90, >90 hari).
- */
 export const KERANJANG_UMUR = ["Belum jatuh tempo", "1–30 hari", "31–60 hari", "61–90 hari", "> 90 hari"] as const;
 
 export type BarisUmur = {
@@ -14,11 +10,10 @@ export type BarisUmur = {
   tanggal: Date;
   jatuhTempo: Date | null;
   total: Desimal;
-  terbayar: Desimal; // termasuk uang muka, potongan pajak, retur
+  terbayar: Desimal;
   sisa: Desimal;
-  umurHari: number; // hari lewat jatuh tempo (negatif = belum)
-  keranjang: number; // indeks KERANJANG_UMUR
-  /** perusahaan faktur, untuk lencana perusahaan di laporan gabungan (D1 §4.6) */
+  umurHari: number;
+  keranjang: number;
   perusahaanId?: string;
 };
 export type KelompokRekanan = { id: string; kode: string; nama: string; faktur: BarisUmur[]; sisa: Desimal; perKeranjang: Desimal[] };
@@ -54,12 +49,7 @@ function susun(sampai: Date, daftar: { rekanan: { id: string; kode: string; nama
   };
 }
 
-/**
- * Piutang usaha per tanggal: faktur penjualan s.d. tanggal itu dikurangi uang muka, penerimaan, dan retur s.d. tanggal itu.
- * `perusahaanId` diisi: hanya faktur perusahaan itu (penerimaan dan retur selalu satu perusahaan dengan fakturnya).
- */
 export async function laporanPiutang(klien: PrismaClient = db, sampai: Date, perusahaanId?: string | null): Promise<LaporanUmur> {
-  // Faktur yang belum disetujui belum membentuk piutang di buku besar, jadi belum masuk laporan ini
   const faktur = await klien.fakturPenjualan.findMany({
     where: { tanggal: { lte: sampai }, statusPersetujuan: "DISETUJUI", ...(perusahaanId ? { perusahaanId } : {}) },
     include: { pelanggan: { select: { id: true, kode: true, nama: true } }, penerimaan: { where: { tanggal: { lte: sampai } }, select: { jumlah: true, potonganPajak: true } }, retur: { where: { tanggal: { lte: sampai } }, select: { total: true } } },
@@ -74,12 +64,7 @@ export async function laporanPiutang(klien: PrismaClient = db, sampai: Date, per
   );
 }
 
-/**
- * Hutang usaha per tanggal: faktur pembelian s.d. tanggal itu dikurangi pembayaran dan retur s.d. tanggal itu.
- * `perusahaanId` diisi: hanya faktur perusahaan itu.
- */
 export async function laporanHutang(klien: PrismaClient = db, sampai: Date, perusahaanId?: string | null): Promise<LaporanUmur> {
-  // Faktur yang belum disetujui belum membentuk hutang di buku besar, jadi belum masuk laporan ini
   const faktur = await klien.fakturPembelian.findMany({
     where: { tanggal: { lte: sampai }, statusPersetujuan: "DISETUJUI", ...(perusahaanId ? { perusahaanId } : {}) },
     include: { pemasok: { select: { id: true, kode: true, nama: true } }, pembayaran: { where: { tanggal: { lte: sampai } }, select: { jumlah: true, potonganPajak: true } }, retur: { where: { tanggal: { lte: sampai } }, select: { total: true } } },
@@ -107,12 +92,6 @@ export type PerubahanModal = {
   rincianModal: { kode: string; nama: string; mutasi: Desimal }[];
 };
 
-/**
- * Laporan Perubahan Modal (ekuitas): ekuitas awal + setoran modal + laba bersih − prive ± lainnya = ekuitas akhir,
- * dicek terhadap total ekuitas neraca. Prive = akun modal bernama "Prive"; jurnal penutup tidak dihitung sebagai setoran.
- * `perusahaanId` diisi: hanya jurnal perusahaan itu. Pemanggil wajib memakai perusahaan yang SAMA untuk laba bersih
- * (hitungLabaRugi) dan kedua ekuitas (hitungNeraca), supaya `cocok` bermakna.
- */
 export async function laporanPerubahanModal(klien: PrismaClient = db, dari: Date, sampai: Date, labaBersih: Desimal, ekuitasAwal: Desimal, ekuitasAkhir: Desimal, perusahaanId?: string | null): Promise<PerubahanModal> {
   const baris = await klien.barisJurnal.findMany({
     where: { jurnal: { tanggal: { gte: dari, lte: sampai }, sumber: { not: "PENUTUP" }, ...(perusahaanId ? { perusahaanId } : {}) }, akun: { jenis: "MODAL", kelompok: false } },

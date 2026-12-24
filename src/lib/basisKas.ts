@@ -7,19 +7,6 @@ import { akunPemetaanTambahan } from "@/lib/baganAkun";
 import { KUNCI_AKUN_FEE, alasanAkunFeeTidakSah, idBukanOmzetDari } from "@/lib/akuntansi";
 import { bobotBaris } from "@/lib/nilaiBaris";
 
-/*
- * Sudut pandang KAS untuk laporan manajemen (Laba Rugi basis kas & Ringkasan Pendapatan basis kas).
- * Buku besar tetap akrual (wajib untuk pembukuan pajak, Penjelasan Pasal 28 ayat (5) UU KUP); laporan ini
- * membaca ulang jurnal yang menyentuh akun kas/bank, seperti Arus Kas metode langsung, lalu:
- * - kas dari pelanggan (akun lawan: Piutang Usaha, Uang Muka Pelanggan, akun pendapatan, PPh 23 dibayar dimuka)
- *   dialokasikan ke akun pendapatan menurut baris faktur (Penerimaan) atau baris pesanan (Uang Muka),
- *   bagian PPN-nya dipisah sebagai titipan; kas masuk langsung ke akun pendapatan dipakai apa adanya;
- *   semuanya ditelusuri ke pelanggan dokumennya;
- * - kas operasi lainnya dikelompokkan per akun lawan: positif = penerimaan lain, negatif = pengeluaran;
- * - investasi (aset tetap) dan pendanaan (modal, prive, pinjaman) tidak ikut, sama seperti Laba Rugi.
- * Surplus kas operasi = pendapatan diterima + PPN titipan + penerimaan lain − pengeluaran = arus kas operasi.
- */
-
 type Rekanan = { id: string; kode: string; nama: string };
 export type BarisKas = { id: string; kode: string; nama: string; jumlah: Desimal };
 export type PendapatanKasPelanggan = { id: string | null; kode: string; nama: string; uangMuka: Desimal; pelunasan: Desimal; lainnya: Desimal; total: Desimal; jumlahDokumen: number };
@@ -43,12 +30,11 @@ export type LabaRugiKasBulanan = { tahun: number; bulan: KasBulan[]; total: { di
 export const TANPA_PELANGGAN_KAS = "Tanpa pelanggan (kas masuk langsung, jurnal umum)";
 const PPN_TITIPAN = { id: "ppn-titipan", kode: "", nama: "PPN dalam penerimaan (titipan, bukan pendapatan)" };
 
-/** Satu jurnal kas yang sudah dinormalkan. */
 type CatatanKas = {
   bulan: number;
-  pendapatan: Map<string, Desimal>; // akunId pendapatan → kas dialokasikan
+  pendapatan: Map<string, Desimal>;
   ppn: Desimal;
-  lain: Map<string, Desimal>; // akun lawan operasi lain → kas masuk (negatif = keluar)
+  lain: Map<string, Desimal>;
   pelanggan: Rekanan | null;
   jenis: "UANG_MUKA" | "PELUNASAN" | "LAINNYA";
   dariPelanggan: Desimal;
@@ -57,9 +43,6 @@ type CatatanKas = {
 const tambah = (peta: Map<string, Desimal>, k: string, v: Desimal) => peta.set(k, (peta.get(k) ?? D(0)).plus(v));
 
 async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi: OpsiLaporan) {
-  // Satu perusahaan (D1 §4.6, §4.8): akun kas milik perusahaan itu atau bersama, jurnal perusahaan itu saja, dan akun
-  // PPh 23 dimuka dari pengaturan SEMUA perusahaan (aman karena jurnalnya sudah tersaring). Tanpa perusahaanId kuerinya
-  // sama persis dengan sebelumnya (pengaturan baris "default" saja).
   const p = opsi.perusahaanId || null;
   const [akunKas, pemetaan, pengaturan, daftarAkun, akunFeeTambahan] = await Promise.all([
     klien.akun.findMany({ where: { kasBank: true, kelompok: false, ...(p ? { OR: [{ perusahaanId: p }, { perusahaanId: null }] } : {}) }, select: { id: true } }),
@@ -71,9 +54,6 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
     akunPemetaanTambahan(klien, KUNCI_AKUN_FEE),
   ]);
   const idKas = akunKas.map((a) => a.id);
-  // Saringan proyek dibaca dari baris jurnal (tahap 3): jurnal kas yang punya baris proyek itu, dan hanya baris proyek
-  // itu yang dihitung. Baris kas sendiri dilewati di bawah, jadi Kas Keluar yang dibagi ke beberapa proyek (satu baris
-  // kas tanpa proyek) tetap terbagi menurut baris lawannya.
   const proyekId = opsi.proyekId || null;
   const daftarJurnal = await klien.jurnal.findMany({
     where: {
@@ -100,18 +80,8 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
     },
   });
   const akunPendapatanBawaan = pemetaan?.pendapatanPenjualanId ?? null;
-  // akun fee sama dengan jurnal faktur (D2 §4.4); tanpa pemetaan tambahan = akun pendapatan bawaan. Pemetaan yang ditolak
-  // aturan jurnal faktur (alasanAkunFeeTidakSah: bukan akun rinci Pendapatan, atau di kelompok Diskon Penjualan dan
-  // Pendapatan Lain-lain) juga jatuh ke akun bawaan: uang muka pesanan ber-fee tetap tercatat, dan bagian fee kasnya
-  // akan hilang dari pendapatan atau masuk kelompok yang salah bila dialokasikan ke akun itu (tinjauan P21 butir 3 dan
-  // tinjauan perbaikan P21 butir 3).
   const bukanOmzet = idBukanOmzetDari(daftarAkun, { diskonPenjualanId: pemetaan?.diskonPenjualanId ?? null, pendapatanLainId: pemetaan?.pendapatanLainId ?? null });
   const akunFee = akunFeeTambahan && alasanAkunFeeTidakSah(akunFeeTambahan, bukanOmzet) === null ? akunFeeTambahan.id : akunPendapatanBawaan;
-  /**
-   * Bobot alokasi satu dokumen. Tanpa fee persis seperti sebelumnya (diskon tidak menggeser bobot). Dengan fee > 0,
-   * diskon hanya mengurangi baris barang (fee dihitung sesudah diskon), lalu fee menjadi entri terakhir. Entri fee
-   * hanya ditambahkan bila fee > 0, karena entri terakhir di `alokasi` menyerap sisa pembulatan.
-   */
   const bobotDokumen = (baris: { akunId: string | null; nilai: Desimal }[], diskon: Desimal, fee: Desimal) => {
     if (!fee.gt(0)) return baris;
     const sub = jumlahkan(baris.map((b) => b.nilai));
@@ -134,12 +104,11 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
         barisPendapatanLangsung.push({ akunId: b.akunId, nilai: masuk });
       } else if (milikPelanggan.has(b.akunId)) {
         c.dariPelanggan = c.dariPelanggan.plus(masuk);
-        if (!j.penerimaanPenjualan && !j.uangMukaPelanggan) tambah(c.lain, b.akunId, masuk); // piutang/DP tanpa dokumen (mis. pengembalian DP lewat Kas Keluar)
+        if (!j.penerimaanPenjualan && !j.uangMukaPelanggan) tambah(c.lain, b.akunId, masuk);
       } else {
         tambah(c.lain, b.akunId, masuk);
       }
     }
-    // Alokasi kas dari pelanggan ke akun pendapatan menurut dokumen asalnya
     const alokasi = (bobot: { akunId: string | null; nilai: Desimal }[], kas: Desimal) => {
       const perAkun = new Map<string, Desimal>();
       for (const w of bobot) tambah(perAkun, w.akunId ?? akunPendapatanBawaan ?? "", w.nilai);
@@ -162,14 +131,12 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
       c.pelanggan = j.penerimaanPenjualan.pelanggan;
       c.jenis = "PELUNASAN";
     } else if (j.uangMukaPelanggan) {
-      // bobotBaris = D(jumlah).mul(harga) bila frekuensi 1
       const pesanan = j.uangMukaPelanggan.pesanan;
       alokasi(bobotDokumen(pesanan.baris.map((b) => ({ akunId: b.barang.akunPendapatanId, nilai: bobotBaris(b) })), D(pesanan.diskon), D(pesanan.fee)), c.dariPelanggan);
       c.pelanggan = j.uangMukaPelanggan.pelanggan;
       c.jenis = "UANG_MUKA";
     } else {
       for (const b of barisPendapatanLangsung) tambah(c.pendapatan, b.akunId, b.nilai);
-      // piutang/DP tanpa dokumen sudah masuk `lain`; jangan dihitung dua kali sebagai kas dari pelanggan
       c.dariPelanggan = jumlahkan(barisPendapatanLangsung.map((b) => b.nilai));
     }
     if (c.pendapatan.size === 0 && c.lain.size === 0 && c.ppn.isZero()) continue;
@@ -240,7 +207,6 @@ export async function labaRugiKas(klien: PrismaClient = db, periode: Periode, op
   };
 }
 
-/** Kas masuk (dari pelanggan + penerimaan lain) dan kas keluar operasi per bulan satu tahun. */
 export async function labaRugiKasBulanan(klien: PrismaClient = db, tahun: number, opsi: OpsiLaporan = {}): Promise<LabaRugiKasBulanan> {
   const { catatan } = await kumpulkanKas(klien, new Date(tahun, 0, 1), new Date(tahun, 11, 31, 23, 59, 59, 999), opsi);
   const nol = D(0);

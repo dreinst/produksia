@@ -17,14 +17,9 @@ import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
 import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import { DaftarInfo, Kartu, nomorTampil } from "../../_detail/bagian";
 
-/**
- * Detail penerimaan penjualan sebagai kuitansi (D2 §7.3) dengan lampiran bukti transfer. Terima dari dan keperluan
- * kosong memakai bawaan data cetak kuitansi. Ubah tampilan dipasang P28; tombol Cetak mencetak kwitansi lewat TombolCetakDokumen.
- */
 export default async function HalamanDetailPenerimaan({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penerimaan.lihat");
   const { id } = await params;
-  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
   if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="penerimaan" id={id} />;
   const r = await db.penerimaanPenjualan.findUnique({
     where: { id },

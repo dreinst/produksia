@@ -17,14 +17,9 @@ import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
 import KartuPratinjauDokumen from "@/komponen/penjualan/KartuPratinjauDokumen";
 import { BarisTurunan, DaftarInfo, Kartu, nomorTampil } from "../../_detail/bagian";
 
-/**
- * Detail uang muka pelanggan sebagai kuitansi DP (D2 §7.3): termin yang dibayar, pemakaian di faktur, dan lampiran
- * bukti transfer. Keperluan kosong memakai bawaan data cetak kuitansi DP. Ubah tampilan dipasang P28; tombol Cetak mencetak kwitansi DP lewat TombolCetakDokumen.
- */
 export default async function HalamanDetailUangMuka({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("uang-muka.lihat");
   const { id } = await params;
-  // peran tanpa harga yang diberi hak lihat dokumen: hanya sisi fisik, tanpa angka uang (tahap 1 butir 7)
   if (!bolehLihatHarga(pengguna)) return <DokumenFisik jenis="uang-muka" id={id} />;
   const u = await db.uangMukaPelanggan.findUnique({
     where: { id },
@@ -43,7 +38,6 @@ export default async function HalamanDetailUangMuka({ params }: { params: Promis
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const tampil = nomorTampil(u);
   const asal = u.pesanan.penawaran ? nomorTampil(u.pesanan.penawaran) : u.pesanan.nomor;
-  // sama dengan keperluan bawaan kuitansi DP di dataCetakPenjualan
   const keperluan = u.keperluan || (u.rencanaTermin ? `Pembayaran ${u.rencanaTermin.label}${u.pesanan.namaEvent ? ` ${u.pesanan.namaEvent}` : ""}` : u.keterangan || `Uang muka ${asal}`);
   const dipakai = D(u.jumlahDipakai);
 

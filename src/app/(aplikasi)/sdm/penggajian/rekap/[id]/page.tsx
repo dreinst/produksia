@@ -11,10 +11,6 @@ import { statusRekap } from "@/komponen/sdm/BagianRekapAbsen";
 const rp = (v: { toString(): string } | number) => Number(v.toString()).toLocaleString("id-ID");
 const jam = (menit: number) => (menit / 60).toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
-/**
- * Rincian satu rekap kehadiran dari dproabsent: per crew menit dibayar, lembur, hari kapten, alpa (sesi), upah, dan
- * status rekening. Hanya untuk pengguna berakses DPRO (Honor Event selalu di DPRO); proyek perusahaan lain disamarkan.
- */
 export default async function HalamanRekapKehadiran({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("penggajian.lihat");
   if (!(await bolehAksesPerusahaan(PERUSAHAAN_UTAMA))) notFound();

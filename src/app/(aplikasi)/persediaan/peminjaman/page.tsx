@@ -46,7 +46,6 @@ function TombolWhatsApp({ peranPengaju, pesan }: { peranPengaju: string | null |
 
 type Foto = { id: string; tahap: "KELUAR" | "KEMBALI" | null };
 
-/** Label per tahap ("Keluar 1", "Kembali 2"); dipakai TautanFoto dan Kelola foto supaya nomornya sama. */
 function labelFoto(foto: Foto[]): { id: string; label: string }[] {
   const nama = { KELUAR: "Keluar", KEMBALI: "Kembali" };
   const hitung = { KELUAR: 0, KEMBALI: 0 };
@@ -74,7 +73,6 @@ type Proyek = { id: string; kode: string; nama: string };
 
 type DokumenUbah = { id: string; namaPengambil: string; proyekId: string | null; rencanaKembali: Date | null; keterangan: string | null };
 
-/** Ubah metadata (bukan jumlah barang, stok tidak tersentuh): boleh selama tidak MENUNGGU/ditutup. */
 function FormUbahData({ p, daftarProyek }: { p: DokumenUbah; daftarProyek: Proyek[] }) {
   return (
     <details className="pt-1">
@@ -99,7 +97,6 @@ function FormUbahData({ p, daftarProyek }: { p: DokumenUbah; daftarProyek: Proye
   );
 }
 
-/** Pilihan event opsional; disembunyikan bila belum ada proyek aktif. */
 function PilihanProyek({ id, daftarProyek, nilai }: { id: string; daftarProyek: Proyek[]; nilai?: string | null }) {
   if (daftarProyek.length === 0) return null;
   return (
@@ -121,17 +118,11 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
   const bolehSetujui = punyaHak(pengguna, "peminjaman.setujui");
   const bolehHapus = punyaHak(pengguna, "peminjaman.hapus");
   const bolehTautkan = punyaHak(pengguna, "penyesuaian.setujui");
-  // Kru & Guest fokus HANYA di form ajukan pinjam/kembali dan status pengajuan sendiri. Kartu "Menunggu persetujuan"
-  // dan "Sedang di luar" mereka hanya memuat peminjaman yang dicatatnya sendiri (saringPeminjamanSendiri), dan
-  // "Riwayat" (data semua pengguna) cuma untuk Gudang/Pemilik/Superadmin.
   const bolehLihatSemua = !hanyaPeminjamanSendiri(pengguna);
   const param = await bacaParamDaftar(searchParams);
   const paramGudang = (await searchParams).gudang;
   const gudangDipilih = Array.isArray(paramGudang) ? paramGudang[0] : paramGudang;
 
-  // Lingkup perusahaan (D1 §7.4, §8.4): dokumen milik perusahaan lingkup; pilihan gudang dan barang tersaring, yang
-  // berpemilik diberi akhiran kode di gabungan. Proyek tidak disaring: peminjaman dan kerusakan boleh melayani event
-  // perusahaan lain (catatan B D1 §3.3).
   const lingkup = await lingkupPerusahaan();
   const { perusahaanId } = lingkup;
   const arsip = lingkupArsip(lingkup);
@@ -144,9 +135,7 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
   };
   const [daftarGudang, daftarProyek, daftarBarang, daftarStok, saranNama, diajukan, terbuka, totalRiwayat, riwayat, daftarPs] = await Promise.all([
     db.gudang.findMany({ where: saringMilikAtauBersama(perusahaanId), orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, perusahaan: { select: { kode: true } } } }),
-    // Tanpa cek hak data-induk: GUDANG tidak punya hak Proyek, tetapi kru perlu menandai event yang dilayani.
     daftarProyekAktif(),
-    // barang perusahaan arsip ditolak server (P13), jadi tidak ditawarkan
     db.barang.findMany({ where: { jenis: "BARANG", ...milik, perusahaan: { aktif: true } }, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, satuan: true, warna: true, perusahaan: { select: { kode: true } } } }),
     db.stokBarang.findMany({ select: { gudangId: true, barangId: true, jumlah: true } }),
     db.peminjamanBarang.findMany({ where: milik, select: { namaPengambil: true }, orderBy: { waktuKeluar: "desc" }, take: 50 }),
@@ -158,7 +147,6 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
   ]);
 
   const gudangId = daftarGudang.find((g) => g.id === gudangDipilih)?.id ?? daftarGudang[0]?.id ?? "";
-  // Tersedia = StokBarang.jumlah dikurangi yang sedang dipinjam dari gudang ini (peminjaman tidak mengurangi StokBarang)
   const diLuarGudang = await petaDiLuar(db, { gudangId });
   const stokGudang = new Map(daftarStok.filter((s) => s.gudangId === gudangId).map((s) => [s.barangId, Number(s.jumlah) - Number(diLuarGudang.get(kunciDiLuar(s.barangId, gudangId)) ?? 0)]));
   const barangEditor = daftarBarang.map(({ perusahaan, ...b }) => ({ ...b, nama: `${b.nama}${akhiran(perusahaan)}`, tersedia: stokGudang.get(b.id) ?? 0 }));
@@ -327,7 +315,6 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
                       ))}
                     </ul>
                     <TautanFoto foto={p.foto} />
-                    {/* Sesudah disetujui, data pinjaman hanya diubah peran yang mengurus semua peminjaman; Kru dan Guest cukup mengajukan kembali */}
                     {bolehBuat && bolehLihatSemua && <FormUbahData p={p} daftarProyek={daftarProyek} />}
                   </div>
 
@@ -391,7 +378,6 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
         </div>
         <KontrolDaftar param={param} total={totalRiwayat} placeholder="Cari nomor / pengambil / keterangan…" tambahan={{ gudang: gudangDipilih }} adaSaringan={false} />
 
-        {/* Mobile (< md): kartu per dokumen */}
         <div className="md:hidden divide-y divide-slate-100">
           {riwayat.map((p) => {
             const status = statusPeminjaman(p);
@@ -423,7 +409,6 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
           {riwayat.length === 0 && <p className="p-4 text-center redup">{param.q ? "Tidak ada yang cocok dengan pencarian." : "Belum ada riwayat."}</p>}
         </div>
 
-        {/* Desktop (md+): tabel */}
         <div className="hidden md:block bungkus-tabel">
           <table className="tabel min-w-[56rem]">
             <thead>
@@ -482,7 +467,6 @@ export default async function HalamanPeminjamanBarang({ searchParams }: { search
   );
 }
 
-/** Aksi di baris Riwayat: tautkan PS (SELISIH), kelola foto bukti dan hapus (Admin ke atas). */
 function AksiRiwayat({
   p,
   status,
@@ -502,7 +486,6 @@ function AksiRiwayat({
         <FormulirAksi aksi={tautkanPenyesuaianPeminjamanFormulir.bind(null, p.id)} pesanSukses="Penyesuaian ditautkan." className="flex items-center gap-2">
           <select name="penyesuaianId" required className="isian isian-kecil min-h-11 md:min-h-0" aria-label="Penyesuaian stok yang disetujui">
             <option value="">Pilih PS</option>
-            {/* Hanya PS gudang dokumen ini; PS gudang lain tidak mengurangi stok gudang yang kehilangan barang */}
             {daftarPs.filter((ps) => ps.gudangId === p.gudangId && ps.perusahaanId === p.perusahaanId).map((ps) => (
               <option key={ps.id} value={ps.id}>{ps.nomor}{ps.keterangan ? ` (${ps.keterangan})` : ""}</option>
             ))}

@@ -1,22 +1,7 @@
 import { createHash } from "node:crypto";
 import { D, uang, type Desimal } from "@/lib/uang";
 
-/*
- * Impor mutasi rekening koran (CSV / HTML tabel / TSV) dengan kolom terstruktur.
- * Praktik yang dipakai:
- *  - pemetaan kolom lewat nama tajuk (bahasa Indonesia/Inggris), pembatas CSV dideteksi otomatis (, ; tab)
- *  - tanggal: yyyy-mm-dd, dd/mm/yyyy, dd-mm-yyyy, dd MMM yyyy; angka: "1.234.567,89" maupun "1,234,567.89"
- *  - kolom jumlah boleh Debit/Kredit terpisah atau satu kolom bertanda (+/−, DB/CR)
- *  - setiap baris diberi sidik jari (akun + tanggal + masuk + keluar + keterangan) supaya impor ulang tidak menggandakan
- */
 export type BarisMutasi = { tanggal: Date; keterangan: string; referensi: string | null; masuk: Desimal; keluar: Desimal; saldo: Desimal | null };
-/**
- * Sudut pandang kolom Debit/Kredit:
- *  - "bank"  = rekening koran: KREDIT bank = uang masuk ke kita (= DEBIT akun kas/bank di buku), DEBIT bank = uang keluar
- *  - "buku"  = sudah dari sisi akuntansi kita: DEBIT = uang masuk, KREDIT = uang keluar
- *  - "otomatis" = ditebak dari pergerakan kolom Saldo (bila ada); tanpa saldo dianggap "bank"
- * Hasil bacaan SELALU disimpan dari sisi buku: `masuk` → Dr akun kas/bank, `keluar` → Cr akun kas/bank.
- */
 export type SudutPandang = "otomatis" | "bank" | "buku";
 export type HasilBaca = {
   tajuk: string[];
@@ -24,9 +9,7 @@ export type HasilBaca = {
   baris: BarisMutasi[];
   diabaikan: { nomor: number; alasan: string; isi: string }[];
   format: "csv" | "html";
-  /** sudut pandang yang dipakai setelah deteksi */
   sudutPandang: "bank" | "buku";
-  /** penjelasan deteksi untuk ditampilkan ke pengguna */
   keteranganSudut: string;
 };
 export type PetaKolom = { tanggal: number; keterangan: number; referensi: number | null; masuk: number | null; keluar: number | null; jumlah: number | null; saldo: number | null };
@@ -41,7 +24,6 @@ const NAMA_KOLOM: Record<keyof PetaKolom, RegExp> = {
   saldo: /^(saldo|balance|saldo akhir|running balance|ending balance)$/i,
 };
 
-/** Menebak pembatas CSV dari baris tajuk. */
 function tebakPembatas(barisPertama: string): string {
   const kandidat = [";", ",", "\t", "|"];
   let terbaik = ",", terbanyak = -1;
@@ -52,7 +34,6 @@ function tebakPembatas(barisPertama: string): string {
   return terbaik;
 }
 
-/** Memecah satu baris CSV dengan dukungan tanda kutip. */
 function pecahCsv(baris: string, pembatas: string): string[] {
   const hasil: string[] = [];
   let sekarang = "", dalamKutip = false;
@@ -72,7 +53,6 @@ function pecahCsv(baris: string, pembatas: string): string[] {
 function bersihkanHtml(s: string): string {
   return s
     .replace(/<br\s*\/?>/gi, " ")
-    // pola non-backtracking ([^<>] menolak '<' di dalam tag) agar tidak kuadratik untuk deretan '<' tanpa penutup
     .replace(/<[^<>]*>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -84,11 +64,6 @@ function bersihkanHtml(s: string): string {
     .trim();
 }
 
-/**
- * Memindai potongan HTML dari `buka` sampai penutup `tutup`, satu blok per kemunculan, secara linear.
- * Memakai indexOf (bukan regex lazy `[\s\S]*?`) supaya masukan patologis — banyak tag pembuka tanpa
- * penutup — tidak memicu pemindaian ulang O(n^2) yang bisa membekukan event loop (DoS).
- */
 function potongBlok(teks: string, bawah: string, buka: string, tutup: string, mulai: number): { isi: string; berikut: number } | null {
   const a = bawah.indexOf(buka, mulai);
   if (a < 0) return null;
@@ -97,7 +72,6 @@ function potongBlok(teks: string, bawah: string, buka: string, tutup: string, mu
   return { isi: teks.slice(a + buka.length, b), berikut: b + tutup.length };
 }
 
-/** Mengambil sel <td>/<th> dari satu baris secara linear (tanpa regex lazy bertumpuk). */
 function ambilSel(baris: string): string[] {
   const bawah = baris.toLowerCase();
   const sel: string[] = [];
@@ -112,15 +86,13 @@ function ambilSel(baris: string): string[] {
     const b = etd < 0 ? eth : eth < 0 ? etd : Math.min(etd, eth);
     if (b < 0) break;
     sel.push(bersihkanHtml(baris.slice(buka + 1, b)));
-    i = b + 5; // panjang "</td>" / "</th>"
+    i = b + 5;
   }
   return sel;
 }
 
-/** Mengambil baris tabel dari HTML (tabel dengan baris terbanyak yang dianggap tabel mutasi). */
 function bacaTabelHtml(teks: string): string[][] {
   const bawah = teks.toLowerCase();
-  // Kumpulkan blok <table>...</table> secara linear; bila tak ada yang lengkap, pakai seluruh teks.
   const tabel: string[] = [];
   for (let i = 0; ; ) {
     const blok = potongBlok(teks, bawah, "<table", "</table>", i);
@@ -162,7 +134,6 @@ export function bacaTanggal(teks: string): Date | null {
   return null;
 }
 
-/** "1.234.567,89" → 1234567.89; "1,234,567.89" → 1234567.89; "(500)" atau "-500" → -500; "500 DB" → -500; "500 CR" → 500. */
 export function bacaAngka(teks: string): Desimal | null {
   let t = teks.trim();
   if (!t || t === "-" || t === "-") return null;
@@ -174,10 +145,8 @@ export function bacaAngka(teks: string): Desimal | null {
   if (t.startsWith("+")) t = t.slice(1);
   const titikAkhir = t.lastIndexOf("."), komaAkhir = t.lastIndexOf(",");
   if (titikAkhir >= 0 && komaAkhir >= 0) {
-    // pemisah desimal = yang muncul terakhir
     t = komaAkhir > titikAkhir ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
   } else if (komaAkhir >= 0) {
-    // hanya koma: desimal bila tepat 2 digit di belakang, selain itu ribuan
     t = /,\d{2}$/.test(t) && (t.match(/,/g) ?? []).length === 1 ? t.replace(",", ".") : t.replace(/,/g, "");
   } else if (titikAkhir >= 0) {
     t = /\.\d{2}$/.test(t) && (t.match(/\./g) ?? []).length === 1 ? t : t.replace(/\./g, "");
@@ -187,7 +156,6 @@ export function bacaAngka(teks: string): Desimal | null {
   return negatif ? nilai.neg() : nilai;
 }
 
-/** Memetakan tajuk ke kolom yang dikenal; bisa ditimpa pengguna lewat pemetaan manual. */
 export function petakanKolom(tajuk: string[], manual: Partial<Record<keyof PetaKolom, number | null>> = {}): PetaKolom {
   const cari = (k: keyof PetaKolom) => {
     if (manual[k] !== undefined) return manual[k] as number | null;
@@ -197,12 +165,9 @@ export function petakanKolom(tajuk: string[], manual: Partial<Record<keyof PetaK
   return { tanggal: cari("tanggal") ?? 0, keterangan: cari("keterangan") ?? 1, referensi: cari("referensi"), masuk: cari("masuk"), keluar: cari("keluar"), jumlah: cari("jumlah"), saldo: cari("saldo") };
 }
 
-/** Batas ukuran isi mutasi yang boleh diproses (2 MB), berlaku untuk semua jalur (unggah maupun tempel). */
 export const BATAS_ISI_MUTASI = 2 * 1024 * 1024;
 
-/** Membaca isi berkas (CSV/TSV/HTML) menjadi baris mutasi ternormalisasi. */
 export function bacaMutasi(isi: string, namaBerkas: string, manual: Partial<Record<keyof PetaKolom, number | null>> = {}, sudutPandang: SudutPandang = "otomatis"): HasilBaca {
-  // Batasi ukuran sebelum parsing supaya masukan besar tidak membebani event loop (cegah DoS); berlaku untuk pratinjau maupun impor.
   if (isi.length > BATAS_ISI_MUTASI) throw new Error("Isi mutasi terlalu besar (maksimal 2 MB)");
   const teks = isi.replace(/^﻿/, "");
   const html = /<table/i.test(teks) || /\.html?$/i.test(namaBerkas);
@@ -214,7 +179,6 @@ export function bacaMutasi(isi: string, namaBerkas: string, manual: Partial<Reco
     sel = barisTeks.map((b) => pecahCsv(b, pembatas));
   }
   if (sel.length === 0) throw new Error("Berkas kosong atau tidak berisi tabel");
-  // tajuk = baris pertama yang memuat kolom tanggal & (debit/kredit/jumlah)
   let indeksTajuk = sel.findIndex((b) => b.some((h) => NAMA_KOLOM.tanggal.test(h)) && b.some((h) => NAMA_KOLOM.masuk.test(h) || NAMA_KOLOM.keluar.test(h) || NAMA_KOLOM.jumlah.test(h)));
   if (indeksTajuk < 0) indeksTajuk = 0;
   const tajuk = sel[indeksTajuk];
@@ -222,7 +186,6 @@ export function bacaMutasi(isi: string, namaBerkas: string, manual: Partial<Reco
   if (peta.masuk === null && peta.keluar === null && peta.jumlah === null) {
     throw new Error(`Kolom jumlah tidak ditemukan. Tajuk terbaca: ${tajuk.join(" | ")}. Pakai tajuk Debit/Kredit atau Jumlah.`);
   }
-  // Baca dulu apa adanya: `kolomA` = kolom masuk/kredit, `kolomB` = kolom keluar/debit (sudut bank); dibalik nanti bila perlu
   const mentah: (BarisMutasi & { dariJumlah: boolean })[] = [];
   const diabaikan: HasilBaca["diabaikan"] = [];
   for (let i = indeksTajuk + 1; i < sel.length; i++) {
@@ -246,7 +209,6 @@ export function bacaMutasi(isi: string, namaBerkas: string, manual: Partial<Reco
     const saldo = peta.saldo !== null ? bacaAngka(r[peta.saldo] ?? "") : null;
     mentah.push({ tanggal, keterangan: (r[peta.keterangan] ?? "").trim() || "(tanpa keterangan)", referensi: peta.referensi !== null ? (r[peta.referensi] ?? "").trim() || null : null, masuk, keluar, saldo, dariJumlah: peta.jumlah !== null && peta.masuk === null && peta.keluar === null });
   }
-  // Tentukan sudut pandang kolom Debit/Kredit. Kolom Jumlah bertanda selalu: positif = uang masuk.
   const pakaiKolomTerpisah = mentah.some((b) => !b.dariJumlah);
   let sudut: "bank" | "buku" = sudutPandang === "buku" ? "buku" : "bank";
   let keteranganSudut = sudutPandang === "buku"
@@ -255,7 +217,6 @@ export function bacaMutasi(isi: string, namaBerkas: string, manual: Partial<Reco
       ? "Dibaca sebagai rekening koran: Kredit = uang masuk, Debit = uang keluar."
       : "Tidak ada kolom Saldo. Dibaca sebagai rekening koran: Kredit = uang masuk, Debit = uang keluar.";
   if (sudutPandang === "otomatis" && pakaiKolomTerpisah) {
-    // Bandingkan pergerakan saldo antar baris berurutan dengan (masuk − keluar) versi bank vs versi buku
     let cocokBank = 0, cocokBuku = 0;
     for (let i = 1; i < mentah.length; i++) {
       const a = mentah[i - 1].saldo, b = mentah[i].saldo;
@@ -277,13 +238,11 @@ export function bacaMutasi(isi: string, namaBerkas: string, manual: Partial<Reco
   return { tajuk, peta, baris, diabaikan, format: html ? "html" : "csv", sudutPandang: sudut, keteranganSudut };
 }
 
-/** Sidik jari baris untuk menolak impor ganda. */
 export function sidikMutasi(akunId: string, b: { tanggal: Date; masuk: Desimal; keluar: Desimal; keterangan: string; referensi?: string | null }): string {
   const kunci = [akunId, b.tanggal.toISOString().slice(0, 10), b.masuk.toFixed(2), b.keluar.toFixed(2), b.keterangan.toLowerCase().replace(/\s+/g, " "), b.referensi ?? ""].join("|");
   return createHash("sha256").update(kunci).digest("hex").slice(0, 40);
 }
 
-/** Contoh CSV yang diterima (tajuk bahasa Indonesia, pembatas titik koma, angka format Indonesia). */
 export const CONTOH_CSV = `Tanggal;Keterangan;Referensi;Debit;Kredit;Saldo
 01/09/2026;TRF DARI PT CAHAYA NUSANTARA DP EVENT;TRX001;;1.000.000,00;11.000.000,00
 03/09/2026;BIAYA ADMIN BULANAN;ADM;6.500,00;;10.993.500,00

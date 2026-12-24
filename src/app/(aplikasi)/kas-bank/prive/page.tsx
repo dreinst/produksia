@@ -18,10 +18,8 @@ export default async function HalamanPrive({ searchParams }: { searchParams: Pro
   const bolehBuat = punyaHak(pengguna, "prive.buat");
   const bolehHapus = punyaHak(pengguna, "prive.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4, §8.4): pola daftar dan formulir akar seperti Kas Masuk
   const lingkup = await lingkupPerusahaan();
   const lp = lingkup.perusahaanId;
-  // pilihan formulir: lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4); daftar tetap memakai lp
   const pf = perusahaanFormulir(lingkup);
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { pemilikNama: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }] } : undefined;
   const where = lp ? { AND: [cari ?? {}, { perusahaanId: lp }] } : cari;
@@ -36,7 +34,6 @@ export default async function HalamanPrive({ searchParams }: { searchParams: Pro
   ]);
   const kodePerusahaan = new Map(semuaPerusahaan.map((x) => [x.id, x.kode]));
   const akhiran = (milik: string | null) => (!pf && milik ? ` · ${kodePerusahaan.get(milik) ?? milik}` : "");
-  // akun prive: dari Pemetaan Akun (tambahan "prive") bila ada, kalau tidak cari akun modal bernama Prive
   const akunPriveBawaan = (akunPrivePemetaan && daftarAkunModal.some((a) => a.id === akunPrivePemetaan.id) ? akunPrivePemetaan.id : undefined) ?? daftarAkunModal.find((a) => /prive/i.test(a.nama))?.id ?? "";
   const hariIni = new Date().toISOString().slice(0, 10);
 
@@ -49,8 +46,6 @@ export default async function HalamanPrive({ searchParams }: { searchParams: Pro
 
       {bolehBuat && (
         <FormulirAksi aksi={buatPriveFormulir} className="kartu grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
-          {/* utama: hanya isian tersembunyi supaya formulir peran lama tetap sama (penyimpangan P17); lingkup lain dan
-              gabungan: KolomPerusahaan (pilihan wajib di gabungan, supaya Pemilik bisa mencatat lagi) */}
           {pf === PERUSAHAAN_UTAMA ? (
             <input type="hidden" name="perusahaanId" value={pf} />
           ) : (

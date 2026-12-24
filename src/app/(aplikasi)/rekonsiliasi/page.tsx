@@ -11,7 +11,6 @@ const angka = (v: { toString(): string } | null) => (v === null ? "-" : Number(v
 
 export default async function HalamanRekonsiliasi() {
   await wajibHak("rekonsiliasi.lihat");
-  // Lingkup perusahaan (D1 §8.4): satu perusahaan = event miliknya saja; gabungan = semua event dengan kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const [daftar, pemilik] = await Promise.all([
     daftarRingkasanProyek(db, perusahaanId),

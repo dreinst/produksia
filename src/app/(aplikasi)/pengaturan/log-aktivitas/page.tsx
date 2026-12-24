@@ -25,7 +25,6 @@ import type { Prisma } from "@/prisma-klien/client";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
-/** Rincian meta log sebagai pasangan kunci dan nilai. */
 function pasanganMeta(meta: Prisma.JsonValue): [string, string][] {
   const teks = (v: Prisma.JsonValue) => (v === null ? "-" : typeof v === "string" ? v : JSON.stringify(v));
   if (meta !== null && typeof meta === "object" && !Array.isArray(meta)) return Object.entries(meta).map(([k, v]) => [k, teks(v ?? null)]);
@@ -37,16 +36,13 @@ export default async function HalamanLogAktivitas({ searchParams }: { searchPara
   const param = await bacaParamDaftar(searchParams);
   const lingkup = await lingkupPerusahaan();
   const saringan = bacaSaringanLog(await searchParams);
-  // di lingkup satu perusahaan, saringan perusahaan tidak ditampilkan, jadi tidak boleh ikut menyaring diam-diam
   if (lingkup.perusahaanId) saringan.perusahaan = null;
   const modulBoleh = DAFTAR_MODUL_LOG.filter((m) => {
     const h = MODUL_LOG[m].hakLihat;
     return !h || punyaHak(pengguna, h);
   });
-  // modul yang tidak boleh dilihat tidak punya pilihan di formulir; jangan biarkan ia menyaring diam-diam dari URL
   if (saringan.modul && saringan.modul !== NILAI_MODUL_UMUM && !modulBoleh.includes(saringan.modul)) saringan.modul = null;
 
-  // log berkas di folder atau proyek yang tersembunyi bagi pengguna ikut tersembunyi (D7 §3.7.4)
   const ruang = await ruangTersembunyi(db, pengguna);
   const dasar: Prisma.LogAktivitasWhereInput = { AND: [syaratLogTerlihat(pengguna, ruang), saringLogLingkup(lingkup.perusahaanId)] };
   const cari: Prisma.LogAktivitasWhereInput = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { jenis: cocokTeks(param.q) }, { penggunaNama: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }] } : {};

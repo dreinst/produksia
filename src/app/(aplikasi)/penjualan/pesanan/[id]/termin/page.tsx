@@ -9,10 +9,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import EditorRencanaTermin from "@/komponen/penjualan/EditorRencanaTermin";
 
-/**
- * Ubah rencana termin pesanan (D2 §7.1, §3.8). Basis = total pesanan sebelum PPN, PPN = PPN pesanan. Rencana hanya
- * bisa diganti selama belum ada butir yang ditagih atau dibayar; server memeriksa ulang di dalam transaksi.
- */
 export default async function HalamanTerminPesanan({ params }: { params: Promise<{ id: string }> }) {
   await wajibHak("pesanan.ubah");
   const { id } = await params;
@@ -34,7 +30,6 @@ export default async function HalamanTerminPesanan({ params }: { params: Promise
   const nilaiAwal = p.rencanaTermin.map((b, i) => ({
     label: b.label,
     mode: b.mode,
-    // butir terakhir selalu menutup sisa, nilainya tidak diisi
     nilai: i === terakhir ? "" : b.nilai.toString(),
     jatuhTempo: b.jatuhTempo ? tanggalIso(b.jatuhTempo) : "",
   }));

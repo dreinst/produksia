@@ -2,7 +2,6 @@ import type { BarisLaporan } from "@/lib/laporan";
 
 const angka = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 
-/** Tabel satu bagian laporan (mis. Pendapatan) dengan baris berjenjang dan baris total. */
 export default function TabelLaporan({ judul, baris, labelTotal, total, kelasTotal }: { judul: string; baris: BarisLaporan[]; labelTotal: string; total: { toString(): string }; kelasTotal?: string }) {
   return (
     <div className="kartu kartu-tabel">

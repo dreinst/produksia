@@ -9,20 +9,10 @@ import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { labelKlienProyek } from "@/lib/proyek";
 import { D, terbesar, uang, type Desimal } from "@/lib/uang";
 
-/*
- * Keuangan proyek (D5 §3.7, §3.8, §6.3), bagian baca saja: rumus ringkasan murni dan pemuatnya. Bukan "use server".
- * Biaya aktual dibaca dari baris jurnal akun BEBAN yang jurnalnya bertanda proyek dan bukan jurnal penutup, persis
- * seperti ringkasanProyek LPJ (src/lib/proyek.ts). Peta akun ke kategori anggaran dari src/lib/kategoriAnggaran.ts.
- * Posting talangan dan pembayaran mitra ada di src/lib/jurnalMitra.ts, algoritma bagi hasil di src/lib/bagiHasil.ts.
- * Berkas ini memuat angkanya untuk halaman keuangan proyek: ringkasan beserta bagi hasil, rincian realisasi (tab Biaya),
- * dokumen mitra (tab Bagi Hasil), dan data daftar /proyek dengan hitungan per modul.
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export const BATAS_UANG_D5 = uang("10000000000000");
 
-/** Persen satu desimal setengah ke atas; null bila penyebut nol (D5 §3.7). */
 export function persen(a: Desimal, b: Desimal): Desimal | null {
   return b.isZero() ? null : a.div(b).mul(100).toDecimalPlaces(1, Prisma.Decimal.ROUND_HALF_UP);
 }
@@ -45,12 +35,10 @@ export type MasukanKeuangan = {
   penawaran: { id: string; tanggal: Date; total: Desimal; status: string; statusKomersial: string | null; punyaPesanan: boolean }[];
   faktur: { pesananId: string; dpp: Desimal; total: Desimal; uangMuka: Desimal; dibayar: Desimal; returDpp: Desimal }[];
   uangMuka: { pesananId: string; jumlah: Desimal; dipakaiDisetujui: Desimal }[];
-  /** per pesananId */
   terminDitagih: Map<string, Desimal>;
   faktorDppUangMuka: Desimal;
   nilaiKontrakManual: Desimal | null;
   rencana: { kategoriId: string; rencana: Desimal }[];
-  /** semua akun BEBAN, termasuk bagi hasil */
   bebanPerAkun: { akunId: string; nilai: Desimal }[];
   akunBagiHasilId: string | null;
   kategoriUntukAkun: (akunId: string) => string | null;
@@ -92,9 +80,7 @@ const jumlah = (xs: Iterable<Desimal>) => {
 const STATUS_KOMERSIAL_TERTUTUP = new Set(["DITERIMA", "DITOLAK", "KEDALUWARSA"]);
 export const NAMA_TANPA_KATEGORI = "Belum dikategorikan";
 
-/** Rumus ringkasan keuangan satu proyek (D5 §3.7, §3.8). Murni; setiap hasil antara dibulatkan uang(). */
 export function hitungRingkasanKeuangan(m: MasukanKeuangan): RingkasanKeuangan {
-  // Pendapatan
   const penawaranDiterimaTanpaPesanan = m.penawaran.filter((q) => q.statusKomersial === "DITERIMA" && !q.punyaPesanan);
   const kontrak = uang(jumlah(m.pesanan.map((p) => p.total)).plus(jumlah(penawaranDiterimaTanpaPesanan.map((q) => q.total))));
   const terbuka = m.penawaran
@@ -127,7 +113,6 @@ export function hitungRingkasanKeuangan(m: MasukanKeuangan): RingkasanKeuangan {
   else if (m.nilaiKontrakManual && !m.nilaiKontrakManual.isZero()) [pendapatanRencana, sumberPendapatan] = [uang(m.nilaiKontrakManual), "MANUAL"];
   else [pendapatanRencana, sumberPendapatan] = [NOL, "TIDAK_ADA"];
 
-  // Biaya per kategori
   const rencanaPer = new Map<string, Desimal>();
   for (const r of m.rencana) rencanaPer.set(r.kategoriId, (rencanaPer.get(r.kategoriId) ?? NOL).plus(r.rencana));
   const aktualPer = new Map<string | null, Desimal>();
@@ -195,10 +180,6 @@ export function hitungRingkasanKeuangan(m: MasukanKeuangan): RingkasanKeuangan {
 
 type AkunRingkas = { id: string; kode: string; nama: string };
 
-/**
- * Akun peran keuangan proyek (D5 §4.2): pemetaan tambahan dulu, lalu kode Bagan Akun Standar. Akun yang jenisnya salah
- * atau akun kelompok dianggap belum ada.
- */
 export async function akunKeuanganProyek(klien: Klien): Promise<{ hutangMitra: AkunRingkas | null; bebanBagiHasil: AkunRingkas | null }> {
   const pilih = { id: true, kode: true, nama: true, jenis: true, kelompok: true } as const;
   const [petaHutang, petaBagi, stdHutang, stdBagi] = await Promise.all([
@@ -215,19 +196,12 @@ export async function akunKeuanganProyek(klien: Klien): Promise<{ hutangMitra: A
   };
 }
 
-/**
- * Kunci baris proyek (FOR NO KEY UPDATE) sampai transaksi pemanggil selesai: menyerialkan sinkron anggaran dan
- * perubahan mitra satu proyek tanpa menghalangi sisipan baris anak ber-FK (KEY SHARE dari Jurnal ber-proyekId).
- * Urutan kunci keuangan proyek: baris dokumen, lalu Proyek, lalu MitraProyek (KONTRAK-TAMBAHAN, tinjauan P33).
- */
 export async function kunciBarisProyek(tx: Prisma.TransactionClient, proyekId: string): Promise<void> {
   await tx.$queryRaw`SELECT 1 FROM "Proyek" WHERE "id" = ${proyekId} FOR NO KEY UPDATE`;
 }
 
-/** Batas proyek per panggilan, seperti overview HKA. */
 export const BATAS_PROYEK_MUAT = 500;
 
-/** Masukan ringkasan untuk banyak proyek sekaligus dengan jumlah kueri tetap (D5 §6.3). */
 export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Promise<Map<string, MasukanKeuangan>> {
   const ids = [...new Set(proyekIds)].slice(0, BATAS_PROYEK_MUAT);
   const hasil = new Map<string, MasukanKeuangan>();
@@ -265,7 +239,6 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
     akunKeuanganProyek(klien),
   ]);
   const perusahaanIds = [...new Set(proyek.map((p) => p.perusahaanId))];
-  // pengaturan pajak per perusahaan proyek (D1 §3.6); perusahaan tanpa baris pengaturan = bawaan non-PKP
   const pengaturan = await Promise.all(perusahaanIds.map((id) => ambilPengaturanPerusahaan(klien, id)));
   const faktorDpp = new Map(pengaturan.map((p) => [p.perusahaanId, p.pkp ? D(100).div(D(100).plus(p.tarifPpnPersen)) : D(1)]));
   const proyekPesanan = new Map(pesanan.map((p) => [p.id, p.proyekId]));
@@ -344,11 +317,6 @@ function proyekRingkas(p: Prisma.ProyekGetPayload<{ select: typeof PILIH_PROYEK 
 export type PembayaranMitraRingkas = { id: string; nomor: string; tanggal: Date; mitraId: string; jenis: "MODAL" | "LABA"; jumlah: Desimal; catatan: string | null };
 export type BagiHasilProyek = HasilBagiHasil & { pembayaran: PembayaranMitraRingkas[] };
 
-/**
- * Bagi hasil satu proyek dari angka ringkasannya (D5 §3.12): mitra urut (urutan, dibuatPada, id), modal masuk =
- * Σ talangan DISETUJUI, dibayar = Σ pembayaran DISETUJUI per jenis. Dokumen draf, menunggu, dan ditolak tidak masuk
- * angka. `pembayaran` hanya yang DISETUJUI dan mitranya masih ada, urut tanggal lalu dibuatPada turun.
- */
 export async function muatBagiHasil(klien: Klien, proyekId: string, ringkasan: Pick<RingkasanKeuangan, "marginRencana" | "marginKas" | "diterima" | "aktual">): Promise<BagiHasilProyek> {
   const mitra = await klien.mitraProyek.findMany({ where: { proyekId }, orderBy: [{ urutan: "asc" }, { dibuatPada: "asc" }, { id: "asc" }], select: { id: true, nama: true, mode: true, nilai: true } });
   const talangan = await klien.talanganMitra.groupBy({ by: ["mitraId"], where: { proyekId, statusPersetujuan: "DISETUJUI" }, _sum: { jumlah: true } });
@@ -375,12 +343,6 @@ export async function muatBagiHasil(klien: Klien, proyekId: string, ringkasan: P
 
 export type HasilRingkasanKeuanganProyek = { proyek: ProyekKeuangan; ringkasan: RingkasanKeuangan; bagiHasil: BagiHasilProyek | null };
 
-/**
- * Ringkasan keuangan satu proyek; null bila proyek tidak ada. Bagi hasil dimuat hanya bila pemanggil memilih
- * `denganBagiHasil` secara eksplisit (tinjauan P35 R3): halaman dan PDF mengisinya dengan
- * `punyaHak(pengguna, "bagi-hasil.lihat")`, sehingga tsc memaksa setiap pemanggil memilih. Panggilan tanpa opsi
- * (bentuk lama DF4, dipakai panel beranda) hanya mengembalikan proyek dan ringkasan tanpa memuat mitra.
- */
 export async function ringkasanKeuanganProyek(klien: Klien, proyekId: string): Promise<Omit<HasilRingkasanKeuanganProyek, "bagiHasil"> | null>;
 export async function ringkasanKeuanganProyek(klien: Klien, proyekId: string, opsi: { denganBagiHasil: boolean }): Promise<HasilRingkasanKeuanganProyek | null>;
 export async function ringkasanKeuanganProyek(klien: Klien, proyekId: string, opsi?: { denganBagiHasil: boolean }): Promise<HasilRingkasanKeuanganProyek | Omit<HasilRingkasanKeuanganProyek, "bagiHasil"> | null> {
@@ -402,17 +364,12 @@ export type BarisRealisasi = {
   akun: { id: string; kode: string; nama: string };
   kategoriId: string | null;
   kategori: string;
-  /** "{nama mitra} (talangan)" atau nama perusahaan proyek */
   didanaiOleh: string;
-  /** debit − kredit */
   jumlah: Desimal;
-  /** jumlah berkas dokumen sumber yang terlihat oleh pengguna; null bila pengguna tidak diberikan */
   lampiran: number | null;
-  /** baris akun Bagi Hasil Mitra Proyek (tidak masuk biaya aktual) */
   bagiHasil: boolean;
 };
 
-/** Jenis lampiran dokumen sumber satu jurnal (D5 §5.3): kas, faktur pembelian, talangan, atau jurnal itu sendiri. */
 function sumberLampiran(j: { id: string; dokumenKas: { id: string; jenis: string } | null; fakturPembelian: { id: string } | null; talanganMitra: { id: string } | null }): { jenisEntitas: string; entitasId: string } {
   if (j.dokumenKas) return { jenisEntitas: j.dokumenKas.jenis === "MASUK" ? "kas-masuk" : "kas-keluar", entitasId: j.dokumenKas.id };
   if (j.fakturPembelian) return { jenisEntitas: "faktur-pembelian", entitasId: j.fakturPembelian.id };
@@ -422,27 +379,11 @@ function sumberLampiran(j: { id: string; dokumenKas: { id: string; jenis: string
 
 export type RincianRealisasi = {
   baris: BarisRealisasi[];
-  /** true bila baris yang memenuhi syarat lebih banyak dari batas (tinjauan P35 R6); halaman menampilkan penanda */
   terpotong: boolean;
-  /** batas yang dipakai, untuk teks penanda "menampilkan {batas} baris terbaru" */
   batas: number;
-  /**
-   * Σ baris akun Bagi Hasil Mitra Proyek yang disembunyikan karena `denganBagiHasil` false (tinjauan P35 R4), untuk
-   * keterangan "termasuk bagi laba" tanpa rincian per mitra. null bila baris bagi hasil ikut tampil.
-   */
   bagiLabaTersembunyi: Desimal | null;
 };
 
-/**
- * Rincian realisasi (tab Biaya, D5 §3.8): satu baris per BarisJurnal akun BEBAN pada jurnal bertanda proyek yang
- * bukan jurnal penutup, urut tanggal turun lalu nomor. Bila tidak terpotong, Σ jumlah baris yang bukan bagiHasil =
- * aktual ringkasan.
- * - `denganBagiHasil` wajib (tinjauan P35 R4): false membuang baris akun Bagi Hasil Mitra Proyek (keterangan "Bagi laba
- *   {mitra}") dan hanya mengembalikan jumlahnya di `bagiLabaTersembunyi`. Isi dengan `punyaHak(pengguna, "bagi-hasil.lihat")`.
- * - `pengguna` diisi: jumlah lampiran memakai syarat berkas terlihat pengguna itu (folder dan proyek terbatas, hak
- *   lihat jenis lampiran).
- * - `batas` (bawaan 500) membatasi jumlah baris; `terpotong` menandai bila ada baris lain di luar batas.
- */
 export async function rincianRealisasi(
   klien: Klien,
   proyekId: string,
@@ -454,7 +395,6 @@ export async function rincianRealisasi(
   if (!proyek) return { baris: [], terpotong: false, batas, bagiLabaTersembunyi: opsi.denganBagiHasil ? null : D(0) };
   const akunPeran = await akunKeuanganProyek(klien);
   const idBagi = akunPeran.bebanBagiHasil?.id ?? null;
-  // dimensi proyek dibaca dari baris jurnal (tahap 3), bukan dari kepala jurnal
   const syaratJurnal = { sumber: { not: "PENUTUP" as const } };
   const sembunyikan = !opsi.denganBagiHasil && idBagi !== null;
   const hasil = await klien.barisJurnal.findMany({
@@ -522,11 +462,6 @@ export async function rincianRealisasi(
   };
 }
 
-/**
- * Dokumen mitra satu proyek untuk tab Bagi Hasil: semua status (draf dan yang menunggu tampil dengan lencana
- * persetujuan), urut tanggal lalu dibuatPada turun. Pemanggil menyaring dengan hak talangan-mitra.lihat dan
- * pembayaran-mitra.lihat.
- */
 export async function daftarDokumenMitra(klien: Klien, proyekId: string) {
   const pilihStatus = { statusPersetujuan: true, diajukanOlehId: true, catatanPenolakan: true, jurnalId: true } as const;
   const talangan = await klien.talanganMitra.findMany({
@@ -552,17 +487,10 @@ export type BarisProyekHalaman = {
   tanggalMulai: Date | null;
   tanggalSelesai: Date | null;
   perusahaan: { id: string; kode: string; nama: string; warna: string | null };
-  /** hanya diisi untuk pemegang berkas.akses-penuh: proyek punya pembatasan berkas (AksesBerkasProyek) */
   terbatas?: boolean;
   hitungan: Partial<Record<KunciModulProyek, HitunganModul>>;
 };
 
-/**
- * Data halaman /proyek (D5 §3.3, §6.3): proyek tersaring (q pada kode, nama, nama klien, pelanggan; status atau
- * kecualiStatus), urut
- * tanggal mulai turun lalu kode, dipaginasi, dengan hitungan modul yang haknya dipegang pengguna. Tanpa angka keuangan.
- * perusahaanId null/undefined = gabungan.
- */
 export async function daftarProyekUntukHalaman(
   klien: Klien,
   pengguna: PenggunaSesi,
@@ -570,7 +498,6 @@ export async function daftarProyekUntukHalaman(
   perusahaanId?: string | null,
 ): Promise<{ total: number; baris: BarisProyekHalaman[] }> {
   const where: Prisma.ProyekWhereInput = { ...saringPerusahaan(perusahaanId) };
-  // kecualiStatus: saringan bawaan halaman /proyek "Semua kecuali diarsipkan" (D5 §7.2); status tunggal menang
   if (param.status) where.status = param.status;
   else if (param.kecualiStatus?.length) where.status = { notIn: param.kecualiStatus };
   const q = param.q?.trim();
@@ -612,12 +539,6 @@ export type TotalKeuanganProyek = {
   marginKas: Desimal;
 };
 
-/**
- * Daftar keuangan proyek dalam lingkup (D5 §6.3): semua proyek tersaring (paling banyak 500) beserta ringkasannya,
- * urut tanggal mulai turun (tanpa tanggal di belakang) lalu kode, dan totalnya. perusahaanId null/undefined = gabungan.
- * `total` hanya dari baris yang dimuat; `jumlahTotal` = jumlah semua proyek tersaring, jadi `jumlahTotal > baris.length`
- * berarti daftar dan totalnya terpotong di 500 proyek pertama.
- */
 export async function daftarKeuanganProyek(
   klien: Klien,
   filter: { status?: string; q?: string } = {},
@@ -636,7 +557,6 @@ export async function daftarKeuanganProyek(
     take: BATAS_PROYEK_MUAT,
     select: PILIH_PROYEK,
   });
-  // hitung ulang hanya bila batas tercapai; di bawah batas semua proyek sudah termuat
   const [masukan, jumlahTotal] = await Promise.all([
     muatMasukanKeuangan(klien, proyek.map((p) => p.id)),
     proyek.length < BATAS_PROYEK_MUAT ? Promise.resolve(proyek.length) : klien.proyek.count({ where }),

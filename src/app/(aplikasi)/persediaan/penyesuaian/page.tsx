@@ -14,10 +14,8 @@ import { SelPersetujuan } from "@/komponen/KontrolPersetujuan";
 export default async function HalamanPenyesuaianPersediaan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("penyesuaian.lihat");
   const bolehHapus = punyaHak(pengguna, "penyesuaian.hapus");
-  // Gudang tidak menerima nilai rupiah penyesuaian (src/lib/hakAkses.ts, bolehLihatHarga)
   const lihatHarga = bolehLihatHarga(pengguna);
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { keterangan: cocokTeks(param.q) }, { gudang: { nama: cocokTeks(param.q) } }] } : undefined;
   const where = perusahaanId ? { AND: [cari ?? {}, { perusahaanId }] } : cari;

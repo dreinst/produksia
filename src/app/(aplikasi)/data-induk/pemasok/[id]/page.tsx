@@ -14,7 +14,6 @@ import { aliasBeda } from "@/lib/namaPemasok";
 import { wajibHak } from "@/lib/otentikasi";
 import { PILIH_PEMASOK, tandaPemasok } from "@/lib/pemasok";
 
-/** Ubah satu pemasok: isian, nama lain, hapus, dan ringkasan barangnya. */
 export default async function HalamanUbahPemasok({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const pengguna = await wajibHak(hakDataInduk("pemasok").tulis);

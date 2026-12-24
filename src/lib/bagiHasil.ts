@@ -1,18 +1,8 @@
 import { Prisma } from "@/prisma-klien/client";
 import { D, terbesar, terkecil, uang, type Desimal } from "@/lib/uang";
 
-/*
- * Algoritma bagi hasil proyek (D5 §3.12, §3.13), persis HKA (_split, _sharing, _payout_status di routes_finance.py).
- * Murni: tanpa basis data. Pemuatnya (mitra, talangan, pembayaran) ada di src/lib/keuanganProyek.ts.
- *
- * Urutan pembagian: modal setiap pemodal kembali lebih dulu (pro rata bila uang diterima belum menutup biaya aktual),
- * lalu bagian nominal tetap sesuai urutan mitra (dibatasi sisa), lalu persen dari sisa setelah nominal tetap (tidak
- * berantai); sisanya bagian perusahaan. Rugi tidak dibagi. Modal perusahaan = biaya aktual dikurangi talangan mitra.
- */
-
 export type ModeMitra = "PERSEN" | "NOMINAL";
 
-/** Mitra sudah urut (urutan, dibuatPada, id). */
 export type MitraBagi = { id: string; nama: string; mode: ModeMitra; nilai: Desimal };
 
 export type StatusBayarMitra = "LEBIH_BAYAR" | "LUNAS" | "DIBAYAR_SEBAGIAN" | "PERLU_DIBAYAR" | "BELUM_ADA_HAK";
@@ -35,7 +25,6 @@ const jumlah = (xs: Iterable<Desimal>) => {
   return a;
 };
 
-/** Pembagian satu basis margin (padanan _split). Basis negatif dianggap 0: rugi tidak dibagi. */
 export function bagiMargin(mitra: readonly MitraBagi[], basis: Desimal): { bagian: Map<string, Desimal>; perusahaan: Desimal; setelahTetap: Desimal } {
   const bagian = new Map<string, Desimal>();
   let sisa = terbesar(uang(basis), NOL);
@@ -55,7 +44,6 @@ export function bagiMargin(mitra: readonly MitraBagi[], basis: Desimal): { bagia
   return { bagian, perusahaan: terbesar(sisa, NOL), setelahTetap };
 }
 
-/** Status pembayaran mitra (padanan _payout_status), toleransi 0,5 rupiah, dicek berurutan. */
 export function statusBayarMitra(hak: Desimal, dibayar: Desimal): StatusBayarMitra {
   if (dibayar.gt(hak.plus(TOLERANSI))) return "LEBIH_BAYAR";
   if (hak.gt(0) && dibayar.gte(hak.minus(TOLERANSI))) return "LUNAS";
@@ -65,18 +53,14 @@ export function statusBayarMitra(hak: Desimal, dibayar: Desimal): StatusBayarMit
 }
 
 export type BarisMitraBagiHasil = MitraBagi & {
-  /** bagian dari margin rencana */
   estimasi: Desimal;
-  /** bagian dari margin kas */
   realisasi: Desimal;
-  /** talangan DISETUJUI mitra ini */
   modalMasuk: Desimal;
   modalKembali: Desimal;
   totalHak: Desimal;
   dibayarModal: Desimal;
   dibayarLaba: Desimal;
   dibayar: Desimal;
-  /** negatif = lebih bayar */
   terutang: Desimal;
   modalTerutang: Desimal;
   labaTerutang: Desimal;
@@ -86,7 +70,6 @@ export type BarisMitraBagiHasil = MitraBagi & {
 export type HasilBagiHasil = {
   basisEstimasi: Desimal;
   basisRealisasi: Desimal;
-  /** diterima / aktual dibatasi 0..1, presisi penuh (tidak dibulatkan) */
   rasio: Desimal;
   setelahTetapEstimasi: Desimal;
   setelahTetapRealisasi: Desimal;
@@ -113,7 +96,6 @@ export type HasilBagiHasil = {
   peringatan: string[];
 };
 
-/** Persen satu desimal untuk teks (format id-ID tanpa nol desimal: "25", "28,6"). */
 function teksPersen(rasio: Desimal): string {
   return rasio.mul(SERATUS).toDecimalPlaces(1, Prisma.Decimal.ROUND_HALF_UP).toNumber().toLocaleString("id-ID", { maximumFractionDigits: 1 });
 }
@@ -125,10 +107,6 @@ export const peringatanModalProporsional = (persenTeks: string) =>
   `Uang yang diterima belum menutup biaya aktual, jadi modal dikembalikan proporsional (${persenTeks}%) dan belum ada laba yang dibagikan.`;
 export const peringatanModalLebihKembali = (nama: string) => `Pengembalian modal ke ${nama} melebihi talangannya; periksa dokumen mitra proyek ini`;
 
-/**
- * Bagi hasil satu proyek (padanan _sharing). `angka` dari ringkasan keuangan (D5 §3.7), `modalMasuk` = Σ talangan
- * DISETUJUI per mitra, `dibayar` = Σ pembayaran DISETUJUI per mitra per jenis. Mitra tanpa entri di peta bernilai 0.
- */
 export function hitungBagiHasil(
   angka: { marginRencana: Desimal; marginKas: Desimal; diterima: Desimal; aktual: Desimal },
   mitra: readonly MitraBagi[],
@@ -186,7 +164,6 @@ export function hitungBagiHasil(
   if (belumAdaMargin) peringatan.push(PERINGATAN_BELUM_ADA_MARGIN);
   else if (nominalTotal.gt(terbesar(angka.marginKas, NOL))) peringatan.push(PERINGATAN_NOMINAL_MELEBIHI);
   if (modalMitraTotal.gt(0) && diterima.lt(aktual)) peringatan.push(peringatanModalProporsional(teksPersen(rasio)));
-  // hanya bila ada talangan (tinjauan P35 R1): biaya aktual negatif tanpa talangan tidak menyebut talangan
   if (modalMitraTotal.gt(0) && aktual.lt(modalMitraTotal)) peringatan.push(PERINGATAN_AKTUAL_KURANG_DARI_TALANGAN);
   for (const b of baris) if (b.dibayarModal.gt(b.modalMasuk)) peringatan.push(peringatanModalLebihKembali(b.nama));
 

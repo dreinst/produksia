@@ -2,15 +2,6 @@ import { db } from "@/lib/db";
 import { GalatAbsen, ambilCrewAbsen, ambilRekapUpahAbsen, integrasiAbsenAktif } from "@/lib/integrasi/klien";
 import { terapkanAcaraAbsen, terapkanKaryawanAbsen } from "@/lib/integrasi/layanan";
 
-/*
- * Rekonsiliasi malam dari sisi Produksia (sekitar pukul 03.00 WIB, satu jam setelah dproabsent mengirim ulang
- * semuanya pukul 02.00): tarik ulang semua crew (GET /crew) dan terapkan sebagai upsert, lalu untuk tiap acara yang
- * dikenal Produksia tarik GET /acara/{id}/rekap-upah untuk menyamakan tautan proyek dan mencatat rekap yang sudah
- * disahkan di absen tetapi belum diterima di sini. Rekap tidak dibuat dari tarikan ini: isi rekap sah dibekukan di
- * absen dan dikirim lewat POST /rekap-kehadiran (antrean kirim ulang absen). Hasil ringkas tanpa data pribadi
- * disimpan di StatusIntegrasi "rekon_absen_hasil". Satu proses per tanggal lewat klaim UPDATE bersyarat.
- */
-
 const KUNCI_KLAIM = "rekon_absen_terakhir";
 const KUNCI_HASIL = "rekon_absen_hasil";
 const JAM_WIB = 3;
@@ -20,7 +11,6 @@ const jamWib = (d = new Date()) => new Date(d.getTime() + 7 * 3600_000).getUTCHo
 export type HasilRekonsiliasi = {
   tanggal: string;
   crew: { diterima: number; baru: number; diperbarui: number; gagal: number; tidakAdaDiAbsen: number };
-  /** tidakAdaDiAbsen: acara yang dikenal Produksia tetapi dijawab 404 oleh absen (dicatat, tidak dianggap galat) */
   acara: { diperiksa: number; tautanDisamakan: number; tidakAdaDiAbsen: number; gagal: number; rekapBelumDiterima: { absenEventId: number; versiSah: number; versiProduksia: number | null }[] };
   galat: string[];
 };
@@ -86,7 +76,6 @@ async function klaimHariIni(tanggal: string) {
 
 const g = globalThis as unknown as { __produksiaRekonAbsen?: ReturnType<typeof setInterval> };
 
-/** Dipanggil src/instrumentation.ts. Tanpa env integrasi tidak berbuat apa-apa. */
 export function mulaiRekonsiliasiAbsen() {
   if (g.__produksiaRekonAbsen || !integrasiAbsenAktif()) return;
   g.__produksiaRekonAbsen = setInterval(async () => {

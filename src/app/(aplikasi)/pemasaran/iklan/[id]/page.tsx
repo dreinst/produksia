@@ -23,13 +23,6 @@ import FormulirIklan, { type KelompokKreatif } from "@/komponen/iklan/FormulirIk
 import FormulirLaporanIklan from "@/komponen/iklan/FormulirLaporanIklan";
 import TabelLaporanIklan, { duaDesimal } from "@/komponen/iklan/TabelLaporanIklan";
 
-/*
- * Detail kampanye iklan (D6 §7.8): KPI, set iklan, iklan, laporan harian, lampiran kampanye, dan tugas desain terkait.
- * kampanyeLengkap menyaring berkas kreatif dan tugas desain menurut hak pembaca (perbaikan tinjauan P41 R4), dan pilihan
- * kreatif hanya memuat berkas yang terlihat (daftarBerkasTerlihat). Formulir per baris berada di <details> dengan id
- * isian berawalan unik (spec/06 §7.2). Kampanye milik perusahaan di luar lingkup aktif hanya memberi pemberitahuan.
- */
-
 const rupiah = (n: { toString(): string }) => Number(n.toString()).toLocaleString("id-ID");
 
 function Kartu({ judul, ikon, aksi, children }: { judul: string; ikon: string; aksi?: ReactNode; children: ReactNode }) {
@@ -64,7 +57,6 @@ export default async function HalamanDetailKampanye({ params }: { params: Promis
   const lingkup = await lingkupPerusahaan();
   const jejak = [{ label: "Pemasaran" }, { label: "Perencana Iklan Meta", href: "/pemasaran/iklan" }, { label: k.nama }];
   if (lingkup.perusahaanId !== null && k.perusahaanId !== lingkup.perusahaanId) {
-    // nama kampanye perusahaan lain tidak ditampilkan, sama seperti laci konten dan tugas (perbaikan tinjauan P43 R1)
     return (
       <div className="space-y-6">
         <KepalaHalaman jejak={[...jejak.slice(0, 2), { label: "Detail kampanye" }]} judul="Detail kampanye" />
@@ -76,7 +68,6 @@ export default async function HalamanDetailKampanye({ params }: { params: Promis
   const boleh = { buat: punyaHak(pengguna, "kampanye.buat"), ubah: punyaHak(pengguna, "kampanye.ubah"), hapus: punyaHak(pengguna, "kampanye.hapus") };
   const aturan = aturanHasil(k.tujuan);
   const t = k.total;
-  // pilihan kreatif: lampiran kampanye dan berkas hasil tugas desain yang menaut kampanye ini, hanya yang terlihat
   const [lampiran, ...hasilTugas] = await Promise.all([
     daftarBerkasTerlihat(db, pengguna, { jenisEntitas: "kampanye", entitasId: k.id }, { lewati: 0, ambil: 200 }),
     ...k.tugasDesain.map((tg) => daftarBerkasTerlihat(db, pengguna, { jenisEntitas: "hasil-desain", entitasId: tg.id, tag: "HASIL" }, { lewati: 0, ambil: 100 })),

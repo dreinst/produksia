@@ -20,12 +20,6 @@ import LencanaProyek from "@/komponen/proyek/LencanaProyek";
 import LaciTugasDesain from "@/komponen/pemasaran/LaciTugasDesain";
 import { LencanaPrioritas, LencanaStatusDesain } from "@/komponen/pemasaran/LencanaPemasaran";
 
-/*
- * Tugas Desain (D6 §7.4): papan kanban (bawaan) dan daftar tugas desain menurut lingkup perusahaan aktif, dengan laci
- * ?tugas= untuk permintaan baru dan detail (D6 §7.5). Seret ke kolom Revisi oleh peninjau meminta catatan revisi
- * lewat dialog; pengguna lain mendapat galat dari server.
- */
-
 type Tampilan = "kanban" | "daftar";
 const satu = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "").trim();
 

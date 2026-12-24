@@ -20,7 +20,6 @@ const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", mon
 export default async function HalamanTutupBuku({ searchParams }: { searchParams: Promise<{ tahun?: string }> }) {
   const pengguna = await wajibHak("buku-besar.lihat");
   const bolehTulis = punyaHak(pengguna, "tutup-buku.buat");
-  // selain Pemilik/Superadmin, tombol tutup dan buka mengirim pengajuan ke Pemilik (src/lib/pengajuanPerubahan.ts)
   const lewatPengajuan = wajibPengajuan(pengguna);
   const { tahun: tahunParam } = await searchParams;
   const [pengaturan, pemetaan, daftarTutupSemua, batasJurnal, terakses, pengajuanMenunggu] = await Promise.all([
@@ -29,7 +28,6 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
     db.tutupBuku.findMany({
       include: {
         jurnal: { select: { nomor: true } },
-        // urutan tetap antar muat (tinjauan P17): mengikuti urutan perusahaan, lalu kodenya
         rincianPerusahaan: {
           include: { jurnal: { select: { nomor: true } }, perusahaan: { select: { kode: true, nama: true, warna: true } } },
           orderBy: [{ perusahaan: { urutan: "asc" } }, { perusahaan: { kode: "asc" } }],
@@ -45,9 +43,6 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
     }),
   ]);
   const menungguPer = new Map(pengajuanMenunggu.map((p) => [p.tahun, p]));
-  // Saring per akses (temuan tinjau T2 no. 7): pengguna berakses sebagian hanya melihat laba dan jurnal tutup buku
-  // perusahaan yang boleh ia akses. Laba bersih per tahun dijumlah ulang dari rincian yang terlihat; tutup buku lama
-  // tanpa rincian (milik utama) hanya tampil bila utama boleh diakses.
   const terlihat = (perusahaanId: string) => !terakses || terakses.includes(perusahaanId);
   const daftarTutup = daftarTutupSemua.map((t) => {
     if (!terakses) return t;
@@ -67,9 +62,6 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
   for (let t = tahunAkhir; t >= tahunAwal; t--) daftarTahun.push(t);
   const tutupPer = new Map(daftarTutup.map((t) => [t.tahun, t]));
   const tahunDipilih = Number(tahunParam) >= 2000 && Number(tahunParam) <= 2100 ? Number(tahunParam) : pengaturan.tahunBuku;
-  // Tutup buku tidak mengikuti lingkup (D1 §7.4, §8.4): pratinjau per perusahaan bersaldo dari pratinjauTutupBuku,
-  // sama dengan yang dibukukan tutupTahun. Ringkasan gabungan tidak dipakai untuk baris karena akun bersama yang
-  // saldonya saling meniadakan antar perusahaan tetap dinolkan di jurnal masing-masing (tinjauan P12 R4).
   const [pratinjauSemua, semuaPerusahaan] = await Promise.all([pratinjauTutupBuku(db, tahunDipilih), daftarPerusahaan(true)]);
   const pratinjau = pratinjauSemua.filter((x) => terlihat(x.perusahaan.id));
   const warna = new Map(semuaPerusahaan.map((x) => [x.id, x.warna]));
@@ -82,7 +74,6 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
   const jumlahJurnal = pratinjau.reduce((n, x) => n + x.ringkasan.jumlahJurnal, 0);
   const jumlahPendapatan = new Set(pratinjau.flatMap((x) => x.ringkasan.pendapatan.map((b) => b.akunId))).size;
   const jumlahBeban = new Set(pratinjau.flatMap((x) => x.ringkasan.beban.map((b) => b.akunId))).size;
-  // nomor JU-TUTUP per perusahaan; tutup buku lama tanpa rincian memakai TutupBuku.jurnal (milik utama)
   const nomorTutup = new Map<string, string>();
   if (tutupDipilih) {
     for (const r of tutupDipilih.rincianPerusahaan) if (r.jurnal) nomorTutup.set(r.perusahaanId, r.jurnal.nomor);
@@ -127,7 +118,6 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
                         </td>
                         <td className="text-right angka">{tutup ? rp(tutup.labaBersih) : "-"}</td>
                       </tr>
-                      {/* rincian per perusahaan yang tersimpan saat ditutup (D1 §8.4): kode, laba, nomor JU-TUTUP */}
                       {tutup && tutup.rincianPerusahaan.length > 0 && (
                         <tr className={kelas}>
                           <td colSpan={3} className="!pt-0">
@@ -244,7 +234,6 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
   );
 }
 
-/** Baris jurnal penutup satu perusahaan (pratinjau, atau yang sudah dibuat bila `nomor` ada). */
 function TabelPenutupan({
   judul,
   data,

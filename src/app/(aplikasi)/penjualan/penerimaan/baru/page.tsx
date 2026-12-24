@@ -22,9 +22,7 @@ export default async function HalamanPenerimaanPenjualanBaru({
         include: { pelanggan: true, penerimaan: true, retur: { select: { total: true } } },
       })
     : null;
-  // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan id yang tidak ada (temuan tinjau T1 no. 1)
   const faktur = fakturMentah && (await bolehAksesPerusahaan(fakturMentah.perusahaanId)) ? fakturMentah : null;
-  // dokumen anak (D1 §8.4): kas milik perusahaan faktur atau bersama, akun PPh 23 dan kop dari perusahaan faktur
   const perusahaanId = faktur?.perusahaanId ?? PERUSAHAAN_UTAMA;
   const [daftarAkun, pengaturan, daftarKop, formatNomor] = await Promise.all([
     daftarAkunKasBank(db, faktur?.perusahaanId),

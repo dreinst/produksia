@@ -12,11 +12,9 @@ import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 
 export default async function HalamanUangMuka({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("uang-muka.lihat");
-  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
   const lihatHarga = bolehLihatHarga(pengguna);
   const bolehHapus = punyaHak(pengguna, "uang-muka.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4); pencarian juga mencocokkan nomor kuitansi (nomor cetak)
   const { perusahaanId } = await lingkupPerusahaan();
   const cari = param.q
     ? { OR: [{ nomor: cocokTeks(param.q) }, { nomorCetak: cocokTeks(param.q) }, { pesanan: { nomor: cocokTeks(param.q) } }, { pelanggan: { nama: cocokTeks(param.q) } }] }

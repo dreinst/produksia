@@ -1,4 +1,3 @@
-/** Kerangka halaman saat data dimuat: bentuk kepala halaman, tiga kartu ringkasan, dan satu tabel. */
 export default function Memuat() {
   return (
     <div className="space-y-6" aria-label="Memuat" aria-busy="true">

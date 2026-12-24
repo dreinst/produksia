@@ -6,7 +6,6 @@ import KerangkaPanel from "@/komponen/beranda/KerangkaPanel";
 import PanelStatistikCrm from "@/komponen/crm/PanelStatistikCrm";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 
-/** Dasbor CRM (D4 §7.2, §7.5): statistik lead menurut lingkup perusahaan (gabungan = penjumlahan). */
 export default async function HalamanDasborCrm() {
   const pengguna = await wajibHak("lead.lihat");
   await periksaPengingatTindakLanjut(pengguna.id).catch(() => 0);

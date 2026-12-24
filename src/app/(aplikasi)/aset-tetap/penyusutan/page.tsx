@@ -14,8 +14,6 @@ export default async function HalamanPenyusutan({ searchParams }: { searchParams
   const peringatan = typeof sp.peringatan === "string" ? sp.peringatan.slice(0, 1000) : null;
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("penyusutan.hapus");
-  // Lingkup perusahaan (D1 §4.4, §8.4): daftar dan aksi penyusutan hanya untuk aset perusahaan lingkup; gabungan =
-  // semua aset, satu jurnal per perusahaan, dengan kolom Perusahaan
   const lingkup = await lingkupPerusahaan();
   const p = lingkup.perusahaanId;
   const daftarPenyusutan = await db.penyusutanAset.findMany({

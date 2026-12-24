@@ -7,14 +7,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import IsianMargin from "@/komponen/pengaturan/IsianMargin";
 
-/*
- * Pengaturan › Grade Event: margin yang dicari per grade A sampai D (src/lib/gradeEvent.ts). Halaman dan aksinya hanya
- * untuk pemegang grade-event.kelola (Superadmin dan Pemilik); peran lain dialihkan ke /tanpa-akses oleh wajibHak.
- * Margin berlaku untuk semua perusahaan, jadi hanya pengguna berakses penuh yang bisa menyimpan (seperti tarif PPh 21).
- * Mengubah margin tidak mengubah proyek yang sudah digrade; panel harga jual usulan di keuangan proyek dihitung ulang
- * saat dibuka.
- */
-
 const CONTOH_BIAYA = 1_000_000;
 const rp = (v: { toString(): string }) => `Rp ${Number(v.toString()).toLocaleString("id-ID")}`;
 const waktu = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" });
@@ -53,7 +45,6 @@ export default async function HalamanGradeEvent() {
             <p className="subjudul-kartu">Angka 0 sampai kurang dari 100, paling banyak dua angka di belakang koma. Mengubah margin tidak mengubah faktur, penawaran, atau nilai kontrak; hanya usulan harga di keuangan proyek yang ikut berubah.</p>
           </div>
         </div>
-        {/* Pesan galat dan sukses FormulirAksi diberi jarak dari tepi kartu, karena tabelnya rata tepi */}
         <FormulirAksi
           aksi={simpanMarginGradeFormulir}
           pesanSukses="Margin grade tersimpan"

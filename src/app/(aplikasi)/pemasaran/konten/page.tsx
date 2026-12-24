@@ -22,12 +22,6 @@ import KalenderKonten, { type SelKalenderKonten } from "@/komponen/pemasaran/Kal
 import LaciKonten from "@/komponen/pemasaran/LaciKonten";
 import { LencanaPersetujuanKonten, LencanaStatusKonten, TitikPlatform } from "@/komponen/pemasaran/LencanaPemasaran";
 
-/*
- * Perencana Konten (D6 §7.2): tampilan kalender (bawaan), kanban, dan daftar konten media sosial menurut lingkup
- * perusahaan aktif, dengan laci ?konten= untuk konten baru dan detail (D6 §7.3). Semua saringan berupa parameter URL,
- * jadi tautan, tombol tutup laci, dan isian `kembali` formulir mempertahankan tampilan yang sedang dibuka.
- */
-
 type Tampilan = "kalender" | "kanban" | "daftar";
 const TAMPILAN: { kunci: Tampilan; label: string; ikon: string }[] = [
   { kunci: "kalender", label: "Kalender", ikon: "calendar_month" },
@@ -43,7 +37,6 @@ const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
 
 const satu = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "").trim();
 
-/** "2026-11" menjadi "November 2026". */
 function judulBulan(bulan: string): string {
   const [y, m] = bulan.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -62,7 +55,6 @@ export default async function HalamanPerencanaKonten({ searchParams }: { searchP
   const bulan = saringan.bulan!;
   const param = await bacaParamDaftar(Promise.resolve(sp));
 
-  // parameter tampilan yang dipertahankan semua tautan halaman ini
   const dasar: Record<string, string> = {
     tampilan: tampilan === "kalender" ? "" : tampilan,
     bulan: tampilan !== "daftar" && bulan !== bulanBerjalan() ? bulan : "",
@@ -84,7 +76,6 @@ export default async function HalamanPerencanaKonten({ searchParams }: { searchP
   };
 
   const bolehBuat = punyaHak(pengguna, "konten.buat");
-  // "Atur daftar" (P44, D6 §7.9) menaut Daftar Pilihan, yang hanya terbuka bagi pengaturan.tulis
   const bolehAturDaftar = punyaHak(pengguna, "pengaturan.tulis");
   const lihatDesain = punyaHak(pengguna, "tugas-desain.lihat");
   const penyetuju = punyaHak(pengguna, "konten.setujui");

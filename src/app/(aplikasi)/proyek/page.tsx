@@ -15,13 +15,6 @@ import { LencanaStatus } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import TitikWarnaProyek from "@/komponen/proyek/TitikWarnaProyek";
 
-/*
- * Proyek & Event (D5 §7.2): daftar proyek dalam lingkup perusahaan beserta jumlah pekerjaan per modul yang boleh
- * dilihat pengguna, tanpa angka keuangan. Saringan status bawaan menyembunyikan proyek diarsipkan. Tautan Keuangan
- * (halaman keuangan proyek, P37) hanya untuk pemegang anggaran-proyek.lihat.
- */
-
-/** Nilai saringan status: kosong = semua kecuali diarsipkan, "semua" = semua status, selain itu satu status. */
 const SEMUA = "semua";
 
 function jadwalProyek(mulai: Date | null, selesai: Date | null): string {

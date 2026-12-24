@@ -14,7 +14,6 @@ import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 
 const UKURAN_HALAMAN_NOTIFIKASI = 30;
 
-/** Semua notifikasi milik pengguna yang masuk, lintas perusahaan (D7 §7.5). Tidak ada di menu; dibuka dari lonceng. */
 export default async function HalamanNotifikasi({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibMasuk();
   await periksaPengingat(pengguna);
@@ -22,7 +21,6 @@ export default async function HalamanNotifikasi({ searchParams }: { searchParams
   const mentah = (await searchParams).belum;
   const belum = (Array.isArray(mentah) ? mentah[0] : mentah) === "1";
 
-  // notifikasi perusahaan yang tidak boleh diakses tidak ditampilkan (temuan tinjau T1 no. 1)
   const saringAkses = await saringAksesAtauBersama(pengguna);
   const where = { AND: [syaratDaftarNotifikasi(pengguna.id, { belum, q: param.q }), saringAkses] };
   const [total, daftar, adaBelum] = await Promise.all([

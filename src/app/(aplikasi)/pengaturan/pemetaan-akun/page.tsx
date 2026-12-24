@@ -33,9 +33,6 @@ export default async function HalamanPemetaanAkun() {
     db.pemetaanAkun.findUnique({ where: { id: "default" } }),
     db.pemetaanAkunTambahan.findMany({ include: { akun: true }, orderBy: { label: "asc" } }),
   ]);
-  // Pemetaan berlaku untuk semua perusahaan, jadi server hanya menerima akun bersama (P19). Pilihan disaring ke akun
-  // bersama; akun berpemilik yang sedang tersimpan tetap ditampilkan (bertanda) supaya nilainya tidak hilang diam-diam
-  // dan pesan penolakan server menjelaskannya saat disimpan (tinjauan P19).
   const labelAkun = (a: { kode: string; nama: string; perusahaan?: { kode: string } | null }) => `${a.kode} - ${a.nama}${a.perusahaan ? ` (milik ${a.perusahaan.kode}, ganti ke akun bersama)` : ""}`;
   const pilihanAkun = (tersimpan: string | null | undefined) => daftarAkun.filter((a) => a.perusahaanId === null || a.id === tersimpan);
 

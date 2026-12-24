@@ -34,15 +34,6 @@ import AngkaMargin from "@/komponen/proyek/AngkaMargin";
 import TitikWarnaProyek from "@/komponen/proyek/TitikWarnaProyek";
 import PanelHargaJualUsulan from "@/komponen/proyek/PanelHargaJualUsulan";
 
-/*
- * Detail keuangan satu proyek (D5 §7.2): tujuh KPI, rekonsiliasi dengan LPJ, lalu tab Anggaran vs realisasi, Anggaran,
- * Biaya aktual, Pendapatan, dan Bagi hasil. Halaman detail memakai perusahaan proyek itu sendiri, bukan lingkup aktif
- * (D5 §4.7). Tab Bagi hasil dan data mitra hanya dimuat untuk pemegang bagi-hasil.lihat; tab Biaya membuang baris bagi
- * laba per mitra bagi yang tidak memegangnya (tinjauan P35 R4). Kepala halaman memuat Pratinjau PDF, Unduh PDF
- * (/cetak/proyek/[id]/keuangan), dan Simpan PDF ke berkas bagi yang boleh mengunggah lampiran laporan keuangan proyek;
- * laporan yang sudah disimpan tampil di kartu Laporan tersimpan di bawah tab.
- */
-
 type Tab = "ringkasan" | "anggaran" | "biaya" | "pendapatan" | "bagi-hasil";
 const TAB: Tab[] = ["ringkasan", "anggaran", "biaya", "pendapatan", "bagi-hasil"];
 const UKURAN_BIAYA = 30;
@@ -75,7 +66,6 @@ export default async function HalamanDetailKeuanganProyek({
   const tabMentah = ambilTeks(sp.tab) as Tab;
   const tab: Tab = TAB.includes(tabMentah) && (tabMentah !== "bagi-hasil" || lihatBagi) ? tabMentah : "ringkasan";
 
-  // proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
   const milik = await db.proyek.findUnique({ where: { id }, select: { perusahaanId: true } });
   if (!milik || !(await bolehAksesPerusahaan(milik.perusahaanId))) notFound();
   const kp = await ringkasanKeuanganProyek(db, id, { denganBagiHasil: lihatBagi && tab === "bagi-hasil" });
@@ -160,7 +150,6 @@ export default async function HalamanDetailKeuanganProyek({
         />
       </div>
 
-      {/* Grade event dan harga jual usulan: komponen kosong bagi yang tidak memegang grade-event.kelola */}
       <PanelHargaJualUsulan proyekId={proyek.id} anggaran={r.anggaran} pengguna={pengguna} />
 
       <p className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
@@ -189,7 +178,6 @@ export default async function HalamanDetailKeuanganProyek({
       {tab === "pendapatan" && <TabPendapatan proyek={proyek} pengguna={pengguna} />}
       {tab === "bagi-hasil" && kp.bagiHasil && <TabBagiHasil proyek={proyek} r={r} bh={kp.bagiHasil} pengguna={pengguna} sp={sp} />}
 
-      {/* Laporan yang disimpan lewat "Simpan PDF ke berkas". Hak lihat jenis, folder terbatas, dan proyek terbatas dinilai LampiranBerkas. */}
       <LampiranBerkas
         jenisEntitas="laporan-keuangan-proyek"
         entitasId={proyek.id}
@@ -200,8 +188,6 @@ export default async function HalamanDetailKeuanganProyek({
     </div>
   );
 }
-
-// ---------- Anggaran vs realisasi ----------
 
 async function TabRingkasan({ r, pengguna }: { r: RingkasanKeuangan; pengguna: PenggunaSesi }) {
   const ubahKategori = punyaHak(pengguna, "kategori-anggaran.ubah");
@@ -304,8 +290,6 @@ async function TabRingkasan({ r, pengguna }: { r: RingkasanKeuangan; pengguna: P
   );
 }
 
-// ---------- Anggaran ----------
-
 function bannerSinkron(sp: Record<string, string | string[] | undefined>): string[] | null {
   const nomor = ambilTeks(sp.sinkron);
   if (!nomor) return null;
@@ -330,9 +314,7 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
     orderBy: [{ kategori: { urutan: "asc" } }, { kategori: { nama: "asc" } }, { dibuatPada: "asc" }, { id: "asc" }],
     include: { kategori: { select: { nama: true } }, sumberPenawaran: { select: { nomor: true } }, sumberPesanan: { select: { nomor: true } } },
   });
-  // catatan hasil impor memuat NET dan harga jual per satuan, jadi disaring untuk peran tanpa grade-event.kelola
   const baris = boleh("grade-event.kelola") ? semuaBaris : semuaBaris.map((b) => ({ ...b, catatan: catatanTanpaHarga(b.catatan) }));
-  // kategori dan item Katalog Biaya dimuat sekali untuk semua formulir baris, lalu disaring di klien
   const pilihan = await muatPilihanKatalogBiaya(db, [...new Set(baris.flatMap((b) => (b.itemBiayaId ? [b.itemBiayaId] : [])))]);
   const status = await statusSinkronAnggaran(db, proyek.id);
   const sumberDok = [
@@ -344,7 +326,6 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
   const ubahId = ambilTeks(sp.ubahBaris);
   const banner = bannerSinkron(sp);
   const anggaranLpj = (await db.proyek.findUnique({ where: { id: proyek.id }, select: { anggaranBiaya: true } }))?.anggaranBiaya ?? null;
-  // kontrak perbaikan P34 R3: tombol Samakan hanya bila proyek sudah punya baris anggaran
   const tampilSamakan = baris.length > 0 && ubah && boleh("data-induk.tulis") && (anggaranLpj === null || !D(anggaranLpj).equals(totalRencana));
 
   return (
@@ -480,7 +461,6 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
                       <td className="text-slate-600">{b.kategori.nama}</td>
                       <td>
                         <div className="font-semibold text-slate-800">{b.deskripsi}</div>
-                        {/* baris sendiri di bawah uraian supaya tetap terlihat di HP, tidak tertutup kolom aksi yang lengket */}
                         {b.itemBiayaId && b.hargaSatuan !== null && D(b.hargaSatuan).isZero() && (
                           <span className="lencana lencana-amber my-0.5" title="Harga satuan Rp 0. Periksa harga item di Katalog Biaya">
                             Perlu dicek
@@ -555,8 +535,6 @@ async function TabAnggaran({ proyek, pengguna, sp }: { proyek: ProyekKeuangan; p
   );
 }
 
-// ---------- Biaya aktual ----------
-
 async function TabBiaya({
   proyek,
   r,
@@ -578,7 +556,6 @@ async function TabBiaya({
     : rinci.baris;
   const halaman = tersaring.slice(param.lewati, param.lewati + param.ambil);
   const totalBiaya = tersaring.filter((b) => !b.bagiHasil).reduce((t, b) => t.plus(b.jumlah), D(0));
-  // tinjauan P37 S2: dokumen mitra tidak bisa dicatat untuk perusahaan yang diarsipkan, jadi tombolnya disembunyikan
   const bolehTalangan = punyaHak(pengguna, "talangan-mitra.buat") && proyek.perusahaan.aktif;
   const bolehKas = punyaHak(pengguna, "kas-keluar.buat");
   return (
@@ -688,13 +665,9 @@ async function TabBiaya({
   );
 }
 
-// ---------- Pendapatan ----------
-
 async function TabPendapatan({ proyek, pengguna }: { proyek: ProyekKeuangan; pengguna: PenggunaSesi }) {
   const boleh = (h: Hak) => punyaHak(pengguna, h);
   const lihatBayar = boleh("uang-muka.lihat") && boleh("penerimaan.lihat");
-  // tinjauan P37 R5: dokumen perusahaan lain yang masih menaut proyek tetap dihitung (sama dengan ringkasan), tetapi diberi
-  // lencana perusahaannya supaya bedanya dengan kartu impor di tab Anggaran terlihat
   type PerusahaanDok = { id: string; kode: string; nama: string; warna: string | null };
   type Dok = { kunci: string; href: string; nomor: string; jenis: string; status: string; persetujuan?: boolean; tanggal: Date; nilai: Desimal; catatan?: string; perusahaan: PerusahaanDok };
   const pilihPerusahaan = { select: { id: true, kode: true, nama: true, warna: true } } as const;
@@ -811,18 +784,14 @@ async function TabPendapatan({ proyek, pengguna }: { proyek: ProyekKeuangan; pen
   );
 }
 
-// ---------- Bagi hasil ----------
-
 async function TabBagiHasil({ proyek, r, bh, pengguna, sp }: { proyek: ProyekKeuangan; r: RingkasanKeuangan; bh: BagiHasilProyek; pengguna: PenggunaSesi; sp: Record<string, string | string[] | undefined> }) {
   const boleh = (h: Hak) => punyaHak(pengguna, h);
   const [buatMitra, ubahMitra, hapusMitra] = [boleh("bagi-hasil.buat"), boleh("bagi-hasil.ubah"), boleh("bagi-hasil.hapus")];
-  // tinjauan P37 S2: pembuat dokumen mitra disembunyikan bila perusahaan proyek diarsipkan
   const aktif = proyek.perusahaan.aktif;
   const bayar = boleh("pembayaran-mitra.buat") && aktif;
   const lihatTalangan = boleh("talangan-mitra.lihat");
   const lihatBayar = boleh("pembayaran-mitra.lihat");
   const catatan = new Map((await db.mitraProyek.findMany({ where: { proyekId: proyek.id }, select: { id: true, catatan: true } })).map((m) => [m.id, m.catatan]));
-  // pilihan data induk Mitra untuk isian nama (nama yang sudah ada dipakai ulang, nama baru membuat mitra baru)
   const daftarMitraInduk = buatMitra || ubahMitra ? await db.mitra.findMany({ where: { aktif: true }, select: { id: true, nama: true }, orderBy: { nama: "asc" }, take: 500 }) : [];
   const dokumen = lihatTalangan || lihatBayar ? await daftarDokumenMitra(db, proyek.id) : { talangan: [], pembayaran: [] };
   const ubahId = ambilTeks(sp.ubahMitra);
@@ -1231,7 +1200,6 @@ async function TabBagiHasil({ proyek, r, bh, pengguna, sp }: { proyek: ProyekKeu
 
 const ID_DAFTAR_MITRA = "daftar-mitra-induk";
 
-/** Pilihan data induk Mitra untuk isian nama mitra (satu datalist per halaman, dipakai formulir tambah dan ubah). */
 function DaftarMitraInduk({ daftar }: { daftar: { id: string; nama: string }[] }) {
   return (
     <datalist id={ID_DAFTAR_MITRA}>

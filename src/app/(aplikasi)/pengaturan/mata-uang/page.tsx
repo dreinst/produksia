@@ -14,16 +14,7 @@ import {
   ubahAktifMataUangFormulir,
 } from "@/lib/aksi/mataUang";
 
-/*
- * Pengaturan › Mata Uang & Kurs.
- *
- * IDR adalah mata uang fungsional: buku besar selalu rupiah. Halaman ini mengatur daftar mata uang
- * transaksi (yang boleh dipakai di faktur, pelanggan, pemasok) dan riwayat kursnya terhadap rupiah,
- * serta menjalankan penilaian kembali saldo piutang/hutang mata uang asing di akhir periode.
- */
-
 const hariIni = () => new Date().toISOString().slice(0, 10);
-/** Faktur disetujui bermata uang asing milik perusahaan selain utama (sumber penilaian kembali di luar lingkup utama). */
 const FAKTUR_VALAS_LAIN = { statusPersetujuan: "DISETUJUI", mataUangId: { not: null }, perusahaanId: { not: PERUSAHAAN_UTAMA } } as const;
 
 export default async function HalamanMataUang() {
@@ -34,9 +25,6 @@ export default async function HalamanMataUang() {
     db.pemetaanAkun.findUnique({ where: { id: "default" }, include: { selisihKurs: true } }),
   ]);
   const asing = daftarMataUang.filter((m) => !m.fungsional && m.aktif);
-  // Penilaian kembali mengikuti lingkup (D1 §4.4, §8.4): satu perusahaan = faktur perusahaan itu, gabungan = semua
-  // perusahaan dengan satu jurnal per perusahaan. Di lingkup utama petunjuk hanya tampil bila ada faktur mata uang asing
-  // milik perusahaan lain yang tidak ikut dinilai (tinjauan P18 S1), jadi tampilan peran lama tetap sama.
   const lingkup = await lingkupPerusahaan();
   const valasLain =
     lingkup.perusahaanId === PERUSAHAAN_UTAMA &&
@@ -70,7 +58,6 @@ export default async function HalamanMataUang() {
         </FormulirAksi>
       )}
 
-      {/* ---------- Daftar mata uang ---------- */}
       <div className="kartu kartu-tabel">
         <div className="kepala-kartu">
           <h2 className="judul-kartu">Daftar mata uang</h2>
@@ -131,7 +118,6 @@ export default async function HalamanMataUang() {
         </div>
       </div>
 
-      {/* ---------- Tambah mata uang ---------- */}
       <FormulirAksi aksi={tambahMataUangFormulir} pesanSukses="Mata uang ditambahkan." className="kartu grid grid-cols-1 md:grid-cols-2 gap-4">
         <h2 className="judul-kartu md:col-span-2">Tambah mata uang</h2>
         <div className="bidang">
@@ -167,7 +153,6 @@ export default async function HalamanMataUang() {
         </div>
       </FormulirAksi>
 
-      {/* ---------- Catat kurs ---------- */}
       <FormulirAksi aksi={catatKursFormulir} pesanSukses="Kurs tersimpan." className="kartu grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="md:col-span-2">
           <h2 className="judul-kartu">Catat kurs</h2>
@@ -215,7 +200,6 @@ export default async function HalamanMataUang() {
         </div>
       </FormulirAksi>
 
-      {/* ---------- Riwayat kurs ---------- */}
       <div className="kartu kartu-tabel">
         <div className="kepala-kartu">
           <h2 className="judul-kartu">Riwayat kurs terbaru</h2>
@@ -264,7 +248,6 @@ export default async function HalamanMataUang() {
         </div>
       </div>
 
-      {/* ---------- Penilaian kembali ---------- */}
       <FormulirAksi
         aksi={jalankanPenilaianKursFormulir}
         pesanSukses="Penilaian kembali dijalankan. Periksa jurnal JU-SK di Buku Besar › Jurnal Umum."

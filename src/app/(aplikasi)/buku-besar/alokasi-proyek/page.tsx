@@ -13,11 +13,6 @@ import EditorAlokasiProyek from "@/komponen/buku-besar/EditorAlokasiProyek";
 
 const rp = (v: { toString(): string } | number) => `Rp ${Number(v.toString()).toLocaleString("id-ID")}`;
 
-/**
- * Alokasi Biaya Proyek (tahap 3, KEBIJAKAN-AKUNTANSI.md "Dimensi proyek"). Memindahkan biaya yang sudah tercatat tanpa
- * proyek di satu akun beban ke beberapa proyek lewat satu jurnal JU-ALB, dengan alur persetujuan. Pilihan akun
- * menampilkan biaya tanpa proyek tahun berjalan sebagai batas atas.
- */
 export default async function HalamanAlokasiBiayaProyek() {
   const pengguna = await wajibHak("jurnal.lihat");
   const bolehBuat = punyaHak(pengguna, "jurnal.buat");

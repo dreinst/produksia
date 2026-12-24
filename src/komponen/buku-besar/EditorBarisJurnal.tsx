@@ -5,12 +5,10 @@ import { FILTER_TANPA_PROYEK } from "@/lib/filterProyek";
 
 type OpsiAkun = { id: string; kode: string; nama: string };
 type OpsiProyek = { id: string; label: string };
-/** proyekId: kosong = ikut proyek kepala formulir, "tanpa" = tanpa proyek, selain itu id proyek (tahap 3). */
 type Row = { akunId: string; debit: number; kredit: number; keterangan: string; proyekId: string };
 
 const barisKosong = (): Row => ({ akunId: "", debit: 0, kredit: 0, keterangan: "", proyekId: "" });
 
-/** `daftarProyek` diisi: tampil kolom Proyek per baris, yang menimpa proyek kepala jurnal untuk baris itu. */
 export default function EditorBarisJurnal({ daftarAkun, daftarProyek }: { daftarAkun: OpsiAkun[]; daftarProyek?: OpsiProyek[] }) {
   const [isian, setIsian] = useState<Row[]>([barisKosong(), barisKosong()]);
 

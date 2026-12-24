@@ -29,10 +29,6 @@ const LABEL_PARAM: Record<string, string> = {
 const tgl = (d: Date) => d.toISOString().slice(0, 10);
 const angka = (v: { toString(): string } | null) => (v === null ? "-" : Number(v.toString()).toLocaleString("id-ID", { maximumFractionDigits: 4 }));
 
-/**
- * Tarif PPh 21 berversi (keputusan user sesudah tahap 2 no. 3). Semua pengguna pengaturan bisa melihat; hanya Owner
- * berakses penuh yang bisa menyimpan versi baru. Versi yang berlaku hari ini ditandai; versi lama tetap sebagai riwayat.
- */
 export default async function HalamanTarifPph21() {
   const pengguna = await wajibHak("pengaturan.tulis");
   const bolehUbah = (pengguna.peran === "PEMILIK" || pengguna.peran === "SUPERADMIN") && (await berAksesPenuh(pengguna));

@@ -12,14 +12,8 @@ import Ikon from "@/komponen/ui/Ikon";
 
 const LABEL_JENIS: Record<string, string> = { AGENSI: "Agensi", MEREK: "Merek", KLIEN: "Klien" };
 
-/**
- * Perusahaan & Pajak (D1 §7.2): daftar perusahaan grup, pengaturan umum yang berlaku untuk semua perusahaan (tahun
- * buku dan wajib persetujuan), akun antar perusahaan, dan tautan integritas. Nama, pajak, dan akun pajak tiap
- * perusahaan (termasuk utama) diubah di /pengaturan/perusahaan/[id].
- */
 export default async function HalamanPengaturanPerusahaan() {
   const pengguna = await wajibHak("pengaturan.tulis");
-  // hanya perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const [daftar, pengaturanUtama, tersimpan, barisPengaturan, antar] = await Promise.all([
     db.perusahaan.findMany({
@@ -32,7 +26,6 @@ export default async function HalamanPengaturanPerusahaan() {
     db.pengaturanPerusahaan.findMany({ select: { perusahaanId: true, pkp: true, terminHari: true } }),
     saldoAntarPerusahaan(db, new Date()),
   ]);
-  // perusahaan tanpa baris pengaturan memakai bawaan: non-PKP, termin 14 hari (D1 §3.6)
   const pajakPer = new Map(barisPengaturan.map((b) => [b.perusahaanId, b]));
   const pajak = (id: string) => (id === PERUSAHAAN_UTAMA ? pengaturanUtama : (pajakPer.get(id) ?? { pkp: false, terminHari: 14 }));
   const bolehPemetaan = punyaHak(pengguna, "pemetaan.tulis");
@@ -75,7 +68,6 @@ export default async function HalamanPengaturanPerusahaan() {
             <tbody>
               {daftar.map((p) => {
                 const pj = pajak(p.id);
-                // utama: nama dari baris pengaturan "default", sama dengan kartu bilah samping
                 const nama = p.id === PERUSAHAAN_UTAMA ? pengaturanUtama.nama : p.nama;
                 return (
                   <tr key={p.id}>

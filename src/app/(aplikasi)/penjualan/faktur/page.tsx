@@ -15,13 +15,10 @@ import NomorDokumenCetak from "@/komponen/penjualan/NomorDokumenCetak";
 
 export default async function HalamanFakturPenjualan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("faktur.lihat");
-  // peran tanpa harga yang diberi hak dokumen: kolom uang tidak dirender (tahap 1 butir 7)
   const lihatHarga = bolehLihatHarga(pengguna);
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const bolehHapus = boleh("faktur.hapus");
   const param = await bacaParamDaftar(searchParams);
-  // Lingkup perusahaan (D1 §7.4); saringan proyek lewat pesanan (faktur tanpa pesanan = tanpa proyek, D5 §7.3);
-  // pencarian juga mencocokkan nomor cetak (D2 §7.1)
   const lihatProyek = punyaHak(pengguna, "proyek.lihat");
   const [{ perusahaanId }, f] = await Promise.all([lingkupPerusahaan(), searchParams.then((sp) => filterProyekSah(db, bacaFilterProyek(sp)))]);
   const cari = param.q ? { OR: [{ nomor: cocokTeks(param.q) }, { nomorCetak: cocokTeks(param.q) }, { pelanggan: { nama: cocokTeks(param.q) } }] } : {};
@@ -49,7 +46,6 @@ export default async function HalamanFakturPenjualan({ searchParams }: { searchP
       skip: param.lewati,
       take: param.ambil,
     }),
-    // pilihan saringan proyek hanya untuk pemegang proyek.lihat; ?proyek= tetap menyaring tanpa hak itu
     lihatProyek ? db.proyek.findMany({ where: saringPerusahaan(perusahaanId), orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, status: true } }) : Promise.resolve([]),
   ]);
   const gabungan = !perusahaanId;

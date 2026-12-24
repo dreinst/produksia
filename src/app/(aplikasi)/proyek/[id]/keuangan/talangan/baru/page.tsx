@@ -14,12 +14,6 @@ import Ikon from "@/komponen/ui/Ikon";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { BidangPerusahaanProyek, PesanPerusahaanDiarsipkan } from "@/komponen/proyek/PerusahaanDokumenMitra";
 
-/*
- * Formulir Talangan Mitra (D5 §7.2): biaya proyek yang dibayar mitra dengan uangnya sendiri. Akun beban dikelompokkan
- * per kategori anggaran, tanpa akun kelompok dan akun Bagi Hasil Mitra Proyek, dan hanya akun milik perusahaan proyek
- * atau akun bersama. Aksi buatTalanganMitra memvalidasi ulang semuanya di server.
- */
-
 export default async function HalamanTalanganBaru({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("talangan-mitra.buat");
   const { id } = await params;
@@ -29,7 +23,6 @@ export default async function HalamanTalanganBaru({ params }: { params: Promise<
   const keuangan = punyaHak(pengguna, "anggaran-proyek.lihat") ? `/proyek/${proyek.id}/keuangan` : null;
   const jejak = [{ label: "Keuangan Proyek", href: keuangan ? "/proyek/keuangan" : undefined }, { label: proyek.kode, href: keuangan ?? undefined }, { label: "Catat talangan" }];
 
-  // tinjauan P37 S2: perusahaan proyek yang diarsipkan tidak menerima dokumen mitra baru, jadi formulir tidak dijalankan
   if (!proyek.perusahaan.aktif)
     return (
       <div className="space-y-6">

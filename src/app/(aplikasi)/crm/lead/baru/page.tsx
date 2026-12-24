@@ -9,12 +9,6 @@ import FormulirLead from "@/komponen/crm/FormulirLead";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Lead baru (D4 §7.2, §3.13 no. 3). Tahap dan sumber bergantung perusahaan, jadi gabungan (dan lingkup arsip) memilih
- * perusahaan lebih dulu lewat ?perusahaan=; ?pilih=1 menampilkan pilihan lagi. Aksi tetap memakai
- * perusahaanDokumenBaru atas isian tersembunyi perusahaanId.
- */
-
 export default async function HalamanLeadBaru({ searchParams }: { searchParams: Promise<{ perusahaan?: string | string[]; pilih?: string | string[] }> }) {
   await wajibHak("lead.buat");
   const q = await searchParams;
