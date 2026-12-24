@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Pasang dependensi
@@ -68,3 +68,17 @@ jobs:
 
       - name: Build produksi
         run: npx next build
+
+  image:
+    name: Image aplikasi dan migrasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bangun image aplikasi
+        run: docker build --target runner -t produksia-app:ci .
+
+      - name: Bangun image migrasi
+        run: docker build --target migrasi -t produksia-migrasi:ci .
