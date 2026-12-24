@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 
-/** hargaBeli tidak dikirim untuk peran tanpa harga (Gudang); kolom harga dan nilai lalu disembunyikan. */
 type OpsiBarang = { id: string; kode: string; nama: string; satuan: string; hargaBeli?: number };
-/** stok[gudangId][barangId] = jumlah saat ini */
 type PetaStok = Record<string, Record<string, number>>;
 type Baris = { barangId: string; jumlahSesudah: number; hargaSatuan: string };
 
@@ -30,7 +28,6 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
   return (
     <div className="md:col-span-2 space-y-2">
       <input type="hidden" name="baris" value={JSON.stringify(isian)} />
-      {/* Mobile (< md): satu kartu per baris, tersusun ke bawah, tanpa perlu geser ke samping */}
       <div className="md:hidden space-y-3">
         {isian.map((r, i) => {
           const barang = daftarBarang.find((b) => b.id === r.barangId);
@@ -111,7 +108,6 @@ export default function EditorBarisPenyesuaian({ daftarBarang, petaStok, gudangI
         })}
       </div>
 
-      {/* Desktop (md+): tabel biasa, lebih ringkas untuk layar lebar */}
       <div className="hidden md:block kartu kartu-tabel">
         <div className="bungkus-tabel">
           <table className="tabel-polos min-w-[40rem]">

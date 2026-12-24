@@ -5,12 +5,6 @@ import PemilihFoto from "@/komponen/ui/PemilihFoto";
 
 type OpsiGudang = { id: string; kode: string; nama: string; tersedia: number };
 
-/**
- * Kartu di dalam kartu Foto Barang (halaman Ubah Barang): Gudang lapor rusak langsung saat lagi
- * mengecek stok, tanpa pindah ke halaman Laporan Kerusakan Barang. barangId sudah tetap (dari
- * halaman ini), jadi cuma perlu gudang, jumlah, keterangan, dan foto. Hidden "baris" dibangun di sini
- * supaya bentuknya sama persis dengan yang dibaca buatLaporanKerusakan (src/lib/aksi/kerusakan.ts).
- */
 export default function FormLaporKerusakanInline({ barangId, daftarGudang }: { barangId: string; daftarGudang: OpsiGudang[] }) {
   const [gudangId, setGudangId] = useState(daftarGudang[0]?.id ?? "");
   const [jumlah, setJumlah] = useState(0);

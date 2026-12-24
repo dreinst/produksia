@@ -4,11 +4,9 @@ import { useState } from "react";
 
 type OpsiGudang = { id: string; kode: string; nama: string };
 type OpsiBarang = { id: string; kode: string; nama: string; satuan: string };
-/** stok[gudangId][barangId] = jumlah saat ini */
 type PetaStok = Record<string, Record<string, number>>;
 type Baris = { barangId: string; jumlah: number };
 
-/** Pemilih gudang asal/tujuan + baris barang untuk Pindah Barang; stok kedua gudang tampil langsung. */
 export default function EditorBarisPindah({ daftarGudang, daftarBarang, petaStok }: { daftarGudang: OpsiGudang[]; daftarBarang: OpsiBarang[]; petaStok: PetaStok }) {
   const [asalId, setAsalId] = useState(daftarGudang[0]?.id ?? "");
   const [tujuanId, setTujuanId] = useState(daftarGudang.find((g) => g.id !== daftarGudang[0]?.id)?.id ?? "");
@@ -45,7 +43,6 @@ export default function EditorBarisPindah({ daftarGudang, daftarBarang, petaStok
       </div>
 
       <div className="md:col-span-2 space-y-2">
-        {/* Mobile (< md): satu kartu per baris, tersusun ke bawah */}
         <div className="md:hidden space-y-3">
           {isian.map((r, i) => {
             const barang = daftarBarang.find((b) => b.id === r.barangId);
@@ -101,7 +98,6 @@ export default function EditorBarisPindah({ daftarGudang, daftarBarang, petaStok
           })}
         </div>
 
-        {/* Desktop (md+): tabel biasa */}
         <div className="hidden md:block kartu kartu-tabel">
           <div className="bungkus-tabel">
             <table className="tabel-polos min-w-[40rem]">

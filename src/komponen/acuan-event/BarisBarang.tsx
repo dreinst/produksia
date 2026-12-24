@@ -4,15 +4,7 @@ import { memo, useState, type Dispatch } from "react";
 import { PANJANG, perluDicek, type BarangTim, type HargaBarang } from "@/lib/tabelRab";
 import type { AksiTabel } from "@/komponen/acuan-event/keadaanTabel";
 
-/*
- * Satu barang di tabel RAB. Di layar lebar sel berjajar seperti spreadsheet, di HP baris ini menjadi kartu ringkas yang
- * dibuka lewat tombol pertama (kelas tabel-rab di globals.css); isiannya sama, jadi tidak ada dua sumber isian. Komponen
- * memo: mengetik di satu baris tidak merender ulang ratusan baris lain, jadi semua props harus stabil.
- */
-
-/** Angka disimpan sebagai teks isian supaya "1," yang belum selesai diketik tidak hilang. */
 export type BarisUi = Omit<BarangTim, "qty" | "freq" | "jumlah"> & { teksQty: string; teksFreq: string; teksNet: string; salinDari?: string };
-/** null = belum ada NET, undefined = baru ditambahkan dan dihitung server sesudah disimpan. */
 export type HargaBaris = number | null | undefined;
 
 export const rp = (n: number) => `Rp ${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
@@ -22,7 +14,6 @@ export const jumlahBaris = (b: Pick<BarisUi, "teksQty" | "teksFreq">) => (Number
 type Props = {
   b: BarisUi;
   no: number;
-  /** null bagi peran tanpa NET: kolom NET tidak dirender. */
   net: { h: HargaBarang; satuan: number | null } | null;
   adaHarga: boolean;
   resmi: HargaBaris;
@@ -34,7 +25,6 @@ type Props = {
 
 function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, bukaMenu }: Props) {
   const [buka, setBuka] = useState(!b.nama);
-  /** Baris yang ditambahkan kosong; jenis isian namanya tidak boleh berganti selagi diketik. */
   const [barisKosong] = useState(!b.asal && !b.nama);
   const [pilihKategori, setPilihKategori] = useState(false);
   const ubah = (isi: Partial<BarisUi>) => kirim({ jenis: "ubah", kunci: b.kunci, isi });
@@ -46,7 +36,6 @@ function BarisBarang({ b, no, net, adaHarga, resmi, terkunci, kategori, kirim, b
   const margin = net && net.satuan !== null && typeof resmi === "number" && resmi > 0 ? (1 - net.satuan / resmi) * 100 : null;
 
   const catatanPanjang = b.catatan.length > 45;
-  /** Teks panjang membungkus ke bawah seperti di Excel. Nama di baris yang baru ditambahkan tetap input satu baris karena butuh daftar saran. */
   const panjang = (kolom: "nama" | "ukuran" | "catatan", label: string, batas: number, className = "") =>
     terkunci ? <span className={`sel-teks ${className}`} tabIndex={kolom === "catatan" && catatanPanjang ? 0 : undefined} title={kolom === "catatan" && catatanPanjang ? b.catatan : undefined}>{b[kolom]}</span> : (
       <textarea data-kol={kolom} rows={1} className={`sel sel-panjang ${className}`} maxLength={batas} value={b[kolom]} aria-label={`${label} ${sebutan}`} onChange={(e) => ubah({ [kolom]: e.target.value.replace(/\s*\n\s*/g, " ") })} />

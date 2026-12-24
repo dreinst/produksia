@@ -17,15 +17,6 @@ import { pastikanGudangMilik, pastikanTerakses, perusahaanDokumenPersediaan } fr
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 
-/*
- * Peminjaman Barang (loading out / loading in) untuk kru event. Alur maker-checker (lihat
- * src/lib/persetujuan.ts, berkas "peminjaman"): Kru/Gudang mengajukan (DRAFT -> MENUNGGU), Gudang
- * menyetujui (ketersediaan diperiksa saat itu) atau menolak. Barang kembali juga dua langkah: Kru "ajukan
- * kembali" (jumlahDiajukanKembali), lalu Gudang "konfirmasi kembali" (jumlahKembali). StokBarang tidak pernah
- * berubah oleh peminjaman (KEBIJAKAN-AKUNTANSI 8c): barang di luar dihitung dari dokumen (petaDiLuar di
- * src/lib/stok.ts) dan mengurangi angka tersedia. Tidak ada jurnal; ini bukan transaksi keuangan.
- */
-
 type KlienDb = PrismaClient | Prisma.TransactionClient;
 type TahapFoto = "KELUAR" | "KEMBALI";
 type BarisKeluar = { barangId: string; jumlah: Desimal };
@@ -80,7 +71,6 @@ function bacaNamaPengambil(raw: FormDataEntryValue | null): string {
   return nama;
 }
 
-/** Peminjaman ada dan perusahaannya boleh diakses pengguna (temuan tinjau T1 no. 1); selain itu galat "tidak ditemukan". */
 async function pastikanPeminjamanTerakses(peminjamanId: string) {
   await pastikanTerakses(await db.peminjamanBarang.findUnique({ where: { id: String(peminjamanId ?? "") }, select: { perusahaanId: true } }), "Dokumen peminjaman tidak ditemukan");
 }
@@ -91,7 +81,6 @@ async function catatLog(klien: KlienDb, pengguna: PenggunaSesi, aksi: string, no
   });
 }
 
-/** Menyimpan foto bukti; urutan melanjutkan foto tahap yang sama yang sudah ada. */
 async function simpanFotoBukti(tx: Prisma.TransactionClient, peminjamanId: string, tahap: TahapFoto, daftarFoto: Awaited<ReturnType<typeof bacaFotoDariFormulir>>) {
   const mulai = await tx.foto.count({ where: { peminjamanId, tahap } });
   await tx.foto.createMany({ data: daftarFoto.map((f, i) => ({ peminjamanId, tahap, urutan: mulai + i, tipe: f.tipe, ukuran: f.ukuran, isi: f.isi })) });
@@ -103,8 +92,6 @@ function revalidasi() {
   revalidatePath("/persetujuan");
   revalidatePath("/");
 }
-
-// ---------- Ajukan pinjam (loading out) ----------
 
 export async function buatPeminjamanBarang(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("peminjaman.buat");
@@ -120,9 +107,6 @@ export async function buatPeminjamanBarang(dataFormulir: FormData) {
   const gudang = await db.gudang.findUnique({ where: { id: gudangId }, select: { nama: true } });
   if (!gudang) throw new Error("Gudang tidak ditemukan");
 
-  // Sama seperti Penyesuaian Stok: mutasi stoknya sendiri ditahan sampai disetujui (lihat
-  // src/lib/persetujuan.ts). Bila alur persetujuan dimatikan, langsung DISETUJUI dan stok dikurangi
-  // di sini juga, supaya pembuatnya tidak perlu langkah "Ajukan" terpisah yang tidak berguna.
   const perluPersetujuan = await persetujuanWajib(db);
 
   await db.$transaction(async (tx) => {
@@ -134,7 +118,6 @@ export async function buatPeminjamanBarang(dataFormulir: FormData) {
       if (!barang) throw new Error("Barang tidak ditemukan");
       if (barang.jenis !== "BARANG") throw new Error(`${barang.kode} - ${barang.nama} adalah JASA, tidak punya stok`);
     }
-    // perusahaan dokumen = pemilik tunggal barang (D1 §3.3 catatan C); proyek boleh milik perusahaan lain (catatan B)
     const perusahaanId = await perusahaanDokumenPersediaan(tx, idBarang, dataFormulir);
     await pastikanGudangMilik(tx, [gudangId], perusahaanId);
     const nomor = await nomorDokumenBerikutnya(tx.peminjamanBarang, "PJ");
@@ -170,8 +153,6 @@ export async function buatPeminjamanBarangFormulir(_sebelumnya: StatusFormulir, 
   return jalankanFormulir(() => buatPeminjamanBarang(dataFormulir));
 }
 
-// ---------- Ajukan kembali (Kru mengklaim sudah loading in), boleh sebagian dan bertahap ----------
-
 export async function ajukanKembaliPeminjamanBarang(peminjamanId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("peminjaman.buat");
   const daftarKlaim = bacaBarisKembali(dataFormulir.get("baris"));
@@ -181,15 +162,12 @@ export async function ajukanKembaliPeminjamanBarang(peminjamanId: string, dataFo
   await pastikanPeminjamanTerakses(peminjamanId);
 
   await db.$transaction(async (tx) => {
-    // Dokumen dikunci lebih dulu, sebelum baris anaknya, sama urutannya dengan setujui dan hapus (tinjauan perbaikan
-    // P22 butir 2). Pembacaan sesudah kunci mendapat data terbaru.
     await BERKAS.peminjaman.kunci(tx, peminjamanId);
     const dokumen = await tx.peminjamanBarang.findUnique({
       where: { id: peminjamanId },
       include: { baris: { include: { barang: { select: { kode: true } } } } },
     });
     if (!dokumen) throw new Error("Dokumen peminjaman tidak ditemukan");
-    // Kru dan Guest hanya mengajukan kembali peminjaman yang dicatatnya sendiri, sama dengan kartu yang tampil bagi mereka
     pastikanPeminjamanSendiri(pengguna, dokumen);
     if (dokumen.statusPersetujuan !== "DISETUJUI") throw new Error(`${dokumen.nomor} belum disetujui Gudang; belum ada barang yang sungguh di luar`);
     if (dokumen.ditutupPada) throw new Error(`${dokumen.nomor} sudah ditutup`);
@@ -215,8 +193,6 @@ export async function ajukanKembaliPeminjamanBarangFormulir(peminjamanId: string
   return jalankanFormulir(() => ajukanKembaliPeminjamanBarang(peminjamanId, dataFormulir));
 }
 
-// ---------- Konfirmasi kembali (Gudang verifikasi fisik), stok ditambah balik saat itu ----------
-
 export async function konfirmasiKembaliPeminjamanBarang(peminjamanId: string, dataFormulir: FormData) {
   await wajibHakAksi("peminjaman.setujui");
   const tutupDenganSelisih = dataFormulir.get("tutupDenganSelisih") === "1";
@@ -226,8 +202,6 @@ export async function konfirmasiKembaliPeminjamanBarang(peminjamanId: string, da
   await pastikanPeminjamanTerakses(peminjamanId);
 
   await db.$transaction(async (tx) => {
-    // Dokumen dikunci lebih dulu, lalu stok, lalu baris anak: urutan yang sama dengan setujui dan hapus (tinjauan
-    // perbaikan P22 butir 2). Tanpa itu, hapus yang memegang dokumen dan konfirmasi yang memegang baris saling menunggu.
     await BERKAS.peminjaman.kunci(tx, peminjamanId);
     const dokumen = await tx.peminjamanBarang.findUnique({
       where: { id: peminjamanId },
@@ -246,7 +220,6 @@ export async function konfirmasiKembaliPeminjamanBarang(peminjamanId: string, da
       if (k.jumlahKembali.gt(menunggu)) {
         throw new Error(`${baris.barang.kode} dikonfirmasi ${format(k.jumlahKembali)} melebihi yang diklaim Kru (${format(menunggu)})`);
       }
-      // barang kembali ke rak: jumlahKembali naik, StokBarang tidak berubah (peminjaman tidak pernah menguranginya)
       await tx.barisPeminjamanBarang.update({ where: { id: baris.id }, data: { jumlahKembali: { increment: k.jumlahKembali } } });
       sisaSetelah.set(k.barangId, sisaSetelah.get(k.barangId)!.minus(k.jumlahKembali));
     }
@@ -266,24 +239,15 @@ export async function konfirmasiKembaliPeminjamanBarangFormulir(peminjamanId: st
   return jalankanFormulir(() => konfirmasiKembaliPeminjamanBarang(peminjamanId, dataFormulir));
 }
 
-// ---------- Ubah data (bukan jumlah barang, tidak menyentuh stok) ----------
-
 export async function ubahPeminjamanBarang(peminjamanId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("peminjaman.buat");
   const namaPengambil = bacaNamaPengambil(dataFormulir.get("namaPengambil"));
   const keterangan = String(dataFormulir.get("keterangan") ?? "").trim();
   const rencanaKembali = bacaRencanaKembali(dataFormulir.get("rencanaKembali"));
   const proyekId = await bacaProyekId(dataFormulir);
-  // dicatatOlehId tidak pernah berubah sesudah dokumen dibuat, jadi penjaga kepemilikan aman dibaca di luar transaksi
   const dokumen = await pastikanTerakses(await db.peminjamanBarang.findUnique({ where: { id: peminjamanId }, select: { nomor: true, dicatatOlehId: true, perusahaanId: true } }), "Dokumen peminjaman tidak ditemukan");
   pastikanPeminjamanSendiri(pengguna, dokumen);
   await db.$transaction(async (tx) => {
-    // Boleh diubah kapan saja selama belum ditutup, KECUALI sedang MENUNGGU: mengubahnya diam-diam
-    // di bawah pemeriksa sama berbahayanya dengan dokumen lain yang lewat alur persetujuan. Yang
-    // diubah di sini cuma metadata (pengambil/event/rencana kembali/keterangan), bukan jumlah barang,
-    // jadi aman diubah walau statusnya sudah DISETUJUI (stok tidak tersentuh oleh aksi ini).
-    // Kru dan Guest hanya mengubah pinjamannya selama belum disetujui (DRAFT atau DITOLAK), sama dengan formulir
-    // "Ubah data" yang tampil bagi mereka. Sesudah disetujui, datanya (termasuk rencana kembali) diubah lewat Gudang.
     const hanyaSendiri = hanyaPeminjamanSendiri(pengguna);
     const { count } = await tx.peminjamanBarang.updateMany({
       where: { id: peminjamanId, ditutupPada: null, statusPersetujuan: hanyaSendiri ? { in: ["DRAFT", "DITOLAK"] } : { not: "MENUNGGU" } },
@@ -305,8 +269,6 @@ export async function ubahPeminjamanBarangFormulir(peminjamanId: string, _sebelu
   return jalankanFormulir(() => ubahPeminjamanBarang(peminjamanId, dataFormulir));
 }
 
-// ---------- Tautkan Penyesuaian Stok untuk dokumen SELISIH (jejak akuntansi tambahan opsional) ----------
-
 export async function tautkanPenyesuaianPeminjaman(peminjamanId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penyesuaian.setujui");
   const penyesuaianId = String(dataFormulir.get("penyesuaianId") ?? "").trim();
@@ -319,15 +281,10 @@ export async function tautkanPenyesuaianPeminjaman(peminjamanId: string, dataFor
     if (dokumen.penyesuaianId) throw new Error(`${dokumen.nomor} sudah ditautkan ke Penyesuaian Stok`);
     if (!dokumen.baris.some((b) => sisaBaris(b) > 0)) throw new Error(`${dokumen.nomor} tidak punya selisih; semua barang sudah kembali`);
     const penyesuaianMentah = await tx.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { nomor: true, statusPersetujuan: true, gudangId: true, perusahaanId: true, baris: { select: { barangId: true, jumlahSebelum: true, jumlahSesudah: true } } } });
-    // penyesuaian perusahaan yang tidak boleh diakses = tidak ditemukan (temuan tinjau T1 no. 1), di posisi pesan lama
     const penyesuaian = await pastikanTerakses(penyesuaianMentah, "Penyesuaian Stok tidak ditemukan", pengguna);
     if (penyesuaian.statusPersetujuan !== "DISETUJUI") throw new Error(`${penyesuaian.nomor} belum disetujui`);
     if (penyesuaian.gudangId !== dokumen.gudangId) throw new Error(`${penyesuaian.nomor} untuk gudang lain, bukan gudang dokumen ${dokumen.nomor}`);
-    // D1 §3.3: penyesuaian yang ditautkan harus satu perusahaan dengan dokumen ini (diperiksa sesudah aturan lama)
     if (penyesuaian.perusahaanId !== dokumen.perusahaanId) throw new Error(`Penyesuaian ${penyesuaian.nomor} milik perusahaan lain`);
-    // Peminjaman tidak mengurangi StokBarang, jadi sesudah ditautkan barang yang hilang berhenti dihitung di luar dan
-    // hanya Penyesuaian Stok itu yang mengeluarkannya dari stok. Karena itu penyesuaiannya wajib mengurangi setiap
-    // barang yang hilang paling sedikit sebanyak sisanya (KEBIJAKAN-AKUNTANSI 8c).
     const kurang = new Map<string, Desimal>();
     for (const b of penyesuaian.baris) kurang.set(b.barangId, (kurang.get(b.barangId) ?? D(0)).plus(D(b.jumlahSebelum).minus(D(b.jumlahSesudah))));
     const label = await labelBarang(tx, dokumen.baris.map((b) => b.barangId));
@@ -346,8 +303,6 @@ export async function tautkanPenyesuaianPeminjaman(peminjamanId: string, dataFor
 export async function tautkanPenyesuaianPeminjamanFormulir(peminjamanId: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => tautkanPenyesuaianPeminjaman(peminjamanId, dataFormulir));
 }
-
-// ---------- Foto bukti tambahan (hak peminjaman.hapus) ----------
 
 export async function unggahFotoPeminjaman(peminjamanId: string, tahap: TahapFoto, dataFormulir: FormData) {
   await wajibHakAksi("peminjaman.hapus");
@@ -368,14 +323,12 @@ export async function unggahFotoPeminjamanFormulir(peminjamanId: string, tahap: 
 export async function hapusFotoPeminjaman(fotoId: string) {
   await wajibHakAksi("peminjaman.hapus");
   const foto = await db.foto.findUnique({ where: { id: fotoId }, select: { peminjamanId: true, peminjaman: { select: { perusahaanId: true } } } });
-  // Foto barang (peminjamanId null) dihapus lewat aksi data induk dengan hak stok-induk.tulis
   if (!foto?.peminjamanId || !foto.peminjaman) throw new Error("Foto bukti tidak ditemukan");
   await pastikanTerakses(foto.peminjaman, "Foto bukti tidak ditemukan");
   await db.foto.delete({ where: { id: fotoId } });
   revalidatePath("/persediaan/peminjaman");
 }
 
-// Dipakai lewat .bind(null, fotoId); argumen useActionState diabaikan seperti hapusFotoBarangFormulir
 export async function hapusFotoPeminjamanFormulir(fotoId: string) {
   return jalankanFormulir(() => hapusFotoPeminjaman(fotoId));
 }

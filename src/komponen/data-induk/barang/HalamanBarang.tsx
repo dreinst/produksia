@@ -15,14 +15,6 @@ import PengajuanHargaMinimumMenunggu from "@/komponen/persetujuan/PengajuanHarga
 import DaftarBarang, { type OpsiSaringan } from "@/komponen/data-induk/barang/DaftarBarang";
 import FormulirTambahBarang, { type OpsiAkunBarang } from "@/komponen/data-induk/barang/FormulirTambahBarang";
 
-/*
- * Halaman Barang & Jasa (Figma 17:2415 Superadmin dan Pemilik, 17:3192 Gudang, 17:3742 HP). Khusus slug "barang";
- * slug data induk lain tetap memakai tabel generik di [entitas]/page.tsx. Pencarian dan saringan dibaca dari query
- * string (q, jenis, kelompok, status, hal) dan diubah DaftarBarang tanpa memuat ulang halaman. Laci tambah dibuka lewat
- * ?tambah=1 (pola Laci). Peran tanpa harga (Gudang) hanya melihat barang fisik dan tidak menerima kolom harga sama
- * sekali: kolomnya tidak dipilih dari basis data, jadi tidak mungkin ikut ke HTML maupun payload RSC.
- */
-
 const UKURAN = 30;
 const JALUR = "/data-induk/barang";
 const STATUS: Record<string, { label: string; where: Prisma.BarangWhereInput; harga?: boolean }> = {
@@ -34,7 +26,6 @@ const STATUS: Record<string, { label: string; where: Prisma.BarangWhereInput; ha
 
 type Kelompok = { id: string; nama: string; indukId: string | null };
 
-/** Kategori berurut pohon (induk lalu anaknya, menjorok) dan himpunan id keturunan tiap kategori untuk saringan. */
 function susunKelompok(semua: Kelompok[]) {
   const anak = new Map<string | null, Kelompok[]>();
   for (const k of semua) anak.set(k.indukId, [...(anak.get(k.indukId) ?? []), k]);
@@ -49,7 +40,6 @@ function susunKelompok(semua: Kelompok[]) {
     }
   };
   jalan(null, 0);
-  // induk yang tidak ada (data rusak) tetap tampil di akhir
   for (const k of semua) if (!dikunjungi.has(k.id)) urut.push({ id: k.id, nama: k.nama, tingkat: 0 });
   const keturunan = (id: string): string[] => [id, ...(anak.get(id) ?? []).flatMap((k) => (k.id === id ? [] : keturunan(k.id)))];
   return { urut, keturunan };
@@ -76,7 +66,6 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
 
   const lingkup = await lingkupPerusahaan();
   const dan: Prisma.BarangWhereInput[] = [saringMilikAtauBersama(lingkup.perusahaanId)];
-  // Gudang murni urusan fisik: jasa tidak tampil
   if (terbatas) dan.push({ jenis: "BARANG" });
   if (param.q) dan.push({ OR: [{ kode: { contains: param.q, mode: "insensitive" } }, { nama: { contains: param.q, mode: "insensitive" } }] });
   if (jenisSah) dan.push({ jenis: jenisSah as "BARANG" | "JASA" });
@@ -89,7 +78,6 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
     db.barang.count({ where }),
     db.barang.findMany({
       where,
-      // kolom harga hanya dipilih untuk peran yang boleh melihatnya
       select: lihatHarga ? { ...pilihDasar, hargaBeli: true, hargaJual: true, hargaBelumDitetapkan: true } : pilihDasar,
       orderBy: [{ kode: "asc" }],
       skip: param.lewati,
@@ -103,7 +91,6 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
     return { ...b, beli, jual, margin: beli > 0 && jual > 0 ? Math.round(((jual - beli) / jual) * 100) : null, belum: lihatHarga && !!b.hargaBelumDitetapkan };
   });
 
-  // query string sekarang tanpa laci dan halaman, untuk tautan halaman, tutup laci, dan tombol tambah
   const dasar = new URLSearchParams();
   for (const [k, v] of Object.entries({ q: param.q, jenis: jenisSah, kelompok: kelompokSah, status: statusSah })) if (v) dasar.set(k, v);
   const href = (tambahan: Record<string, string>) => {
@@ -152,7 +139,6 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
     )
   );
 
-  // isi laci: Gudang hanya kategori; peran lain juga pemilik dan akun khusus
   let isiLaci: React.ReactNode = null;
   if (laciTerbuka) {
     if (terbatas) {
@@ -195,7 +181,6 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
         aksi={tombolTambah}
       >
         <div className="md:overflow-hidden md:rounded-2xl md:border md:border-slate-200/70 md:bg-white md:shadow-[var(--shadow-card)]">
-          {/* layar lebar: tabel dengan kepala lengket di dalam kotak gulir */}
           <div className="hidden max-h-[calc(100dvh-17rem)] min-h-[16rem] overflow-auto md:block">
             <table className="tabel">
               <thead className="sticky top-0 z-10 [&_th]:bg-slate-50">
@@ -245,7 +230,6 @@ export default async function HalamanBarang({ pengguna, searchParams }: { penggu
             </table>
           </div>
 
-          {/* HP: kartu, 30 data per halaman */}
           <ul className="space-y-3 md:hidden">
             {baris.map((b) => (
               <li key={b.id} className="space-y-1.5 rounded-2xl border border-slate-200/70 bg-white px-4 py-3.5 shadow-[var(--shadow-card)]">

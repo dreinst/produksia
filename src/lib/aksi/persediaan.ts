@@ -40,11 +40,6 @@ function bacaBaris(raw: FormDataEntryValue | null): BarisPenyesuaian[] {
   return daftar;
 }
 
-/**
- * Penyesuaian persediaan (saldo awal, hasil opname, koreksi): stok fisik di gudang diset ke jumlah baru,
- * selisihnya dinilai dengan harga pokok dan dijurnal ke akun lawan (Modal untuk saldo awal, Selisih
- * Persediaan untuk opname). Dengan ini nilai stok dan saldo akun Persediaan tetap sama.
- */
 export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penyesuaian.buat");
   const gudangId = String(dataFormulir.get("gudangId") ?? "");
@@ -53,14 +48,10 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
   if (!gudangId) throw new Error("Gudang wajib dipilih");
   if (!akunLawanId) throw new Error("Akun lawan wajib dipilih (Modal untuk saldo awal, Selisih Persediaan untuk opname)");
   const daftarBaris = bacaBaris(dataFormulir.get("baris"));
-  // Gudang tidak mengisi harga (bolehLihatHarga): harga satuan yang terkirim ditolak, nilainya selalu harga pokok dari server
   const lihatHarga = bolehLihatHarga(pengguna);
   if (!lihatHarga && daftarBaris.some((b) => b.hargaSatuan !== null)) throw new Error(PESAN_HARGA_DITOLAK);
   await pastikanAkunRinci(db, [akunLawanId]);
 
-  // Alur persetujuan: penyesuaian stok adalah satu-satunya dokumen yang MUTASI FISIKNYA juga ditahan
-  // sampai disetujui, supaya jumlah barang di gudang tidak pernah berbeda dari saldo akun Persediaan
-  // selama dokumen menunggu. Stok & jurnalnya dikerjakan di src/lib/persetujuan.ts saat disetujui.
   const perluPersetujuan = await persetujuanWajib(db);
   const nomor = await nomorDokumenBerikutnya(db.penyesuaianPersediaan, "PS");
 
@@ -72,9 +63,6 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
     const petaBarang = new Map(daftarBarang.map((b) => [b.id, b]));
     const barisTersimpan: { barangId: string; jumlahSebelum: Desimal; jumlahSesudah: Desimal; hargaSatuan: Desimal }[] = [];
     if (!perluPersetujuan) {
-      // Mode langsung menulis nilai absolut sesudah membaca stok, jadi baris stok dikunci lebih dulu (kontrak perbaikan
-      // tinjauan P21 butir 2, pola posting penyesuaian). Baris yang belum ada dibuat nol supaya ikut terkunci; bila
-      // transaksi gagal, baris nol ikut dibatalkan. Barang yang tidak ada atau JASA tetap ditolak di bawah.
       const sah = daftarBaris.filter((b) => petaBarang.get(b.barangId)?.jenis === "BARANG");
       await kunciStokUrut(tx, sah.map((b) => ({ barangId: b.barangId, gudangId, buatKosong: !b.jumlahSesudah.isZero() })));
     }
@@ -87,7 +75,6 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
       const jumlahSebelum = D(stok?.jumlah ?? 0);
       const selisih = b.jumlahSesudah.minus(jumlahSebelum);
       if (selisih.isZero()) continue;
-      // barang bertambah: boleh memberi harga pokok sendiri (saldo awal); berkurang: selalu harga pokok saat ini
       const hargaSatuan = selisih.gt(0) && b.hargaSatuan && b.hargaSatuan.gt(0) ? b.hargaSatuan : D(barang.hargaBeli);
       if (selisih.gt(0) && hargaSatuan.lte(0)) {
         throw new Error(lihatHarga ? `Harga pokok ${barang.kode} - ${barang.nama} belum ada; isi harga satuan pada baris penyesuaian` : pesanHargaPokokBelumAda(`${barang.kode} - ${barang.nama}`));
@@ -105,8 +92,6 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
     }
     if (barisTersimpan.length === 0) throw new Error("Tidak ada perubahan jumlah. Semua baris sama dengan stok saat ini");
 
-    // catatan C D1 §3.3: perusahaan dokumen = pemilik tunggal barang, diperiksa SESUDAH pemeriksaan baris lama
-    // (stok yang sudah diubah di atas ikut dibatalkan bila galat, karena satu transaksi)
     const perusahaanId = await perusahaanDokumenPersediaan(tx, daftarBaris.map((b) => b.barangId), dataFormulir);
     await pastikanGudangMilik(tx, [gudangId], perusahaanId);
     await pastikanAkunMilik(tx, [akunLawanId], perusahaanId);
@@ -122,7 +107,7 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
         baris: { create: barisTersimpan },
       },
     });
-    if (perluPersetujuan) return; // stok & jurnal dikerjakan saat dokumen disetujui
+    if (perluPersetujuan) return;
 
     const jurnal = await catatJurnalPenyesuaianPersediaan(
       tx,
@@ -141,8 +126,6 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
 export async function buatPenyesuaianPersediaanFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => buatPenyesuaianPersediaan(dataFormulir));
 }
-
-// ---------- Pindah Barang antar gudang ----------
 
 type BarisPindah = { barangId: string; jumlah: Desimal };
 
@@ -166,10 +149,6 @@ function bacaBarisPindah(raw: FormDataEntryValue | null): BarisPindah[] {
   return daftar;
 }
 
-/**
- * Pindah barang antar gudang: stok fisik berkurang di gudang asal dan bertambah di gudang tujuan.
- * Nilai persediaan tidak berubah (harga pokok rata-rata per barang berlaku di semua gudang), jadi tanpa jurnal.
- */
 export async function buatPindahBarang(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pindah-barang.buat");
   const gudangAsalId = String(dataFormulir.get("gudangAsalId") ?? "");
@@ -187,8 +166,6 @@ export async function buatPindahBarang(dataFormulir: FormData) {
   await db.$transaction(async (tx) => {
     const daftarBarang = await tx.barang.findMany({ where: { id: { in: daftarBaris.map((b) => b.barangId) } }, select: { id: true, kode: true, nama: true, jenis: true } });
     const petaBarang = new Map(daftarBarang.map((b) => [b.id, b]));
-    // baris stok tujuan hanya disisipkan untuk barang yang ada dan berjenis BARANG, supaya barang yang tidak ada atau
-    // JASA tetap ditolak dengan pesan lama di loop, bukan galat FK (tinjauan P25 R1)
     const sahStok = (id: string) => petaBarang.get(id)?.jenis === "BARANG";
     await kunciStokUrut(tx, daftarBaris.flatMap((b) => [{ barangId: b.barangId, gudangId: gudangAsalId }, ...(sahStok(b.barangId) ? [{ barangId: b.barangId, gudangId: gudangTujuanId, buatKosong: true }] : [])]));
     for (const b of daftarBaris) {
@@ -198,7 +175,6 @@ export async function buatPindahBarang(dataFormulir: FormData) {
       await kurangiStok(tx, b.barangId, gudangAsalId, b.jumlah, `${barang.kode} - ${barang.nama}`);
       await tambahStok(tx, b.barangId, gudangTujuanId, b.jumlah);
     }
-    // pindah barang tidak memindah kepemilikan (D1 §4.10): kedua gudang wajib bersama atau milik pemilik barang
     const perusahaanId = await perusahaanDokumenPersediaan(tx, daftarBaris.map((b) => b.barangId), dataFormulir);
     await pastikanGudangMilik(tx, [gudangAsalId, gudangTujuanId], perusahaanId);
     await tx.pindahBarang.create({

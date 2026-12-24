@@ -8,12 +8,6 @@ import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { hakDataInduk, hanyaTambahBarang } from "@/lib/hakAkses";
 import { kunciKatalog, PANJANG_NAMA_KATEGORI, teksKatalog } from "@/lib/katalog";
 
-/*
- * Kategori Barang & Jasa (halaman /data-induk/kelompok-barang, Figma 18:3). Barang dan jasa sudah memakai satu model
- * KelompokBarang, jadi daftar gabungan tidak butuh migrasi. Aturan tingkatnya sama dengan katalog harga: induk harus
- * kategori tingkat atas.
- */
-
 const HAK = hakDataInduk("kelompok-barang").tulis;
 const JENIS_LOG = "Kategori Barang";
 const PESAN_TIDAK_ADA = "Kategori tidak ditemukan";
@@ -25,7 +19,6 @@ function revalidasi() {
   revalidatePath("/penjualan/katalog");
 }
 
-/** Tambah kategori: nama wajib, induk opsional (tingkat atas saja), status Aktif atau Nonaktif. */
 export async function tambahKategoriBarang(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(HAK);
   const nama = teksKatalog(dataFormulir.get("nama"), "Nama kategori", PANJANG_NAMA_KATEGORI, true)!;
@@ -47,7 +40,6 @@ export async function tambahKategoriBarang(dataFormulir: FormData) {
   revalidasi();
 }
 
-/** Aktifkan atau nonaktifkan kategori. Barang di dalamnya tidak diubah. */
 export async function aturAktifKategoriBarang(id: string, aktif: boolean) {
   const pengguna = await wajibHakAksi(HAK);
   await db.$transaction(async (tx) => {
@@ -60,10 +52,6 @@ export async function aturAktifKategoriBarang(id: string, aktif: boolean) {
   revalidasi();
 }
 
-/**
- * Gabung kategori `id` ke kategori tujuan: semua barang, jasa, dan subkategorinya pindah ke tujuan, lalu kategori asal
- * dihapus. Karena barang ikut diubah, peran yang hanya menambah barang (Gudang) ditolak.
- */
 export async function gabungKategoriBarang(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(HAK);
   if (hanyaTambahBarang(pengguna)) throw new Error(PESAN_GABUNG_DITOLAK);

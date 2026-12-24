@@ -6,11 +6,6 @@ import { useState } from "react";
 type OpsiBarang = { id: string; kode: string; nama: string; satuan: string; warna: string | null; tersedia: number };
 type Baris = { barangId: string; jumlah: number };
 
-/**
- * Baris barang yang dikurangi dari stok gudang terpilih; hidden "baris" = JSON [{ barangId, jumlah }].
- * Tersedia = StokBarang.jumlah gudang terpilih. `labelJumlah` disesuaikan pemanggil (peminjaman:
- * "Jumlah keluar", kerusakan: "Jumlah rusak"), keduanya sama-sama mengurangi StokBarang.
- */
 export default function EditorBarisPeminjaman({ daftarBarang, labelJumlah = "Jumlah keluar" }: { daftarBarang: OpsiBarang[]; labelJumlah?: string }) {
   const [isian, setIsian] = useState<Baris[]>([{ barangId: "", jumlah: 0 }]);
   const ubah = (i: number, patch: Partial<Baris>) => setIsian((s) => s.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
@@ -37,7 +32,6 @@ export default function EditorBarisPeminjaman({ daftarBarang, labelJumlah = "Jum
     <div className="space-y-2">
       <input type="hidden" name="baris" value={JSON.stringify(isian)} />
 
-      {/* Mobile (< md): satu kartu per baris */}
       <div className="md:hidden space-y-3">
         {isian.map((r, i) => (
           <div key={i} className="kartu space-y-3">
@@ -75,7 +69,6 @@ export default function EditorBarisPeminjaman({ daftarBarang, labelJumlah = "Jum
         ))}
       </div>
 
-      {/* Desktop (md+): tabel */}
       <div className="hidden md:block kartu kartu-tabel">
         <div className="bungkus-tabel">
           <table className="tabel-polos min-w-[36rem]">
@@ -119,12 +112,6 @@ export default function EditorBarisPeminjaman({ daftarBarang, labelJumlah = "Jum
   );
 }
 
-/**
- * Pilihan gudang: berganti gudang memuat ulang halaman (lewat query string `?gudang=`, atau `paramKey`
- * lain kalau satu halaman butuh lebih dari satu pemilih gudang) supaya angka yang bergantung gudang
- * (tersedia, stok saat ini, dst.) ikut halaman yang baru dimuat. `name`/`id` disesuaikan pemanggil
- * kalau formulirnya lebih dari satu bidang gudang (mis. form Ubah Barang: gudangStokId).
- */
 export function PemilihGudang({
   daftarGudang,
   gudangId,
@@ -138,7 +125,6 @@ export function PemilihGudang({
 }) {
   const router = useRouter();
   const paramCari = useSearchParams();
-  // State lokal supaya pilihan tidak membalik ke nilai lama selama halaman dimuat ulang.
   const [nilai, setNilai] = useState(gudangId);
   const ganti = (id: string) => {
     setNilai(id);
@@ -159,11 +145,6 @@ export function PemilihGudang({
 
 type BarisKembali = { barangId: string; kode: string; nama: string; satuan: string; sisa: number };
 
-/**
- * Isian jumlah per baris (bawaan = batas atas `sisa`); hidden "baris" = JSON [{ barangId, jumlahKembali }].
- * Dipakai untuk dua form berbeda: Kru "ajukan kembali" (sisa = belum diklaim) dan Gudang
- * "konfirmasi kembali" (sisa = menunggu konfirmasi) — makna `sisa` disesuaikan pemanggil.
- */
 export function EditorKembali({ baris }: { baris: BarisKembali[] }) {
   const [isian, setIsian] = useState(baris.map((b) => ({ barangId: b.barangId, jumlahKembali: b.sisa })));
   return (

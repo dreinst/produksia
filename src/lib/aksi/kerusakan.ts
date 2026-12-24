@@ -15,13 +15,6 @@ import { pastikanGudangMilik, pastikanTerakses, perusahaanDokumenPersediaan } fr
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 
-/*
- * Laporan Kerusakan Barang: pola sama dengan Peminjaman Barang (src/lib/aksi/peminjaman.ts) TAPI tanpa
- * alur "kembali" -- begitu disetujui Gudang, StokBarang berkurang PERMANEN saat itu juga (lihat
- * src/lib/persetujuan.ts, berkas "kerusakan"). Tidak menjurnal; kerugian yang perlu jejak akuntansi
- * ditautkan manual ke Penyesuaian Stok yang sudah disetujui (opsional, pola sama seperti peminjaman).
- */
-
 type KlienDb = PrismaClient | Prisma.TransactionClient;
 type BarisRusak = { barangId: string; jumlah: Desimal };
 
@@ -50,12 +43,10 @@ function bacaNamaPelapor(raw: FormDataEntryValue | null): string {
   return nama;
 }
 
-/** Laporan ada dan perusahaannya boleh diakses pengguna (temuan tinjau T1 no. 1); selain itu galat "tidak ditemukan". */
 async function pastikanKerusakanTerakses(kerusakanId: string) {
   await pastikanTerakses(await db.laporanKerusakanBarang.findUnique({ where: { id: String(kerusakanId ?? "") }, select: { perusahaanId: true } }), "Laporan kerusakan tidak ditemukan");
 }
 
-/** Penyesuaian rujukan ada dan perusahaannya boleh diakses pengguna; selain itu galat "tidak ditemukan". */
 async function pastikanPenyesuaianTerakses(penyesuaianId: string) {
   await pastikanTerakses(await db.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { perusahaanId: true } }), "Penyesuaian Stok tidak ditemukan");
 }
@@ -78,8 +69,6 @@ function revalidasi() {
   revalidatePath("/");
 }
 
-// ---------- Lapor barang rusak ----------
-
 export async function buatLaporanKerusakan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kerusakan.buat");
   const gudangId = String(dataFormulir.get("gudangId") ?? "");
@@ -92,8 +81,6 @@ export async function buatLaporanKerusakan(dataFormulir: FormData) {
   const gudang = await db.gudang.findUnique({ where: { id: gudangId }, select: { nama: true } });
   if (!gudang) throw new Error("Gudang tidak ditemukan");
 
-  // Sama seperti Peminjaman Barang/Penyesuaian Stok: mutasi stoknya ditahan sampai disetujui. Bila
-  // alur persetujuan dimatikan, langsung DISETUJUI dan stok dikurangi di sini juga.
   const perluPersetujuan = await persetujuanWajib(db);
 
   await db.$transaction(async (tx) => {
@@ -105,7 +92,6 @@ export async function buatLaporanKerusakan(dataFormulir: FormData) {
       if (!barang) throw new Error("Barang tidak ditemukan");
       if (barang.jenis !== "BARANG") throw new Error(`${barang.kode} - ${barang.nama} adalah JASA, tidak punya stok`);
     }
-    // perusahaan dokumen = pemilik tunggal barang (D1 §3.3 catatan C); proyek boleh milik perusahaan lain (catatan B)
     const perusahaanId = await perusahaanDokumenPersediaan(tx, idBarang, dataFormulir);
     await pastikanGudangMilik(tx, [gudangId], perusahaanId);
     const nomor = await nomorDokumenBerikutnya(tx.laporanKerusakanBarang, "BR");
@@ -139,8 +125,6 @@ export async function buatLaporanKerusakanFormulir(_sebelumnya: StatusFormulir, 
   return jalankanFormulir(() => buatLaporanKerusakan(dataFormulir));
 }
 
-// ---------- Ubah data (bukan jumlah barang, tidak menyentuh stok) ----------
-
 export async function ubahLaporanKerusakan(kerusakanId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("kerusakan.buat");
   const namaPelapor = bacaNamaPelapor(dataFormulir.get("namaPelapor"));
@@ -148,7 +132,6 @@ export async function ubahLaporanKerusakan(kerusakanId: string, dataFormulir: Fo
   const proyekId = await bacaProyekId(dataFormulir);
   const dokumen = await pastikanTerakses(await db.laporanKerusakanBarang.findUnique({ where: { id: kerusakanId }, select: { nomor: true, perusahaanId: true } }), "Laporan kerusakan tidak ditemukan");
   await db.$transaction(async (tx) => {
-    // Sama seperti Peminjaman Barang: boleh diubah kapan saja KECUALI sedang MENUNGGU persetujuan.
     const { count } = await tx.laporanKerusakanBarang.updateMany({
       where: { id: kerusakanId, statusPersetujuan: { not: "MENUNGGU" } },
       data: { namaPelapor, proyekId, keterangan: keterangan || null },
@@ -162,8 +145,6 @@ export async function ubahLaporanKerusakan(kerusakanId: string, dataFormulir: Fo
 export async function ubahLaporanKerusakanFormulir(kerusakanId: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => ubahLaporanKerusakan(kerusakanId, dataFormulir));
 }
-
-// ---------- Tautkan Penyesuaian Stok (jejak akuntansi tambahan opsional) ----------
 
 export async function tautkanPenyesuaianKerusakan(kerusakanId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penyesuaian.setujui");
@@ -180,7 +161,6 @@ export async function tautkanPenyesuaianKerusakan(kerusakanId: string, dataFormu
     if (!penyesuaian) throw new Error("Penyesuaian Stok tidak ditemukan");
     if (penyesuaian.statusPersetujuan !== "DISETUJUI") throw new Error(`${penyesuaian.nomor} belum disetujui`);
     if (penyesuaian.gudangId !== dokumen.gudangId) throw new Error(`${penyesuaian.nomor} untuk gudang lain, bukan gudang dokumen ${dokumen.nomor}`);
-    // D1 §3.3: penyesuaian yang ditautkan harus satu perusahaan dengan dokumen ini (diperiksa sesudah aturan lama)
     if (penyesuaian.perusahaanId !== dokumen.perusahaanId) throw new Error(`Penyesuaian ${penyesuaian.nomor} milik perusahaan lain`);
     await tx.laporanKerusakanBarang.update({ where: { id: kerusakanId }, data: { penyesuaianId } });
     await catatLog(tx, pengguna, "TAUTKAN", dokumen.nomor, `Ditautkan ke ${penyesuaian.nomor} untuk jejak akuntansi tambahan`);
@@ -191,8 +171,6 @@ export async function tautkanPenyesuaianKerusakan(kerusakanId: string, dataFormu
 export async function tautkanPenyesuaianKerusakanFormulir(kerusakanId: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => tautkanPenyesuaianKerusakan(kerusakanId, dataFormulir));
 }
-
-// ---------- Foto bukti tambahan (hak kerusakan.hapus) ----------
 
 export async function unggahFotoKerusakan(kerusakanId: string, dataFormulir: FormData) {
   await wajibHakAksi("kerusakan.hapus");

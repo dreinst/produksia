@@ -7,12 +7,6 @@ import Ikon from "@/komponen/ui/Ikon";
 export type NilaiSaringan = { q: string; jenis: string; kelompok: string; status: string };
 export type OpsiSaringan = { nilai: string; label: string };
 
-/**
- * Bilah cari dan saringan halaman Barang & Jasa, sekaligus pembungkus tabelnya. Perubahan saringan dan ketikan (jeda
- * 300 ms) mengganti query string lewat router.replace di dalam transisi: server merender ulang tabel untuk URL baru
- * tanpa memuat ulang halaman, isian cari tetap fokus, dan tabel lama diredupkan selama menunggu. Tanpa JavaScript,
- * formulirnya tetap terkirim sebagai GET biasa.
- */
 export default function DaftarBarang({
   nilai,
   opsiJenis,
@@ -25,14 +19,11 @@ export default function DaftarBarang({
   children,
 }: {
   nilai: NilaiSaringan;
-  /** Kosong = saringan Jenis tidak tampil (Gudang hanya melihat barang fisik). */
   opsiJenis: OpsiSaringan[];
   opsiKelompok: OpsiSaringan[];
   opsiStatus: OpsiSaringan[];
   total: number;
-  /** Tombol aksi di ujung kanan bilah (layar lebar). */
   aksi?: ReactNode;
-  /** Dipakai juga halaman Kategori (opsiJenis dan opsiKelompok kosong). */
   placeholder?: string;
   satuanHasil?: string;
   children: ReactNode;
@@ -40,7 +31,6 @@ export default function DaftarBarang({
   const router = useRouter();
   const jalur = usePathname();
   const [cari, setCari] = useState(nilai.q);
-  // saringan disimpan lokal supaya dua perubahan beruntun tidak saling menimpa sebelum server menjawab
   const [saring, setSaring] = useState(nilai);
   const [memuat, mulai] = useTransition();
   const jeda = useRef<number | undefined>(undefined);
@@ -52,12 +42,9 @@ export default function DaftarBarang({
     const sp = new URLSearchParams();
     for (const [k, v] of Object.entries(isi)) if (v.trim()) sp.set(k, v.trim());
     const s = sp.toString();
-    // saringan baru selalu mulai dari halaman 1 (hal tidak ikut)
     mulai(() => router.replace(s ? `${jalur}?${s}` : jalur, { scroll: false }));
   }
 
-  // Pil saringan: teks yang terlihat ditulis sendiri supaya di HP cukup "Jenis" (Figma 17:3742) dan di layar lebar
-  // "Jenis: Semua" (Figma 17:2415). Select aslinya tetap menutupi pil sehingga papan ketik dan pembaca layar normal.
   const pilihan = (nama: keyof NilaiSaringan, label: string, opsi: OpsiSaringan[]) => {
     const terpilih = opsi.find((o) => o.nilai === saring[nama])?.label.replace(/^\u00a0+/, "");
     return (

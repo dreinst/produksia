@@ -17,13 +17,6 @@ const LABEL_AKUN: [keyof OpsiAkunBarang, string][] = [
   ["akunBebanId", "Akun beban saat dibeli (Jasa)"],
 ];
 
-/**
- * Isi laci "Tambah barang" di halaman Barang & Jasa. Mode "lengkap" (Superadmin, Pemilik, Admin) sesuai Figma 10:544;
- * mode "gudang" sesuai 10:630: jenis terkunci Barang, tanpa harga dan tanpa akun (server juga menolaknya).
- * Kode diberikan server (BRG-001, JSA-001). Formulir dikirim lewat onSubmit, bukan prop action, karena React mereset
- * formulir aksi setiap selesai, juga saat gagal; dengan cara ini isian tetap ada di samping pesan galatnya. Sesudah
- * tersimpan laci ditutup, toast "Barang tersimpan" tampil, dan tabel di belakangnya sudah diperbarui revalidasi.
- */
 export default function FormulirTambahBarang({
   aksi,
   tutupHref,
@@ -39,13 +32,10 @@ export default function FormulirTambahBarang({
   tutupHref: string;
   mode: "lengkap" | "gudang";
   opsiKelompok: Opsi[];
-  /** Pilihan pemilik, sudah termasuk pilihan "Bersama (khusus Jasa)". */
   opsiPerusahaan?: Opsi[];
   perusahaanBawaan?: string | null;
   opsiAkun?: OpsiAkunBarang;
-  /** Harga jual dan harga minimum butuh hak katalog.kelola. */
   hargaJualTerkunci?: boolean;
-  /** Harga minimum dari selain Pemilik menjadi pengajuan. */
   minimumDiajukan?: boolean;
 }) {
   const router = useRouter();
@@ -90,7 +80,6 @@ export default function FormulirTambahBarang({
         });
       }}
     >
-      {/* fieldset sebagai display:contents supaya kaki laci (mt-auto) benar-benar turun ke dasar; disabled tetap berlaku */}
       <fieldset disabled={mengirim} className="contents">
         {galat && (
           <div role="alert" className="muncul rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
