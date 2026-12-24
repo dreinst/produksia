@@ -11,7 +11,7 @@ import "dotenv/config";
 import { db } from "@/lib/db";
 import { bacaBentuk, daftarBentuk, KOSAKATA, NETRAL, seragamkan } from "@/lib/ai/bentukData";
 import { bacaWaktu } from "@/lib/ai/periodeData";
-import { jawabBentuk, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
+import { jawabBentuk, jawabIsian, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
 import { katalog } from "./leo-bentuk-katalog";
 import { KINI } from "./leo-data-pertanyaan";
 import { bertumpuk, kumpulan, type Soal } from "./leo-daftar-kalimat";
@@ -129,13 +129,21 @@ async function ujiKalimat() {
     for (const [nama, soal] of Object.entries(kumpulan(aktif))) {
       if (nama === "nama bertumpuk") for (const x of BERTUMPUK.isi) await db.$executeRawUnsafe(x);
       const hasil: Record<string, number> = {}, lepas: string[] = [];
-      await sejajar(soal, async ([kalimat, harap, lalu, basi]: Soal, i) => {
+      await sejajar(soal, async ([kalimat, harap, lalu, basi, pindah]: Soal, i) => {
         const kunci = `${nama}-${i}-${nomor++}`, s = sesi(kunci), k = `${lalu ? `<<${lalu}>> ` : ""}${kalimat}`;
         const dulu = lalu ? await jawabBentuk(s, lalu, KINI) : null;
-        if (lalu && !dulu?.jalan) { catat(`${nama}: kalimat sebelumnya tidak berangka`, lalu, dulu); return; }
+        if (lalu && !dulu?.jalan && nama === "susulan") { catat(`${nama}: kalimat sebelumnya tidak berangka`, lalu, dulu); return; }
+        if (pindah) s.aktif = async () => pindah;
         // konteks yang sudah lewat 15 menit
         if (basi) (globalThis as unknown as { __konteksLeo: Map<string, { sampai: number }> }).__konteksLeo.get(kunci)!.sampai = 1;
         const j = await jawabBentuk(s, kalimat, KINI), jns = jenis(j);
+        // susulan tidak pernah berangka langsung; angkanya baru ada sesudah tombolnya ditekan
+        if (nama.startsWith("susulan")) {
+          const minta = harap !== "tanpa" && harap !== "tombol", tekan = j?.pilihan ? await jawabIsian(s, j.pilihan[0].isian, KINI) : null, beda = !minta ? "" : tekan ? await cocokSql(tekan, harap) : (await hitung([harap].flat()[0])) ? "tanpa tombol" : "";
+          if (jns === "angka" || (harap === "tanpa" && kalimat.length && jns === "tombol" && (basi || !lalu)) || beda) catat(`${nama}: ${jns} ${beda}`, k, tekan && beda ? { ...tekan, pilihan: j!.pilihan } : j);
+          else { const h = !minta ? `tanpa angka: ${jns}` : tekan ? "tombol cocok SQL" : "belum ada datanya"; hasil[h] = (hasil[h] ?? 0) + 1; }
+          return;
+        }
         if (harap === "tanpa" ? jns === "angka" : harap === "tombol" ? jns !== "tombol" : false) catat(`${nama}: harusnya ${typeof harap === "string" && harap.length < 8 ? harap : "angka"}`, k, j);
         else { const beda = harap === "tanpa" || harap === "tombol" || jns !== "angka" ? "" : await cocokSql(j, harap); if (beda) catat(`${nama}: ${beda}`, k, j); else { const h = harap === "tanpa" || harap === "tombol" ? `diminta ${harap}` : jns === "angka" ? "angka cocok SQL" : "ditolak padahal ada angkanya"; hasil[h] = (hasil[h] ?? 0) + 1; if (h.startsWith("ditolak")) lepas.push(`  ${nama} | ${k} => ${jns} ${(j?.teks ?? "").slice(0, 120)}`); } }
       });

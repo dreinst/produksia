@@ -124,6 +124,9 @@ async function utama() {
     const kunci = `rantai-${nomor++}`;
     let h: Awaited<ReturnType<typeof tanya>> | null = null;
     for (const t of kalimat) { balas = { jenis: "data", alat }; h = await jawabLeoAi(p, topikUntuk(p), { tanya: t, path: "/", sesi: { ...sesiUji("PEMILIK"), kunci: async () => kunci } }); }
+    // yang susulan hanya bertombol, angkanya sesudah ditekan
+    assert.ok(!h!.tabel && h!.pilihan?.length === 1, `${kalimat.join(" > ")}: ${h!.teks}`);
+    h = await jawabLeoAi(p, topikUntuk(p), { tanya: "x", path: "/", isian: h!.pilihan![0].isian, sesi: { ...sesiUji("PEMILIK"), kunci: async () => kunci } });
     if ((h!.tabel?.baris ?? []).map((x) => x[0]).sort().join() !== [...pt].sort().join() || !h!.teks.includes(waktu)) salah.push(`${kalimat.join(" > ")} [${alat}]: ${h!.teks.slice(0, 200)}`);
   }
   // galat di mana pun pada jalur data dijawab kalimat biasa

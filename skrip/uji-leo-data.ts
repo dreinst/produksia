@@ -163,7 +163,9 @@ async function utama() {
   // lanjutan memakai periode pertanyaan sebelumnya
   await tanya("PEMILIK", "laba november 2026 berapa");
   balas = pilih({ alat: "laba_rugi", fokus: "laba", perusahaan: "smara", lanjut: true });
-  assert.match((await tanya("PEMILIK", "kalau SMARA?")).teks, /SMARA, 1 sampai 30 November 2026/);
+  /** Susulan: tanpa angka, lalu tombol pertamanya ditekan. */
+  const susul = async (kalimat: string, lain: Partial<TanyaLeo> = {}) => { const h = await tanya("PEMILIK", kalimat, lain); assert.ok(h.pilihan?.length && !/\d/.test(h.teks), `${kalimat} harus bertombol: ${h.teks}`); return tanya("PEMILIK", h.pilihan[0].label, { ...lain, isian: h.pilihan[0].isian }); };
+  assert.match((await susul("kalau SMARA?")).teks, /SMARA, 1 sampai 30 November 2026/);
   balas = pilih({ alat: "laba_rugi", fokus: "laba" });
   // sesudah angka SMARA November, "laba berapa" bisa berarti lanjutannya, bisa pertanyaan baru; di percakapan baru artinya satu
   const sambung = await tanya("PEMILIK", "laba berapa");
@@ -174,13 +176,13 @@ async function utama() {
   for (const x of ["CV Lunas Semua masih ada tagihan gak", "Mega Rugi Show bakal rugi berapa", "utang acara Kirana Expo", "telat bayar berapa"]) { const h = await tanya("PEMILIK", x, { sesi: baruSaja(`uji-${x}`) }); assert.ok(!/Rp|\d/.test(h.teks), `${x}: ${h.teks}`); }
   // "nya" mewarisi semuanya, arah utang mengikuti "kita", dan "berapa klien" meminta banyaknya
   for (const [dulu, susulan, harap] of [
-    ["laba SMARA november 2026", "omzetnya?", /^Pendapatan akrual SMARA, 1 sampai 30 November 2026/], ["laba acara Kirana Expo", "biayanya?", /Kirana Expo.*Rp 95\.000\.000/], ["", "omzetnya?", /^(?!.*Rp)/], ["laba acara Kirana Expo", "stoknya?", /belum bisa kubaca dengan pasti/],
+    ["laba SMARA november 2026", "omzetnya?", /^Pendapatan akrual SMARA, 1 sampai 30 November 2026/], ["laba acara Kirana Expo", "biayanya?", /Kirana Expo.*Rp 95\.000\.000/], ["", "omzetnya?", /^(?!.*Rp)/], ["laba acara Kirana Expo", "stoknya?", /belum lengkap/],
     ["", "siapa utang terbesar kita", /^Utang terbesar/], ["", "siapa utang terbesar ke kita", /^Piutang terbesar/], ["", "utang ke kita berapa", /^Piutang /], ["", "utang kita berapa", /^Utang /],
     ["", "berapa klien punya utang", /^(?!.*Rp).*: \d+ klien/], ["", "jumlah vendor yang belum dibayar", /^(?!.*Rp).*: \d+ vendor/], ["", "berapa klien", /^(?!.*\d)/], ["", "laba production november 2026", /^(?!.*\d)/], ["", "laba fiskal 2026", /^(?!.*Rp)/], ["", "laba sebelum pajak 2026", /^(?!.*Rp)/],
   ] as [string, string, RegExp][]) {
     const sesi = baruSaja(`uji-susul-${dulu}-${susulan}`);
     if (dulu) await tanya("PEMILIK", dulu, { sesi });
-    const { teks } = await tanya("PEMILIK", susulan, { sesi });
+    const { teks } = dulu && !harap.test("belum lengkap") ? await susul(susulan, { sesi }) : await tanya("PEMILIK", susulan, { sesi });
     assert.match(teks, harap, `${dulu} >> ${susulan} => ${teks}`);
   }
 
@@ -263,14 +265,16 @@ async function utama() {
     balas = pilih({ alat: "laba_rugi", fokus: "laba" });
     for (const teks of ["laba Tapussa 2025 dibanding 2024", "laba Tapussa 2025", "laba kita dibanding SMARA 2025"]) { const h = await t2(teks); assert.ok(!h.pilihan && !/Rp/.test(h.teks), `${teks}: ${h.teks}`); }
     balas = pilih({ alat: "piutang", fokus: "total" });
-    assert.match((await t2("total piutang")).teks, /SMARA/);
+    // sesudah pertanyaan tahun 2025, "total piutang" bisa per akhir 2025 atau sekarang; semuanya tetap SMARA
+    const hanyaSmara = async () => { const h = await t2("total piutang"); assert.ok((h.pilihan?.map((x) => x.label) ?? [h.teks]).every((x) => /SMARA/.test(x)), h.teks); };
+    await hanyaSmara();
     kirimanKimi.length = 0;
     await t2("piutang rata rata tiap klien kira kira berapa");
     assert.ok(kirimanKimi.length === 1 && !/tapussa|Production/i.test(kirimanKimi[0]), "perusahaan lain tidak dikirim ke Kimi");
     for (const pt of ["utama", "tapussa", "lain", "' OR 1=1"]) {
       balas = pilih({ alat: "piutang", fokus: "total", perusahaan: pt });
       assert.equal((await t2("total piutang Tapussa")).teks, "Perusahaan itu tidak ada di daftar yang bisa kamu buka.");
-      assert.match((await t2("total piutang")).teks, /SMARA/, "perusahaan karangan Kimi tidak dipakai");
+      await hanyaSmara();
       const tekan = await jawabLeoAi(terbatas, topikUntuk(terbatas), { tanya: "x", path: "/", sesi, isian: isian("piutang", "total", { perusahaan: pt }) });
       assert.ok(!/Rp/.test(tekan.teks), `isian ${pt}: ${tekan.teks}`);
     }
@@ -341,7 +345,7 @@ async function utama() {
   await tanya("PEMILIK", "piutang Bintang Selatan per juni 2026 berapa");
   kirimanKimi.length = 0;
   balas = pilih({ alat: "piutang", fokus: "total", lanjut: true });
-  const lanjut = await tanya("PEMILIK", "kalau tahun lalu?");
+  const lanjut = await susul("kalau tahun lalu?");
   assert.match(lanjut.teks, /Bintang Selatan.*31 Desember|cocok.*31 Desember/);
   assert.equal(kirimanKimi.length, 0, "susulan yang terdaftar tidak perlu Kimi");
   // pertanyaan lengkap tidak terpengaruh konteks, walau Kimi mengaku melanjutkan
@@ -375,7 +379,7 @@ async function utama() {
     balas = pilih({ alat: "piutang", fokus: "total" });
     for (const t of SOAL_ANGKA) {
       kirimanKimi.length = 0;
-      const h = await tanya(peran, t);
+      const h = await tanya(peran, t, { sesi: { ...sesiUji(peran), kunci: async () => `uji-angka-${peran}-${t}` } });
       assert.ok(kirimanKimi.length === 0 && h.cara.startsWith("data: ["), `${t} tidak dijawab dari daftar bentuk: ${h.cara}`);
     }
     // di luar daftar: satu panggilan ke Kimi untuk mengenali jenisnya, tidak pernah angka

@@ -68,7 +68,7 @@ export function bulanDalam(p: PeriodeData, kini: string): PeriodeData[] {
  * bulan lalu", "per 31 Oktober", dan "sampai Oktober" (tanpa awal). "dari" adalah "dari Januari" tanpa akhir, yang bisa
  * berarti sejak Januari atau Januari saja.
  */
-export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari"; /** periode yang disebut utuh, misalnya tahun 2026 untuk "awal tahun 2026" */ induk: PeriodeData; /** ditulis dengan "sejak" atau "setelah", jadi bukan keadaan pada satu tanggal */ sejak?: true; /** nama bulan tanpa tahun; tahunnya dipilih menurut "terakhir terjadi" */ tanpaTahun?: true };
+export type SatuWaktu = PeriodeData & { bentuk: "rentang" | "awal" | "akhir" | "per" | "sampai" | "dari"; /** periode yang disebut utuh, misalnya tahun 2026 untuk "awal tahun 2026" */ induk: PeriodeData; /** ditulis dengan "sejak" atau "setelah", jadi bukan keadaan pada satu tanggal */ sejak?: true; /** nama bulan tanpa tahun; tahunnya dipilih menurut "terakhir terjadi" */ tanpaTahun?: true; /** tahun jatuh temponya dipilih yang paling dekat dengan hari ini */ terdekat?: true };
 export type Waktu = {
   periode: SatuWaktu[];
   /** kata penunjuk waktu yang tidak dimengerti, atau yang punya lebih dari satu cara baca */
@@ -325,7 +325,7 @@ export function bacaWaktu(teks: string, kini: string, dasar?: PeriodeData, dalam
           if (p && p.dari > akhirnya && !c.tahun && !c.tetap) p = jadi(c, ta - 1);
           // "naik berapa dari Oktober sampai November" bisa satu rentang, bisa dua periode yang dibandingkan
           if (p && p.dari <= akhirnya && dibandingkan && !hasil.length && a.jenis !== "hari" && q && !k.slice(ujung).some((x) => SAMBUNG.test(x))) { ragu(i, ujung, [berurut(p, q), [rentang(p.dari, akhirnya, kini)]]); i = ujung; continue; }
-          if (p && p.dari <= akhirnya) { simpan(rentang(tepi === "akhir" ? p.sampai : p.dari, akhirnya, kini), i, ujung, !a.tahun && !a.tetap && z && tanpaTahun(z) ? { tanpaTahun: true } : {}); i = ujung; continue; }
+          if (p && p.dari <= akhirnya) { simpan(rentang(tepi === "akhir" ? p.sampai : p.dari, q?.penuh ?? akhirnya, kini), i, ujung, !a.tahun && !a.tetap && z && tanpaTahun(z) ? { tanpaTahun: true } : {}); i = ujung; continue; }
         }
         q = null;
       }
