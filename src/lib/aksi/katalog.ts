@@ -26,11 +26,6 @@ import {
   teksKatalog,
 } from "@/lib/katalog";
 
-/*
- * Aksi katalog harga (hak `katalog.kelola`). Kategori = KelompokBarang dua tingkat, item = Barang. Penyusun dokumen
- * tidak memanggil aksi ini; mereka hanya memilih item di formulir penawaran dan pesanan.
- */
-
 const HAK = "katalog.kelola" as const;
 const HALAMAN = "/penjualan/katalog";
 const BATAS_HARGA = uang("9999999999999999.99");
@@ -43,9 +38,6 @@ function revalidasi() {
 
 const PESAN_KATEGORI_TIDAK_ADA = "Kategori tidak ditemukan";
 
-// ---------------------------------------------------------------- kategori
-
-/** Tambah (id null) atau ubah kategori. Induk harus kategori tingkat atas; kategori yang punya anak tetap di atas. */
 export async function simpanKategoriKatalog(id: string | null, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(HAK);
   const nama = teksKatalog(dataFormulir.get("nama"), "Nama kategori", PANJANG_NAMA_KATEGORI, true)!;
@@ -98,7 +90,6 @@ export async function simpanKategoriKatalogFormulir(id: string | null, _sebelumn
   return jalankanFormulir(() => simpanKategoriKatalog(id, dataFormulir));
 }
 
-/** Aktifkan atau nonaktifkan kategori. Item di dalamnya tidak diubah, tetapi tidak ditawarkan selama kategorinya nonaktif. */
 export async function aturAktifKategoriKatalog(id: string, aktif: boolean) {
   const pengguna = await wajibHakAksi(HAK);
   await db.$transaction(async (tx) => {
@@ -122,10 +113,6 @@ export async function aturAktifKategoriKatalogFormulir(id: string, aktif: boolea
   return jalankanFormulir(() => aturAktifKategoriKatalog(id, aktif));
 }
 
-/**
- * Simpan urutan saudara: `ids` = semua kategori satu induk (atau semua item satu kategori) dalam urutan baru. Daftar
- * harus persis sama himpunannya dengan isi tingkat itu sekarang, supaya urutan dari layar basi ditolak.
- */
 export async function urutkanKatalog(jenis: "kategori" | "item", wadahId: string | null, ids: string[]) {
   await wajibHakAksi(HAK);
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > 1000 || ids.some((x) => typeof x !== "string")) throw new Error("Urutan tidak valid");
@@ -145,7 +132,6 @@ export async function urutkanKatalog(jenis: "kategori" | "item", wadahId: string
       for (const [i, id] of ids.entries()) await tx.kelompokBarang.update({ where: { id }, data: { urutan: i + 1 } });
     } else {
       const ada = await tx.barang.findMany({ where: { kelompokId: wadah, kode: { not: KODE_BARANG_LAIN } }, select: { id: true, perusahaanId: true } });
-      // item perusahaan yang tidak boleh diakses tidak tampil, jadi urutannya dipertahankan di belakang
       const terlihat: string[] = [];
       for (const x of ada) if (await bolehUbahItem(x.perusahaanId)) terlihat.push(x.id);
       if (!samaHimpunan(terlihat, ids)) throw new Error("Daftar item sudah berubah. Muat ulang halaman lalu coba lagi.");
@@ -176,11 +162,8 @@ async function bolehUbahItem(perusahaanId: string | null): Promise<boolean> {
   }
 }
 
-// ---------------------------------------------------------------- item
-
 type KomponenMasukan = { komponenId: string; jumlah: Desimal };
 
-/** Isian `komponen` (JSON [{komponenId, jumlah}]) formulir item. Kosong = bukan paket. */
 function bacaKomponen(raw: FormDataEntryValue | null): KomponenMasukan[] {
   if (raw === null || raw === "") return [];
   let larik: unknown;
@@ -205,12 +188,6 @@ function bacaKomponen(raw: FormDataEntryValue | null): KomponenMasukan[] {
   return hasil;
 }
 
-/**
- * Tambah (id null) atau ubah item katalog. Item baru berjenis JASA dengan kode KTL berikutnya; pemiliknya dipilih di
- * formulir (bawaan perusahaan utama) dan tidak bisa diganti di sini sesudahnya. Harga paket dihitung dari komponen.
- * Perubahan harga dicatat di RiwayatHargaBarang dan log, lalu paket yang memakai item ini dihitung ulang.
- * Dokumen yang sudah tersimpan tidak disentuh.
- */
 export async function simpanItemKatalog(id: string | null, dataFormulir: FormData): Promise<string> {
   const pengguna = await wajibHakAksi(HAK);
   const nama = teksKatalog(dataFormulir.get("nama"), "Nama item", PANJANG_NAMA_ITEM, true)!;
@@ -219,7 +196,6 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
   const satuanDurasi = teksKatalog(dataFormulir.get("satuanDurasi"), "Satuan durasi", PANJANG_SATUAN);
   const sumber = teksKatalog(dataFormulir.get("sumber"), "Sumber", PANJANG_SUMBER);
   const keteranganSumber = teksPanjang(dataFormulir.get("keteranganSumber"), "Keterangan sumber", PANJANG_KETERANGAN_SUMBER);
-  // titipan klien (hadiah uang, voucher, honor juri) bukan produk DPRO: disimpan untuk catatan, tidak ditawarkan
   const titipanKlien = dataFormulir.get("titipanKlien") === "on";
   const kelompokId = teksKatalog(dataFormulir.get("kelompokId"), "Kategori", 40);
   const belumDitetapkanIsian = dataFormulir.get("hargaBelumDitetapkan") === "on";
@@ -250,8 +226,6 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
     }
     if (kelompokId && !(await tx.kelompokBarang.findUnique({ where: { id: kelompokId }, select: { id: true } }))) throw new Error(PESAN_KATEGORI_TIDAK_ADA);
 
-    // komponen: ada, bukan diri sendiri, bukan paket, milik perusahaan yang sama atau bersama; item yang sudah jadi
-    // komponen paket lain tidak boleh menjadi paket (satu tingkat)
     let hargaKomponen: { harga: Desimal; jumlah: Desimal; belum: boolean }[] = [];
     if (komponen.length) {
       if (lama && lama._count.dipakaiPaket > 0) throw new Error(`${lama.nama} sudah menjadi komponen paket lain, jadi tidak bisa berisi komponen`);
@@ -296,7 +270,6 @@ export async function simpanItemKatalog(id: string | null, dataFormulir: FormDat
     if (komponen.length) {
       await tx.komponenPaketBarang.createMany({ data: komponen.map((k, i) => ({ paketId: barang.id, komponenId: k.komponenId, jumlah: k.jumlah, urutan: i + 1 })) });
     }
-    // paket aktif tanpa komponen titipan atau nonaktif, dan item yang jadi titipan tidak boleh tetap di paket aktif
     await pastikanPaketAktifBersih(tx, barang.id);
     if (lama) await perbaruiPaketPemakai(tx, pengguna, barang.id, nama);
     return barang.id;
@@ -326,7 +299,6 @@ export async function simpanItemKatalogFormulir(id: string | null, _sebelumnya: 
   return hasil;
 }
 
-/** Aktifkan atau nonaktifkan item. Nonaktif = tidak ditawarkan lagi di pemilih dokumen; dokumen lama tetap. */
 export async function aturAktifItemKatalog(id: string, aktif: boolean) {
   const pengguna = await wajibHakAksi(HAK);
   await db.$transaction(async (tx) => {
@@ -339,7 +311,6 @@ export async function aturAktifItemKatalog(id: string, aktif: boolean) {
     if (b.aktif === aktif) return;
     if (aktif && b.titipanKlien) throw new Error(`${b.nama} ditandai titipan klien, jadi tidak ditawarkan. Hilangkan tanda titipan di formulir item bila memang produk DPRO.`);
     await tx.barang.update({ where: { id: b.id }, data: { aktif } });
-    // komponen paket aktif tidak boleh dinonaktifkan; paket berkomponen titipan atau nonaktif tidak boleh diaktifkan
     await pastikanPaketAktifBersih(tx, b.id);
     await catatAktivitas(tx, pengguna, {
       aksi: aktif ? "AKTIFKAN" : "NONAKTIFKAN",

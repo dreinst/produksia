@@ -3,20 +3,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { PilihanKatalogBiaya } from "@/lib/katalogBiaya";
 
-/*
- * Isian baris anggaran proyek dengan pilihan Katalog Biaya: Kategori dulu, lalu Item di kategori itu. Data pilihan
- * dimuat sekali di server (muatPilihanKatalogBiaya) dan disaring di sini tanpa permintaan baru. Item terpilih mengisi
- * satuan dan harga baku yang tidak bisa diketik (harga paten); pengguna cukup mengisi jumlah, rencana terhitung. Server
- * menghitung ulang dari katalog, jadi angka di sini hanya pratinjau. "Tanpa item katalog" = uraian dan rencana bebas.
- */
-
 export type AwalBarisAnggaran = {
   kategoriId: string;
   deskripsi: string;
   rencana: string;
   vendor: string;
   catatan: string;
-  /** Salinan item di baris yang sedang diubah */
   itemBiayaId: string | null;
   satuan: string | null;
   jumlah: string | null;
@@ -32,7 +24,6 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
   const [hargaTerbaru, setHargaTerbaru] = useState(false);
 
   const itemDiKategori = useMemo(() => (kategoriId ? pilihan.item.filter((i) => i.kategoriIds.includes(kategoriId)) : []), [pilihan.item, kategoriId]);
-  // item baris lama tetap dikenali walau sudah nonaktif atau tidak ada lagi di kategori ini (salinannya yang dipakai)
   const itemLama = awal?.itemBiayaId && awal.satuan && awal.hargaSatuan ? { id: awal.itemBiayaId, nama: awal.deskripsi, satuan: awal.satuan, harga: awal.hargaSatuan } : null;
   const opsiItem = itemLama && !itemDiKategori.some((i) => i.id === itemLama.id) && kategoriId === awal?.kategoriId ? [{ ...itemLama, kategoriIds: [kategoriId] }, ...itemDiKategori] : itemDiKategori;
   const katalog = pilihan.item.find((i) => i.id === itemId) ?? null;
@@ -43,8 +34,6 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
   const rencana = terpilih && Number.isFinite(jumlahAngka) && jumlahAngka > 0 ? Math.round(jumlahAngka * harga * 100) / 100 : null;
   const bedaHarga = itemLama !== null && itemId === itemLama.id && katalog !== null && Number(katalog.harga) !== Number(itemLama.harga);
 
-  // React mengosongkan formulir sesudah aksi server selesai (juga saat galat). Pilihan terkendali ditulis ulang
-  // sesudah reset bawaan (microtask) supaya yang tampil tetap sama dengan state.
   const refKategori = useRef<HTMLSelectElement>(null);
   const refItem = useRef<HTMLSelectElement>(null);
   const refJumlah = useRef<HTMLInputElement>(null);
@@ -67,7 +56,6 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
 
   const gantiKategori = (k: string) => {
     setKategoriId(k);
-    // item yang tidak ada di kategori baru dilepas
     if (itemId && !pilihan.item.some((i) => i.id === itemId && i.kategoriIds.includes(k)) && !(itemLama && itemId === itemLama.id && k === awal?.kategoriId)) setItemId("");
   };
 
@@ -115,7 +103,6 @@ export default function IsianBarisAnggaran({ pilihan, awal, idAwalan }: { piliha
         </p>
       </div>
 
-      {/* kunci berbeda per mode supaya React tidak memakai ulang <input> uraian bebas sebagai isian jumlah terkendali */}
       {terpilih ? (
         <Fragment key="item">
           <div className="space-y-1">

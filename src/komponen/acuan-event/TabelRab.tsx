@@ -12,32 +12,18 @@ import { DASAR_HARGA, LABEL_DASAR, hargaResmiPratinjau, netSatuan, type ButirTim
 import { PANJANG, belumAda, hitungKaki, hurufBagian, perluDicek, usulanSkala, type BarangTim, type HargaBarang, type TabelRancangan } from "@/lib/tabelRab";
 import type { SaranBarang } from "@/lib/contohRab";
 
-/*
- * Editor rancangan berbentuk tabel RAB. `harga` null bagi peran tanpa grade-event.kelola: NET, margin, harga jual lama,
- * dan setelan persennya tidak dirender dan memang tidak dikirim server. `resmi` = harga resmi hitungan server per kunci
- * barang, null selama grade belum dipilih; peran tanpa `harga` hanya membacanya.
- *
- * Komponen tidak dipasang ulang sesudah disimpan, supaya lipatan, saringan, dan letak kursor tetap. Harga dibaca dari
- * props menurut kunci, sedangkan isian tinggal di keadaan. `versiDasar` = versi yang menjadi dasar isian di layar: bila
- * props membawa versi lain sementara ada isian yang belum disimpan, isian dan versi lama dipertahankan supaya server
- * menolak simpanannya, bukan menimpa pekerjaan orang lain diam-diam.
- */
-
 export type HargaTabel = {
   dasarHarga: DasarHarga;
   gradeKode: string;
   grade: { kode: string; margin: number }[];
-  /** Margin di potret persetujuan; null = belum disetujui, dipakai margin grade saat ini. */
   marginDisetujui: number | null;
   barang: Record<string, HargaBarang>;
-  /** Total di RAB contoh sebagai pembanding; null = mulai dari tabel kosong. */
   contoh: { nama: string; net: number; jual: number; tanda: string | null } | null;
 };
 type Kepala = { nama: string; peserta: number; hari: number; titik: number; tanggalAcara: string };
 export type PropsTabel = {
   id: string; versi: number; terkunci: boolean; bolehHapus: boolean; kepala: Kepala; tabel: TabelRancangan; barang: BarangTim[]; persen: { fee: number; ppn: number };
   harga: HargaTabel | null; resmi: HargaResmiTampil | null; persetujuan: Persetujuan; kategori: string[]; saran: SaranBarang[]; vendor: string[]; lazim: ButirTim[];
-  /** Tab lain di samping tabel, isinya dirender server. */
   tab: { kunci: string; label: string; isi: ReactNode }[];
 };
 
@@ -84,7 +70,6 @@ export default function TabelRab(p: PropsTabel) {
     window.addEventListener("beforeunload", tahan);
     return () => window.removeEventListener("beforeunload", tahan);
   }, [berubah]);
-  // isian barang atau bagian yang baru ditambahkan langsung difokuskan
   useEffect(() => {
     if (!fokus.current) return;
     const el = wadah.current?.querySelector<HTMLElement>(fokus.current);
@@ -98,7 +83,6 @@ export default function TabelRab(p: PropsTabel) {
   const adaHarga = harga ? margin !== undefined : !!resmi;
   const disetujui = persetujuan.status === "DISETUJUI";
 
-  /** Angka tiap barang. Objek net dipertahankan per baris oleh memo BarisBarang lewat isinya, bukan identitasnya. */
   const hitung = useMemo(() => isi.barang.map((b) => {
     const kunci = b.salinDari && harga && !harga.barang[b.kunci] ? b.salinDari : b.kunci;
     const h = harga?.barang[kunci] ?? HARGA_KOSONG;
@@ -110,7 +94,6 @@ export default function TabelRab(p: PropsTabel) {
   }), [isi.barang, harga, resmi, setelan.dasar, margin]);
   type Hitungan = (typeof hitung)[number];
 
-  // sesudah tersimpan dipakai total server, selama diubah dipakai jumlah baris di layar
   const totalJual = resmi && !berubah ? resmi.total : hitung.reduce((t, x) => t + (x.jumlah ?? 0), 0);
   const totalNet = hitung.reduce((t, x) => t + (x.net ?? 0), 0);
   const kaki = hitungKaki(totalJual, Number(setelan.fee) || 0, Number(setelan.ppn) || 0);
@@ -149,7 +132,6 @@ export default function TabelRab(p: PropsTabel) {
       if (hasil.galat || hasil.hasil === undefined) return setGalat(hasil.galat ?? "Belum tersimpan. Coba simpan lagi");
       setVersiDasar(hasil.hasil);
       setSimpanan(new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
-      // yang diketik selagi menyimpan belum ikut terkirim, jadi tetap dihitung belum tersimpan
       if (suntingan.current === pada) setBerubah(false);
       router.refresh();
     });
@@ -166,7 +148,6 @@ export default function TabelRab(p: PropsTabel) {
     kirim({ jenis: "tambah", barang: [], bagian: b });
   };
   const bukaMenu = useCallback((kunci: string, tombol: HTMLElement) => {
-    // letaknya dihitung terhadap wadah, bukan layar, jadi menu ikut bergulir bersama barisnya
     const r = tombol.getBoundingClientRect(), w = wadah.current!.getBoundingClientRect();
     const atas = r.bottom + 4 + 260 > window.innerHeight ? Math.max(72, r.top - 264) : r.bottom + 4;
     setMenu((m) => (m?.kunci === kunci ? null : { kunci, x: Math.max(0, r.right - 224 - w.left), y: atas - w.top }));
@@ -181,7 +162,6 @@ export default function TabelRab(p: PropsTabel) {
     return () => window.removeEventListener("pointerdown", tutup);
   }, [menu]);
 
-  /** Enter turun satu baris di kolom yang sama (Shift+Enter naik), Alt+panah menggeser barang, Ctrl atau Cmd+S menyimpan. */
   const tombolKeyboard = (e: KeyboardEvent<HTMLDivElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); simpan(); return; }
     const el = e.target as HTMLElement;

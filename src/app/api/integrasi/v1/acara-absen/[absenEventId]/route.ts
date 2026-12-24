@@ -1,4 +1,3 @@
-// PUT /api/integrasi/v1/acara-absen/{absenEventId}: tautan acara absen ke Proyek; proyekId null melepas tautan.
 import { ruteIntegrasi } from "@/lib/integrasi/masuk";
 import { terapkanAcaraAbsen } from "@/lib/integrasi/layanan";
 

@@ -2,17 +2,8 @@ import type { Prisma } from "@/prisma-klien/client";
 import { susunButir, type Harga, type IsiAcuan, type Skala } from "@/lib/acuanEvent";
 import { kunciHarga, type CariHarga, type IsiContohRab } from "@/lib/tabelRab";
 
-/*
- * Bacaan ContohRab untuk rancangan berbentuk tabel. Hasil pencariHarga memuat NET dan hanya dipakai di server; yang boleh
- * ke peramban hanya saranBarang, yang isinya nama, satuan, ukuran, dan kategori.
- */
-
 type Basis = Pick<Prisma.TransactionClient, "contohRab">;
 
-/**
- * NET untuk barang yang baru ditambahkan: dari acuan jenis event ini, lalu dari barang RAB lama bernama dan bersatuan sama.
- * Beberapa RAB dengan nama yang sama menjadi rentang terendah, median, tertinggi.
- */
 export async function pencariHarga(basis: Basis, acuan: IsiAcuan, skala: Skala): Promise<CariHarga> {
   const net = new Map<string, number[]>();
   for (const { isi } of await basis.contohRab.findMany({ where: { ditahan: false }, select: { isi: true } })) {
@@ -33,7 +24,6 @@ export async function pencariHarga(basis: Basis, acuan: IsiAcuan, skala: Skala):
 
 export type SaranBarang = { nama: string; satuan: string; ukuran: string; kategori: string };
 
-/** Nama barang yang pernah ada di RAB lama, satu per nama, tanpa harga. RAB sejenis didahulukan. */
 export async function saranBarang(basis: Basis, jenis: string): Promise<SaranBarang[]> {
   const semua = await basis.contohRab.findMany({ orderBy: { urut: "asc" }, select: { jenis: true, isi: true } });
   const hasil = new Map<string, SaranBarang>();

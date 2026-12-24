@@ -2,13 +2,10 @@
 
 import { useState } from "react";
 
-/** Angka mitra untuk isian bayar (sudah Number). null bila pengguna tidak memegang bagi-hasil.lihat. */
 export type AngkaBayarMitra = {
   modalKembali: number;
   dibayarModal: number;
-  /** jumlah bawaan MODAL: modal terutang, paling banyak sisa modal */
   modalTerutang: number;
-  /** sisa modal seperti batas server: talangan disetujui dikurangi pengembalian modal yang belum ditolak (termasuk draf) */
   sisaModal: number;
   sisaTermasukDraf: boolean;
   bagianLaba: number;
@@ -25,11 +22,6 @@ const bawaanJumlah = (m: MitraIsianBayar | undefined, jenis: "MODAL" | "LABA"): 
   return n > 0 ? String(n) : "";
 };
 
-/**
- * Isian mitra, jenis, dan jumlah Pembayaran ke Mitra (D5 §7.2). Jenis bawaan MODAL bila modal mitra masih terutang,
- * jumlah bawaan = terutang jenis itu, dan keduanya diisi ulang saat mitra atau jenis diganti. Tanpa angka (pengguna
- * tanpa hak lihat bagi hasil) isian tetap bisa dipakai tanpa nilai bawaan. Server tetap memvalidasi semuanya.
- */
 export default function IsianBayarMitra({ mitra, mitraAwal }: { mitra: MitraIsianBayar[]; mitraAwal?: string }) {
   const awal = mitra.find((m) => m.id === mitraAwal) ?? mitra[0];
   const [mitraId, setMitraId] = useState(awal?.id ?? "");

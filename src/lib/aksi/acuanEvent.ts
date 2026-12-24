@@ -22,18 +22,6 @@ import { pencariHarga } from "@/lib/contohRab";
 import { D, format, kali } from "@/lib/uang";
 import { AWALAN_KUNCI_ACUAN, PANJANG_CATATAN_KEMBALI, dasarHargaSah, gabungKiriman, susunButir, type Butir, type DasarHarga, type IsiAcuan, type KirimanButir, type Skala } from "@/lib/acuanEvent";
 
-/*
- * Aksi rancangan RAB dari acuan event (src/lib/acuanEvent.ts). Menyusun, mengajukan, dan menarik kembali cukup dengan
- * acuan-event.kelola. NET, dasar harga, grade, persetujuan, revisi, dan penerapan ke anggaran proyek menuntut
- * grade-event.kelola (Superadmin dan Pemilik), dan diperiksa di sini, bukan hanya dengan menyembunyikan isian.
- *
- * Status memakai StatusPersetujuan dan kolom yang sama dengan dokumen lain (src/lib/persetujuan.ts):
- *   DRAFT atau DITOLAK (dikembalikan) > MENUNGGU > DISETUJUI > diterapkan, dan revisi mengembalikan DISETUJUI ke DRAFT.
- * Tidak lewat BERKAS dan setujuiDokumen karena dua aturannya berbeda: Pemilik boleh menyetujui rancangannya sendiri tanpa
- * mengajukan, dan tiap transisi menuntut nomor versi supaya yang disetujui persis yang dilihat.
- * Keterangan log dan notifikasi terbaca Admin, jadi tidak memuat NET, dasar harga, grade, margin, atau harga.
- */
-
 const MODUL = "acuan-event" as const;
 const JENIS = "Rancangan RAB";
 const RUTE = "/proyek/acuan-event";
@@ -56,11 +44,6 @@ function bacaKepala(m: { nama?: unknown; peserta?: unknown; hari?: unknown; titi
 }
 const json = (b: Butir[] | TabelRancangan) => b as unknown as Prisma.InputJsonValue;
 
-/**
- * Isian `contoh` menentukan bentuknya: kunci ContohRab atau teks kosong (tabel kosong) menghasilkan rancangan berbentuk
- * tabel. Tanpa isian itu yang dibuat bentuk lama yang diringkas per kebutuhan; formulirnya sudah tidak ada, tetapi
- * jalurnya dipertahankan supaya bentuk lama tetap teruji selama rancangannya masih bisa dibuka.
- */
 export async function buatRancangan(fd: FormData) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   const { nama, skala, tanggalAcara } = bacaKepala(Object.fromEntries(fd));
@@ -95,7 +78,6 @@ export async function buatRancanganFormulir(_s: StatusFormulir, fd: FormData) {
   return jalankanFormulir(() => buatRancangan(fd));
 }
 
-/** Mengunci baris rancangan, lalu menolak yang tidak terakses dan formulir usang. Status diperiksa pemanggil. */
 async function kunciRancangan(tx: Prisma.TransactionClient, id: string, versi: number, pengguna: { id: string }) {
   await tx.$queryRaw`SELECT 1 FROM "RancanganEvent" WHERE "id" = ${id} FOR UPDATE`;
   const r = await pastikanTerakses(await tx.rancanganEvent.findUnique({ where: { id }, include: { acuan: true } }), TIDAK_ADA, pengguna);
@@ -106,7 +88,6 @@ type Keadaan = { diterapkanPada: Date | null; statusPersetujuan: string };
 function pastikanBelumDiterapkan(r: Keadaan) {
   if (r.diterapkanPada) throw new Error("Rancangan ini sudah diterapkan ke anggaran proyek, jadi tidak bisa diubah lagi");
 }
-/** `pemeriksa` = pemegang grade-event.kelola, yang boleh membetulkan rancangan selagi memeriksa. */
 function pastikanBisaDiubah(r: Keadaan, pemeriksa: boolean) {
   pastikanBelumDiterapkan(r);
   if (r.statusPersetujuan === "DISETUJUI") throw new Error("Rancangan ini sudah disetujui. Pemilik perlu membukanya untuk revisi sebelum bisa diubah");
@@ -119,7 +100,6 @@ export type KirimanRancangan = {
   dasarHarga?: string; gradeKode?: string;
 };
 
-/** Dasar harga dan grade hanya dibaca dari pemegang NET; kiriman peran lain diabaikan. */
 function bacaSetelanHarga(k: { dasarHarga?: string; gradeKode?: string }, bolehNet: boolean): { dasarHarga?: DasarHarga; gradeKode?: string | null } {
   if (!bolehNet) return {};
   if (!dasarHargaSah(k.dasarHarga)) throw new Error("Pilih dasar harga");
@@ -160,7 +140,6 @@ function bacaPersen(v: unknown, label: string): number {
   return n;
 }
 
-/** Menyimpan rancangan berbentuk tabel, lalu mengembalikan versi barunya. Persentase fee dan PPN hanya dari pemegang NET. */
 export async function simpanTabelRancangan(id: string, k: KirimanTabelRancangan): Promise<number> {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   const bolehNet = punyaHak(pengguna, "grade-event.kelola");
@@ -186,7 +165,6 @@ const KOSONGKAN_TRANSISI: DataTransisi = {
   statusPersetujuan: "DRAFT", diajukanOlehId: null, diajukanPada: null, disetujuiOlehId: null, disetujuiPada: null, ditolakOlehId: null, ditolakPada: null, catatanPenolakan: null,
 };
 
-/** DRAFT atau DITOLAK menjadi MENUNGGU. Pemilik diberi notifikasi dan rancangannya muncul di halaman Persetujuan. */
 export async function ajukanRancangan(id: string, versi: number) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   await db.$transaction(async (tx) => {
@@ -207,7 +185,6 @@ export async function ajukanRancanganFormulir(id: string, versi: number) {
   return jalankanFormulir(() => ajukanRancangan(id, versi));
 }
 
-/** MENUNGGU kembali ke DRAFT atas permintaan penyusun. */
 export async function tarikRancangan(id: string, versi: number) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   await db.$transaction(async (tx) => {
@@ -222,12 +199,10 @@ export async function tarikRancanganFormulir(id: string, versi: number) {
   return jalankanFormulir(() => tarikRancangan(id, versi));
 }
 
-/** Notifikasi hasil pemeriksaan ke pengaju, atau ke pembuatnya bila disetujui tanpa pernah diajukan. */
 async function beritahuHasil(tx: Prisma.TransactionClient, r: { id: string; nama: string; perusahaanId: string; diajukanOlehId: string | null; dibuatOlehId: string | null }, pelaku: { id: string; nama: string }, hasil: string, isi: string) {
   await amankanNotifikasi(tx, () => kirimNotifikasi(tx, { penggunaIds: [r.diajukanOlehId ?? r.dibuatOlehId], kecuali: pelaku.id, judul: `${JENIS} ${r.nama} ${hasil}`, isi, tautan: `${RUTE}/${r.id}`, jenis: "HASIL_PERSETUJUAN", perusahaanId: r.perusahaanId }));
 }
 
-/** MENUNGGU menjadi DITOLAK dengan catatan wajib; penyusun membetulkan lalu mengajukan lagi. */
 export async function kembalikanRancangan(id: string, versi: number, catatan: string) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   pastikanHak(pengguna, "grade-event.kelola");
@@ -247,11 +222,6 @@ export async function kembalikanRancanganFormulir(id: string, versi: number, _s:
   return jalankanFormulir(() => kembalikanRancangan(id, versi, String(fd.get("catatan") ?? "")));
 }
 
-/**
- * Menyetujui rancangan dan menyimpan potret harga resminya. Boleh dari DRAFT, DITOLAK, atau MENUNGGU, termasuk rancangan
- * yang dibuat penyetujunya sendiri. `totalDilihat` = total harga resmi di layar penyetuju; margin grade diatur di halaman
- * lain dan tidak menaikkan versi rancangan, jadi tanpa pembanding ini harga yang terkunci bisa berbeda dari yang dilihat.
- */
 export async function setujuiRancangan(id: string, versi: number, totalDilihat: number) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   pastikanHak(pengguna, "grade-event.kelola");
@@ -290,7 +260,6 @@ export async function setujuiRancanganFormulir(id: string, versi: number, totalD
   return jalankanFormulir(() => setujuiRancangan(id, versi, totalDilihat));
 }
 
-/** DISETUJUI kembali ke DRAFT. Potret lamanya tetap tersimpan sebagai riwayat untuk Pemilik. */
 export async function revisiRancangan(id: string, versi: number) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   pastikanHak(pengguna, "grade-event.kelola");
@@ -307,15 +276,12 @@ export async function revisiRancanganFormulir(id: string, versi: number) {
   return jalankanFormulir(() => revisiRancangan(id, versi));
 }
 
-/** Qty dan freq ditulis terpisah untuk rancangan berbentuk tabel, supaya terbaca seperti di RAB-nya. */
 const volume = (b: ButirPotret) => (b.qty === undefined ? `${b.jumlah.toLocaleString("id-ID")} ${b.satuan}` : `${b.qty.toLocaleString("id-ID")} ${b.satuan} x ${b.freq!.toLocaleString("id-ID")} ${b.satuanFreq}`);
 
-/** Proyek yang boleh menerima rancangan: masih berjalan atau ditunda. */
 const STATUS_PENERIMA = ["BERJALAN", "DITUNDA"];
 
-/** Yang ditulis saat penerapan, disimpan di RancanganEvent.penerapan sebagai pembanding pembatalan. */
 type BarisTerapan = { deskripsi: string; vendor: string | null; rencana: string; catatan: string; kategoriId: string; kunciSumber: string };
-type Penerapan = { proyekId: string; proyekKode: string; baris: BarisTerapan[]; /** null = grade proyek tidak diubah */ grade: { sebelum: string | null; dipasang: string; pada: string } | null };
+type Penerapan = { proyekId: string; proyekKode: string; baris: BarisTerapan[]; grade: { sebelum: string | null; dipasang: string; pada: string } | null };
 
 function segarkanProyek(id: string, proyekId: string | null) {
   segarkan(id);
@@ -323,13 +289,6 @@ function segarkanProyek(id: string, proyekId: string | null) {
   revalidatePath("/proyek/keuangan");
 }
 
-/**
- * Tiap butir di potret persetujuan menjadi satu baris anggaran proyek, memakai NET dari potret. Management Fee dan PPN
- * bukan biaya, jadi tidak menjadi baris, dan Proyek.nilaiKontrak tidak diubah: Pemilik mengisinya sendiri di data proyek. Satuan, jumlah, dan harga
- * satuan ditulis di catatan karena CHECK BarisAnggaranProyek_item_check hanya mengizinkan kolomnya untuk baris item
- * Katalog Biaya. Urutan kunci: rancangan, lalu proyek. Rancangan yang sudah diterapkan ditolak, jadi klik ganda tidak
- * menggandakan baris.
- */
 export async function terapkanRancangan(id: string, versi: number, proyekId: string, pasangGrade: boolean) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   pastikanHak(pengguna, "grade-event.kelola");
@@ -376,7 +335,6 @@ export async function terapkanRancanganFormulir(id: string, versi: number, _s: S
   return jalankanFormulir(() => terapkanRancangan(id, versi, String(fd.get("proyekId") ?? ""), fd.get("pasangGrade") === "on"));
 }
 
-/** Nama baris yang isinya tidak lagi sama dengan yang ditulis saat penerapan, beserta sebabnya. */
 function selisihBaris(ditulis: BarisTerapan[], ada: (Omit<BarisTerapan, "rencana" | "kunciSumber"> & { kunciSumber: string | null; rencana: Prisma.Decimal; itemBiayaId: string | null; sumberPenawaranId: string | null; sumberPesananId: string | null; _count: { barangPemasok: number } })[]): string[] {
   const sisa = new Map(ada.map((b) => [b.kunciSumber, b]));
   const masalah: string[] = [];
@@ -389,12 +347,6 @@ function selisihBaris(ditulis: BarisTerapan[], ada: (Omit<BarisTerapan, "rencana
   return masalah;
 }
 
-/**
- * Membatalkan penerapan: semua baris anggaran acuan:<id>: dihapus dan rancangan kembali DISETUJUI. Ditolak bila ada baris
- * yang sudah diubah, dihapus, atau dirujuk data lain, supaya pekerjaan orang tidak hilang. Grade proyek yang ikut
- * dipasang dikembalikan hanya bila belum disentuh lagi. Bila proyeknya sudah dihapus, barisnya ikut hilang bersama
- * proyek, jadi yang dilepas tinggal rancangannya.
- */
 export async function batalkanPenerapan(id: string, versi: number) {
   const pengguna = await wajibHakAksi("acuan-event.kelola");
   pastikanHak(pengguna, "grade-event.kelola");
@@ -412,7 +364,6 @@ export async function batalkanPenerapan(id: string, versi: number) {
       await pastikanTerakses(proyek, "Proyek tujuan tidak ditemukan", pengguna);
       if (!STATUS_PENERIMA.includes(proyek.status)) throw new Error(`Proyek ${proyek.kode} sudah tidak berjalan, jadi anggarannya tidak bisa dibatalkan`);
       const awalan = `${AWALAN_KUNCI_ACUAN}${id}:`;
-      // dikunci dulu supaya baris yang sedang diubah pengguna lain tidak terhapus tanpa terbaca
       await tx.$queryRaw`SELECT 1 FROM "BarisAnggaranProyek" WHERE "proyekId" = ${p.proyekId} AND starts_with("kunciSumber", ${awalan}) ORDER BY "id" FOR UPDATE`;
       const syarat = { proyekId: p.proyekId, kunciSumber: { startsWith: awalan } };
       const masalah = selisihBaris(p.baris, await tx.barisAnggaranProyek.findMany({ where: syarat, include: { _count: { select: { barangPemasok: true } } } }) as Parameters<typeof selisihBaris>[1]);

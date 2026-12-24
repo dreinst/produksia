@@ -4,23 +4,6 @@ import { JENIS_LOG_KATALOG_BIAYA, PANJANG_CATATAN_ITEM, bacaHargaItem, bacaNamaI
 import { catatAktivitas } from "@/lib/log";
 import { D, format, type Desimal } from "@/lib/uang";
 
-/*
- * Impor Katalog Biaya dari berkas usulan hasil ekstraksi kwitansi dan proposal (kontrak di
- * /Users/mcdonny/ndru/produksia-katalog/KONTRAK-KATALOG.md), dipakai skrip/impor-katalog-biaya.ts. Bukan "use server".
- *
- * Idempoten: item dicocokkan lewat kunci nama (huruf kecil, spasi tunggal). Item yang sudah ada TIDAK diubah harga,
- * nama, satuan, maupun statusnya (harga hanya berubah lewat Pemilik atau pengajuan); yang ditambahkan hanya kategori
- * yang belum tertaut. Beda harga dilaporkan supaya bisa diajukan dari halaman Katalog Biaya. Item `perluDicek` masuk
- * MENUNGGU (belum muncul di pilihan baris anggaran sampai Pemilik memverifikasi), sisanya TERVERIFIKASI dengan harga
- * pertama tercatat di riwayat.
- *
- * Kategori usulan dicocokkan dulu dengan kategori yang ada (tanpa beda huruf besar), lalu lewat peta kategori (nama
- * usulan ke nama kategori yang ada, mis. "Sound, Lighting & LED" ke Produksi; bawaan di skrip/peta-kategori-katalog.json).
- * Yang tetap tidak cocok dilaporkan di belumTerpetakan dan hanya dibuat (urutan 1000) bila `buatKategori`, yang dipakai
- * sesudah user menyetujui daftar itu; tanpa itu kategori tersebut dilewati, dan item tanpa satu pun kategori dikenal
- * dilewati. Item berharga 0 boleh masuk, ditandai "Perlu dicek", dan memicu notifikasi ke Pemilik (sinkronTandaHargaNol).
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export type BarisUsulan = {
@@ -44,22 +27,18 @@ export type RencanaItem = {
   perluDicek: boolean;
   catatan: string | null;
   kategori: string[];
-  /** isi untuk item yang sudah ada */
   adaId: string | null;
   kategoriBaruTertaut: string[];
   bedaHarga: { sekarang: Desimal; usulan: Desimal } | null;
 };
 
-/** Peta kategori: nama kategori usulan ke nama kategori yang sudah ada. */
 export type PetaKategori = Record<string, string>;
 
 export type RencanaImpor = {
   baru: RencanaItem[];
   sudahAda: RencanaItem[];
   kategoriDibuat: string[];
-  /** kategori usulan yang diarahkan peta ke kategori yang ada, dengan jumlah barisnya */
   dipetakan: { asal: string; ke: string; baris: number }[];
-  /** kategori usulan yang tidak ada dan tidak ada di peta, dengan jumlah barisnya (dibuat hanya dengan buatKategori) */
   belumTerpetakan: { nama: string; baris: number }[];
   dilewati: { baris: number; nama: string; alasan: string }[];
   peringatan: string[];
@@ -68,7 +47,6 @@ export type RencanaImpor = {
 const teks = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const angka = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
-/** Catatan asal harga untuk item impor: kepercayaan, jumlah kemunculan, kisaran, dan catatan ekstraksi, ≤500 karakter. */
 function susunCatatan(b: BarisUsulan): string | null {
   const bagian: string[] = [];
   const n = angka(b.jumlahKemunculan);
@@ -83,7 +61,6 @@ function susunCatatan(b: BarisUsulan): string | null {
   return hasil ? [...hasil].slice(0, PANJANG_CATATAN_ITEM).join("") : null;
 }
 
-/** Membaca dan memeriksa larik usulan, lalu menyusun rencana terhadap isi basis data sekarang (tanpa menulis). */
 export async function susunRencanaImpor(
   klien: Klien,
   data: unknown,
@@ -91,10 +68,8 @@ export async function susunRencanaImpor(
 ): Promise<RencanaImpor> {
   if (!Array.isArray(data)) throw new Error("Berkas usulan harus berisi larik objek");
   const kategoriAda = new Map((await klien.kategoriAnggaran.findMany({ select: { nama: true, namaKunci: true } })).map((k) => [k.namaKunci, k.nama]));
-  // kategori yang pasti ada saat diterapkan (kategori bawaan yang disiapkan skrip bila tabel masih kosong)
   for (const k of opsi.kategoriTambahan ?? []) if (!kategoriAda.has(kunciNama(k))) kategoriAda.set(kunciNama(k), k);
   const rencana: RencanaImpor = { baru: [], sudahAda: [], kategoriDibuat: [], dipetakan: [], belumTerpetakan: [], dilewati: [], peringatan: [] };
-  // peta: kunci nama usulan ke nama kategori yang ada; tujuan yang tidak ada diabaikan dengan peringatan
   const peta = new Map<string, string>();
   for (const [asal, ke] of Object.entries(opsi.petaKategori ?? {})) {
     if (typeof ke !== "string" || !kategoriAda.has(kunciNama(ke))) {
@@ -175,7 +150,6 @@ export async function susunRencanaImpor(
     if (a.satuan !== r.satuan) rencana.peringatan.push(`${r.nama}: satuan di katalog ${a.satuan}, usulan ${r.satuan} (tidak diubah)`);
     rencana.sudahAda.push(r);
   }
-  // kategori yang benar-benar dibutuhkan item yang akan ditulis
   const dipakai = new Set([...rencana.baru.flatMap((r) => r.kategori), ...rencana.sudahAda.flatMap((r) => r.kategoriBaruTertaut)]);
   rencana.kategoriDibuat = [...kategoriDibuat.values()].filter((k) => dipakai.has(k));
   rencana.dipetakan = [...dipetakan.values()];
@@ -185,7 +159,6 @@ export async function susunRencanaImpor(
 
 const PELAKU = { id: "skrip-uji", nama: "Impor Katalog Biaya" };
 
-/** Menulis rencana dalam satu transaksi. Hasil: jumlah yang benar-benar ditulis (dijalankan ulang = semua nol). */
 export async function terapkanRencanaImpor(
   tx: Prisma.TransactionClient,
   rencana: RencanaImpor,
@@ -208,7 +181,6 @@ export async function terapkanRencanaImpor(
   for (const r of rencana.baru) {
     const kategoriIds = [];
     for (const k of r.kategori) kategoriIds.push(await pastikanKategori(k));
-    // createMany + skipDuplicates: impor serentak atau item yang ditambah di sela rencana tidak digandakan
     const { count } = await tx.itemBiaya.createMany({
       data: [{ nama: r.nama, namaKunci: r.namaKunci, satuan: r.satuan, harga: r.harga, status: r.perluDicek ? "MENUNGGU" : "TERVERIFIKASI", catatan: r.catatan, dibuatOleh: PELAKU.nama }],
       skipDuplicates: true,

@@ -10,15 +10,7 @@ import { bacaTanggalIsian } from "@/lib/dokumenPenjualan";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { pastikanTerakses } from "@/lib/perusahaan";
 
-/*
- * Penugasan karyawan ke proyek (PenugasanProyek, brief integrasi 7.1). Karyawan perusahaan mana pun boleh ditugaskan ke
- * proyek perusahaan mana pun: crew dicatat di perusahaan utama dan bekerja di event perusahaan lain lewat penugasan,
- * biayanya ditagih antar perusahaan. Mengubah penugasan butuh hak tulis data induk Proyek; honor hanya boleh diisi
- * pemegang sdm.tulis dan hanya tampil bagi pemegang sdm.lihat. Tidak ada jurnal.
- */
-
 const PANJANG_PERAN = 60;
-/** Pelanggaran kunci unik Prisma (karyawan, proyek, peran). */
 const galatUnik = (e: unknown) => (e as { code?: unknown } | null)?.code === "P2002";
 const PANJANG_CATATAN = 500;
 
@@ -33,7 +25,6 @@ function segarkan(proyekId: string) {
 
 export async function tambahPenugasan(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(hakDataInduk("proyek").tulis);
-  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1); karyawan perusahaan mana pun tetap boleh ditugaskan
   const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan");
   const karyawanId = teks(dataFormulir, "karyawanId");
   if (!karyawanId) throw new Error("Karyawan wajib dipilih");
@@ -59,7 +50,6 @@ export async function tambahPenugasan(proyekId: string, dataFormulir: FormData) 
         aksi: "BUAT",
         jenis: "Penugasan Proyek",
         nomor: proyek.kode,
-        // Nominal honor tidak dicatat: log modul proyek terbaca pemegang hak proyek tanpa sdm.lihat (temuan tinjau T1 no. 7)
         keterangan: `${karyawan.kode} - ${karyawan.nama} ditugaskan sebagai ${peran}${honor ? ", dengan honor" : ""}`,
         modul: "proyek",
         entitasId: proyek.id,
@@ -100,7 +90,6 @@ export async function tambahPenugasanFormulir(proyekId: string, _sebelumnya: Sta
   return jalankanFormulir(() => tambahPenugasan(proyekId, dataFormulir));
 }
 
-// Dipakai lewat .bind(null, proyekId, penugasanId); argumen useActionState diabaikan
 export async function hapusPenugasanFormulir(proyekId: string, penugasanId: string) {
   return jalankanFormulir(() => hapusPenugasan(proyekId, penugasanId));
 }

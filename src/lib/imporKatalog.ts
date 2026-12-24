@@ -3,17 +3,6 @@ import { D, jumlahkan, kali, type Desimal } from "@/lib/uang";
 import { catatAktivitas, type PelakuLog } from "@/lib/log";
 import { catatPerubahanHarga, hitungUlangHargaPaket, kunciKatalog } from "@/lib/katalog";
 
-/*
- * Impor katalog harga dari berkas JSON hasil ekstrak proposal (skrip/impor-katalog.ts, data di skrip/data/). Berkas
- * JSON menyalin proposal apa adanya (termasuk baris kembar), lalu fungsi di sini:
- * - periksaTotal: mencocokkan qty x harga tiap baris, subtotal subkategori, total kategori, dan grand total dengan
- *   angka PDF, tanpa menyentuh basis data;
- * - rencanaKatalog: menyusun item dari bagian `katalog` (kurasi: nama generik, kategori per lini layanan DPRO, baris
- *   kembar digabung, titipan klien dipisah) dan memastikan setiap baris proposal terpakai tepat sekali;
- * - imporKatalog: menulis kategori dan item secara idempoten (kategori dicari dari nama dan induk, item dari kode
- *   P<nomor>-<no baris>), termasuk peralihan dari impor versi pertama yang mengikuti susunan proposal.
- */
-
 export type ItemJson = {
   no: string;
   nama: string;
@@ -34,12 +23,10 @@ export type KategoriJson = {
   nama: string;
   totalPdf: number;
   pengali?: { jumlah: number; satuan: string; catatan?: string };
-  /** selisih total PDF terhadap rincian yang sudah diketahui sebabnya */
   selisihDijelaskan?: { jumlah: number; catatan: string };
   item?: ItemJson[];
   subkategori?: SubkategoriJson[];
 };
-/** Item katalog hasil kurasi: merujuk baris proposal di `asal`; isian yang tidak ditulis diambil dari baris pertama. */
 export type ItemKurasiJson = {
   asal: string[];
   kode?: string;
@@ -72,7 +59,6 @@ export type HasilPeriksa = {
 const n = (d: Desimal) => d.toNumber();
 const nilaiBaris = (i: ItemJson) => kali(i.qty, i.harga);
 
-/** Cocokkan angka JSON dengan angka PDF. Selisih = hitung - PDF. */
 export function periksaTotal(data: KatalogJson): HasilPeriksa {
   const hasil: HasilPeriksa = { kategori: [], subkategori: [], baris: [], paket: [], grandTotalPdf: data.grandTotalPdf, jumlahTotalKategoriPdf: 0, grandTotalHitung: 0 };
   const cekBaris = (i: ItemJson) => {
@@ -111,14 +97,12 @@ export function periksaTotal(data: KatalogJson): HasilPeriksa {
 export type ItemRencana = {
   kode: string;
   nama: string;
-  /** nama baris asal di proposal (tanpa kembar) */
   namaAsli: string[];
   deskripsi: string | null;
   satuan: string;
   satuanDurasi: string | null;
   harga: number;
   hargaBelumDitetapkan: boolean;
-  /** [kategori, subkategori atau null] */
   tempat: [string, string | null];
   asal: string[];
   komponen: { kode: string; jumlah: number }[];
@@ -130,21 +114,14 @@ export type Rencana = {
   item: ItemRencana[];
   kategori: { nama: string; sub: string[] }[];
   kategoriTitipan: string;
-  /** baris kembar yang digabung ke item lain: kode lama (hasil impor versi pertama) -> kode item */
   digabung: { kode: string; keKode: string; nama: string }[];
   digenerikkan: { kode: string; dari: string[]; ke: string }[];
-  /** kategori bentukan impor versi pertama (menurut susunan proposal), dibersihkan saat peralihan */
   kategoriLama: { nama: string; induk: string | null }[];
 };
 
 const labelTempat = (t: [string, string | null]) => (t[1] ? `${t[0]} › ${t[1]}` : t[0]);
 const unik = <T>(xs: T[]) => [...new Set(xs)];
 
-/**
- * Rencana katalog dari bagian `katalog` berkas JSON: item kurasi (nama generik, kategori per lini layanan) dan baris
- * titipan klien. Setiap baris proposal harus dipakai tepat sekali, entah sebagai asal item atau sebagai titipan.
- * Kode item = P<nomor>-<baris asal pertama>, sama dengan kode impor versi pertama, supaya peralihan bisa mengenalinya.
- */
 export function rencanaKatalog(data: KatalogJson): Rencana {
   const nomor = /^(\d+)/.exec(data.sumber)?.[1] ?? "X";
   const kodeDari = (no: string) => `P${nomor}-${no}`;
@@ -169,7 +146,6 @@ export function rencanaKatalog(data: KatalogJson): Rencana {
     dipakai.add(no);
     return b;
   };
-  // kode per baris asal, untuk merujuk komponen paket
   const kodePerAsal = new Map<string, string>();
   const tempatItem: { i: ItemKurasiJson; tempat: [string, string | null] }[] = [];
   const kategori: Rencana["kategori"] = [];
@@ -243,7 +219,6 @@ export function rencanaKatalog(data: KatalogJson): Rencana {
   }
   const lupa = [...baris.keys()].filter((no) => !dipakai.has(no));
   if (lupa.length) throw new Error(`Baris proposal belum masuk katalog maupun titipan: ${lupa.join(", ")}`);
-  // harga paket = jumlah komponen
   const perKode = new Map(item.map((x) => [x.kode, x]));
   for (const x of item) {
     if (!x.komponen.length) continue;
@@ -251,7 +226,6 @@ export function rencanaKatalog(data: KatalogJson): Rencana {
       const k = perKode.get(c.kode);
       if (!k) throw new Error(`Komponen ${c.kode} paket ${x.nama} tidak ada`);
       if (k.komponen.length) throw new Error(`Komponen ${k.nama} di paket ${x.nama} adalah paket`);
-      // paket yang ditawarkan tidak boleh memuat titipan klien (tinjauan akhir no. 4)
       if (!x.titipan && k.titipan) throw new Error(`Komponen ${k.nama} di paket ${x.nama} adalah titipan klien`);
       return k;
     });
@@ -273,16 +247,6 @@ export type HasilImpor = {
   perKategori: { kategori: string; item: number }[];
 };
 
-/**
- * Tulis rencana ke basis data dalam satu transaksi (pemanggil membuka transaksinya). Idempoten: menjalankan ulang
- * tidak membuat kategori, item, maupun komponen ganda dan tidak mengubah item yang sudah dikurasi (harga dan nama yang
- * sudah diubah admin tidak tertimpa).
- *
- * Peralihan dari impor versi pertama (item bersumber sama dengan keteranganSumber kosong): item diberi nama generik
- * (nama lama dicatat di riwayat), dipindah ke kategori lini layanan, titipan dinonaktifkan, baris kembar yang digabung
- * dinonaktifkan, lalu kategori susunan proposal yang sudah kosong dihapus. Harga hanya diisi bila sebelumnya belum
- * ditetapkan.
- */
 export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJson, pelaku: PelakuLog): Promise<HasilImpor> {
   await kunciKatalog(tx);
   const r = rencanaKatalog(data);
@@ -306,7 +270,6 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
   }
   idTempat.set(labelTempat([r.kategoriTitipan, null]), await pastikanKategori(r.kategoriTitipan, null, false));
 
-  // urutan di kategori mengikuti urutan berkas; dasar = urutan terbesar yang sudah ada saat item pertama masuk
   const posisi = new Map<ItemRencana, number>();
   const hitung = new Map<string, number>();
   for (const i of r.item) {
@@ -322,7 +285,6 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
 
   const pilih = { id: true, kode: true, nama: true, perusahaanId: true, hargaJual: true, hargaBelumDitetapkan: true, keteranganSumber: true, sumber: true, aktif: true, kelompokId: true } as const;
   const idPerKode = new Map<string, string>();
-  // komponen lebih dulu supaya paket bisa merujuknya
   for (const i of [...r.item.filter((x) => !x.komponen.length), ...r.item.filter((x) => x.komponen.length)]) {
     const kelompokId = idTempat.get(labelTempat(i.tempat))!;
     const ada = await tx.barang.findUnique({ where: { kode: i.kode }, select: pilih });
@@ -407,7 +369,6 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
     }
   }
 
-  // baris kembar yang dulu tercatat sendiri: nonaktif, keluar dari kategori, dan menunjuk ke item gabungannya
   for (const g of r.digabung) {
     const b = await tx.barang.findUnique({ where: { kode: g.kode }, select: pilih });
     if (!b || b.sumber !== data.sumber || b.keteranganSumber !== null) continue;
@@ -424,8 +385,6 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
     hasil.itemDigabung++;
   }
 
-  // paket aktif hasil impor (termasuk komponen lama yang kini digabung dan dinonaktifkan) tidak boleh memuat komponen
-  // titipan atau nonaktif; impor dibatalkan supaya datanya dibetulkan dulu (tinjauan akhir no. 4)
   const kotor = await tx.komponenPaketBarang.findMany({
     where: { paket: { sumber: data.sumber, aktif: true, titipanKlien: false }, komponen: { OR: [{ titipanKlien: true }, { aktif: false }] } },
     select: { paket: { select: { kode: true } }, komponen: { select: { kode: true } } },
@@ -433,7 +392,6 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
   });
   if (kotor.length) throw new Error(`Paket aktif berisi komponen titipan atau nonaktif: ${kotor.map((x) => `${x.paket.kode} memuat ${x.komponen.kode}`).join(", ")}`);
 
-  // kategori susunan proposal dari impor versi pertama yang sudah kosong dihapus (subkategori dulu)
   if (adaImporLama) {
     const dipakai = new Set(idTempat.values());
     for (const k of [...r.kategoriLama.filter((x) => x.induk), ...r.kategoriLama.filter((x) => !x.induk)]) {
@@ -461,7 +419,6 @@ export async function imporKatalog(tx: Prisma.TransactionClient, data: KatalogJs
   return hasil;
 }
 
-/** Baca dan periksa bentuk berkas JSON katalog. */
 export function bacaKatalogJson(teks: string): KatalogJson {
   const d = JSON.parse(teks) as KatalogJson;
   if (!d || typeof d.sumber !== "string" || !Array.isArray(d.kategori) || typeof d.perusahaan !== "string" || !Array.isArray(d.katalog?.kategori) || !Array.isArray(d.katalog?.titipan?.asal))

@@ -4,8 +4,6 @@ import { useState } from "react";
 import type { ButirTim } from "@/lib/acuanEvent";
 import type { Bagian, Usulan } from "@/lib/tabelRab";
 
-/* Dua panel bantu di atas tabel RAB: usulan qty menurut skala, dan kebutuhan yang biasanya ada di jenis event ini. */
-
 const angka = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
 export function PanelUsulan({ daftar, namaContoh, terapkan, tutup }: { daftar: Usulan[]; namaContoh: string | null; terapkan: (d: Usulan[]) => void; tutup: () => void }) {

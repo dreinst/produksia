@@ -1,15 +1,6 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
 import type { Hak } from "@/lib/hakAkses";
 
-/*
- * Hitungan pekerjaan per modul di daftar proyek (D5 §3.3). Bukan "use server". Setiap penghitung satu kueri GROUP BY
- * per proyek untuk semua proyek di halaman; proyek tanpa item mendapat { total: 0, terbuka: 0 }. Kolom hanya tampil dan
- * dihitung bila pengguna memegang hak lihat modulnya (dipilih pemanggil lewat `hak`).
- *
- * `tautan` menuju halaman modul yang membaca "?proyek=" (bacaFilterProyek). Halaman konten, kampanye, dan tugas desain
- * belum ada, jadi tautannya null sampai paket halamannya memasang (sel tampil tanpa tautan).
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export type HitunganModul = { total: number; terbuka: number };
@@ -38,7 +29,6 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
     label: "Penawaran",
     hak: "penawaran.lihat",
     tautan: (id) => `/penjualan/penawaran?proyek=${encodeURIComponent(id)}`,
-    // terbuka = masih draf dan status komersial draf atau terkirim (HKA draft/sent)
     hitung: async (klien, ids) =>
       kosong(ids)
         ? new Map()
@@ -54,7 +44,6 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
     label: "Faktur",
     hak: "faktur.lihat",
     tautan: (id) => `/penjualan/faktur?proyek=${encodeURIComponent(id)}`,
-    // terbuka = belum disetujui atau belum lunas (HKA draft/sent/overdue)
     hitung: async (klien, ids) =>
       kosong(ids)
         ? new Map()
@@ -71,7 +60,6 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
     label: "Penerimaan",
     hak: "penerimaan.lihat",
     tautan: (id) => `/penjualan/penerimaan?proyek=${encodeURIComponent(id)}`,
-    // penerimaan Produksia langsung disetujui, jadi tidak ada yang terbuka (D5 §3.3)
     hitung: async (klien, ids) =>
       kosong(ids)
         ? new Map()
@@ -87,7 +75,6 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
     label: "Konten",
     hak: "konten.lihat",
     tautan: null,
-    // belum diarsipkan; terbuka = belum terbit
     hitung: async (klien, ids) =>
       kosong(ids)
         ? new Map()
@@ -102,7 +89,6 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
     label: "Kampanye",
     hak: "kampanye.lihat",
     tautan: null,
-    // belum diarsipkan; terbuka = direncanakan, aktif, atau dijeda
     hitung: async (klien, ids) =>
       kosong(ids)
         ? new Map()
@@ -117,7 +103,6 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
     label: "Desain",
     hak: "tugas-desain.lihat",
     tautan: null,
-    // belum diarsipkan; terbuka = belum selesai
     hitung: async (klien, ids) =>
       kosong(ids)
         ? new Map()
@@ -129,15 +114,10 @@ export const PENGHITUNG_MODUL_PROYEK: readonly PenghitungModulProyek[] = [
   },
 ];
 
-/** Penghitung yang boleh dipakai pengguna dengan `punya(hak)`. */
 export function penghitungTerlihat(punya: (hak: Hak) => boolean): PenghitungModulProyek[] {
   return PENGHITUNG_MODUL_PROYEK.filter((p) => punya(p.hak));
 }
 
-/**
- * Hitungan semua penghitung terpilih untuk proyekIds: proyekId -> kunci modul -> hitungan. Penghitung dijalankan
- * berurutan supaya aman dipakai dengan tx interaktif.
- */
 export async function hitungModulProyek(klien: Klien, proyekIds: string[], penghitung: readonly PenghitungModulProyek[]): Promise<Map<string, Partial<Record<KunciModulProyek, HitunganModul>>>> {
   const hasil = new Map<string, Partial<Record<KunciModulProyek, HitunganModul>>>(proyekIds.map((id) => [id, {}]));
   for (const p of penghitung) {

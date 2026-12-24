@@ -2,11 +2,6 @@ import type { Bagian, Usulan } from "@/lib/tabelRab";
 import type { SaranBarang } from "@/lib/contohRab";
 import type { BarisUi } from "@/komponen/acuan-event/BarisBarang";
 
-/*
- * Keadaan tabel RAB di peramban: bagian, barang, dan hapusan yang masih bisa diurungkan. Urutan barang di larik adalah
- * urutan di tiap bagian; urutan antarbagian mengikuti larik bagian.
- */
-
 type Hapusan = { nama: string; barang: { b: BarisUi; posisi: number }[]; bagian?: { b: Bagian; posisi: number } };
 export type KeadaanTabel = { bagian: Bagian[]; barang: BarisUi[]; hapusan: Hapusan[] };
 
@@ -27,7 +22,6 @@ export type AksiTabel =
   | { jenis: "usulan"; daftar: Usulan[] };
 
 let nomor = 0;
-/** Kunci baris atau bagian baru; server hanya menerima huruf kecil, angka, dan tanda hubung. */
 export const kunciBaru = (awalan: "tambahan-" | "b") => `${awalan}${Date.now().toString(36)}-${(nomor++).toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 export const barisBaru = (bagian: string, kategori: string, isi: Partial<BarisUi> = {}): BarisUi => ({ kunci: kunciBaru("tambahan-"), nama: "", kategori, satuan: "Unit", vendor: "", catatan: "", bagian, ukuran: "", satuanFreq: "Event", asal: null, teksQty: "1", teksFreq: "1", teksNet: "", ...isi });
 
@@ -40,7 +34,6 @@ export function pereduksiTabel(saran: ReadonlyMap<string, SaranBarang>) {
       case "muat": return { bagian: a.bagian, barang: a.barang, hapusan: [] };
       case "ubah": return ganti(a.kunci, (b) => ({ ...b, ...a.isi }));
       case "nama": {
-        // nama yang dipilih dari saran ikut mengisi satuan, ukuran, dan kategorinya selama barisnya belum disentuh
         const cocok = saran.get(a.nama.toLowerCase());
         return ganti(a.kunci, (b) => (cocok && !b.asal && !b.salinDari && b.satuan === "Unit" && !b.ukuran ? { ...b, nama: a.nama, satuan: cocok.satuan, ukuran: cocok.ukuran, kategori: cocok.kategori } : { ...b, nama: a.nama }));
       }
@@ -64,7 +57,6 @@ export function pereduksiTabel(saran: ReadonlyMap<string, SaranBarang>) {
         const h = s.hapusan.at(-1);
         if (!h) return s;
         const bagian = h.bagian ? sisip(s.bagian, h.bagian.posisi, h.bagian.b) : s.bagian;
-        // bagian asalnya bisa sudah dihapus sesudah barang ini; barangnya lalu masuk ke bagian pertama
         const ada = new Set(bagian.map((b) => b.id));
         return { bagian, barang: h.barang.reduce((d, x) => sisip(d, x.posisi, ada.has(x.b.bagian) ? x.b : { ...x.b, bagian: bagian[0].id }), s.barang), hapusan: s.hapusan.slice(0, -1) };
       }

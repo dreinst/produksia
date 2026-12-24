@@ -3,22 +3,11 @@ import { db } from "@/lib/db";
 import { pastikanTerakses, saringAksesPerusahaan } from "@/lib/perusahaan";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 
-/*
- * Proyek/event sebagai dimensi transaksi: pesanan (penjualan & pembelian) menyimpan proyekId dan
- * mewariskannya ke semua jurnal otomatisnya; jurnal manual/kas bisa memilih proyek. Dari situ dihitung
- * Laba Rugi per event dan Rekonsiliasi Event (LPJ): proposal/kontrak → pesanan → faktur/DP → kas masuk,
- * anggaran biaya → pembelian/beban → kas keluar, laba/rugi event.
- */
 type Klien = PrismaClient | Prisma.TransactionClient;
 
-/**
- * Membaca proyekId opsional dari formulir dan memastikan proyeknya ada. `perusahaanId` diisi (dokumen akar
- * berperusahaan): proyek harus milik perusahaan itu (D1 §3.4). Tanpa argumen ketiga = perilaku lama (dipakai PJ/BR).
- */
 export async function bacaProyekId(dataFormulir: FormData, klien: Klien = db, perusahaanId?: string): Promise<string | null> {
   const proyekId = String(dataFormulir.get("proyekId") ?? "").trim();
   if (!proyekId) return null;
-  // proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
   const ada = await pastikanTerakses(await klien.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek/event tidak ditemukan");
   if (perusahaanId && ada.perusahaanId !== perusahaanId) {
     const nama = new Map((await klien.perusahaan.findMany({ where: { id: { in: [ada.perusahaanId, perusahaanId] } }, select: { id: true, nama: true } })).map((p) => [p.id, p.nama]));
@@ -27,13 +16,8 @@ export async function bacaProyekId(dataFormulir: FormData, klien: Klien = db, pe
   return proyekId;
 }
 
-/**
- * Daftar proyek untuk pilihan formulir: yang batal dan diarsipkan disembunyikan (D5 §3.1). `perusahaanId` diisi:
- * hanya proyek perusahaan itu. Kosong: semua perusahaan yang boleh diakses pengguna.
- */
 export async function daftarProyekAktif(klien: Klien = db, perusahaanId?: string | null) {
   return klien.proyek.findMany({
-    // tanpa perusahaanId: semua perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1)
     where: { status: { notIn: ["BATAL", "DIARSIP"] }, ...(perusahaanId ? { perusahaanId } : await saringAksesPerusahaan()) },
     orderBy: { kode: "asc" },
     select: { id: true, kode: true, nama: true, status: true },
@@ -65,14 +49,8 @@ export type RingkasanProyek = {
   kas: { masuk: Desimal; keluar: Desimal; bersih: Desimal; jumlahJurnal: number };
 };
 
-/**
- * Sumber jurnal yang bebannya tampil sebagai "beban lain" di LPJ: jurnal manual dan kas, ditambah biaya event yang
- * ditagihkan perusahaan lain (ANTAR_PERUSAHAAN, D1 §8.2), jurnal dokumen mitra (MITRA_PROYEK, D5 §8 no. 9), dan
- * Alokasi Biaya Proyek (ALOKASI_PROYEK, tahap 3).
- */
 const SUMBER_BEBAN_LAIN: readonly string[] = ["MANUAL", "KAS_KELUAR", "KAS_MASUK", "ANTAR_PERUSAHAAN", "MITRA_PROYEK", "ALOKASI_PROYEK"];
 
-/** Semua angka LPJ satu proyek, langsung dari dokumen & jurnal yang bertanda proyek itu. */
 export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<RingkasanProyek | null> {
   const p = await klien.proyek.findUnique({ where: { id: proyekId }, include: { pelanggan: { select: { nama: true } } } });
   if (!p) return null;
@@ -85,7 +63,6 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
       include: { uangMuka: true, faktur: { include: { penerimaan: true, retur: { select: { total: true } } } } },
     }),
     klien.pesananPembelian.findMany({ where: { proyekId }, orderBy: { tanggal: "asc" }, include: { pemasok: { select: { nama: true } }, faktur: { include: { pembayaran: true, retur: { select: { total: true } } } } } }),
-    // dimensi proyek per baris (tahap 3): jurnal yang punya minimal satu baris proyek ini, dengan semua barisnya
     klien.jurnal.findMany({
       where: { sumber: { not: "PENUTUP" }, baris: { some: { proyekId } } },
       orderBy: [{ tanggal: "asc" }, { nomor: "asc" }],
@@ -112,8 +89,6 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
     const retur = jumlahkan(b.faktur.flatMap((f) => f.retur.map((r) => r.total)));
     return { id: b.id, nomor: b.nomor, tanggal: b.tanggal, pemasok: b.pemasok.nama, total: D(b.total), status: b.status, faktur: fb, dibayar, sisaHutang: fb.minus(dibayar).minus(retur) };
   });
-  // Laba rugi event dari baris jurnal bertanda proyek. Baris proyek lain dan baris tanpa proyek di jurnal yang sama
-  // tidak dihitung.
   const kumpul = new Map<string, { kode: string; nama: string; jenis: string; jumlah: Desimal }>();
   let kasMasuk = nol, kasKeluar = nol;
   const bebanLain: RingkasanProyek["pengeluaran"]["bebanLain"] = [];
@@ -127,8 +102,6 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
         kasKeluar = kasKeluar.plus(b.kredit);
       }
     } else if (j.baris.some((b) => b.akun.kasBank && b.proyekId === null)) {
-      // Kas Keluar yang dibagi ke beberapa proyek: satu baris kas tanpa proyek (supaya tetap cocok dengan satu mutasi
-      // bank di rekonsiliasi), jadi kas proyek ini = selisih baris lawan milik proyek ini (KEBIJAKAN-AKUNTANSI.md).
       const bersih = jumlahkan(milik.map((b) => D(b.debit).minus(b.kredit)));
       if (bersih.gt(0)) kasKeluar = kasKeluar.plus(bersih);
       else kasMasuk = kasMasuk.minus(bersih);
@@ -173,7 +146,6 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
   };
 }
 
-/** Ringkasan singkat semua proyek untuk daftar LPJ. `perusahaanId` diisi: hanya proyek perusahaan itu. */
 export async function daftarRingkasanProyek(klien: Klien = db, perusahaanId?: string | null) {
   const daftar = await klien.proyek.findMany({ where: perusahaanId ? { perusahaanId } : {}, orderBy: { kode: "asc" }, include: { pelanggan: { select: { nama: true } }, pesanan: { select: { total: true } }, jurnal: { where: { sumber: { not: "PENUTUP" } }, include: { baris: { include: { akun: { select: { jenis: true } } } } } } } });
   return daftar.map((p) => {
@@ -186,8 +158,6 @@ export async function daftarRingkasanProyek(klien: Klien = db, perusahaanId?: st
   });
 }
 
-// ---------- Status dan tampilan proyek (D5 §3.1) ----------
-
 export const STATUS_PROYEK = ["BERJALAN", "DITUNDA", "SELESAI", "DIARSIP", "BATAL"] as const;
 export type StatusProyek = (typeof STATUS_PROYEK)[number];
 
@@ -199,7 +169,6 @@ export const LABEL_STATUS_PROYEK: Record<StatusProyek, string> = {
   BATAL: "Batal",
 };
 
-/** Delapan warna proyek HKA (PROJECT_COLORS); kosong = abu-abu bawaan #71717a. */
 export const WARNA_PROYEK = ["#18181b", "#2563eb", "#0891b2", "#059669", "#d97706", "#dc2626", "#db2777", "#7c3aed"] as const;
 
 export const PANJANG_NAMA_KLIEN_PROYEK = 160;
@@ -208,10 +177,6 @@ export function statusProyekSah(nilai: unknown): nilai is StatusProyek {
   return typeof nilai === "string" && (STATUS_PROYEK as readonly string[]).includes(nilai);
 }
 
-/**
- * Validasi khusus proyek untuk data hasil bacaData data induk (D5 §3.1). Bidang yang tidak ada (undefined) tidak
- * diperiksa, jadi pembuatan tanpa status tetap memakai bawaan skema BERJALAN.
- */
 export function validasiProyek(data: Record<string, unknown>): void {
   if (data.status !== undefined && data.status !== null && !statusProyekSah(data.status)) throw new Error("Status proyek tidak dikenal");
   const mulai = data.tanggalMulai, selesai = data.tanggalSelesai;
@@ -219,7 +184,6 @@ export function validasiProyek(data: Record<string, unknown>): void {
   if (typeof data.namaKlien === "string" && data.namaKlien.length > PANJANG_NAMA_KLIEN_PROYEK) throw new Error(`Nama klien maksimal ${PANJANG_NAMA_KLIEN_PROYEK} karakter`);
 }
 
-/** Klien yang ditampilkan: pelanggan terdaftar, kalau tidak ada nama klien bebas proyek. */
 export function labelKlienProyek(p: { pelanggan?: { nama: string } | null; namaKlien: string | null }): string | null {
   return p.pelanggan?.nama ?? p.namaKlien ?? null;
 }

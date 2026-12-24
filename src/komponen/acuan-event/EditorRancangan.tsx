@@ -10,27 +10,16 @@ import {
   hargaResmiPratinjau, netButir, netSatuan, ringkasRancangan, type Butir, type ButirTim, type DasarHarga, type Harga, type HargaResmiTampil,
 } from "@/lib/acuanEvent";
 
-/*
- * Editor rancangan RAB. `harga` null bagi peran tanpa grade-event.kelola: isian NET dan kartu biaya tidak dirender, dan
- * datanya memang tidak dikirim server. `resmi` = harga resmi hitungan server untuk butir terpilih, null selama grade
- * belum dipilih; peran tanpa `harga` hanya membacanya. Isian memakai state, dan simpan memanggil aksi langsung (bukan
- * <form action>) supaya isian tetap utuh saat server menolak. Halaman memasang ulang komponen ini lewat key={versi}
- * sesudah tersimpan. data-label ditulis di sini (teksnya sama dengan judul kolom) supaya label isian di HP sudah ada
- * sejak HTML pertama, tidak menunggu LabelTabelKartu.
- */
-
 export type DataHarga = {
   dasarHarga: DasarHarga;
   gradeKode: string;
   grade: { kode: string; margin: number }[];
-  /** Margin di potret persetujuan; null = belum disetujui, dipakai margin grade saat ini. */
   marginDisetujui: number | null;
   peringatan: string[];
   acaraNyata: { nama: string; peserta: number | null; hari: number | null; titik: number | null; totalNet: number }[];
   butir: Record<string, { harga: Harga | null; netIsi: number | null }>;
 };
 type Kepala = { nama: string; peserta: number; hari: number; titik: number; tanggalAcara: string };
-/** Angka disimpan sebagai teks isian supaya "1," yang belum selesai diketik tidak hilang. */
 type Baris = ButirTim & { teksJumlah: string; harga: Harga | null; teksNet: string };
 
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
@@ -58,14 +47,12 @@ export default function EditorRancangan({ id, versi, terkunci, bolehHapus, kepal
   const terpilih = baris.filter((b) => b.pilih).length;
   const margin = harga ? (harga.marginDisetujui ?? harga.grade.find((g) => g.kode === grade)?.margin) : undefined;
   const adaHarga = harga ? margin !== undefined : !!resmi;
-  /** Harga resmi satuan: null = belum ada harga, undefined = baru dicentang dan dihitung server sesudah disimpan. */
   const satuanResmi = (b: Baris): number | null | undefined => {
     if (!harga) return resmi?.satuan[b.kunci];
     const net = netSatuan({ harga: b.harga, netIsi: angka(b.teksNet) }, dasar);
     return net === null || margin === undefined ? null : hargaResmiPratinjau(net, margin);
   };
   const jumlahResmi = (b: Baris) => { const s = satuanResmi(b); return typeof s === "number" ? Math.round(s * (Number(b.teksJumlah) || 0) * 100) / 100 : null; };
-  // sesudah tersimpan dipakai total server, selama diubah dipakai jumlah baris di layar
   const totalResmi = resmi && !berubah ? resmi.total : baris.filter((b) => b.pilih).reduce((t, b) => t + (jumlahResmi(b) ?? 0), 0);
   const tanpaResmi = adaHarga ? baris.filter((b) => b.pilih && jumlahResmi(b) === null).map((b) => b.nama || "baris baru") : [];
   const kolomHarga = !!harga || !!resmi;

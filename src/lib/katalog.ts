@@ -2,22 +2,11 @@ import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { D, jumlahkan, kali, type Desimal } from "@/lib/uang";
 import { catatAktivitas, type PelakuLog } from "@/lib/log";
 
-/*
- * Katalog harga untuk penyusunan proposal dan dokumen penjualan. Katalog memakai data induk yang sudah ada:
- * kategori = KelompokBarang (pohon induk-anak, dipakai dua tingkat: kategori dan subkategori), item = Barang
- * (nama, deskripsi, satuan, harga jual, pemilik perusahaan). Kolom tambahan katalog ada di Barang (satuan durasi,
- * aktif, urutan, sumber, harga belum ditetapkan) dan dua model di blok akhir skema: KomponenPaketBarang dan
- * RiwayatHargaBarang. Harga di dokumen disalin ke baris saat dipilih, jadi perubahan harga katalog tidak pernah
- * menyentuh dokumen yang sudah tersimpan.
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export { SATUAN_KATALOG, SATUAN_DURASI_KATALOG, PANJANG_NAMA_ITEM, PANJANG_NAMA_KATEGORI, PANJANG_DESKRIPSI_ITEM, PANJANG_SATUAN, PANJANG_SUMBER, PANJANG_KETERANGAN_SUMBER, MAKS_KOMPONEN_PAKET } from "@/lib/katalogBaris";
-/** Kode Barang yang dibuat katalog: KTL-00001 dan seterusnya. */
 export const AWALAN_KODE_KATALOG = "KTL-";
 
-/** Teks satu baris: dirapikan, kosong jadi null, terlalu panjang ditolak. */
 export function teksKatalog(nilai: unknown, label: string, batas: number, wajib = false): string | null {
   const t = typeof nilai === "string" ? nilai.replace(/\u0000/g, "").trim() : "";
   if (!t) {
@@ -28,15 +17,10 @@ export function teksKatalog(nilai: unknown, label: string, batas: number, wajib 
   return t;
 }
 
-/** Harga paket = jumlah (harga komponen × jumlah komponen), dibulatkan ke sen. */
 export function hargaPaket(komponen: readonly { harga: Desimal | string | number; jumlah: Desimal | string | number }[]): Desimal {
   return jumlahkan(komponen.map((k) => kali(k.harga, k.jumlah))).toDecimalPlaces(2);
 }
 
-/**
- * Catat perubahan harga jual ke RiwayatHargaBarang dan LogAktivitas, di transaksi yang sama dengan perubahannya.
- * Tidak mencatat apa pun bila harganya sama.
- */
 export async function catatPerubahanHarga(
   tx: Klien,
   pelaku: PelakuLog,
@@ -68,10 +52,6 @@ export async function catatPerubahanHarga(
   });
 }
 
-/**
- * Hitung ulang harga jual paket dari komponennya, simpan bila berubah, dan catat riwayatnya. Paket tanpa komponen
- * dibiarkan. Mengembalikan harga baru (null bila bukan paket).
- */
 export async function hitungUlangHargaPaket(tx: Klien, pelaku: PelakuLog, paketId: string, keterangan: string): Promise<Desimal | null> {
   const paket = await tx.barang.findUnique({
     where: { id: paketId },
@@ -95,26 +75,18 @@ export async function hitungUlangHargaPaket(tx: Klien, pelaku: PelakuLog, paketI
   return baru;
 }
 
-/** Sesudah harga satu barang berubah: hitung ulang semua paket yang memakainya sebagai komponen. */
 export async function perbaruiPaketPemakai(tx: Klien, pelaku: PelakuLog, komponenId: string, namaKomponen: string): Promise<number> {
   const pemakai = await tx.komponenPaketBarang.findMany({ where: { komponenId }, select: { paketId: true }, orderBy: { paketId: "asc" } });
   for (const p of pemakai) await hitungUlangHargaPaket(tx, pelaku, p.paketId, `harga komponen ${namaKomponen} berubah`);
   return pemakai.length;
 }
 
-/** Kode KTL berikutnya. Dipanggil di transaksi yang memegang kunci advisory katalog (kunciKatalog). */
 export async function kodeKatalogBerikutnya(tx: Klien): Promise<string> {
   const terakhir = await tx.barang.findFirst({ where: { kode: { startsWith: AWALAN_KODE_KATALOG } }, orderBy: { kode: "desc" }, select: { kode: true } });
   const n = terakhir ? Number(terakhir.kode.slice(AWALAN_KODE_KATALOG.length)) : 0;
   return `${AWALAN_KODE_KATALOG}${String((Number.isSafeInteger(n) ? n : 0) + 1).padStart(5, "0")}`;
 }
 
-/**
- * Paket aktif (bukan titipan) tidak boleh memuat komponen titipan klien atau nonaktif, karena paketnya tetap dijual
- * dan harganya ikut menghitung komponen itu (tinjauan akhir no. 4). Dipanggil SESUDAH penulisan, di transaksi yang
- * memegang kunciKatalog, dengan saringan paket atau komponen yang baru diubah; galat membatalkan transaksinya.
- * `itemId` = item yang sedang diubah, supaya pesannya menyebut sisi yang benar.
- */
 export async function pastikanPaketAktifBersih(tx: Klien, itemId: string): Promise<void> {
   const r = await tx.komponenPaketBarang.findFirst({
     where: {
@@ -132,18 +104,12 @@ export async function pastikanPaketAktifBersih(tx: Klien, itemId: string): Promi
   throw new Error(`${r.komponen.nama} masih menjadi komponen paket aktif ${r.paket.nama}, jadi tidak bisa ${r.komponen.titipanKlien ? "ditandai titipan klien" : "dinonaktifkan"}. Keluarkan dulu dari paket itu atau nonaktifkan paketnya.`);
 }
 
-/** Kunci advisory transaksi untuk penulisan katalog (kode baru, urutan, komponen paket) supaya tidak saling balap. */
 export async function kunciKatalog(tx: Prisma.TransactionClient): Promise<void> {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('katalog-harga'))`;
 }
 
 export type KategoriDatar = { id: string; nama: string; indukId: string | null; urutan: number; aktif: boolean };
 
-/**
- * Urutkan kategori jadi daftar datar berlabel ("Golf › Perlengkapan Golf") dengan induk sebelum anaknya. Kategori
- * yang induknya tidak ada di daftar diperlakukan sebagai akar. Tingkat ketiga dan seterusnya tetap tampil di bawah
- * induknya (data lama), walau formulir katalog hanya membuat dua tingkat.
- */
 export function datarkanKategori<T extends KategoriDatar>(daftar: readonly T[]): (T & { label: string; tingkat: number })[] {
   const ada = new Set(daftar.map((k) => k.id));
   const anak = new Map<string | null, T[]>();
@@ -167,10 +133,6 @@ export function datarkanKategori<T extends KategoriDatar>(daftar: readonly T[]):
   return hasil;
 }
 
-/**
- * Pilihan formulir item katalog: kategori aktif berlabel (plus kategori item sekarang walau nonaktif) dan calon
- * komponen paket (item aktif bukan paket, perusahaan boleh diakses, tanpa item yang sedang diubah).
- */
 export async function muatPilihanFormulirKatalog(klien: Klien, saringAkses: object, kecualiId: string | null, kategoriSekarang: string | null) {
   const [kategori, calon] = await Promise.all([
     klien.kelompokBarang.findMany({ select: { id: true, nama: true, indukId: true, urutan: true, aktif: true } }),

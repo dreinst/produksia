@@ -7,10 +7,6 @@ type Isian = { karyawanId: string; hari: number; kasbon: string };
 const rp = (v: string | number) => Number(v).toLocaleString("id-ID");
 const METODE: Record<string, string> = { TER_HARIAN: "TER harian", PASAL17_50: "Pasal 17 x 50%", LEWAT_GAJI: "lewat gaji bulanan" };
 
-/**
- * Baris Honor Event dari rekap absen. Upah dari absen tidak bisa diubah di sini; yang bisa diubah hanya hari kerja
- * (dasar rata-rata harian PPh 21 pekerja lepas) dan potongan kasbon crew lepas. Angka dihitung ulang di server.
- */
 export default function EditorHonorEvent({ proyekId, barisAwal }: { proyekId: string; barisAwal: BarisHonorSerial[] }) {
   const awal = barisAwal.filter((b) => b.karyawanId);
   const [isian, setIsian] = useState<Isian[]>(awal.map((b) => ({ karyawanId: b.karyawanId!, hari: b.hari, kasbon: "" })));

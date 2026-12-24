@@ -7,21 +7,12 @@ import KartuKpi from "@/komponen/ui/KartuKpi";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { Rp } from "@/komponen/ui/Lencana";
 
-/** Status proyek yang dianggap aktif di beranda (pilihan status data induk: BERJALAN, SELESAI, BATAL). */
 export const STATUS_PROYEK_AKTIF = "BERJALAN";
-/** Jumlah baris proyek yang ditampilkan; total tetap dari semua proyek aktif dalam lingkup. */
 const BARIS_TAMPIL = 10;
 
 const rupiah = (n: Desimal) => `Rp ${Number(n).toLocaleString("id-ID")}`;
-/** Persen margin seragam satu desimal, mis. "35,0%". */
 export const teksPersen = (p: Desimal | null) => (p === null ? "-" : `${Number(p).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`);
 
-/**
- * Tab "Keuangan Proyek" beranda: proyek berjalan dalam lingkup perusahaan dengan pendapatan (kontrak), tagihan,
- * penerimaan, anggaran, biaya aktual, dan margin kas (rumus D5 §3.7, biaya dari jurnal bertanda proyek seperti LPJ).
- * Dijaga anggaran-proyek.lihat (HAK.md), jadi nama proyek selalu menaut ke /proyek/{id}/keuangan yang memakai hak
- * yang sama; tautan ke LPJ hanya bagi pemegang rekonsiliasi.lihat.
- */
 export default async function PanelProyek({ pengguna, perusahaanId }: { pengguna: PenggunaSesi; perusahaanId: string | null }) {
   if (!punyaHak(pengguna, "anggaran-proyek.lihat")) return null;
   const { baris, total, jumlahTotal } = await daftarKeuanganProyek(db, { status: STATUS_PROYEK_AKTIF }, perusahaanId);

@@ -1,6 +1,3 @@
-/**
- * Angka margin (D5 §7.3, padanan Margin HKA): rose bila negatif, persen kecil di sampingnya bila ada.
- */
 export default function AngkaMargin({ nilai, persen }: { nilai: { toString(): string }; persen?: { toString(): string } | null }) {
   const n = Number(nilai.toString());
   return (

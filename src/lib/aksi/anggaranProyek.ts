@@ -14,12 +14,6 @@ import { muatBarisSumber, sinkronDokumenDalamTransaksi, type JenisSumberAnggaran
 import { bacaUang, D, format, kali, uang, type Desimal } from "@/lib/uang";
 import { pastikanTerakses } from "@/lib/perusahaan";
 
-/*
- * Aksi anggaran proyek (D5 §3.5, §3.6, §6.2): baris anggaran, sinkron dari penawaran atau pesanan, dan samakan
- * anggaran biaya LPJ. Baris anggaran adalah anak proyek tanpa jurnal; perusahaan log = perusahaan proyek. Aksi ini
- * dipakai tab Anggaran di halaman /proyek/{id}/keuangan.
- */
-
 const MODUL = "anggaran-proyek" as const;
 const JENIS = "Anggaran Proyek";
 const PANJANG_URAIAN = 200;
@@ -38,14 +32,9 @@ const teks = (fd: FormData, k: string) => {
 };
 const panjang = (s: string) => [...s].length;
 
-/** Item Katalog Biaya terpilih: jumlah dari isian; nama, satuan, dan harga dibaca dari katalog di server (harga paten). */
 type IsianItem = { itemBiayaId: string; jumlah: Desimal; pakaiHargaTerbaru: boolean };
 type IsianBaris = { kategoriId: string; kategoriBaru: string; deskripsi: string; vendor: string | null; rencana: Desimal; catatan: string | null; item: IsianItem | null };
 
-/**
- * Isian baris anggaran (D5 §3.5); kategori diselesaikan di dalam transaksi. Dengan item Katalog Biaya (itemBiayaId),
- * uraian dan rencana dari formulir diabaikan: uraian = nama item, rencana = jumlah × harga baku (selesaikanItem).
- */
 function bacaIsianBaris(fd: FormData): IsianBaris {
   const kategoriId = teks(fd, "kategoriId");
   const kategoriBaru = teks(fd, "kategoriBaru");
@@ -72,12 +61,6 @@ function bacaIsianBaris(fd: FormData): IsianBaris {
 
 type SalinanItem = { itemBiayaId: string | null; satuan: string | null; jumlah: Desimal | null; hargaSatuan: Desimal | null; deskripsi: string; rencana: Desimal };
 
-/**
- * Salinan item Katalog Biaya untuk baris (harga paten): item baru harus aktif, terverifikasi, dan ada di kategori
- * terpilih, lalu nama, satuan, dan harganya disalin. Baris yang sudah memakai item yang sama mempertahankan salinan
- * lamanya (perubahan harga katalog tidak mengubah anggaran yang sudah disusun) kecuali pengguna mencentang "pakai
- * harga baku terbaru". Tanpa item: kolom salinan dikosongkan.
- */
 async function selesaikanItem(
   tx: Parameters<typeof cariAtauBuatKategori>[0],
   isian: IsianBaris,
@@ -106,10 +89,8 @@ async function selesaikanItem(
   return { itemBiayaId: item.id, satuan: item.satuan, jumlah, hargaSatuan, deskripsi: [...item.nama].slice(0, PANJANG_URAIAN).join(""), rencana: rencanaDari(hargaSatuan) };
 }
 
-/** Keterangan log: "Sewa sound (2 paket × Rp 3.500.000)" atau uraian bebas. */
 const uraianLog = (s: SalinanItem) => (s.itemBiayaId && s.jumlah && s.hargaSatuan ? `${s.deskripsi} (${format(s.jumlah)} ${s.satuan} × Rp ${format(s.hargaSatuan)})` : s.deskripsi);
 
-/** kategoriBaru terisi = cari atau buat kategori itu; selain itu kategoriId wajib ada. */
 async function selesaikanKategori(tx: Parameters<typeof cariAtauBuatKategori>[0], isian: IsianBaris): Promise<{ id: string; nama: string }> {
   if (isian.kategoriBaru) return cariAtauBuatKategori(tx, isian.kategoriBaru);
   const k = await tx.kategoriAnggaran.findUnique({ where: { id: isian.kategoriId }, select: { id: true, nama: true } });
@@ -118,11 +99,9 @@ async function selesaikanKategori(tx: Parameters<typeof cariAtauBuatKategori>[0]
 }
 
 async function ambilProyek(proyekId: string) {
-  // proyek perusahaan lain = tidak ditemukan (temuan tinjau T1 no. 1)
   return pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { id: true, kode: true, perusahaanId: true } }), "Proyek tidak ditemukan");
 }
 
-/** Kategori bawaan diterapkan malas bila tabel kategori masih kosong (D5 §3.4). */
 async function pastikanAdaKategori() {
   if ((await db.kategoriAnggaran.count()) === 0) await terapkanKategoriAnggaranBawaan(db);
 }
@@ -156,7 +135,6 @@ export async function tambahBarisAnggaranFormulir(proyekId: string, _sebelumnya:
   return jalankanFormulir(() => tambahBarisAnggaran(proyekId, dataFormulir));
 }
 
-/** Baris harus milik proyek dari argumen terikat (padanan _item HKA). */
 async function ambilBaris(proyekId: string, barisId: string) {
   const b = await db.barisAnggaranProyek.findUnique({
     where: { id: String(barisId ?? "") },
@@ -166,7 +144,6 @@ async function ambilBaris(proyekId: string, barisId: string) {
   return b;
 }
 
-/** Ubah lima isian baris; kolom sumber (acuan, sumber, kunci, tanda, tanda hilang) tidak disentuh. */
 export async function ubahBarisAnggaran(proyekId: string, barisId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("anggaran-proyek.ubah");
   const isian = bacaIsianBaris(dataFormulir);
@@ -175,7 +152,6 @@ export async function ubahBarisAnggaran(proyekId: string, barisId: string, dataF
   await db.$transaction(async (tx) => {
     const kategori = await selesaikanKategori(tx, isian);
     const salinan = await selesaikanItem(tx, isian, kategori.id, lama);
-    // peran tanpa NET hanya melihat sebagian catatan; potongan yang tersembunyi tidak boleh hilang karena simpanannya
     const catatan = punyaHak(pengguna, "grade-event.kelola") ? isian.catatan : gabungCatatan(lama.catatan, isian.catatan);
     const { count } = await tx.barisAnggaranProyek.updateMany({
       where: { id: lama.id, proyekId: proyek.id },
@@ -201,7 +177,6 @@ export async function ubahBarisAnggaranFormulir(proyekId: string, barisId: strin
   return jalankanFormulir(() => ubahBarisAnggaran(proyekId, barisId, dataFormulir));
 }
 
-/** Hapus fisik; sinkron berikutnya membuat ulang baris impor yang dihapus (D5 §3.5). */
 export async function hapusBarisAnggaran(proyekId: string, barisId: string) {
   const pengguna = await wajibHakAksi("anggaran-proyek.hapus");
   const proyek = await ambilProyek(proyekId);
@@ -227,19 +202,12 @@ export async function hapusBarisAnggaranFormulir(proyekId: string, barisId: stri
   return jalankanFormulir(() => hapusBarisAnggaran(proyekId, barisId));
 }
 
-/** Isian `sumber` = "penawaran:{id}" atau "pesanan:{id}". */
 function bacaSumber(v: string): { jenis: JenisSumberAnggaran; id: string } {
   const m = /^(penawaran|pesanan):(.+)$/.exec(v);
   if (!m) throw new Error("Pilih penawaran atau pesanan sumber anggaran");
   return { jenis: m[1] as JenisSumberAnggaran, id: m[2] };
 }
 
-/**
- * Impor (panggilan pertama untuk dokumen itu) atau sinkron anggaran dari penawaran atau pesanan proyek yang sama
- * (D5 §3.6). Transaksi mengunci dokumen sumber (FOR SHARE) lalu baris proyek (FOR NO KEY UPDATE), dan baris dokumen
- * dibaca sesudahnya, sehingga dua sinkron serentak berjalan bergiliran dan tidak menggandakan baris, serta tidak
- * saling mengunci dengan hapus atau ubah dokumen (tinjauan P34 S1).
- */
 export async function sinkronAnggaranDariDokumen(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("anggaran-proyek.buat");
   const sumber = bacaSumber(teks(dataFormulir, "sumber"));
@@ -286,11 +254,6 @@ export async function sinkronAnggaranDariDokumenFormulir(proyekId: string, _sebe
   return jalankanFormulir(() => sinkronAnggaranDariDokumen(proyekId, dataFormulir));
 }
 
-/**
- * Samakan anggaran biaya event (kolom lama yang dibaca LPJ) dengan total rencana anggaran (D5 §3.5). Hanya lewat
- * tombol, tidak pernah otomatis. Hak anggaran-proyek.ubah DAN data-induk.tulis. Ditolak bila proyek belum punya baris
- * anggaran; tombolnya juga tidak ditampilkan dalam keadaan itu.
- */
 export async function samakanAnggaranBiayaProyek(proyekId: string) {
   const pengguna = await wajibHakAksi("anggaran-proyek.ubah");
   pastikanHak(pengguna, "data-induk.tulis");
@@ -299,7 +262,6 @@ export async function samakanAnggaranBiayaProyek(proyekId: string) {
     await kunciBarisProyek(tx, proyek.id);
     const p = await tx.proyek.findUniqueOrThrow({ where: { id: proyek.id }, select: { anggaranBiaya: true } });
     const total = await tx.barisAnggaranProyek.aggregate({ where: { proyekId: proyek.id }, _sum: { rencana: true }, _count: true });
-    // proyek lama tanpa baris anggaran: jangan menolkan angka LPJ yang sudah dipakai (tinjauan P34 R3)
     if (total._count === 0) throw new Error("Proyek belum punya baris anggaran");
     const ke = uang(total._sum.rencana);
     const dari = p.anggaranBiaya === null ? null : uang(p.anggaranBiaya);

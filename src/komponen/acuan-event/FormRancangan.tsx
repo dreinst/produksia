@@ -4,11 +4,6 @@ import { useState } from "react";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatRancanganFormulir } from "@/lib/aksi/acuanEvent";
 
-/*
- * Formulir rancangan baru: jenis event, RAB contoh, lalu nama dan skala. `harga` hanya dikirim server ke pemegang
- * grade-event.kelola. Contoh pertama di tiap jenis (barangnya paling banyak) terpilih dari awal.
- */
-
 export type KartuContoh = {
   kunci: string; jenis: string; nama: string; tanggal: string | null; skala: string; jumlahBarang: number;
   harga: { berNet: number; tanda: string | null } | null;

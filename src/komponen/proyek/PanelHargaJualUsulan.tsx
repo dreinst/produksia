@@ -7,14 +7,6 @@ import type { Desimal } from "@/lib/uang";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 
-/*
- * Panel "Harga jual usulan" di keuangan proyek (src/lib/gradeEvent.ts). Hanya untuk pemegang grade-event.kelola
- * (Superadmin dan Pemilik); bagi peran lain komponen ini tidak memuat apa pun, jadi grade dan margin tidak ikut
- * terkirim ke peramban. Biaya = total anggaran proyek (ringkasan.anggaran dari ringkasanKeuanganProyek, baris anggaran
- * tanpa PPN). Grade dipilih di panel ini juga, bukan di formulir data induk Proyek yang dipakai Admin. Usulan dihitung
- * saat halaman dibuka dan tidak mengubah penawaran, faktur, atau nilai kontrak.
- */
-
 const rp = (v: { toString(): string }) => `Rp ${Number(v.toString()).toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
 
 export default async function PanelHargaJualUsulan({ proyekId, anggaran, pengguna }: { proyekId: string; anggaran: Desimal; pengguna: PenggunaSesi }) {

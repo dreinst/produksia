@@ -1,13 +1,3 @@
-/*
- * Acuan RAB per jenis event: tipe dan hitungan murni, tanpa basis data dan tanpa Prisma, supaya dipakai server dan
- * komponen klien. Acuan dihitung dari RAB nyata di luar repo dan dimuat lewat skrip/impor-acuan-event.ts.
- *
- * Rancangan = daftar butir. Tiap butir punya jumlah dan tiga harga NET (terendah, median, tertinggi) yang sudah
- * dikalikan skala event. NET, grade, dan margin hanya untuk pemegang grade-event.kelola (Superadmin dan Pemilik).
- * Penyusun lain (Admin) hanya menerima harga resmi yang sudah dibulatkan, dihitung di src/lib/persetujuanAcuan.ts.
- * Peran lain menerima ButirTim dari butirUntukTim, yang disusun dari daftar kolom yang boleh.
- */
-
 export const DASAR_HARGA = ["terendah", "median", "tertinggi"] as const;
 export type DasarHarga = (typeof DASAR_HARGA)[number];
 export const LABEL_DASAR: Record<DasarHarga, string> = { terendah: "Terendah", median: "Median", tertinggi: "Tertinggi" };
@@ -61,12 +51,9 @@ export type Butir = {
   vendor: string;
   catatan: string;
   opsiVendor: { nama: string; acara: string }[];
-  /** NET satuan dari acuan; null = belum ada harga. */
   harga: Harga | null;
-  /** NET satuan yang diisi Pemilik, mengalahkan harga acuan. */
   netIsi: number | null;
 };
-/** Butir tanpa satu pun angka harga. */
 export type ButirTim = Omit<Butir, "harga" | "netIsi">;
 
 export const kunciButir = (nama: string) => nama.trim().replace(/\s+/g, " ").toLowerCase();
@@ -74,19 +61,16 @@ const CARA_JUMLAH: Record<Pendorong, string> = { tetap: "jumlah tetap per acara"
 const bulat2 = (n: number) => Math.round(n * 100) / 100;
 const kali = (p: Pendorong, s: Skala) => (p === "tetap" ? 1 : s[p]);
 
-/** Butir awal dari acuan untuk satu skala. Kebutuhan wajib dan sering terpilih, opsional tidak. */
 export function susunButir(acuan: IsiAcuan, skala: Skala): Butir[] {
   const namaProyek = new Map(acuan.proyek.map((p) => [p.kunci, p.nama]));
   return acuan.kebutuhan.map((k) => {
     let jumlah = 1;
     let harga: Harga | null = null;
-    // tanpa NET pun jumlahnya tetap berguna (misalnya medali satu per peserta); harganya diisi menyusul
     const perSatuan = !!k.jumlah && (k.cara === "per satuan" ? !!k.hargaNet : !k.biayaNet);
     if (perSatuan) jumlah = Math.max(1, Math.round(k.jumlah!.nilai * kali(k.jumlah!.pendorong, skala)));
     if (perSatuan && k.cara === "per satuan" && k.hargaNet) {
       harga = { terendah: k.hargaNet.terendah, median: k.hargaNet.median, tertinggi: k.hargaNet.tertinggi, jumlahData: k.hargaNet.jumlahData };
     } else if (k.biayaNet && k.biayaNet.median > 0) {
-      // rentang mengikuti skala yang sama dengan median
       const b = k.biayaNet;
       const tengah = b.nilai * kali(b.pendorong, skala);
       harga = { terendah: Math.round((tengah * b.terendah) / b.median), median: Math.round(tengah), tertinggi: Math.round((tengah * b.tertinggi) / b.median), jumlahData: b.jumlahData };
@@ -110,7 +94,6 @@ export function susunButir(acuan: IsiAcuan, skala: Skala): Butir[] {
   });
 }
 
-/** NET satuan yang berlaku: isian Pemilik, lalu harga acuan menurut dasar yang dipilih. null = belum ada harga. */
 export function netSatuan(b: Pick<Butir, "harga" | "netIsi">, dasar: DasarHarga): number | null {
   const n = b.netIsi ?? b.harga?.[dasar] ?? null;
   return n === null ? null : bulat2(n);
@@ -123,7 +106,6 @@ export function netButir(b: Pick<Butir, "harga" | "netIsi" | "jumlah">, dasar: D
 
 export type RingkasanRancangan = { total: number; dipilih: number; tanpaHarga: string[]; perKategori: { kategori: string; total: number }[] };
 
-/** Total butir terpilih. Butir tanpa harga tidak dihitung nol diam-diam: namanya dikembalikan di tanpaHarga. */
 export function ringkasRancangan(butir: readonly Butir[], dasar: DasarHarga): RingkasanRancangan {
   const terpilih = butir.filter((b) => b.pilih);
   const kategori = new Map<string, number>();
@@ -138,11 +120,6 @@ export function ringkasRancangan(butir: readonly Butir[], dasar: DasarHarga): Ri
   return { total: bulat2(total), dipilih: terpilih.length, tanpaHarga, perKategori: [...kategori].map(([k, t]) => ({ kategori: k, total: t })).sort((a, b) => b.total - a.total) };
 }
 
-/**
- * Pratinjau harga resmi satuan di peramban selagi Pemilik mengedit: NET / (1 - margin), dibulatkan ke atas menjadi dua
- * angka penting (di bawah Rp100: rupiah bulat). Hasilnya sama dengan hargaResmi di src/lib/persetujuanAcuan.ts, yang
- * menjadi sumber angka tersimpan; di sini dihitung dengan BigInt karena Prisma.Decimal tidak dibawa ke klien.
- */
 export function hargaResmiPratinjau(net: number, marginPersen: number): number {
   const atas = BigInt(Math.round(net * 100)) * BigInt(100);
   const bawah = BigInt(10000 - Math.round(marginPersen * 100));
@@ -153,10 +130,8 @@ export function hargaResmiPratinjau(net: number, marginPersen: number): number {
   return Number(naik(rupiah, langkah) * langkah);
 }
 
-/** Harga resmi untuk ditampilkan. `satuan` hanya berisi butir terpilih; null = belum ada harga dan tidak masuk total. */
 export type HargaResmiTampil = { satuan: Record<string, number | null>; total: number };
 
-/** Butir untuk peran tanpa NET: disusun dari kolom yang boleh, jadi kolom baru tidak ikut terkirim tanpa sengaja. */
 export function butirUntukTim(b: Butir): ButirTim {
   return {
     kunci: b.kunci, nama: b.nama, kategori: b.kategori, satuan: b.satuan, sifat: b.sifat, frekuensi: b.frekuensi, caraJumlah: b.caraJumlah,
@@ -164,7 +139,6 @@ export function butirUntukTim(b: Butir): ButirTim {
   };
 }
 
-/** Tanggal kalender (YYYY-MM-DD) dari hari H ditambah selisih hari; hMulai -30 = 30 hari sebelum hari H. */
 export function tanggalDariHariH(hariH: string, selisih: number): string {
   const d = new Date(`${hariH}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + selisih);
@@ -172,7 +146,6 @@ export function tanggalDariHariH(hariH: string, selisih: number): string {
 }
 export const teksHari = (h: number) => (h === 0 ? "Hari H" : h < 0 ? `H-${-h}` : `H+${h}`);
 
-/** Awalan BarisAnggaranProyek.kunciSumber untuk baris hasil penerapan rancangan: acuan:<id rancangan>:<kunci butir>. */
 export const AWALAN_KUNCI_ACUAN = "acuan:";
 export const PANJANG_CATATAN_KEMBALI = 500;
 
@@ -192,12 +165,6 @@ function teksIsian(v: unknown, label: string, batas: number, wajib = false): str
   return t;
 }
 
-/**
- * Menggabungkan kiriman formulir ke butir tersimpan. Nama, kategori, satuan, dan harga butir acuan selalu dari server.
- * `bolehNet` false: NET dari kiriman diabaikan dan NET tersimpan dipertahankan. Bila skala berubah, jumlah yang masih
- * sama dengan hitungan lama ikut dihitung ulang, sedangkan jumlah yang sudah diubah tim dibiarkan. Butir tersimpan yang
- * tidak ada di kiriman hanya dihapus bila berupa tambahan.
- */
 export function gabungKiriman(tersimpan: readonly Butir[], kiriman: readonly KirimanButir[], opsi: { bolehNet: boolean; hitunganLama?: readonly Butir[]; hitunganBaru?: readonly Butir[] }): Butir[] {
   if (kiriman.length > BATAS_BUTIR) throw new Error(`Rancangan maksimal ${BATAS_BUTIR} baris`);
   const perKunci = new Map<string, KirimanButir>();

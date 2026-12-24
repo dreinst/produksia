@@ -1,6 +1,5 @@
 import { WARNA_PROYEK } from "@/lib/proyek";
 
-/** Nama warna untuk pembaca layar, urut WARNA_PROYEK. */
 const NAMA_WARNA: Record<(typeof WARNA_PROYEK)[number], string> = {
   "#18181b": "Hitam",
   "#2563eb": "Biru",
@@ -12,10 +11,6 @@ const NAMA_WARNA: Record<(typeof WARNA_PROYEK)[number], string> = {
   "#7c3aed": "Ungu",
 };
 
-/**
- * Pilihan warna proyek (D5 §7.3): radio `name="warna"` delapan contoh warna ditambah "Tanpa warna" (nilai kosong).
- * Komponen server tanpa hook; warna di luar daftar (data lama) tetap terpilih sebagai satu pilihan tambahan.
- */
 export default function PilihWarnaProyek({ nilai, nonaktif = false }: { nilai: string | null; nonaktif?: boolean }) {
   const daftar: string[] = [...WARNA_PROYEK];
   if (nilai && !daftar.includes(nilai)) daftar.push(nilai);
