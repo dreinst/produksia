@@ -5,7 +5,7 @@
  * dengan jawaban Kimi yang benar dan yang keliru, dan hasilnya harus sama.
  *   npx tsx skrip/uji-bentuk-leo-data.ts [benih] [banyak kalimat] [berkas untuk ditinjau]
  */
-import { bulanUji, HARI_UJI, mingguUji, tahunUji } from "./jam-uji";
+import { hariUji, bulanUji, HARI_UJI, mingguUji, tahunUji } from "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
@@ -42,7 +42,7 @@ const ATURAN: [RegExp, (b: Bukti, k: string) => boolean][] = [
   [/^(gudang|stock|harga|satuan)$/, (b) => ada(b, /stok|vendor_barang/)], [/^(invoice|faktur|transfer|setor|setoran|pelunasan|penerimaan|diterima|dibayarkan|membayar|dilunasi|dilunasin|lunas|kelar|beres|terbayar)$/, (b, k) => ada(b, /utang|piutang|pembayaran|diterima|ditagih|faktur|masuk/) || (/^(transfer|setor|membayar)$/.test(k) && ada(b, /biaya|beban|keluar/))], [/^(mesti|kudu|musti)$/, (b) => ada(b, /utang|piutang|menunggu/)],
   [/^(kepakai|terpakai|aktual|riil|nyata)$/, (b) => ada(b, /aktual|beban|laba_proyek|biaya|realisasi/)], [/^(jebol|over|melebihi|melewati|melampaui)$/, (b) => ada(b, /melebihi|jatuh_tempo/)], [/^(rencana|rab|rancangan)$/, (b) => ada(b, /rencana|margin|anggaran|rancangan/)], [/^bersih$/, (b) => /bersih/i.test(b.teks) || ada(b, /laba/)], [/^(kekurangan|kurang)$/, (b) => ada(b, /selisih|kurang|target|sisa/)], [/^(forecast)$/, (b) => ada(b, /forecast/)], [/^(perubahan|perbedaan|bandingin|dibandingin|lebih)$/, (b) => b.jalan.length > 1], [/^persentase$/, (b) => /%/.test(b.teks)],
   [/^(operasi|operasional|investasi|pendanaan|arus)$/, (b) => ada(b, /arus_kas/) || /operasional/i.test(b.teks)], [/^sekitar$/, () => false], [/^(dg|sm)$/, (b) => b.jalan.length > 1 || (/ Rotan Timur /.test(b.teks) && ada(b, /utang/))],
-  [/^(termahal|termurah)$/, (b) => ada(b, /vendor_barang|stok/)], [/^fiskal$/, (b) => ada(b, /laba_rugi/)], [/^besok$/, (b) => waktu(b, (j) => j.dari === "2026-12-25" || j.sampai === "2026-12-25") && !/Rp/.test(b.teks)], [/^(setelah|sesudah|sebelum)$/, (b) => b.jalan.length === 1], [/^kemarin$/, (b) => /(bulan|tahun|minggu) kemarin/.test(b.kalimat) || waktu(b, (j) => j.sampai === "2026-12-23")],
+  [/^(termahal|termurah)$/, (b) => ada(b, /vendor_barang|stok/)], [/^fiskal$/, (b) => ada(b, /laba_rugi/)], [/^besok$/, (b) => waktu(b, (j) => j.dari === hariUji(1) || j.sampai === hariUji(1)) && !/Rp/.test(b.teks)], [/^(setelah|sesudah|sebelum)$/, (b) => b.jalan.length === 1], [/^kemarin$/, (b) => /(bulan|tahun|minggu) kemarin/.test(b.kalimat) || waktu(b, (j) => j.sampai === hariUji(-1))],
   [/^(gak|ga|nggak|enggak|ngga|kagak|tidak|tdk|gk|engga)$/, (b, k) => b.kalimat.endsWith(` ${k}`) || /belum|atau|(laba|untung|rugi) /.test(b.kalimat)],
   [/^(laba|surplus|profit|untung|menguntungkan|keuntungan|cuan)$/, (b) => ada(b, /laba|margin|target|forecast/)], [/^(rugi|merugi|kerugian|tekor|boncos|defisit)$/, (b) => ada(b, /laba|rugi/)],
   [/^(omzet|omset|pendapatan|revenue|pemasukan)$/, (b) => ada(b, /pendapatan|kas_masuk|uang_masuk|masuk|penjualan/)], [/^(penjualan|jualan)$/, (b) => ada(b, /penjualan|pendapatan/)],
