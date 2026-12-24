@@ -359,7 +359,8 @@ function labelDan(teks, butir, deklarasi, semua) {
   for (const k of [...semua].reverse()) {
     if (k.awal >= jangkar && k.awal < jangkar + kode.length) kode = kode.slice(0, k.awal - jangkar);
   }
-  kode = kode.trim().slice(0, 110);
+  kode = kode.trim().slice(0, 110).replace(/(?<!\d)(\+?62|0)8\d{7,11}(?!\d)/g, "<nomor>");
+  if (polaRahasia.some((p) => p.test(kode))) kode = "";
   const lingkup = deklarasi
     .filter((d) => d.awal <= jangkar && jangkar < d.akhir)
     .sort((a, b) => b.akhir - b.awal - (a.akhir - a.awal))
@@ -446,7 +447,7 @@ function rapikan(teks) {
 
 function keluaranTs(berkas, teks) {
   return ts.transpileModule(teks, {
-    fileName: berkas,
+    fileName: berkas.replace(/\.d(?=\.[mc]?ts$)/, ""),
     compilerOptions: { removeComments: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext },
   }).outputText;
 }
