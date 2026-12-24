@@ -7,7 +7,7 @@
  * Prompt tidak memuat rahasia: kalaupun bocor, isinya hanya panduan yang memang boleh dilihat penanyanya.
  */
 import { memuatRahasia, menyentuhSandi, samarkan, tanpaPertanyaan } from "@/lib/ai/samarkan";
-import { bolehTanyaData, adaKonteksData, jawabData, jawabIsian, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
+import { bolehTanyaData, adaKonteksData, jawabBentuk, jawabData, jawabIsian, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
 import { SYARAT_LEO } from "@/lib/ai/syaratLeo";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";
@@ -345,6 +345,11 @@ export async function jawabLeoAi(pengguna: PenggunaSesi, topik: TopikLeo[], p: T
     if ("gagal" in r) return { teks: DATA_GAGAL, saran: cariTopikLeo(p.tanya, topik).slice(0, 2).map((t) => t.id), cara: `data: gagal ${r.gagal}` };
     return { ...r, saran: [] };
   };
+  // Kalimat yang ada di daftar bentuk dijawab tanpa Kimi, jadi tidak memakai jatah dan tetap jalan saat Kimi mati.
+  if (sesi && (!p.sesudahSandi || KATA_TANYA.test(p.tanya))) {
+    const r = await amanData(() => jawabBentuk(sesi, p.tanya));
+    if (r) return "gagal" in r ? { teks: DATA_GAGAL, saran: [], cara: `data: gagal ${r.gagal}` } : { ...r, saran: [] };
+  }
   // Satu pesan sesudah topik sandi hanya dibawa ke alat data bila jelas berupa pertanyaan angka, karena "kas 2024" pun bisa berarti sandinya.
   const dikenali = !sesi ? false : await amanData(async () => (p.sesudahSandi ? KATA_TANYA.test(p.tanya) && tampakData(p.tanya) : j.maksud === "data" || tampakData(p.tanya, await adaKonteksData(sesi))));
   if (typeof dikenali === "object") return { teks: DATA_GAGAL, saran: [], cara: "data: gagal galat" };

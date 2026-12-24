@@ -126,7 +126,7 @@ type Jenis = "hari" | "bulan" | "kuartal" | "semester" | "tahun" | "lain";
 type Atom = { jenis: Jenis; tahun: number; bulan: number; hari: number; tetap?: PeriodeData; depan?: boolean; relatif?: "bulan" | "tahun" | "lain"; sejajar?: boolean; lanjut: number };
 
 /** Kata yang membandingkan dua periode atau menanyakan perubahannya. */
-export const MEMBANDINGKAN = /^(naik\w*|turun\w*|kenaikan|penurunan|membaik|memburuk|beda|bedanya|perbedaan|selisih|selisihnya|lebih|berubah|perubahan\w*|pertumbuhan|tumbuh|bertumbuh|growth|gedean|besaran|\w*banding\w*|vs|versus|lawan|daripada)$/;
+const MEMBANDINGKAN = /^(naik\w*|turun\w*|kenaikan|penurunan|membaik|memburuk|beda|bedanya|perbedaan|selisih|selisihnya|lebih|berubah|perubahan\w*|pertumbuhan|tumbuh|bertumbuh|growth|gedean|besaran|\w*banding\w*|vs|versus|lawan|daripada)$/;
 const SAMBUNG = /^(dan|vs|versus|lawan|dibanding|dibandingkan|banding|dengan|sama|atau|terhadap|serta|sm|ama|&)$/;
 const HARI_KE = /^(senin|selasa|rabu|kamis|jumat|sabtu|ahad)$/;
 /** Kata yang menunjuk waktu. Bila tidak terpakai, periodenya belum jelas. */
@@ -448,5 +448,3 @@ export function tanggalTakAda(teks: string, kini: string): string | null {
   }
   return null;
 }
-
-export const bacaPeriodeTanya = (teks: string, kini: string): PeriodeData[] => bacaWaktu(teks, kini).periode;
