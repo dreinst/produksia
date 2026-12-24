@@ -3,10 +3,6 @@
 import { useActionState, useRef, startTransition } from "react";
 import { imporKaryawanFormulir, type StatusImporKaryawan } from "@/lib/aksi/imporKaryawan";
 
-/**
- * Formulir impor karyawan: pilih berkas, Pratinjau (galat per baris), lalu Simpan. Dikirim lewat onSubmit, bukan atribut
- * action, supaya React tidak mengosongkan pilihan berkas sesudah pratinjau; tombol Simpan mengirim ulang berkas yang sama.
- */
 export default function ImporKaryawan() {
   const [status, kirim, sedang] = useActionState<StatusImporKaryawan, FormData>(imporKaryawanFormulir, {});
   const formRef = useRef<HTMLFormElement>(null);
@@ -67,7 +63,6 @@ export default function ImporKaryawan() {
             {status.namaBerkas}: {baris.length} baris, {baris.filter((b) => b.aksi === "BARU").length} baru, {baris.filter((b) => b.aksi === "UBAH").length} diperbarui,{" "}
             <span className={bergalat ? "font-semibold text-rose-700" : "text-emerald-700"}>{bergalat} bergalat</span>.
           </p>
-          {/* HP: satu kartu per baris supaya galat terbaca tanpa geser ke samping */}
           <ul className="md:hidden space-y-2">
             {baris.map((b) => (
               <li key={b.nomor} className={`rounded border px-3 py-2 text-sm ${b.galat.length ? "border-rose-200 bg-rose-50" : "border-slate-200"}`}>

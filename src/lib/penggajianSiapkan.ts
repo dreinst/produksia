@@ -7,18 +7,8 @@ import { hitungGajiBulanan, hitungHonor, type HasilGajiBulanan, type HasilHonor,
 type Klien = PrismaClient | Prisma.TransactionClient;
 const NOL = D(0);
 
-/*
- * Penyiapan baris Penggajian dari data: komponen gaji versi berlaku, riwayat setahun untuk masa pajak terakhir,
- * saldo kasbon, honor event karyawan inhouse yang belum dilunasi, dan baris Honor Event dari rekap kehadiran. Alpa gaji
- * bulanan TIDAK diambil dari rekap event absen (temuan tinjau T2 no. 1): rekap menghitung SESI tanpa absen sah di satu
- * acara, bukan hari kerja kantor. Alpa diisi SDM per bulan dengan alasan. Bila kelak absen punya presensi kantor,
- * sumbernya wajib dihitung per tanggal unik, bukan per sesi. Dipakai halaman (pratinjau) dan aksi simpan, jadi angka yang tampil sama dengan yang disimpan.
- */
-
-/** Dokumen penggajian yang dihitung sebagai "sudah terjadi": tidak dibatalkan dan tidak ditolak. */
 const dokumenHidup = { dibatalkanPada: null, statusPersetujuan: { not: "DITOLAK" as const } };
 
-/** Versi komponen gaji berlaku di bulan itu per karyawan (DISETUJUI, berlakuMulai <= bulan, paling akhir). */
 export async function komponenBerlaku(klien: Klien, karyawanIds: string[], bulan: string) {
   const semua = await klien.komponenGaji.findMany({
     where: { karyawanId: { in: karyawanIds }, status: "DISETUJUI", berlakuMulai: { lte: bulan } },
@@ -29,17 +19,11 @@ export async function komponenBerlaku(klien: Klien, karyawanIds: string[], bulan
   return peta;
 }
 
-/**
- * Kunci baris karyawan (urut id supaya tidak saling menunggu) sebelum saldoKasbon dibaca di transaksi yang memotong
- * kasbon (temuan tinjau T2 no. 9). Dua penggajian serentak untuk karyawan yang sama jadi berurutan, sehingga yang kedua
- * membaca saldo sesudah potongan yang pertama dan tidak memotong saldo yang sama dua kali.
- */
 export async function kunciKaryawan(tx: Prisma.TransactionClient, karyawanIds: string[]): Promise<void> {
   const ids = [...new Set(karyawanIds)].sort();
   if (ids.length) await tx.$queryRaw`SELECT 1 FROM "Karyawan" WHERE "id" = ANY(${ids}) ORDER BY "id" FOR UPDATE`;
 }
 
-/** Saldo kasbon per karyawan: kas keluar 1-1700 disetujui - kas masuk 1-1700 disetujui - potongan kasbon dokumen hidup. */
 export async function saldoKasbon(klien: Klien, karyawanIds: string[], kecualiPenggajianId?: string): Promise<Map<string, Desimal>> {
   const [kas, potong] = await Promise.all([
     klien.dokumenKas.findMany({ where: { karyawanId: { in: karyawanIds }, statusPersetujuan: "DISETUJUI" }, select: { karyawanId: true, jenis: true, jumlah: true } }),
@@ -54,7 +38,6 @@ export async function saldoKasbon(klien: Klien, karyawanIds: string[], kecualiPe
   return peta;
 }
 
-/** Gaji Januari sampai bulan sebelumnya (tahun yang sama) yang sudah disetujui, untuk masa pajak terakhir. */
 export async function riwayatTahunIni(klien: Klien, perusahaanId: string, karyawanIds: string[], bulan: string) {
   const tahun = bulan.slice(0, 4);
   const baris = await klien.barisPenggajian.findMany({
@@ -68,7 +51,6 @@ export async function riwayatTahunIni(klien: Klien, perusahaanId: string, karyaw
   for (const id of karyawanIds) peta.set(id, { bruto: NOL, pph21: NOL, iuranPensiun: NOL, jumlahBulan: 0, bulanSet: new Set() });
   for (const b of baris) {
     const r = peta.get(b.karyawanId)!;
-    // baris lama tanpa rincian: bruto = gaji pokok + tunjangan
     r.bruto = r.bruto.plus(b.metodePph ? b.brutoPajak : D(b.gajiPokok).plus(b.tunjangan));
     r.pph21 = r.pph21.plus(b.pph21);
     r.bulanSet.add(b.penggajian.bulan);
@@ -81,7 +63,6 @@ export async function riwayatTahunIni(klien: Klien, perusahaanId: string, karyaw
   return { peta, tertunda };
 }
 
-/** Baris honor event karyawan INHOUSE yang sudah disetujui dan belum dilunasi lewat gaji, bertanggal sampai akhir bulan. */
 export async function honorInhouseTertunda(klien: Klien, perusahaanId: string, bulan: string, karyawanIds?: string[]) {
   const baris = await klien.barisPenggajian.findMany({
     where: {
@@ -105,9 +86,7 @@ export async function honorInhouseTertunda(klien: Klien, perusahaanId: string, b
 
 export type IsianGaji = {
   karyawanId: string;
-  /** Hari kerja kantor tidak hadir tanpa keterangan, diisi SDM */
   alpa?: number;
-  /** Alasan alpa, wajib bila alpa > 0 */
   catatanAlpa?: string | null;
   bonus?: string | number;
   potonganLain?: string | number;
@@ -127,11 +106,6 @@ export type BarisGajiSiap = {
   honorNomor: string[];
 };
 
-/**
- * Baris gaji bulanan. Tanpa isian: semua karyawan aktif perusahaan itu yang punya komponen gaji berlaku atau honor
- * inhouse tertunda, dengan isian bawaan (alpa 0, bulan terakhir = Desember). Dengan isian: hanya
- * karyawan di isian, dengan nilai isian. Galat bila isian tidak sah (kasbon melebihi saldo, karyawan tanpa komponen).
- */
 export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bulan: string, isian?: IsianGaji[]) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)) throw new Error("Periode harus bulan dan tahun (YYYY-MM)");
   const acuan = akhirBulan(bulan);
@@ -208,11 +182,8 @@ export async function siapkanGajiBulanan(klien: Klien, perusahaanId: string, bul
   return { baris, peringatan };
 }
 
-// ---------- Honor Event ----------
-
 const tanggalWib = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
-/** Jumlah hari kalender WIB acara (mulai sampai selesai), paling sedikit 1. */
 export function hariAcara(mulai: Date | null, selesai: Date | null): number {
   if (!mulai) return 1;
   const a = Date.parse(`${tanggalWib(mulai)}T00:00:00Z`);
@@ -235,16 +206,6 @@ export type BarisHonorSiap = {
   hasil: HasilHonor | null;
 };
 
-/**
- * Bahan Honor Event satu proyek: rekap kehadiran yang belum dipakai (tidak diganti, belum masuk dokumen) dari semua
- * acara absen yang tertaut ke proyek itu. Satu baris per crew (gabungan semua acara). Hari kerja bawaan: hari kapten
- * untuk kapten, jumlah hari kalender acara yang diikuti untuk crew (rekap tidak memuat tanggal per sesi). Tanggal
- * bawaan = tanggal selesai acara terakhir (WIB), paling lambat hari ini; bulanAcara = bulan tanggal itu, dan tanggal
- * dokumen wajib di bulan itu (temuan tinjau T2 no. 6). Tarif PPh dibaca per tanggal dokumen, bukan per hari ini.
- *
- * Honor selalu dibukukan di DPRO (keputusan user sesudah tahap 2 no. 1), jadi crew wajib karyawan DPRO walau proyeknya
- * milik perusahaan lain.
- */
 export async function siapkanHonorEvent(klien: Klien, proyekId: string, isian?: IsianHonor[], untukPenggajianId?: string, tanggalDokumen?: Date) {
   const proyek = await klien.proyek.findUnique({ where: { id: proyekId }, select: { id: true, kode: true, nama: true, perusahaanId: true } });
   if (!proyek) throw new Error("Proyek tidak ditemukan");

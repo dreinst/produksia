@@ -1,10 +1,3 @@
-/*
- * Proses Gaji lama (gaji pokok, tunjangan, dan potongan diketik per baris). Keputusan user sesudah tahap 2 no. 2:
- * semua perubahan gaji wajib lewat Komponen Gaji berversi yang disetujui Owner, jadi fungsi ini BUKAN lagi aksi server
- * (berkas ini tanpa "use server", tidak diimpor halaman mana pun) dan menolak berjalan di produksi. Yang tersisa hanya
- * pemakaian seed data contoh dan uji lama (aturan perusahaan, jurnal, persetujuan). Penggajian di aplikasi memakai
- * buatGajiBulananBerincian (src/lib/aksi/penggajian.ts) yang membaca Komponen Gaji berlaku.
- */
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -49,28 +42,17 @@ function bacaBaris(dataFormulir: FormData): BarisInput[] {
   return daftar;
 }
 
-/**
- * Perusahaan penggajian: isian perusahaanId, kalau kosong lingkup aktif. Di lingkup gabungan tanpa isian, perusahaan
- * diambil dari karyawan yang diikutkan (semuanya harus satu perusahaan), supaya formulir lama yang belum mengirim
- * perusahaan tetap bisa dipakai pemegang lingkup gabungan.
- */
 async function perusahaanPenggajian(dataFormulir: FormData, karyawanIds: string[]): Promise<string> {
   const isian = String(dataFormulir.get("perusahaanId") ?? "").trim();
   if (isian || (await lingkupPerusahaan()).perusahaanId) return perusahaanDokumenBaru(dataFormulir);
   const pemilik = await db.karyawan.findMany({ where: { id: { in: karyawanIds } }, distinct: ["perusahaanId"], select: { perusahaanId: true, perusahaan: { select: { kode: true } } }, orderBy: { perusahaanId: "asc" } });
   if (pemilik.length > 1) throw new Error(`Satu penggajian hanya untuk karyawan satu perusahaan (${pemilik.map((p) => p.perusahaan.kode).join(", ")})`);
-  if (pemilik.length === 0) throw new Error("Karyawan tidak ditemukan"); // pesan sama dengan lingkup satu perusahaan
+  if (pemilik.length === 0) throw new Error("Karyawan tidak ditemukan");
   const dariKaryawan = new FormData();
   dariKaryawan.set("perusahaanId", pemilik[0].perusahaanId);
-  return perusahaanDokumenBaru(dariKaryawan); // memeriksa perusahaan ada dan aktif
+  return perusahaanDokumenBaru(dariKaryawan);
 }
 
-/**
- * Proses Gaji: satu dokumen per periode (bulan) per perusahaan, mencakup semua karyawan yang diikutkan.
- * Jurnal GJ: Dr Beban Gaji Pokok (per akun, karyawan bisa punya akun sendiri, mis. Upah Harian/Honor Volunteer)
- * + Dr Beban Tunjangan (per akun) / Cr Hutang Potongan Gaji (bila ada potongan) / Cr Kas-Bank (gaji bersih).
- * Koreksi = batalkan (dokumen disetujui dibalik dengan jurnal GJB, draf dihapus) lalu proses ulang periode itu.
- */
 export async function buatPenggajian(dataFormulir: FormData) {
   if (process.env.NODE_ENV === "production") throw new Error("Proses Gaji lama sudah dihapus. Ubah gaji lewat Komponen Gaji, lalu pakai Proses Gaji");
   const pengguna = await wajibHakAksi("penggajian.buat");
@@ -88,10 +70,8 @@ export async function buatPenggajian(dataFormulir: FormData) {
   const proyekId = await bacaProyekId(dataFormulir);
   const daftarBaris = bacaBaris(dataFormulir);
   const perusahaanId = await perusahaanPenggajian(dataFormulir, daftarBaris.map((b) => b.karyawanId));
-  // urutan galat lama dipertahankan: keberadaan proyek dicek di atas, kepemilikannya sesudah perusahaan diketahui
   if (proyekId) await bacaProyekId(dataFormulir, db, perusahaanId);
 
-  // D1 §2.4.3: satu penggajian per (perusahaan, bulan); pesan lama tetap
   if (await db.penggajian.findFirst({ where: { jenis: "GAJI_BULANAN", perusahaanId, bulan: periode, batalKe: 0 } })) throw new Error(`Penggajian periode ${periode} sudah diproses. Batalkan dulu bila ingin mengoreksi`);
   const akunKas = await db.akun.findUnique({ where: { id: akunKasId } });
   if (!akunKas?.kasBank) throw new Error("Akun kas/bank tidak valid");
@@ -121,9 +101,6 @@ export async function buatPenggajian(dataFormulir: FormData) {
     totalDibayar = totalDibayar.plus(diterima);
     barisTersimpan.push({ karyawanId: b.karyawanId, gajiPokok: b.gajiPokok, tunjangan: b.tunjangan, potongan: b.potongan, keteranganPotongan: b.keteranganPotongan, diterima });
   }
-  // D1 §3.4: semua akun jurnal GJ (beban per karyawan, tunjangan, potongan, kas) milik perusahaan penggajian atau
-  // bersama, diperiksa sebelum dokumen dibuat supaya draf tidak lolos lalu gagal saat disetujui. Akunnya sama dengan
-  // yang dipakai catatJurnalPenggajian.
   const akunJurnal = new Set<string>([akunKasId]);
   for (const b of daftarBaris) {
     const akunKaryawan = petaKaryawan.get(b.karyawanId)!.akunBebanId ?? gaji.bebanGaji.id;
@@ -133,8 +110,6 @@ export async function buatPenggajian(dataFormulir: FormData) {
   if (totalPotongan.gt(0)) akunJurnal.add(gaji.hutangPotongan!.id);
   await pastikanAkunMilik(db, [...akunJurnal], perusahaanId);
 
-  // Alur persetujuan: dokumen gaji dibuat sebagai DRAFT, jurnalnya (beban gaji & kas keluar)
-  // baru dicatat saat disetujui pengguna lain — kontrol paling penting di siklus penggajian.
   const perluPersetujuan = await persetujuanWajib(db);
   const nomor = await nomorDokumenBerikutnya(db.penggajian, "GJ");
 
@@ -143,7 +118,6 @@ export async function buatPenggajian(dataFormulir: FormData) {
     const penggajian = await tx.penggajian.create({
       data: {
         nomor,
-        // D1 §2.4.3: periode = kunci unik (utama: sama dengan bulan), bulan = bulan gaji untuk semua perusahaan
         periode: kunciPeriodeGaji(perusahaanId, periode),
         bulan: periode,
         perusahaanId,

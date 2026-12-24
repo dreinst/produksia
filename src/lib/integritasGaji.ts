@@ -7,22 +7,6 @@ const NOL = D(0);
 
 export type BarisSubledger = { kunci: string; label: string; kode: string | null; bukuBesar: Desimal; dokumen: Desimal; selisih: Desimal; sinkron: boolean };
 
-/*
- * Cek subledger penggajian (halaman Integritas): saldo akun Hutang PPh 21, Hutang Gaji dan Upah, dan 1-1700 kasbon
- * dibandingkan dengan saldo yang disusun dari dokumen sumbernya:
- *  - Penggajian disetujui dan tidak dibatalkan: PPh 21, potongan lama tanpa rincian,
- *    honor event (yang diterima masuk Hutang Upah), pelunasan honor lewat kas, upah event inhouse yang dilunasi gaji,
- *    dan potongan kasbon;
- *  - Setoran PPh 21 disetujui yang belum dibatalkan (mengurangi Hutang PPh 21);
- *  - Kas Masuk dan Kas Keluar ke Hutang PPh 21 dan Hutang Upah (setoran pajak lama), dibaca dari jurnal bersumber
- *    KAS_MASUK dan KAS_KELUAR, karena saat alur persetujuan mati kas tanpa karyawan dicatat langsung tanpa DokumenKas.
- * Kasbon disusun per karyawan dari dokumennya saja (temuan tinjau T2 no. 9), tidak dari jurnal: Kas Keluar kasbon
- * disetujui menambah, Kas Masuk kasbon disetujui dan potongan kasbon di penggajian disetujui mengurangi. Kasbon selalu
- * punya DokumenKas berkaryawan (aksi/jurnal.ts), jadi jumlahnya harus sama dengan saldo 1-1700. Baris tambahan
- * "kasbon-negatif" menandai karyawan yang potongannya melebihi kasbon yang diberikan.
- * Jurnal manual (Jurnal Umum) ke akun-akun ini tidak punya dokumen sumber, jadi muncul sebagai selisih.
- * Saldo normal: kewajiban = kredit - debit, kasbon (aset) = debit - kredit.
- */
 export async function periksaSubledgerGaji(klien: Klien, perusahaanId?: string): Promise<BarisSubledger[]> {
   const gaji = await akunGajiBawaan(klien);
   const target: { kunci: string; label: string; akun: { id: string; kode: string } | null; aset: boolean }[] = [
@@ -77,7 +61,6 @@ export async function periksaSubledgerGaji(klien: Klien, perusahaanId?: string):
   const hasil = target.map((t) => {
     if (!t.akun) return { kunci: t.kunci, label: t.label, kode: null, bukuBesar: NOL, dokumen: NOL, selisih: NOL, sinkron: true };
     const bukuBesar = saldo(semua, t.akun.id, t.aset);
-    // kasbon hanya dari dokumen (bukan jurnal kas), supaya perbandingan dengan buku besar tidak tautologis
     const dok = (dokumen.get(t.akun.id) ?? NOL).plus(t.kunci === "kasbon" ? NOL : saldo(dariKas, t.akun.id, t.aset));
     const selisih = bukuBesar.minus(dok);
     return { kunci: t.kunci, label: t.label, kode: t.akun.kode, bukuBesar, dokumen: dok, selisih, sinkron: selisih.isZero() };

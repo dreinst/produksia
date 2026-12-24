@@ -4,14 +4,8 @@ import { akunPemetaanTambahan, pastikanAkunMilik, pastikanAkunRinci } from "@/li
 import { catatJurnal, type OpsiJurnal } from "@/lib/akuntansi";
 import { D, format, jumlahkan, type Desimal } from "@/lib/uang";
 
-/** Sama dengan PERUSAHAAN_UTAMA di perusahaan.ts; disalin supaya berkas ini tidak memuat modul sesi (D1 §3.1). */
 const UTAMA = "utama";
 
-/**
- * Kunci unik Penggajian.periode (D1 §2.4.3, §8.2, F20): perusahaan utama = "YYYY-MM" (sama dengan bulan, perilaku
- * lama), perusahaan lain = "YYYY-MM@<perusahaanId>". Kode baru membaca kolom `bulan`, bukan kunci ini. Diekspor ulang
- * dari perusahaan.ts.
- */
 export function kunciPeriodeGaji(perusahaanId: string, bulan: string): string {
   return perusahaanId === UTAMA ? bulan : `${bulan}@${perusahaanId}`;
 }
@@ -19,17 +13,6 @@ export function kunciPeriodeGaji(perusahaanId: string, bulan: string): string {
 type Klien = PrismaClient | Prisma.TransactionClient;
 type Tx = Prisma.TransactionClient;
 
-/*
- * Siklus SDM: akun bawaan penggajian. Prioritas: Pemetaan tambahan (kunci di bawah), kalau belum diatur jatuh ke akun
- * standar Bagan Akun EO/WO (lihat BAGAN-AKUN.md):
- *   bebanGaji 5-2100 Gaji Pokok · bebanTunjangan 5-2500 BPJS & Tunjangan · bebanBonus 5-2400 THR & Bonus ·
- *   bebanHonorEvent 5-1200 Biaya Langsung Event · hutangPph21 2-1310 · hutangUpah 2-1450 Hutang Gaji dan Upah ·
- *   piutangKasbon 1-1700 ·
- *   pendapatanPotonganGaji 4-9000 Pendapatan Lain-lain (potongan lain, mis. denda) ·
- *   hutangPotongan 2-1310 (kunci lama "hutangPotonganGaji"): hanya untuk potongan baris lama tanpa rincian.
- * D'Production tidak memotong BPJS (keputusan user 2 Des 2026): akun 2-1460 Hutang BPJS dan beban iuran BPJS tidak
- * dipakai jurnal penggajian.
- */
 type AkunRingkas = { id: string; kode: string; nama: string };
 export type AkunGajiBawaan = {
   bebanGaji: AkunRingkas | null;
@@ -63,7 +46,6 @@ export async function akunGajiBawaan(klien: Klien = db): Promise<AkunGajiBawaan>
   return Object.fromEntries(kunci.map((k, i) => [k, hasil[i] ? { id: hasil[i]!.id, kode: hasil[i]!.kode, nama: hasil[i]!.nama } : null])) as AkunGajiBawaan;
 }
 
-/** Akun wajib ada; pesan galat menyebut kode standar dan kunci pemetaan tambahannya. */
 export function wajibAkunGaji(gaji: AkunGajiBawaan, k: keyof AkunGajiBawaan): AkunRingkas {
   const a = gaji[k];
   if (!a) {
@@ -75,32 +57,16 @@ export function wajibAkunGaji(gaji: AkunGajiBawaan, k: keyof AkunGajiBawaan): Ak
 
 const NOL = D(0);
 
-/**
- * Sisa potongan tanpa rincian (baris lama, atau baris yang dibuat aksi lama dengan potongan bebas): potongan dikurangi
- * PPh 21, kasbon, dan potongan lain. Untuk baris berincian hasilnya 0.
- */
 export function sisaPotonganLama(b: { potongan: Desimal | number | string; pph21: Desimal | number | string; kasbon: Desimal | number | string; potonganLain: Desimal | number | string }) {
   return D(b.potongan).minus(b.pph21).minus(b.kasbon).minus(b.potonganLain);
 }
 
 type BarisJ = { akunId: string; debit: Desimal; kredit: Desimal; keterangan: string };
-/** Nilai positif ke sisi yang diminta, negatif dibalik ke sisi seberang (PPh lebih potong di bulan terakhir). */
 function sisi(akunId: string, nilai: Desimal, kredit: boolean, keterangan: string): BarisJ {
   const kr = kredit ? !nilai.isNegative() : nilai.isNegative();
   return { akunId, debit: kr ? NOL : nilai.abs(), kredit: kr ? nilai.abs() : NOL, keterangan };
 }
 
-/**
- * Jurnal satu dokumen Penggajian yang SUDAH tersimpan, dicatat saat dibuat (persetujuan mati) atau saat DISETUJUI.
- *
- * Gaji bulanan (GJ):
- *   Dr Beban Gaji Pokok per akun karyawan (gaji pokok - potongan absen) · Dr Beban Tunjangan · Dr Beban Bonus ·
- *   Dr Hutang Gaji dan Upah (upah event karyawan inhouse yang sudah diakui Honor Event di bulan event)
- *   Cr Hutang PPh 21 · Cr 1-1700 (kasbon) · Cr Pendapatan Lain-lain
- *   (potongan lain) · Cr Hutang Potongan Gaji (hanya sisa potongan lama tanpa rincian) · Cr Kas-Bank (diterima).
- * Honor Event (GJ, selalu di DPRO, bertanda proyek bila proyek milik DPRO): Dr 5-1200 Biaya Langsung Event (bruto) / Cr Hutang PPh 21 / Cr 1-1700 (kasbon) /
- *   Cr Hutang Gaji dan Upah (yang diterima; crew lepas dilunasi lewat kas, karyawan inhouse lewat gaji bulanan).
- */
 export async function susunJurnalPenggajian(tx: Tx, penggajianId: string) {
   const g = await tx.penggajian.findUniqueOrThrow({
     where: { id: penggajianId },
@@ -149,7 +115,6 @@ export async function susunJurnalPenggajian(tx: Tx, penggajianId: string) {
   return { g, baris };
 }
 
-/** Periksa akun jurnal dokumen sebelum disimpan sebagai draf: akun rinci dan milik perusahaan dokumen (D1 §3.4). */
 export async function periksaAkunJurnalPenggajian(tx: Tx, penggajianId: string) {
   const { g, baris } = await susunJurnalPenggajian(tx, penggajianId);
   const akun = [...new Set(baris.filter((b) => !b.debit.isZero() || !b.kredit.isZero()).map((b) => b.akunId))];
@@ -157,11 +122,6 @@ export async function periksaAkunJurnalPenggajian(tx: Tx, penggajianId: string) 
   await pastikanAkunMilik(tx, akun, g.perusahaanId);
 }
 
-/**
- * Dimensi proyek jurnal gaji atau honor. Honor Event selalu dibukukan di DPRO (keputusan user sesudah tahap 2 no. 1),
- * tanpa jurnal antar perusahaan; proyek perusahaan lain hanya disimpan sebagai rujukan di dokumen (Penggajian.proyekId),
- * jadi jurnal hanya bertanda proyek bila proyeknya milik perusahaan dokumen.
- */
 async function proyekJurnal(tx: Tx, g: { proyekId: string | null; perusahaanId: string }) {
   if (!g.proyekId) return null;
   const p = await tx.proyek.findUnique({ where: { id: g.proyekId }, select: { perusahaanId: true } });
@@ -176,7 +136,6 @@ export async function catatJurnalPenggajian(tx: Tx, penggajianId: string, opsi: 
     g.jenis === "HONOR_EVENT" ? `Honor Event ${g.nomor}${g.keterangan ? `: ${g.keterangan}` : ""}` : `Penggajian ${g.bulan}${g.keterangan ? `: ${g.keterangan}` : ""}`,
     "PENGGAJIAN",
     baris,
-    // jurnal gaji selalu milik perusahaan penggajian (D1 §4.1), apa pun isi opsi
     { tanggal: g.tanggal, proyekId: await proyekJurnal(tx, g), ...opsi, perusahaanId: g.perusahaanId },
   );
   if (jurnal) {
@@ -185,12 +144,10 @@ export async function catatJurnalPenggajian(tx: Tx, penggajianId: string, opsi: 
   return jurnal;
 }
 
-/** Bagian honor yang dilunasi lewat kas: baris crew lepas (karyawan inhouse dilunasi lewat gaji bulanan). */
 export function nilaiPelunasanHonor(baris: { jenisKaryawan: string | null; diterima: Desimal | number | string }[]): Desimal {
   return jumlahkan(baris.filter((b) => b.jenisKaryawan !== "INHOUSE").map((b) => b.diterima));
 }
 
-/** Jurnal pelunasan Honor Event lewat kas: Dr Hutang Gaji dan Upah / Cr Kas-Bank, bertanda proyek bila proyek milik DPRO. */
 export async function catatJurnalPelunasanHonor(tx: Tx, penggajianId: string, akunKasId: string, tanggal: Date) {
   const g = await tx.penggajian.findUniqueOrThrow({ where: { id: penggajianId }, include: { baris: true } });
   const nilai = nilaiPelunasanHonor(g.baris);
@@ -209,7 +166,6 @@ export async function catatJurnalPelunasanHonor(tx: Tx, penggajianId: string, ak
   );
 }
 
-/** Keterangan log aktivitas untuk satu dokumen Penggajian (dipakai saat dibuat maupun saat disetujui). */
 export function ringkasanPenggajian(g: {
   periode: string;
   totalGajiPokok: Desimal | number | string;
@@ -221,10 +177,6 @@ export function ringkasanPenggajian(g: {
   return `Periode ${g.periode}: ${g.baris.length} karyawan, gaji pokok ${format(g.totalGajiPokok)}, tunjangan ${format(g.totalTunjangan)}, potongan ${format(g.totalPotongan)}, dibayar ${format(g.totalDibayar)}`;
 }
 
-/**
- * Karyawan aktif untuk formulir Proses Gaji, dengan komponen gaji bawaan dari data induk. `perusahaanId` diisi: hanya
- * karyawan perusahaan itu. Kosong: semua (perilaku lama).
- */
 export async function daftarKaryawanAktif(klien: Klien = db, perusahaanId?: string | null) {
   return klien.karyawan.findMany({
     where: { status: "AKTIF", ...(perusahaanId ? { perusahaanId } : {}) },

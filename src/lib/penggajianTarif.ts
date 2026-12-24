@@ -5,12 +5,6 @@ import { KUNCI_PARAMETER_PPH, type Lapisan, type TabelPph } from "@/lib/penggaji
 
 type Klien = PrismaClient | Prisma.TransactionClient;
 
-/*
- * Pembaca tabel tarif PPh 21 dari basis data (LapisanTarifPph, ParameterPph21). Versi yang dipakai di tanggal T = baris
- * dengan berlakuMulai <= T yang paling akhir, per tabel atau per kunci parameter. Versi baru dibuat Owner lewat halaman
- * Pengaturan, Tarif PPh 21 (src/lib/aksi/tarifPph.ts). Tabel TarifBpjs tidak dibaca: D'Production tanpa BPJS.
- */
-
 export const TABEL_PPH = ["TER_A", "TER_B", "TER_C", "TER_HARIAN", "PASAL17"] as const;
 
 export async function bacaTabelPph(tanggal: Date, klien: Klien = db): Promise<TabelPph> {
@@ -32,7 +26,6 @@ export async function bacaTabelPph(tanggal: Date, klien: Klien = db): Promise<Ta
   return { terA: tabel.TER_A, terB: tabel.TER_B, terC: tabel.TER_C, terHarian: tabel.TER_HARIAN, pasal17: tabel.PASAL17, param };
 }
 
-/** Hari terakhir bulan "YYYY-MM" (tanggal acuan tarif untuk gaji bulan itu). */
 export function akhirBulan(bulan: string): Date {
   const [t, b] = bulan.split("-").map(Number);
   return new Date(Date.UTC(t, b, 0, 12));

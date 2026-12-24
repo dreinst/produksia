@@ -19,12 +19,6 @@ const dariBaris = (b: BarisGajiSerial): Isian => ({
   bulanTerakhir: b.bulanTerakhir,
 });
 
-/**
- * Baris Proses Gaji berincian. Gaji pokok, tunjangan, upah event inhouse, dan PPh 21 dihitung server
- * (pratinjauGajiBulanan, rumus yang sama dengan saat disimpan); di sini hanya alpa, bonus, kasbon, potongan lain, dan
- * tanda bulan terakhir yang bisa diubah. Alpa = hari kerja kantor tanpa keterangan, diisi SDM dengan alasan (tidak
- * diambil dari rekap event absen). Karyawan yang tidak dibayar bulan ini dihapus barisnya.
- */
 export default function EditorGajiBulanan({ perusahaanId, bulan, barisAwal }: { perusahaanId: string; bulan: string; barisAwal: BarisGajiSerial[] }) {
   const [isian, setIsian] = useState<Isian[]>(barisAwal.map(dariBaris));
   const [hasil, setHasil] = useState<BarisGajiSerial[]>(barisAwal);

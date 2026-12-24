@@ -10,10 +10,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 const rp = (v: { toString(): string } | number) => Number(v.toString()).toLocaleString("id-ID");
 const SUMBER: Record<string, string> = { ABSEN: "dproabsent", FORMULIR: "Formulir", IMPOR: "Impor", VERIFIKASI: "Verifikasi" };
 
-/**
- * Bagian tambahan detail karyawan: status dan log rekening (temuan tinjau T2 no. 4), riwayat kehadiran event dari
- * rekap absen, Honor Event, dan arsip honor lama. Nama proyek milik perusahaan yang tidak bisa diakses disamarkan.
- */
 export default async function PanelKaryawan({ id, pengguna }: { id: string; pengguna: PenggunaSesi }) {
   const k = await db.karyawan.findUniqueOrThrow({
     where: { id },

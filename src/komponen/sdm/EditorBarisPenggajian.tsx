@@ -7,10 +7,6 @@ type Baris = { karyawanId: string; gajiPokok: number; tunjangan: number; potonga
 
 const rupiah = (n: number) => n.toLocaleString("id-ID");
 
-/**
- * Baris Proses Gaji: satu baris per karyawan yang diikutkan, terisi awal dari komponen gaji bawaan
- * data induk (bisa disesuaikan untuk bulan ini). Karyawan yang tidak dibayar bulan ini tinggal dihapus barisnya.
- */
 export default function EditorBarisPenggajian({ daftarKaryawan }: { daftarKaryawan: OpsiKaryawan[] }) {
   const [isian, setIsian] = useState<Baris[]>(
     daftarKaryawan.map((k) => ({ karyawanId: k.id, gajiPokok: k.gajiPokok, tunjangan: k.tunjangan, potongan: 0, keteranganPotongan: "" })),

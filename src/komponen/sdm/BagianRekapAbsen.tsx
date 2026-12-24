@@ -7,7 +7,6 @@ import { formatTanggal } from "@/lib/waktu";
 const rp = (v: { toString(): string } | number) => `Rp ${Number(v.toString()).toLocaleString("id-ID")}`;
 const HARI_DITOLAK = 60;
 
-/** Label status rekap dari dokumen Honor Event yang memakainya. */
 export function statusRekap(g: { nomor: string; statusPersetujuan: string; jurnalPelunasanId: string | null } | null): { teks: string; warna: string } {
   if (!g) return { teks: "Belum diproses", warna: "text-amber-700" };
   if (g.statusPersetujuan === "DRAFT") return { teks: `Draf ${g.nomor}`, warna: "text-slate-600" };
@@ -16,11 +15,6 @@ export function statusRekap(g: { nomor: string; statusPersetujuan: string; jurna
   return { teks: g.jurnalPelunasanId ? `Disetujui dan lunas ${g.nomor}` : `Disetujui ${g.nomor}, belum dibayar`, warna: "text-emerald-700" };
 }
 
-/**
- * Rekap kehadiran dari dproabsent untuk halaman Penggajian. Honor Event selalu dibukukan di DPRO, jadi daftar ini hanya
- * untuk pengguna berakses DPRO dengan lingkup DPRO atau semua (null bila tidak). Proyek milik perusahaan yang tidak bisa
- * diakses pengguna disamarkan. Berisi rekap aktif (versi terbaru) 30 terakhir dan kiriman yang ditolak 409.
- */
 export async function rekapAbsen(lingkup: string | null) {
   if (lingkup && lingkup !== PERUSAHAAN_UTAMA) return null;
   if (!(await bolehAksesPerusahaan(PERUSAHAAN_UTAMA))) return null;

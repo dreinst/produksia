@@ -1,26 +1,9 @@
 import { Prisma } from "@/prisma-klien/client";
 import { D, uang, type Desimal } from "@/lib/uang";
 
-/*
- * Rumus payroll gabungan, murni (tanpa basis data). Tabel tarif masuk sebagai argumen (dibaca dari LapisanTarifPph dan
- * ParameterPph21 oleh src/lib/penggajianTarif.ts), jadi tes unit bisa memakai tabel yang sama dengan produksi atau tabel
- * buatan sendiri. D'Production tidak memotong BPJS (keputusan user 2 Des 2026): tidak ada iuran di rumus, jurnal, maupun
- * slip; kolom BPJS di BarisPenggajian dan tabel TarifBpjs dibiarkan tetapi tidak dipakai.
- * Logika gaji mengikuti UAS SIA (src/lib/inti/penggajian.ts): potongan absen =
- * gaji pokok / hari kerja x alpa, bonus dan upah event ikut bruto, potongan manual mengurangi yang diterima tetapi
- * tidak mengurangi bruto. PPh 21 memakai aturan PP 58/2023 dan PMK 168/2023 (UAS masih metode disetahunkan lama):
- *  - pegawai tetap Januari sampai November (dan bukan bulan terakhir): TER bulanan kategori A, B, C x bruto;
- *  - bulan terakhir (Desember atau berhenti bekerja): PPh setahun Pasal 17 atas PKP, dikurangi PPh yang sudah dipotong;
- *  - pekerja lepas (honor event): rata-rata bruto sehari sampai ambang (Rp2.500.000) memakai TER harian, di atasnya
- *    tarif Pasal 17 x 50% bruto, dihitung per pembayaran tanpa akumulasi.
- * Tanpa NPWP dan tanpa NIK: PPh 20% lebih tinggi (pengali 120%). PPh dibulatkan ke bawah ke rupiah penuh, potongan
- * absen dibulatkan ke rupiah terdekat.
- */
-
 const NOL = D(0);
 const seratus = D(100);
 
-/** Satu lapisan tarif. batasAtas inklusif, null = lapisan terakhir. persen dalam persen (0,25 = 0,25%). */
 export type Lapisan = { batasAtas: Desimal | null; persen: Desimal };
 
 export const KUNCI_PARAMETER_PPH = [
@@ -49,18 +32,14 @@ const bulatBawah = (v: Desimal) => v.toDecimalPlaces(0, Prisma.Decimal.ROUND_DOW
 const bulat = (v: Desimal) => v.toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
 const persenDari = (nilai: Desimal, persen: Desimal) => nilai.mul(persen).div(seratus);
 
-// ---------- PTKP dan kategori TER ----------
-
 type Ptkp = { kawin: boolean; istriDigabung: boolean; tanggungan: number };
 
-/** "TK/0", "K/2", "K/I/1". Kosong atau tidak dikenal dibaca TK/0 (paling tinggi pajaknya, aman bagi pemotong). */
 export function bacaPtkp(status: string | null | undefined): Ptkp {
   const m = /^(TK|K|K\/I)\/([0-3])$/.exec((status ?? "").trim().toUpperCase());
   if (!m) return { kawin: false, istriDigabung: false, tanggungan: 0 };
   return { kawin: m[1] !== "TK", istriDigabung: m[1] === "K/I", tanggungan: Number(m[2]) };
 }
 
-/** PP 58/2023 pasal 4: A = TK/0, TK/1, K/0; B = TK/2, TK/3, K/1, K/2; C = K/3. K/I/n mengikuti K/n. */
 export function kategoriTer(status: string | null | undefined): "A" | "B" | "C" {
   const p = bacaPtkp(status);
   if (!p.kawin) return p.tanggungan <= 1 ? "A" : "B";
@@ -68,7 +47,6 @@ export function kategoriTer(status: string | null | undefined): "A" | "B" | "C" 
   return p.tanggungan === 3 ? "C" : "B";
 }
 
-/** PTKP setahun. */
 export function nilaiPtkp(status: string | null | undefined, param: TabelPph["param"]): Desimal {
   const p = bacaPtkp(status);
   let n = D(param.PTKP_DIRI).plus(D(param.PTKP_TANGGUNGAN).mul(p.tanggungan));
@@ -77,15 +55,11 @@ export function nilaiPtkp(status: string | null | undefined, param: TabelPph["pa
   return n;
 }
 
-// ---------- tarif ----------
-
-/** Persen lapisan pertama yang batas atasnya >= nilai. Galat bila nilai melewati lapisan terakhir yang berbatas. */
 export function persenLapisan(lapisan: Lapisan[], nilai: Desimal): Desimal {
   for (const l of lapisan) if (l.batasAtas === null || nilai.lte(l.batasAtas)) return l.persen;
   throw new Error(`Nilai ${nilai.toFixed(0)} di luar tabel tarif`);
 }
 
-/** Tarif progresif Pasal 17 atas PKP (batasAtas kumulatif). */
 export function pajakProgresif(pkp: Desimal, lapisan: Lapisan[]): Desimal {
   let pajak = NOL;
   let bawah = NOL;
@@ -103,7 +77,6 @@ const pengali = (tanpaNpwp: boolean, tabel: TabelPph) => (tanpaNpwp ? D(tabel.pa
 
 export type HasilTer = { pph21: Desimal; persen: Desimal; kategori: "A" | "B" | "C" };
 
-/** PPh 21 TER bulanan = tarif kategori x bruto sebulan. */
 export function pph21TerBulanan(bruto: Desimal, status: string | null | undefined, tabel: TabelPph, tanpaNpwp = false): HasilTer {
   const kategori = kategoriTer(status);
   const lapisan = kategori === "A" ? tabel.terA : kategori === "B" ? tabel.terB : tabel.terC;
@@ -112,14 +85,10 @@ export function pph21TerBulanan(bruto: Desimal, status: string | null | undefine
 }
 
 export type InputTahunan = {
-  /** Bruto Januari sampai bulan ini (termasuk bulan ini) */
   brutoSetahun: Desimal;
-  /** Iuran pensiun (JHT, JP) yang dibayar karyawan Januari sampai bulan ini; selalu 0 di D'Production (tanpa BPJS) */
   iuranPensiunSetahun: Desimal;
-  /** Jumlah bulan bekerja di tahun ini (untuk batas biaya jabatan) */
   jumlahBulan: number;
   status: string | null | undefined;
-  /** PPh 21 yang sudah dipotong Januari sampai bulan sebelumnya */
   sudahDipotong: Desimal;
   tanpaNpwp?: boolean;
 };
@@ -130,11 +99,9 @@ export type HasilTahunan = {
   ptkp: Desimal;
   pkp: Desimal;
   pphSetahun: Desimal;
-  /** PPh setahun dikurangi yang sudah dipotong; negatif = lebih potong yang dikembalikan */
   pph21: Desimal;
 };
 
-/** Masa pajak terakhir: PPh setahun Pasal 17 atas PKP (dibulatkan ke bawah ribuan), dikurangi yang sudah dipotong. */
 export function pph21Tahunan(input: InputTahunan, tabel: TabelPph): HasilTahunan {
   const { param } = tabel;
   const maksBj = D(param.BIAYA_JABATAN_MAKS_BULAN).mul(Math.max(1, input.jumlahBulan));
@@ -149,10 +116,6 @@ export function pph21Tahunan(input: InputTahunan, tabel: TabelPph): HasilTahunan
 
 export type HasilLepas = { pph21: Desimal; metode: "TER_HARIAN" | "PASAL17_50"; rataHarian: Desimal; persen: Desimal | null };
 
-/**
- * Pekerja lepas (PMK 168/2023 pasal 16): rata-rata bruto sehari = bruto / hari. Sampai ambang: TER harian x bruto.
- * Di atas ambang: tarif Pasal 17 atas 50% bruto pembayaran ini (tanpa akumulasi).
- */
 export function pph21Lepas(bruto: Desimal, hari: number, tabel: TabelPph, tanpaNpwp = false): HasilLepas {
   const h = Math.max(1, Math.trunc(hari) || 1);
   const rataHarian = bruto.div(h);
@@ -164,8 +127,6 @@ export function pph21Lepas(bruto: Desimal, hari: number, tabel: TabelPph, tanpaN
   const dpp = persenDari(bruto, tabel.param.DPP_LEPAS_PERSEN);
   return { metode: "PASAL17_50", rataHarian, persen: null, pph21: bulatBawah(persenDari(pajakProgresif(dpp, tabel.pasal17), kali100)) };
 }
-
-// ---------- gaji bulanan ----------
 
 export type RiwayatTahunIni = { bruto: Desimal; pph21: Desimal; iuranPensiun: Desimal; jumlahBulan: number };
 
@@ -182,9 +143,7 @@ export type InputGajiBulanan = {
   potonganLain: Desimal;
   statusPtkp: string | null | undefined;
   tanpaNpwp: boolean;
-  /** Desember atau bulan terakhir bekerja: PPh dihitung setahun */
   bulanTerakhir: boolean;
-  /** Gaji Januari sampai bulan sebelumnya di tahun yang sama (dokumen disetujui dan tidak dibatalkan) */
   riwayat: RiwayatTahunIni;
 };
 
@@ -206,7 +165,6 @@ export type HasilGajiBulanan = {
   tahunan: HasilTahunan | null;
   kasbon: Desimal;
   potonganLain: Desimal;
-  /** pph21 + kasbon + potongan lain */
   potongan: Desimal;
   diterima: Desimal;
 };
@@ -273,15 +231,9 @@ export function hitungGajiBulanan(input: InputGajiBulanan, tabel: TabelPph): Has
   };
 }
 
-// ---------- honor event ----------
-
 export type InputHonor = { upah: Desimal; hari: number; jenis: "INHOUSE" | "FREELANCE"; tanpaNpwp: boolean; kasbon: Desimal };
 export type HasilHonor = { bruto: Desimal; pph21: Desimal; metodePph: string; rataHarian: Desimal | null; kasbon: Desimal; diterima: Desimal };
 
-/**
- * Honor satu orang di satu dokumen Honor Event. Crew lepas: PPh 21 pekerja lepas dipotong di sini. Karyawan INHOUSE:
- * PPh 0 di sini, karena upah eventnya dibayar dan dipajaki bersama gaji bulanan (penghasilan tidak teratur).
- */
 export function hitungHonor(input: InputHonor, tabel: TabelPph): HasilHonor {
   const bruto = uang(input.upah);
   const kasbon = uang(input.kasbon);

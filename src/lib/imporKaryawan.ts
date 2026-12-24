@@ -5,17 +5,6 @@ import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
 import { uang, type Desimal } from "@/lib/uang";
 import { catatPerubahanRekening } from "@/lib/rekening";
 
-/*
- * Impor karyawan dari CSV atau XLSX (brief integrasi, keputusan 6: staf tetap kantor tidak punya sumber data lain).
- * Alurnya pratinjau dulu (galat per baris), lalu simpan sekaligus dalam satu transaksi; bila ada satu baris bergalat,
- * tidak ada yang disimpan. Kode yang sudah ada diperbarui, kode baru dibuat. Karyawan yang tertaut ke dproabsent
- * (absenUserId) tidak boleh diubah lewat impor karena nama, HP, dan rekeningnya milik dproabsent.
- *
- * Gaji (keputusan user sesudah tahap 2 no. 2): impor hanya boleh mengisi gaji AWAL karyawan baru, dan itu dicatat
- * sebagai versi Komponen Gaji pertama yang menunggu persetujuan Owner (kolom Karyawan.gajiPokok baru terisi setelah
- * disetujui). Gaji karyawan lama yang berbeda dari berkas ditolak; ubah lewat halaman Komponen Gaji.
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export const KOLOM_IMPOR = [
@@ -41,7 +30,6 @@ type KunciKolom = (typeof KOLOM_IMPOR)[number]["kunci"];
 
 export const BATAS_BARIS_IMPOR = 1000;
 
-/** Lembar templat: kepala kolom, satu baris contoh, dan baris petunjuk nilai. */
 export function lembarTemplat(): Lembar {
   return [
     KOLOM_IMPOR.map((k) => k.label),
@@ -78,16 +66,11 @@ export type DataBarisImpor = {
 };
 
 export type HasilPeriksaImpor = { galatBerkas: string | null; peringatan?: string | null; baris: HasilBarisImpor[] };
-/** Kode baru: semua kolom (kosong = bawaan). Kode lama: hanya kolom yang ada di berkas dan selnya terisi. */
 export type HasilBarisImpor = { nomor: number; kode: string; nama: string; aksi: "BARU" | "UBAH"; galat: string[]; data: (Pick<DataBarisImpor, "kode" | "nama"> & Partial<DataBarisImpor>) | null };
 
 const normalKepala = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const PETA_KEPALA = new Map<string, KunciKolom>(KOLOM_IMPOR.flatMap((k) => [[normalKepala(k.kunci), k.kunci] as const, [normalKepala(k.label), k.kunci] as const]));
 
-/**
- * Memeriksa semua baris lembar (baris pertama = kepala kolom, urutan bebas, nama kolom templat atau kunci). Tidak
- * menulis apa pun. `bolehPerusahaan` menyaring perusahaan yang boleh diakses pengguna (null = semua).
- */
 export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPerusahaan: ReadonlySet<string> | null): Promise<HasilPeriksaImpor> {
   const [kepala, ...isi] = lembar;
   if (!kepala || kepala.every((k) => !k.trim())) return { galatBerkas: "Berkas kosong atau baris pertama bukan kepala kolom", baris: [] };
@@ -111,7 +94,6 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
     klien.departemen.findMany({ select: { id: true, nama: true } }),
     klien.karyawan.findMany({ where: { kode: { in: kodeFile } }, select: { id: true, kode: true, absenUserId: true, perusahaanId: true, gajiPokok: true, tunjangan: true } }),
   ]);
-  // Perusahaan penggajian per karyawan lama: penjaga ganti pemilik sama dengan formulir data induk (temuan tinjau T1 no. 3)
   const perusahaanGaji = new Map<string, Set<string>>();
   for (const g of await klien.barisPenggajian.findMany({ where: { karyawanId: { in: adaKaryawan.map((k) => k.id) } }, distinct: ["karyawanId", "penggajianId"], select: { karyawanId: true, penggajian: { select: { perusahaanId: true } } } })) {
     perusahaanGaji.set(g.karyawanId, (perusahaanGaji.get(g.karyawanId) ?? new Set()).add(g.penggajian.perusahaanId));
@@ -150,7 +132,6 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
     if (statusTeks !== "AKTIF" && statusTeks !== "NONAKTIF") galat.push(`Status "${statusTeks}" harus AKTIF atau NONAKTIF`);
 
     const kodePt = ambil(sel, "perusahaan").toUpperCase();
-    // kode lama tanpa isian perusahaan: pemilik tetap
     const ptLama = lama ? perusahaan.find((p) => p.id === lama.perusahaanId) : undefined;
     const pt = kodePt ? perusahaanPerKode.get(kodePt) : (ptLama ?? utama);
     if (lama && bolehPerusahaan && !bolehPerusahaan.has(lama.perusahaanId)) galat.push(`${kode} milik perusahaan yang tidak bisa Anda akses`);
@@ -213,13 +194,12 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
       gajiPokok,
       tunjangan,
     };
-    // Kode lama: kolom yang tidak ada di berkas atau selnya kosong tidak menimpa data lama (temuan tinjau T1 no. 2)
     const KOLOM_KE_DATA: Record<string, (keyof DataBarisImpor)[]> = { perusahaan: ["perusahaanId"], departemen: ["departemenId"] };
     const isi = lama
       ? (Object.fromEntries(
           Object.entries(data).filter(([k]) => {
             if (k === "kode" || k === "nama") return true;
-            if (k === "gajiPokok" || k === "tunjangan") return false; // gaji karyawan lama hanya lewat Komponen Gaji
+            if (k === "gajiPokok" || k === "tunjangan") return false;
             const kolom = Object.entries(KOLOM_KE_DATA).find(([, d]) => d.includes(k as keyof DataBarisImpor))?.[0] ?? k;
             return indeks.has(kolom as KunciKolom) && ambil(sel, kolom as KunciKolom) !== "";
           }),
@@ -230,11 +210,6 @@ export async function periksaImporKaryawan(klien: Klien, lembar: Lembar, bolehPe
   return { galatBerkas: null, peringatan: tidakDikenal.length ? `Kolom tidak dikenal diabaikan: ${tidakDikenal.join(", ")}` : null, baris: hasil };
 }
 
-/**
- * Menyimpan baris yang sudah lolos periksaImporKaryawan (dipanggil di dalam transaksi). Karyawan baru bergaji dibuat
- * dengan gaji 0 plus satu versi Komponen Gaji MENUNGGU ("Gaji awal dari impor"), berlaku mulai bulan bergabung (atau
- * bulan ini). Mengembalikan jumlah baru, ubah, dan versi gaji yang diajukan.
- */
 export async function simpanImporKaryawan(
   tx: Prisma.TransactionClient,
   baris: HasilBarisImpor[],
@@ -248,7 +223,6 @@ export async function simpanImporKaryawan(
     const { kode, gajiPokok, tunjangan, ...isi } = b.data;
     const lama = await tx.karyawan.findUnique({ where: { kode }, select: { id: true, absenUserId: true, perusahaanId: true, bankRekening: true, bankNama: true, bankAtasNama: true } });
     if (lama?.absenUserId != null) throw new Error(`${kode} adalah crew dproabsent; ubah datanya di aplikasi absen`);
-    // perubahan rekening lewat impor dicatat dan perlu verifikasi SDM (temuan tinjau T2 no. 4)
     if (lama) {
       const tanda = await catatPerubahanRekening(tx, { karyawanId: lama.id, lama, baru: isi, sumber: "IMPOR", pengguna: pengaju });
       await tx.karyawan.update({ where: { id: lama.id }, data: { ...isi, ...tanda } });

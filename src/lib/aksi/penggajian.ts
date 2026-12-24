@@ -19,13 +19,6 @@ import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma } from "@/prisma-klien/client";
 
-/*
- * Aksi payroll gabungan: gaji bulanan berincian (PPh 21 tanpa BPJS, kasbon, potongan absen, upah event inhouse), Honor
- * Event per proyek dari rekap absen, pelunasan honor lewat kas, dan komponen gaji berversi yang disetujui Owner.
- * Semua angka dihitung ulang di server (src/lib/penggajianSiapkan.ts); isian klien hanya alpa (dengan alasan), bonus, kasbon,
- * potongan lain, bulan terakhir (gaji) serta hari kerja dan kasbon (honor).
- */
-
 const NOL = D(0);
 
 function bacaJson<T>(dataFormulir: FormData, nama: string, label: string): T[] {
@@ -81,7 +74,6 @@ function dataBarisGaji(b: BarisGajiSiap) {
     pph21: h.pph21,
     metodePph: h.metodePph,
     bulanTerakhir: h.metodePph === "PASAL17_TAHUNAN",
-    // kolom BPJS dibiarkan bawaan 0: D'Production tanpa BPJS
     kasbon: h.kasbon,
     potonganLain: h.potonganLain,
     komponenGajiId: b.komponenGajiId,
@@ -109,13 +101,6 @@ async function catatLogBuat(tx: Prisma.TransactionClient, pengguna: PenggunaSesi
   });
 }
 
-// ---------- gaji bulanan berincian ----------
-
-/**
- * Proses gaji bulanan berincian (formulir baru, isian `hitung=1`). Satu dokumen per perusahaan per bulan. Honor event
- * karyawan inhouse yang sudah disetujui ikut dilunasi di sini (ditandai lunasLewatGajiId saat draf dibuat, supaya
- * tidak terpakai dua kali).
- */
 export async function buatGajiBulananBerincian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
   const bulan = String(dataFormulir.get("periode") ?? "").trim();
@@ -138,7 +123,6 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
     await pastikanTahunTerbuka(tx, tanggal);
     await kunciKaryawan(tx, isian.map((i) => String(i.karyawanId)));
     const { baris } = await siapkanGajiBulanan(tx, perusahaanId, bulan, isian.map((i) => ({ ...i, karyawanId: String(i.karyawanId) })));
-    // gaji bulanan dibayar dari kas saat jurnalnya dicatat; rekening yang berubah wajib diverifikasi dulu (T2 no. 4)
     await pastikanRekeningTerverifikasi(tx, baris.map((b) => b.karyawan.id), `Gaji ${bulan}`);
     const dataBaris = baris.map(dataBarisGaji);
     const tot = totalDari(dataBaris);
@@ -168,7 +152,6 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
     }
     await periksaAkunJurnalPenggajian(tx, g.id);
     if (!perluPersetujuan) await catatJurnalPenggajian(tx, g.id);
-    // alpa dan alasannya ikut tercatat di log (keputusan user atas temuan tinjau T2 no. 1)
     const alpaLog = baris.filter((b) => b.hasil.alpa > 0).map((b) => `${b.karyawan.kode} ${b.hasil.alpa} hari (${b.catatanAlpa})`);
     await catatLogBuat(
       tx,
@@ -184,11 +167,9 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
   redirect("/sdm/penggajian");
 }
 
-/** Pratinjau baris gaji untuk formulir (angka sama dengan yang akan disimpan). Nilai dikirim sebagai teks. */
 export async function pratinjauGajiBulanan(perusahaanId: string, bulan: string, isian: IsianGaji[]) {
   await wajibHakAksi("penggajian.buat");
   try {
-    // perusahaan di luar AksesPerusahaan pengguna = tidak ditemukan (temuan tinjau T1 no. 1)
     await pastikanTerakses({ perusahaanId: String(perusahaanId ?? "") }, "Perusahaan tidak ditemukan");
     const { baris, peringatan } = await siapkanGajiBulanan(db, perusahaanId, bulan, isian);
     return { ok: true as const, peringatan, baris: baris.map(serialGaji) };
@@ -230,19 +211,11 @@ function serialGaji(b: BarisGajiSiap) {
   };
 }
 
-// ---------- Honor Event ----------
-
-/** Nomor urut honor berikutnya untuk proyek (1, 2, ...), dihitung dari dokumen honor yang tidak dibatalkan. */
 async function honorKeBerikutnya(tx: Prisma.TransactionClient, proyekId: string) {
   const terakhir = await tx.penggajian.aggregate({ where: { jenis: "HONOR_EVENT", proyekId, batalKe: 0 }, _max: { honorKe: true } });
   return (terakhir._max.honorKe ?? 0) + 1;
 }
 
-/**
- * Honor Event: satu dokumen per proyek, baris dari rekap kehadiran absen yang belum dipakai. Jurnal (saat disetujui)
- * Dr 5-1200 bertanda proyek / Cr Hutang PPh 21 / Cr 1-1700 kasbon / Cr Hutang Gaji dan Upah. Tanggal dokumen = tanggal
- * pengakuan (bulan event), jadi upah event karyawan inhouse diakui di bulan event walau dibayar lewat gaji.
- */
 export async function buatHonorEvent(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
   const proyekId = String(dataFormulir.get("proyekId") ?? "");
@@ -258,16 +231,13 @@ export async function buatHonorEvent(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
-    // karyawan honor baru diketahui dari rekap: kunci dulu, lalu hitung ulang supaya saldo kasbon dibaca sesudah kunci
     await kunciKaryawan(tx, (await siapkanHonorEvent(tx, proyekId, isian, undefined, tanggal)).baris.flatMap((b) => (b.karyawan ? [b.karyawan.id] : [])));
     const siap = await siapkanHonorEvent(tx, proyekId, isian, undefined, tanggal);
     if (!siap.rekap.length) throw new Error("Tidak ada rekap absen baru untuk proyek ini");
     if (siap.peringatan.length) throw new Error(siap.peringatan.join("; "));
-    // temuan tinjau T2 no. 6: honor diakui di bulan selesainya acara, bukan bulan bebas pilihan petugas
     const bulanDok = tanggal.toISOString().slice(0, 7);
     if (siap.bulanAcara && bulanDok !== siap.bulanAcara) throw new Error(`Tanggal Honor Event harus di bulan selesainya acara (${siap.bulanAcara})`);
     const rekapIds = siap.rekap.map((r) => r.id);
-    // kunci baris rekap supaya dua petugas tidak memakai rekap yang sama bersamaan
     await tx.$queryRaw`SELECT 1 FROM "RekapKehadiranMasuk" WHERE "id" = ANY(${rekapIds}) FOR UPDATE`;
     const dataBaris = siap.baris.map((b) => ({
       karyawanId: b.karyawan!.id,
@@ -296,7 +266,6 @@ export async function buatHonorEvent(dataFormulir: FormData) {
         honorKe: await honorKeBerikutnya(tx, proyekId),
         periode: `HONOR@${nomor}`,
         bulan: tanggal.toISOString().slice(0, 7),
-        // honor selalu di DPRO (keputusan user sesudah tahap 2 no. 1); proyek perusahaan lain hanya rujukan
         perusahaanId: PERUSAHAAN_UTAMA,
         tanggal,
         akunKasId,
@@ -322,10 +291,6 @@ export async function buatHonorEvent(dataFormulir: FormData) {
   redirect("/sdm/penggajian");
 }
 
-/**
- * Syarat membuat Honor Event: honor dibukukan di DPRO, jadi pengguna harus berakses ke DPRO dan ke perusahaan pemilik
- * proyek, dan lingkup aktif harus DPRO atau semua perusahaan.
- */
 async function pastikanHonorBoleh(pengguna: { id: string }, proyekId: string) {
   const proyek = await pastikanTerakses(await db.proyek.findUnique({ where: { id: String(proyekId ?? "") }, select: { perusahaanId: true, kode: true } }), "Proyek tidak ditemukan", pengguna);
   if (!(await bolehAksesPerusahaan(PERUSAHAAN_UTAMA, pengguna))) throw new Error("Honor Event dibukukan di DPRO; Anda tidak punya akses ke DPRO");
@@ -334,7 +299,6 @@ async function pastikanHonorBoleh(pengguna: { id: string }, proyekId: string) {
   return proyek;
 }
 
-/** Pratinjau baris Honor Event (angka sama dengan saat disimpan). */
 export async function pratinjauHonorEvent(proyekId: string, isian: IsianHonor[], tanggal?: string) {
   const pengguna = await wajibHakAksi("penggajian.buat");
   try {
@@ -371,7 +335,6 @@ function serialHonor(b: Awaited<ReturnType<typeof siapkanHonorEvent>>["baris"][n
   };
 }
 
-/** Pelunasan Honor Event lewat kas: bagian crew lepas (yang diterima) dibayar dari akun kas yang dipilih. */
 export async function lunasiHonorEvent(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
   const id = String(dataFormulir.get("id") ?? "");
@@ -401,9 +364,6 @@ export async function lunasiHonorEvent(dataFormulir: FormData) {
   redirect(`/sdm/penggajian/${id}`);
 }
 
-// ---------- komponen gaji berversi ----------
-
-/** Ajukan satu versi komponen gaji karyawan inhouse. Berlaku setelah disetujui Owner. */
 export async function ajukanKomponenGaji(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
   const karyawanId = String(dataFormulir.get("karyawanId") ?? "");
@@ -432,7 +392,6 @@ export async function ajukanKomponenGaji(dataFormulir: FormData) {
       tunjKeluarga: angka("tunjKeluarga"),
       tunjLain: angka("tunjLain"),
       hariKerja,
-      // D'Production tanpa BPJS: kolom ikutBpjs* tidak dipakai lagi
       ikutBpjsKesehatan: false,
       ikutBpjsTk: false,
       alasan,
@@ -445,10 +404,6 @@ export async function ajukanKomponenGaji(dataFormulir: FormData) {
   redirect("/sdm/komponen-gaji");
 }
 
-/**
- * Setujui atau tolak satu pengajuan komponen gaji. Hanya Owner (PEMILIK) atau SUPERADMIN, dan bukan pengajunya.
- * Setelah disetujui, Karyawan.gajiPokok dan tunjangan diperbarui ke versi yang berlaku bulan ini.
- */
 export async function putuskanKomponenGaji(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.setujui");
   if (pengguna.peran !== "PEMILIK" && pengguna.peran !== "SUPERADMIN") throw new Error("Komponen gaji hanya bisa diputuskan Owner");
@@ -474,15 +429,12 @@ export async function putuskanKomponenGaji(dataFormulir: FormData) {
   redirect("/sdm/komponen-gaji");
 }
 
-/** Salin versi komponen gaji yang berlaku bulan ini ke Karyawan.gajiPokok dan tunjangan (tampilan data induk). */
 async function segarkanGajiKaryawan(tx: Prisma.TransactionClient, karyawanId: string) {
   const bulanIni = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
   const v = await tx.komponenGaji.findFirst({ where: { karyawanId, status: "DISETUJUI", berlakuMulai: { lte: bulanIni } }, orderBy: [{ berlakuMulai: "desc" }, { diputuskanPada: "desc" }] });
   if (!v) return;
   await tx.karyawan.update({ where: { id: karyawanId }, data: { gajiPokok: v.gajiPokok, tunjangan: D(v.tunjJabatan).plus(v.tunjKeluarga).plus(v.tunjLain) } });
 }
-
-// ---------- varian <FormulirAksi> ----------
 
 export async function buatGajiBulananFormulir(_s: StatusFormulir, f: FormData) {
   return jalankanFormulir(() => buatGajiBulananBerincian(f));

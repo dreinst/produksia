@@ -8,7 +8,6 @@ import { periksaImporKaryawan, simpanImporKaryawan } from "@/lib/imporKaryawan";
 import { aksesPerusahaan } from "@/lib/perusahaan";
 import { catatAktivitas } from "@/lib/log";
 
-/** Ringkasan per baris untuk pratinjau; isi baris (NIK, rekening) sengaja tidak dikirim balik ke peramban. */
 export type BarisPratinjauImpor = { nomor: number; kode: string; nama: string; aksi: "BARU" | "UBAH"; galat: string[] };
 export type StatusImporKaryawan = {
   galat?: string | null;
@@ -18,7 +17,6 @@ export type StatusImporKaryawan = {
   tersimpan?: { baru: number; ubah: number; gajiDiajukan?: number } | null;
 };
 
-/** revalidatePath di luar permintaan Next (skrip uji) melempar galat; data sudah tersimpan, jadi galat itu diabaikan. */
 function segarkanDaftar() {
   try {
     revalidatePath("/data-induk/karyawan");
@@ -27,10 +25,6 @@ function segarkanDaftar() {
   }
 }
 
-/**
- * Satu aksi untuk dua tombol: langkah=pratinjau hanya memeriksa, langkah=simpan memeriksa ulang lalu menyimpan
- * semuanya dalam satu transaksi. Berkas yang sama dikirim ulang saat simpan, jadi tidak ada keadaan sementara di server.
- */
 export async function imporKaryawanFormulir(_sebelumnya: StatusImporKaryawan, dataFormulir: FormData): Promise<StatusImporKaryawan> {
   try {
     const pengguna = await wajibHakAksi("sdm.tulis");
