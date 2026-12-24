@@ -9,11 +9,6 @@ import { pastikanAkunRinci, terapkanBaganAkunStandar } from "@/lib/baganAkun";
 import { terapkanDataFlagship } from "@/lib/flagshipStandar";
 import { terapkanKategoriAnggaranBawaan } from "@/lib/kategoriAnggaran";
 
-/**
- * Pemetaan akun (standar dan tambahan) berlaku untuk semua perusahaan, jadi hanya akun bersama yang boleh dipilih.
- * Akun milik satu perusahaan akan ditolak catatJurnal saat dipakai dokumen perusahaan lain (KONTRAK-TAMBAHAN P19,
- * pasangan aturan ganti pemilik akun di dataInduk.ts).
- */
 async function pastikanAkunPemetaanBersama(daftarAkunId: string[]): Promise<void> {
   const ids = [...new Set(daftarAkunId.filter(Boolean))];
   if (ids.length === 0) return;
@@ -43,7 +38,6 @@ export async function simpanPemetaanAkun(dataFormulir: FormData) {
   }
   const opsional = { bebanJasaId, barangBelumDitagihId, selisihPersediaanId, barangTerkirimId, uangMukaPelangganId, labaDitahanId, diskonPenjualanId, selisihKursId };
   await pastikanAkunRinci(db, [piutangUsahaId, persediaanId, hppId, pendapatanPenjualanId, utangUsahaId, ...Object.values(opsional).filter((v): v is string => Boolean(v))]);
-  // Pendapatan Lain-lain adalah KELOMPOK akun pendapatan (seluruh keturunannya dikecualikan dari omzet)
   if (pendapatanLainId) {
     const a = await db.akun.findUnique({ where: { id: pendapatanLainId } });
     if (!a || a.jenis !== "PENDAPATAN") throw new Error("Pendapatan Lain-lain harus akun jenis Pendapatan");
@@ -59,23 +53,14 @@ export async function simpanPemetaanAkun(dataFormulir: FormData) {
   revalidatePath("/pengaturan/pemetaan-akun");
 }
 
-// ---------- Varian untuk <FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
-
 export async function simpanPemetaanAkunFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => simpanPemetaanAkun(dataFormulir));
 }
 
-// ---------- Bagan Akun Standar EO/WO ----------
-
-/**
- * Membuat akun standar yang belum ada (idempoten), pemetaan akun bila belum diatur, plus data induk flagship (jasa
- * tiket/sponsor/booth, Pelanggan Umum), lalu kategori anggaran proyek bawaan dan pemetaan akunnya (D5 §8 no. 23).
- */
 export async function terapkanBaganAkun() {
   await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const hasil = await terapkanBaganAkunStandar(db);
   await terapkanDataFlagship(db);
-  // akun standar yang baru dibuat tetap dipetakan walaupun kategori bawaannya sudah ada (tinjauan P36 S1)
   await terapkanKategoriAnggaranBawaan(db, { akunBaru: hasil.idDibuat });
   revalidatePath("/pengaturan/kategori-anggaran");
   revalidatePath("/pengaturan/bagan-akun");
@@ -92,9 +77,6 @@ export async function terapkanBaganAkunFormulir(): Promise<StatusFormulir> {
   });
 }
 
-// ---------- Pengaturan umum (semua perusahaan) ----------
-
-/** Kosong = mengikuti tahun kalender. */
 function bacaTahunBuku(nilai: string): number | null {
   if (!nilai) return null;
   const tahun = Number(nilai);
@@ -102,7 +84,6 @@ function bacaTahunBuku(nilai: string): number | null {
   return tahun;
 }
 
-/** Ganti tahun buku yang dibuka (dipakai dari kartu perusahaan di sidebar). */
 export async function gantiTahunBuku(dataFormulir: FormData) {
   await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const tahunBuku = bacaTahunBuku(String(dataFormulir.get("tahunBuku") ?? "").trim());
@@ -114,15 +95,9 @@ export async function gantiTahunBukuFormulir(_sebelumnya: StatusFormulir, dataFo
   return jalankanFormulir(() => gantiTahunBuku(dataFormulir));
 }
 
-/**
- * Pengaturan umum yang berlaku untuk semua perusahaan (D1 §6.2): tahun buku dan alur persetujuan, keduanya hanya di
- * baris "default". Menggantikan simpanPengaturanPerusahaan lama; nama, pajak, dan akun pajak tiap perusahaan
- * (termasuk utama, baris "default") disimpan lewat ubahPerusahaan di aksi/perusahaan.ts.
- */
 export async function simpanPengaturanUmum(dataFormulir: FormData) {
   await wajibAksesPenuh(await wajibHakAksi("pengaturan.tulis"));
   const tahunBuku = bacaTahunBuku(String(dataFormulir.get("tahunBuku") ?? "").trim());
-  // Alur persetujuan maker-checker: dimatikan berarti dokumen langsung dibukukan tanpa pemeriksa
   const wajibPersetujuan = dataFormulir.get("wajibPersetujuan") === "on";
   await db.pengaturanPerusahaan.upsert({
     where: { id: "default" },
@@ -137,8 +112,6 @@ export async function simpanPengaturanUmum(dataFormulir: FormData) {
 export async function simpanPengaturanUmumFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => simpanPengaturanUmum(dataFormulir));
 }
-
-// ---------- Pemetaan akun tambahan (peran buatan pengguna, mis. Prive) ----------
 
 function bacaKunci(label: string): string {
   return label

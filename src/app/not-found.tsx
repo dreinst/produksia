@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-/** Dirender tanpa kerangka aplikasi (bisa terjadi sebelum masuk), jadi dibuat mandiri & terpusat. */
 export default function HalamanTidakDitemukan() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">

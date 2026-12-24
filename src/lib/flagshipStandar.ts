@@ -1,11 +1,6 @@
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 
-/*
- * Data induk standar program flagship (tiket, sponsor, tenant) + "Pelanggan Umum" untuk rekap tiket ritel.
- * Idempoten: hanya membuat yang kodenya belum ada; harga jual dibiarkan 0 supaya diisi pemilik.
- * Diterapkan bersama Bagan Akun Standar (seed, skrip siapkan-produksi, tombol Terapkan di Pengaturan).
- */
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export const PELANGGAN_UMUM = { kode: "PLG-UMUM", nama: "Pelanggan Umum (tiket & ritel)" } as const;
@@ -33,8 +28,7 @@ export async function terapkanDataFlagship(klien: Klien = db): Promise<HasilFlag
   for (const j of JASA_FLAGSHIP_STANDAR) {
     if (await klien.barang.findUnique({ where: { kode: j.kode } })) continue;
     const akun = await klien.akun.findUnique({ where: { kode: j.akunPendapatan } });
-    if (!akun) continue; // bagan akun standar belum diterapkan
-    // jasa flagship generik dipakai bersama semua perusahaan (perusahaanId null, D1 §8.2 dan DESAIN.md M-6)
+    if (!akun) continue;
     await klien.barang.create({ data: { kode: j.kode, nama: j.nama, jenis: "JASA", satuan: j.satuan, hargaBeli: 0, hargaJual: 0, kelompokId: kelompok.id, akunPendapatanId: akun.id, perusahaanId: null } });
     hasil.jasaDibuat++;
   }

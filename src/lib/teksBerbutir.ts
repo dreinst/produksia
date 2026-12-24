@@ -1,13 +1,6 @@
-/*
- * Teks berbutir untuk deskripsi baris, catatan, dan syarat dokumen penjualan (D2 §6.3). Dipakai tata letak cetak
- * (D3) dan tampilan layar. Berkas ini murni tanpa impor, jadi aman untuk komponen klien. Hasilnya struktur data,
- * bukan HTML, sehingga teks pengguna tidak pernah dirender sebagai markup.
- */
-
 export type PotonganTeks = { teks: string; tebal: boolean };
 export type BarisTeks = { jenis: "paragraf" | "butir" | "subbutir"; isi: PotonganTeks[] };
 
-/** Memecah "a **b** c" menjadi potongan biasa dan tebal. `**x**` dicari tidak serakah; `**` tanpa pasangan tetap teks. */
 function uraiTebal(teks: string): PotonganTeks[] {
   const hasil: PotonganTeks[] = [];
   const pola = /\*\*(.+?)\*\*/g;
@@ -22,14 +15,6 @@ function uraiTebal(teks: string): PotonganTeks[] {
   return hasil;
 }
 
-/**
- * Aturan per baris (baris kosong dibuang, tiap baris dipangkas):
- * - awalan `**-` = sub-butir yang seluruh isinya tebal (penutup `**` di akhir dibuang);
- * - awalan `--` = sub-butir;
- * - awalan `-` atau `•` = butir;
- * - selain itu paragraf.
- * Di dalam isi, `**x**` menjadi potongan tebal, juga di sub-butir `-- **x**` (beda yang disengaja dengan HKA).
- */
 export function uraiTeksBerbutir(teks: string | null | undefined): BarisTeks[] {
   if (!teks) return [];
   const hasil: BarisTeks[] = [];
