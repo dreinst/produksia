@@ -49,7 +49,7 @@ export function katalog(aktif: string): Catatan[] {
   for (const [n, { kata: [a, b, d], arti, sql, titik }] of Object.entries(NILAI)) {
     if (n === "biayaAkrual" || n === "labaAkrual") continue;
     const kini = n === "nilaiStok", W1 = kini ? "" : " november 2026", kini1: W = titik ? [KINI, KINI] : TB, hub = n === "piutang" || n === "utang", pasangan = (id: string | null = U) => [sql(OKT, id), sql(NOV, id)];
-    c(`${n}: berapa`, arti, kini ? [sql(kini1, U), sql(kini1, "smara"), sql(kini1, null)] : [sql(NOV, U), sql(kini1, U), sql(NOV, "smara")], kini ? [`${a} berapa`, `${b} SMARA berapa`, `total ${d} semua perusahaan`] : [`${a} november 2026 berapa`, `${b} berapa`, `${d} SMARA november 2026`], [`rata-rata ${a}${W1} berapa`, `${a}${W1} tanpa SMARA berapa`]);
+    c(`${n}: berapa`, arti, kini ? [sql(kini1, U), sql(kini1, "smara"), sql(kini1, null)] : [sql(NOV, U), sql(kini1, U), sql(NOV, "smara")], kini ? [`${a} berapa`, `${b} SMARA berapa`, `total ${d} semua perusahaan`] : [`${a} november 2026 berapa`, `${b} berapa`, `${d} november 2026 SMARA`], [`rata-rata ${a}${W1} berapa`, `${a}${W1} tanpa SMARA berapa`]);
     if (/^(arus(Operasi|Investasi|Pendanaan)|kas(Awal|Akhir))$/.test(n)) continue;
     // stok tidak menyimpan riwayat, jadi yang memakai waktu lampau dijawab tombol keadaan sekarang
     const lampau = kini ? true : undefined;

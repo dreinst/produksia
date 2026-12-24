@@ -30,8 +30,11 @@ async function pasang() {
 }
 
 async function periksa(putaran: string, aktif: string | null) {
-  const total = new Map<string, Record<string, unknown>>();
-  for (const id of new Set(NAMA.map((x) => x[1]))) total.set(id, (await daftarKeuanganProyek(db as never, {}, id)).total as never);
+  const total = new Map<string, Record<string, number>>();
+  for (const id of new Set(NAMA.map((x) => x[1]))) {
+    const { baris } = await daftarKeuanganProyek(db as never, {}, id);
+    total.set(id, Object.fromEntries(Object.values(HALAMAN).map((k) => [k, baris.reduce((n, b) => n + Number(b.ringkasan[k as "piutang"]), 0)])));
+  }
   const soal = NAMA.flatMap((n) => JENIS.flatMap((j) => UKURAN.flatMap((u, i) => [[`${u} ${j} ${n[0]}${i % 2 ? " berapa" : ""}`, n, j, u] as const, [`${u} ${j} ${n[0]}${[" 2026", " oktober 2026 berapa", " bulan lalu"][i % 3]}`, n, j, ""] as const])));
   let ke = 0;
   await Promise.all([0, 1, 2, 3].map(async () => {
@@ -46,7 +49,8 @@ async function periksa(putaran: string, aktif: string | null) {
       if (!acara) catat("kata klien atau vendor diabaikan");
       if (acara && !/proyek/i.test(j.teks.split(":")[0])) catat("kata acara diabaikan");
       const kolom = HALAMAN[ukuran], angka = j.teks.match(/: (-?)Rp ([\d.]+)(?:,(\d+))?/);
-      if (kolom && angka && Math.abs(Number(`${angka[1]}${angka[2].replace(/\./g, "")}.${angka[3] ?? 0}`) - Number(total.get(id)![kolom])) > 0.011) catat(`beda dari halaman ${total.get(id)![kolom]}`);
+      if (kolom && angka) hitung.dicocokkan = (hitung.dicocokkan ?? 0) + 1;
+      if (kolom && angka && Math.abs(Number(`${angka[1]}${angka[2].replace(/\./g, "")}.${angka[3] ?? 0}`) - total.get(id)![kolom]) > 0.011) catat(`beda dari halaman ${total.get(id)![kolom]}`);
     }
   }));
 }
