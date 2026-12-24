@@ -14,12 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PeminjamanBarang
- * Barang keluar gudang untuk event lalu kembali. Mengurangi StokBarang saat disetujui (lihat
- * src/lib/persetujuan.ts, berkas "peminjaman") dan menambah kembali StokBarang saat Gudang
- * mengonfirmasi barang kembali, lewat kurangiStok/tambahStok (src/lib/stok.ts) — mutasi relatif
- * yang diserialisasi Postgres per baris + CHECK DB (jumlah >= 0) sebagai penjamin tidak minus saat
- * dua persetujuan bentrok pada barang yang sama. TIDAK menjurnal (bukan transaksi keuangan).
- * Status turunan: TERBUKA (ditutupPada null), SELESAI, SELISIH (sisa > 0), DISESUAIKAN (penyesuaianId terisi).
+ * 
  */
 export type PeminjamanBarangModel = runtime.Types.Result.DefaultSelection<Prisma.$PeminjamanBarangPayload>
 
@@ -3262,42 +3257,19 @@ export type $PeminjamanBarangPayload<ExtArgs extends runtime.Types.Extensions.In
     nomor: string
     gudangId: string
     proyekId: string | null
-    /**
-     * Teks bebas: kru lapangan yang mengambil barang belum tentu punya akun
-     */
     namaPengambil: string
-    /**
-     * Nomor WhatsApp pengambil (format 62... tanpa plus), diisi saat ajukan pinjam; dipakai tombol konfirmasi WhatsApp ke Gudang
-     */
     nomorTelepon: string | null
-    /**
-     * Nomor WhatsApp yang mengembalikan (boleh beda orang dari yang meminjam), diisi saat ajukan kembali
-     */
     nomorTeleponKembali: string | null
     keterangan: string | null
     waktuKeluar: Date
     rencanaKembali: Date | null
     ditutupPada: Date | null
     catatanKembali: string | null
-    /**
-     * Opsional: dipakai bila kehilangan/kerusakan barang pinjaman perlu jejak akuntansi (jurnal beban)
-     * tambahan di luar pengurangan stok yang sudah terjadi otomatis saat peminjaman disetujui.
-     */
     penyesuaianId: string | null
     dicatatOlehId: string | null
     dicatatOlehNama: string
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts. Kru mengajukan (MENUNGGU), Gudang
-     * menyetujui (stok dikurangi saat itu) atau menolak.
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

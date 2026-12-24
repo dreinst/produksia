@@ -2524,24 +2524,12 @@ export type $ReturPenjualanPayload<ExtArgs extends runtime.Types.Extensions.Inte
     gudangId: string
     alasan: string | null
     total: runtime.Decimal
-    /**
-     * Bagian diskon faktur yang ikut dibalik (prorata nilai baris yang diretur); dpp = Σ baris − diskon + fee
-     */
     diskon: runtime.Decimal
-    /**
-     * bagian management fee faktur yang ikut dibalik (prorata nilai baris yang diretur); dpp = Σ baris − diskon + fee
-     */
     fee: runtime.Decimal
     dpp: runtime.Decimal
     ppn: runtime.Decimal
     jurnalId: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

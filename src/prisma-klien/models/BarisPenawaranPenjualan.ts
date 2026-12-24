@@ -1036,31 +1036,13 @@ export type $BarisPenawaranPenjualanPayload<ExtArgs extends runtime.Types.Extens
     jumlah: runtime.Decimal
     harga: runtime.Decimal
     subtotal: runtime.Decimal
-    /**
-     * frekuensi mode event (malam/hari/kali). Hanya mengalikan nilai uang; TIDAK PERNAH kuantitas stok, SJ, atau HPP
-     */
     frekuensi: runtime.Decimal
     satuanFrekuensi: string | null
-    /**
-     * seksi baris (mode event); baris berurutan dengan seksi sama dicetak di bawah satu judul
-     */
     bagian: string | null
     urutan: number
-    /**
-     * nama tampil; kosong = Barang.nama. Baris bebas memakai Barang sistem JASA-LAIN dengan nama di sini
-     */
     nama: string | null
-    /**
-     * satu poin per baris: "- " butir, "-- " sub-butir, **tebal** (src/lib/teksBerbutir.ts)
-     */
     deskripsi: string | null
-    /**
-     * satuan tampil; kosong = Barang.satuan
-     */
     satuan: string | null
-    /**
-     * kolom "Keterangan" proposal D'Pro
-     */
     keterangan: string | null
   }, ExtArgs["result"]["barisPenawaranPenjualan"]>
   composites: {}

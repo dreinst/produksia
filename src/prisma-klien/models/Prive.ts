@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Prive
- * Prive: pengambilan uang pribadi pemilik dari kas/bank (Dr Prive 3-4000 / Cr Kas)
+ * 
  */
 export type PriveModel = runtime.Types.Result.DefaultSelection<Prisma.$PrivePayload>
 
@@ -2237,9 +2237,6 @@ export type $PrivePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     jurnalId: string | null
     penggunaNama: string
     dibuatPada: Date
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -2248,9 +2245,6 @@ export type $PrivePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
   }, ExtArgs["result"]["prive"]>
   composites: {}

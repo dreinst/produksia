@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RekapKehadiranDitolak
- * Rekap kehadiran dari dproabsent yang ditolak 409 (versi lama, isi berbeda, atau rekap lama sudah dipakai Honor Event
- * yang menunggu atau disetujui). Ditampilkan di halaman Penggajian supaya SDM tahu ada koreksi absen yang tertahan.
+ * 
  */
 export type RekapKehadiranDitolakModel = runtime.Types.Result.DefaultSelection<Prisma.$RekapKehadiranDitolakPayload>
 

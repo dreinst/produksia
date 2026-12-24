@@ -14,10 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TransaksiAntarPerusahaan
- * Transaksi antar perusahaan grup (K5): DUA jurnal dalam satu transaksi basis data, satu di buku tiap perusahaan,
- * masing-masing seimbang. Pengecualian kontrak "satu perusahaanId per dokumen": dokumen ini milik dua perusahaan.
- * TAGIH: pemberi  Dr Piutang Antar Perusahaan / Cr akunPemberi;  penerima Dr akunPenerima / Cr Hutang Antar Perusahaan.
- * LUNAS: penerima Dr Hutang Antar Perusahaan / Cr akunPenerima;  pemberi  Dr akunPemberi / Cr Piutang Antar Perusahaan.
+ * 
  */
 export type TransaksiAntarPerusahaanModel = runtime.Types.Result.DefaultSelection<Prisma.$TransaksiAntarPerusahaanPayload>
 
@@ -2357,29 +2354,14 @@ export type $TransaksiAntarPerusahaanPayload<ExtArgs extends runtime.Types.Exten
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * "AP-YYYY-NNNN" (nomorDokumenBerikutnya)
-     */
     nomor: string
     tanggal: Date
     jenis: $Enums.JenisAntarPerusahaan
-    /**
-     * Perusahaan yang memegang piutang antar perusahaan
-     */
     pemberiId: string
-    /**
-     * Perusahaan yang memegang hutang antar perusahaan
-     */
     penerimaId: string
     jumlah: runtime.Decimal
     keterangan: string
-    /**
-     * Akun lawan di buku pemberi (TAGIH: dikredit, mis. Kas pemberi; LUNAS: didebit, mis. Kas pemberi)
-     */
     akunPemberiId: string
-    /**
-     * Akun lawan di buku penerima (TAGIH: didebit, mis. Beban/Aset/Hutang Usaha; LUNAS: dikredit, mis. Kas penerima)
-     */
     akunPenerimaId: string
     proyekPemberiId: string | null
     proyekPenerimaId: string | null

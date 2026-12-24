@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RincianProyekDokumenKas
- * Rincian Kas Keluar per proyek (tahap 3, dimensi proyek per baris jurnal). Saat disetujui tiap rincian menjadi satu
- * baris jurnal akun lawan dengan proyeknya; baris kas tetap satu (tanpa proyek bila rinciannya campur) supaya tetap
- * cocok dengan satu mutasi bank di rekonsiliasi. Total rincian = DokumenKas.jumlah, dijaga di src/lib/aksi/jurnal.ts.
+ * 
  */
 export type RincianProyekDokumenKasModel = runtime.Types.Result.DefaultSelection<Prisma.$RincianProyekDokumenKasPayload>
 
@@ -704,9 +702,6 @@ export type $RincianProyekDokumenKasPayload<ExtArgs extends runtime.Types.Extens
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     dokumenKasId: string
-    /**
-     * null = bagian tanpa proyek
-     */
     proyekId: string | null
     jumlah: runtime.Decimal
     keterangan: string | null

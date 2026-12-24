@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AktivitasLead
- * Entri linimasa lead. Tidak bisa diubah atau dihapus dari aplikasi.
+ * 
  */
 export type AktivitasLeadModel = runtime.Types.Result.DefaultSelection<Prisma.$AktivitasLeadPayload>
 
@@ -729,13 +729,7 @@ export type $AktivitasLeadPayload<ExtArgs extends runtime.Types.Extensions.Inter
     id: string
     leadId: string
     jenis: $Enums.JenisAktivitasLead
-    /**
-     * Isi catatan (jenis CATATAN), 1-5000 karakter
-     */
     isi: string | null
-    /**
-     * Rincian per jenis (tabel D4 §3.6), dipakai merangkai teks saat tampil
-     */
     meta: runtime.JsonValue
     penggunaId: string | null
     penggunaNama: string

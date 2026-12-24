@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AcuanEvent
- * Acuan kebutuhan per jenis event (src/lib/acuanEvent.ts), satu baris per jenis. `isi` memuat NET dan harga jual, jadi
- * tidak boleh dikirim utuh ke peramban. Dimuat dari berkas di luar repo lewat skrip/impor-acuan-event.ts.
+ * 
  */
 export type AcuanEventModel = runtime.Types.Result.DefaultSelection<Prisma.$AcuanEventPayload>
 
@@ -665,9 +664,6 @@ export type $AcuanEventPayload<ExtArgs extends runtime.Types.Extensions.Internal
     jumlahContoh: number
     contohDenganNet: number
     isi: runtime.JsonValue
-    /**
-     * SHA-256 isi berkas sumber, supaya impor ulang tidak menulis tanpa perubahan
-     */
     sidik: string
     diimporPada: Date
   }, ExtArgs["result"]["acuanEvent"]>

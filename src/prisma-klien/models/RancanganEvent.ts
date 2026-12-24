@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RancanganEvent
- * Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
- * peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
+ * 
  */
 export type RancanganEventModel = runtime.Types.Result.DefaultSelection<Prisma.$RancanganEventPayload>
 
@@ -3304,9 +3303,6 @@ export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
     hari: number
     titik: number
     tanggalAcara: Date | null
-    /**
-     * terendah, median, atau tertinggi
-     */
     dasarHarga: string
     gradeKode: string | null
     butir: runtime.JsonValue
@@ -3315,19 +3311,11 @@ export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
     proyekId: string | null
     diterapkanPada: Date | null
     diterapkanOlehNama: string | null
-    /**
-     * Yang ditulis saat diterapkan (baris anggaran dan grade proyek), pembanding saat penerapan dibatalkan. Null = belum
-     * diterapkan, atau diterapkan sebelum alur persetujuan ada (tidak bisa dibatalkan sekaligus)
-     */
     penerapan: runtime.JsonValue | null
     dibuatOlehId: string | null
     dibuatOlehNama: string
     dibuatPada: Date
     diubahPada: Date
-    /**
-     * Persetujuan Pemilik (src/lib/aksi/acuanEvent.ts). DITOLAK = dikembalikan dengan catatan, boleh diubah lagi.
-     * DISETUJUI selalu punya baris PersetujuanRancangan; yang berlaku adalah versi terbesar.
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -3336,10 +3324,6 @@ export type $RancanganEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Bagian berhuruf dan contoh asal rancangan berbentuk tabel (TabelRancangan di src/lib/tabelRab.ts). Null = rancangan
-     * bentuk lama yang diringkas per kebutuhan
-     */
     tabel: runtime.JsonValue | null
     feePersen: runtime.Decimal
     ppnPersen: runtime.Decimal

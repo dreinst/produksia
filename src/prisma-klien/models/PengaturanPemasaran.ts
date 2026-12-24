@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PengaturanPemasaran
- * Daftar pilihan jenis & pilar konten per perusahaan (HKA content_types, content_pillars). Tanpa baris = bawaan di src/lib/pemasaran.ts.
- * perusahaanId sebagai kunci utama tanpa bawaan "utama" (D6 menyimpang dari kontrak): penyimpanan yang lupa
- * mengirim perusahaan harus gagal, bukan diam-diam menimpa pengaturan DPRO.
+ * 
  */
 export type PengaturanPemasaranModel = runtime.Types.Result.DefaultSelection<Prisma.$PengaturanPemasaranPayload>
 

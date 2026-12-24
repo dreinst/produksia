@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RiwayatHargaBarang
- * Riwayat harga jual Barang (katalog dan data induk). Pengguna disimpan tanpa FK seperti LogAktivitas.
+ * 
  */
 export type RiwayatHargaBarangModel = runtime.Types.Result.DefaultSelection<Prisma.$RiwayatHargaBarangPayload>
 
@@ -643,9 +643,6 @@ export type $RiwayatHargaBarangPayload<ExtArgs extends runtime.Types.Extensions.
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     barangId: string
-    /**
-     * null = harga pertama (barang baru atau impor)
-     */
     hargaLama: runtime.Decimal | null
     hargaBaru: runtime.Decimal
     penggunaId: string | null

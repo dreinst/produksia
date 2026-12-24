@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AkunKategoriAnggaran
- * Pemetaan akun beban → kategori anggaran. Satu akun paling banyak satu kategori (akunId sebagai PK).
- * Akun kelompok boleh dipetakan: berlaku untuk seluruh keturunannya kecuali keturunan yang dipetakan
- * sendiri (pemetaan terdekat menang, lihat kategoriUntukAkun di src/lib/kategoriAnggaran.ts).
+ * 
  */
 export type AkunKategoriAnggaranModel = runtime.Types.Result.DefaultSelection<Prisma.$AkunKategoriAnggaranPayload>
 

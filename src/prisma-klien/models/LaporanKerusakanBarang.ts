@@ -14,11 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model LaporanKerusakanBarang
- * Barang rusak (tidak bisa dipakai/dijual lagi) dilaporkan Kru/Gudang, disetujui Gudang. Berbeda dari
- * Peminjaman Barang: TIDAK ADA alur "kembali" — begitu disetujui, StokBarang berkurang PERMANEN saat
- * itu juga (lihat src/lib/persetujuan.ts, berkas "kerusakan"), sama pola row-mutation/CHECK DB dengan
- * peminjaman (src/lib/stok.ts). Sama seperti peminjaman, TIDAK menjurnal; bila kerugian perlu diakui
- * di laporan keuangan, tautkan manual ke Penyesuaian Stok yang sudah disetujui (opsional).
+ * 
  */
 export type LaporanKerusakanBarangModel = runtime.Types.Result.DefaultSelection<Prisma.$LaporanKerusakanBarangPayload>
 
@@ -2846,33 +2842,14 @@ export type $LaporanKerusakanBarangPayload<ExtArgs extends runtime.Types.Extensi
     nomor: string
     gudangId: string
     proyekId: string | null
-    /**
-     * Teks bebas: kru lapangan yang melapor belum tentu punya akun
-     */
     namaPelapor: string
-    /**
-     * Jenis/penyebab kerusakan (mis. "Basah kehujanan", "Jatuh saat loading")
-     */
     keterangan: string | null
     waktuLapor: Date
-    /**
-     * Opsional: dipakai bila kerugian ini perlu jejak akuntansi (jurnal beban) lewat Penyesuaian Stok
-     */
     penyesuaianId: string | null
     dicatatOlehId: string | null
     dicatatOlehNama: string
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts. Kru/Gudang melapor (MENUNGGU), Gudang
-     * menyetujui (stok dikurangi permanen saat itu) atau menolak.
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

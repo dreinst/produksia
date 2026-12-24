@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BarisAlokasiBiayaProyek
- * Satu proyek tujuan di Alokasi Biaya Proyek. Proyek wajib milik perusahaan dokumen dan tidak berulang.
+ * 
  */
 export type BarisAlokasiBiayaProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$BarisAlokasiBiayaProyekPayload>
 

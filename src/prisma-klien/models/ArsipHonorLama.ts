@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ArsipHonorLama
- * Arsip honor crew lama dari aplikasi dproduction (tabel Assignment), hanya catatan baca. Status selalu NONAKTIF dan
- * tanpa jurnal karena sudah lewat pembukuan. Tidak ada aksi aplikasi yang menulis tabel ini; isinya dari skrip impor.
+ * 
  */
 export type ArsipHonorLamaModel = runtime.Types.Result.DefaultSelection<Prisma.$ArsipHonorLamaPayload>
 
@@ -1143,9 +1142,6 @@ export type $ArsipHonorLamaPayload<ExtArgs extends runtime.Types.Extensions.Inte
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    /**
-     * Id WorkspaceEvent dan Crew di dproduction
-     */
     sumberEventId: number
     sumberCrewId: number
     status: string
@@ -1160,9 +1156,6 @@ export type $ArsipHonorLamaPayload<ExtArgs extends runtime.Types.Extensions.Inte
     honor: runtime.Decimal
     dibayar: boolean
     dibayarPada: Date | null
-    /**
-     * Cara karyawan dan proyek ditautkan saat impor (mis. "karyawan:legacyId proyek:tanggal+nama")
-     */
     caraTaut: string | null
     diimporPada: Date
   }, ExtArgs["result"]["arsipHonorLama"]>

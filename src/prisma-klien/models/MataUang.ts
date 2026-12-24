@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model MataUang
- * Mata uang transaksi. IDR adalah mata uang fungsional (mata uang pelaporan): seluruh buku besar
- * tetap dicatat dalam IDR, mata uang asing hanya melekat pada dokumen dan saldo piutang/hutangnya.
+ * 
  */
 export type MataUangModel = runtime.Types.Result.DefaultSelection<Prisma.$MataUangPayload>
 
@@ -1488,20 +1487,11 @@ export type $MataUangPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * Kode ISO 4217, mis. IDR, USD, EUR, SGD
-     */
     kode: string
     nama: string
     simbol: string
-    /**
-     * Jumlah angka desimal yang lazim (IDR 0, USD 2, JPY 0)
-     */
     desimal: number
     aktif: boolean
-    /**
-     * Mata uang fungsional/pelaporan (IDR); tepat satu baris bernilai true dan kursnya selalu 1
-     */
     fungsional: boolean
     dibuatPada: Date
   }, ExtArgs["result"]["mataUang"]>

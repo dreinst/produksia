@@ -2263,14 +2263,8 @@ export type $PenerimaanBarangPayload<ExtArgs extends runtime.Types.Extensions.In
     pesananId: string
     gudangId: string
     status: $Enums.StatusDokumen
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
     jurnalId: string | null
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

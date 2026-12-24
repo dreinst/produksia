@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BarisAnggaranProyek
- * Baris anggaran (rencana biaya) proyek per kategori (HKA project_budget_lines). Tanpa jurnal.
- * Perusahaan dibaca dari proyek (anak proyek, tanpa kolom perusahaanId sendiri).
+ * 
  */
 export type BarisAnggaranProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$BarisAnggaranProyekPayload>
 
@@ -2079,49 +2078,17 @@ export type $BarisAnggaranProyekPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     proyekId: string
     kategoriId: string
-    /**
-     * Uraian item (HKA description), 1-200 karakter
-     */
     deskripsi: string
-    /**
-     * Vendor/mitra rencana, teks bebas ≤120
-     */
     vendor: string | null
-    /**
-     * Rencana biaya tanpa PPN (HKA planned), 0 s.d. 10 triliun
-     */
     rencana: runtime.Decimal
-    /**
-     * Catatan ≤1000
-     */
     catatan: string | null
-    /**
-     * Nilai baris di dokumen sumber saat terakhir disinkron (HKA ref_amount); acuan, tidak masuk hitungan
-     */
     nilaiAcuan: runtime.Decimal | null
-    /**
-     * Dokumen sumber impor (paling banyak satu terisi, CHECK di migrasi). SetNull supaya hapus penawaran/pesanan lama tidak terhalang
-     */
     sumberPenawaranId: string | null
     sumberPesananId: string | null
-    /**
-     * Kunci baris sumber "{nama}|{bagian}|{n}" huruf kecil (HKA source_key)
-     */
     kunciSumber: string | null
-    /**
-     * 16 karakter awal SHA-1 isi dokumen sumber saat terakhir disinkron (HKA source_sig)
-     */
     tandaSumber: string | null
     disinkronPada: Date | null
-    /**
-     * true bila baris ini tidak ada lagi di dokumen sumber (HKA removed_from_quotation); tetap dihitung di anggaran
-     */
     dihapusDariSumber: boolean
-    /**
-     * Item Katalog Biaya yang dipilih (null = uraian bebas). Saat dipilih, deskripsi, satuan, dan hargaSatuan disalin
-     * dari item dan rencana = jumlah × hargaSatuan (CHECK di migrasi 20261210120100_katalog_biaya_aturan). Perubahan
-     * harga katalog sesudahnya tidak mengubah salinan ini.
-     */
     itemBiayaId: string | null
     satuan: string | null
     jumlah: runtime.Decimal | null

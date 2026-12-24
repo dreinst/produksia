@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model LapisanTarifPph
- * Lapisan tarif PPh 21 sebagai data. tabel: TER_A, TER_B, TER_C (bulanan PP 58/2023), TER_HARIAN, PASAL17 (UU HPP).
- * batasAtas inklusif ("sampai dengan"); kosong = lapisan terakhir. Untuk PASAL17 batasAtas kumulatif atas PKP.
+ * 
  */
 export type LapisanTarifPphModel = runtime.Types.Result.DefaultSelection<Prisma.$LapisanTarifPphPayload>
 

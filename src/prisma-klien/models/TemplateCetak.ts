@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TemplateCetak
- * Pilihan tata letak per kop per jenis dokumen. Tidak ada baris = KopSurat.tataLetakUmum, A4, gaya angka bawaan.
+ * 
  */
 export type TemplateCetakModel = runtime.Types.Result.DefaultSelection<Prisma.$TemplateCetakPayload>
 
@@ -647,17 +647,8 @@ export type $TemplateCetakPayload<ExtArgs extends runtime.Types.Extensions.Inter
     jenis: $Enums.JenisDokumenCetak
     tataLetak: $Enums.TataLetakCetak
     ukuran: $Enums.UkuranKertas
-    /**
-     * null = bawaan tata letak (TITIK untuk semua tata letak)
-     */
     gayaAngka: $Enums.GayaAngka | null
-    /**
-     * ≤60; null = judul bawaan jenis. Kalah oleh judulCetak dokumen (D2)
-     */
     judul: string | null
-    /**
-     * Nilai awal kotak "Bubuhkan tanda tangan & stempel" di panel cetak
-     */
     tandaTanganBawaan: boolean
     diubahPada: Date
   }, ExtArgs["result"]["templateCetak"]>

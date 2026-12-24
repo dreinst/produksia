@@ -525,31 +525,13 @@ export type $LogAktivitasPayload<ExtArgs extends runtime.Types.Extensions.Intern
     waktu: Date
     penggunaId: string | null
     penggunaNama: string
-    /**
-     * HAPUS, TUTUP_BUKU, dll.
-     */
     aksi: string
-    /**
-     * jenis dokumen (FakturPenjualan, PenerimaanBarang, ...)
-     */
     jenis: string
     nomor: string
     keterangan: string | null
-    /**
-     * Modul asal (null = catatan lama/akuntansi umum). Nilai dan hak lihatnya: MODUL_LOG di src/lib/log.ts
-     */
     modul: string | null
-    /**
-     * id entitas yang disentuh (tanpa FK supaya log tidak pernah tersangkut penghapusan)
-     */
     entitasId: string | null
-    /**
-     * Rincian terstruktur. Untuk modul "berkas" kunci folder dan proyekId SELALU ditulis (boleh null)
-     */
     meta: runtime.JsonValue | null
-    /**
-     * Perusahaan tempat kejadian (null = tingkat sistem). Tanpa FK, sama alasannya dengan penggunaId
-     */
     perusahaanId: string | null
   }, ExtArgs["result"]["logAktivitas"]>
   composites: {}

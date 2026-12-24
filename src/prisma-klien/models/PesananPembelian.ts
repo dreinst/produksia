@@ -2336,13 +2336,7 @@ export type $PesananPembelianPayload<ExtArgs extends runtime.Types.Extensions.In
     status: $Enums.StatusDokumen
     proyekId: string | null
     total: runtime.Decimal
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

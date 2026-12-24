@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model IsiBerkas
- * Isi biner berkas. Kolom isi memakai STORAGE EXTERNAL (SQL manual di migrasi): media sudah terkompresi,
- * jadi kompresi pglz hanya membuang CPU, dan substring bytea tetap murah bila kelak dukungan Range ditambah.
+ * 
  */
 export type IsiBerkasModel = runtime.Types.Result.DefaultSelection<Prisma.$IsiBerkasPayload>
 

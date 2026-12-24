@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TugasDesain
- * Tugas desain (HKA design_tasks). Milik satu perusahaan; hapus = arsip lunak.
+ * 
  */
 export type TugasDesainModel = runtime.Types.Result.DefaultSelection<Prisma.$TugasDesainPayload>
 
@@ -2061,10 +2061,6 @@ export type $TugasDesainPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     desainer: Prisma.$PenggunaPayload<ExtArgs> | null
-    /**
-     * Restrict: konten hanya diarsipkan, tidak pernah dihapus fisik oleh aplikasi; hapus fisik (reset, uji)
-     * harus menghapus tugasnya dulu. SetNull akan bentrok dengan CHECK TugasDesain_kunci_konten_cocok.
-     */
     konten: Prisma.$KontenPayload<ExtArgs> | null
     kampanye: Prisma.$KampanyePayload<ExtArgs> | null
     proyek: Prisma.$ProyekPayload<ExtArgs> | null
@@ -2074,26 +2070,16 @@ export type $TugasDesainPayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     perusahaanId: string
     judul: string
-    /**
-     * Bila tertaut konten: instruksi tambahan (brief tetap di konten). Bila tidak: brief tugas ini.
-     */
     deskripsi: string | null
     prioritas: $Enums.PrioritasDesain
     tenggat: Date | null
     status: $Enums.StatusTugasDesain
     desainerId: string | null
     kontenId: string | null
-    /**
-     * Salinan kontenId selama tugas belum diarsipkan (null bila tanpa konten atau sudah diarsipkan).
-     * Unik: satu tugas desain aktif per konten di semua jalur.
-     */
     kunciKontenAktif: string | null
     kampanyeId: string | null
     proyekId: string | null
     jumlahRevisi: number
-    /**
-     * Catatan tinjauan terakhir (null bila disetujui tanpa catatan)
-     */
     catatanRevisi: string | null
     sumber: $Enums.SumberTugasDesain
     dibuatOlehNama: string

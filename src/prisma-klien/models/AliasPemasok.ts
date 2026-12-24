@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AliasPemasok
- * Nama lain pemasok: ejaan asli di RAB dan nama kembar yang sudah disatukan (skrip/satukan-pemasok.ts). `kunci` = nama
- * huruf kecil dengan spasi dirapikan (kunciNamaPemasok), unik supaya satu nama hanya merujuk satu pemasok.
+ * 
  */
 export type AliasPemasokModel = runtime.Types.Result.DefaultSelection<Prisma.$AliasPemasokPayload>
 

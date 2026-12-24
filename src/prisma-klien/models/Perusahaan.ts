@@ -14,10 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Perusahaan
- * Satu entitas/badan usaha dengan pembukuan sendiri. id "utama" = D'Production (DPRO): pemilik semua data
- * sebelum multi perusahaan dan nilai bawaan setiap kolom perusahaanId. Perusahaan utama tidak boleh dinonaktifkan.
- * id perusahaan standar D'Pro berupa slug tetap (utama, tapussa, smara, bonanova, sahara, nawasena); perusahaan
- * yang dibuat lewat UI memakai cuid. Tidak ada hapus fisik: arsip = aktif false (relasi Restrict menolak hapus).
+ * 
  */
 export type PerusahaanModel = runtime.Types.Result.DefaultSelection<Prisma.$PerusahaanPayload>
 
@@ -21928,17 +21925,8 @@ export type $PerusahaanPayload<ExtArgs extends runtime.Types.Extensions.Internal
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * Kode tampilan (lencana, kolom laporan, pemilih): ^[A-Z0-9]{2,12}$, unik. BUKAN bagian nomor cetak.
-     */
     kode: string
-    /**
-     * Nama tampilan, 1-120 karakter
-     */
     nama: string
-    /**
-     * Nama badan hukum (mis. "CV Tapussa Bhallika"); kosong = sama dengan nama
-     */
     namaLegal: string | null
     jenis: $Enums.JenisPerusahaan
     industri: string | null
@@ -21948,38 +21936,17 @@ export type $PerusahaanPayload<ExtArgs extends runtime.Types.Extensions.Internal
     email: string | null
     website: string | null
     instagram: string | null
-    /**
-     * NPWP 15 atau 16 digit (tanda baca boleh); dipakai cetak & SPT
-     */
     npwp: string | null
-    /**
-     * Keterangan pajak bebas (paritas HKA tax_info)
-     */
     infoPajak: string | null
-    /**
-     * Rekening bawaan untuk teks cetak (paritas HKA bank_name/bank_account/bank_holder). Bukan akun buku besar.
-     */
     namaBank: string | null
     cabangBank: string | null
     nomorRekening: string | null
     atasNamaRekening: string | null
-    /**
-     * Penanda tangan bawaan dokumen cetak
-     */
     penandaTangan: string | null
     jabatanPenandaTangan: string | null
-    /**
-     * Warna merek #RRGGBB untuk lencana perusahaan di UI
-     */
     warna: string | null
     catatan: string | null
-    /**
-     * false = diarsipkan: tidak bisa dipakai dokumen baru, pembukuannya tetap tampil di laporan
-     */
     aktif: boolean
-    /**
-     * Urutan tampil di pemilih dan tabel
-     */
     urutan: number
     dibuatPada: Date
     diubahPada: Date

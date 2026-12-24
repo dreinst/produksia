@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model HakAksesPeran
- * Penyesuaian hak akses per peran (Pengaturan › Hak Akses); bawaan ada di src/lib/hakAkses.ts
+ * 
  */
 export type HakAksesPeranModel = runtime.Types.Result.DefaultSelection<Prisma.$HakAksesPeranPayload>
 

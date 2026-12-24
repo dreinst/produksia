@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SetoranPph21
- * Setoran PPh 21 per masa pajak (keputusan user sesudah tahap 2 no. 4), maker-checker: jurnal Dr Hutang PPh 21 (2-1310)
- * / Cr Kas-Bank dicatat saat disetujui. Penggajian yang masa pajaknya sudah disetor tidak bisa dibatalkan; acuannya
- * dokumen ini, bukan tebakan dari debit 2-1310. Pembatalan setoran yang sudah disetujui membalik jurnalnya.
+ * 
  */
 export type SetoranPph21Model = runtime.Types.Result.DefaultSelection<Prisma.$SetoranPph21Payload>
 
@@ -2492,16 +2490,10 @@ export type $SetoranPph21Payload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     nomor: string
     perusahaanId: string
-    /**
-     * Masa pajak "YYYY-MM"
-     */
     masaPajak: string
     tanggal: Date
     akunKasId: string
     jumlah: runtime.Decimal
-    /**
-     * Nomor Transaksi Penerimaan Negara (16 karakter) atau rujukan bukti lain; salah satu wajib
-     */
     ntpn: string | null
     bukti: string | null
     keterangan: string | null

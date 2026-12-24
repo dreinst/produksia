@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AksesPerusahaan
- * Akses pengguna ke perusahaan (M:N). Pengguna tanpa baris sama sekali dianggap boleh semua perusahaan (perilaku
- * sebelum tabel ini ada). Lingkup "Semua perusahaan" hanya bagi yang punya akses ke semua perusahaan.
+ * 
  */
 export type AksesPerusahaanModel = runtime.Types.Result.DefaultSelection<Prisma.$AksesPerusahaanPayload>
 

@@ -3309,25 +3309,13 @@ export type $AsetTetapPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     nilaiSisa: runtime.Decimal
     umurBulan: number
     status: $Enums.StatusAset
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
     akunAsetId: string
     akunBebanPenyusutanId: string
     akunAkumulasiPenyusutanId: string
-    /**
-     * Kas/Bank atau Hutang yang dikredit saat perolehan (kosong = tidak dijurnal, aset sudah tercatat)
-     */
     akunPembayaranId: string | null
     jurnalPerolehanId: string | null
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

@@ -14,10 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BarisPenggajian
- * Rincian gaji per karyawan dalam satu proses Penggajian. Baris lama (tanpa rincian): diterima = gajiPokok +
- * tunjangan - potongan, potongan dikredit ke Hutang Potongan Gaji. Baris berincian (src/lib/penggajianHitung.ts):
- * diterima = gajiPokok - potonganAbsen + tunjangan + upahEvent + bonus - pph21 - BPJS karyawan - kasbon - potonganLain.
- * potongan = pph21 + BPJS karyawan + kasbon + potonganLain. Iuran BPJS perusahaan tidak dibayar tunai ke karyawan.
+ * 
  */
 export type BarisPenggajianModel = runtime.Types.Result.DefaultSelection<Prisma.$BarisPenggajianPayload>
 
@@ -2750,36 +2747,14 @@ export type $BarisPenggajianPayload<ExtArgs extends runtime.Types.Extensions.Int
     tunjJabatan: runtime.Decimal
     tunjKeluarga: runtime.Decimal
     tunjLain: runtime.Decimal
-    /**
-     * Hari kerja sebulan (gaji bulanan) atau hari kerja di event (honor); dasar potongan absen dan TER harian
-     */
     hariKerja: number | null
-    /**
-     * Gaji bulanan: HARI kerja kantor tidak hadir tanpa keterangan, diisi SDM per bulan (bukan dari rekap event absen,
-     * temuan tinjau T2 no. 1). Honor Event: jumlah sesi alpa dari rekap absen, hanya catatan (tidak memotong apa pun).
-     */
     alpa: number
-    /**
-     * Alasan alpa gaji bulanan, wajib bila alpa > 0; ikut tercatat di log aktivitas
-     */
     catatanAlpa: string | null
-    /**
-     * gajiPokok / hariKerja x alpa, dibulatkan ke rupiah
-     */
     potonganAbsen: runtime.Decimal
     upahEvent: runtime.Decimal
     bonus: runtime.Decimal
-    /**
-     * Penghasilan bruto untuk PPh 21 (termasuk iuran JKK, JKM, dan BPJS Kesehatan yang dibayar perusahaan)
-     */
     brutoPajak: runtime.Decimal
-    /**
-     * Boleh negatif hanya di bulan terakhir (lebih potong Januari sampai November dikembalikan)
-     */
     pph21: runtime.Decimal
-    /**
-     * TER_A, TER_B, TER_C, PASAL17_TAHUNAN, TER_HARIAN, PASAL17_50, atau LEWAT_GAJI (honor inhouse)
-     */
     metodePph: string | null
     bulanTerakhir: boolean
     bpjsKesKaryawan: runtime.Decimal
@@ -2790,26 +2765,14 @@ export type $BarisPenggajianPayload<ExtArgs extends runtime.Types.Extensions.Int
     bpjsJpPerusahaan: runtime.Decimal
     bpjsJkkPerusahaan: runtime.Decimal
     bpjsJkmPerusahaan: runtime.Decimal
-    /**
-     * Potongan kasbon, mengurangi 1-1700 Piutang Lain-lain
-     */
     kasbon: runtime.Decimal
-    /**
-     * Potongan lain (mis. denda), dikredit ke Pendapatan Lain-lain; keterangannya di keteranganPotongan
-     */
     potonganLain: runtime.Decimal
     komponenGajiId: string | null
-    /**
-     * Snapshot jenis karyawan saat dihitung
-     */
     jenisKaryawan: $Enums.JenisKaryawan | null
     peran: string | null
     menitDibayar: number | null
     menitLembur: number | null
     hariKapten: number | null
-    /**
-     * Honor karyawan INHOUSE: id gaji bulanan yang melunasi hutang upahnya (kosong = belum)
-     */
     lunasLewatGajiId: string | null
   }, ExtArgs["result"]["barisPenggajian"]>
   composites: {}

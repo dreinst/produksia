@@ -24,47 +24,37 @@ export * from './enums';
 export type Pengguna = Prisma.PenggunaModel
 /**
  * Model Sesi
- * Sesi login berbasis basis data: cookie hanya menyimpan token acak, yang disimpan di sini dalam bentuk hash.
+ * 
  */
 export type Sesi = Prisma.SesiModel
 /**
  * Model PercobaanMasuk
- * Catatan percobaan masuk yang GAGAL, untuk membatasi laju (anti brute-force/credential-stuffing).
- * Dikunci per akun DAN per IP; baris lama dibersihkan otomatis saat percobaan baru dicatat.
+ * 
  */
 export type PercobaanMasuk = Prisma.PercobaanMasukModel
 /**
  * Model Perusahaan
- * Satu entitas/badan usaha dengan pembukuan sendiri. id "utama" = D'Production (DPRO): pemilik semua data
- * sebelum multi perusahaan dan nilai bawaan setiap kolom perusahaanId. Perusahaan utama tidak boleh dinonaktifkan.
- * id perusahaan standar D'Pro berupa slug tetap (utama, tapussa, smara, bonanova, sahara, nawasena); perusahaan
- * yang dibuat lewat UI memakai cuid. Tidak ada hapus fisik: arsip = aktif false (relasi Restrict menolak hapus).
+ * 
  */
 export type Perusahaan = Prisma.PerusahaanModel
 /**
  * Model TutupBukuPerusahaan
- * Rincian tutup buku serentak (K4): satu baris per perusahaan yang punya saldo pendapatan/beban di tahun itu,
- * dengan JU-TUTUP milik perusahaan itu. TutupBuku.tahun tetap unik global (satu kunci tahun untuk semua perusahaan).
+ * 
  */
 export type TutupBukuPerusahaan = Prisma.TutupBukuPerusahaanModel
 /**
  * Model TransaksiAntarPerusahaan
- * Transaksi antar perusahaan grup (K5): DUA jurnal dalam satu transaksi basis data, satu di buku tiap perusahaan,
- * masing-masing seimbang. Pengecualian kontrak "satu perusahaanId per dokumen": dokumen ini milik dua perusahaan.
- * TAGIH: pemberi  Dr Piutang Antar Perusahaan / Cr akunPemberi;  penerima Dr akunPenerima / Cr Hutang Antar Perusahaan.
- * LUNAS: penerima Dr Hutang Antar Perusahaan / Cr akunPenerima;  pemberi  Dr akunPemberi / Cr Piutang Antar Perusahaan.
+ * 
  */
 export type TransaksiAntarPerusahaan = Prisma.TransaksiAntarPerusahaanModel
 /**
  * Model MataUang
- * Mata uang transaksi. IDR adalah mata uang fungsional (mata uang pelaporan): seluruh buku besar
- * tetap dicatat dalam IDR, mata uang asing hanya melekat pada dokumen dan saldo piutang/hutangnya.
+ * 
  */
 export type MataUang = Prisma.MataUangModel
 /**
  * Model KursMataUang
- * Riwayat kurs terhadap IDR: 1 unit mata uang = `kurs` rupiah pada `tanggal`.
- * Dokumen menyimpan kurs yang dipakai (snapshot), jadi jurnal lama tidak berubah saat kurs baru dimasukkan.
+ * 
  */
 export type KursMataUang = Prisma.KursMataUangModel
 /**
@@ -79,33 +69,27 @@ export type Departemen = Prisma.DepartemenModel
 export type Karyawan = Prisma.KaryawanModel
 /**
  * Model PenugasanProyek
- * Penugasan karyawan (crew atau staf) ke proyek: M:N Karyawan dan Proyek. Karyawan perusahaan utama boleh ditugaskan
- * ke proyek perusahaan lain; biayanya ditagih antar perusahaan. Honor di sini rencana, bukan jurnal.
+ * 
  */
 export type PenugasanProyek = Prisma.PenugasanProyekModel
 /**
  * Model TautanAcaraAbsen
- * Tautan acara di dproabsent ke Proyek. Satu Proyek boleh punya beberapa acara absen (loading, hari H). nama, mulai,
- * selesai salinan dari absen saat ditautkan (penulisnya integrasi absen). caraCocok mencatat asal tautan:
- * KUAT (cocok otomatis), DIPERIKSA (diputuskan manual), BARU (Proyek dibuat dari absen), INTEGRASI (dikirim absen).
+ * 
  */
 export type TautanAcaraAbsen = Prisma.TautanAcaraAbsenModel
 /**
  * Model ArsipHonorLama
- * Arsip honor crew lama dari aplikasi dproduction (tabel Assignment), hanya catatan baca. Status selalu NONAKTIF dan
- * tanpa jurnal karena sudah lewat pembukuan. Tidak ada aksi aplikasi yang menulis tabel ini; isinya dari skrip impor.
+ * 
  */
 export type ArsipHonorLama = Prisma.ArsipHonorLamaModel
 /**
  * Model Mitra
- * Data induk mitra bagi hasil. MitraProyek menaut ke sini supaya satu mitra di banyak proyek tetap satu identitas.
- * namaKunci = nama huruf kecil dengan spasi dirapikan, dipakai mencegah dobel ("PT ABC" dan "pt  abc" satu mitra).
+ * 
  */
 export type Mitra = Prisma.MitraModel
 /**
  * Model AksesPerusahaan
- * Akses pengguna ke perusahaan (M:N). Pengguna tanpa baris sama sekali dianggap boleh semua perusahaan (perilaku
- * sebelum tabel ini ada). Lingkup "Semua perusahaan" hanya bagi yang punya akses ke semua perusahaan.
+ * 
  */
 export type AksesPerusahaan = Prisma.AksesPerusahaanModel
 /**
@@ -120,25 +104,22 @@ export type Pelanggan = Prisma.PelangganModel
 export type Pemasok = Prisma.PemasokModel
 /**
  * Model AliasPemasok
- * Nama lain pemasok: ejaan asli di RAB dan nama kembar yang sudah disatukan (skrip/satukan-pemasok.ts). `kunci` = nama
- * huruf kecil dengan spasi dirapikan (kunciNamaPemasok), unik supaya satu nama hanya merujuk satu pemasok.
+ * 
  */
 export type AliasPemasok = Prisma.AliasPemasokModel
 /**
  * Model PenyatuanPemasok
- * Keadaan sebelum tiap penyatuan pemasok, dipakai skrip/satukan-pemasok.ts --batal. `isi` bisa memuat NET, jadi tidak
- * boleh dibaca halaman mana pun.
+ * 
  */
 export type PenyatuanPemasok = Prisma.PenyatuanPemasokModel
 /**
  * Model PesananWaPemasok
- * Pesanan ke vendor dari WhatsApp (skrip/impor-pesanan-wa.ts). Berasal dari chat pribadi, jadi hanya untuk Superadmin dan
- * Pemilik (hak grade-event.kelola). Semua baris satu `chat` dalam satu `periode` diganti sekaligus tiap impor.
+ * 
  */
 export type PesananWaPemasok = Prisma.PesananWaPemasokModel
 /**
  * Model Proyek
- * Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)
+ * 
  */
 export type Proyek = Prisma.ProyekModel
 /**
@@ -193,9 +174,7 @@ export type PengirimanPesanan = Prisma.PengirimanPesananModel
 export type BarisPengiriman = Prisma.BarisPengirimanModel
 /**
  * Model KonsumsiSuratJalan
- * Catatan baris SJ yang dikonsumsi satu baris faktur penjualan (jumlah dan nilai transitnya), ditulis buatFaktur.
- * Hapus faktur membalik persis catatan ini, termasuk konsumsi lintas baris pesanan (SJ yatim). Faktur yang dibuat
- * sebelum tabel ini ada (`FakturPenjualan.konsumsiSjTercatat` = false) dibalik dengan cara lama per barang.
+ * 
  */
 export type KonsumsiSuratJalan = Prisma.KonsumsiSuratJalanModel
 /**
@@ -215,7 +194,7 @@ export type BarisFakturPenjualan = Prisma.BarisFakturPenjualanModel
 export type UangMukaPelanggan = Prisma.UangMukaPelangganModel
 /**
  * Model PemakaianUangMuka
- * Jejak DP mana yang dipakai faktur mana (dibalik saat faktur dihapus)
+ * 
  */
 export type PemakaianUangMuka = Prisma.PemakaianUangMukaModel
 /**
@@ -300,13 +279,7 @@ export type Jurnal = Prisma.JurnalModel
 export type BarisJurnal = Prisma.BarisJurnalModel
 /**
  * Model DokumenKas
- * Dokumen Kas Masuk / Kas Keluar yang melewati persetujuan.
  * 
- * Kenapa model sendiri: di Produksia keberadaan satu baris `Jurnal` BERARTI sudah masuk buku besar
- * (semua laporan membaca Jurnal tanpa filter). Draf kas karena itu tidak boleh berupa Jurnal, jadi
- * niat transaksinya disimpan di sini dulu; jurnal KM/KK baru dibuat saat dokumen DISETUJUI dan
- * ditautkan lewat `jurnalId`. Kas masuk/keluar yang dicatat tanpa alur persetujuan (pengaturan
- * `wajibPersetujuan` mati) tetap langsung menjadi Jurnal seperti sebelumnya.
  */
 export type DokumenKas = Prisma.DokumenKasModel
 /**
@@ -316,7 +289,7 @@ export type DokumenKas = Prisma.DokumenKasModel
 export type AsetTetap = Prisma.AsetTetapModel
 /**
  * Model PelepasanAset
- * Pelepasan aset (dijual / dihapusbukukan): akumulasi penyusutan & aset dikeluarkan, selisih harga jual vs nilai buku = laba/rugi
+ * 
  */
 export type PelepasanAset = Prisma.PelepasanAsetModel
 /**
@@ -326,7 +299,7 @@ export type PelepasanAset = Prisma.PelepasanAsetModel
 export type PenyusutanAset = Prisma.PenyusutanAsetModel
 /**
  * Model PindahBarang
- * Pindah barang antar gudang: stok fisik berpindah, nilai persediaan tetap (tanpa jurnal)
+ * 
  */
 export type PindahBarang = Prisma.PindahBarangModel
 /**
@@ -346,18 +319,12 @@ export type PenyesuaianPersediaan = Prisma.PenyesuaianPersediaanModel
 export type BarisPenyesuaianPersediaan = Prisma.BarisPenyesuaianPersediaanModel
 /**
  * Model Foto
- * Foto disimpan di basis data (Bytes) karena Vercel & Docker VPS tidak punya disk tetap.
- * barangId = foto barang (galeri di data induk); peminjamanId + tahap = foto bukti keluar/kembali.
+ * 
  */
 export type Foto = Prisma.FotoModel
 /**
  * Model PeminjamanBarang
- * Barang keluar gudang untuk event lalu kembali. Mengurangi StokBarang saat disetujui (lihat
- * src/lib/persetujuan.ts, berkas "peminjaman") dan menambah kembali StokBarang saat Gudang
- * mengonfirmasi barang kembali, lewat kurangiStok/tambahStok (src/lib/stok.ts) — mutasi relatif
- * yang diserialisasi Postgres per baris + CHECK DB (jumlah >= 0) sebagai penjamin tidak minus saat
- * dua persetujuan bentrok pada barang yang sama. TIDAK menjurnal (bukan transaksi keuangan).
- * Status turunan: TERBUKA (ditutupPada null), SELESAI, SELISIH (sisa > 0), DISESUAIKAN (penyesuaianId terisi).
+ * 
  */
 export type PeminjamanBarang = Prisma.PeminjamanBarangModel
 /**
@@ -367,11 +334,7 @@ export type PeminjamanBarang = Prisma.PeminjamanBarangModel
 export type BarisPeminjamanBarang = Prisma.BarisPeminjamanBarangModel
 /**
  * Model LaporanKerusakanBarang
- * Barang rusak (tidak bisa dipakai/dijual lagi) dilaporkan Kru/Gudang, disetujui Gudang. Berbeda dari
- * Peminjaman Barang: TIDAK ADA alur "kembali" — begitu disetujui, StokBarang berkurang PERMANEN saat
- * itu juga (lihat src/lib/persetujuan.ts, berkas "kerusakan"), sama pola row-mutation/CHECK DB dengan
- * peminjaman (src/lib/stok.ts). Sama seperti peminjaman, TIDAK menjurnal; bila kerugian perlu diakui
- * di laporan keuangan, tautkan manual ke Penyesuaian Stok yang sudah disetujui (opsional).
+ * 
  */
 export type LaporanKerusakanBarang = Prisma.LaporanKerusakanBarangModel
 /**
@@ -381,85 +344,72 @@ export type LaporanKerusakanBarang = Prisma.LaporanKerusakanBarangModel
 export type BarisKerusakanBarang = Prisma.BarisKerusakanBarangModel
 /**
  * Model PengaturanPerusahaan
- * Satu baris per perusahaan. Baris perusahaan utama SELALU ber-id "default" (kompatibel dengan kode & uji lama
- * yang memakai where: { id: "default" }); baris perusahaan lain ber-id sama dengan perusahaanId (idPengaturan()).
- * tahunBuku dan wajibPersetujuan bersifat GLOBAL: hanya nilai di baris "default" yang dibaca dan ditulis.
+ * 
  */
 export type PengaturanPerusahaan = Prisma.PengaturanPerusahaanModel
 /**
  * Model TutupBuku
- * Penutupan tahun buku: pendapatan & beban tahun itu dipindahkan ke Laba Ditahan lewat jurnal JU-TUTUP
+ * 
  */
 export type TutupBuku = Prisma.TutupBukuModel
 /**
  * Model PphFinalBulanan
- * PPh Final UMKM per bulan: omzet (DPP faktur − retur) × tarif, dijurnal Dr Beban PPh Final / Cr Hutang PPh Final
+ * 
  */
 export type PphFinalBulanan = Prisma.PphFinalBulananModel
 /**
  * Model HakAksesPeran
- * Penyesuaian hak akses per peran (Pengaturan › Hak Akses); bawaan ada di src/lib/hakAkses.ts
+ * 
  */
 export type HakAksesPeran = Prisma.HakAksesPeranModel
 /**
  * Model PermintaanAturUlang
- * Permintaan "lupa kata sandi" dari halaman masuk; ditangani Superadmin/Pemilik/Admin dengan tautan sekali pakai
+ * 
  */
 export type PermintaanAturUlang = Prisma.PermintaanAturUlangModel
 /**
  * Model MutasiBank
- * Mutasi rekening koran hasil impor (CSV/HTML) per akun kas/bank; dicocokkan ke baris jurnal saat rekonsiliasi
+ * 
  */
 export type MutasiBank = Prisma.MutasiBankModel
 /**
  * Model Prive
- * Prive: pengambilan uang pribadi pemilik dari kas/bank (Dr Prive 3-4000 / Cr Kas)
+ * 
  */
 export type Prive = Prisma.PriveModel
 /**
  * Model Penggajian
- * Siklus SDM: satu proses gaji per periode (bulan), mencakup semua karyawan yang diikutkan.
- * Jurnal: Dr Beban Gaji Pokok (per akun) + Dr Beban Tunjangan (per akun) / Cr Hutang Potongan Gaji (bila ada potongan) / Cr Kas-Bank (gaji bersih).
+ * 
  */
 export type Penggajian = Prisma.PenggajianModel
 /**
  * Model BarisPenggajian
- * Rincian gaji per karyawan dalam satu proses Penggajian. Baris lama (tanpa rincian): diterima = gajiPokok +
- * tunjangan - potongan, potongan dikredit ke Hutang Potongan Gaji. Baris berincian (src/lib/penggajianHitung.ts):
- * diterima = gajiPokok - potonganAbsen + tunjangan + upahEvent + bonus - pph21 - BPJS karyawan - kasbon - potonganLain.
- * potongan = pph21 + BPJS karyawan + kasbon + potonganLain. Iuran BPJS perusahaan tidak dibayar tunai ke karyawan.
+ * 
  */
 export type BarisPenggajian = Prisma.BarisPenggajianModel
 /**
  * Model KomponenGaji
- * Satu versi komponen gaji karyawan INHOUSE (riwayat, tidak pernah ditimpa). Diajukan pemegang hak SDM, berlaku
- * setelah disetujui Owner (peran PEMILIK atau SUPERADMIN, bukan pengaju). Versi berlaku di bulan P = versi DISETUJUI
- * dengan berlakuMulai <= P yang paling akhir. Karyawan.gajiPokok dan tunjangan menjadi salinan versi berlaku.
+ * 
  */
 export type KomponenGaji = Prisma.KomponenGajiModel
 /**
  * Model TarifBpjs
- * Tarif iuran BPJS sebagai data berlaku-mulai (bukan konstanta). program: KESEHATAN, JHT, JP, JKK, JKM. Tarif di
- * tanggal T = baris program itu dengan berlakuMulai <= T yang paling akhir. batasUpah kosong = tanpa batas.
+ * 
  */
 export type TarifBpjs = Prisma.TarifBpjsModel
 /**
  * Model LapisanTarifPph
- * Lapisan tarif PPh 21 sebagai data. tabel: TER_A, TER_B, TER_C (bulanan PP 58/2023), TER_HARIAN, PASAL17 (UU HPP).
- * batasAtas inklusif ("sampai dengan"); kosong = lapisan terakhir. Untuk PASAL17 batasAtas kumulatif atas PKP.
+ * 
  */
 export type LapisanTarifPph = Prisma.LapisanTarifPphModel
 /**
  * Model ParameterPph21
- * Parameter PPh 21 sebagai data berlaku-mulai: PTKP_DIRI, PTKP_KAWIN, PTKP_TANGGUNGAN, PTKP_ISTRI_DIGABUNG,
- * BIAYA_JABATAN_PERSEN, BIAYA_JABATAN_MAKS_BULAN, AMBANG_HARIAN_LEPAS, DPP_LEPAS_PERSEN, PENGALI_TANPA_NPWP_PERSEN.
+ * 
  */
 export type ParameterPph21 = Prisma.ParameterPph21Model
 /**
  * Model RekapKehadiranMasuk
- * Penampung rekap kehadiran dari dproabsent (POST /api/integrasi/v1/rekap-kehadiran), satu baris per (acara, versi).
- * Petugas SDM membuat Penggajian Honor Event dari sini. Versi baru menggantikan versi lama (diganti = true) selama
- * rekap lama belum dipakai dokumen yang MENUNGGU atau DISETUJUI (selain itu 409).
+ * 
  */
 export type RekapKehadiranMasuk = Prisma.RekapKehadiranMasukModel
 /**
@@ -469,17 +419,17 @@ export type RekapKehadiranMasuk = Prisma.RekapKehadiranMasukModel
 export type BarisRekapKehadiran = Prisma.BarisRekapKehadiranModel
 /**
  * Model KunciIdempotensi
- * Jawaban API integrasi yang disimpan per Idempotency-Key selama 7 hari. status 0 = sedang diproses.
+ * 
  */
 export type KunciIdempotensi = Prisma.KunciIdempotensiModel
 /**
  * Model StatusIntegrasi
- * Catatan kecil status integrasi, mis. klaim rekonsiliasi malam per tanggal (kunci "rekon_absen_terakhir").
+ * 
  */
 export type StatusIntegrasi = Prisma.StatusIntegrasiModel
 /**
  * Model PemetaanAkunTambahan
- * Pemetaan akun tambahan buatan pengguna (mis. "prive" → 3-4000) untuk peran yang belum ada di PemetaanAkun
+ * 
  */
 export type PemetaanAkunTambahan = Prisma.PemetaanAkunTambahanModel
 /**
@@ -489,34 +439,27 @@ export type PemetaanAkunTambahan = Prisma.PemetaanAkunTambahanModel
 export type LogAktivitas = Prisma.LogAktivitasModel
 /**
  * Model FolderBerkas
- * Folder logis berkas (pengganti subfolder Drive HKA). Global untuk semua perusahaan.
- * Folder sistem dibuat migrasi dan tidak bisa dihapus/diganti kode; folder buatan boleh ditambah Superadmin/Pemilik.
- * terbatas = file_restrictions HKA: hanya peran di peranBoleh + pemegang berkas.akses-penuh yang bisa melihat isinya.
+ * 
  */
 export type FolderBerkas = Prisma.FolderBerkasModel
 /**
  * Model Berkas
- * Metadata berkas yang disimpan di server. Isi biner di IsiBerkas (tabel terpisah supaya daftar, cek hak,
- * dan jawaban 304 tidak pernah membaca biner). Lampiran polimorfik lewat jenisEntitas + entitasId
- * (daftar jenis dan haknya di JENIS_LAMPIRAN, src/lib/berkas.ts). null = unggahan umum dari halaman Berkas.
+ * 
  */
 export type Berkas = Prisma.BerkasModel
 /**
  * Model IsiBerkas
- * Isi biner berkas. Kolom isi memakai STORAGE EXTERNAL (SQL manual di migrasi): media sudah terkompresi,
- * jadi kompresi pglz hanya membuang CPU, dan substring bytea tetap murah bila kelak dukungan Range ditambah.
+ * 
  */
 export type IsiBerkas = Prisma.IsiBerkasModel
 /**
  * Model TautanBagiBerkas
- * Tautan bagi publik bertoken (pengganti tautan publik Drive). Token asli hanya ditampilkan sekali;
- * yang disimpan SHA-256-nya (pola Sesi.tokenHash). Satu berkas boleh punya beberapa tautan.
+ * 
  */
 export type TautanBagiBerkas = Prisma.TautanBagiBerkasModel
 /**
  * Model AksesBerkasProyek
- * Pembatasan berkas per proyek (file_access HKA). Baris ada = terbatas. Berkas proyek ini hanya terlihat oleh
- * peran di peranBoleh, pengguna di daftar pengguna, dan pemegang berkas.akses-penuh. Hapus baris = buka pembatasan.
+ * 
  */
 export type AksesBerkasProyek = Prisma.AksesBerkasProyekModel
 /**
@@ -526,295 +469,241 @@ export type AksesBerkasProyek = Prisma.AksesBerkasProyekModel
 export type AksesBerkasProyekPengguna = Prisma.AksesBerkasProyekPenggunaModel
 /**
  * Model Notifikasi
- * Notifikasi dalam aplikasi milik satu pengguna (lintas perusahaan, seperti HKA). Teks disimpan jadi (bahasa Indonesia).
- * perusahaanId = perusahaan data yang dirujuk; dipakai untuk mengganti lingkup aktif saat diklik (null = tidak perlu).
- * kunci = pencegah ganda untuk pengingat otomatis (mis. "jatuh-tempo:faktur:<id>"); null untuk notifikasi biasa.
+ * 
  */
 export type Notifikasi = Prisma.NotifikasiModel
 /**
  * Model RencanaTermin
- * Jadwal termin pembayaran penawaran/pesanan. TIDAK berjurnal: tagihan termin hanya cetakan;
- * uang yang masuk dicatat sebagai UangMukaPelanggan dengan rencanaTerminId; pendapatan tetap diakui di faktur (K9, PSAK 72).
- * Tepat satu dari penawaranId / pesananId terisi (CHECK di migration.sql). Disalin dari penawaran ke pesanan saat konversi.
+ * 
  */
 export type RencanaTermin = Prisma.RencanaTerminModel
 /**
  * Model FormatNomor
- * Format nomor cetak per perusahaan per jenis dokumen, mis. "{SEQ3}/{KODE}-INV2/{ROMAN}/{YYYY}".
- * Tidak ada baris (atau aktif = false) = nomor cetak mati untuk jenis itu; cetakan memakai nomor internal.
+ * 
  */
 export type FormatNomor = Prisma.FormatNomorModel
 /**
  * Model PenghitungNomor
- * Penghitung atomik nomor cetak. Kunci gabungan (bukan cuid) karena dinaikkan lewat
- * INSERT ... ON CONFLICT DO UPDATE ... RETURNING di dalam transaksi dokumen (src/lib/nomorCetak.ts).
+ * 
  */
 export type PenghitungNomor = Prisma.PenghitungNomorModel
 /**
  * Model PengaturanDokumenPenjualan
- * Bawaan dokumen penjualan per perusahaan (isian awal formulir). Tidak ada baris = konstanta bawaan di src/lib/dokumenPenjualan.ts
- * (daftar seksi HKA dan teks pembuka/penutup proposal D'Pro).
+ * 
  */
 export type PengaturanDokumenPenjualan = Prisma.PengaturanDokumenPenjualanModel
 /**
  * Model KopSurat
- * Kop surat milik satu perusahaan: gaya, warna, tata letak, aset gambar, dan penimpa identitas cetak.
- * Kolom identitas kosong = kolom bernama sama di Perusahaan (D1). Hapus lunak: dokumen lama boleh tetap
- * menunjuknya, tetapi saat dicetak kop terhapus diganti kop bawaan perusahaan (src/lib/cetak/kop.ts).
+ * 
  */
 export type KopSurat = Prisma.KopSuratModel
 /**
  * Model TemplateCetak
- * Pilihan tata letak per kop per jenis dokumen. Tidak ada baris = KopSurat.tataLetakUmum, A4, gaya angka bawaan.
+ * 
  */
 export type TemplateCetak = Prisma.TemplateCetakModel
 /**
  * Model AsetKopSurat
- * Gambar unggahan untuk satu slot kop. Isi biner ada di Berkas/IsiBerkas (D7, jenisEntitas "kop-surat",
- * folder KOP, hak lihat = pengaturan.tulis). Slot tanpa baris ini memakai aset bawaan repo menurut
- * KopSurat.gayaEntitas (kecuali TANDA_TANGAN dan STEMPEL).
+ * 
  */
 export type AsetKopSurat = Prisma.AsetKopSuratModel
 /**
  * Model TahapLead
- * Tahap pipeline per perusahaan. Urutan = urutan kolom kanban dan corong; tahap urutan terkecil = tahap awal lead baru (wajib BERJALAN).
+ * 
  */
 export type TahapLead = Prisma.TahapLeadModel
 /**
  * Model SumberLead
- * Daftar pilihan sumber lead per perusahaan. Lead menyimpan NAMA sumber (teks), jadi menghapus sumber tidak mengubah lead lama.
+ * 
  */
 export type SumberLead = Prisma.SumberLeadModel
 /**
  * Model Lead
- * Calon klien (lead) CRM. Milik satu perusahaan; perusahaan tidak bisa diganti setelah dibuat (tahap per perusahaan berbeda).
+ * 
  */
 export type Lead = Prisma.LeadModel
 /**
  * Model AktivitasLead
- * Entri linimasa lead. Tidak bisa diubah atau dihapus dari aplikasi.
+ * 
  */
 export type AktivitasLead = Prisma.AktivitasLeadModel
 /**
  * Model TindakLanjut
- * Pengingat tindak lanjut; boleh tanpa lead (pengingat umum). Bila ada lead, perusahaanId = perusahaan lead.
+ * 
  */
 export type TindakLanjut = Prisma.TindakLanjutModel
 /**
  * Model KategoriAnggaran
- * Kategori anggaran proyek (HKA CATEGORIES + kategori buatan pengguna/impor). Global untuk semua
- * perusahaan karena bagan akun dan pemetaannya bersama (K2). Realisasi per kategori dibaca dari jurnal
- * bertanda proyek lewat AkunKategoriAnggaran.
+ * 
  */
 export type KategoriAnggaran = Prisma.KategoriAnggaranModel
 /**
  * Model ItemBiaya
- * Katalog Biaya: item biaya baku beserta satuan dan harga paten (src/lib/katalogBiaya.ts). Global untuk semua
- * perusahaan seperti KategoriAnggaran, dan berdiri sendiri: dipakai Baris Anggaran proyek sekarang, nanti Kas Keluar
- * atau kasbon. Pemakai menyimpan salinan nama, satuan, dan harga saat item dipilih, jadi perubahan harga di sini tidak
- * mengubah baris lama. Harga diubah langsung oleh Pemilik/Superadmin, peran lain lewat PengajuanPerubahan
- * HARGA_ITEM_BIAYA. Kategori lewat tabel hubung KategoriItemBiaya (satu item boleh di beberapa kategori).
+ * 
  */
 export type ItemBiaya = Prisma.ItemBiayaModel
 /**
  * Model KategoriItemBiaya
- * Hubungan banyak ke banyak Katalog Biaya dan KategoriAnggaran. Kategori yang masih dipakai item tidak bisa dihapus.
+ * 
  */
 export type KategoriItemBiaya = Prisma.KategoriItemBiayaModel
 /**
  * Model RiwayatHargaItemBiaya
- * Riwayat harga item Katalog Biaya: tiap perubahan harga (langsung oleh Pemilik, lewat pengajuan yang disetujui, atau
- * impor) beserta pelaku dan pengajuannya. Pengguna disimpan tanpa FK seperti LogAktivitas.
+ * 
  */
 export type RiwayatHargaItemBiaya = Prisma.RiwayatHargaItemBiayaModel
 /**
  * Model AkunKategoriAnggaran
- * Pemetaan akun beban → kategori anggaran. Satu akun paling banyak satu kategori (akunId sebagai PK).
- * Akun kelompok boleh dipetakan: berlaku untuk seluruh keturunannya kecuali keturunan yang dipetakan
- * sendiri (pemetaan terdekat menang, lihat kategoriUntukAkun di src/lib/kategoriAnggaran.ts).
+ * 
  */
 export type AkunKategoriAnggaran = Prisma.AkunKategoriAnggaranModel
 /**
  * Model BarisAnggaranProyek
- * Baris anggaran (rencana biaya) proyek per kategori (HKA project_budget_lines). Tanpa jurnal.
- * Perusahaan dibaca dari proyek (anak proyek, tanpa kolom perusahaanId sendiri).
+ * 
  */
 export type BarisAnggaranProyek = Prisma.BarisAnggaranProyekModel
 /**
  * Model GradeEvent
- * Grade event A sampai D beserta margin yang dicari, dihitung dari harga jual (src/lib/gradeEvent.ts). Satu baris per
- * grade, diisi migrasi 20261214090000_grade_event (20/15/10/5) dan hanya diubah Superadmin/Pemilik (hak
- * grade-event.kelola). CHECK di migrasi: kode A sampai D, margin 0 sampai kurang dari 100.
+ * 
  */
 export type GradeEvent = Prisma.GradeEventModel
 /**
  * Model GradeProyek
- * Grade yang ditetapkan ke satu proyek (event). Tanpa baris = belum digrade. Dipisah dari Proyek supaya grade tidak ikut
- * terbaca kueri Proyek tanpa select (mis. formulir data induk yang mengirim seluruh baris ke peramban) dan tidak
- * menggeser Proyek.diubahPada yang dipakai sinkron dproabsent. Usulan harga jual dihitung saat dilihat, tidak disimpan.
+ * 
  */
 export type GradeProyek = Prisma.GradeProyekModel
 /**
  * Model AcuanEvent
- * Acuan kebutuhan per jenis event (src/lib/acuanEvent.ts), satu baris per jenis. `isi` memuat NET dan harga jual, jadi
- * tidak boleh dikirim utuh ke peramban. Dimuat dari berkas di luar repo lewat skrip/impor-acuan-event.ts.
+ * 
  */
 export type AcuanEvent = Prisma.AcuanEventModel
 /**
  * Model ContohRab
- * RAB acara lama baris per baris (src/lib/tabelRab.ts), titik awal rancangan berbentuk tabel. `isi` memuat NET dan harga
- * jual lama, dan `tanda` serta `barangBerNet` memuat keterangan harga, jadi ketiganya hanya untuk pemegang
- * grade-event.kelola. Dimuat dari berkas di luar repo lewat skrip/impor-contoh-rab.ts.
+ * 
  */
 export type ContohRab = Prisma.ContohRabModel
 /**
  * Model RancanganEvent
- * Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
- * peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
+ * 
  */
 export type RancanganEvent = Prisma.RancanganEventModel
 /**
  * Model PersetujuanRancangan
- * Potret rancangan saat disetujui, satu baris per persetujuan. Tidak pernah diubah atau dihapus: dijaga trigger
- * persetujuan_rancangan_tetap di migrasi 20261223090000. Tanpa FK ke Pengguna, Proyek, atau GradeEvent supaya data
- * lain tidak bisa mengubahnya. `butir`, gradeKode, marginPersen, dan totalNet hanya untuk Superadmin dan Pemilik.
+ * 
  */
 export type PersetujuanRancangan = Prisma.PersetujuanRancanganModel
 /**
  * Model BarangPemasok
- * Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
- * Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.
+ * 
  */
 export type BarangPemasok = Prisma.BarangPemasokModel
 /**
  * Model MitraProyek
- * Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
- * antara mitra NOMINAL. Anak proyek: perusahaan dibaca dari proyek.
+ * 
  */
 export type MitraProyek = Prisma.MitraProyekModel
 /**
  * Model TalanganMitra
- * Talangan Mitra (TLM): biaya proyek yang dibayar mitra dengan uangnya sendiri (HKA cost funded_by = mitra).
- * Jurnal JU-TLM saat disetujui: Dr akun beban pilihan / Cr Hutang Mitra Proyek, bertanda proyek.
- * Ikut alur persetujuan (BERKAS "talanganMitra" di src/lib/persetujuan.ts).
+ * 
  */
 export type TalanganMitra = Prisma.TalanganMitraModel
 /**
  * Model PembayaranMitra
- * Pembayaran ke Mitra (BYM): MODAL = pengembalian talangan (Dr Hutang Mitra Proyek / Cr Kas),
- * LABA = bagi laba (Dr Bagi Hasil Mitra Proyek / Cr Kas). Jurnal JU-BYM bertanda proyek.
- * Ikut alur persetujuan (BERKAS "pembayaranMitra").
+ * 
  */
 export type PembayaranMitra = Prisma.PembayaranMitraModel
 /**
  * Model Konten
- * Konten media sosial (HKA social_posts). Milik satu perusahaan; hapus = arsip lunak.
+ * 
  */
 export type Konten = Prisma.KontenModel
 /**
  * Model RiwayatPersetujuanKonten
- * Riwayat persetujuan konten (HKA social_approvals), hanya ditambah.
+ * 
  */
 export type RiwayatPersetujuanKonten = Prisma.RiwayatPersetujuanKontenModel
 /**
  * Model TugasDesain
- * Tugas desain (HKA design_tasks). Milik satu perusahaan; hapus = arsip lunak.
+ * 
  */
 export type TugasDesain = Prisma.TugasDesainModel
 /**
  * Model RevisiDesain
- * Satu baris per keputusan tinjauan desain (HKA design_revisions).
+ * 
  */
 export type RevisiDesain = Prisma.RevisiDesainModel
 /**
  * Model Kampanye
- * Kampanye iklan Meta (HKA campaigns). Perencanaan saja, tidak menjurnal.
+ * 
  */
 export type Kampanye = Prisma.KampanyeModel
 /**
  * Model SetIklan
- * Set iklan (Meta: ad set). Proyek dan perusahaan mengikuti kampanye.
+ * 
  */
 export type SetIklan = Prisma.SetIklanModel
 /**
  * Model Iklan
- * Iklan di dalam set iklan. Kampanye dibaca lewat setIklan.
+ * 
  */
 export type Iklan = Prisma.IklanModel
 /**
  * Model MetrikIklan
- * Laporan hasil harian per kampanye, diketik manual. Satu baris per kampanye per tanggal.
+ * 
  */
 export type MetrikIklan = Prisma.MetrikIklanModel
 /**
  * Model PengaturanPemasaran
- * Daftar pilihan jenis & pilar konten per perusahaan (HKA content_types, content_pillars). Tanpa baris = bawaan di src/lib/pemasaran.ts.
- * perusahaanId sebagai kunci utama tanpa bawaan "utama" (D6 menyimpang dari kontrak): penyimpanan yang lupa
- * mengirim perusahaan harus gagal, bukan diam-diam menimpa pengaturan DPRO.
+ * 
  */
 export type PengaturanPemasaran = Prisma.PengaturanPemasaranModel
 /**
  * Model LogRekeningKaryawan
- * Riwayat perubahan dan verifikasi rekening karyawan (temuan tinjau T2 no. 4). Hanya 4 digit akhir yang disimpan.
+ * 
  */
 export type LogRekeningKaryawan = Prisma.LogRekeningKaryawanModel
 /**
  * Model RekapKehadiranDitolak
- * Rekap kehadiran dari dproabsent yang ditolak 409 (versi lama, isi berbeda, atau rekap lama sudah dipakai Honor Event
- * yang menunggu atau disetujui). Ditampilkan di halaman Penggajian supaya SDM tahu ada koreksi absen yang tertahan.
+ * 
  */
 export type RekapKehadiranDitolak = Prisma.RekapKehadiranDitolakModel
 /**
  * Model SetoranPph21
- * Setoran PPh 21 per masa pajak (keputusan user sesudah tahap 2 no. 4), maker-checker: jurnal Dr Hutang PPh 21 (2-1310)
- * / Cr Kas-Bank dicatat saat disetujui. Penggajian yang masa pajaknya sudah disetor tidak bisa dibatalkan; acuannya
- * dokumen ini, bukan tebakan dari debit 2-1310. Pembatalan setoran yang sudah disetujui membalik jurnalnya.
+ * 
  */
 export type SetoranPph21 = Prisma.SetoranPph21Model
 /**
  * Model KomponenPaketBarang
- * Komponen paket katalog: Barang paket berisi beberapa Barang lain. Harga jual paket = jumlah (harga komponen ×
- * jumlah), dihitung ulang setiap harga komponen berubah (src/lib/katalog.ts). Satu tingkat: komponen bukan paket.
+ * 
  */
 export type KomponenPaketBarang = Prisma.KomponenPaketBarangModel
 /**
  * Model RiwayatHargaBarang
- * Riwayat harga jual Barang (katalog dan data induk). Pengguna disimpan tanpa FK seperti LogAktivitas.
+ * 
  */
 export type RiwayatHargaBarang = Prisma.RiwayatHargaBarangModel
 /**
  * Model RincianProyekDokumenKas
- * Rincian Kas Keluar per proyek (tahap 3, dimensi proyek per baris jurnal). Saat disetujui tiap rincian menjadi satu
- * baris jurnal akun lawan dengan proyeknya; baris kas tetap satu (tanpa proyek bila rinciannya campur) supaya tetap
- * cocok dengan satu mutasi bank di rekonsiliasi. Total rincian = DokumenKas.jumlah, dijaga di src/lib/aksi/jurnal.ts.
+ * 
  */
 export type RincianProyekDokumenKas = Prisma.RincianProyekDokumenKasModel
 /**
  * Model AlokasiBiayaProyek
- * Alokasi Biaya Proyek (tahap 3, maker-checker): satu jurnal memindahkan biaya yang tercatat tanpa proyek ke beberapa
- * proyek dengan nominal per proyek. Jurnal saat disetujui (JU-ALB): Dr akun beban dengan proyek tiap baris, Cr akun
- * beban yang sama tanpa proyek. Laba rugi perusahaan tidak berubah, hanya dimensi proyeknya. Jumlah dibatasi saldo
- * akun itu yang belum berproyek di tahun yang sama (src/lib/alokasiBiaya.ts). Hak memakai hak Jurnal Umum.
+ * 
  */
 export type AlokasiBiayaProyek = Prisma.AlokasiBiayaProyekModel
 /**
  * Model BarisAlokasiBiayaProyek
- * Satu proyek tujuan di Alokasi Biaya Proyek. Proyek wajib milik perusahaan dokumen dan tidak berulang.
+ * 
  */
 export type BarisAlokasiBiayaProyek = Prisma.BarisAlokasiBiayaProyekModel
 /**
  * Model PengajuanPerubahan
- * Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
- * dan tutup atau buka kembali tahun buku yang dilakukan selain Pemilik/Superadmin baru berlaku setelah disetujui.
- * Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
- * DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
- * berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
- * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan; satu MENUNGGU
- * per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
+ * 
  */
 export type PengajuanPerubahan = Prisma.PengajuanPerubahanModel
 /**
  * Model TargetKeuangan
- * Target manajemen; lingkup "semua" terpisah dari target masing-masing perusahaan.
+ * 
  */
 export type TargetKeuangan = Prisma.TargetKeuanganModel

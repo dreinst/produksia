@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model StatusIntegrasi
- * Catatan kecil status integrasi, mis. klaim rekonsiliasi malam per tanggal (kunci "rekon_absen_terakhir").
+ * 
  */
 export type StatusIntegrasiModel = runtime.Types.Result.DefaultSelection<Prisma.$StatusIntegrasiPayload>
 

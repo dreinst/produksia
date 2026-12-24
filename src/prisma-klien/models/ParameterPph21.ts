@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ParameterPph21
- * Parameter PPh 21 sebagai data berlaku-mulai: PTKP_DIRI, PTKP_KAWIN, PTKP_TANGGUNGAN, PTKP_ISTRI_DIGABUNG,
- * BIAYA_JABATAN_PERSEN, BIAYA_JABATAN_MAKS_BULAN, AMBANG_HARIAN_LEPAS, DPP_LEPAS_PERSEN, PENGALI_TANPA_NPWP_PERSEN.
+ * 
  */
 export type ParameterPph21Model = runtime.Types.Result.DefaultSelection<Prisma.$ParameterPph21Payload>
 

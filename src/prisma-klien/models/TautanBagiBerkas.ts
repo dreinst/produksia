@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TautanBagiBerkas
- * Tautan bagi publik bertoken (pengganti tautan publik Drive). Token asli hanya ditampilkan sekali;
- * yang disimpan SHA-256-nya (pola Sesi.tokenHash). Satu berkas boleh punya beberapa tautan.
+ * 
  */
 export type TautanBagiBerkasModel = runtime.Types.Result.DefaultSelection<Prisma.$TautanBagiBerkasPayload>
 

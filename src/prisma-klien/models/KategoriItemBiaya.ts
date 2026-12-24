@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KategoriItemBiaya
- * Hubungan banyak ke banyak Katalog Biaya dan KategoriAnggaran. Kategori yang masih dipakai item tidak bisa dihapus.
+ * 
  */
 export type KategoriItemBiayaModel = runtime.Types.Result.DefaultSelection<Prisma.$KategoriItemBiayaPayload>
 

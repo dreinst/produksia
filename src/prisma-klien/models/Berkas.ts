@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Berkas
- * Metadata berkas yang disimpan di server. Isi biner di IsiBerkas (tabel terpisah supaya daftar, cek hak,
- * dan jawaban 304 tidak pernah membaca biner). Lampiran polimorfik lewat jenisEntitas + entitasId
- * (daftar jenis dan haknya di JENIS_LAMPIRAN, src/lib/berkas.ts). null = unggahan umum dari halaman Berkas.
+ * 
  */
 export type BerkasModel = runtime.Types.Result.DefaultSelection<Prisma.$BerkasPayload>
 
@@ -2581,63 +2579,29 @@ export type $BerkasPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     dihapusOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     isi: Prisma.$IsiBerkasPayload<ExtArgs> | null
     tautanBagi: Prisma.$TautanBagiBerkasPayload<ExtArgs>[]
-    /**
-     * Aset gambar kop surat yang memakai berkas ini (D3)
-     */
     asetKopSurat: Prisma.$AsetKopSuratPayload<ExtArgs> | null
-    /**
-     * Iklan yang memakai berkas ini sebagai kreatif (D6)
-     */
     iklanKreatif: Prisma.$IklanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     perusahaanId: string
     folderKode: string
-    /**
-     * Nama tampil yang sudah dibersihkan (1-200 karakter, ekstensi dipertahankan). Tidak pernah dipakai sebagai path.
-     */
     namaBerkas: string
-    /**
-     * Hasil deteksi magic bytes di server (src/lib/tipeBerkas.ts), bukan dari klien
-     */
     tipeMime: string
-    /**
-     * Byte, 1 sampai 26.214.400 (25 MB)
-     */
     ukuran: number
-    /**
-     * SHA-256 heksadesimal: ETag, verifikasi, deteksi ganda (tidak unik)
-     */
     sha256: string
     jenisEntitas: string | null
     entitasId: string | null
-    /**
-     * Slot gambar kop saat berkas diunggah lewat rute aset kop (D3). Tetap terisi sesudah berkas dilepas dari slotnya dan
-     * dibuang ke Sampah, supaya hak lihat gambar tanda tangan dan stempel tetap bisa dinilai. null = slot tidak diketahui,
-     * jadi berkas kop itu hanya terlihat bagi pemegang tanda-tangan-cetak.buat.
-     */
     slotKop: $Enums.JenisAsetKop | null
     tag: $Enums.TagBerkas | null
-    /**
-     * Diwarisi dari entitas bila lampiran; dipilih bebas untuk unggahan umum (harus satu perusahaan).
-     * Restrict: proyek yang masih punya berkas (termasuk di sampah) tidak bisa dihapus, supaya pembatasan
-     * berkas proyek tidak terbuka diam-diam.
-     */
     proyekId: string | null
     diunggahOlehId: string | null
     diunggahOlehNama: string
     dibuatPada: Date
     diubahPada: Date
-    /**
-     * Buang (hapus lunak): tampil di Sampah, bisa dipulihkan
-     */
     dihapusPada: Date | null
     dihapusOlehId: string | null
     dihapusOlehNama: string | null
-    /**
-     * Hapus permanen: isi dibuang, metadata tetap untuk riwayat (mis. riwayat revisi desain D6)
-     */
     isiDihapusPada: Date | null
   }, ExtArgs["result"]["berkas"]>
   composites: {}

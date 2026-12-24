@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PersetujuanRancangan
- * Potret rancangan saat disetujui, satu baris per persetujuan. Tidak pernah diubah atau dihapus: dijaga trigger
- * persetujuan_rancangan_tetap di migrasi 20261223090000. Tanpa FK ke Pengguna, Proyek, atau GradeEvent supaya data
- * lain tidak bisa mengubahnya. `butir`, gradeKode, marginPersen, dan totalNet hanya untuk Superadmin dan Pemilik.
+ * 
  */
 export type PersetujuanRancanganModel = runtime.Types.Result.DefaultSelection<Prisma.$PersetujuanRancanganPayload>
 
@@ -1155,9 +1153,6 @@ export type $PersetujuanRancanganPayload<ExtArgs extends runtime.Types.Extension
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     rancanganId: string
-    /**
-     * RancanganEvent.versi yang disetujui
-     */
     versi: number
     nama: string
     peserta: number
@@ -1167,15 +1162,9 @@ export type $PersetujuanRancanganPayload<ExtArgs extends runtime.Types.Extension
     dasarHarga: string
     gradeKode: string
     marginPersen: runtime.Decimal
-    /**
-     * Butir terpilih: jumlah, vendor, NET satuan, harga resmi satuan, jumlah harga (ButirPotret)
-     */
     butir: runtime.JsonValue
     totalNet: runtime.Decimal
     totalHarga: runtime.Decimal
-    /**
-     * Lima kolom berikut hanya terisi untuk rancangan berbentuk tabel
-     */
     tabel: runtime.JsonValue | null
     feePersen: runtime.Decimal | null
     ppnPersen: runtime.Decimal | null

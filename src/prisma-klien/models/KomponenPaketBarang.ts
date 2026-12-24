@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KomponenPaketBarang
- * Komponen paket katalog: Barang paket berisi beberapa Barang lain. Harga jual paket = jumlah (harga komponen ×
- * jumlah), dihitung ulang setiap harga komponen berubah (src/lib/katalog.ts). Satu tingkat: komponen bukan paket.
+ * 
  */
 export type KomponenPaketBarangModel = runtime.Types.Result.DefaultSelection<Prisma.$KomponenPaketBarangPayload>
 

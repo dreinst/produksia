@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PemakaianUangMuka
- * Jejak DP mana yang dipakai faktur mana (dibalik saat faktur dihapus)
+ * 
  */
 export type PemakaianUangMukaModel = runtime.Types.Result.DefaultSelection<Prisma.$PemakaianUangMukaPayload>
 

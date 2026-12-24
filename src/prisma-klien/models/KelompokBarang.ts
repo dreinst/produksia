@@ -748,9 +748,6 @@ export type $KelompokBarangPayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: string
     nama: string
     indukId: string | null
-    /**
-     * Katalog harga: urutan tampil di antara saudara dan status aktif (nonaktif = tidak ditawarkan di pemilih dokumen)
-     */
     urutan: number
     aktif: boolean
   }, ExtArgs["result"]["kelompokBarang"]>

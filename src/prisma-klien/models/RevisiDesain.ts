@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RevisiDesain
- * Satu baris per keputusan tinjauan desain (HKA design_revisions).
+ * 
  */
 export type RevisiDesainModel = runtime.Types.Result.DefaultSelection<Prisma.$RevisiDesainPayload>
 
@@ -698,13 +698,7 @@ export type $RevisiDesainPayload<ExtArgs extends runtime.Types.Extensions.Intern
     nomorRevisi: number
     keputusan: $Enums.KeputusanRevisiDesain
     catatan: string | null
-    /**
-     * [{ "id": string, "nama": string }] = berkasBaru baris RevisiDesain sebelumnya (atau [])
-     */
     berkasSebelumnya: runtime.JsonValue
-    /**
-     * [{ "id": string, "nama": string }] berkas hasil aktif saat tinjauan; nama disalin supaya tetap terbaca walau berkas dihapus
-     */
     berkasBaru: runtime.JsonValue
     peninjauId: string | null
     peninjauNama: string

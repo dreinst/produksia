@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RencanaTermin
- * Jadwal termin pembayaran penawaran/pesanan. TIDAK berjurnal: tagihan termin hanya cetakan;
- * uang yang masuk dicatat sebagai UangMukaPelanggan dengan rencanaTerminId; pendapatan tetap diakui di faktur (K9, PSAK 72).
- * Tepat satu dari penawaranId / pesananId terisi (CHECK di migration.sql). Disalin dari penawaran ke pesanan saat konversi.
+ * 
  */
 export type RencanaTerminModel = runtime.Types.Result.DefaultSelection<Prisma.$RencanaTerminPayload>
 
@@ -1376,41 +1374,17 @@ export type $RencanaTerminPayload<ExtArgs extends runtime.Types.Extensions.Inter
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * selalu sama dengan perusahaan dokumen induknya; disimpan supaya nomorCetak unik per perusahaan
-     */
     perusahaanId: string
     penawaranId: string | null
     pesananId: string | null
-    /**
-     * 1..4, urut tampil; butir terakhir selalu "sisa"
-     */
     no: number
-    /**
-     * ≤ 40 karakter; kosong saat simpan = "Termin {no}"
-     */
     label: string
     mode: $Enums.JenisNilai
-    /**
-     * isian pengguna (persen atau rupiah sebelum PPN); diabaikan untuk butir terakhir
-     */
     nilai: runtime.Decimal
-    /**
-     * hasil penyelesaian: rupiah DPP termin (sebelum PPN), > 0
-     */
     jumlah: runtime.Decimal
-    /**
-     * jumlah / basis × 100, dua desimal
-     */
     persen: runtime.Decimal
     jatuhTempo: Date | null
-    /**
-     * nomor tagihan termin (diisi saat diterbitkan, bila format nomor "tagihan-termin" aktif atau diisi manual)
-     */
     nomorCetak: string | null
-    /**
-     * kapan tagihan termin diterbitkan; null = belum ditagih
-     */
     ditagihPada: Date | null
     dibuatPada: Date
   }, ExtArgs["result"]["rencanaTermin"]>

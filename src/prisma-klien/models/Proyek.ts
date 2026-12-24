@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Proyek
- * Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)
+ * 
  */
 export type ProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$ProyekPayload>
 
@@ -7576,9 +7576,6 @@ export type $ProyekPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     berkas: Prisma.$BerkasPayload<ExtArgs>[]
     aksesBerkas: Prisma.$AksesBerkasProyekPayload<ExtArgs> | null
     barisAnggaran: Prisma.$BarisAnggaranProyekPayload<ExtArgs>[]
-    /**
-     * Grade event (A sampai D) proyek ini, di tabel terpisah supaya tidak ikut terbaca kueri Proyek tanpa select
-     */
     grade: Prisma.$GradeProyekPayload<ExtArgs> | null
     rancanganEvent: Prisma.$RancanganEventPayload<ExtArgs>[]
     barangPemasok: Prisma.$BarangPemasokPayload<ExtArgs>[]
@@ -7598,29 +7595,14 @@ export type $ProyekPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     nama: string
     pelangganId: string | null
     status: string
-    /**
-     * Nilai proposal/kontrak yang disetujui klien dan anggaran biaya — pembanding realisasi di LPJ
-     */
     nilaiKontrak: runtime.Decimal | null
     anggaranBiaya: runtime.Decimal | null
     tanggalMulai: Date | null
     tanggalSelesai: Date | null
     keterangan: string | null
-    /**
-     * Warna lencana proyek, format #rrggbb huruf kecil (HKA color). Kosong = abu-abu bawaan (#71717a)
-     */
     warna: string | null
-    /**
-     * Nama klien teks bebas (HKA client_name, ≤160). Dipakai bila pelangganId kosong
-     */
     namaKlien: string | null
-    /**
-     * Waktu perubahan terakhir, untuk GET /api/integrasi/v1/proyek?diubahSejak=
-     */
     diubahPada: Date
-    /**
-     * Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
-     */
     perusahaanId: string
   }, ExtArgs["result"]["proyek"]>
   composites: {}

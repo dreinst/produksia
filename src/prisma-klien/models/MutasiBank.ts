@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model MutasiBank
- * Mutasi rekening koran hasil impor (CSV/HTML) per akun kas/bank; dicocokkan ke baris jurnal saat rekonsiliasi
+ * 
  */
 export type MutasiBankModel = runtime.Types.Result.DefaultSelection<Prisma.$MutasiBankPayload>
 
@@ -1016,17 +1016,11 @@ export type $MutasiBankPayload<ExtArgs extends runtime.Types.Extensions.Internal
     masuk: runtime.Decimal
     keluar: runtime.Decimal
     saldo: runtime.Decimal | null
-    /**
-     * Sidik jari (akun + tanggal + masuk + keluar + keterangan) untuk menolak baris yang diimpor dua kali
-     */
     sidik: string
     berkas: string
     diimporPada: Date
     penggunaNama: string
     barisJurnalId: string | null
-    /**
-     * Cocok otomatis tapi tanggal buku ≠ tanggal rekening: perlu dicek orang; dikonfirmasiPada diisi setelah dicek
-     */
     perluPerhatian: boolean
     dikonfirmasiPada: Date | null
   }, ExtArgs["result"]["mutasiBank"]>

@@ -1,6 +1,3 @@
-// Produksia: skema data (seluruh penamaan dalam bahasa Indonesia)
-// https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client"
   output   = "../src/prisma-klien"
@@ -9,8 +6,6 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
-// ---------- Enum ----------
 
 enum StatusDokumen {
   DRAF
@@ -32,15 +27,10 @@ enum PeranPengguna {
   ADMIN
   KASIR
   GUDANG
-  /// Kru lapangan (internal): hanya bisa ajukan/ajukan-kembali Peminjaman Barang, menunggu persetujuan Gudang
   KRU
-  /// Tamu/pihak luar: sama seperti Kru tapi TANPA Laporan Kerusakan Barang, dan tanpa wajib nomor WhatsApp saat didaftarkan
   GUEST
-  /// Pengelola media sosial (HKA social_media_manager): konten, permintaan dan persetujuan tugas desain
   SOSMED
-  /// Pengelola iklan (HKA ads_manager): kampanye iklan Meta, permintaan tugas desain
   IKLAN
-  /// Desainer (HKA designer): mengerjakan tugas desain, tanpa membuat atau menyetujui tugas
   DESAINER
 }
 
@@ -54,7 +44,6 @@ enum JenisAkun {
 
 enum SumberJurnal {
   MANUAL
-  /// Penilaian kembali piutang/hutang mata uang asing ke kurs akhir periode (src/lib/selisihKurs.ts)
   SELISIH_KURS
   PENUTUP
   PAJAK
@@ -67,11 +56,8 @@ enum SumberJurnal {
   PERSEDIAAN
   ASET_TETAP
   PENGGAJIAN
-  /// Jurnal berpasangan transaksi antar perusahaan (model TransaksiAntarPerusahaan); dihapus lewat dokumennya
   ANTAR_PERUSAHAAN
-  /// Jurnal dokumen mitra proyek: Talangan Mitra (JU-TLM) dan Pembayaran ke Mitra (JU-BYM), lihat src/lib/keuanganProyek.ts
   MITRA_PROYEK
-  /// Jurnal dokumen Alokasi Biaya Proyek (JU-ALB, tahap 3); dihapus atau dibatalkan lewat dokumennya
   ALOKASI_PROYEK
 }
 
@@ -80,10 +66,6 @@ enum JenisKaryawan {
   FREELANCE
 }
 
-/// Jenis dokumen Penggajian. GAJI_BULANAN = satu per perusahaan per bulan (kunci unik parsial perusahaanId, bulan,
-/// batalKe). HONOR_EVENT = honor crew satu proyek dari rekap absen (kunci unik parsial proyekId, honorKe, batalKe).
-/// Kedua kunci parsial dibuat lewat SQL migrasi 20261126090000_payroll_gabungan karena Prisma tidak mengenal indeks
-/// unik bersyarat.
 enum JenisPenggajian {
   GAJI_BULANAN
   HONOR_EVENT
@@ -95,9 +77,6 @@ enum StatusAset {
   DIHAPUS
 }
 
-/// Alur persetujuan dokumen (maker-checker / pemisahan tugas):
-/// DRAFT = baru dibuat, belum masuk buku besar · MENUNGGU = sudah diajukan, menunggu pemeriksa ·
-/// DISETUJUI = jurnalnya sudah dicatat · DITOLAK = dikembalikan ke pembuat dengan catatan.
 enum StatusPersetujuan {
   DRAFT
   MENUNGGU
@@ -110,37 +89,28 @@ enum JenisDokumenKas {
   KELUAR
 }
 
-/// Tahap foto bukti pada Peminjaman Barang: saat barang keluar (loading out) atau kembali (loading in)
 enum TahapFoto {
   KELUAR
   KEMBALI
 }
 
-/// Jenis entitas (paritas HKA companies.type: agency | brand | client). Hanya informasi tampilan.
 enum JenisPerusahaan {
   AGENSI
   MEREK
   KLIEN
 }
 
-/// Arah transaksi antar perusahaan (lihat model TransaksiAntarPerusahaan).
-/// TAGIH = pemberi menanggung/membayarkan sesuatu untuk penerima, timbul piutang (pemberi) dan hutang (penerima) antar perusahaan.
-/// LUNAS = penerima melunasi hutang antar perusahaannya ke pemberi.
 enum JenisAntarPerusahaan {
   TAGIH
   LUNAS
 }
 
-/// Penanda lampiran (HKA tag reference/output/document). null dibaca REFERENSI.
-/// DOKUMEN = PDF buatan sistem yang disimpan dari halaman cetak (D3).
 enum TagBerkas {
   REFERENSI
   HASIL
   DOKUMEN
 }
 
-/// Jenis notifikasi dalam aplikasi. Padanan HKA: assignment, status, approval, approval_result,
-/// revision, follow_up, invoice_due. Nilai INFO HKA tidak dipakai pemanggil mana pun, jadi tidak dibawa.
 enum JenisNotifikasi {
   PENUGASAN
   STATUS
@@ -151,31 +121,22 @@ enum JenisNotifikasi {
   JATUH_TEMPO
 }
 
-// ---------- Pengguna ----------
-
 model Pengguna {
   id                           String                   @id @default(cuid())
-  /// Identitas masuk (huruf kecil, unik); email hanya kontak opsional
   namaPengguna                 String                   @unique
   email                        String?                  @unique
-  /// Wajib untuk semua peran KECUALI GUEST (lihat pastikanNomorTelepon di src/lib/aksi/pengguna.ts).
-  /// Format 62... tanpa plus, dipakai untuk kirim template WhatsApp saat peminjaman/kerusakan menunggu konfirmasi.
   nomorTelepon                 String?
   nama                         String
   kataSandiHash                String
   peran                        PeranPengguna            @default(KASIR)
   aktif                        Boolean                  @default(true)
-  /// Peran tambahan (HKA: banyak peran per pengguna). Hanya SOSMED, IKLAN, DESAINER (dijaga src/lib/aksi/pengguna.ts).
-  /// Hak efektif = gabungan peran utama dan tambahan. Logika lama yang membaca `peran` tetap memakai peran utama.
   peranTambahan                PeranPengguna[]          @default([])
   karyawan                     Karyawan[]
   aksesPerusahaan              AksesPerusahaan[]
-  /// Foto profil (opsional); satu-satunya bidang profil yang boleh diubah sendiri oleh peran non-Superadmin/Pemilik
   fotoProfil                   Foto?
   sesi                         Sesi[]
   permintaanAturUlang          PermintaanAturUlang[]
   dibuatPada                   DateTime                 @default(now())
-  /// Relasi balik alur persetujuan: siapa mengajukan / menyetujui / menolak tiap jenis dokumen
   ajukanPenawaranPenjualan     PenawaranPenjualan[]     @relation("AjukanPenawaranPenjualan")
   setujuiPenawaranPenjualan    PenawaranPenjualan[]     @relation("SetujuiPenawaranPenjualan")
   tolakPenawaranPenjualan      PenawaranPenjualan[]     @relation("TolakPenawaranPenjualan")
@@ -257,10 +218,8 @@ model Pengguna {
   setujuiKerusakanBarang       LaporanKerusakanBarang[] @relation("SetujuiKerusakanBarang")
   tolakKerusakanBarang         LaporanKerusakanBarang[] @relation("TolakKerusakanBarang")
 
-  // ---- multi perusahaan (D1) ----
   catatAntarPerusahaan TransaksiAntarPerusahaan[] @relation("CatatAntarPerusahaan")
 
-  // ---- platform (D7): berkas, tautan bagi, akses proyek, notifikasi ----
   unggahBerkas          Berkas[]                    @relation("UnggahBerkas")
   buangBerkas           Berkas[]                    @relation("BuangBerkas")
   buatTautanBagi        TautanBagiBerkas[]          @relation("BuatTautanBagi")
@@ -269,7 +228,6 @@ model Pengguna {
   aksesBerkasProyek     AksesBerkasProyekPengguna[] @relation("AksesBerkasProyekPengguna")
   notifikasi            Notifikasi[]                @relation("NotifikasiPengguna")
 
-  // ---- modul CRM (D4) ----
   picLead                Lead[]          @relation("PicLead")
   buatLead               Lead[]          @relation("BuatLead")
   arsipkanLead           Lead[]          @relation("ArsipkanLead")
@@ -277,7 +235,6 @@ model Pengguna {
   tindakLanjutDitugaskan TindakLanjut[]  @relation("TindakLanjutDitugaskan")
   buatTindakLanjut       TindakLanjut[]  @relation("BuatTindakLanjut")
 
-  // ---- keuangan proyek (D5) ----
   catatTalanganMitra     TalanganMitra[]      @relation("CatatTalanganMitra")
   ajukanTalanganMitra    TalanganMitra[]      @relation("AjukanTalanganMitra")
   ajukanSetoranPph21     SetoranPph21[]       @relation("AjukanSetoranPph21")
@@ -293,14 +250,12 @@ model Pengguna {
   setujuiPembayaranMitra PembayaranMitra[]    @relation("SetujuiPembayaranMitra")
   tolakPembayaranMitra   PembayaranMitra[]    @relation("TolakPembayaranMitra")
 
-  // ---- modul Pemasaran (D6) ----
   kontenSmm       Konten[]      @relation("SmmKonten")
   kontenDesainer  Konten[]      @relation("DesainerKonten")
   kontenDibuat    Konten[]      @relation("BuatKonten")
   tugasDesainSaya TugasDesain[] @relation("DesainerTugas")
 }
 
-/// Sesi login berbasis basis data: cookie hanya menyimpan token acak, yang disimpan di sini dalam bentuk hash.
 model Sesi {
   id          String   @id @default(cuid())
   tokenHash   String   @unique
@@ -309,7 +264,6 @@ model Sesi {
   kedaluwarsa DateTime
   dibuatPada  DateTime @default(now())
 
-  /// Lingkup perusahaan pilihan pengguna di sesi ini; null = belum memilih (gabungan bila berhak, selain itu utama)
   perusahaanAktifId String?
   perusahaanAktif   Perusahaan? @relation(fields: [perusahaanAktifId], references: [id], onDelete: SetNull)
 
@@ -318,8 +272,6 @@ model Sesi {
   @@index([perusahaanAktifId])
 }
 
-/// Catatan percobaan masuk yang GAGAL, untuk membatasi laju (anti brute-force/credential-stuffing).
-/// Dikunci per akun DAN per IP; baris lama dibersihkan otomatis saat percobaan baru dicatat.
 model PercobaanMasuk {
   id           String   @id @default(cuid())
   namaPengguna String
@@ -330,21 +282,12 @@ model PercobaanMasuk {
   @@index([ip, waktu])
 }
 
-// ---------- Perusahaan (multi entitas) ----------
-
-/// Satu entitas/badan usaha dengan pembukuan sendiri. id "utama" = D'Production (DPRO): pemilik semua data
-/// sebelum multi perusahaan dan nilai bawaan setiap kolom perusahaanId. Perusahaan utama tidak boleh dinonaktifkan.
-/// id perusahaan standar D'Pro berupa slug tetap (utama, tapussa, smara, bonanova, sahara, nawasena); perusahaan
-/// yang dibuat lewat UI memakai cuid. Tidak ada hapus fisik: arsip = aktif false (relasi Restrict menolak hapus).
 model Perusahaan {
   targetKeuangan TargetKeuangan[]
   id                   String            @id @default(cuid())
   aksesPengguna        AksesPerusahaan[]
-  /// Kode tampilan (lencana, kolom laporan, pemilih): ^[A-Z0-9]{2,12}$, unik. BUKAN bagian nomor cetak.
   kode                 String            @unique
-  /// Nama tampilan, 1-120 karakter
   nama                 String
-  /// Nama badan hukum (mis. "CV Tapussa Bhallika"); kosong = sama dengan nama
   namaLegal            String?
   jenis                JenisPerusahaan   @default(AGENSI)
   industri             String?
@@ -354,29 +297,21 @@ model Perusahaan {
   email                String?
   website              String?
   instagram            String?
-  /// NPWP 15 atau 16 digit (tanda baca boleh); dipakai cetak & SPT
   npwp                 String?
-  /// Keterangan pajak bebas (paritas HKA tax_info)
   infoPajak            String?
-  /// Rekening bawaan untuk teks cetak (paritas HKA bank_name/bank_account/bank_holder). Bukan akun buku besar.
   namaBank             String?
   cabangBank           String?
   nomorRekening        String?
   atasNamaRekening     String?
-  /// Penanda tangan bawaan dokumen cetak
   penandaTangan        String?
   jabatanPenandaTangan String?
-  /// Warna merek #RRGGBB untuk lencana perusahaan di UI
   warna                String?
   catatan              String?
-  /// false = diarsipkan: tidak bisa dipakai dokumen baru, pembukuannya tetap tampil di laporan
   aktif                Boolean           @default(true)
-  /// Urutan tampil di pemilih dan tabel
   urutan               Int               @default(0)
   dibuatPada           DateTime          @default(now())
   diubahPada           DateTime          @updatedAt
 
-  // ---- multi perusahaan (D1) ----
   pengaturan             PengaturanPerusahaan?
   sesiAktif              Sesi[]
   akun                   Akun[]
@@ -412,32 +347,26 @@ model Perusahaan {
   antarSebagaiPemberi    TransaksiAntarPerusahaan[] @relation("PemberiAntarPerusahaan")
   antarSebagaiPenerima   TransaksiAntarPerusahaan[] @relation("PenerimaAntarPerusahaan")
 
-  // ---- platform (D7) ----
   berkas     Berkas[]
   notifikasi Notifikasi[]
 
-  // ---- dokumen penjualan (D2) ----
   rencanaTermin              RencanaTermin[]
   formatNomor                FormatNomor[]
   penghitungNomor            PenghitungNomor[]
   pengaturanDokumenPenjualan PengaturanDokumenPenjualan?
 
-  // ---- cetak & kop surat (D3) ----
   kopSurat KopSurat[]
 
-  // ---- modul CRM (D4) ----
   lead         Lead[]
   tahapLead    TahapLead[]
   sumberLead   SumberLead[]
   tindakLanjut TindakLanjut[]
 
-  // ---- keuangan proyek (D5) ----
   setoranPph21    SetoranPph21[]
   alokasiBiaya    AlokasiBiayaProyek[]
   talanganMitra   TalanganMitra[]
   pembayaranMitra PembayaranMitra[]
 
-  // ---- modul Pemasaran (D6) ----
   konten              Konten[]
   tugasDesain         TugasDesain[]
   kampanye            Kampanye[]
@@ -446,8 +375,6 @@ model Perusahaan {
   @@index([aktif, urutan])
 }
 
-/// Rincian tutup buku serentak (K4): satu baris per perusahaan yang punya saldo pendapatan/beban di tahun itu,
-/// dengan JU-TUTUP milik perusahaan itu. TutupBuku.tahun tetap unik global (satu kunci tahun untuk semua perusahaan).
 model TutupBukuPerusahaan {
   id           String     @id @default(cuid())
   tutupBukuId  String
@@ -462,28 +389,19 @@ model TutupBukuPerusahaan {
   @@index([perusahaanId])
 }
 
-/// Transaksi antar perusahaan grup (K5): DUA jurnal dalam satu transaksi basis data, satu di buku tiap perusahaan,
-/// masing-masing seimbang. Pengecualian kontrak "satu perusahaanId per dokumen": dokumen ini milik dua perusahaan.
-/// TAGIH: pemberi  Dr Piutang Antar Perusahaan / Cr akunPemberi;  penerima Dr akunPenerima / Cr Hutang Antar Perusahaan.
-/// LUNAS: penerima Dr Hutang Antar Perusahaan / Cr akunPenerima;  pemberi  Dr akunPemberi / Cr Piutang Antar Perusahaan.
 model TransaksiAntarPerusahaan {
   id               String               @id @default(cuid())
-  /// "AP-YYYY-NNNN" (nomorDokumenBerikutnya)
   nomor            String               @unique
   tanggal          DateTime
   jenis            JenisAntarPerusahaan
-  /// Perusahaan yang memegang piutang antar perusahaan
   pemberiId        String
   pemberi          Perusahaan           @relation("PemberiAntarPerusahaan", fields: [pemberiId], references: [id])
-  /// Perusahaan yang memegang hutang antar perusahaan
   penerimaId       String
   penerima         Perusahaan           @relation("PenerimaAntarPerusahaan", fields: [penerimaId], references: [id])
   jumlah           Decimal              @db.Decimal(18, 2)
   keterangan       String
-  /// Akun lawan di buku pemberi (TAGIH: dikredit, mis. Kas pemberi; LUNAS: didebit, mis. Kas pemberi)
   akunPemberiId    String
   akunPemberi      Akun                 @relation("AkunPemberiAntarPerusahaan", fields: [akunPemberiId], references: [id])
-  /// Akun lawan di buku penerima (TAGIH: didebit, mis. Beban/Aset/Hutang Usaha; LUNAS: dikredit, mis. Kas penerima)
   akunPenerimaId   String
   akunPenerima     Akun                 @relation("AkunPenerimaAntarPerusahaan", fields: [akunPenerimaId], references: [id])
   proyekPemberiId  String?
@@ -509,20 +427,13 @@ model TransaksiAntarPerusahaan {
   @@index([dicatatOlehId])
 }
 
-// ---------- Mata uang & kurs ----------
-
-/// Mata uang transaksi. IDR adalah mata uang fungsional (mata uang pelaporan): seluruh buku besar
-/// tetap dicatat dalam IDR, mata uang asing hanya melekat pada dokumen dan saldo piutang/hutangnya.
 model MataUang {
   id         String   @id @default(cuid())
-  /// Kode ISO 4217, mis. IDR, USD, EUR, SGD
   kode       String   @unique
   nama       String
   simbol     String   @default("")
-  /// Jumlah angka desimal yang lazim (IDR 0, USD 2, JPY 0)
   desimal    Int      @default(2)
   aktif      Boolean  @default(true)
-  /// Mata uang fungsional/pelaporan (IDR); tepat satu baris bernilai true dan kursnya selalu 1
   fungsional Boolean  @default(false)
   dibuatPada DateTime @default(now())
 
@@ -536,8 +447,6 @@ model MataUang {
   barisJurnalAsli     BarisJurnal[]         @relation("MataUangAsliBarisJurnal")
 }
 
-/// Riwayat kurs terhadap IDR: 1 unit mata uang = `kurs` rupiah pada `tanggal`.
-/// Dokumen menyimpan kurs yang dipakai (snapshot), jadi jurnal lama tidak berubah saat kurs baru dimasukkan.
 model KursMataUang {
   id          String   @id @default(cuid())
   mataUangId  String
@@ -552,8 +461,6 @@ model KursMataUang {
   @@index([mataUangId, tanggal])
 }
 
-// ---------- Data induk ----------
-
 model Departemen {
   id       String     @id @default(cuid())
   nama     String
@@ -566,57 +473,40 @@ model Karyawan {
   nama             String
   departemenId     String?
   departemen       Departemen?       @relation(fields: [departemenId], references: [id])
-  /// Akun login karyawan ini. Satu pengguna boleh menjadi karyawan di beberapa perusahaan, paling banyak satu
-  /// baris per perusahaan (@@unique penggunaId + perusahaanId).
   penggunaId       String?
   pengguna         Pengguna?         @relation(fields: [penggunaId], references: [id])
   pelanggan        Pelanggan[]
   penugasan        PenugasanProyek[]
-  /// Siklus SDM: data kepegawaian dan komponen gaji bulanan bawaan (bisa disesuaikan per baris saat Proses Gaji)
   jabatan          String?
   tanggalBergabung DateTime?
-  status           String            @default("AKTIF") // AKTIF | NONAKTIF
+  status           String            @default("AKTIF")
   gajiPokok        Decimal           @default(0) @db.Decimal(18, 2)
   tunjangan        Decimal           @default(0) @db.Decimal(18, 2)
-  /// Akun beban khusus karyawan ini (mis. Upah Harian/Honor Volunteer alih-alih Gaji Pokok); kosong = pemetaan tambahan "bebanGaji"
   akunBebanId      String?
   akunBeban        Akun?             @relation("AkunBebanKaryawan", fields: [akunBebanId], references: [id])
   barisPenggajian  BarisPenggajian[]
   dibuatPada       DateTime          @default(now())
   diubahPada       DateTime          @default(now()) @updatedAt
 
-  /// Jenis hubungan kerja: INHOUSE (staf, gaji bulanan) atau FREELANCE (crew lepas, honor per event)
   jenis                    JenisKaryawan         @default(INHOUSE)
-  /// Status PTKP untuk PPh 21 (TK/0 sampai TK/3, K/0 sampai K/3, K/I/0 sampai K/I/3); daftar di src/lib/karyawan.ts
   statusPtkp               String?
-  /// NIK KTP 16 digit
   nik                      String?
-  /// NPWP 15 atau 16 digit (tanpa tanda baca)
   npwp                     String?
-  /// Nomor HP format 62xxxxxxxxxx
   telepon                  String?
-  /// Rekening pembayaran gaji atau honor. Hanya tampil bagi pemegang hak SDM (sdm.lihat).
   bankNama                 String?
   bankRekening             String?
   bankAtasNama             String?
-  /// true sesudah rekening (nomor, bank, atau atas nama) berubah dari sumber mana pun; pelunasan honor dan gaji
-  /// ditolak sampai SDM lain memverifikasi (temuan tinjau T2 no. 4). Riwayat di LogRekeningKaryawan.
   rekeningPerluVerifikasi  Boolean               @default(false)
-  /// Pengguna yang terakhir mengubah rekening (kosong bila dari dproabsent); pemverifikasi tidak boleh orang ini
   rekeningDiubahOlehId     String?
   rekeningDiverifikasiOleh String?
   rekeningDiverifikasiPada DateTime?
   logRekening              LogRekeningKaryawan[]
-  /// Id User di dproabsent (absen.dpro.events); kunci sinkron crew. Diisi impor atau integrasi, bukan formulir.
   absenUserId              Int?                  @unique
 
-  /// Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
   perusahaanId    String           @default("utama")
   perusahaan      Perusahaan       @relation(fields: [perusahaanId], references: [id])
   arsipHonorLamas ArsipHonorLama[]
-  /// Riwayat komponen gaji berversi (lihat KomponenGaji)
   komponenGaji    KomponenGaji[]
-  /// Kas keluar/masuk kasbon (DokumenKas dengan akun lawan 1-1700 Piutang Lain-lain)
   kasbon          DokumenKas[]
 
   @@unique([penggunaId, perusahaanId])
@@ -625,19 +515,15 @@ model Karyawan {
   @@index([perusahaanId])
 }
 
-/// Penugasan karyawan (crew atau staf) ke proyek: M:N Karyawan dan Proyek. Karyawan perusahaan utama boleh ditugaskan
-/// ke proyek perusahaan lain; biayanya ditagih antar perusahaan. Honor di sini rencana, bukan jurnal.
 model PenugasanProyek {
   id         String    @id @default(cuid())
   karyawanId String
   karyawan   Karyawan  @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
   proyekId   String
   proyek     Proyek    @relation(fields: [proyekId], references: [id], onDelete: Cascade)
-  /// Peran di proyek ini, mis. Crew, Kapten, Operator Sound (1-60 karakter)
   peran      String
   mulai      DateTime?
   selesai    DateTime?
-  /// Honor yang disepakati untuk penugasan ini (rupiah); kosong = mengikuti tarif
   honor      Decimal?  @db.Decimal(18, 2)
   catatan    String?
   dibuatPada DateTime  @default(now())
@@ -647,12 +533,8 @@ model PenugasanProyek {
   @@index([proyekId])
 }
 
-/// Tautan acara di dproabsent ke Proyek. Satu Proyek boleh punya beberapa acara absen (loading, hari H). nama, mulai,
-/// selesai salinan dari absen saat ditautkan (penulisnya integrasi absen). caraCocok mencatat asal tautan:
-/// KUAT (cocok otomatis), DIPERIKSA (diputuskan manual), BARU (Proyek dibuat dari absen), INTEGRASI (dikirim absen).
 model TautanAcaraAbsen {
   absenEventId Int       @id
-  /// Kosong = tautan dilepas dari absen (PUT acara-absen dengan proyekId null); baris tetap disimpan sebagai jejak.
   proyekId     String?
   proyek       Proyek?   @relation(fields: [proyekId], references: [id], onDelete: Restrict)
   nama         String
@@ -666,11 +548,8 @@ model TautanAcaraAbsen {
   @@index([proyekId])
 }
 
-/// Arsip honor crew lama dari aplikasi dproduction (tabel Assignment), hanya catatan baca. Status selalu NONAKTIF dan
-/// tanpa jurnal karena sudah lewat pembukuan. Tidak ada aksi aplikasi yang menulis tabel ini; isinya dari skrip impor.
 model ArsipHonorLama {
   id            Int       @id
-  /// Id WorkspaceEvent dan Crew di dproduction
   sumberEventId Int
   sumberCrewId  Int
   status        String    @default("NONAKTIF")
@@ -687,7 +566,6 @@ model ArsipHonorLama {
   honor         Decimal   @db.Decimal(18, 2)
   dibayar       Boolean
   dibayarPada   DateTime?
-  /// Cara karyawan dan proyek ditautkan saat impor (mis. "karyawan:legacyId proyek:tanggal+nama")
   caraTaut      String?
   diimporPada   DateTime  @default(now())
 
@@ -696,8 +574,6 @@ model ArsipHonorLama {
   @@index([sumberEventId])
 }
 
-/// Data induk mitra bagi hasil. MitraProyek menaut ke sini supaya satu mitra di banyak proyek tetap satu identitas.
-/// namaKunci = nama huruf kecil dengan spasi dirapikan, dipakai mencegah dobel ("PT ABC" dan "pt  abc" satu mitra).
 model Mitra {
   id         String        @id @default(cuid())
   nama       String
@@ -710,8 +586,6 @@ model Mitra {
   proyek     MitraProyek[]
 }
 
-/// Akses pengguna ke perusahaan (M:N). Pengguna tanpa baris sama sekali dianggap boleh semua perusahaan (perilaku
-/// sebelum tabel ini ada). Lingkup "Semua perusahaan" hanya bagi yang punya akses ke semua perusahaan.
 model AksesPerusahaan {
   penggunaId   String
   pengguna     Pengguna   @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
@@ -729,14 +603,11 @@ model Pelanggan {
   nama       String
   alamat     String?
   telepon    String?
-  /// Nama orang yang dihubungi (konversi lead, cetak dokumen). Kolom bersama CRM (D4) dan dokumen penjualan (D2).
   namaKontak String?
-  /// Email kontak pelanggan. Kolom bersama CRM (D4) dan dokumen penjualan (D2).
   email      String?
   npwp       String?
   penjualId  String?
   penjual    Karyawan? @relation(fields: [penjualId], references: [id])
-  /// Mata uang transaksi bawaan pelanggan (kosong = IDR / mata uang fungsional)
   mataUangId String?
   mataUang   MataUang? @relation(fields: [mataUangId], references: [id])
 
@@ -748,7 +619,6 @@ model Pelanggan {
   uangMuka   UangMukaPelanggan[]
   dibuatPada DateTime              @default(now())
 
-  // ---- modul CRM (D4) ----
   lead Lead[]
 
   @@index([penjualId])
@@ -760,7 +630,6 @@ model Pemasok {
   nama       String
   alamat     String?
   telepon    String?
-  /// Mata uang transaksi bawaan pemasok (kosong = IDR / mata uang fungsional)
   mataUangId String?
   mataUang   MataUang? @relation(fields: [mataUangId], references: [id])
   dibuatPada DateTime  @default(now())
@@ -770,21 +639,15 @@ model Pemasok {
   pembayaran PembayaranPembelian[]
   barang     BarangPemasok[]
 
-  /// Nama usaha atau vendor asal orang yang dihubungi; ikut dicari di halaman Pemasok
   usaha       String?
-  /// Orang yang dihubungi di pemasok ini; ikut dicari di halaman Pemasok
   kontak      String?
-  /// Bidang usaha, dipisah koma (mis. "LED, lighting"); ikut dicari di halaman Pemasok
   bidang      String?
-  /// Jumlah acara di tahunAcara menurut RAB. RAB adalah rencana, jadi belum tentu semuanya dipakai. null = belum dihitung
   jumlahAcara Int?
   tahunAcara  Int?
   alias       AliasPemasok[]
   pesananWa   PesananWaPemasok[]
 }
 
-/// Nama lain pemasok: ejaan asli di RAB dan nama kembar yang sudah disatukan (skrip/satukan-pemasok.ts). `kunci` = nama
-/// huruf kecil dengan spasi dirapikan (kunciNamaPemasok), unik supaya satu nama hanya merujuk satu pemasok.
 model AliasPemasok {
   id         String   @id @default(cuid())
   pemasokId  String
@@ -796,23 +659,17 @@ model AliasPemasok {
   @@index([pemasokId])
 }
 
-/// Keadaan sebelum tiap penyatuan pemasok, dipakai skrip/satukan-pemasok.ts --batal. `isi` bisa memuat NET, jadi tidak
-/// boleh dibaca halaman mana pun.
 model PenyatuanPemasok {
   id         String   @id @default(cuid())
   isi        Json
   dibuatPada DateTime @default(now())
 }
 
-/// Pesanan ke vendor dari WhatsApp (skrip/impor-pesanan-wa.ts). Berasal dari chat pribadi, jadi hanya untuk Superadmin dan
-/// Pemilik (hak grade-event.kelola). Semua baris satu `chat` dalam satu `periode` diganti sekaligus tiap impor.
 model PesananWaPemasok {
   id            String   @id @default(cuid())
   periode       String
-  /// Hash chat dari bot, bukan nomor telepon
   chat          String
   urutan        Int
-  /// Nama resmi vendor, atau nama kontak bila diSheet = false
   vendor        String
   diSheet       Boolean
   pemasokId     String?
@@ -828,7 +685,6 @@ model PesananWaPemasok {
   @@index([pemasokId])
 }
 
-/// Proyek = event/pekerjaan: dimensi transaksi untuk Laba Rugi per event dan Rekonsiliasi Event (LPJ)
 model Proyek {
   id             String     @id @default(cuid())
   kode           String     @unique
@@ -836,20 +692,15 @@ model Proyek {
   pelangganId    String?
   pelanggan      Pelanggan? @relation(fields: [pelangganId], references: [id])
   status         String     @default("BERJALAN")
-  /// Nilai proposal/kontrak yang disetujui klien dan anggaran biaya — pembanding realisasi di LPJ
   nilaiKontrak   Decimal?   @db.Decimal(18, 2)
   anggaranBiaya  Decimal?   @db.Decimal(18, 2)
   tanggalMulai   DateTime?
   tanggalSelesai DateTime?
   keterangan     String?
-  /// Warna lencana proyek, format #rrggbb huruf kecil (HKA color). Kosong = abu-abu bawaan (#71717a)
   warna          String?
-  /// Nama klien teks bebas (HKA client_name, ≤160). Dipakai bila pelangganId kosong
   namaKlien      String?
-  /// Waktu perubahan terakhir, untuk GET /api/integrasi/v1/proyek?diubahSejak=
   diubahPada     DateTime   @default(now()) @updatedAt
 
-  /// Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -865,17 +716,13 @@ model Proyek {
   peminjaman       PeminjamanBarang[]
   kerusakan        LaporanKerusakanBarang[]
 
-  // ---- multi perusahaan (D1) ----
   antarSebagaiProyekPemberi  TransaksiAntarPerusahaan[] @relation("ProyekPemberiAntarPerusahaan")
   antarSebagaiProyekPenerima TransaksiAntarPerusahaan[] @relation("ProyekPenerimaAntarPerusahaan")
 
-  // ---- platform (D7) ----
   berkas      Berkas[]
   aksesBerkas AksesBerkasProyek?
 
-  // ---- keuangan proyek (D5) ----
   barisAnggaran   BarisAnggaranProyek[]
-  /// Grade event (A sampai D) proyek ini, di tabel terpisah supaya tidak ikut terbaca kueri Proyek tanpa select
   grade           GradeProyek?
   rancanganEvent  RancanganEvent[]
   barangPemasok   BarangPemasok[]
@@ -886,7 +733,6 @@ model Proyek {
   arsipHonor      ArsipHonorLama[]
   pembayaranMitra PembayaranMitra[]
 
-  // ---- modul Pemasaran (D6) ----
   konten      Konten[]
   tugasDesain TugasDesain[]
   kampanye    Kampanye[]
@@ -902,8 +748,6 @@ model Gudang {
   nama   String
   alamat String?
 
-  /// Pemilik gudang (opsional). null = gudang fisik bersama, boleh menyimpan barang milik beberapa perusahaan.
-  /// Terisi = hanya dokumen perusahaan itu. Kepemilikan stok ditentukan Barang.perusahaanId, bukan gudang.
   perusahaanId String?
   perusahaan   Perusahaan? @relation(fields: [perusahaanId], references: [id], onDelete: Restrict)
 
@@ -928,7 +772,6 @@ model KelompokBarang {
   induk   KelompokBarang?  @relation("PohonKelompok", fields: [indukId], references: [id])
   anak    KelompokBarang[] @relation("PohonKelompok")
   barang  Barang[]
-  /// Katalog harga: urutan tampil di antara saudara dan status aktif (nonaktif = tidak ditawarkan di pemilih dokumen)
   urutan  Int              @default(0)
   aktif   Boolean          @default(true)
 
@@ -946,15 +789,10 @@ model Barang {
   warna        String?
   hargaBeli    Decimal         @default(0) @db.Decimal(18, 2)
   hargaJual    Decimal         @default(0) @db.Decimal(18, 2)
-  /// Batas bawah harga saat nego dengan klien (0 = tanpa batas)
   hargaMinimum Decimal         @default(0) @db.Decimal(18, 2)
   stokMinimum  Decimal         @default(0) @db.Decimal(18, 2)
-  /// deskripsi katalog; hanya isian awal deskripsi baris dokumen penjualan (≤ 3000)
   deskripsi    String?
 
-  /// Pemilik barang. BARANG (stok) WAJIB terisi (CHECK DB Barang_barang_wajib_milik_perusahaan) sehingga harga pokok
-  /// rata-rata satu barang hanya memuat stok satu perusahaan dan src/lib/stok.ts tidak berubah (K3).
-  /// JASA boleh null = jasa bersama. Bawaan "utama" supaya create lama tanpa isian tetap sah.
   perusahaanId String?     @default("utama")
   perusahaan   Perusahaan? @relation(fields: [perusahaanId], references: [id], onDelete: Restrict)
 
@@ -970,14 +808,12 @@ model Barang {
   barisReturPembelian   BarisReturPembelian[]
   dibuatPada            DateTime                  @default(now())
 
-  /// Akun khusus per barang (opsional; kosong = pakai PemetaanAkun)
   akunPendapatanId String?
   akunPendapatan   Akun?                        @relation("AkunPendapatanBarang", fields: [akunPendapatanId], references: [id])
   akunHppId        String?
   akunHpp          Akun?                        @relation("AkunHppBarang", fields: [akunHppId], references: [id])
   akunPersediaanId String?
   akunPersediaan   Akun?                        @relation("AkunPersediaanBarang", fields: [akunPersediaanId], references: [id])
-  /// Untuk JASA yang dibeli: beban yang didebit saat Faktur Pembelian
   akunBebanId      String?
   akunBeban        Akun?                        @relation("AkunBebanBarang", fields: [akunBebanId], references: [id])
   barisPenyesuaian BarisPenyesuaianPersediaan[]
@@ -986,20 +822,12 @@ model Barang {
   barisKerusakan   BarisKerusakanBarang[]
   foto             Foto[]
 
-  // ---- katalog harga (model tambahan di blok "Katalog harga" akhir berkas) ----
-  /// satuan durasi tampil di proposal (mis. "Event", "Day"); isian awal satuan frekuensi baris dokumen mode event
   satuanDurasi         String?
-  /// nonaktif = tidak ditawarkan lagi di pemilih dokumen penjualan; dokumen lama tetap utuh
   aktif                Boolean               @default(true)
-  /// urutan di dalam kategori katalog
   urutan               Int                   @default(0)
-  /// asal data, mis. nomor proposal sumber impor
   sumber               String?
-  /// harga katalog belum ditetapkan (harga jual 0 bukan harga sungguhan)
   hargaBelumDitetapkan Boolean               @default(false)
-  /// titipan atau milik klien (hadiah uang, voucher, honor juri), bukan produk DPRO: selalu nonaktif di katalog
   titipanKlien         Boolean               @default(false)
-  /// keterangan asal data, mis. nama baris di proposal sumber dan catatan selisihnya
   keteranganSumber     String?
   komponenPaket        KomponenPaketBarang[] @relation("PaketBarang")
   dipakaiPaket         KomponenPaketBarang[] @relation("KomponenBarang")
@@ -1026,8 +854,6 @@ model StokBarang {
   @@index([gudangId])
 }
 
-// ---------- Siklus Penjualan ----------
-
 model PenawaranPenjualan {
   id          String        @id @default(cuid())
   nomor       String        @unique
@@ -1039,13 +865,11 @@ model PenawaranPenjualan {
   proyek      Proyek?       @relation(fields: [proyekId], references: [id])
   total       Decimal       @default(0) @db.Decimal(18, 2)
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisPenawaranPenjualan[]
   pesanan           PesananPenjualan?
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan         @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?                 @relation("AjukanPenawaranPenjualan", fields: [diajukanOlehId], references: [id])
@@ -1058,28 +882,20 @@ model PenawaranPenjualan {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  // --- D2: mode event, diskon, fee, PPN tampilan ---
   mode                ModeDokumen     @default(STANDAR)
   tampilanEvent       TampilanEvent   @default(RINCI)
   namaEvent           String?
   venue               String?
-  /// teks tampilan bebas, mis. "27-30 Agustus 2026"; kosong = rentang tanggal proyek saat dicetak
   tanggalEvent        String?
   jenisDiskon         JenisNilai      @default(NOMINAL)
-  /// isian pengguna: rupiah (NOMINAL) atau persen (PERSEN)
   nilaiDiskon         Decimal         @default(0) @db.Decimal(18, 2)
-  /// hasil hitung (rupiah)
   diskon              Decimal         @default(0) @db.Decimal(18, 2)
   jenisFee            JenisNilai      @default(PERSEN)
   nilaiFee            Decimal         @default(0) @db.Decimal(18, 2)
-  /// management fee hasil hitung (rupiah); total = Σ nilai baris − diskon + fee (tanpa PPN, sama seperti sebelumnya)
   fee                 Decimal         @default(0) @db.Decimal(18, 2)
-  /// tarif PPN untuk tampilan dan nilai termin termasuk PPN (0 bila non-PKP); tidak masuk total
   ppnPersen           Decimal         @default(0) @db.Decimal(5, 2)
-  /// ADD ON proposal D'Pro: informatif, TIDAK masuk total, termin, DP, maupun jurnal
   nilaiAddOn          Decimal?        @db.Decimal(18, 2)
   keteranganAddOn     String?
-  // --- D2: teks surat & cetak (tidak pernah dibaca jurnal) ---
   judulCetak          String?
   nomorCetak          String?
   perihal             String?
@@ -1091,7 +907,6 @@ model PenawaranPenjualan {
   catatanKanan        String?
   syaratPembayaran    String?
   infoBank            String?
-  /// nama/kontak/alamat tujuan di cetakan; kosong = data induk pelanggan saat dicetak
   kepada              String?
   kepadaUp            String?
   kepadaAlamat        String?
@@ -1099,7 +914,6 @@ model PenawaranPenjualan {
   kepadaEmail         String?
   kopSuratId          String?
   kopSurat            KopSurat?       @relation(fields: [kopSuratId], references: [id], onDelete: SetNull)
-  /// Lead CRM asal penawaran (opsional). Lead hanya diarsipkan, jadi SetNull hanya terjadi saat reset/uji.
   leadId              String?
   lead                Lead?           @relation(fields: [leadId], references: [id], onDelete: SetNull)
   statusKomersial     StatusKomersial @default(DRAF)
@@ -1107,7 +921,6 @@ model PenawaranPenjualan {
   berlakuSampai       DateTime?
   rencanaTermin       RencanaTermin[]
 
-  // ---- keuangan proyek (D5) ----
   barisAnggaranProyek BarisAnggaranProyek[] @relation("SumberPenawaranAnggaran")
 
   @@unique([perusahaanId, nomorCetak])
@@ -1132,19 +945,13 @@ model BarisPenawaranPenjualan {
   harga       Decimal            @db.Decimal(18, 2)
   subtotal    Decimal            @db.Decimal(18, 2)
 
-  /// frekuensi mode event (malam/hari/kali). Hanya mengalikan nilai uang; TIDAK PERNAH kuantitas stok, SJ, atau HPP
   frekuensi       Decimal @default(1) @db.Decimal(18, 2)
   satuanFrekuensi String?
-  /// seksi baris (mode event); baris berurutan dengan seksi sama dicetak di bawah satu judul
   bagian          String?
   urutan          Int     @default(0)
-  /// nama tampil; kosong = Barang.nama. Baris bebas memakai Barang sistem JASA-LAIN dengan nama di sini
   nama            String?
-  /// satu poin per baris: "- " butir, "-- " sub-butir, **tebal** (src/lib/teksBerbutir.ts)
   deskripsi       String?
-  /// satuan tampil; kosong = Barang.satuan
   satuan          String?
-  /// kolom "Keterangan" proposal D'Pro
   keterangan      String?
 
   @@index([penawaranId])
@@ -1164,7 +971,6 @@ model PesananPenjualan {
   proyek      Proyek?             @relation(fields: [proyekId], references: [id])
   total       Decimal             @default(0) @db.Decimal(18, 2)
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -1172,7 +978,6 @@ model PesananPenjualan {
   pengiriman        PengirimanPesanan[]
   faktur            FakturPenjualan[]
   uangMuka          UangMukaPelanggan[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan       @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?               @relation("AjukanPesananPenjualan", fields: [diajukanOlehId], references: [id])
@@ -1185,7 +990,6 @@ model PesananPenjualan {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  // --- D2: mode event, diskon, fee, teks surat ---
   mode             ModeDokumen     @default(STANDAR)
   tampilanEvent    TampilanEvent   @default(RINCI)
   namaEvent        String?
@@ -1207,7 +1011,6 @@ model PesananPenjualan {
   catatanKanan     String?
   syaratPembayaran String?
   infoBank         String?
-  /// nama/kontak/alamat tujuan di cetakan; kosong = data induk pelanggan saat dicetak
   kepada           String?
   kepadaUp         String?
   kepadaAlamat     String?
@@ -1215,12 +1018,10 @@ model PesananPenjualan {
   kepadaEmail      String?
   kopSuratId       String?
   kopSurat         KopSurat?       @relation(fields: [kopSuratId], references: [id], onDelete: SetNull)
-  /// Lead CRM asal (disalin dari penawaran saat konversi)
   leadId           String?
   lead             Lead?           @relation(fields: [leadId], references: [id], onDelete: SetNull)
   rencanaTermin    RencanaTermin[]
 
-  // ---- keuangan proyek (D5) ----
   barisAnggaranProyek BarisAnggaranProyek[] @relation("SumberPesananAnggaran")
 
   @@index([pelangganId])
@@ -1244,19 +1045,13 @@ model BarisPesananPenjualan {
   jumlahTerkirim Decimal          @default(0) @db.Decimal(18, 2)
   jumlahDifaktur Decimal          @default(0) @db.Decimal(18, 2)
 
-  /// frekuensi mode event (malam/hari/kali). Hanya mengalikan nilai uang; TIDAK PERNAH kuantitas stok, SJ, atau HPP
   frekuensi       Decimal @default(1) @db.Decimal(18, 2)
   satuanFrekuensi String?
-  /// seksi baris (mode event); baris berurutan dengan seksi sama dicetak di bawah satu judul
   bagian          String?
   urutan          Int     @default(0)
-  /// nama tampil; kosong = Barang.nama. Baris bebas memakai Barang sistem JASA-LAIN dengan nama di sini
   nama            String?
-  /// satu poin per baris: "- " butir, "-- " sub-butir, **tebal** (src/lib/teksBerbutir.ts)
   deskripsi       String?
-  /// satuan tampil; kosong = Barang.satuan
   satuan          String?
-  /// kolom "Keterangan" proposal D'Pro
   keterangan      String?
 
   barisPengiriman BarisPengiriman[]
@@ -1278,13 +1073,11 @@ model PengirimanPesanan {
   jurnalId  String?          @unique
   jurnal    Jurnal?          @relation("JurnalPengiriman", fields: [jurnalId], references: [id])
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisPengiriman[]
   faktur            FakturPenjualan[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPengirimanPesanan", fields: [diajukanOlehId], references: [id])
@@ -1313,9 +1106,7 @@ model BarisPengiriman {
   barangId       String
   barang         Barang                @relation(fields: [barangId], references: [id])
   jumlah         Decimal               @db.Decimal(18, 2)
-  /// harga pokok rata-rata saat barang keluar (menilai akun Barang Terkirim Belum Ditagih)
   hargaPokok     Decimal               @default(0) @db.Decimal(18, 2)
-  /// bagian dari baris ini yang sudah dikonsumsi Faktur Penjualan (HPP sudah diakui)
   jumlahDifaktur Decimal               @default(0) @db.Decimal(18, 2)
   konsumsiFaktur KonsumsiSuratJalan[]
 
@@ -1324,9 +1115,6 @@ model BarisPengiriman {
   @@index([barangId])
 }
 
-/// Catatan baris SJ yang dikonsumsi satu baris faktur penjualan (jumlah dan nilai transitnya), ditulis buatFaktur.
-/// Hapus faktur membalik persis catatan ini, termasuk konsumsi lintas baris pesanan (SJ yatim). Faktur yang dibuat
-/// sebelum tabel ini ada (`FakturPenjualan.konsumsiSjTercatat` = false) dibalik dengan cara lama per barang.
 model KonsumsiSuratJalan {
   id                String               @id @default(cuid())
   barisFakturId     String
@@ -1334,7 +1122,6 @@ model KonsumsiSuratJalan {
   barisPengirimanId String
   barisPengiriman   BarisPengiriman      @relation(fields: [barisPengirimanId], references: [id], onDelete: Restrict)
   jumlah            Decimal              @db.Decimal(18, 2)
-  /// jumlah x harga pokok baris SJ; jumlah per baris faktur = BarisFakturPenjualan.nilaiTransit
   nilaiTransit      Decimal              @db.Decimal(18, 2)
   dibuatPada        DateTime             @default(now())
 
@@ -1355,43 +1142,30 @@ model FakturPenjualan {
   pengiriman        PengirimanPesanan?  @relation(fields: [pengirimanId], references: [id])
   status            StatusDokumen       @default(DRAF)
   total             Decimal             @default(0) @db.Decimal(18, 2)
-  /// Diskon faktur dalam rupiah (kontra-pendapatan, akun Diskon Penjualan); dpp = Σ baris − diskon + fee
   diskon            Decimal             @default(0) @db.Decimal(18, 2)
-  /// Dasar pengenaan pajak (Σ baris − diskon + fee) dan PPN; total = dpp + ppn
   dpp               Decimal             @default(0) @db.Decimal(18, 2)
   ppnPersen         Decimal             @default(0) @db.Decimal(5, 2)
   ppn               Decimal             @default(0) @db.Decimal(18, 2)
-  /// Uang muka pelanggan (DP pesanan) yang dipakai mengurangi piutang faktur ini
   uangMuka          Decimal             @default(0) @db.Decimal(18, 2)
-  /// Mata uang transaksi (kosong = IDR). `kurs` = kurs ke IDR yang dipakai saat dokumen dibuat (snapshot),
-  /// `nilaiAsli` = nilai total dalam mata uang transaksi. Kolom uang lain (total/dpp/ppn/diskon) selalu IDR.
   mataUangId        String?             @map("mataUangId")
   mataUang          MataUang?           @relation(fields: [mataUangId], references: [id])
   kurs              Decimal             @default(1) @db.Decimal(18, 6)
   nilaiAsli         Decimal?            @db.Decimal(18, 2)
-  /// Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`).
-  /// Diisi penilaian kembali (src/lib/selisihKurs.ts) supaya penilaian berikutnya hanya mencatat
-  /// selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
   kursRevaluasi     Decimal?            @db.Decimal(18, 6)
   revaluasiPada     DateTime?
   jurnalId          String?             @unique
   jurnal            Jurnal?             @relation("JurnalFakturPenjualan", fields: [jurnalId], references: [id])
   pemakaianUangMuka PemakaianUangMuka[]
 
-  /// true = konsumsi SJ faktur ini tercatat lengkap di KonsumsiSuratJalan (buatFaktur sejak tabel itu ada), termasuk
-  /// faktur yang tidak mengonsumsi SJ sama sekali. false = faktur lama; hapus faktur memakai pembalikan kode lama.
   konsumsiSjTercatat Boolean @default(false)
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisFakturPenjualan[]
   penerimaan        PenerimaanPenjualan[]
   retur             ReturPenjualan[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan      @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?              @relation("AjukanFakturPenjualan", fields: [diajukanOlehId], references: [id])
@@ -1404,19 +1178,15 @@ model FakturPenjualan {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  // --- D2: mode event, diskon, fee, teks surat & cetak ---
   mode             ModeDokumen   @default(STANDAR)
   tampilanEvent    TampilanEvent @default(RINCI)
   namaEvent        String?
   venue            String?
   tanggalEvent     String?
-  /// informasi cetak cara hitung diskon; nilai rupiahnya tetap di kolom `diskon` lama
   jenisDiskon      JenisNilai    @default(NOMINAL)
   nilaiDiskon      Decimal       @default(0) @db.Decimal(18, 2)
-  /// diwarisi dari pesanan (server), tidak dari formulir
   jenisFee         JenisNilai    @default(PERSEN)
   nilaiFee         Decimal       @default(0) @db.Decimal(18, 2)
-  /// management fee faktur ini (rupiah); masuk dpp; dijurnal Cr akun fee
   fee              Decimal       @default(0) @db.Decimal(18, 2)
   judulCetak       String?
   nomorCetak       String?
@@ -1429,7 +1199,6 @@ model FakturPenjualan {
   catatanKanan     String?
   syaratPembayaran String?
   infoBank         String?
-  /// nama/kontak/alamat tujuan di cetakan; kosong = data induk pelanggan saat dicetak
   kepada           String?
   kepadaUp         String?
   kepadaAlamat     String?
@@ -1458,26 +1227,16 @@ model BarisFakturPenjualan {
   jumlah       Decimal         @db.Decimal(18, 2)
   harga        Decimal         @db.Decimal(18, 2)
   subtotal     Decimal         @db.Decimal(18, 2)
-  /// Nilai "Barang Terkirim Belum Ditagih" yang dikonsumsi baris ini saat faktur dibuat (surat jalan
-  /// mendahului faktur). Disimpan karena jurnal HPP baru dicatat saat faktur DISETUJUI, sedangkan
-  /// konsumsi baris surat jalannya sudah terjadi saat draf dibuat.
   nilaiTransit Decimal         @default(0) @db.Decimal(18, 2)
 
-  /// frekuensi mode event (malam/hari/kali). Hanya mengalikan nilai uang; TIDAK PERNAH kuantitas stok, SJ, atau HPP
   frekuensi       Decimal                @default(1) @db.Decimal(18, 2)
   satuanFrekuensi String?
-  /// seksi baris (mode event); baris berurutan dengan seksi sama dicetak di bawah satu judul
   bagian          String?
   urutan          Int                    @default(0)
-  /// nama tampil; kosong = Barang.nama. Baris bebas memakai Barang sistem JASA-LAIN dengan nama di sini
   nama            String?
-  /// satu poin per baris: "- " butir, "-- " sub-butir, **tebal** (src/lib/teksBerbutir.ts)
   deskripsi       String?
-  /// satuan tampil; kosong = Barang.satuan
   satuan          String?
-  /// kolom "Keterangan" proposal D'Pro
   keterangan      String?
-  /// baris pesanan yang ditagih baris ini. Null untuk baris lama yang barangnya ganda di pesanan (cadangan per barangId)
   barisPesananId  String?
   barisPesanan    BarisPesananPenjualan? @relation(fields: [barisPesananId], references: [id], onDelete: SetNull)
   barisRetur      BarisReturPenjualan[]
@@ -1498,7 +1257,6 @@ model UangMukaPelanggan {
   pesanan       PesananPenjualan @relation(fields: [pesananId], references: [id])
   akunId        String
   akun          Akun             @relation("AkunUangMuka", fields: [akunId], references: [id])
-  /// DP yang diterima; jumlahDipakai = bagian yang sudah mengurangi faktur
   jumlah        Decimal          @db.Decimal(18, 2)
   jumlahDipakai Decimal          @default(0) @db.Decimal(18, 2)
   metodeBayar   String           @default("TRANSFER")
@@ -1506,12 +1264,10 @@ model UangMukaPelanggan {
   jurnalId      String?          @unique
   jurnal        Jurnal?          @relation("JurnalUangMuka", fields: [jurnalId], references: [id])
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   pemakaian         PemakaianUangMuka[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan   @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?           @relation("AjukanUangMukaPelanggan", fields: [diajukanOlehId], references: [id])
@@ -1524,8 +1280,6 @@ model UangMukaPelanggan {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  // --- D2: termin dan kuitansi DP ---
-  /// butir rencana termin yang dibayar (opsional); hanya tautan, jurnal UM tidak berubah
   rencanaTerminId String?
   rencanaTermin   RencanaTermin? @relation(fields: [rencanaTerminId], references: [id], onDelete: Restrict)
   nomorCetak      String?
@@ -1546,7 +1300,6 @@ model UangMukaPelanggan {
   @@index([kopSuratId])
 }
 
-/// Jejak DP mana yang dipakai faktur mana (dibalik saat faktur dihapus)
 model PemakaianUangMuka {
   id         String            @id @default(cuid())
   uangMukaId String
@@ -1570,9 +1323,7 @@ model PenerimaanPenjualan {
   akunId            String
   akun              Akun              @relation("AkunPenerimaanPenjualan", fields: [akunId], references: [id])
   jumlah            Decimal           @db.Decimal(18, 2)
-  /// PPh 23 yang dipotong pelanggan (mengurangi piutang, dicatat sebagai pajak dibayar dimuka)
   potonganPajak     Decimal           @default(0) @db.Decimal(18, 2)
-  /// Mata uang & kurs saat uang diterima (informasional; `jumlah` tetap IDR)
   mataUangId        String?
   mataUang          MataUang?         @relation(fields: [mataUangId], references: [id])
   kurs              Decimal           @default(1) @db.Decimal(18, 6)
@@ -1580,7 +1331,6 @@ model PenerimaanPenjualan {
   jurnalId          String?           @unique
   jurnal            Jurnal?           @relation("JurnalPenerimaanPenjualan", fields: [jurnalId], references: [id])
   metodeBayar       String            @default("TUNAI")
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPenerimaanPenjualan", fields: [diajukanOlehId], references: [id])
@@ -1593,16 +1343,12 @@ model PenerimaanPenjualan {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
-  // --- D2: kuitansi ---
   nomorCetak String?
   judulCetak String?
-  /// "Telah terima dari"; kosong = nama pelanggan
   terimaDari String?
-  /// "Digunakan untuk" (≤ 300, maks 2 baris cetak); kosong = teks otomatis
   keperluan  String?
   catatan    String?
   kopSuratId String?
@@ -1628,21 +1374,17 @@ model ReturPenjualan {
   gudang   Gudang          @relation(fields: [gudangId], references: [id])
   alasan   String?
   total    Decimal         @default(0) @db.Decimal(18, 2)
-  /// Bagian diskon faktur yang ikut dibalik (prorata nilai baris yang diretur); dpp = Σ baris − diskon + fee
   diskon   Decimal         @default(0) @db.Decimal(18, 2)
-  /// bagian management fee faktur yang ikut dibalik (prorata nilai baris yang diretur); dpp = Σ baris − diskon + fee
   fee      Decimal         @default(0) @db.Decimal(18, 2)
   dpp      Decimal         @default(0) @db.Decimal(18, 2)
   ppn      Decimal         @default(0) @db.Decimal(18, 2)
   jurnalId String?         @unique
   jurnal   Jurnal?         @relation("JurnalReturPenjualan", fields: [jurnalId], references: [id])
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisReturPenjualan[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan     @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?             @relation("AjukanReturPenjualan", fields: [diajukanOlehId], references: [id])
@@ -1670,7 +1412,6 @@ model BarisReturPenjualan {
   jumlah     Decimal        @db.Decimal(18, 2)
   hargaPokok Decimal        @default(0) @db.Decimal(18, 2)
 
-  /// baris faktur yang diretur. Null untuk retur lama yang barangnya ganda di faktur (cadangan per barangId)
   barisFakturId String?
   barisFaktur   BarisFakturPenjualan? @relation(fields: [barisFakturId], references: [id], onDelete: SetNull)
 
@@ -1678,8 +1419,6 @@ model BarisReturPenjualan {
   @@index([barangId])
   @@index([barisFakturId])
 }
-
-// ---------- Siklus Pembelian ----------
 
 model PesananPembelian {
   id        String        @id @default(cuid())
@@ -1692,14 +1431,12 @@ model PesananPembelian {
   proyek    Proyek?       @relation(fields: [proyekId], references: [id])
   total     Decimal       @default(0) @db.Decimal(18, 2)
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisPesananPembelian[]
   penerimaanBarang  PenerimaanBarang[]
   faktur            FakturPembelian[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan       @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?               @relation("AjukanPesananPembelian", fields: [diajukanOlehId], references: [id])
@@ -1747,7 +1484,6 @@ model PenerimaanBarang {
   gudang    Gudang           @relation(fields: [gudangId], references: [id])
   status    StatusDokumen    @default(DRAF)
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -1755,7 +1491,6 @@ model PenerimaanBarang {
   faktur            FakturPembelian[]
   jurnalId          String?                 @unique
   jurnal            Jurnal?                 @relation(fields: [jurnalId], references: [id])
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan       @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?               @relation("AjukanPenerimaanBarang", fields: [diajukanOlehId], references: [id])
@@ -1784,7 +1519,6 @@ model BarisPenerimaanBarang {
   barangId       String
   barang         Barang                @relation(fields: [barangId], references: [id])
   jumlah         Decimal               @db.Decimal(18, 2)
-  /// harga satuan (dari pesanan) yang dipakai menilai persediaan masuk
   hargaSatuan    Decimal               @default(0) @db.Decimal(18, 2)
 
   @@index([penerimaanId])
@@ -1808,29 +1542,22 @@ model FakturPembelian {
   dpp           Decimal           @default(0) @db.Decimal(18, 2)
   ppnPersen     Decimal           @default(0) @db.Decimal(5, 2)
   ppn           Decimal           @default(0) @db.Decimal(18, 2)
-  /// Mata uang transaksi (kosong = IDR), kurs snapshot ke IDR, dan nilai total dalam mata uang itu
   mataUangId    String?
   mataUang      MataUang?         @relation(fields: [mataUangId], references: [id])
   kurs          Decimal           @default(1) @db.Decimal(18, 6)
   nilaiAsli     Decimal?          @db.Decimal(18, 2)
-  /// Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`).
-  /// Diisi penilaian kembali (src/lib/selisihKurs.ts) supaya penilaian berikutnya hanya mencatat
-  /// selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
   kursRevaluasi Decimal?          @db.Decimal(18, 6)
   revaluasiPada DateTime?
   jurnalId      String?           @unique
   jurnal        Jurnal?           @relation("JurnalFakturPembelian", fields: [jurnalId], references: [id])
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisFakturPembelian[]
   pembayaran        PembayaranPembelian[]
   retur             ReturPembelian[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan      @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?              @relation("AjukanFakturPembelian", fields: [diajukanOlehId], references: [id])
@@ -1877,9 +1604,7 @@ model PembayaranPembelian {
   akunId            String
   akun              Akun              @relation("AkunPembayaranPembelian", fields: [akunId], references: [id])
   jumlah            Decimal           @db.Decimal(18, 2)
-  /// PPh 23 yang kita potong dari vendor (mengurangi hutang, dicatat sebagai hutang PPh 23)
   potonganPajak     Decimal           @default(0) @db.Decimal(18, 2)
-  /// Mata uang & kurs saat uang dibayarkan (informasional; `jumlah` tetap IDR)
   mataUangId        String?
   mataUang          MataUang?         @relation(fields: [mataUangId], references: [id])
   kurs              Decimal           @default(1) @db.Decimal(18, 6)
@@ -1887,7 +1612,6 @@ model PembayaranPembelian {
   jurnalId          String?           @unique
   jurnal            Jurnal?           @relation("JurnalPembayaranPembelian", fields: [jurnalId], references: [id])
   metodeBayar       String            @default("TRANSFER")
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPembayaranPembelian", fields: [diajukanOlehId], references: [id])
@@ -1900,7 +1624,6 @@ model PembayaranPembelian {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -1927,12 +1650,10 @@ model ReturPembelian {
   jurnalId String?         @unique
   jurnal   Jurnal?         @relation("JurnalReturPembelian", fields: [jurnalId], references: [id])
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisReturPembelian[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan     @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?             @relation("AjukanReturPembelian", fields: [diajukanOlehId], references: [id])
@@ -1964,24 +1685,18 @@ model BarisReturPembelian {
   @@index([barangId])
 }
 
-// ---------- Buku Besar & Kas/Bank ----------
-
 model Akun {
   id         String    @id @default(cuid())
   kode       String    @unique
   nama       String
   jenis      JenisAkun
-  /// Akun kelompok/induk: hanya wadah untuk anak-anaknya, tidak boleh menerima jurnal
   kelompok   Boolean   @default(false)
-  /// Tampil sebagai pilihan akun Kas/Bank (penerimaan, pembayaran, kas masuk/keluar)
   kasBank    Boolean   @default(false)
   keterangan String?
   indukId    String?
   induk      Akun?     @relation("PohonAkun", fields: [indukId], references: [id])
   anak       Akun[]    @relation("PohonAkun")
 
-  /// Pemilik akun (opsional). null = akun bagan bersama, boleh dijurnal semua perusahaan. Terisi = hanya jurnal
-  /// perusahaan itu (dijaga pastikanAkunMilik). Dipakai terutama untuk akun kas/bank per entitas (K2).
   perusahaanId String?
   perusahaan   Perusahaan? @relation(fields: [perusahaanId], references: [id], onDelete: Restrict)
 
@@ -2032,11 +1747,9 @@ model Akun {
   pengaturanBebanPphFinal    PengaturanPerusahaan[]  @relation("PetaBebanPphFinal")
   pengaturanHutangPphFinal   PengaturanPerusahaan[]  @relation("PetaHutangPphFinal")
 
-  // ---- multi perusahaan (D1) ----
   antarSebagaiAkunPemberi  TransaksiAntarPerusahaan[] @relation("AkunPemberiAntarPerusahaan")
   antarSebagaiAkunPenerima TransaksiAntarPerusahaan[] @relation("AkunPenerimaAntarPerusahaan")
 
-  // ---- keuangan proyek (D5) ----
   talanganMitraBeban TalanganMitra[]       @relation("AkunBebanTalanganMitra")
   pembayaranMitraKas PembayaranMitra[]     @relation("AkunKasPembayaranMitra")
   kategoriAnggaran   AkunKategoriAnggaran?
@@ -2065,33 +1778,22 @@ model PemetaanAkun {
   utangUsahaId String @unique
   utangUsaha   Akun   @relation("PetaUtang", fields: [utangUsahaId], references: [id])
 
-  /// Beban untuk pembelian JASA (kosong = HPP)
   bebanJasaId          String? @unique
   bebanJasa            Akun?   @relation("PetaBebanJasa", fields: [bebanJasaId], references: [id])
-  /// Kewajiban sementara: barang sudah diterima (TB) tapi belum ditagih (FB)
   barangBelumDitagihId String? @unique
   barangBelumDitagih   Akun?   @relation("PetaBarangBelumDitagih", fields: [barangBelumDitagihId], references: [id])
-  /// Selisih nilai persediaan (retur pembelian beda harga, penyesuaian stok)
   selisihPersediaanId  String? @unique
   selisihPersediaan    Akun?   @relation("PetaSelisihPersediaan", fields: [selisihPersediaanId], references: [id])
-  /// Aset sementara: barang sudah dikirim (SJ) tapi belum difaktur (FJ)
   barangTerkirimId     String? @unique
   barangTerkirim       Akun?   @relation("PetaBarangTerkirim", fields: [barangTerkirimId], references: [id])
-  /// Kewajiban: uang muka/DP pelanggan yang belum dipakai faktur
   uangMukaPelangganId  String? @unique
   uangMukaPelanggan    Akun?   @relation("PetaUangMuka", fields: [uangMukaPelangganId], references: [id])
-  /// Ekuitas: tujuan jurnal penutup tahun (laba/rugi bersih dipindahkan ke sini)
   labaDitahanId        String? @unique
   labaDitahan          Akun?   @relation("PetaLabaDitahan", fields: [labaDitahanId], references: [id])
-  /// Kontra-pendapatan: diskon faktur penjualan (saldo normal debit); kelompoknya tidak dihitung sebagai omzet
   diskonPenjualanId    String? @unique
   diskonPenjualan      Akun?   @relation("PetaDiskonPenjualan", fields: [diskonPenjualanId], references: [id])
-  /// Kelompok pendapatan non-usaha (bunga bank, laba pelepasan aset, dst.): bukan omzet PPh Final
   pendapatanLainId     String? @unique
   pendapatanLain       Akun?   @relation("PetaPendapatanLain", fields: [pendapatanLainId], references: [id])
-  /// Selisih Kurs (laba/rugi kurs): tujuan jurnal penilaian kembali piutang/hutang mata uang asing.
-  /// Ditempatkan di PemetaanAkun (bukan PengaturanPerusahaan) karena ini pemetaan akuntansi umum,
-  /// sejenis Selisih Persediaan, bukan akun pajak.
   selisihKursId        String? @unique
   selisihKurs          Akun?   @relation("PetaSelisihKurs", fields: [selisihKursId], references: [id])
 }
@@ -2102,13 +1804,9 @@ model Jurnal {
   tanggal    DateTime     @default(now())
   keterangan String?
   sumber     SumberJurnal @default(MANUAL)
-  /// Proyek kepala jurnal, dipertahankan selama transisi ke dimensi per baris (BarisJurnal.proyekId). Terisi hanya bila
-  /// SEMUA baris memakai proyek yang sama; jurnal yang barisnya campur atau tanpa proyek berkepala null. Laporan proyek
-  /// tidak membaca kolom ini lagi.
   proyekId   String?
   proyek     Proyek?      @relation(fields: [proyekId], references: [id])
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -2133,10 +1831,6 @@ model Jurnal {
   returPembelian        ReturPembelian?        @relation("JurnalReturPembelian")
   penggajian            Penggajian?            @relation("JurnalPenggajian")
   dokumenKas            DokumenKas?            @relation("JurnalDokumenKas")
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts.
-  /// Untuk Jurnal bawaannya DISETUJUI karena berlaku aturan tetap: ADANYA satu baris Jurnal berarti
-  /// transaksinya SUDAH masuk buku besar (semua laporan membaca Jurnal tanpa menyaring status).
-  /// Draf yang belum dibukukan disimpan di dokumen sumbernya (mis. DokumenKas), bukan sebagai Jurnal.
   statusPersetujuan     StatusPersetujuan      @default(DISETUJUI)
   diajukanOlehId        String?
   diajukanOleh          Pengguna?              @relation("AjukanJurnal", fields: [diajukanOlehId], references: [id])
@@ -2149,12 +1843,10 @@ model Jurnal {
   ditolakPada           DateTime?
   catatanPenolakan      String?
 
-  // ---- multi perusahaan (D1) ----
   tutupBukuPerusahaan  TutupBukuPerusahaan?      @relation("JurnalTutupBukuPerusahaan")
   antarSebagaiPemberi  TransaksiAntarPerusahaan? @relation("JurnalPemberiAntarPerusahaan")
   antarSebagaiPenerima TransaksiAntarPerusahaan? @relation("JurnalPenerimaAntarPerusahaan")
 
-  // ---- keuangan proyek (D5) ----
   talanganMitra        TalanganMitra?      @relation("JurnalTalanganMitra")
   setoranPph21         SetoranPph21?       @relation("JurnalSetoranPph21")
   setoranPph21Pembalik SetoranPph21?       @relation("PembalikSetoranPph21")
@@ -2177,18 +1869,12 @@ model BarisJurnal {
   debit            Decimal     @default(0) @db.Decimal(18, 2)
   kredit           Decimal     @default(0) @db.Decimal(18, 2)
   keterangan       String?
-  /// Rekonsiliasi kas/bank: kapan baris ini dicocokkan dengan mutasi rekening
   rekonsiliasiPada DateTime?
   mutasiBank       MutasiBank?
-  /// Jejak mata uang asal (informasional). Buku besar SELALU dalam IDR (mata uang fungsional);
-  /// tiga kolom ini hanya menyimpan nilai dokumen dalam mata uang transaksinya agar bisa ditelusuri.
   mataUangAsliId   String?
   mataUangAsli     MataUang?   @relation("MataUangAsliBarisJurnal", fields: [mataUangAsliId], references: [id])
   kursAsli         Decimal?    @db.Decimal(18, 6)
   nilaiAsli        Decimal?    @db.Decimal(18, 2)
-  /// Dimensi proyek per baris (tahap 3, KEBIJAKAN-AKUNTANSI.md "Dimensi proyek"). Bawaannya proyek kepala jurnal;
-  /// baris boleh menimpanya. Semua laporan proyek membaca kolom ini. Proyek wajib milik perusahaan jurnal, dijaga di
-  /// kode (pastikanProyekMilik) dan di DB (trigger migrasi 20261203090000_baris_jurnal_proyek).
   proyekId         String?
   proyek           Proyek?     @relation(fields: [proyekId], references: [id])
 
@@ -2197,13 +1883,6 @@ model BarisJurnal {
   @@index([proyekId])
 }
 
-/// Dokumen Kas Masuk / Kas Keluar yang melewati persetujuan.
-///
-/// Kenapa model sendiri: di Produksia keberadaan satu baris `Jurnal` BERARTI sudah masuk buku besar
-/// (semua laporan membaca Jurnal tanpa filter). Draf kas karena itu tidak boleh berupa Jurnal, jadi
-/// niat transaksinya disimpan di sini dulu; jurnal KM/KK baru dibuat saat dokumen DISETUJUI dan
-/// ditautkan lewat `jurnalId`. Kas masuk/keluar yang dicatat tanpa alur persetujuan (pengaturan
-/// `wajibPersetujuan` mati) tetap langsung menjadi Jurnal seperti sebelumnya.
 model DokumenKas {
   id            String                    @id @default(cuid())
   nomor         String                    @unique
@@ -2217,26 +1896,18 @@ model DokumenKas {
   keterangan    String?
   proyekId      String?
   proyek        Proyek?                   @relation(fields: [proyekId], references: [id])
-  /// Kasbon: karyawan pemilik piutang bila akun lawan 1-1700 Piutang Lain-lain (wajib untuk akun itu). Kas keluar
-  /// menambah kasbon, kas masuk mengurangi (pengembalian tunai). Subledger kasbon = dokumen ini dikurangi potongan
-  /// kasbon di Penggajian yang disetujui.
   karyawanId    String?
   karyawan      Karyawan?                 @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
-  /// Terisi setelah disetujui: jurnal KM/KK yang dihasilkan
   jurnalId      String?                   @unique
   jurnal        Jurnal?                   @relation("JurnalDokumenKas", fields: [jurnalId], references: [id])
-  /// Kas Keluar yang dibagi ke beberapa proyek (tahap 3). Kosong = tidak dibagi, proyekId berlaku untuk seluruh jumlah.
   rincianProyek RincianProyekDokumenKas[]
   dibuatOleh    String
   dibuatPada    DateTime                  @default(now())
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanDokumenKas", fields: [diajukanOlehId], references: [id])
@@ -2259,8 +1930,6 @@ model DokumenKas {
   @@index([karyawanId])
 }
 
-// ---------- Aset Tetap ----------
-
 model AsetTetap {
   id               String     @id @default(cuid())
   kode             String     @unique
@@ -2271,7 +1940,6 @@ model AsetTetap {
   umurBulan        Int
   status           StatusAset @default(AKTIF)
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -2282,7 +1950,6 @@ model AsetTetap {
   akunAkumulasiPenyusutanId String
   akunAkumulasiPenyusutan   Akun   @relation("AkunAkumulasiPenyusutan", fields: [akunAkumulasiPenyusutanId], references: [id])
 
-  /// Kas/Bank atau Hutang yang dikredit saat perolehan (kosong = tidak dijurnal, aset sudah tercatat)
   akunPembayaranId  String?
   akunPembayaran    Akun?   @relation("AkunPembayaranAset", fields: [akunPembayaranId], references: [id])
   jurnalPerolehanId String? @unique
@@ -2290,9 +1957,7 @@ model AsetTetap {
 
   penyusutan        PenyusutanAset[]
   pelepasan         PelepasanAset?
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanAsetTetap", fields: [diajukanOlehId], references: [id])
@@ -2313,7 +1978,6 @@ model AsetTetap {
   @@index([perusahaanId])
 }
 
-/// Pelepasan aset (dijual / dihapusbukukan): akumulasi penyusutan & aset dikeluarkan, selisih harga jual vs nilai buku = laba/rugi
 model PelepasanAset {
   id                String            @id @default(cuid())
   asetId            String            @unique
@@ -2321,10 +1985,8 @@ model PelepasanAset {
   tanggal           DateTime          @default(now())
   jenis             StatusAset
   hargaJual         Decimal           @default(0) @db.Decimal(18, 2)
-  /// Kas/Bank atau Piutang yang menerima hasil penjualan (kosong bila dihapusbukukan tanpa hasil)
   akunPenerimaanId  String?
   akunPenerimaan    Akun?             @relation("AkunPenerimaanPelepasan", fields: [akunPenerimaanId], references: [id])
-  /// Akun laba/rugi pelepasan (dikredit bila laba, didebit bila rugi)
   akunLabaRugiId    String
   akunLabaRugi      Akun              @relation("AkunLabaRugiPelepasan", fields: [akunLabaRugiId], references: [id])
   nilaiBuku         Decimal           @db.Decimal(18, 2)
@@ -2334,7 +1996,6 @@ model PelepasanAset {
   jurnal            Jurnal?           @relation("JurnalPelepasanAset", fields: [jurnalId], references: [id])
   penggunaNama      String
   dibuatPada        DateTime          @default(now())
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPelepasanAset", fields: [diajukanOlehId], references: [id])
@@ -2365,9 +2026,6 @@ model PenyusutanAset {
   @@index([jurnalId])
 }
 
-// ---------- Persediaan: penyesuaian stok (saldo awal, opname, koreksi) ----------
-
-/// Pindah barang antar gudang: stok fisik berpindah, nilai persediaan tetap (tanpa jurnal)
 model PindahBarang {
   id             String   @id @default(cuid())
   nomor          String   @unique
@@ -2379,12 +2037,10 @@ model PindahBarang {
   keterangan     String?
   dibuatPada     DateTime @default(now())
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisPindahBarang[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan   @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?           @relation("AjukanPindahBarang", fields: [diajukanOlehId], references: [id])
@@ -2422,21 +2078,17 @@ model PenyesuaianPersediaan {
   gudangId    String
   gudang      Gudang   @relation(fields: [gudangId], references: [id])
   keterangan  String?
-  /// Akun lawan: Modal (saldo awal) atau Selisih Persediaan (opname/koreksi)
   akunLawanId String
   akunLawan   Akun     @relation("AkunLawanPenyesuaian", fields: [akunLawanId], references: [id])
   jurnalId    String?  @unique
   jurnal      Jurnal?  @relation(fields: [jurnalId], references: [id])
   dibuatPada  DateTime @default(now())
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisPenyesuaianPersediaan[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan            @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?                    @relation("AjukanPenyesuaianPersediaan", fields: [diajukanOlehId], references: [id])
@@ -2448,9 +2100,7 @@ model PenyesuaianPersediaan {
   ditolakOleh       Pengguna?                    @relation("TolakPenyesuaianPersediaan", fields: [ditolakOlehId], references: [id])
   ditolakPada       DateTime?
   catatanPenolakan  String?
-  /// Peminjaman Barang berselisih (hilang/rusak) yang diselesaikan lewat penyesuaian ini
   peminjaman        PeminjamanBarang[]
-  /// Laporan Kerusakan Barang yang ditautkan sebagai jejak akuntansi tambahan
   kerusakan         LaporanKerusakanBarang[]
 
   @@index([gudangId])
@@ -2467,27 +2117,20 @@ model BarisPenyesuaianPersediaan {
   barang        Barang                @relation(fields: [barangId], references: [id])
   jumlahSebelum Decimal               @db.Decimal(18, 2)
   jumlahSesudah Decimal               @db.Decimal(18, 2)
-  /// Harga pokok satuan yang dipakai menilai selisih
   hargaSatuan   Decimal               @db.Decimal(18, 2)
 
   @@index([penyesuaianId])
   @@index([barangId])
 }
 
-// ---------- Peminjaman Barang (loading out / loading in) ----------
-
-/// Foto disimpan di basis data (Bytes) karena Vercel & Docker VPS tidak punya disk tetap.
-/// barangId = foto barang (galeri di data induk); peminjamanId + tahap = foto bukti keluar/kembali.
 model Foto {
   id           String                  @id @default(cuid())
   barangId     String?
   barang       Barang?                 @relation(fields: [barangId], references: [id], onDelete: Cascade)
   peminjamanId String?
   peminjaman   PeminjamanBarang?       @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
-  /// Foto bukti kondisi rusak (lihat LaporanKerusakanBarang); tahap tidak dipakai untuk foto ini (selalu null)
   kerusakanId  String?
   kerusakan    LaporanKerusakanBarang? @relation(fields: [kerusakanId], references: [id], onDelete: Cascade)
-  /// Foto profil pengguna (satu per pengguna); tahap tidak dipakai untuk foto ini (selalu null)
   penggunaId   String?                 @unique
   pengguna     Pengguna?               @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
   tahap        TahapFoto?
@@ -2502,12 +2145,6 @@ model Foto {
   @@index([kerusakanId])
 }
 
-/// Barang keluar gudang untuk event lalu kembali. Mengurangi StokBarang saat disetujui (lihat
-/// src/lib/persetujuan.ts, berkas "peminjaman") dan menambah kembali StokBarang saat Gudang
-/// mengonfirmasi barang kembali, lewat kurangiStok/tambahStok (src/lib/stok.ts) — mutasi relatif
-/// yang diserialisasi Postgres per baris + CHECK DB (jumlah >= 0) sebagai penjamin tidak minus saat
-/// dua persetujuan bentrok pada barang yang sama. TIDAK menjurnal (bukan transaksi keuangan).
-/// Status turunan: TERBUKA (ditutupPada null), SELESAI, SELISIH (sisa > 0), DISESUAIKAN (penyesuaianId terisi).
 model PeminjamanBarang {
   id                  String                 @id @default(cuid())
   nomor               String                 @unique
@@ -2515,36 +2152,27 @@ model PeminjamanBarang {
   gudang              Gudang                 @relation(fields: [gudangId], references: [id])
   proyekId            String?
   proyek              Proyek?                @relation(fields: [proyekId], references: [id])
-  /// Teks bebas: kru lapangan yang mengambil barang belum tentu punya akun
   namaPengambil       String
-  /// Nomor WhatsApp pengambil (format 62... tanpa plus), diisi saat ajukan pinjam; dipakai tombol konfirmasi WhatsApp ke Gudang
   nomorTelepon        String?
-  /// Nomor WhatsApp yang mengembalikan (boleh beda orang dari yang meminjam), diisi saat ajukan kembali
   nomorTeleponKembali String?
   keterangan          String?
   waktuKeluar         DateTime               @default(now())
   rencanaKembali      DateTime?
   ditutupPada         DateTime?
   catatanKembali      String?
-  /// Opsional: dipakai bila kehilangan/kerusakan barang pinjaman perlu jejak akuntansi (jurnal beban)
-  /// tambahan di luar pengurangan stok yang sudah terjadi otomatis saat peminjaman disetujui.
   penyesuaianId       String?
   penyesuaian         PenyesuaianPersediaan? @relation(fields: [penyesuaianId], references: [id])
   dicatatOlehId       String?
   dicatatOleh         Pengguna?              @relation("CatatPeminjamanBarang", fields: [dicatatOlehId], references: [id], onDelete: SetNull)
   dicatatOlehNama     String
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris BarisPeminjamanBarang[]
   foto  Foto[]
 
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts. Kru mengajukan (MENUNGGU), Gudang
-  /// menyetujui (stok dikurangi saat itu) atau menolak.
   statusPersetujuan StatusPersetujuan @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPeminjamanBarang", fields: [diajukanOlehId], references: [id])
@@ -2573,24 +2201,13 @@ model BarisPeminjamanBarang {
   barangId              String
   barang                Barang           @relation(fields: [barangId], references: [id])
   jumlah                Decimal          @db.Decimal(18, 2)
-  /// Akumulasi yang sudah kembali dan stoknya sudah ditambah balik (boleh bertahap);
-  /// CHECK DB: jumlahKembali <= jumlah
   jumlahKembali         Decimal          @default(0) @db.Decimal(18, 2)
-  /// Diisi Kru lewat "ajukan kembali" (belum menyentuh stok); Gudang mengonfirmasi lalu jumlahKembali
-  /// disamakan ke nilai ini dan StokBarang ditambah selisihnya. CHECK DB: jumlahDiajukanKembali <= jumlah
   jumlahDiajukanKembali Decimal          @default(0) @db.Decimal(18, 2)
 
   @@unique([peminjamanId, barangId])
   @@index([barangId])
 }
 
-// ---------- Laporan Kerusakan Barang ----------
-
-/// Barang rusak (tidak bisa dipakai/dijual lagi) dilaporkan Kru/Gudang, disetujui Gudang. Berbeda dari
-/// Peminjaman Barang: TIDAK ADA alur "kembali" — begitu disetujui, StokBarang berkurang PERMANEN saat
-/// itu juga (lihat src/lib/persetujuan.ts, berkas "kerusakan"), sama pola row-mutation/CHECK DB dengan
-/// peminjaman (src/lib/stok.ts). Sama seperti peminjaman, TIDAK menjurnal; bila kerugian perlu diakui
-/// di laporan keuangan, tautkan manual ke Penyesuaian Stok yang sudah disetujui (opsional).
 model LaporanKerusakanBarang {
   id              String                 @id @default(cuid())
   nomor           String                 @unique
@@ -2598,29 +2215,22 @@ model LaporanKerusakanBarang {
   gudang          Gudang                 @relation(fields: [gudangId], references: [id])
   proyekId        String?
   proyek          Proyek?                @relation(fields: [proyekId], references: [id])
-  /// Teks bebas: kru lapangan yang melapor belum tentu punya akun
   namaPelapor     String
-  /// Jenis/penyebab kerusakan (mis. "Basah kehujanan", "Jatuh saat loading")
   keterangan      String?
   waktuLapor      DateTime               @default(now())
-  /// Opsional: dipakai bila kerugian ini perlu jejak akuntansi (jurnal beban) lewat Penyesuaian Stok
   penyesuaianId   String?
   penyesuaian     PenyesuaianPersediaan? @relation(fields: [penyesuaianId], references: [id])
   dicatatOlehId   String?
   dicatatOleh     Pengguna?              @relation("CatatKerusakanBarang", fields: [dicatatOlehId], references: [id], onDelete: SetNull)
   dicatatOlehNama String
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris BarisKerusakanBarang[]
   foto  Foto[]
 
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts. Kru/Gudang melapor (MENUNGGU), Gudang
-  /// menyetujui (stok dikurangi permanen saat itu) atau menolak.
   statusPersetujuan StatusPersetujuan @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanKerusakanBarang", fields: [diajukanOlehId], references: [id])
@@ -2653,46 +2263,29 @@ model BarisKerusakanBarang {
   @@index([barangId])
 }
 
-// ---------- Pengaturan per perusahaan & pajak ----------
-
-/// Satu baris per perusahaan. Baris perusahaan utama SELALU ber-id "default" (kompatibel dengan kode & uji lama
-/// yang memakai where: { id: "default" }); baris perusahaan lain ber-id sama dengan perusahaanId (idPengaturan()).
-/// tahunBuku dan wajibPersetujuan bersifat GLOBAL: hanya nilai di baris "default" yang dibaca dan ditulis.
 model PengaturanPerusahaan {
   id               String  @id @default("default")
-  /// Salinan Perusahaan.nama (ditulis bersamaan); dipertahankan untuk PengaturanPajak.nama lama
   nama             String  @default("Produksia")
-  /// Pengusaha Kena Pajak: faktur memungut PPN
   pkp              Boolean @default(false)
   tarifPpnPersen   Decimal @default(11) @db.Decimal(5, 2)
-  /// Jatuh tempo bawaan faktur (hari)
   terminHari       Int     @default(14)
-  /// GLOBAL (hanya baris "default"): tahun buku yang sedang dibuka (kosong = mengikuti tahun kalender); bawaan periode laporan
   tahunBuku        Int?
-  /// GLOBAL (hanya baris "default"): alur persetujuan maker-checker aktif. Menyala (bawaan): dokumen dibuat sebagai DRAFT, harus
-  /// diajukan lalu disetujui orang lain sebelum jurnalnya masuk buku besar. Dimatikan hanya untuk
-  /// usaha yang stafnya terlalu sedikit untuk memisahkan tugas; pengendaliannya hilang.
   wajibPersetujuan Boolean @default(true)
 
-  // @unique akun pajak dibuang (D1 §2.4.5): beberapa perusahaan boleh menunjuk akun pajak bersama yang sama
   akunPpnKeluaranId    String?
   akunPpnKeluaran      Akun?   @relation("PetaPpnKeluaran", fields: [akunPpnKeluaranId], references: [id])
   akunPpnMasukanId     String?
   akunPpnMasukan       Akun?   @relation("PetaPpnMasukan", fields: [akunPpnMasukanId], references: [id])
-  /// PPh 23 yang dipotong pelanggan dari pembayaran kita (aset: pajak dibayar dimuka)
   akunPph23DimukaId    String?
   akunPph23Dimuka      Akun?   @relation("PetaPph23Dimuka", fields: [akunPph23DimukaId], references: [id])
-  /// PPh 23 yang kita potong dari vendor (kewajiban: hutang PPh 23)
   akunPph23DipotongId  String?
   akunPph23Dipotong    Akun?   @relation("PetaPph23Dipotong", fields: [akunPph23DipotongId], references: [id])
-  /// PPh Final UMKM (PP 55/2022): tarif % dari omzet bulanan; beban & hutangnya dijurnal dari Ringkasan Pajak
   pphFinalPersen       Decimal @default(0.5) @db.Decimal(5, 2)
   akunBebanPphFinalId  String?
   akunBebanPphFinal    Akun?   @relation("PetaBebanPphFinal", fields: [akunBebanPphFinalId], references: [id])
   akunHutangPphFinalId String?
   akunHutangPphFinal   Akun?   @relation("PetaHutangPphFinal", fields: [akunHutangPphFinalId], references: [id])
 
-  /// Pemilik baris pengaturan ini (satu baris per perusahaan)
   perusahaanId String     @unique @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -2704,9 +2297,6 @@ model PengaturanPerusahaan {
   @@index([akunHutangPphFinalId])
 }
 
-// ---------- Jejak audit ----------
-
-/// Penutupan tahun buku: pendapatan & beban tahun itu dipindahkan ke Laba Ditahan lewat jurnal JU-TUTUP
 model TutupBuku {
   id                String            @id @default(cuid())
   tahun             Int               @unique
@@ -2715,7 +2305,6 @@ model TutupBuku {
   penggunaNama      String
   jurnalId          String?           @unique
   jurnal            Jurnal?           @relation("JurnalTutupBuku", fields: [jurnalId], references: [id])
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanTutupBuku", fields: [diajukanOlehId], references: [id])
@@ -2728,16 +2317,13 @@ model TutupBuku {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  /// Rincian per perusahaan; jurnalId di atas tetap menunjuk JU-TUTUP perusahaan utama (kompatibel dengan data lama)
   rincianPerusahaan TutupBukuPerusahaan[]
 
   @@index([statusPersetujuan])
 }
 
-/// PPh Final UMKM per bulan: omzet (DPP faktur − retur) × tarif, dijurnal Dr Beban PPh Final / Cr Hutang PPh Final
 model PphFinalBulanan {
   id                String            @id @default(cuid())
-  /// "YYYY-MM"; unik per perusahaan (PPh Final dihitung per wajib pajak), lihat @@unique di bawah
   periode           String
   omzet             Decimal           @db.Decimal(18, 2)
   tarifPersen       Decimal           @db.Decimal(5, 2)
@@ -2745,7 +2331,6 @@ model PphFinalBulanan {
   jurnalId          String?           @unique
   jurnal            Jurnal?           @relation("JurnalPphFinal", fields: [jurnalId], references: [id])
   dibuatPada        DateTime          @default(now())
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPphFinalBulanan", fields: [diajukanOlehId], references: [id])
@@ -2758,7 +2343,6 @@ model PphFinalBulanan {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -2767,7 +2351,6 @@ model PphFinalBulanan {
   @@index([perusahaanId])
 }
 
-/// Penyesuaian hak akses per peran (Pengaturan › Hak Akses); bawaan ada di src/lib/hakAkses.ts
 model HakAksesPeran {
   peran PeranPengguna
   hak   String
@@ -2776,15 +2359,12 @@ model HakAksesPeran {
   @@id([peran, hak])
 }
 
-/// Permintaan "lupa kata sandi" dari halaman masuk; ditangani Superadmin/Pemilik/Admin dengan tautan sekali pakai
 model PermintaanAturUlang {
   id            String    @id @default(cuid())
   penggunaId    String
   pengguna      Pengguna  @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
   dibuatPada    DateTime  @default(now())
-  /// MENUNGGU → TAUTAN (tautan dibuat) → SELESAI (kata sandi diganti) | DITOLAK
   status        String    @default("MENUNGGU")
-  /// Token tautan sekali pakai (/atur-ulang/<token>), berlaku sampai `kedaluwarsa`
   token         String?   @unique
   kedaluwarsa   DateTime?
   ditanganiOleh String?
@@ -2795,7 +2375,6 @@ model PermintaanAturUlang {
   @@index([penggunaId])
 }
 
-/// Mutasi rekening koran hasil impor (CSV/HTML) per akun kas/bank; dicocokkan ke baris jurnal saat rekonsiliasi
 model MutasiBank {
   id               String       @id @default(cuid())
   akunId           String
@@ -2806,21 +2385,18 @@ model MutasiBank {
   masuk            Decimal      @default(0) @db.Decimal(18, 2)
   keluar           Decimal      @default(0) @db.Decimal(18, 2)
   saldo            Decimal?     @db.Decimal(18, 2)
-  /// Sidik jari (akun + tanggal + masuk + keluar + keterangan) untuk menolak baris yang diimpor dua kali
   sidik            String       @unique
   berkas           String
   diimporPada      DateTime     @default(now())
   penggunaNama     String
   barisJurnalId    String?      @unique
   barisJurnal      BarisJurnal? @relation(fields: [barisJurnalId], references: [id])
-  /// Cocok otomatis tapi tanggal buku ≠ tanggal rekening: perlu dicek orang; dikonfirmasiPada diisi setelah dicek
   perluPerhatian   Boolean      @default(false)
   dikonfirmasiPada DateTime?
 
   @@index([akunId, tanggal])
 }
 
-/// Prive: pengambilan uang pribadi pemilik dari kas/bank (Dr Prive 3-4000 / Cr Kas)
 model Prive {
   id                String            @id @default(cuid())
   nomor             String            @unique
@@ -2836,7 +2412,6 @@ model Prive {
   jurnal            Jurnal?           @relation("JurnalPrive", fields: [jurnalId], references: [id])
   penggunaNama      String
   dibuatPada        DateTime          @default(now())
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPrive", fields: [diajukanOlehId], references: [id])
@@ -2849,7 +2424,6 @@ model Prive {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
@@ -2860,17 +2434,10 @@ model Prive {
   @@index([perusahaanId])
 }
 
-/// Siklus SDM: satu proses gaji per periode (bulan), mencakup semua karyawan yang diikutkan.
-/// Jurnal: Dr Beban Gaji Pokok (per akun) + Dr Beban Tunjangan (per akun) / Cr Hutang Potongan Gaji (bila ada potongan) / Cr Kas-Bank (gaji bersih).
 model Penggajian {
   id             String   @id @default(cuid())
   nomor          String   @unique
-  /// KUNCI unik periode (dipertahankan @unique demi kueri lama findUnique({ where: { periode } })):
-  /// perusahaan utama = "YYYY-MM" (sama persis dengan `bulan`, perilaku lama); perusahaan lain = "YYYY-MM@<perusahaanId>".
-  /// Dibentuk HANYA oleh kunciPeriodeGaji() di src/lib/sdm.ts. Kode baru membaca `bulan`, bukan kolom ini.
   periode        String   @unique
-  /// Bulan gaji "YYYY-MM" untuk semua perusahaan: tampilan, pencarian, keterangan jurnal.
-  /// Satu proses berlaku per bulan per perusahaan; koreksi = batalkan (jurnal pembalik) lalu buat ulang
   bulan          String
   tanggal        DateTime @default(now())
   akunKasId      String
@@ -2887,14 +2454,11 @@ model Penggajian {
   penggunaNama   String
   dibuatPada     DateTime @default(now())
 
-  /// Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisPenggajian[]
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanPenggajian", fields: [diajukanOlehId], references: [id])
@@ -2907,19 +2471,13 @@ model Penggajian {
   ditolakPada       DateTime?
   catatanPenolakan  String?
 
-  /// Pembatalan dokumen yang sudah DISETUJUI: jurnal asal tidak dihapus, tetapi dibalik oleh jurnal pembalik
-  /// bertanggal hari pembatalan. Dokumen tetap tersimpan sebagai jejak audit (lihat hapusDokumen "penggajian").
   dibatalkanPada     DateTime?
   dibatalkanOlehNama String?
   jurnalPembalikId   String?   @unique
   jurnalPembalik     Jurnal?   @relation("JurnalPembalikPenggajian", fields: [jurnalPembalikId], references: [id])
-  /// 0 = dokumen berlaku. 1, 2, dan seterusnya = urutan pembatalan untuk bulan yang sama, supaya bulan itu bisa
-  /// diproses ulang tanpa melanggar kunci unik (perusahaan, bulan).
   batalKe            Int       @default(0)
 
-  /// GAJI_BULANAN atau HONOR_EVENT (lihat enum JenisPenggajian)
   jenis               JenisPenggajian       @default(GAJI_BULANAN)
-  /// Honor Event: urutan dokumen honor proyek ini (1, 2, ...). Kosong untuk gaji bulanan.
   honorKe             Int?
   totalUpahEvent      Decimal               @default(0) @db.Decimal(18, 2)
   totalBonus          Decimal               @default(0) @db.Decimal(18, 2)
@@ -2927,15 +2485,11 @@ model Penggajian {
   totalBpjsKaryawan   Decimal               @default(0) @db.Decimal(18, 2)
   totalBpjsPerusahaan Decimal               @default(0) @db.Decimal(18, 2)
   totalKasbon         Decimal               @default(0) @db.Decimal(18, 2)
-  /// Honor Event: pelunasan hutang upah crew lepas lewat kas (Dr Hutang Gaji dan Upah / Cr Kas). Honor karyawan
-  /// INHOUSE tidak dilunasi di sini, tetapi lewat gaji bulanan (BarisPenggajian.lunasLewatGajiId).
   jurnalPelunasanId   String?               @unique
   jurnalPelunasan     Jurnal?               @relation("JurnalPelunasanPenggajian", fields: [jurnalPelunasanId], references: [id])
   dilunasiPada        DateTime?
   dilunasiOlehNama    String?
-  /// Rekap absen yang dipakai dokumen Honor Event ini
   rekapKehadiran      RekapKehadiranMasuk[]
-  /// Baris honor karyawan INHOUSE yang dilunasi oleh gaji bulanan ini
   honorDilunasi       BarisPenggajian[]     @relation("HonorLunasLewatGaji")
 
   @@index([akunKasId])
@@ -2946,10 +2500,6 @@ model Penggajian {
   @@index([jenis])
 }
 
-/// Rincian gaji per karyawan dalam satu proses Penggajian. Baris lama (tanpa rincian): diterima = gajiPokok +
-/// tunjangan - potongan, potongan dikredit ke Hutang Potongan Gaji. Baris berincian (src/lib/penggajianHitung.ts):
-/// diterima = gajiPokok - potonganAbsen + tunjangan + upahEvent + bonus - pph21 - BPJS karyawan - kasbon - potonganLain.
-/// potongan = pph21 + BPJS karyawan + kasbon + potonganLain. Iuran BPJS perusahaan tidak dibayar tunai ke karyawan.
 model BarisPenggajian {
   id                 String     @id @default(cuid())
   penggajianId       String
@@ -2962,26 +2512,17 @@ model BarisPenggajian {
   keteranganPotongan String?
   diterima           Decimal    @db.Decimal(18, 2)
 
-  // ---- rincian payroll gabungan (semua bawaan 0, baris lama tetap sah) ----
   tunjJabatan       Decimal        @default(0) @db.Decimal(18, 2)
   tunjKeluarga      Decimal        @default(0) @db.Decimal(18, 2)
   tunjLain          Decimal        @default(0) @db.Decimal(18, 2)
-  /// Hari kerja sebulan (gaji bulanan) atau hari kerja di event (honor); dasar potongan absen dan TER harian
   hariKerja         Int?
-  /// Gaji bulanan: HARI kerja kantor tidak hadir tanpa keterangan, diisi SDM per bulan (bukan dari rekap event absen,
-  /// temuan tinjau T2 no. 1). Honor Event: jumlah sesi alpa dari rekap absen, hanya catatan (tidak memotong apa pun).
   alpa              Int            @default(0)
-  /// Alasan alpa gaji bulanan, wajib bila alpa > 0; ikut tercatat di log aktivitas
   catatanAlpa       String?
-  /// gajiPokok / hariKerja x alpa, dibulatkan ke rupiah
   potonganAbsen     Decimal        @default(0) @db.Decimal(18, 2)
   upahEvent         Decimal        @default(0) @db.Decimal(18, 2)
   bonus             Decimal        @default(0) @db.Decimal(18, 2)
-  /// Penghasilan bruto untuk PPh 21 (termasuk iuran JKK, JKM, dan BPJS Kesehatan yang dibayar perusahaan)
   brutoPajak        Decimal        @default(0) @db.Decimal(18, 2)
-  /// Boleh negatif hanya di bulan terakhir (lebih potong Januari sampai November dikembalikan)
   pph21             Decimal        @default(0) @db.Decimal(18, 2)
-  /// TER_A, TER_B, TER_C, PASAL17_TAHUNAN, TER_HARIAN, PASAL17_50, atau LEWAT_GAJI (honor inhouse)
   metodePph         String?
   bulanTerakhir     Boolean        @default(false)
   bpjsKesKaryawan   Decimal        @default(0) @db.Decimal(18, 2)
@@ -2992,20 +2533,15 @@ model BarisPenggajian {
   bpjsJpPerusahaan  Decimal        @default(0) @db.Decimal(18, 2)
   bpjsJkkPerusahaan Decimal        @default(0) @db.Decimal(18, 2)
   bpjsJkmPerusahaan Decimal        @default(0) @db.Decimal(18, 2)
-  /// Potongan kasbon, mengurangi 1-1700 Piutang Lain-lain
   kasbon            Decimal        @default(0) @db.Decimal(18, 2)
-  /// Potongan lain (mis. denda), dikredit ke Pendapatan Lain-lain; keterangannya di keteranganPotongan
   potonganLain      Decimal        @default(0) @db.Decimal(18, 2)
   komponenGajiId    String?
   komponenGaji      KomponenGaji?  @relation(fields: [komponenGajiId], references: [id], onDelete: Restrict)
-  /// Snapshot jenis karyawan saat dihitung
   jenisKaryawan     JenisKaryawan?
-  // ---- honor event ----
   peran             String?
   menitDibayar      Int?
   menitLembur       Int?
   hariKapten        Int?
-  /// Honor karyawan INHOUSE: id gaji bulanan yang melunasi hutang upahnya (kosong = belum)
   lunasLewatGajiId  String?
   lunasLewatGaji    Penggajian?    @relation("HonorLunasLewatGaji", fields: [lunasLewatGajiId], references: [id], onDelete: SetNull)
 
@@ -3014,14 +2550,10 @@ model BarisPenggajian {
   @@index([lunasLewatGajiId])
 }
 
-/// Satu versi komponen gaji karyawan INHOUSE (riwayat, tidak pernah ditimpa). Diajukan pemegang hak SDM, berlaku
-/// setelah disetujui Owner (peran PEMILIK atau SUPERADMIN, bukan pengaju). Versi berlaku di bulan P = versi DISETUJUI
-/// dengan berlakuMulai <= P yang paling akhir. Karyawan.gajiPokok dan tunjangan menjadi salinan versi berlaku.
 model KomponenGaji {
   id                 String            @id @default(cuid())
   karyawanId         String
   karyawan           Karyawan          @relation(fields: [karyawanId], references: [id], onDelete: Restrict)
-  /// Bulan mulai berlaku "YYYY-MM"
   berlakuMulai       String
   gajiPokok          Decimal           @db.Decimal(18, 2)
   tunjJabatan        Decimal           @default(0) @db.Decimal(18, 2)
@@ -3031,7 +2563,6 @@ model KomponenGaji {
   ikutBpjsKesehatan  Boolean           @default(true)
   ikutBpjsTk         Boolean           @default(true)
   alasan             String
-  /// MENUNGGU, DISETUJUI, atau DITOLAK (DRAFT tidak dipakai)
   status             StatusPersetujuan @default(MENUNGGU)
   diajukanOlehId     String?
   diajukanOlehNama   String
@@ -3046,8 +2577,6 @@ model KomponenGaji {
   @@index([status])
 }
 
-/// Tarif iuran BPJS sebagai data berlaku-mulai (bukan konstanta). program: KESEHATAN, JHT, JP, JKK, JKM. Tarif di
-/// tanggal T = baris program itu dengan berlakuMulai <= T yang paling akhir. batasUpah kosong = tanpa batas.
 model TarifBpjs {
   id               String   @id @default(cuid())
   program          String
@@ -3060,8 +2589,6 @@ model TarifBpjs {
   @@unique([program, berlakuMulai])
 }
 
-/// Lapisan tarif PPh 21 sebagai data. tabel: TER_A, TER_B, TER_C (bulanan PP 58/2023), TER_HARIAN, PASAL17 (UU HPP).
-/// batasAtas inklusif ("sampai dengan"); kosong = lapisan terakhir. Untuk PASAL17 batasAtas kumulatif atas PKP.
 model LapisanTarifPph {
   id           String   @id @default(cuid())
   tabel        String
@@ -3073,8 +2600,6 @@ model LapisanTarifPph {
   @@unique([tabel, berlakuMulai, urutan])
 }
 
-/// Parameter PPh 21 sebagai data berlaku-mulai: PTKP_DIRI, PTKP_KAWIN, PTKP_TANGGUNGAN, PTKP_ISTRI_DIGABUNG,
-/// BIAYA_JABATAN_PERSEN, BIAYA_JABATAN_MAKS_BULAN, AMBANG_HARIAN_LEPAS, DPP_LEPAS_PERSEN, PENGALI_TANPA_NPWP_PERSEN.
 model ParameterPph21 {
   kunci        String
   berlakuMulai DateTime @db.Date
@@ -3084,16 +2609,12 @@ model ParameterPph21 {
   @@id([kunci, berlakuMulai])
 }
 
-/// Penampung rekap kehadiran dari dproabsent (POST /api/integrasi/v1/rekap-kehadiran), satu baris per (acara, versi).
-/// Petugas SDM membuat Penggajian Honor Event dari sini. Versi baru menggantikan versi lama (diganti = true) selama
-/// rekap lama belum dipakai dokumen yang MENUNGGU atau DISETUJUI (selain itu 409).
 model RekapKehadiranMasuk {
   id           String                @id @default(cuid())
   absenEventId Int
   versi        Int
   diganti      Boolean               @default(false)
   totalUpah    Decimal               @db.Decimal(18, 2)
-  /// sha256 isi baris (JSON berurut), untuk mengenali kiriman ulang versi yang sama
   hashIsi      String
   penggajianId String?
   penggajian   Penggajian?           @relation(fields: [penggajianId], references: [id], onDelete: SetNull)
@@ -3110,7 +2631,6 @@ model BarisRekapKehadiran {
   rekapId      String
   rekap        RekapKehadiranMasuk @relation(fields: [rekapId], references: [id], onDelete: Cascade)
   absenUserId  Int
-  /// CREW atau KAPTEN (teks dari absen)
   peran        String
   menitDibayar Int
   menitLembur  Int
@@ -3122,13 +2642,11 @@ model BarisRekapKehadiran {
   @@index([absenUserId])
 }
 
-/// Jawaban API integrasi yang disimpan per Idempotency-Key selama 7 hari. status 0 = sedang diproses.
 model KunciIdempotensi {
   kunci          String   @id
   klien          String
   metode         String
   jalur          String
-  /// sha256 dari metode, jalur, dan badan; kunci yang sama untuk permintaan lain ditolak 422
   hashPermintaan String
   status         Int
   jawaban        Json?
@@ -3137,14 +2655,12 @@ model KunciIdempotensi {
   @@index([dibuatPada])
 }
 
-/// Catatan kecil status integrasi, mis. klaim rekonsiliasi malam per tanggal (kunci "rekon_absen_terakhir").
 model StatusIntegrasi {
   kunci      String   @id
   nilai      String
   diubahPada DateTime @default(now()) @updatedAt
 }
 
-/// Pemetaan akun tambahan buatan pengguna (mis. "prive" → 3-4000) untuk peran yang belum ada di PemetaanAkun
 model PemetaanAkunTambahan {
   id         String   @id @default(cuid())
   kunci      String   @unique
@@ -3163,19 +2679,13 @@ model LogAktivitas {
   waktu        DateTime @default(now())
   penggunaId   String?
   penggunaNama String
-  /// HAPUS, TUTUP_BUKU, dll.
   aksi         String
-  /// jenis dokumen (FakturPenjualan, PenerimaanBarang, ...)
   jenis        String
   nomor        String
   keterangan   String?
-  /// Modul asal (null = catatan lama/akuntansi umum). Nilai dan hak lihatnya: MODUL_LOG di src/lib/log.ts
   modul        String?
-  /// id entitas yang disentuh (tanpa FK supaya log tidak pernah tersangkut penghapusan)
   entitasId    String?
-  /// Rincian terstruktur. Untuk modul "berkas" kunci folder dan proyekId SELALU ditulis (boleh null)
   meta         Json?
-  /// Perusahaan tempat kejadian (null = tingkat sistem). Tanpa FK, sama alasannya dengan penggunaId
   perusahaanId String?
 
   @@index([waktu])
@@ -3186,11 +2696,6 @@ model LogAktivitas {
   @@index([entitasId])
 }
 
-// ---------- Berkas (D7) ----------
-
-/// Folder logis berkas (pengganti subfolder Drive HKA). Global untuk semua perusahaan.
-/// Folder sistem dibuat migrasi dan tidak bisa dihapus/diganti kode; folder buatan boleh ditambah Superadmin/Pemilik.
-/// terbatas = file_restrictions HKA: hanya peran di peranBoleh + pemegang berkas.akses-penuh yang bisa melihat isinya.
 model FolderBerkas {
   kode       String          @id
   nama       String
@@ -3204,33 +2709,20 @@ model FolderBerkas {
   @@index([urutan])
 }
 
-/// Metadata berkas yang disimpan di server. Isi biner di IsiBerkas (tabel terpisah supaya daftar, cek hak,
-/// dan jawaban 304 tidak pernah membaca biner). Lampiran polimorfik lewat jenisEntitas + entitasId
-/// (daftar jenis dan haknya di JENIS_LAMPIRAN, src/lib/berkas.ts). null = unggahan umum dari halaman Berkas.
 model Berkas {
   id               String             @id @default(cuid())
   perusahaanId     String             @default("utama")
   perusahaan       Perusahaan         @relation(fields: [perusahaanId], references: [id])
   folderKode       String             @default("LAINNYA")
   folder           FolderBerkas       @relation(fields: [folderKode], references: [kode])
-  /// Nama tampil yang sudah dibersihkan (1-200 karakter, ekstensi dipertahankan). Tidak pernah dipakai sebagai path.
   namaBerkas       String
-  /// Hasil deteksi magic bytes di server (src/lib/tipeBerkas.ts), bukan dari klien
   tipeMime         String
-  /// Byte, 1 sampai 26.214.400 (25 MB)
   ukuran           Int
-  /// SHA-256 heksadesimal: ETag, verifikasi, deteksi ganda (tidak unik)
   sha256           String
   jenisEntitas     String?
   entitasId        String?
-  /// Slot gambar kop saat berkas diunggah lewat rute aset kop (D3). Tetap terisi sesudah berkas dilepas dari slotnya dan
-  /// dibuang ke Sampah, supaya hak lihat gambar tanda tangan dan stempel tetap bisa dinilai. null = slot tidak diketahui,
-  /// jadi berkas kop itu hanya terlihat bagi pemegang tanda-tangan-cetak.buat.
   slotKop          JenisAsetKop?
   tag              TagBerkas?
-  /// Diwarisi dari entitas bila lampiran; dipilih bebas untuk unggahan umum (harus satu perusahaan).
-  /// Restrict: proyek yang masih punya berkas (termasuk di sampah) tidak bisa dihapus, supaya pembatasan
-  /// berkas proyek tidak terbuka diam-diam.
   proyekId         String?
   proyek           Proyek?            @relation(fields: [proyekId], references: [id], onDelete: Restrict)
   diunggahOlehId   String?
@@ -3238,20 +2730,15 @@ model Berkas {
   diunggahOlehNama String
   dibuatPada       DateTime           @default(now())
   diubahPada       DateTime           @updatedAt
-  /// Buang (hapus lunak): tampil di Sampah, bisa dipulihkan
   dihapusPada      DateTime?
   dihapusOlehId    String?
   dihapusOleh      Pengguna?          @relation("BuangBerkas", fields: [dihapusOlehId], references: [id], onDelete: SetNull)
   dihapusOlehNama  String?
-  /// Hapus permanen: isi dibuang, metadata tetap untuk riwayat (mis. riwayat revisi desain D6)
   isiDihapusPada   DateTime?
   isi              IsiBerkas?
   tautanBagi       TautanBagiBerkas[]
 
-  // ---- relasi balik domain lain ----
-  /// Aset gambar kop surat yang memakai berkas ini (D3)
   asetKopSurat AsetKopSurat?
-  /// Iklan yang memakai berkas ini sebagai kreatif (D6)
   iklanKreatif Iklan[]       @relation("KreatifIklan")
 
   @@index([perusahaanId, folderKode, dihapusPada])
@@ -3262,16 +2749,12 @@ model Berkas {
   @@index([dibuatPada])
 }
 
-/// Isi biner berkas. Kolom isi memakai STORAGE EXTERNAL (SQL manual di migrasi): media sudah terkompresi,
-/// jadi kompresi pglz hanya membuang CPU, dan substring bytea tetap murah bila kelak dukungan Range ditambah.
 model IsiBerkas {
   berkasId String @id
   berkas   Berkas @relation(fields: [berkasId], references: [id], onDelete: Cascade)
   isi      Bytes
 }
 
-/// Tautan bagi publik bertoken (pengganti tautan publik Drive). Token asli hanya ditampilkan sekali;
-/// yang disimpan SHA-256-nya (pola Sesi.tokenHash). Satu berkas boleh punya beberapa tautan.
 model TautanBagiBerkas {
   id              String    @id @default(cuid())
   berkasId        String
@@ -3293,8 +2776,6 @@ model TautanBagiBerkas {
   @@index([dicabutOlehId])
 }
 
-/// Pembatasan berkas per proyek (file_access HKA). Baris ada = terbatas. Berkas proyek ini hanya terlihat oleh
-/// peran di peranBoleh, pengguna di daftar pengguna, dan pemegang berkas.akses-penuh. Hapus baris = buka pembatasan.
 model AksesBerkasProyek {
   proyekId     String                      @id
   proyek       Proyek                      @relation(fields: [proyekId], references: [id], onDelete: Cascade)
@@ -3317,11 +2798,6 @@ model AksesBerkasProyekPengguna {
   @@index([penggunaId])
 }
 
-// ---------- Notifikasi (D7) ----------
-
-/// Notifikasi dalam aplikasi milik satu pengguna (lintas perusahaan, seperti HKA). Teks disimpan jadi (bahasa Indonesia).
-/// perusahaanId = perusahaan data yang dirujuk; dipakai untuk mengganti lingkup aktif saat diklik (null = tidak perlu).
-/// kunci = pencegah ganda untuk pengingat otomatis (mis. "jatuh-tempo:faktur:<id>"); null untuk notifikasi biasa.
 model Notifikasi {
   id           String          @id @default(cuid())
   penggunaId   String
@@ -3331,7 +2807,6 @@ model Notifikasi {
   jenis        JenisNotifikasi
   judul        String
   isi          String?
-  /// Path internal Produksia (diawali "/", bukan "//"); dijaga CHECK di migrasi
   tautan       String?
   kunci        String?
   dibaca       Boolean         @default(false)
@@ -3344,27 +2819,21 @@ model Notifikasi {
   @@index([dibuatPada])
 }
 
-// ---------- Dokumen penjualan gaya HKA / D'Pro (D2) ----------
-
-/// Mode dokumen penjualan. EVENT membuka frekuensi dan seksi per baris (kolom Qty × Freq).
 enum ModeDokumen {
   STANDAR
   EVENT
 }
 
-/// Tampilan cetak dokumen mode event: RINCI = satu halaman rinci; RINGKAS = ringkasan + lampiran RAB (penawaran: RAB saja)
 enum TampilanEvent {
   RINCI
   RINGKAS
 }
 
-/// Cara hitung diskon dokumen, management fee, dan butir rencana termin
 enum JenisNilai {
   NOMINAL
   PERSEN
 }
 
-/// Status komersial penawaran, diisi tangan, tidak menyentuh jurnal. Terpisah dari StatusDokumen yang diturunkan dari progres.
 enum StatusKomersial {
   DRAF
   TERKIRIM
@@ -3373,40 +2842,28 @@ enum StatusKomersial {
   KEDALUWARSA
 }
 
-/// Kapan penghitung nomor cetak kembali ke 1
 enum ResetNomor {
   TAHUNAN
   BULANAN
   TIDAK_PERNAH
 }
 
-/// Jadwal termin pembayaran penawaran/pesanan. TIDAK berjurnal: tagihan termin hanya cetakan;
-/// uang yang masuk dicatat sebagai UangMukaPelanggan dengan rencanaTerminId; pendapatan tetap diakui di faktur (K9, PSAK 72).
-/// Tepat satu dari penawaranId / pesananId terisi (CHECK di migration.sql). Disalin dari penawaran ke pesanan saat konversi.
 model RencanaTermin {
   id           String              @id @default(cuid())
-  /// selalu sama dengan perusahaan dokumen induknya; disimpan supaya nomorCetak unik per perusahaan
   perusahaanId String              @default("utama")
   perusahaan   Perusahaan          @relation(fields: [perusahaanId], references: [id])
   penawaranId  String?
   penawaran    PenawaranPenjualan? @relation(fields: [penawaranId], references: [id], onDelete: Cascade)
   pesananId    String?
   pesanan      PesananPenjualan?   @relation(fields: [pesananId], references: [id], onDelete: Cascade)
-  /// 1..4, urut tampil; butir terakhir selalu "sisa"
   no           Int
-  /// ≤ 40 karakter; kosong saat simpan = "Termin {no}"
   label        String
   mode         JenisNilai          @default(PERSEN)
-  /// isian pengguna (persen atau rupiah sebelum PPN); diabaikan untuk butir terakhir
   nilai        Decimal             @default(0) @db.Decimal(18, 2)
-  /// hasil penyelesaian: rupiah DPP termin (sebelum PPN), > 0
   jumlah       Decimal             @db.Decimal(18, 2)
-  /// jumlah / basis × 100, dua desimal
   persen       Decimal             @db.Decimal(7, 2)
   jatuhTempo   DateTime?
-  /// nomor tagihan termin (diisi saat diterbitkan, bila format nomor "tagihan-termin" aktif atau diisi manual)
   nomorCetak   String?
-  /// kapan tagihan termin diterbitkan; null = belum ditagih
   ditagihPada  DateTime?
   dibuatPada   DateTime            @default(now())
 
@@ -3418,23 +2875,15 @@ model RencanaTermin {
   @@index([pesananId])
 }
 
-/// Format nomor cetak per perusahaan per jenis dokumen, mis. "{SEQ3}/{KODE}-INV2/{ROMAN}/{YYYY}".
-/// Tidak ada baris (atau aktif = false) = nomor cetak mati untuk jenis itu; cetakan memakai nomor internal.
 model FormatNomor {
   id           String     @id @default(cuid())
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
-  /// "penawaran" | "faktur" | "kwitansi" | "kwitansi-dp" | "tagihan-termin" (daftar JENIS_NOMOR_CETAK di src/lib/nomorCetak.ts)
   jenis        String
-  /// 3-60 karakter, wajib memuat {SEQ}, {SEQ2}, atau {SEQ3}
   pola         String
-  /// nilai {PREFIX}: ^[A-Z0-9]{0,8}$
   prefiks      String     @default("")
-  /// nilai {KODE}: ^[A-Z0-9-]{0,12}$; kosong = Perusahaan.kode
   kode         String     @default("")
-  /// lebar {SEQ}: 3-8
   digit        Int        @default(4)
-  /// deret penghitung: jenis yang memakai kunci sama berbagi urutan (buku agenda surat). Bawaan = jenis
   kunciDeret   String
   reset        ResetNomor @default(TAHUNAN)
   aktif        Boolean    @default(true)
@@ -3444,40 +2893,28 @@ model FormatNomor {
   @@unique([perusahaanId, jenis])
 }
 
-/// Penghitung atomik nomor cetak. Kunci gabungan (bukan cuid) karena dinaikkan lewat
-/// INSERT ... ON CONFLICT DO UPDATE ... RETURNING di dalam transaksi dokumen (src/lib/nomorCetak.ts).
 model PenghitungNomor {
   perusahaanId String     @default("utama")
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
   kunciDeret   String
-  /// "2026" (TAHUNAN), "2026-09" (BULANAN), "-" (TIDAK_PERNAH), dihitung dari tanggal dokumen di ZONA_WAKTU
   periode      String
-  /// nomor terakhir yang sudah dibagikan
   nilai        Int        @default(0)
 
   @@id([perusahaanId, kunciDeret, periode])
 }
 
-/// Bawaan dokumen penjualan per perusahaan (isian awal formulir). Tidak ada baris = konstanta bawaan di src/lib/dokumenPenjualan.ts
-/// (daftar seksi HKA dan teks pembuka/penutup proposal D'Pro).
 model PengaturanDokumenPenjualan {
   id                   String        @id @default(cuid())
   perusahaanId         String        @unique @default("utama")
   perusahaan           Perusahaan    @relation(fields: [perusahaanId], references: [id])
-  /// isian awal syarat pembayaran (≤ 3000)
   syaratPembayaran     String?
   tampilanEvent        TampilanEvent @default(RINCI)
-  /// pilihan seksi baris (≤ 60 butir, tiap ≤ 60 karakter, unik tanpa beda huruf besar)
   daftarSeksi          String[]      @default([])
-  /// isian awal paragraf pembuka/penutup penawaran (≤ 3000)
   teksPembukaPenawaran String?
   teksPenutupPenawaran String?
   diubahPada           DateTime      @updatedAt
 }
 
-// ---------- Cetak & kop surat (D3) ----------
-
-/// Jenis dokumen yang punya template cetak per kop. Laporan proyek tidak memakai template.
 enum JenisDokumenCetak {
   PENAWARAN
   TAGIHAN_TERMIN
@@ -3486,9 +2923,6 @@ enum JenisDokumenCetak {
   KWITANSI_DP
 }
 
-/// Tata letak PDF. HKA_* = tata letak generik HKA (dokumen mode event otomatis memakai tampilan event HKA
-/// bertema kop ini). DPRO_* = desain Figma D'Pro. KWITANSI_ENTITAS = kwitansi/invoice tulisan per gaya entitas
-/// (butuh KopSurat.gayaEntitas). KWITANSI_POLOS = kwitansi teks tanpa gambar (pola SMARA).
 enum TataLetakCetak {
   HKA_STANDAR
   HKA_BERMEREK
@@ -3506,13 +2940,11 @@ enum UkuranKertas {
   A5_LANDSCAPE
 }
 
-/// TITIK = "Rp 1.234.567" (gaya Indonesia, bawaan semua tata letak). KOMA = "1,234,567" (gaya Figma D'Pro, hanya bila dipilih di template).
 enum GayaAngka {
   TITIK
   KOMA
 }
 
-/// Gaya entitas D'Pro: folder aset bawaan src/aset-cetak/<gaya huruf kecil> dan parameter kwitansi per entitas.
 enum GayaEntitas {
   DPRO
   TAPUSSA
@@ -3521,7 +2953,6 @@ enum GayaEntitas {
   NAWASENA
 }
 
-/// Slot gambar kop. TANDA_TANGAN dan STEMPEL tidak pernah punya aset bawaan (hanya unggahan privat).
 enum JenisAsetKop {
   KOP
   KAKI
@@ -3535,45 +2966,26 @@ enum JenisAsetKop {
   STEMPEL
 }
 
-/// Kop surat milik satu perusahaan: gaya, warna, tata letak, aset gambar, dan penimpa identitas cetak.
-/// Kolom identitas kosong = kolom bernama sama di Perusahaan (D1). Hapus lunak: dokumen lama boleh tetap
-/// menunjuknya, tetapi saat dicetak kop terhapus diganti kop bawaan perusahaan (src/lib/cetak/kop.ts).
 model KopSurat {
   id            String         @id @default(cuid())
   perusahaanId  String         @default("utama")
   perusahaan    Perusahaan     @relation(fields: [perusahaanId], references: [id], onDelete: Restrict)
-  /// 1-80 karakter; unik tanpa beda huruf besar di antara kop belum terhapus milik perusahaan yang sama (dicek aplikasi)
   nama          String
-  /// Satu kop bawaan per perusahaan, dijaga aksi kop dalam satu transaksi (bukan indeks parsial, lihat D3 §2.4)
   bawaan        Boolean        @default(false)
-  /// null = kop generik HKA (tanpa aset bawaan repo); selain itu folder aset bawaan + parameter kwitansi entitas
   gayaEntitas   GayaEntitas?
-  /// Tata letak untuk jenis dokumen yang tidak punya baris TemplateCetak; hanya nilai HKA_*
   tataLetakUmum TataLetakCetak @default(HKA_STANDAR)
 
-  // Khusus kop (tidak ada di Perusahaan)
-  /// ≤60, judul merek di kepala tengah/minimal (HKA brand_title); kosong = nama perusahaan
   judulMerek    String?
-  /// ≤120, tagline kepala (HKA header_text)
   teksKepala    String?
-  /// ≤60
   facebook      String?
-  /// ≤200, teks putih di pita gelombang bermerek/surat (maks 3 baris × 45 karakter tercetak)
   alamatKaki    String?
-  /// ≤150, kaki tengah tata letak standar/minimal
   teksKaki      String?
-  /// ≤20, nama bank singkat untuk kwitansi dan Nb. proposal, mis. "BCA"; kosong = namaBank
   singkatanBank String?
-  /// ≤120, baris di atas tabel rekening bermerek (HKA bank_note)
   catatanBank   String?
-  /// ≤120; kosong saat simpan dikembalikan ke "Hormat kami,"
   teksSalam     String  @default("Hormat kami,")
-  /// ≤80, kontak "Nb." proposal D'Pro; kosong = penandaTangan
   namaKontak    String?
-  /// ≤40; kosong = telepon
   teleponKontak String?
 
-  // Penimpa identitas Perusahaan (D1); kosong = nilai Perusahaan. Dipakai untuk varian kop (mis. rekening atau penanda tangan lain)
   namaLegal            String?
   alamat               String?
   kota                 String?
@@ -3589,20 +3001,12 @@ model KopSurat {
   penandaTangan        String?
   jabatanPenandaTangan String?
 
-  // Tampilan (semua warna ^#[0-9A-F]{6}$, disimpan huruf besar)
-  /// HKA: kepala tabel, garis, gelombang. D'Pro: merah kepala tabel
   warnaAksen      String  @default("#111111")
-  /// HKA: judul bermerek. D'Pro: navy label, garis tabel, Grand Total
   warnaUtama      String  @default("#1F3550")
-  /// D'Pro: biru baris Total / TOTAL BIAYA LANGSUNG
   warnaSekunder   String  @default("#003E9F")
-  /// D'Pro: latar Management Fee / DISCOUNT / ADD ON
   warnaLembut     String  @default("#DBE4F0")
-  /// Teks isi
   warnaTinta      String  @default("#111111")
-  /// Hanya tata letak HKA_STANDAR (sama seperti HKA show_logo)
   tampilLogo      Boolean @default(true)
-  /// Logo pudar 22% di tengah halaman (tata letak HKA_*)
   tampilWatermark Boolean @default(false)
 
   dibuatPada  DateTime  @default(now())
@@ -3611,7 +3015,6 @@ model KopSurat {
 
   aset       AsetKopSurat[]
   template   TemplateCetak[]
-  // relasi balik kolom kopSuratId milik D2
   penawaran  PenawaranPenjualan[]
   pesanan    PesananPenjualan[]
   faktur     FakturPenjualan[]
@@ -3621,7 +3024,6 @@ model KopSurat {
   @@index([perusahaanId, dihapusPada])
 }
 
-/// Pilihan tata letak per kop per jenis dokumen. Tidak ada baris = KopSurat.tataLetakUmum, A4, gaya angka bawaan.
 model TemplateCetak {
   id                String            @id @default(cuid())
   kopSuratId        String
@@ -3629,20 +3031,14 @@ model TemplateCetak {
   jenis             JenisDokumenCetak
   tataLetak         TataLetakCetak
   ukuran            UkuranKertas      @default(A4)
-  /// null = bawaan tata letak (TITIK untuk semua tata letak)
   gayaAngka         GayaAngka?
-  /// ≤60; null = judul bawaan jenis. Kalah oleh judulCetak dokumen (D2)
   judul             String?
-  /// Nilai awal kotak "Bubuhkan tanda tangan & stempel" di panel cetak
   tandaTanganBawaan Boolean           @default(true)
   diubahPada        DateTime          @updatedAt
 
   @@unique([kopSuratId, jenis])
 }
 
-/// Gambar unggahan untuk satu slot kop. Isi biner ada di Berkas/IsiBerkas (D7, jenisEntitas "kop-surat",
-/// folder KOP, hak lihat = pengaturan.tulis). Slot tanpa baris ini memakai aset bawaan repo menurut
-/// KopSurat.gayaEntitas (kecuali TANDA_TANGAN dan STEMPEL).
 model AsetKopSurat {
   id         String       @id @default(cuid())
   kopSuratId String
@@ -3650,7 +3046,6 @@ model AsetKopSurat {
   jenis      JenisAsetKop
   berkasId   String       @unique
   berkas     Berkas       @relation(fields: [berkasId], references: [id], onDelete: Cascade)
-  /// Dimensi asli (dibaca periksaGambar saat unggah), untuk menjaga rasio dan validasi
   lebarPx    Int
   tinggiPx   Int
   dibuatPada DateTime     @default(now())
@@ -3658,23 +3053,18 @@ model AsetKopSurat {
   @@unique([kopSuratId, jenis])
 }
 
-// ---------- CRM (hasil peleburan HKA Console, D4) ----------
-
-/// Jenis tahap pipeline. Status lead = jenis tahapnya (tidak disimpan terpisah).
 enum JenisTahapLead {
   BERJALAN
   MENANG
   KALAH
 }
 
-/// Status pengingat tindak lanjut. "Terlambat" tidak disimpan: dihitung saat tampil (MENUNGGU dan jatuh tempo sudah lewat).
 enum StatusTindakLanjut {
   MENUNGGU
   SELESAI
   DIBATALKAN
 }
 
-/// Jenis entri linimasa lead. Teks tampilan dirangkai saat tampil dari jenis + meta (src/lib/crm.ts, teksAktivitas).
 enum JenisAktivitasLead {
   DIBUAT
   DIUBAH
@@ -3690,14 +3080,12 @@ enum JenisAktivitasLead {
   DIPULIHKAN
 }
 
-/// Tahap pipeline per perusahaan. Urutan = urutan kolom kanban dan corong; tahap urutan terkecil = tahap awal lead baru (wajib BERJALAN).
 model TahapLead {
   id           String         @id @default(cuid())
   perusahaanId String         @default("utama")
   perusahaan   Perusahaan     @relation(fields: [perusahaanId], references: [id], onDelete: Cascade)
   nama         String
   jenis        JenisTahapLead @default(BERJALAN)
-  /// 1, 2, 3, ... rapat tanpa celah (dirapikan ulang setiap tambah/hapus/geser)
   urutan       Int
   dibuatPada   DateTime       @default(now())
 
@@ -3707,7 +3095,6 @@ model TahapLead {
   @@index([perusahaanId, urutan])
 }
 
-/// Daftar pilihan sumber lead per perusahaan. Lead menyimpan NAMA sumber (teks), jadi menghapus sumber tidak mengubah lead lama.
 model SumberLead {
   id           String     @id @default(cuid())
   perusahaanId String     @default("utama")
@@ -3720,14 +3107,11 @@ model SumberLead {
   @@index([perusahaanId, urutan])
 }
 
-/// Calon klien (lead) CRM. Milik satu perusahaan; perusahaan tidak bisa diganti setelah dibuat (tahap per perusahaan berbeda).
 model Lead {
   id                String     @id @default(cuid())
   perusahaanId      String     @default("utama")
   perusahaan        Perusahaan @relation(fields: [perusahaanId], references: [id])
-  /// Nama orang yang dihubungi
   nama              String
-  /// Nama perusahaan/usaha calon klien; disalin ke Pelanggan.nama saat konversi
   namaUsaha         String
   telepon           String
   whatsapp          String
@@ -3736,22 +3120,16 @@ model Lead {
   website           String?
   industri          String?
   lokasi            String?
-  /// Nama sumber lead saat dicatat (teks dari daftar SumberLead perusahaan lead)
   sumber            String
   picId             String?
   pic               Pengguna?  @relation("PicLead", fields: [picId], references: [id], onDelete: SetNull)
   nilaiEstimasi     Decimal    @default(0) @db.Decimal(18, 2)
-  /// Catatan tetap pada lead (berbeda dari catatan linimasa di AktivitasLead)
   catatan           String?
-  /// Tag huruf kecil, tanpa duplikat, maksimal 20
   tag               String[]   @default([])
-  /// Pasangan nama → nilai teks bebas (custom_fields HKA), maksimal 30 pasangan
   fieldTambahan     Json       @default("{}")
   tahapId           String
   tahap             TahapLead  @relation(fields: [tahapId], references: [id], onDelete: Restrict)
-  /// Alasan menang/kalah; wajib saat masuk tahap KALAH, dikosongkan saat kembali ke BERJALAN
   alasanMenangKalah String?
-  /// Diisi saat masuk tahap MENANG/KALAH, dikosongkan saat kembali ke BERJALAN
   ditutupPada       DateTime?
   pelangganId       String?
   pelanggan         Pelanggan? @relation(fields: [pelangganId], references: [id], onDelete: SetNull)
@@ -3761,7 +3139,6 @@ model Lead {
   dibuatOlehNama    String
   dibuatPada        DateTime   @default(now())
   diubahPada        DateTime   @updatedAt
-  /// Arsip (hapus lunak). Lead terarsip disembunyikan dari daftar, kanban, statistik, pencarian, dan pengingat.
   dihapusPada       DateTime?
   dihapusOlehId     String?
   dihapusOleh       Pengguna?  @relation("ArsipkanLead", fields: [dihapusOlehId], references: [id], onDelete: SetNull)
@@ -3770,7 +3147,6 @@ model Lead {
   aktivitas    AktivitasLead[]
   tindakLanjut TindakLanjut[]
   penawaran    PenawaranPenjualan[]
-  /// Pesanan yang leadId-nya disalin dari penawaran saat konversi (kolom milik D2)
   pesanan      PesananPenjualan[]
 
   @@index([perusahaanId, dihapusPada, dibuatPada])
@@ -3781,15 +3157,12 @@ model Lead {
   @@index([dihapusOlehId])
 }
 
-/// Entri linimasa lead. Tidak bisa diubah atau dihapus dari aplikasi.
 model AktivitasLead {
   id           String             @id @default(cuid())
   leadId       String
   lead         Lead               @relation(fields: [leadId], references: [id], onDelete: Cascade)
   jenis        JenisAktivitasLead
-  /// Isi catatan (jenis CATATAN), 1-5000 karakter
   isi          String?
-  /// Rincian per jenis (tabel D4 §3.6), dipakai merangkai teks saat tampil
   meta         Json               @default("{}")
   penggunaId   String?
   pengguna     Pengguna?          @relation("PelakuAktivitasLead", fields: [penggunaId], references: [id], onDelete: SetNull)
@@ -3800,7 +3173,6 @@ model AktivitasLead {
   @@index([penggunaId])
 }
 
-/// Pengingat tindak lanjut; boleh tanpa lead (pengingat umum). Bila ada lead, perusahaanId = perusahaan lead.
 model TindakLanjut {
   id             String             @id @default(cuid())
   perusahaanId   String             @default("utama")
@@ -3813,7 +3185,6 @@ model TindakLanjut {
   status         StatusTindakLanjut @default(MENUNGGU)
   ditugaskanKeId String?
   ditugaskanKe   Pengguna?          @relation("TindakLanjutDitugaskan", fields: [ditugaskanKeId], references: [id], onDelete: SetNull)
-  /// Waktu notifikasi jatuh tempo dikirim; null = belum. Dikosongkan lagi bila jatuh tempo diubah.
   diingatkanPada DateTime?
   selesaiPada    DateTime?
   dibuatOlehId   String?
@@ -3828,32 +3199,21 @@ model TindakLanjut {
   @@index([dibuatOlehId])
 }
 
-// ---------- Keuangan proyek (peleburan HKA, D5) ----------
-
-/// Mode bagian mitra (HKA partner.mode): PERSEN dari sisa setelah nominal tetap, atau NOMINAL rupiah tetap
 enum ModeBagiHasil {
   PERSEN
   NOMINAL
 }
 
-/// Jenis Pembayaran ke Mitra (HKA payout.kind): MODAL = pengembalian talangan, LABA = bagi laba
 enum JenisPembayaranMitra {
   MODAL
   LABA
 }
 
-/// Kategori anggaran proyek (HKA CATEGORIES + kategori buatan pengguna/impor). Global untuk semua
-/// perusahaan karena bagan akun dan pemetaannya bersama (K2). Realisasi per kategori dibaca dari jurnal
-/// bertanda proyek lewat AkunKategoriAnggaran.
 model KategoriAnggaran {
   id         String   @id @default(cuid())
-  /// Nama tampil, spasi dirapikan, 1-60 karakter
   nama       String
-  /// nama huruf kecil dengan spasi tunggal: kunci unik tanpa beda huruf besar (pengganti _canon HKA)
   namaKunci  String   @unique
-  /// Urutan tampil; kategori bawaan 10, 20, ... 90, buatan pengguna/impor 1000
   urutan     Int      @default(1000)
-  /// true untuk 9 kategori bawaan HKA (boleh diganti nama, tidak boleh dihapus selama dipakai)
   bawaan     Boolean  @default(false)
   dibuatPada DateTime @default(now())
 
@@ -3864,35 +3224,21 @@ model KategoriAnggaran {
   @@index([urutan])
 }
 
-/// Status item Katalog Biaya. Item baru dari selain Pemilik/Superadmin (dan item impor yang perlu dicek) MENUNGGU dan
-/// belum muncul di pilihan baris anggaran sampai diverifikasi; DITOLAK = pengajuan item barunya ditolak Pemilik.
 enum StatusItemBiaya {
   MENUNGGU
   TERVERIFIKASI
   DITOLAK
 }
 
-/// Katalog Biaya: item biaya baku beserta satuan dan harga paten (src/lib/katalogBiaya.ts). Global untuk semua
-/// perusahaan seperti KategoriAnggaran, dan berdiri sendiri: dipakai Baris Anggaran proyek sekarang, nanti Kas Keluar
-/// atau kasbon. Pemakai menyimpan salinan nama, satuan, dan harga saat item dipilih, jadi perubahan harga di sini tidak
-/// mengubah baris lama. Harga diubah langsung oleh Pemilik/Superadmin, peran lain lewat PengajuanPerubahan
-/// HARGA_ITEM_BIAYA. Kategori lewat tabel hubung KategoriItemBiaya (satu item boleh di beberapa kategori).
 model ItemBiaya {
   id           String          @id @default(cuid())
-  /// Nama tampil, spasi dirapikan, 1-150 karakter
   nama         String
-  /// nama huruf kecil dengan spasi tunggal: kunci unik tanpa beda huruf besar (sama dengan KategoriAnggaran)
   namaKunci    String          @unique
-  /// Satuan baku (pcs, unit, paket, hari, orang, ...), 1-20 karakter
   satuan       String
-  /// Harga satuan baku tanpa PPN, rupiah, tidak negatif
   harga        Decimal         @db.Decimal(18, 2)
-  /// false = tidak muncul di pilihan baru (baris lama yang memakainya tetap)
   aktif        Boolean         @default(true)
   status       StatusItemBiaya @default(TERVERIFIKASI)
-  /// Catatan asal harga (mis. hasil impor kwitansi), ≤500
   catatan      String?
-  /// Pembuat, tanpa FK seperti RiwayatHargaBarang
   dibuatOlehId String?
   dibuatOleh   String?
   dibuatPada   DateTime        @default(now())
@@ -3906,7 +3252,6 @@ model ItemBiaya {
   @@index([status, aktif])
 }
 
-/// Hubungan banyak ke banyak Katalog Biaya dan KategoriAnggaran. Kategori yang masih dipakai item tidak bisa dihapus.
 model KategoriItemBiaya {
   kategoriId  String
   kategori    KategoriAnggaran @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
@@ -3917,18 +3262,14 @@ model KategoriItemBiaya {
   @@index([itemBiayaId])
 }
 
-/// Riwayat harga item Katalog Biaya: tiap perubahan harga (langsung oleh Pemilik, lewat pengajuan yang disetujui, atau
-/// impor) beserta pelaku dan pengajuannya. Pengguna disimpan tanpa FK seperti LogAktivitas.
 model RiwayatHargaItemBiaya {
   id           String              @id @default(cuid())
   itemBiayaId  String
   itemBiaya    ItemBiaya           @relation(fields: [itemBiayaId], references: [id], onDelete: Cascade)
-  /// null = harga pertama (item baru atau impor)
   hargaLama    Decimal?            @db.Decimal(18, 2)
   hargaBaru    Decimal             @db.Decimal(18, 2)
   penggunaId   String?
   penggunaNama String
-  /// Pengajuan yang menghasilkan perubahan ini (null = langsung atau impor)
   pengajuanId  String?
   pengajuan    PengajuanPerubahan? @relation(fields: [pengajuanId], references: [id], onDelete: SetNull)
   keterangan   String?
@@ -3938,9 +3279,6 @@ model RiwayatHargaItemBiaya {
   @@index([pengajuanId])
 }
 
-/// Pemetaan akun beban → kategori anggaran. Satu akun paling banyak satu kategori (akunId sebagai PK).
-/// Akun kelompok boleh dipetakan: berlaku untuk seluruh keturunannya kecuali keturunan yang dipetakan
-/// sendiri (pemetaan terdekat menang, lihat kategoriUntukAkun di src/lib/kategoriAnggaran.ts).
 model AkunKategoriAnggaran {
   akunId     String           @id
   akun       Akun             @relation(fields: [akunId], references: [id], onDelete: Cascade)
@@ -3950,39 +3288,25 @@ model AkunKategoriAnggaran {
   @@index([kategoriId])
 }
 
-/// Baris anggaran (rencana biaya) proyek per kategori (HKA project_budget_lines). Tanpa jurnal.
-/// Perusahaan dibaca dari proyek (anak proyek, tanpa kolom perusahaanId sendiri).
 model BarisAnggaranProyek {
   id                String              @id @default(cuid())
   proyekId          String
   proyek            Proyek              @relation(fields: [proyekId], references: [id], onDelete: Cascade)
   kategoriId        String
   kategori          KategoriAnggaran    @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
-  /// Uraian item (HKA description), 1-200 karakter
   deskripsi         String
-  /// Vendor/mitra rencana, teks bebas ≤120
   vendor            String?
-  /// Rencana biaya tanpa PPN (HKA planned), 0 s.d. 10 triliun
   rencana           Decimal             @default(0) @db.Decimal(18, 2)
-  /// Catatan ≤1000
   catatan           String?
-  /// Nilai baris di dokumen sumber saat terakhir disinkron (HKA ref_amount); acuan, tidak masuk hitungan
   nilaiAcuan        Decimal?            @db.Decimal(18, 2)
-  /// Dokumen sumber impor (paling banyak satu terisi, CHECK di migrasi). SetNull supaya hapus penawaran/pesanan lama tidak terhalang
   sumberPenawaranId String?
   sumberPenawaran   PenawaranPenjualan? @relation("SumberPenawaranAnggaran", fields: [sumberPenawaranId], references: [id], onDelete: SetNull)
   sumberPesananId   String?
   sumberPesanan     PesananPenjualan?   @relation("SumberPesananAnggaran", fields: [sumberPesananId], references: [id], onDelete: SetNull)
-  /// Kunci baris sumber "{nama}|{bagian}|{n}" huruf kecil (HKA source_key)
   kunciSumber       String?
-  /// 16 karakter awal SHA-1 isi dokumen sumber saat terakhir disinkron (HKA source_sig)
   tandaSumber       String?
   disinkronPada     DateTime?
-  /// true bila baris ini tidak ada lagi di dokumen sumber (HKA removed_from_quotation); tetap dihitung di anggaran
   dihapusDariSumber Boolean             @default(false)
-  /// Item Katalog Biaya yang dipilih (null = uraian bebas). Saat dipilih, deskripsi, satuan, dan hargaSatuan disalin
-  /// dari item dan rencana = jumlah × hargaSatuan (CHECK di migrasi 20261210120100_katalog_biaya_aturan). Perubahan
-  /// harga katalog sesudahnya tidak mengubah salinan ini.
   itemBiayaId       String?
   itemBiaya         ItemBiaya?          @relation(fields: [itemBiayaId], references: [id], onDelete: Restrict)
   satuan            String?
@@ -4000,13 +3324,9 @@ model BarisAnggaranProyek {
   @@index([sumberPesananId])
 }
 
-/// Grade event A sampai D beserta margin yang dicari, dihitung dari harga jual (src/lib/gradeEvent.ts). Satu baris per
-/// grade, diisi migrasi 20261214090000_grade_event (20/15/10/5) dan hanya diubah Superadmin/Pemilik (hak
-/// grade-event.kelola). CHECK di migrasi: kode A sampai D, margin 0 sampai kurang dari 100.
 model GradeEvent {
   kode           String           @id
   margin         Decimal          @db.Decimal(5, 2)
-  /// Pengubah terakhir (tanpa FK, seperti log aktivitas); null = nilai awal dari migrasi
   diubahOlehId   String?
   diubahOlehNama String?
   diubahPada     DateTime         @default(now())
@@ -4014,9 +3334,6 @@ model GradeEvent {
   rancangan      RancanganEvent[]
 }
 
-/// Grade yang ditetapkan ke satu proyek (event). Tanpa baris = belum digrade. Dipisah dari Proyek supaya grade tidak ikut
-/// terbaca kueri Proyek tanpa select (mis. formulir data induk yang mengirim seluruh baris ke peramban) dan tidak
-/// menggeser Proyek.diubahPada yang dipakai sinkron dproabsent. Usulan harga jual dihitung saat dilihat, tidak disimpan.
 model GradeProyek {
   proyekId       String     @id
   proyek         Proyek     @relation(fields: [proyekId], references: [id], onDelete: Cascade)
@@ -4029,37 +3346,29 @@ model GradeProyek {
   @@index([kode])
 }
 
-/// Acuan kebutuhan per jenis event (src/lib/acuanEvent.ts), satu baris per jenis. `isi` memuat NET dan harga jual, jadi
-/// tidak boleh dikirim utuh ke peramban. Dimuat dari berkas di luar repo lewat skrip/impor-acuan-event.ts.
 model AcuanEvent {
   jenis           String           @id
   nama            String
   jumlahContoh    Int
   contohDenganNet Int
   isi             Json
-  /// SHA-256 isi berkas sumber, supaya impor ulang tidak menulis tanpa perubahan
   sidik           String
   diimporPada     DateTime         @default(now())
   rancangan       RancanganEvent[]
   contohRab       ContohRab[]
 }
 
-/// RAB acara lama baris per baris (src/lib/tabelRab.ts), titik awal rancangan berbentuk tabel. `isi` memuat NET dan harga
-/// jual lama, dan `tanda` serta `barangBerNet` memuat keterangan harga, jadi ketiganya hanya untuk pemegang
-/// grade-event.kelola. Dimuat dari berkas di luar repo lewat skrip/impor-contoh-rab.ts.
 model ContohRab {
   kunci        String     @id
   jenis        String
   acuan        AcuanEvent @relation(fields: [jenis], references: [jenis], onDelete: Restrict)
   nama         String
-  /// Teks YYYY-MM atau YYYY-MM-DD, karena tidak semua RAB lama mencatat harinya
   tanggal      String?
   peserta      Int?
   hari         Int?
   titik        Int?
   jumlahBarang Int
   barangBerNet Int
-  /// Sumbernya belum pasti: tetap bisa dipilih, tetapi tidak pernah menjadi pilihan awal
   ditahan      Boolean    @default(false)
   tanda        String?
   urut         Int        @default(0)
@@ -4070,8 +3379,6 @@ model ContohRab {
   @@index([jenis])
 }
 
-/// Rancangan RAB yang disusun dari acuan sebelum menjadi anggaran proyek. `butir` memuat NET, jadi hanya dikirim ke
-/// peramban lewat penyaring di src/lib/acuanEvent.ts. `versi` naik tiap simpan untuk menolak formulir usang.
 model RancanganEvent {
   id                 String                 @id @default(cuid())
   nama               String
@@ -4081,7 +3388,6 @@ model RancanganEvent {
   hari               Int
   titik              Int
   tanggalAcara       DateTime?              @db.Date
-  /// terendah, median, atau tertinggi
   dasarHarga         String                 @default("median")
   gradeKode          String?
   grade              GradeEvent?            @relation(fields: [gradeKode], references: [kode], onDelete: Restrict)
@@ -4093,15 +3399,11 @@ model RancanganEvent {
   proyek             Proyek?                @relation(fields: [proyekId], references: [id], onDelete: SetNull)
   diterapkanPada     DateTime?
   diterapkanOlehNama String?
-  /// Yang ditulis saat diterapkan (baris anggaran dan grade proyek), pembanding saat penerapan dibatalkan. Null = belum
-  /// diterapkan, atau diterapkan sebelum alur persetujuan ada (tidak bisa dibatalkan sekaligus)
   penerapan          Json?
   dibuatOlehId       String?
   dibuatOlehNama     String
   dibuatPada         DateTime               @default(now())
   diubahPada         DateTime               @default(now()) @updatedAt
-  /// Persetujuan Pemilik (src/lib/aksi/acuanEvent.ts). DITOLAK = dikembalikan dengan catatan, boleh diubah lagi.
-  /// DISETUJUI selalu punya baris PersetujuanRancangan; yang berlaku adalah versi terbesar.
   statusPersetujuan  StatusPersetujuan      @default(DRAFT)
   diajukanOlehId     String?
   diajukanOleh       Pengguna?              @relation("AjukanRancanganEvent", fields: [diajukanOlehId], references: [id], onDelete: SetNull)
@@ -4113,8 +3415,6 @@ model RancanganEvent {
   ditolakOleh        Pengguna?              @relation("TolakRancanganEvent", fields: [ditolakOlehId], references: [id], onDelete: SetNull)
   ditolakPada        DateTime?
   catatanPenolakan   String?
-  /// Bagian berhuruf dan contoh asal rancangan berbentuk tabel (TabelRancangan di src/lib/tabelRab.ts). Null = rancangan
-  /// bentuk lama yang diringkas per kebutuhan
   tabel              Json?
   feePersen          Decimal                @default(10) @db.Decimal(5, 2)
   ppnPersen          Decimal                @default(11) @db.Decimal(5, 2)
@@ -4125,14 +3425,10 @@ model RancanganEvent {
   @@index([statusPersetujuan])
 }
 
-/// Potret rancangan saat disetujui, satu baris per persetujuan. Tidak pernah diubah atau dihapus: dijaga trigger
-/// persetujuan_rancangan_tetap di migrasi 20261223090000. Tanpa FK ke Pengguna, Proyek, atau GradeEvent supaya data
-/// lain tidak bisa mengubahnya. `butir`, gradeKode, marginPersen, dan totalNet hanya untuk Superadmin dan Pemilik.
 model PersetujuanRancangan {
   id                String         @id @default(cuid())
   rancanganId       String
   rancangan         RancanganEvent @relation(fields: [rancanganId], references: [id], onDelete: Restrict)
-  /// RancanganEvent.versi yang disetujui
   versi             Int
   nama              String
   peserta           Int
@@ -4142,11 +3438,9 @@ model PersetujuanRancangan {
   dasarHarga        String
   gradeKode         String
   marginPersen      Decimal        @db.Decimal(5, 2)
-  /// Butir terpilih: jumlah, vendor, NET satuan, harga resmi satuan, jumlah harga (ButirPotret)
   butir             Json
   totalNet          Decimal        @db.Decimal(18, 2)
   totalHarga        Decimal        @db.Decimal(18, 2)
-  /// Lima kolom berikut hanya terisi untuk rancangan berbentuk tabel
   tabel             Json?
   feePersen         Decimal?       @db.Decimal(5, 2)
   ppnPersen         Decimal?       @db.Decimal(5, 2)
@@ -4159,8 +3453,6 @@ model PersetujuanRancangan {
   @@unique([rancanganId, versi])
 }
 
-/// Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
-/// Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.
 model BarangPemasok {
   id              String               @id @default(cuid())
   pemasokId       String
@@ -4177,11 +3469,8 @@ model BarangPemasok {
   barisAnggaranId String?
   barisAnggaran   BarisAnggaranProyek? @relation(fields: [barisAnggaranId], references: [id], onDelete: SetNull)
   kunciSumber     String
-  /// Nama vendor persis seperti di RAB
   tertulisDiRab   String?
-  /// NET satu baris RAB untuk beberapa vendor sekaligus: jangan dijumlahkan per vendor
   bersama         Boolean              @default(false)
-  /// Sumbernya belum dipastikan, jadi harganya bukan acuan
   perluDicek      Boolean              @default(false)
   diimporPada     DateTime             @default(now())
 
@@ -4190,23 +3479,16 @@ model BarangPemasok {
   @@index([barisAnggaranId])
 }
 
-/// Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
-/// antara mitra NOMINAL. Anak proyek: perusahaan dibaca dari proyek.
 model MitraProyek {
   id           String        @id @default(cuid())
   proyekId     String
   proyek       Proyek        @relation(fields: [proyekId], references: [id], onDelete: Cascade)
-  /// Data induk mitra. `nama` di bawah salinan nama mitra saat ditautkan (dibaca laporan lama).
   mitraIndukId String
   mitraInduk   Mitra         @relation(fields: [mitraIndukId], references: [id], onDelete: Restrict)
-  /// 1-120 karakter, tidak harus unik (HKA)
   nama         String
   mode         ModeBagiHasil @default(PERSEN)
-  /// PERSEN: 0 < nilai ≤ 100 (persen dari sisa setelah nominal tetap). NOMINAL: 0 < nilai ≤ 10 triliun rupiah
   nilai        Decimal       @db.Decimal(18, 2)
-  /// Catatan ≤1000
   catatan      String?
-  /// Bawaan = urutan terbesar di proyek + 1 saat dibuat (setara urutan created_at HKA)
   urutan       Int           @default(0)
   dibuatPada   DateTime      @default(now())
   diubahPada   DateTime      @updatedAt
@@ -4218,39 +3500,29 @@ model MitraProyek {
   @@index([mitraIndukId])
 }
 
-/// Talangan Mitra (TLM): biaya proyek yang dibayar mitra dengan uangnya sendiri (HKA cost funded_by = mitra).
-/// Jurnal JU-TLM saat disetujui: Dr akun beban pilihan / Cr Hutang Mitra Proyek, bertanda proyek.
-/// Ikut alur persetujuan (BERKAS "talanganMitra" di src/lib/persetujuan.ts).
 model TalanganMitra {
   id                String            @id @default(cuid())
   nomor             String            @unique
-  /// Tanggal biaya (dipilih pengguna, tidak boleh di masa depan); jurnal memakai tanggal ini
   tanggal           DateTime
-  /// Diwarisi dari proyek (bukan dari formulir)
   perusahaanId      String            @default("utama")
   perusahaan        Perusahaan        @relation(fields: [perusahaanId], references: [id])
   proyekId          String
   proyek            Proyek            @relation(fields: [proyekId], references: [id], onDelete: Restrict)
   mitraId           String
   mitra             MitraProyek       @relation(fields: [mitraId], references: [id], onDelete: Restrict)
-  /// Akun beban rinci yang didebit; kategorinya mengikuti pemetaan akun (tidak disimpan di sini)
   akunBebanId       String
   akunBeban         Akun              @relation("AkunBebanTalanganMitra", fields: [akunBebanId], references: [id], onDelete: Restrict)
   jumlah            Decimal           @db.Decimal(18, 2)
-  /// Uraian (HKA description) 1-200; vendor ≤120; catatan ≤1000
   deskripsi         String
   vendor            String?
   catatan           String?
-  /// Terisi setelah dijurnal (langsung bila persetujuan mati, atau saat disetujui)
   jurnalId          String?           @unique
   jurnal            Jurnal?           @relation("JurnalTalanganMitra", fields: [jurnalId], references: [id], onDelete: SetNull)
   dicatatOlehId     String?
   dicatatOleh       Pengguna?         @relation("CatatTalanganMitra", fields: [dicatatOlehId], references: [id], onDelete: SetNull)
   dicatatOlehNama   String
   dibuatPada        DateTime          @default(now())
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?         @relation("AjukanTalanganMitra", fields: [diajukanOlehId], references: [id])
@@ -4272,9 +3544,6 @@ model TalanganMitra {
   @@index([statusPersetujuan])
 }
 
-/// Pembayaran ke Mitra (BYM): MODAL = pengembalian talangan (Dr Hutang Mitra Proyek / Cr Kas),
-/// LABA = bagi laba (Dr Bagi Hasil Mitra Proyek / Cr Kas). Jurnal JU-BYM bertanda proyek.
-/// Ikut alur persetujuan (BERKAS "pembayaranMitra").
 model PembayaranMitra {
   id                String               @id @default(cuid())
   nomor             String               @unique
@@ -4285,13 +3554,10 @@ model PembayaranMitra {
   proyek            Proyek               @relation(fields: [proyekId], references: [id], onDelete: Restrict)
   mitraId           String
   mitra             MitraProyek          @relation(fields: [mitraId], references: [id], onDelete: Restrict)
-  /// Bawaan LABA mengikuti HKA (kind = profit); formulir memilih MODAL bila masih ada modal terutang
   jenis             JenisPembayaranMitra @default(LABA)
   jumlah            Decimal              @db.Decimal(18, 2)
-  /// Akun kas/bank sumber pembayaran (kasBank, rinci, milik perusahaan dokumen atau bersama)
   akunKasId         String
   akunKas           Akun                 @relation("AkunKasPembayaranMitra", fields: [akunKasId], references: [id], onDelete: Restrict)
-  /// Catatan/referensi transfer ≤1000
   catatan           String?
   jurnalId          String?              @unique
   jurnal            Jurnal?              @relation("JurnalPembayaranMitra", fields: [jurnalId], references: [id], onDelete: SetNull)
@@ -4299,9 +3565,7 @@ model PembayaranMitra {
   dicatatOleh       Pengguna?            @relation("CatatPembayaranMitra", fields: [dicatatOlehId], references: [id], onDelete: SetNull)
   dicatatOlehNama   String
   dibuatPada        DateTime             @default(now())
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan    @default(DRAFT)
-  /// Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
   dibuatOlehId      String?
   diajukanOlehId    String?
   diajukanOleh      Pengguna?            @relation("AjukanPembayaranMitra", fields: [diajukanOlehId], references: [id])
@@ -4323,11 +3587,6 @@ model PembayaranMitra {
   @@index([statusPersetujuan])
 }
 
-// ============================================================================
-// Modul Pemasaran (D6): perencana konten, tugas desain, perencana iklan Meta.
-// Tidak ada yang menjurnal. Kepala data punya perusahaanId; anak membaca dari induk.
-// ============================================================================
-
 enum PlatformKonten {
   INSTAGRAM
   FACEBOOK
@@ -4335,7 +3594,6 @@ enum PlatformKonten {
   THREADS
 }
 
-/// Status kerja konten, urutan = kolom kanban. DITINJAU hanya dicapai lewat ajukanKonten.
 enum StatusKonten {
   IDE
   DRAF
@@ -4346,7 +3604,6 @@ enum StatusKonten {
   TERBIT
 }
 
-/// Persetujuan konten oleh pemegang konten.setujui. Terpisah dari StatusPersetujuan (maker-checker dokumen berjurnal).
 enum StatusPersetujuanKonten {
   TIDAK_ADA
   MENUNGGU
@@ -4361,7 +3618,6 @@ enum AksiRiwayatKonten {
   DITARIK
 }
 
-/// Status tugas desain, urutan = kolom kanban. DISETUJUI dan SELESAI hanya oleh pemegang tugas-desain.setujui.
 enum StatusTugasDesain {
   PERMINTAAN
   DITUGASKAN
@@ -4389,7 +3645,6 @@ enum KeputusanRevisiDesain {
   MINTA_REVISI
 }
 
-/// Tujuan kampanye mengikuti istilah Meta Ads Manager berbahasa Indonesia.
 enum TujuanKampanye {
   KESADARAN
   TRAFFIC
@@ -4412,24 +3667,18 @@ enum GenderAudiens {
   LAKI_LAKI
 }
 
-/// Konten media sosial (HKA social_posts). Milik satu perusahaan; hapus = arsip lunak.
 model Konten {
   id                 String                  @id @default(cuid())
   perusahaanId       String                  @default("utama")
   perusahaan         Perusahaan              @relation(fields: [perusahaanId], references: [id])
   judul              String
   platform           PlatformKonten          @default(INSTAGRAM)
-  /// Teks bebas; pilihan formulir dari PengaturanPemasaran.jenisKonten
   jenisKonten        String?
-  /// Teks bebas; pilihan formulir dari PengaturanPemasaran.pilarKonten
   pilar              String?
   caption            String?
   cta                String?
-  /// Satu string, mis. "#dpro #event" (seperti HKA)
   tagar              String?
-  /// Tanggal terbit, disimpan pukul 12.00 waktu server seperti tanggal dokumen lain; null = belum dijadwalkan
   tanggalTerbit      DateTime?
-  /// "HH:MM" dibaca dalam ZONA_WAKTU; hanya boleh diisi bila tanggalTerbit diisi
   jamTerbit          String?
   status             StatusKonten            @default(IDE)
   statusPersetujuan  StatusPersetujuanKonten @default(TIDAK_ADA)
@@ -4439,7 +3688,6 @@ model Konten {
   desainer           Pengguna?               @relation("DesainerKonten", fields: [desainerId], references: [id], onDelete: SetNull)
   proyekId           String?
   proyek             Proyek?                 @relation(fields: [proyekId], references: [id], onDelete: SetNull)
-  /// Satu-satunya sumber brief untuk desainer; tugas desain membacanya langsung (tidak disalin)
   briefDesain        String?
   catatan            String?
   dibuatOlehId       String?
@@ -4462,15 +3710,12 @@ model Konten {
   @@index([diarsipkanPada])
 }
 
-/// Riwayat persetujuan konten (HKA social_approvals), hanya ditambah.
 model RiwayatPersetujuanKonten {
   id           String            @id @default(cuid())
   kontenId     String
   konten       Konten            @relation(fields: [kontenId], references: [id], onDelete: Cascade)
   aksi         AksiRiwayatKonten
-  /// Catatan pengaju (DIAJUKAN) atau masukan penyetuju (DISETUJUI/DITOLAK)
   masukan      String?
-  /// Tanpa relasi Prisma (pola LogAktivitas): riwayat tetap utuh bila pengguna dihapus
   penggunaId   String?
   penggunaNama String
   dibuatPada   DateTime          @default(now())
@@ -4478,13 +3723,11 @@ model RiwayatPersetujuanKonten {
   @@index([kontenId, dibuatPada])
 }
 
-/// Tugas desain (HKA design_tasks). Milik satu perusahaan; hapus = arsip lunak.
 model TugasDesain {
   id                 String            @id @default(cuid())
   perusahaanId       String            @default("utama")
   perusahaan         Perusahaan        @relation(fields: [perusahaanId], references: [id])
   judul              String
-  /// Bila tertaut konten: instruksi tambahan (brief tetap di konten). Bila tidak: brief tugas ini.
   deskripsi          String?
   prioritas          PrioritasDesain   @default(SEDANG)
   tenggat            DateTime?
@@ -4492,18 +3735,13 @@ model TugasDesain {
   desainerId         String?
   desainer           Pengguna?         @relation("DesainerTugas", fields: [desainerId], references: [id], onDelete: SetNull)
   kontenId           String?
-  /// Restrict: konten hanya diarsipkan, tidak pernah dihapus fisik oleh aplikasi; hapus fisik (reset, uji)
-  /// harus menghapus tugasnya dulu. SetNull akan bentrok dengan CHECK TugasDesain_kunci_konten_cocok.
   konten             Konten?           @relation(fields: [kontenId], references: [id], onDelete: Restrict)
-  /// Salinan kontenId selama tugas belum diarsipkan (null bila tanpa konten atau sudah diarsipkan).
-  /// Unik: satu tugas desain aktif per konten di semua jalur.
   kunciKontenAktif   String?           @unique
   kampanyeId         String?
   kampanye           Kampanye?         @relation(fields: [kampanyeId], references: [id], onDelete: SetNull)
   proyekId           String?
   proyek             Proyek?           @relation(fields: [proyekId], references: [id], onDelete: SetNull)
   jumlahRevisi       Int               @default(0)
-  /// Catatan tinjauan terakhir (null bila disetujui tanpa catatan)
   catatanRevisi      String?
   sumber             SumberTugasDesain @default(MANUAL)
   dibuatOlehNama     String
@@ -4523,7 +3761,6 @@ model TugasDesain {
   @@index([diarsipkanPada])
 }
 
-/// Satu baris per keputusan tinjauan desain (HKA design_revisions).
 model RevisiDesain {
   id               String                @id @default(cuid())
   tugasId          String
@@ -4531,9 +3768,7 @@ model RevisiDesain {
   nomorRevisi      Int
   keputusan        KeputusanRevisiDesain
   catatan          String?
-  /// [{ "id": string, "nama": string }] = berkasBaru baris RevisiDesain sebelumnya (atau [])
   berkasSebelumnya Json
-  /// [{ "id": string, "nama": string }] berkas hasil aktif saat tinjauan; nama disalin supaya tetap terbaca walau berkas dihapus
   berkasBaru       Json
   peninjauId       String?
   peninjauNama     String
@@ -4542,14 +3777,12 @@ model RevisiDesain {
   @@index([tugasId, dibuatPada])
 }
 
-/// Kampanye iklan Meta (HKA campaigns). Perencanaan saja, tidak menjurnal.
 model Kampanye {
   id                 String         @id @default(cuid())
   perusahaanId       String         @default("utama")
   perusahaan         Perusahaan     @relation(fields: [perusahaanId], references: [id])
   nama               String
   tujuan             TujuanKampanye @default(PROSPEK)
-  /// Anggaran rencana, satu angka seperti HKA (tanpa pembeda harian/lifetime)
   anggaran           Decimal        @default(0) @db.Decimal(18, 2)
   tanggalMulai       DateTime?
   tanggalSelesai     DateTime?
@@ -4572,7 +3805,6 @@ model Kampanye {
   @@index([diarsipkanPada])
 }
 
-/// Set iklan (Meta: ad set). Proyek dan perusahaan mengikuti kampanye.
 model SetIklan {
   id         String        @id @default(cuid())
   kampanyeId String
@@ -4580,7 +3812,6 @@ model SetIklan {
   nama       String
   audiens    String?
   lokasi     String?
-  /// Teks bebas, mis. "22-40"
   usia       String?
   gender     GenderAudiens @default(SEMUA)
   penempatan String?
@@ -4594,11 +3825,9 @@ model SetIklan {
   @@index([kampanyeId])
 }
 
-/// Iklan di dalam set iklan. Kampanye dibaca lewat setIklan.
 model Iklan {
   id              String   @id @default(cuid())
   setIklanId      String
-  /// Restrict: set iklan yang masih punya iklan tidak bisa dihapus
   setIklan        SetIklan @relation(fields: [setIklanId], references: [id], onDelete: Restrict)
   nama            String
   berkasKreatifId String?
@@ -4606,7 +3835,6 @@ model Iklan {
   teksUtama       String?
   judulIklan      String?
   cta             String?
-  /// Wajib diawali http:// atau https:// bila diisi
   urlTujuan       String?
   catatan         String?
   dibuatPada      DateTime @default(now())
@@ -4616,7 +3844,6 @@ model Iklan {
   @@index([berkasKreatifId])
 }
 
-/// Laporan hasil harian per kampanye, diketik manual. Satu baris per kampanye per tanggal.
 model MetrikIklan {
   id              String   @id @default(cuid())
   kampanyeId      String
@@ -4628,10 +3855,8 @@ model MetrikIklan {
   klik            Int      @default(0)
   leads           Int      @default(0)
   konversi        Int      @default(0)
-  /// "Hasil" seperti kolom Results di Ads Manager; null = otomatis dari tujuan kampanye (src/lib/iklan.ts)
   hasil           Int?
   pendapatan      Decimal  @default(0) @db.Decimal(18, 2)
-  /// Nilai ketikan manual menimpa hitungan; null = dihitung dari angka dasar
   ctrManual       Decimal? @db.Decimal(18, 2)
   cpcManual       Decimal? @db.Decimal(18, 2)
   cpmManual       Decimal? @db.Decimal(18, 2)
@@ -4644,9 +3869,6 @@ model MetrikIklan {
   @@index([tanggal])
 }
 
-/// Daftar pilihan jenis & pilar konten per perusahaan (HKA content_types, content_pillars). Tanpa baris = bawaan di src/lib/pemasaran.ts.
-/// perusahaanId sebagai kunci utama tanpa bawaan "utama" (D6 menyimpang dari kontrak): penyimpanan yang lupa
-/// mengirim perusahaan harus gagal, bukan diam-diam menimpa pengaturan DPRO.
 model PengaturanPemasaran {
   perusahaanId   String     @id
   perusahaan     Perusahaan @relation(fields: [perusahaanId], references: [id], onDelete: Cascade)
@@ -4656,26 +3878,21 @@ model PengaturanPemasaran {
   diubahPada     DateTime   @updatedAt
 }
 
-/// Riwayat perubahan dan verifikasi rekening karyawan (temuan tinjau T2 no. 4). Hanya 4 digit akhir yang disimpan.
 model LogRekeningKaryawan {
   id           String   @id @default(cuid())
   karyawanId   String
   karyawan     Karyawan @relation(fields: [karyawanId], references: [id], onDelete: Cascade)
   waktu        DateTime @default(now())
-  /// ABSEN, FORMULIR, IMPOR, atau VERIFIKASI
   sumber       String
   penggunaId   String?
   penggunaNama String
   akhirLama    String?
   akhirBaru    String?
-  /// Bagian yang berubah, mis. "nomor rekening, atas nama"
   rincian      String?
 
   @@index([karyawanId, waktu])
 }
 
-/// Rekap kehadiran dari dproabsent yang ditolak 409 (versi lama, isi berbeda, atau rekap lama sudah dipakai Honor Event
-/// yang menunggu atau disetujui). Ditampilkan di halaman Penggajian supaya SDM tahu ada koreksi absen yang tertahan.
 model RekapKehadiranDitolak {
   id           String   @id @default(cuid())
   absenEventId Int
@@ -4692,21 +3909,16 @@ model RekapKehadiranDitolak {
   @@index([terakhirPada])
 }
 
-/// Setoran PPh 21 per masa pajak (keputusan user sesudah tahap 2 no. 4), maker-checker: jurnal Dr Hutang PPh 21 (2-1310)
-/// / Cr Kas-Bank dicatat saat disetujui. Penggajian yang masa pajaknya sudah disetor tidak bisa dibatalkan; acuannya
-/// dokumen ini, bukan tebakan dari debit 2-1310. Pembatalan setoran yang sudah disetujui membalik jurnalnya.
 model SetoranPph21 {
   id                 String            @id @default(cuid())
   nomor              String            @unique
   perusahaanId       String            @default("utama")
   perusahaan         Perusahaan        @relation(fields: [perusahaanId], references: [id])
-  /// Masa pajak "YYYY-MM"
   masaPajak          String
   tanggal            DateTime
   akunKasId          String
   akunKas            Akun              @relation("KasSetoranPph21", fields: [akunKasId], references: [id], onDelete: Restrict)
   jumlah             Decimal           @db.Decimal(18, 2)
-  /// Nomor Transaksi Penerimaan Negara (16 karakter) atau rujukan bukti lain; salah satu wajib
   ntpn               String?
   bukti              String?
   keterangan         String?
@@ -4735,10 +3947,6 @@ model SetoranPph21 {
   @@index([statusPersetujuan])
 }
 
-// ---------- Katalog harga (fitur/katalog-harga) ----------
-
-/// Komponen paket katalog: Barang paket berisi beberapa Barang lain. Harga jual paket = jumlah (harga komponen ×
-/// jumlah), dihitung ulang setiap harga komponen berubah (src/lib/katalog.ts). Satu tingkat: komponen bukan paket.
 model KomponenPaketBarang {
   id         String  @id @default(cuid())
   paketId    String
@@ -4752,12 +3960,10 @@ model KomponenPaketBarang {
   @@index([komponenId])
 }
 
-/// Riwayat harga jual Barang (katalog dan data induk). Pengguna disimpan tanpa FK seperti LogAktivitas.
 model RiwayatHargaBarang {
   id           String   @id @default(cuid())
   barangId     String
   barang       Barang   @relation(fields: [barangId], references: [id], onDelete: Cascade)
-  /// null = harga pertama (barang baru atau impor)
   hargaLama    Decimal? @db.Decimal(18, 2)
   hargaBaru    Decimal  @db.Decimal(18, 2)
   penggunaId   String?
@@ -4768,14 +3974,10 @@ model RiwayatHargaBarang {
   @@index([barangId, waktu])
 }
 
-/// Rincian Kas Keluar per proyek (tahap 3, dimensi proyek per baris jurnal). Saat disetujui tiap rincian menjadi satu
-/// baris jurnal akun lawan dengan proyeknya; baris kas tetap satu (tanpa proyek bila rinciannya campur) supaya tetap
-/// cocok dengan satu mutasi bank di rekonsiliasi. Total rincian = DokumenKas.jumlah, dijaga di src/lib/aksi/jurnal.ts.
 model RincianProyekDokumenKas {
   id           String     @id @default(cuid())
   dokumenKasId String
   dokumenKas   DokumenKas @relation(fields: [dokumenKasId], references: [id], onDelete: Cascade)
-  /// null = bagian tanpa proyek
   proyekId     String?
   proyek       Proyek?    @relation(fields: [proyekId], references: [id], onDelete: SetNull)
   jumlah       Decimal    @db.Decimal(18, 2)
@@ -4786,10 +3988,6 @@ model RincianProyekDokumenKas {
   @@index([proyekId])
 }
 
-/// Alokasi Biaya Proyek (tahap 3, maker-checker): satu jurnal memindahkan biaya yang tercatat tanpa proyek ke beberapa
-/// proyek dengan nominal per proyek. Jurnal saat disetujui (JU-ALB): Dr akun beban dengan proyek tiap baris, Cr akun
-/// beban yang sama tanpa proyek. Laba rugi perusahaan tidak berubah, hanya dimensi proyeknya. Jumlah dibatasi saldo
-/// akun itu yang belum berproyek di tahun yang sama (src/lib/alokasiBiaya.ts). Hak memakai hak Jurnal Umum.
 model AlokasiBiayaProyek {
   id                 String                    @id @default(cuid())
   nomor              String                    @unique
@@ -4798,7 +3996,6 @@ model AlokasiBiayaProyek {
   tanggal            DateTime
   akunBebanId        String
   akunBeban          Akun                      @relation("AkunAlokasiBiayaProyek", fields: [akunBebanId], references: [id], onDelete: Restrict)
-  /// Total semua baris
   jumlah             Decimal                   @db.Decimal(18, 2)
   keterangan         String?
   baris              BarisAlokasiBiayaProyek[]
@@ -4818,7 +4015,6 @@ model AlokasiBiayaProyek {
   ditolakOleh        Pengguna?                 @relation("TolakAlokasiBiaya", fields: [ditolakOlehId], references: [id])
   ditolakPada        DateTime?
   catatanPenolakan   String?
-  /// Pembatalan dokumen yang sudah disetujui: jurnal pembalik bertanggal sama, dokumen tetap sebagai jejak
   dibatalkanPada     DateTime?
   dibatalkanOlehNama String?
   jurnalPembalikId   String?                   @unique
@@ -4829,7 +4025,6 @@ model AlokasiBiayaProyek {
   @@index([akunBebanId])
 }
 
-/// Satu proyek tujuan di Alokasi Biaya Proyek. Proyek wajib milik perusahaan dokumen dan tidak berulang.
 model BarisAlokasiBiayaProyek {
   id         String             @id @default(cuid())
   alokasiId  String
@@ -4844,60 +4039,35 @@ model BarisAlokasiBiayaProyek {
   @@index([proyekId])
 }
 
-/// Perubahan yang wajib disetujui Pemilik atau Superadmin bila dilakukan peran lain (PengajuanPerubahan).
 enum JenisPengajuanPerubahan {
   HARGA_MINIMUM
   TUTUP_BUKU
   BUKA_BUKU
-  /// Harga item Katalog Biaya (nilaiLama = harga saat diajukan, nilaiBaru = harga diminta)
   HARGA_ITEM_BIAYA
-  /// Verifikasi item Katalog Biaya baru (nilaiBaru = harganya); disetujui = item TERVERIFIKASI, ditolak = DITOLAK
   ITEM_BIAYA_BARU
-  /// Nama item Katalog Biaya (teksLama = nama saat diajukan, teksBaru = nama diminta)
   NAMA_ITEM_BIAYA
-  /// Satuan item Katalog Biaya (teksLama dan teksBaru seperti nama)
   SATUAN_ITEM_BIAYA
-  /// Status aktif item Katalog Biaya (teksLama dan teksBaru "aktif" atau "nonaktif")
   AKTIF_ITEM_BIAYA
 }
 
-/// Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
-/// dan tutup atau buka kembali tahun buku yang dilakukan selain Pemilik/Superadmin baru berlaku setelah disetujui.
-/// Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
-/// DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
-/// berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
-/// (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan; satu MENUNGGU
-/// per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
 model PengajuanPerubahan {
   id                String                  @id @default(cuid())
-  /// AJU-YYYY-NNNN
   nomor             String                  @unique
   jenis             JenisPengajuanPerubahan
-  /// Waktu pengajuan
   tanggal           DateTime                @default(now())
-  /// HARGA_MINIMUM: barang sasaran. SetNull supaya pengajuan tetap tercatat bila barangnya dihapus
   barangId          String?
   barang            Barang?                 @relation(fields: [barangId], references: [id], onDelete: SetNull)
-  /// HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU: item Katalog Biaya sasaran. SetNull seperti barangId
   itemBiayaId       String?
   itemBiaya         ItemBiaya?              @relation(fields: [itemBiayaId], references: [id], onDelete: SetNull)
   riwayatHargaItem  RiwayatHargaItemBiaya[]
-  /// Potret sasaran saat diajukan ("kode nama" barang, atau "Tahun buku 2025") untuk tampilan dan log
   sasaran           String
-  /// TUTUP_BUKU dan BUKA_BUKU: tahun buku sasaran
   tahun             Int?
-  /// HARGA_MINIMUM: nilai saat diajukan dan nilai yang diminta. Saat disetujui, nilai lama dibandingkan dengan nilai
-  /// barang sekarang; bila sudah berubah, persetujuan ditolak supaya potret usang tidak diterapkan.
   nilaiLama         Decimal?                @db.Decimal(18, 2)
   nilaiBaru         Decimal?                @db.Decimal(18, 2)
-  /// NAMA_, SATUAN_, dan AKTIF_ITEM_BIAYA: nilai teks saat diajukan dan yang diminta, dibandingkan saat disetujui
-  /// seperti nilaiLama
   teksLama          String?
   teksBaru          String?
-  /// Pemilik sasaran (barang bersama dan tahun buku = utama); dipakai pastikanTerakses dan notifikasi
   perusahaanId      String                  @default("utama")
   perusahaan        Perusahaan              @relation(fields: [perusahaanId], references: [id])
-  /// Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
   statusPersetujuan StatusPersetujuan       @default(MENUNGGU)
   dibuatOlehId      String?
   diajukanOlehId    String?
@@ -4920,7 +4090,6 @@ model PengajuanPerubahan {
   @@index([ditolakOlehId])
 }
 
-/// Target manajemen; lingkup "semua" terpisah dari target masing-masing perusahaan.
 model TargetKeuangan {
   id String @id @default(cuid())
   lingkup String

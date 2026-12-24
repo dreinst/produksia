@@ -830,9 +830,6 @@ export type $BarisReturPenjualanPayload<ExtArgs extends runtime.Types.Extensions
     barangId: string
     jumlah: runtime.Decimal
     hargaPokok: runtime.Decimal
-    /**
-     * baris faktur yang diretur. Null untuk retur lama yang barangnya ganda di faktur (cadangan per barangId)
-     */
     barisFakturId: string | null
   }, ExtArgs["result"]["barisReturPenjualan"]>
   composites: {}

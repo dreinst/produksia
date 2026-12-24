@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model MitraProyek
- * Mitra bagi hasil proyek (HKA project_partners). Urutan (naik) menentukan siapa yang dibayar dulu di
- * antara mitra NOMINAL. Anak proyek: perusahaan dibaca dari proyek.
+ * 
  */
 export type MitraProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$MitraProyekPayload>
 
@@ -1116,26 +1115,11 @@ export type $MitraProyekPayload<ExtArgs extends runtime.Types.Extensions.Interna
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     proyekId: string
-    /**
-     * Data induk mitra. `nama` di bawah salinan nama mitra saat ditautkan (dibaca laporan lama).
-     */
     mitraIndukId: string
-    /**
-     * 1-120 karakter, tidak harus unik (HKA)
-     */
     nama: string
     mode: $Enums.ModeBagiHasil
-    /**
-     * PERSEN: 0 < nilai ≤ 100 (persen dari sisa setelah nominal tetap). NOMINAL: 0 < nilai ≤ 10 triliun rupiah
-     */
     nilai: runtime.Decimal
-    /**
-     * Catatan ≤1000
-     */
     catatan: string | null
-    /**
-     * Bawaan = urutan terbesar di proyek + 1 saat dibuat (setara urutan created_at HKA)
-     */
     urutan: number
     dibuatPada: Date
     diubahPada: Date

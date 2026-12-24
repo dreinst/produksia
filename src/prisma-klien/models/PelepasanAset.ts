@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PelepasanAset
- * Pelepasan aset (dijual / dihapusbukukan): akumulasi penyusutan & aset dikeluarkan, selisih harga jual vs nilai buku = laba/rugi
+ * 
  */
 export type PelepasanAsetModel = runtime.Types.Result.DefaultSelection<Prisma.$PelepasanAsetPayload>
 
@@ -2244,13 +2244,7 @@ export type $PelepasanAsetPayload<ExtArgs extends runtime.Types.Extensions.Inter
     tanggal: Date
     jenis: $Enums.StatusAset
     hargaJual: runtime.Decimal
-    /**
-     * Kas/Bank atau Piutang yang menerima hasil penjualan (kosong bila dihapusbukukan tanpa hasil)
-     */
     akunPenerimaanId: string | null
-    /**
-     * Akun laba/rugi pelepasan (dikredit bila laba, didebit bila rugi)
-     */
     akunLabaRugiId: string
     nilaiBuku: runtime.Decimal
     labaRugi: runtime.Decimal
@@ -2258,9 +2252,6 @@ export type $PelepasanAsetPayload<ExtArgs extends runtime.Types.Extensions.Inter
     jurnalId: string | null
     penggunaNama: string
     dibuatPada: Date
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

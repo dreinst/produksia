@@ -2582,13 +2582,7 @@ export type $PenyesuaianPersediaanPayload<ExtArgs extends runtime.Types.Extensio
     diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     disetujuiOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     ditolakOleh: Prisma.$PenggunaPayload<ExtArgs> | null
-    /**
-     * Peminjaman Barang berselisih (hilang/rusak) yang diselesaikan lewat penyesuaian ini
-     */
     peminjaman: Prisma.$PeminjamanBarangPayload<ExtArgs>[]
-    /**
-     * Laporan Kerusakan Barang yang ditautkan sebagai jejak akuntansi tambahan
-     */
     kerusakan: Prisma.$LaporanKerusakanBarangPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2597,23 +2591,11 @@ export type $PenyesuaianPersediaanPayload<ExtArgs extends runtime.Types.Extensio
     tanggal: Date
     gudangId: string
     keterangan: string | null
-    /**
-     * Akun lawan: Modal (saldo awal) atau Selisih Persediaan (opname/koreksi)
-     */
     akunLawanId: string
     jurnalId: string | null
     dibuatPada: Date
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Lead
- * Calon klien (lead) CRM. Milik satu perusahaan; perusahaan tidak bisa diganti setelah dibuat (tahap per perusahaan berbeda).
+ * 
  */
 export type LeadModel = runtime.Types.Result.DefaultSelection<Prisma.$LeadPayload>
 
@@ -3527,21 +3527,12 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     aktivitas: Prisma.$AktivitasLeadPayload<ExtArgs>[]
     tindakLanjut: Prisma.$TindakLanjutPayload<ExtArgs>[]
     penawaran: Prisma.$PenawaranPenjualanPayload<ExtArgs>[]
-    /**
-     * Pesanan yang leadId-nya disalin dari penawaran saat konversi (kolom milik D2)
-     */
     pesanan: Prisma.$PesananPenjualanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     perusahaanId: string
-    /**
-     * Nama orang yang dihubungi
-     */
     nama: string
-    /**
-     * Nama perusahaan/usaha calon klien; disalin ke Pelanggan.nama saat konversi
-     */
     namaUsaha: string
     telepon: string
     whatsapp: string
@@ -3550,32 +3541,14 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     website: string | null
     industri: string | null
     lokasi: string | null
-    /**
-     * Nama sumber lead saat dicatat (teks dari daftar SumberLead perusahaan lead)
-     */
     sumber: string
     picId: string | null
     nilaiEstimasi: runtime.Decimal
-    /**
-     * Catatan tetap pada lead (berbeda dari catatan linimasa di AktivitasLead)
-     */
     catatan: string | null
-    /**
-     * Tag huruf kecil, tanpa duplikat, maksimal 20
-     */
     tag: string[]
-    /**
-     * Pasangan nama → nilai teks bebas (custom_fields HKA), maksimal 30 pasangan
-     */
     fieldTambahan: runtime.JsonValue
     tahapId: string
-    /**
-     * Alasan menang/kalah; wajib saat masuk tahap KALAH, dikosongkan saat kembali ke BERJALAN
-     */
     alasanMenangKalah: string | null
-    /**
-     * Diisi saat masuk tahap MENANG/KALAH, dikosongkan saat kembali ke BERJALAN
-     */
     ditutupPada: Date | null
     pelangganId: string | null
     dikonversiPada: Date | null
@@ -3583,9 +3556,6 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dibuatOlehNama: string
     dibuatPada: Date
     diubahPada: Date
-    /**
-     * Arsip (hapus lunak). Lead terarsip disembunyikan dari daftar, kanban, statistik, pencarian, dan pengingat.
-     */
     dihapusPada: Date | null
     dihapusOlehId: string | null
     dihapusOlehNama: string | null

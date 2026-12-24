@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KursMataUang
- * Riwayat kurs terhadap IDR: 1 unit mata uang = `kurs` rupiah pada `tanggal`.
- * Dokumen menyimpan kurs yang dipakai (snapshot), jadi jurnal lama tidak berubah saat kurs baru dimasukkan.
+ * 
  */
 export type KursMataUangModel = runtime.Types.Result.DefaultSelection<Prisma.$KursMataUangPayload>
 

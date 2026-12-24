@@ -2373,43 +2373,14 @@ export type $PemetaanAkunPayload<ExtArgs extends runtime.Types.Extensions.Intern
     hppId: string
     pendapatanPenjualanId: string
     utangUsahaId: string
-    /**
-     * Beban untuk pembelian JASA (kosong = HPP)
-     */
     bebanJasaId: string | null
-    /**
-     * Kewajiban sementara: barang sudah diterima (TB) tapi belum ditagih (FB)
-     */
     barangBelumDitagihId: string | null
-    /**
-     * Selisih nilai persediaan (retur pembelian beda harga, penyesuaian stok)
-     */
     selisihPersediaanId: string | null
-    /**
-     * Aset sementara: barang sudah dikirim (SJ) tapi belum difaktur (FJ)
-     */
     barangTerkirimId: string | null
-    /**
-     * Kewajiban: uang muka/DP pelanggan yang belum dipakai faktur
-     */
     uangMukaPelangganId: string | null
-    /**
-     * Ekuitas: tujuan jurnal penutup tahun (laba/rugi bersih dipindahkan ke sini)
-     */
     labaDitahanId: string | null
-    /**
-     * Kontra-pendapatan: diskon faktur penjualan (saldo normal debit); kelompoknya tidak dihitung sebagai omzet
-     */
     diskonPenjualanId: string | null
-    /**
-     * Kelompok pendapatan non-usaha (bunga bank, laba pelepasan aset, dst.): bukan omzet PPh Final
-     */
     pendapatanLainId: string | null
-    /**
-     * Selisih Kurs (laba/rugi kurs): tujuan jurnal penilaian kembali piutang/hutang mata uang asing.
-     * Ditempatkan di PemetaanAkun (bukan PengaturanPerusahaan) karena ini pemetaan akuntansi umum,
-     * sejenis Selisih Persediaan, bukan akun pajak.
-     */
     selisihKursId: string | null
   }, ExtArgs["result"]["pemetaanAkun"]>
   composites: {}

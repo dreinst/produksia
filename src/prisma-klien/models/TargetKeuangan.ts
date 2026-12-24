@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TargetKeuangan
- * Target manajemen; lingkup "semua" terpisah dari target masing-masing perusahaan.
+ * 
  */
 export type TargetKeuanganModel = runtime.Types.Result.DefaultSelection<Prisma.$TargetKeuanganPayload>
 

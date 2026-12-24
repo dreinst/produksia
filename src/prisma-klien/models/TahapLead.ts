@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TahapLead
- * Tahap pipeline per perusahaan. Urutan = urutan kolom kanban dan corong; tahap urutan terkecil = tahap awal lead baru (wajib BERJALAN).
+ * 
  */
 export type TahapLeadModel = runtime.Types.Result.DefaultSelection<Prisma.$TahapLeadPayload>
 
@@ -699,9 +699,6 @@ export type $TahapLeadPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     perusahaanId: string
     nama: string
     jenis: $Enums.JenisTahapLead
-    /**
-     * 1, 2, 3, ... rapat tanpa celah (dirapikan ulang setiap tambah/hapus/geser)
-     */
     urutan: number
     dibuatPada: Date
   }, ExtArgs["result"]["tahapLead"]>

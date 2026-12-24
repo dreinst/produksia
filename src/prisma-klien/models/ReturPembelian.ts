@@ -2373,13 +2373,7 @@ export type $ReturPembelianPayload<ExtArgs extends runtime.Types.Extensions.Inte
     dpp: runtime.Decimal
     ppn: runtime.Decimal
     jurnalId: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

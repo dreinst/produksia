@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PengaturanPerusahaan
- * Satu baris per perusahaan. Baris perusahaan utama SELALU ber-id "default" (kompatibel dengan kode & uji lama
- * yang memakai where: { id: "default" }); baris perusahaan lain ber-id sama dengan perusahaanId (idPengaturan()).
- * tahunBuku dan wajibPersetujuan bersifat GLOBAL: hanya nilai di baris "default" yang dibaca dan ditulis.
+ * 
  */
 export type PengaturanPerusahaanModel = runtime.Types.Result.DefaultSelection<Prisma.$PengaturanPerusahaanPayload>
 
@@ -1912,48 +1910,19 @@ export type $PengaturanPerusahaanPayload<ExtArgs extends runtime.Types.Extension
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * Salinan Perusahaan.nama (ditulis bersamaan); dipertahankan untuk PengaturanPajak.nama lama
-     */
     nama: string
-    /**
-     * Pengusaha Kena Pajak: faktur memungut PPN
-     */
     pkp: boolean
     tarifPpnPersen: runtime.Decimal
-    /**
-     * Jatuh tempo bawaan faktur (hari)
-     */
     terminHari: number
-    /**
-     * GLOBAL (hanya baris "default"): tahun buku yang sedang dibuka (kosong = mengikuti tahun kalender); bawaan periode laporan
-     */
     tahunBuku: number | null
-    /**
-     * GLOBAL (hanya baris "default"): alur persetujuan maker-checker aktif. Menyala (bawaan): dokumen dibuat sebagai DRAFT, harus
-     * diajukan lalu disetujui orang lain sebelum jurnalnya masuk buku besar. Dimatikan hanya untuk
-     * usaha yang stafnya terlalu sedikit untuk memisahkan tugas; pengendaliannya hilang.
-     */
     wajibPersetujuan: boolean
     akunPpnKeluaranId: string | null
     akunPpnMasukanId: string | null
-    /**
-     * PPh 23 yang dipotong pelanggan dari pembayaran kita (aset: pajak dibayar dimuka)
-     */
     akunPph23DimukaId: string | null
-    /**
-     * PPh 23 yang kita potong dari vendor (kewajiban: hutang PPh 23)
-     */
     akunPph23DipotongId: string | null
-    /**
-     * PPh Final UMKM (PP 55/2022): tarif % dari omzet bulanan; beban & hutangnya dijurnal dari Ringkasan Pajak
-     */
     pphFinalPersen: runtime.Decimal
     akunBebanPphFinalId: string | null
     akunHutangPphFinalId: string | null
-    /**
-     * Pemilik baris pengaturan ini (satu baris per perusahaan)
-     */
     perusahaanId: string
   }, ExtArgs["result"]["pengaturanPerusahaan"]>
   composites: {}

@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KonsumsiSuratJalan
- * Catatan baris SJ yang dikonsumsi satu baris faktur penjualan (jumlah dan nilai transitnya), ditulis buatFaktur.
- * Hapus faktur membalik persis catatan ini, termasuk konsumsi lintas baris pesanan (SJ yatim). Faktur yang dibuat
- * sebelum tabel ini ada (`FakturPenjualan.konsumsiSjTercatat` = false) dibalik dengan cara lama per barang.
+ * 
  */
 export type KonsumsiSuratJalanModel = runtime.Types.Result.DefaultSelection<Prisma.$KonsumsiSuratJalanPayload>
 
@@ -706,9 +704,6 @@ export type $KonsumsiSuratJalanPayload<ExtArgs extends runtime.Types.Extensions.
     barisFakturId: string
     barisPengirimanId: string
     jumlah: runtime.Decimal
-    /**
-     * jumlah x harga pokok baris SJ; jumlah per baris faktur = BarisFakturPenjualan.nilaiTransit
-     */
     nilaiTransit: runtime.Decimal
     dibuatPada: Date
   }, ExtArgs["result"]["konsumsiSuratJalan"]>

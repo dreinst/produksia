@@ -14,13 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PengajuanPerubahan
- * Pengajuan perubahan sensitif ke Pemilik (keputusan pemilik sesudah penyusunan panduan Admin): Harga Minimum barang
- * dan tutup atau buka kembali tahun buku yang dilakukan selain Pemilik/Superadmin baru berlaku setelah disetujui.
- * Memakai alur persetujuan dokumen (BERKAS.pengajuanPerubahan di src/lib/persetujuan.ts): lahir MENUNGGU, lalu
- * DISETUJUI (perubahan diterapkan di transaksi persetujuan) atau DITOLAK. Pengajuan yang ditolak selesai; perubahan
- * berikutnya diajukan lagi dari formulir asalnya. Satu MENUNGGU per barang (HARGA_MINIMUM) dan satu MENUNGGU per tahun
- * (TUTUP_BUKU, BUKA_BUKU) dijaga indeks unik parsial di SQL migrasi 20261208100000_pengajuan_perubahan; satu MENUNGGU
- * per item Katalog Biaya (HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU) di 20261210120100_katalog_biaya_aturan.
+ * 
  */
 export type PengajuanPerubahanModel = runtime.Types.Result.DefaultSelection<Prisma.$PengajuanPerubahanPayload>
 
@@ -2427,50 +2421,18 @@ export type $PengajuanPerubahanPayload<ExtArgs extends runtime.Types.Extensions.
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * AJU-YYYY-NNNN
-     */
     nomor: string
     jenis: $Enums.JenisPengajuanPerubahan
-    /**
-     * Waktu pengajuan
-     */
     tanggal: Date
-    /**
-     * HARGA_MINIMUM: barang sasaran. SetNull supaya pengajuan tetap tercatat bila barangnya dihapus
-     */
     barangId: string | null
-    /**
-     * HARGA_ITEM_BIAYA dan ITEM_BIAYA_BARU: item Katalog Biaya sasaran. SetNull seperti barangId
-     */
     itemBiayaId: string | null
-    /**
-     * Potret sasaran saat diajukan ("kode nama" barang, atau "Tahun buku 2025") untuk tampilan dan log
-     */
     sasaran: string
-    /**
-     * TUTUP_BUKU dan BUKA_BUKU: tahun buku sasaran
-     */
     tahun: number | null
-    /**
-     * HARGA_MINIMUM: nilai saat diajukan dan nilai yang diminta. Saat disetujui, nilai lama dibandingkan dengan nilai
-     * barang sekarang; bila sudah berubah, persetujuan ditolak supaya potret usang tidak diterapkan.
-     */
     nilaiLama: runtime.Decimal | null
     nilaiBaru: runtime.Decimal | null
-    /**
-     * NAMA_, SATUAN_, dan AKTIF_ITEM_BIAYA: nilai teks saat diajukan dan yang diminta, dibandingkan saat disetujui
-     * seperti nilaiLama
-     */
     teksLama: string | null
     teksBaru: string | null
-    /**
-     * Pemilik sasaran (barang bersama dan tahun buku = utama); dipakai pastikanTerakses dan notifikasi
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     dibuatOlehId: string | null
     diajukanOlehId: string | null

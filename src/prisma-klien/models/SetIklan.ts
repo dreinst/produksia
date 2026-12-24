@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SetIklan
- * Set iklan (Meta: ad set). Proyek dan perusahaan mengikuti kampanye.
+ * 
  */
 export type SetIklanModel = runtime.Types.Result.DefaultSelection<Prisma.$SetIklanPayload>
 
@@ -916,9 +916,6 @@ export type $SetIklanPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     nama: string
     audiens: string | null
     lokasi: string | null
-    /**
-     * Teks bebas, mis. "22-40"
-     */
     usia: string | null
     gender: $Enums.GenderAudiens
     penempatan: string | null

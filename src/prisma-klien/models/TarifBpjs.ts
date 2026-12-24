@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TarifBpjs
- * Tarif iuran BPJS sebagai data berlaku-mulai (bukan konstanta). program: KESEHATAN, JHT, JP, JKK, JKM. Tarif di
- * tanggal T = baris program itu dengan berlakuMulai <= T yang paling akhir. batasUpah kosong = tanpa batas.
+ * 
  */
 export type TarifBpjsModel = runtime.Types.Result.DefaultSelection<Prisma.$TarifBpjsPayload>
 

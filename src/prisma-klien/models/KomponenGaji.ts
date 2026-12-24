@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KomponenGaji
- * Satu versi komponen gaji karyawan INHOUSE (riwayat, tidak pernah ditimpa). Diajukan pemegang hak SDM, berlaku
- * setelah disetujui Owner (peran PEMILIK atau SUPERADMIN, bukan pengaju). Versi berlaku di bulan P = versi DISETUJUI
- * dengan berlakuMulai <= P yang paling akhir. Karyawan.gajiPokok dan tunjangan menjadi salinan versi berlaku.
+ * 
  */
 export type KomponenGajiModel = runtime.Types.Result.DefaultSelection<Prisma.$KomponenGajiPayload>
 
@@ -1196,9 +1194,6 @@ export type $KomponenGajiPayload<ExtArgs extends runtime.Types.Extensions.Intern
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     karyawanId: string
-    /**
-     * Bulan mulai berlaku "YYYY-MM"
-     */
     berlakuMulai: string
     gajiPokok: runtime.Decimal
     tunjJabatan: runtime.Decimal
@@ -1208,9 +1203,6 @@ export type $KomponenGajiPayload<ExtArgs extends runtime.Types.Extensions.Intern
     ikutBpjsKesehatan: boolean
     ikutBpjsTk: boolean
     alasan: string
-    /**
-     * MENUNGGU, DISETUJUI, atau DITOLAK (DRAFT tidak dipakai)
-     */
     status: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanOlehNama: string

@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model FormatNomor
- * Format nomor cetak per perusahaan per jenis dokumen, mis. "{SEQ3}/{KODE}-INV2/{ROMAN}/{YYYY}".
- * Tidak ada baris (atau aktif = false) = nomor cetak mati untuk jenis itu; cetakan memakai nomor internal.
+ * 
  */
 export type FormatNomorModel = runtime.Types.Result.DefaultSelection<Prisma.$FormatNomorPayload>
 
@@ -780,29 +779,11 @@ export type $FormatNomorPayload<ExtArgs extends runtime.Types.Extensions.Interna
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     perusahaanId: string
-    /**
-     * "penawaran" | "faktur" | "kwitansi" | "kwitansi-dp" | "tagihan-termin" (daftar JENIS_NOMOR_CETAK di src/lib/nomorCetak.ts)
-     */
     jenis: string
-    /**
-     * 3-60 karakter, wajib memuat {SEQ}, {SEQ2}, atau {SEQ3}
-     */
     pola: string
-    /**
-     * nilai {PREFIX}: ^[A-Z0-9]{0,8}$
-     */
     prefiks: string
-    /**
-     * nilai {KODE}: ^[A-Z0-9-]{0,12}$; kosong = Perusahaan.kode
-     */
     kode: string
-    /**
-     * lebar {SEQ}: 3-8
-     */
     digit: number
-    /**
-     * deret penghitung: jenis yang memakai kunci sama berbagi urutan (buku agenda surat). Bawaan = jenis
-     */
     kunciDeret: string
     reset: $Enums.ResetNomor
     aktif: boolean

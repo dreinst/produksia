@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PenghitungNomor
- * Penghitung atomik nomor cetak. Kunci gabungan (bukan cuid) karena dinaikkan lewat
- * INSERT ... ON CONFLICT DO UPDATE ... RETURNING di dalam transaksi dokumen (src/lib/nomorCetak.ts).
+ * 
  */
 export type PenghitungNomorModel = runtime.Types.Result.DefaultSelection<Prisma.$PenghitungNomorPayload>
 
@@ -513,13 +512,7 @@ export type $PenghitungNomorPayload<ExtArgs extends runtime.Types.Extensions.Int
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     perusahaanId: string
     kunciDeret: string
-    /**
-     * "2026" (TAHUNAN), "2026-09" (BULANAN), "-" (TIDAK_PERNAH), dihitung dari tanggal dokumen di ZONA_WAKTU
-     */
     periode: string
-    /**
-     * nomor terakhir yang sudah dibagikan
-     */
     nilai: number
   }, ExtArgs["result"]["penghitungNomor"]>
   composites: {}

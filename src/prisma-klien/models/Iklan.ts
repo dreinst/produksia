@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Iklan
- * Iklan di dalam set iklan. Kampanye dibaca lewat setIklan.
+ * 
  */
 export type IklanModel = runtime.Types.Result.DefaultSelection<Prisma.$IklanPayload>
 
@@ -841,9 +841,6 @@ export type IklanIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type $IklanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Iklan"
   objects: {
-    /**
-     * Restrict: set iklan yang masih punya iklan tidak bisa dihapus
-     */
     setIklan: Prisma.$SetIklanPayload<ExtArgs>
     berkasKreatif: Prisma.$BerkasPayload<ExtArgs> | null
   }
@@ -855,9 +852,6 @@ export type $IklanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     teksUtama: string | null
     judulIklan: string | null
     cta: string | null
-    /**
-     * Wajib diawali http:// atau https:// bila diisi
-     */
     urlTujuan: string | null
     catatan: string | null
     dibuatPada: Date

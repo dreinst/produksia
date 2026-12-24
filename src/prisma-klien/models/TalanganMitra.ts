@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TalanganMitra
- * Talangan Mitra (TLM): biaya proyek yang dibayar mitra dengan uangnya sendiri (HKA cost funded_by = mitra).
- * Jurnal JU-TLM saat disetujui: Dr akun beban pilihan / Cr Hutang Mitra Proyek, bertanda proyek.
- * Ikut alur persetujuan (BERKAS "talanganMitra" di src/lib/persetujuan.ts).
+ * 
  */
 export type TalanganMitraModel = runtime.Types.Result.DefaultSelection<Prisma.$TalanganMitraPayload>
 
@@ -2964,41 +2962,20 @@ export type $TalanganMitraPayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     nomor: string
-    /**
-     * Tanggal biaya (dipilih pengguna, tidak boleh di masa depan); jurnal memakai tanggal ini
-     */
     tanggal: Date
-    /**
-     * Diwarisi dari proyek (bukan dari formulir)
-     */
     perusahaanId: string
     proyekId: string
     mitraId: string
-    /**
-     * Akun beban rinci yang didebit; kategorinya mengikuti pemetaan akun (tidak disimpan di sini)
-     */
     akunBebanId: string
     jumlah: runtime.Decimal
-    /**
-     * Uraian (HKA description) 1-200; vendor ≤120; catatan ≤1000
-     */
     deskripsi: string
     vendor: string | null
     catatan: string | null
-    /**
-     * Terisi setelah dijurnal (langsung bila persetujuan mati, atau saat disetujui)
-     */
     jurnalId: string | null
     dicatatOlehId: string | null
     dicatatOlehNama: string
     dibuatPada: Date
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

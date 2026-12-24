@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TutupBuku
- * Penutupan tahun buku: pendapatan & beban tahun itu dipindahkan ke Laba Ditahan lewat jurnal JU-TUTUP
+ * 
  */
 export type TutupBukuModel = runtime.Types.Result.DefaultSelection<Prisma.$TutupBukuPayload>
 
@@ -1468,9 +1468,6 @@ export type $TutupBukuPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     disetujuiOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     ditolakOleh: Prisma.$PenggunaPayload<ExtArgs> | null
-    /**
-     * Rincian per perusahaan; jurnalId di atas tetap menunjuk JU-TUTUP perusahaan utama (kompatibel dengan data lama)
-     */
     rincianPerusahaan: Prisma.$TutupBukuPerusahaanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1480,9 +1477,6 @@ export type $TutupBukuPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     labaBersih: runtime.Decimal
     penggunaNama: string
     jurnalId: string | null
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

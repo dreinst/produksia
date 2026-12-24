@@ -7347,59 +7347,21 @@ export type $BarangPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     warna: string | null
     hargaBeli: runtime.Decimal
     hargaJual: runtime.Decimal
-    /**
-     * Batas bawah harga saat nego dengan klien (0 = tanpa batas)
-     */
     hargaMinimum: runtime.Decimal
     stokMinimum: runtime.Decimal
-    /**
-     * deskripsi katalog; hanya isian awal deskripsi baris dokumen penjualan (≤ 3000)
-     */
     deskripsi: string | null
-    /**
-     * Pemilik barang. BARANG (stok) WAJIB terisi (CHECK DB Barang_barang_wajib_milik_perusahaan) sehingga harga pokok
-     * rata-rata satu barang hanya memuat stok satu perusahaan dan src/lib/stok.ts tidak berubah (K3).
-     * JASA boleh null = jasa bersama. Bawaan "utama" supaya create lama tanpa isian tetap sah.
-     */
     perusahaanId: string | null
     dibuatPada: Date
-    /**
-     * Akun khusus per barang (opsional; kosong = pakai PemetaanAkun)
-     */
     akunPendapatanId: string | null
     akunHppId: string | null
     akunPersediaanId: string | null
-    /**
-     * Untuk JASA yang dibeli: beban yang didebit saat Faktur Pembelian
-     */
     akunBebanId: string | null
-    /**
-     * satuan durasi tampil di proposal (mis. "Event", "Day"); isian awal satuan frekuensi baris dokumen mode event
-     */
     satuanDurasi: string | null
-    /**
-     * nonaktif = tidak ditawarkan lagi di pemilih dokumen penjualan; dokumen lama tetap utuh
-     */
     aktif: boolean
-    /**
-     * urutan di dalam kategori katalog
-     */
     urutan: number
-    /**
-     * asal data, mis. nomor proposal sumber impor
-     */
     sumber: string | null
-    /**
-     * harga katalog belum ditetapkan (harga jual 0 bukan harga sungguhan)
-     */
     hargaBelumDitetapkan: boolean
-    /**
-     * titipan atau milik klien (hadiah uang, voucher, honor juri), bukan produk DPRO: selalu nonaktif di katalog
-     */
     titipanKlien: boolean
-    /**
-     * keterangan asal data, mis. nama baris di proposal sumber dan catatan selisihnya
-     */
     keteranganSumber: string | null
   }, ExtArgs["result"]["barang"]>
   composites: {}

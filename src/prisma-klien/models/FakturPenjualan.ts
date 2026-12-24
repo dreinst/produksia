@@ -7571,51 +7571,20 @@ export type $FakturPenjualanPayload<ExtArgs extends runtime.Types.Extensions.Int
     pengirimanId: string | null
     status: $Enums.StatusDokumen
     total: runtime.Decimal
-    /**
-     * Diskon faktur dalam rupiah (kontra-pendapatan, akun Diskon Penjualan); dpp = Σ baris − diskon + fee
-     */
     diskon: runtime.Decimal
-    /**
-     * Dasar pengenaan pajak (Σ baris − diskon + fee) dan PPN; total = dpp + ppn
-     */
     dpp: runtime.Decimal
     ppnPersen: runtime.Decimal
     ppn: runtime.Decimal
-    /**
-     * Uang muka pelanggan (DP pesanan) yang dipakai mengurangi piutang faktur ini
-     */
     uangMuka: runtime.Decimal
-    /**
-     * Mata uang transaksi (kosong = IDR). `kurs` = kurs ke IDR yang dipakai saat dokumen dibuat (snapshot),
-     * `nilaiAsli` = nilai total dalam mata uang transaksi. Kolom uang lain (total/dpp/ppn/diskon) selalu IDR.
-     */
     mataUangId: string | null
     kurs: runtime.Decimal
     nilaiAsli: runtime.Decimal | null
-    /**
-     * Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`).
-     * Diisi penilaian kembali (src/lib/selisihKurs.ts) supaya penilaian berikutnya hanya mencatat
-     * selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
-     */
     kursRevaluasi: runtime.Decimal | null
     revaluasiPada: Date | null
     jurnalId: string | null
-    /**
-     * true = konsumsi SJ faktur ini tercatat lengkap di KonsumsiSuratJalan (buatFaktur sejak tabel itu ada), termasuk
-     * faktur yang tidak mengonsumsi SJ sama sekali. false = faktur lama; hapus faktur memakai pembalikan kode lama.
-     */
     konsumsiSjTercatat: boolean
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -7629,19 +7598,10 @@ export type $FakturPenjualanPayload<ExtArgs extends runtime.Types.Extensions.Int
     namaEvent: string | null
     venue: string | null
     tanggalEvent: string | null
-    /**
-     * informasi cetak cara hitung diskon; nilai rupiahnya tetap di kolom `diskon` lama
-     */
     jenisDiskon: $Enums.JenisNilai
     nilaiDiskon: runtime.Decimal
-    /**
-     * diwarisi dari pesanan (server), tidak dari formulir
-     */
     jenisFee: $Enums.JenisNilai
     nilaiFee: runtime.Decimal
-    /**
-     * management fee faktur ini (rupiah); masuk dpp; dijurnal Cr akun fee
-     */
     fee: runtime.Decimal
     judulCetak: string | null
     nomorCetak: string | null
@@ -7654,9 +7614,6 @@ export type $FakturPenjualanPayload<ExtArgs extends runtime.Types.Extensions.Int
     catatanKanan: string | null
     syaratPembayaran: string | null
     infoBank: string | null
-    /**
-     * nama/kontak/alamat tujuan di cetakan; kosong = data induk pelanggan saat dicetak
-     */
     kepada: string | null
     kepadaUp: string | null
     kepadaAlamat: string | null

@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PercobaanMasuk
- * Catatan percobaan masuk yang GAGAL, untuk membatasi laju (anti brute-force/credential-stuffing).
- * Dikunci per akun DAN per IP; baris lama dibersihkan otomatis saat percobaan baru dicatat.
+ * 
  */
 export type PercobaanMasukModel = runtime.Types.Result.DefaultSelection<Prisma.$PercobaanMasukPayload>
 

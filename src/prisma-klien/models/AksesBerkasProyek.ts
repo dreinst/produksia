@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AksesBerkasProyek
- * Pembatasan berkas per proyek (file_access HKA). Baris ada = terbatas. Berkas proyek ini hanya terlihat oleh
- * peran di peranBoleh, pengguna di daftar pengguna, dan pemegang berkas.akses-penuh. Hapus baris = buka pembatasan.
+ * 
  */
 export type AksesBerkasProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$AksesBerkasProyekPayload>
 

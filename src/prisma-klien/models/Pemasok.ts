@@ -1610,26 +1610,11 @@ export type $PemasokPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     nama: string
     alamat: string | null
     telepon: string | null
-    /**
-     * Mata uang transaksi bawaan pemasok (kosong = IDR / mata uang fungsional)
-     */
     mataUangId: string | null
     dibuatPada: Date
-    /**
-     * Nama usaha atau vendor asal orang yang dihubungi; ikut dicari di halaman Pemasok
-     */
     usaha: string | null
-    /**
-     * Orang yang dihubungi di pemasok ini; ikut dicari di halaman Pemasok
-     */
     kontak: string | null
-    /**
-     * Bidang usaha, dipisah koma (mis. "LED, lighting"); ikut dicari di halaman Pemasok
-     */
     bidang: string | null
-    /**
-     * Jumlah acara di tahunAcara menurut RAB. RAB adalah rencana, jadi belum tentu semuanya dipakai. null = belum dihitung
-     */
     jumlahAcara: number | null
     tahunAcara: number | null
   }, ExtArgs["result"]["pemasok"]>

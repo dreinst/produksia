@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KunciIdempotensi
- * Jawaban API integrasi yang disimpan per Idempotency-Key selama 7 hari. status 0 = sedang diproses.
+ * 
  */
 export type KunciIdempotensiModel = runtime.Types.Result.DefaultSelection<Prisma.$KunciIdempotensiPayload>
 
@@ -465,9 +465,6 @@ export type $KunciIdempotensiPayload<ExtArgs extends runtime.Types.Extensions.In
     klien: string
     metode: string
     jalur: string
-    /**
-     * sha256 dari metode, jalur, dan badan; kunci yang sama untuk permintaan lain ditolak 422
-     */
     hashPermintaan: string
     status: number
     jawaban: runtime.JsonValue | null

@@ -3564,21 +3564,12 @@ export type $PenerimaanPenjualanPayload<ExtArgs extends runtime.Types.Extensions
     fakturId: string
     akunId: string
     jumlah: runtime.Decimal
-    /**
-     * PPh 23 yang dipotong pelanggan (mengurangi piutang, dicatat sebagai pajak dibayar dimuka)
-     */
     potonganPajak: runtime.Decimal
-    /**
-     * Mata uang & kurs saat uang diterima (informasional; `jumlah` tetap IDR)
-     */
     mataUangId: string | null
     kurs: runtime.Decimal
     nilaiAsli: runtime.Decimal | null
     jurnalId: string | null
     metodeBayar: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -3587,19 +3578,10 @@ export type $PenerimaanPenjualanPayload<ExtArgs extends runtime.Types.Extensions
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
     nomorCetak: string | null
     judulCetak: string | null
-    /**
-     * "Telah terima dari"; kosong = nama pelanggan
-     */
     terimaDari: string | null
-    /**
-     * "Digunakan untuk" (≤ 300, maks 2 baris cetak); kosong = teks otomatis
-     */
     keperluan: string | null
     catatan: string | null
     kopSuratId: string | null

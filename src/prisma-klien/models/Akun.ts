@@ -16273,20 +16273,10 @@ export type $AkunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     kode: string
     nama: string
     jenis: $Enums.JenisAkun
-    /**
-     * Akun kelompok/induk: hanya wadah untuk anak-anaknya, tidak boleh menerima jurnal
-     */
     kelompok: boolean
-    /**
-     * Tampil sebagai pilihan akun Kas/Bank (penerimaan, pembayaran, kas masuk/keluar)
-     */
     kasBank: boolean
     keterangan: string | null
     indukId: string | null
-    /**
-     * Pemilik akun (opsional). null = akun bagan bersama, boleh dijurnal semua perusahaan. Terisi = hanya jurnal
-     * perusahaan itu (dijaga pastikanAkunMilik). Dipakai terutama untuk akun kas/bank per entitas (K2).
-     */
     perusahaanId: string | null
   }, ExtArgs["result"]["akun"]>
   composites: {}

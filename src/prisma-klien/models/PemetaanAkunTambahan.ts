@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PemetaanAkunTambahan
- * Pemetaan akun tambahan buatan pengguna (mis. "prive" → 3-4000) untuk peran yang belum ada di PemetaanAkun
+ * 
  */
 export type PemetaanAkunTambahanModel = runtime.Types.Result.DefaultSelection<Prisma.$PemetaanAkunTambahanPayload>
 

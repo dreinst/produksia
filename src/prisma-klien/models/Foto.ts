@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Foto
- * Foto disimpan di basis data (Bytes) karena Vercel & Docker VPS tidak punya disk tetap.
- * barangId = foto barang (galeri di data induk); peminjamanId + tahap = foto bukti keluar/kembali.
+ * 
  */
 export type FotoModel = runtime.Types.Result.DefaultSelection<Prisma.$FotoPayload>
 
@@ -1176,13 +1175,7 @@ export type $FotoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     id: string
     barangId: string | null
     peminjamanId: string | null
-    /**
-     * Foto bukti kondisi rusak (lihat LaporanKerusakanBarang); tahap tidak dipakai untuk foto ini (selalu null)
-     */
     kerusakanId: string | null
-    /**
-     * Foto profil pengguna (satu per pengguna); tahap tidak dipakai untuk foto ini (selalu null)
-     */
     penggunaId: string | null
     tahap: $Enums.TahapFoto | null
     urutan: number

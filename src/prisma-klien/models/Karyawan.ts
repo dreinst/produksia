@@ -3546,13 +3546,7 @@ export type $KaryawanPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     logRekening: Prisma.$LogRekeningKaryawanPayload<ExtArgs>[]
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     arsipHonorLamas: Prisma.$ArsipHonorLamaPayload<ExtArgs>[]
-    /**
-     * Riwayat komponen gaji berversi (lihat KomponenGaji)
-     */
     komponenGaji: Prisma.$KomponenGajiPayload<ExtArgs>[]
-    /**
-     * Kas keluar/masuk kasbon (DokumenKas dengan akun lawan 1-1700 Piutang Lain-lain)
-     */
     kasbon: Prisma.$DokumenKasPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3560,69 +3554,28 @@ export type $KaryawanPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     kode: string
     nama: string
     departemenId: string | null
-    /**
-     * Akun login karyawan ini. Satu pengguna boleh menjadi karyawan di beberapa perusahaan, paling banyak satu
-     * baris per perusahaan (@@unique penggunaId + perusahaanId).
-     */
     penggunaId: string | null
-    /**
-     * Siklus SDM: data kepegawaian dan komponen gaji bulanan bawaan (bisa disesuaikan per baris saat Proses Gaji)
-     */
     jabatan: string | null
     tanggalBergabung: Date | null
     status: string
     gajiPokok: runtime.Decimal
     tunjangan: runtime.Decimal
-    /**
-     * Akun beban khusus karyawan ini (mis. Upah Harian/Honor Volunteer alih-alih Gaji Pokok); kosong = pemetaan tambahan "bebanGaji"
-     */
     akunBebanId: string | null
     dibuatPada: Date
     diubahPada: Date
-    /**
-     * Jenis hubungan kerja: INHOUSE (staf, gaji bulanan) atau FREELANCE (crew lepas, honor per event)
-     */
     jenis: $Enums.JenisKaryawan
-    /**
-     * Status PTKP untuk PPh 21 (TK/0 sampai TK/3, K/0 sampai K/3, K/I/0 sampai K/I/3); daftar di src/lib/karyawan.ts
-     */
     statusPtkp: string | null
-    /**
-     * NIK KTP 16 digit
-     */
     nik: string | null
-    /**
-     * NPWP 15 atau 16 digit (tanpa tanda baca)
-     */
     npwp: string | null
-    /**
-     * Nomor HP format 62xxxxxxxxxx
-     */
     telepon: string | null
-    /**
-     * Rekening pembayaran gaji atau honor. Hanya tampil bagi pemegang hak SDM (sdm.lihat).
-     */
     bankNama: string | null
     bankRekening: string | null
     bankAtasNama: string | null
-    /**
-     * true sesudah rekening (nomor, bank, atau atas nama) berubah dari sumber mana pun; pelunasan honor dan gaji
-     * ditolak sampai SDM lain memverifikasi (temuan tinjau T2 no. 4). Riwayat di LogRekeningKaryawan.
-     */
     rekeningPerluVerifikasi: boolean
-    /**
-     * Pengguna yang terakhir mengubah rekening (kosong bila dari dproabsent); pemverifikasi tidak boleh orang ini
-     */
     rekeningDiubahOlehId: string | null
     rekeningDiverifikasiOleh: string | null
     rekeningDiverifikasiPada: Date | null
-    /**
-     * Id User di dproabsent (absen.dpro.events); kunci sinkron crew. Diisi impor atau integrasi, bukan formulir.
-     */
     absenUserId: number | null
-    /**
-     * Pemilik data (lihat model Perusahaan); dipilih wajib di formulir data induk
-     */
     perusahaanId: string
   }, ExtArgs["result"]["karyawan"]>
   composites: {}

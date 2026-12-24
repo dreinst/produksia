@@ -6472,13 +6472,7 @@ export type $PesananPenjualanPayload<ExtArgs extends runtime.Types.Extensions.In
     status: $Enums.StatusDokumen
     proyekId: string | null
     total: runtime.Decimal
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -6508,18 +6502,12 @@ export type $PesananPenjualanPayload<ExtArgs extends runtime.Types.Extensions.In
     catatanKanan: string | null
     syaratPembayaran: string | null
     infoBank: string | null
-    /**
-     * nama/kontak/alamat tujuan di cetakan; kosong = data induk pelanggan saat dicetak
-     */
     kepada: string | null
     kepadaUp: string | null
     kepadaAlamat: string | null
     kepadaTelepon: string | null
     kepadaEmail: string | null
     kopSuratId: string | null
-    /**
-     * Lead CRM asal (disalin dari penawaran saat konversi)
-     */
     leadId: string | null
   }, ExtArgs["result"]["pesananPenjualan"]>
   composites: {}

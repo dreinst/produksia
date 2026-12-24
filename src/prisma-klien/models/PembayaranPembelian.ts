@@ -2827,21 +2827,12 @@ export type $PembayaranPembelianPayload<ExtArgs extends runtime.Types.Extensions
     fakturId: string
     akunId: string
     jumlah: runtime.Decimal
-    /**
-     * PPh 23 yang kita potong dari vendor (mengurangi hutang, dicatat sebagai hutang PPh 23)
-     */
     potonganPajak: runtime.Decimal
-    /**
-     * Mata uang & kurs saat uang dibayarkan (informasional; `jumlah` tetap IDR)
-     */
     mataUangId: string | null
     kurs: runtime.Decimal
     nilaiAsli: runtime.Decimal | null
     jurnalId: string | null
     metodeBayar: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -2850,9 +2841,6 @@ export type $PembayaranPembelianPayload<ExtArgs extends runtime.Types.Extensions
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
   }, ExtArgs["result"]["pembayaranPembelian"]>
   composites: {}

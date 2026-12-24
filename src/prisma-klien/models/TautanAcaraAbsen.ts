@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TautanAcaraAbsen
- * Tautan acara di dproabsent ke Proyek. Satu Proyek boleh punya beberapa acara absen (loading, hari H). nama, mulai,
- * selesai salinan dari absen saat ditautkan (penulisnya integrasi absen). caraCocok mencatat asal tautan:
- * KUAT (cocok otomatis), DIPERIKSA (diputuskan manual), BARU (Proyek dibuat dari absen), INTEGRASI (dikirim absen).
+ * 
  */
 export type TautanAcaraAbsenModel = runtime.Types.Result.DefaultSelection<Prisma.$TautanAcaraAbsenPayload>
 
@@ -671,9 +669,6 @@ export type $TautanAcaraAbsenPayload<ExtArgs extends runtime.Types.Extensions.In
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     absenEventId: number
-    /**
-     * Kosong = tautan dilepas dari absen (PUT acara-absen dengan proyekId null); baris tetap disimpan sebagai jejak.
-     */
     proyekId: string | null
     nama: string
     mulai: Date | null

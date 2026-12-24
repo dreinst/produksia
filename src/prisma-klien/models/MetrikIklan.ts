@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model MetrikIklan
- * Laporan hasil harian per kampanye, diketik manual. Satu baris per kampanye per tanggal.
+ * 
  */
 export type MetrikIklanModel = runtime.Types.Result.DefaultSelection<Prisma.$MetrikIklanPayload>
 
@@ -1040,14 +1040,8 @@ export type $MetrikIklanPayload<ExtArgs extends runtime.Types.Extensions.Interna
     klik: number
     leads: number
     konversi: number
-    /**
-     * "Hasil" seperti kolom Results di Ads Manager; null = otomatis dari tujuan kampanye (src/lib/iklan.ts)
-     */
     hasil: number | null
     pendapatan: runtime.Decimal
-    /**
-     * Nilai ketikan manual menimpa hitungan; null = dihitung dari angka dasar
-     */
     ctrManual: runtime.Decimal | null
     cpcManual: runtime.Decimal | null
     cpmManual: runtime.Decimal | null

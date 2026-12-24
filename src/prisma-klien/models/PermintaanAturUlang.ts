@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PermintaanAturUlang
- * Permintaan "lupa kata sandi" dari halaman masuk; ditangani Superadmin/Pemilik/Admin dengan tautan sekali pakai
+ * 
  */
 export type PermintaanAturUlangModel = runtime.Types.Result.DefaultSelection<Prisma.$PermintaanAturUlangPayload>
 
@@ -627,13 +627,7 @@ export type $PermintaanAturUlangPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     penggunaId: string
     dibuatPada: Date
-    /**
-     * MENUNGGU → TAUTAN (tautan dibuat) → SELESAI (kata sandi diganti) | DITOLAK
-     */
     status: string
-    /**
-     * Token tautan sekali pakai (/atur-ulang/<token>), berlaku sampai `kedaluwarsa`
-     */
     token: string | null
     kedaluwarsa: Date | null
     ditanganiOleh: string | null

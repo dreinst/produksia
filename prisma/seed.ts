@@ -1,6 +1,4 @@
 import "dotenv/config";
-// Seed memanggil aksi server yang sama dengan UI (di luar siklus HTTP), supaya dokumen, stok,
-// harga pokok rata-rata, dan jurnal dijamin sinkron — bukan menulis tabel satu per satu.
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { hashKataSandi } from "../src/lib/kataSandi";
@@ -17,7 +15,6 @@ import { buatPenyesuaianPersediaan, buatPindahBarang } from "../src/lib/aksi/per
 import { catatPphFinal } from "../src/lib/aksi/pajak";
 import { buatPenggajian } from "../src/lib/penggajianLama";
 
-/** Aksi server diakhiri redirect()/revalidatePath() yang melempar di luar Next — efek DB-nya sudah tersimpan. */
 async function jalankan(label: string, fn: () => Promise<void>) {
   try {
     await fn();
@@ -37,10 +34,6 @@ function formulir(isian: Record<string, string | number | object>): FormData {
 
 const rp = (n: number | string | { toString(): string }) => Number(n).toLocaleString("id-ID");
 
-/**
- * Akun contoh: Superadmin dan dua Pemilik setara (tingkat tertinggi); peran lain sesuai dummy.
- * Kata sandi = nama peran + 123. nomorTelepon wajib untuk semua peran KECUALI Guest.
- */
 export const AKUN_CONTOH = [
   { namaPengguna: "superadmin", kataSandi: "superadmin123", nama: "Andrew Steine", peran: "SUPERADMIN", nomorTelepon: "6282228555254" },
   { namaPengguna: "owner", kataSandi: "owner123", nama: "Donny Donatus", peran: "PEMILIK", nomorTelepon: "628111111111" },
@@ -87,15 +80,12 @@ async function main() {
 
   console.log(`=== Bagan Akun Standar EO/WO (${BAGAN_AKUN_STANDAR.length} akun) + pemetaan akun ===`);
   await terapkanBaganAkunStandar(db);
-  await terapkanDataFlagship(db); // jasa tiket/sponsor/booth + Pelanggan Umum
+  await terapkanDataFlagship(db);
   const akun = (kode: string) => db.akun.findUniqueOrThrow({ where: { kode } });
-  // Identitas & pajak: usaha kecil non-PKP (faktur tanpa PPN), akun PPh 23 disiapkan agar potongan pajak klien/vendor bisa dicatat
   const [ppnKeluaran, ppnMasukan, pph23Dimuka, pph23Hutang, bebanPphFinal] = await Promise.all(["2-1330", "1-1800", "1-1900", "2-1320", "5-9100"].map(akun));
   await db.pengaturanPerusahaan.create({
     data: { id: "default", nama: "D'Production Event Organizer", pkp: false, tarifPpnPersen: 11, terminHari: 14, pphFinalPersen: 0.5, wajibPersetujuan: true, akunPpnKeluaranId: ppnKeluaran.id, akunPpnMasukanId: ppnMasukan.id, akunPph23DimukaId: pph23Dimuka.id, akunPph23DipotongId: pph23Hutang.id, akunBebanPphFinalId: bebanPphFinal.id, akunHutangPphFinalId: pph23Hutang.id },
   });
-  // Mata uang: IDR sebagai mata uang fungsional (buku besar selalu rupiah) + mata uang asing yang lazim
-  // dipakai EO (sponsor/artis luar negeri). Kursnya contoh, diperbarui di Pengaturan › Mata Uang & Kurs.
   console.log("=== Mata uang & kurs (IDR fungsional, USD & SGD aktif) ===");
   const mataUangStandar = [
     { kode: "IDR", nama: "Rupiah Indonesia", simbol: "Rp", desimal: 0, fungsional: true },
@@ -105,7 +95,6 @@ async function main() {
   for (const mu of mataUangStandar) {
     await db.mataUang.upsert({ where: { kode: mu.kode }, create: mu, update: mu });
   }
-  // Tanggal kurs disimpan tengah malam UTC, sama seperti aksi catatKurs, supaya kunci uniknya konsisten
   const awalBulan = new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), 1));
   for (const [kode, kurs] of [["USD", 16250], ["SGD", 12100]] as const) {
     const mu = await db.mataUang.findUniqueOrThrow({ where: { kode } });
@@ -116,7 +105,6 @@ async function main() {
     });
     console.log(`  -> 1 ${kode} = Rp ${rp(kurs)} per ${awalBulan.toISOString().slice(0, 10)}`);
   }
-  // Selisih Kurs: penampung laba/rugi kurs saat piutang/hutang mata uang asing dinilai kembali
   const akunSelisihKurs = await akun("5-8530");
   await db.pemetaanAkun.update({ where: { id: "default" }, data: { selisihKursId: akunSelisihKurs.id } });
 
@@ -124,7 +112,6 @@ async function main() {
     ["1-1100", "1-1210", "3-1000", "5-4500", "1-2400", "1-2940", "5-9540", "5-1200", "4-1100", "4-2100"].map(akun),
   );
 
-  // Barang produksi/merchandise (persediaan) + jasa (tanpa stok, akun pendapatan/beban sendiri)
   const buatBarang = (data: Parameters<typeof db.barang.create>[0]["data"]) => db.barang.create({ data });
   const lanyard = await buatBarang({ kode: "BRG-001", nama: "Lanyard & ID Card", satuan: "pcs", hargaBeli: 9000, hargaJual: 12000, hargaMinimum: 10500, kelompokId: kelompokMerch.id, stokMinimum: 10, akunPendapatanId: pendapatanProduksi.id });
   const stiker = await buatBarang({ kode: "BRG-002", nama: "Stiker & Kupon Event", satuan: "pack", hargaBeli: 13000, hargaJual: 16000, hargaMinimum: 14500, kelompokId: kelompokMerch.id, stokMinimum: 10, akunPendapatanId: pendapatanProduksi.id });

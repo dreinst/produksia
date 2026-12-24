@@ -14,13 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model DokumenKas
- * Dokumen Kas Masuk / Kas Keluar yang melewati persetujuan.
  * 
- * Kenapa model sendiri: di Produksia keberadaan satu baris `Jurnal` BERARTI sudah masuk buku besar
- * (semua laporan membaca Jurnal tanpa filter). Draf kas karena itu tidak boleh berupa Jurnal, jadi
- * niat transaksinya disimpan di sini dulu; jurnal KM/KK baru dibuat saat dokumen DISETUJUI dan
- * ditautkan lewat `jurnalId`. Kas masuk/keluar yang dicatat tanpa alur persetujuan (pengaturan
- * `wajibPersetujuan` mati) tetap langsung menjadi Jurnal seperti sebelumnya.
  */
 export type DokumenKasModel = runtime.Types.Result.DefaultSelection<Prisma.$DokumenKasPayload>
 
@@ -3100,9 +3094,6 @@ export type $DokumenKasPayload<ExtArgs extends runtime.Types.Extensions.Internal
     proyek: Prisma.$ProyekPayload<ExtArgs> | null
     karyawan: Prisma.$KaryawanPayload<ExtArgs> | null
     jurnal: Prisma.$JurnalPayload<ExtArgs> | null
-    /**
-     * Kas Keluar yang dibagi ke beberapa proyek (tahap 3). Kosong = tidak dibagi, proyekId berlaku untuk seluruh jumlah.
-     */
     rincianProyek: Prisma.$RincianProyekDokumenKasPayload<ExtArgs>[]
     perusahaan: Prisma.$PerusahaanPayload<ExtArgs>
     diajukanOleh: Prisma.$PenggunaPayload<ExtArgs> | null
@@ -3119,29 +3110,12 @@ export type $DokumenKasPayload<ExtArgs extends runtime.Types.Extensions.Internal
     jumlah: runtime.Decimal
     keterangan: string | null
     proyekId: string | null
-    /**
-     * Kasbon: karyawan pemilik piutang bila akun lawan 1-1700 Piutang Lain-lain (wajib untuk akun itu). Kas keluar
-     * menambah kasbon, kas masuk mengurangi (pengembalian tunai). Subledger kasbon = dokumen ini dikurangi potongan
-     * kasbon di Penggajian yang disetujui.
-     */
     karyawanId: string | null
-    /**
-     * Terisi setelah disetujui: jurnal KM/KK yang dihasilkan
-     */
     jurnalId: string | null
     dibuatOleh: string
     dibuatPada: Date
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

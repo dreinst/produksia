@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Kampanye
- * Kampanye iklan Meta (HKA campaigns). Perencanaan saja, tidak menjurnal.
+ * 
  */
 export type KampanyeModel = runtime.Types.Result.DefaultSelection<Prisma.$KampanyePayload>
 
@@ -1502,9 +1502,6 @@ export type $KampanyePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     perusahaanId: string
     nama: string
     tujuan: $Enums.TujuanKampanye
-    /**
-     * Anggaran rencana, satu angka seperti HKA (tanpa pembeda harian/lifetime)
-     */
     anggaran: runtime.Decimal
     tanggalMulai: Date | null
     tanggalSelesai: Date | null

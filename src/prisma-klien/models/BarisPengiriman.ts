@@ -1009,13 +1009,7 @@ export type $BarisPengirimanPayload<ExtArgs extends runtime.Types.Extensions.Int
     barisPesananId: string
     barangId: string
     jumlah: runtime.Decimal
-    /**
-     * harga pokok rata-rata saat barang keluar (menilai akun Barang Terkirim Belum Ditagih)
-     */
     hargaPokok: runtime.Decimal
-    /**
-     * bagian dari baris ini yang sudah dikonsumsi Faktur Penjualan (HPP sudah diakui)
-     */
     jumlahDifaktur: runtime.Decimal
   }, ExtArgs["result"]["barisPengiriman"]>
   composites: {}

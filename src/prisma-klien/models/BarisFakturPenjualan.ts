@@ -1621,41 +1621,15 @@ export type $BarisFakturPenjualanPayload<ExtArgs extends runtime.Types.Extension
     jumlah: runtime.Decimal
     harga: runtime.Decimal
     subtotal: runtime.Decimal
-    /**
-     * Nilai "Barang Terkirim Belum Ditagih" yang dikonsumsi baris ini saat faktur dibuat (surat jalan
-     * mendahului faktur). Disimpan karena jurnal HPP baru dicatat saat faktur DISETUJUI, sedangkan
-     * konsumsi baris surat jalannya sudah terjadi saat draf dibuat.
-     */
     nilaiTransit: runtime.Decimal
-    /**
-     * frekuensi mode event (malam/hari/kali). Hanya mengalikan nilai uang; TIDAK PERNAH kuantitas stok, SJ, atau HPP
-     */
     frekuensi: runtime.Decimal
     satuanFrekuensi: string | null
-    /**
-     * seksi baris (mode event); baris berurutan dengan seksi sama dicetak di bawah satu judul
-     */
     bagian: string | null
     urutan: number
-    /**
-     * nama tampil; kosong = Barang.nama. Baris bebas memakai Barang sistem JASA-LAIN dengan nama di sini
-     */
     nama: string | null
-    /**
-     * satu poin per baris: "- " butir, "-- " sub-butir, **tebal** (src/lib/teksBerbutir.ts)
-     */
     deskripsi: string | null
-    /**
-     * satuan tampil; kosong = Barang.satuan
-     */
     satuan: string | null
-    /**
-     * kolom "Keterangan" proposal D'Pro
-     */
     keterangan: string | null
-    /**
-     * baris pesanan yang ditagih baris ini. Null untuk baris lama yang barangnya ganda di pesanan (cadangan per barangId)
-     */
     barisPesananId: string | null
   }, ExtArgs["result"]["barisFakturPenjualan"]>
   composites: {}

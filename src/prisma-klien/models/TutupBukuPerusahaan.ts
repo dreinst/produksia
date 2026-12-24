@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TutupBukuPerusahaan
- * Rincian tutup buku serentak (K4): satu baris per perusahaan yang punya saldo pendapatan/beban di tahun itu,
- * dengan JU-TUTUP milik perusahaan itu. TutupBuku.tahun tetap unik global (satu kunci tahun untuk semua perusahaan).
+ * 
  */
 export type TutupBukuPerusahaanModel = runtime.Types.Result.DefaultSelection<Prisma.$TutupBukuPerusahaanPayload>
 

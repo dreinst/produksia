@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model LogRekeningKaryawan
- * Riwayat perubahan dan verifikasi rekening karyawan (temuan tinjau T2 no. 4). Hanya 4 digit akhir yang disimpan.
+ * 
  */
 export type LogRekeningKaryawanModel = runtime.Types.Result.DefaultSelection<Prisma.$LogRekeningKaryawanPayload>
 
@@ -627,17 +627,11 @@ export type $LogRekeningKaryawanPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     karyawanId: string
     waktu: Date
-    /**
-     * ABSEN, FORMULIR, IMPOR, atau VERIFIKASI
-     */
     sumber: string
     penggunaId: string | null
     penggunaNama: string
     akhirLama: string | null
     akhirBaru: string | null
-    /**
-     * Bagian yang berubah, mis. "nomor rekening, atas nama"
-     */
     rincian: string | null
   }, ExtArgs["result"]["logRekeningKaryawan"]>
   composites: {}

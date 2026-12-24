@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RekapKehadiranMasuk
- * Penampung rekap kehadiran dari dproabsent (POST /api/integrasi/v1/rekap-kehadiran), satu baris per (acara, versi).
- * Petugas SDM membuat Penggajian Honor Event dari sini. Versi baru menggantikan versi lama (diganti = true) selama
- * rekap lama belum dipakai dokumen yang MENUNGGU atau DISETUJUI (selain itu 409).
+ * 
  */
 export type RekapKehadiranMasukModel = runtime.Types.Result.DefaultSelection<Prisma.$RekapKehadiranMasukPayload>
 
@@ -784,9 +782,6 @@ export type $RekapKehadiranMasukPayload<ExtArgs extends runtime.Types.Extensions
     versi: number
     diganti: boolean
     totalUpah: runtime.Decimal
-    /**
-     * sha256 isi baris (JSON berurut), untuk mengenali kiriman ulang versi yang sama
-     */
     hashIsi: string
     penggajianId: string | null
     diterimaPada: Date

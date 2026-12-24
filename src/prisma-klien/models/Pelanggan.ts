@@ -1845,19 +1845,10 @@ export type $PelangganPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     nama: string
     alamat: string | null
     telepon: string | null
-    /**
-     * Nama orang yang dihubungi (konversi lead, cetak dokumen). Kolom bersama CRM (D4) dan dokumen penjualan (D2).
-     */
     namaKontak: string | null
-    /**
-     * Email kontak pelanggan. Kolom bersama CRM (D4) dan dokumen penjualan (D2).
-     */
     email: string | null
     npwp: string | null
     penjualId: string | null
-    /**
-     * Mata uang transaksi bawaan pelanggan (kosong = IDR / mata uang fungsional)
-     */
     mataUangId: string | null
     dibuatPada: Date
   }, ExtArgs["result"]["pelanggan"]>

@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PenyatuanPemasok
- * Keadaan sebelum tiap penyatuan pemasok, dipakai skrip/satukan-pemasok.ts --batal. `isi` bisa memuat NET, jadi tidak
- * boleh dibaca halaman mana pun.
+ * 
  */
 export type PenyatuanPemasokModel = runtime.Types.Result.DefaultSelection<Prisma.$PenyatuanPemasokPayload>
 

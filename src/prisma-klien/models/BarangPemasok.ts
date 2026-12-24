@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BarangPemasok
- * Barang atau jasa yang pernah diambil dari satu pemasok menurut RAB (src/lib/barangPemasok.ts). NET hanya untuk
- * Superadmin dan Pemilik. Satu baris RAB dengan beberapa vendor menjadi beberapa baris bertanda `bersama`.
+ * 
  */
 export type BarangPemasokModel = runtime.Types.Result.DefaultSelection<Prisma.$BarangPemasokPayload>
 
@@ -1300,17 +1299,8 @@ export type $BarangPemasokPayload<ExtArgs extends runtime.Types.Extensions.Inter
     proyekId: string | null
     barisAnggaranId: string | null
     kunciSumber: string
-    /**
-     * Nama vendor persis seperti di RAB
-     */
     tertulisDiRab: string | null
-    /**
-     * NET satu baris RAB untuk beberapa vendor sekaligus: jangan dijumlahkan per vendor
-     */
     bersama: boolean
-    /**
-     * Sumbernya belum dipastikan, jadi harganya bukan acuan
-     */
     perluDicek: boolean
     diimporPada: Date
   }, ExtArgs["result"]["barangPemasok"]>

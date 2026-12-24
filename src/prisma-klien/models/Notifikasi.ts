@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Notifikasi
- * Notifikasi dalam aplikasi milik satu pengguna (lintas perusahaan, seperti HKA). Teks disimpan jadi (bahasa Indonesia).
- * perusahaanId = perusahaan data yang dirujuk; dipakai untuk mengganti lingkup aktif saat diklik (null = tidak perlu).
- * kunci = pencegah ganda untuk pengingat otomatis (mis. "jatuh-tempo:faktur:<id>"); null untuk notifikasi biasa.
+ * 
  */
 export type NotifikasiModel = runtime.Types.Result.DefaultSelection<Prisma.$NotifikasiPayload>
 
@@ -863,9 +861,6 @@ export type $NotifikasiPayload<ExtArgs extends runtime.Types.Extensions.Internal
     jenis: $Enums.JenisNotifikasi
     judul: string
     isi: string | null
-    /**
-     * Path internal Produksia (diawali "/", bukan "//"); dijaga CHECK di migrasi
-     */
     tautan: string | null
     kunci: string | null
     dibaca: boolean

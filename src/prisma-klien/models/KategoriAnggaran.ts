@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KategoriAnggaran
- * Kategori anggaran proyek (HKA CATEGORIES + kategori buatan pengguna/impor). Global untuk semua
- * perusahaan karena bagan akun dan pemetaannya bersama (K2). Realisasi per kategori dibaca dari jurnal
- * bertanda proyek lewat AkunKategoriAnggaran.
+ * 
  */
 export type KategoriAnggaranModel = runtime.Types.Result.DefaultSelection<Prisma.$KategoriAnggaranPayload>
 
@@ -729,21 +727,9 @@ export type $KategoriAnggaranPayload<ExtArgs extends runtime.Types.Extensions.In
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * Nama tampil, spasi dirapikan, 1-60 karakter
-     */
     nama: string
-    /**
-     * nama huruf kecil dengan spasi tunggal: kunci unik tanpa beda huruf besar (pengganti _canon HKA)
-     */
     namaKunci: string
-    /**
-     * Urutan tampil; kategori bawaan 10, 20, ... 90, buatan pengguna/impor 1000
-     */
     urutan: number
-    /**
-     * true untuk 9 kategori bawaan HKA (boleh diganti nama, tidak boleh dihapus selama dipakai)
-     */
     bawaan: boolean
     dibuatPada: Date
   }, ExtArgs["result"]["kategoriAnggaran"]>

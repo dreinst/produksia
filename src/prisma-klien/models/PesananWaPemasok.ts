@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PesananWaPemasok
- * Pesanan ke vendor dari WhatsApp (skrip/impor-pesanan-wa.ts). Berasal dari chat pribadi, jadi hanya untuk Superadmin dan
- * Pemilik (hak grade-event.kelola). Semua baris satu `chat` dalam satu `periode` diganti sekaligus tiap impor.
+ * 
  */
 export type PesananWaPemasokModel = runtime.Types.Result.DefaultSelection<Prisma.$PesananWaPemasokPayload>
 
@@ -810,14 +809,8 @@ export type $PesananWaPemasokPayload<ExtArgs extends runtime.Types.Extensions.In
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     periode: string
-    /**
-     * Hash chat dari bot, bukan nomor telepon
-     */
     chat: string
     urutan: number
-    /**
-     * Nama resmi vendor, atau nama kontak bila diSheet = false
-     */
     vendor: string
     diSheet: boolean
     pemasokId: string | null

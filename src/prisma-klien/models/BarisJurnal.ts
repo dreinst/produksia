@@ -1342,22 +1342,10 @@ export type $BarisJurnalPayload<ExtArgs extends runtime.Types.Extensions.Interna
     debit: runtime.Decimal
     kredit: runtime.Decimal
     keterangan: string | null
-    /**
-     * Rekonsiliasi kas/bank: kapan baris ini dicocokkan dengan mutasi rekening
-     */
     rekonsiliasiPada: Date | null
-    /**
-     * Jejak mata uang asal (informasional). Buku besar SELALU dalam IDR (mata uang fungsional);
-     * tiga kolom ini hanya menyimpan nilai dokumen dalam mata uang transaksinya agar bisa ditelusuri.
-     */
     mataUangAsliId: string | null
     kursAsli: runtime.Decimal | null
     nilaiAsli: runtime.Decimal | null
-    /**
-     * Dimensi proyek per baris (tahap 3, KEBIJAKAN-AKUNTANSI.md "Dimensi proyek"). Bawaannya proyek kepala jurnal;
-     * baris boleh menimpanya. Semua laporan proyek membaca kolom ini. Proyek wajib milik perusahaan jurnal, dijaga di
-     * kode (pastikanProyekMilik) dan di DB (trigger migrasi 20261203090000_baris_jurnal_proyek).
-     */
     proyekId: string | null
   }, ExtArgs["result"]["barisJurnal"]>
   composites: {}

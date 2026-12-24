@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RiwayatHargaItemBiaya
- * Riwayat harga item Katalog Biaya: tiap perubahan harga (langsung oleh Pemilik, lewat pengajuan yang disetujui, atau
- * impor) beserta pelaku dan pengajuannya. Pengguna disimpan tanpa FK seperti LogAktivitas.
+ * 
  */
 export type RiwayatHargaItemBiayaModel = runtime.Types.Result.DefaultSelection<Prisma.$RiwayatHargaItemBiayaPayload>
 
@@ -820,16 +819,10 @@ export type $RiwayatHargaItemBiayaPayload<ExtArgs extends runtime.Types.Extensio
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     itemBiayaId: string
-    /**
-     * null = harga pertama (item baru atau impor)
-     */
     hargaLama: runtime.Decimal | null
     hargaBaru: runtime.Decimal
     penggunaId: string | null
     penggunaNama: string
-    /**
-     * Pengajuan yang menghasilkan perubahan ini (null = langsung atau impor)
-     */
     pengajuanId: string | null
     keterangan: string | null
     waktu: Date

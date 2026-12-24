@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PembayaranMitra
- * Pembayaran ke Mitra (BYM): MODAL = pengembalian talangan (Dr Hutang Mitra Proyek / Cr Kas),
- * LABA = bagi laba (Dr Bagi Hasil Mitra Proyek / Cr Kas). Jurnal JU-BYM bertanda proyek.
- * Ikut alur persetujuan (BERKAS "pembayaranMitra").
+ * 
  */
 export type PembayaranMitraModel = runtime.Types.Result.DefaultSelection<Prisma.$PembayaranMitraPayload>
 
@@ -2893,30 +2891,15 @@ export type $PembayaranMitraPayload<ExtArgs extends runtime.Types.Extensions.Int
     perusahaanId: string
     proyekId: string
     mitraId: string
-    /**
-     * Bawaan LABA mengikuti HKA (kind = profit); formulir memilih MODAL bila masih ada modal terutang
-     */
     jenis: $Enums.JenisPembayaranMitra
     jumlah: runtime.Decimal
-    /**
-     * Akun kas/bank sumber pembayaran (kasBank, rinci, milik perusahaan dokumen atau bersama)
-     */
     akunKasId: string
-    /**
-     * Catatan/referensi transfer ≤1000
-     */
     catatan: string | null
     jurnalId: string | null
     dicatatOlehId: string | null
     dicatatOlehNama: string
     dibuatPada: Date
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

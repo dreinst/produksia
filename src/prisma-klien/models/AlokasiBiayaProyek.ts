@@ -14,10 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AlokasiBiayaProyek
- * Alokasi Biaya Proyek (tahap 3, maker-checker): satu jurnal memindahkan biaya yang tercatat tanpa proyek ke beberapa
- * proyek dengan nominal per proyek. Jurnal saat disetujui (JU-ALB): Dr akun beban dengan proyek tiap baris, Cr akun
- * beban yang sama tanpa proyek. Laba rugi perusahaan tidak berubah, hanya dimensi proyeknya. Jumlah dibatasi saldo
- * akun itu yang belum berproyek di tahun yang sama (src/lib/alokasiBiaya.ts). Hak memakai hak Jurnal Umum.
+ * 
  */
 export type AlokasiBiayaProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$AlokasiBiayaProyekPayload>
 
@@ -2504,9 +2501,6 @@ export type $AlokasiBiayaProyekPayload<ExtArgs extends runtime.Types.Extensions.
     perusahaanId: string
     tanggal: Date
     akunBebanId: string
-    /**
-     * Total semua baris
-     */
     jumlah: runtime.Decimal
     keterangan: string | null
     jurnalId: string | null
@@ -2521,9 +2515,6 @@ export type $AlokasiBiayaProyekPayload<ExtArgs extends runtime.Types.Extensions.
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Pembatalan dokumen yang sudah disetujui: jurnal pembalik bertanggal sama, dokumen tetap sebagai jejak
-     */
     dibatalkanPada: Date | null
     dibatalkanOlehNama: string | null
     jurnalPembalikId: string | null

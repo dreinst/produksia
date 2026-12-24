@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SumberLead
- * Daftar pilihan sumber lead per perusahaan. Lead menyimpan NAMA sumber (teks), jadi menghapus sumber tidak mengubah lead lama.
+ * 
  */
 export type SumberLeadModel = runtime.Types.Result.DefaultSelection<Prisma.$SumberLeadPayload>
 

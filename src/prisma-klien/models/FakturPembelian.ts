@@ -4002,31 +4002,14 @@ export type $FakturPembelianPayload<ExtArgs extends runtime.Types.Extensions.Int
     dpp: runtime.Decimal
     ppnPersen: runtime.Decimal
     ppn: runtime.Decimal
-    /**
-     * Mata uang transaksi (kosong = IDR), kurs snapshot ke IDR, dan nilai total dalam mata uang itu
-     */
     mataUangId: string | null
     kurs: runtime.Decimal
     nilaiAsli: runtime.Decimal | null
-    /**
-     * Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`).
-     * Diisi penilaian kembali (src/lib/selisihKurs.ts) supaya penilaian berikutnya hanya mencatat
-     * selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
-     */
     kursRevaluasi: runtime.Decimal | null
     revaluasiPada: Date | null
     jurnalId: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null

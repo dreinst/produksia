@@ -701,9 +701,6 @@ export type $BarisRekapKehadiranPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     rekapId: string
     absenUserId: number
-    /**
-     * CREW atau KAPTEN (teks dari absen)
-     */
     peran: string
     menitDibayar: number
     menitLembur: number

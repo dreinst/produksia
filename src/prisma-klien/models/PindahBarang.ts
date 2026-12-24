@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PindahBarang
- * Pindah barang antar gudang: stok fisik berpindah, nilai persediaan tetap (tanpa jurnal)
+ * 
  */
 export type PindahBarangModel = runtime.Types.Result.DefaultSelection<Prisma.$PindahBarangPayload>
 
@@ -1963,13 +1963,7 @@ export type $PindahBarangPayload<ExtArgs extends runtime.Types.Extensions.Intern
     gudangTujuanId: string
     keterangan: string | null
     dibuatPada: Date
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

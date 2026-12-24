@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RiwayatPersetujuanKonten
- * Riwayat persetujuan konten (HKA social_approvals), hanya ditambah.
+ * 
  */
 export type RiwayatPersetujuanKontenModel = runtime.Types.Result.DefaultSelection<Prisma.$RiwayatPersetujuanKontenPayload>
 
@@ -565,13 +565,7 @@ export type $RiwayatPersetujuanKontenPayload<ExtArgs extends runtime.Types.Exten
     id: string
     kontenId: string
     aksi: $Enums.AksiRiwayatKonten
-    /**
-     * Catatan pengaju (DIAJUKAN) atau masukan penyetuju (DISETUJUI/DITOLAK)
-     */
     masukan: string | null
-    /**
-     * Tanpa relasi Prisma (pola LogAktivitas): riwayat tetap utuh bila pengguna dihapus
-     */
     penggunaId: string | null
     penggunaNama: string
     dibuatPada: Date

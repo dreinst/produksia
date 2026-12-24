@@ -3613,21 +3613,12 @@ export type $UangMukaPelangganPayload<ExtArgs extends runtime.Types.Extensions.I
     pelangganId: string
     pesananId: string
     akunId: string
-    /**
-     * DP yang diterima; jumlahDipakai = bagian yang sudah mengurangi faktur
-     */
     jumlah: runtime.Decimal
     jumlahDipakai: runtime.Decimal
     metodeBayar: string
     keterangan: string | null
     jurnalId: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -3636,9 +3627,6 @@ export type $UangMukaPelangganPayload<ExtArgs extends runtime.Types.Extensions.I
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * butir rencana termin yang dibayar (opsional); hanya tautan, jurnal UM tidak berubah
-     */
     rencanaTerminId: string | null
     nomorCetak: string | null
     judulCetak: string | null

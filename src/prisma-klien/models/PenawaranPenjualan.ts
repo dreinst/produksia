@@ -6157,13 +6157,7 @@ export type $PenawaranPenjualanPayload<ExtArgs extends runtime.Types.Extensions.
     status: $Enums.StatusDokumen
     proyekId: string | null
     total: runtime.Decimal
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -6176,32 +6170,14 @@ export type $PenawaranPenjualanPayload<ExtArgs extends runtime.Types.Extensions.
     tampilanEvent: $Enums.TampilanEvent
     namaEvent: string | null
     venue: string | null
-    /**
-     * teks tampilan bebas, mis. "27-30 Agustus 2026"; kosong = rentang tanggal proyek saat dicetak
-     */
     tanggalEvent: string | null
     jenisDiskon: $Enums.JenisNilai
-    /**
-     * isian pengguna: rupiah (NOMINAL) atau persen (PERSEN)
-     */
     nilaiDiskon: runtime.Decimal
-    /**
-     * hasil hitung (rupiah)
-     */
     diskon: runtime.Decimal
     jenisFee: $Enums.JenisNilai
     nilaiFee: runtime.Decimal
-    /**
-     * management fee hasil hitung (rupiah); total = Σ nilai baris − diskon + fee (tanpa PPN, sama seperti sebelumnya)
-     */
     fee: runtime.Decimal
-    /**
-     * tarif PPN untuk tampilan dan nilai termin termasuk PPN (0 bila non-PKP); tidak masuk total
-     */
     ppnPersen: runtime.Decimal
-    /**
-     * ADD ON proposal D'Pro: informatif, TIDAK masuk total, termin, DP, maupun jurnal
-     */
     nilaiAddOn: runtime.Decimal | null
     keteranganAddOn: string | null
     judulCetak: string | null
@@ -6215,18 +6191,12 @@ export type $PenawaranPenjualanPayload<ExtArgs extends runtime.Types.Extensions.
     catatanKanan: string | null
     syaratPembayaran: string | null
     infoBank: string | null
-    /**
-     * nama/kontak/alamat tujuan di cetakan; kosong = data induk pelanggan saat dicetak
-     */
     kepada: string | null
     kepadaUp: string | null
     kepadaAlamat: string | null
     kepadaTelepon: string | null
     kepadaEmail: string | null
     kopSuratId: string | null
-    /**
-     * Lead CRM asal penawaran (opsional). Lead hanya diarsipkan, jadi SetNull hanya terjadi saat reset/uji.
-     */
     leadId: string | null
     statusKomersial: $Enums.StatusKomersial
     statusKomersialPada: Date | null

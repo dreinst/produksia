@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PphFinalBulanan
- * PPh Final UMKM per bulan: omzet (DPP faktur − retur) × tarif, dijurnal Dr Beban PPh Final / Cr Hutang PPh Final
+ * 
  */
 export type PphFinalBulananModel = runtime.Types.Result.DefaultSelection<Prisma.$PphFinalBulananPayload>
 
@@ -1607,18 +1607,12 @@ export type $PphFinalBulananPayload<ExtArgs extends runtime.Types.Extensions.Int
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * "YYYY-MM"; unik per perusahaan (PPh Final dihitung per wajib pajak), lihat @@unique di bawah
-     */
     periode: string
     omzet: runtime.Decimal
     tarifPersen: runtime.Decimal
     jumlah: runtime.Decimal
     jurnalId: string | null
     dibuatPada: Date
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -1627,9 +1621,6 @@ export type $PphFinalBulananPayload<ExtArgs extends runtime.Types.Extensions.Int
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
   }, ExtArgs["result"]["pphFinalBulanan"]>
   composites: {}

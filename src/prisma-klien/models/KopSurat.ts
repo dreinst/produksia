@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model KopSurat
- * Kop surat milik satu perusahaan: gaya, warna, tata letak, aset gambar, dan penimpa identitas cetak.
- * Kolom identitas kosong = kolom bernama sama di Perusahaan (D1). Hapus lunak: dokumen lama boleh tetap
- * menunjuknya, tetapi saat dicetak kop terhapus diganti kop bawaan perusahaan (src/lib/cetak/kop.ts).
+ * 
  */
 export type KopSuratModel = runtime.Types.Result.DefaultSelection<Prisma.$KopSuratPayload>
 
@@ -3444,61 +3442,19 @@ export type $KopSuratPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     perusahaanId: string
-    /**
-     * 1-80 karakter; unik tanpa beda huruf besar di antara kop belum terhapus milik perusahaan yang sama (dicek aplikasi)
-     */
     nama: string
-    /**
-     * Satu kop bawaan per perusahaan, dijaga aksi kop dalam satu transaksi (bukan indeks parsial, lihat D3 §2.4)
-     */
     bawaan: boolean
-    /**
-     * null = kop generik HKA (tanpa aset bawaan repo); selain itu folder aset bawaan + parameter kwitansi entitas
-     */
     gayaEntitas: $Enums.GayaEntitas | null
-    /**
-     * Tata letak untuk jenis dokumen yang tidak punya baris TemplateCetak; hanya nilai HKA_*
-     */
     tataLetakUmum: $Enums.TataLetakCetak
-    /**
-     * ≤60, judul merek di kepala tengah/minimal (HKA brand_title); kosong = nama perusahaan
-     */
     judulMerek: string | null
-    /**
-     * ≤120, tagline kepala (HKA header_text)
-     */
     teksKepala: string | null
-    /**
-     * ≤60
-     */
     facebook: string | null
-    /**
-     * ≤200, teks putih di pita gelombang bermerek/surat (maks 3 baris × 45 karakter tercetak)
-     */
     alamatKaki: string | null
-    /**
-     * ≤150, kaki tengah tata letak standar/minimal
-     */
     teksKaki: string | null
-    /**
-     * ≤20, nama bank singkat untuk kwitansi dan Nb. proposal, mis. "BCA"; kosong = namaBank
-     */
     singkatanBank: string | null
-    /**
-     * ≤120, baris di atas tabel rekening bermerek (HKA bank_note)
-     */
     catatanBank: string | null
-    /**
-     * ≤120; kosong saat simpan dikembalikan ke "Hormat kami,"
-     */
     teksSalam: string
-    /**
-     * ≤80, kontak "Nb." proposal D'Pro; kosong = penandaTangan
-     */
     namaKontak: string | null
-    /**
-     * ≤40; kosong = telepon
-     */
     teleponKontak: string | null
     namaLegal: string | null
     alamat: string | null
@@ -3514,33 +3470,12 @@ export type $KopSuratPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     atasNamaRekening: string | null
     penandaTangan: string | null
     jabatanPenandaTangan: string | null
-    /**
-     * HKA: kepala tabel, garis, gelombang. D'Pro: merah kepala tabel
-     */
     warnaAksen: string
-    /**
-     * HKA: judul bermerek. D'Pro: navy label, garis tabel, Grand Total
-     */
     warnaUtama: string
-    /**
-     * D'Pro: biru baris Total / TOTAL BIAYA LANGSUNG
-     */
     warnaSekunder: string
-    /**
-     * D'Pro: latar Management Fee / DISCOUNT / ADD ON
-     */
     warnaLembut: string
-    /**
-     * Teks isi
-     */
     warnaTinta: string
-    /**
-     * Hanya tata letak HKA_STANDAR (sama seperti HKA show_logo)
-     */
     tampilLogo: boolean
-    /**
-     * Logo pudar 22% di tengah halaman (tata letak HKA_*)
-     */
     tampilWatermark: boolean
     dibuatPada: Date
     diubahPada: Date

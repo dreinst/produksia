@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PengaturanDokumenPenjualan
- * Bawaan dokumen penjualan per perusahaan (isian awal formulir). Tidak ada baris = konstanta bawaan di src/lib/dokumenPenjualan.ts
- * (daftar seksi HKA dan teks pembuka/penutup proposal D'Pro).
+ * 
  */
 export type PengaturanDokumenPenjualanModel = runtime.Types.Result.DefaultSelection<Prisma.$PengaturanDokumenPenjualanPayload>
 
@@ -546,18 +545,9 @@ export type $PengaturanDokumenPenjualanPayload<ExtArgs extends runtime.Types.Ext
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     perusahaanId: string
-    /**
-     * isian awal syarat pembayaran (≤ 3000)
-     */
     syaratPembayaran: string | null
     tampilanEvent: $Enums.TampilanEvent
-    /**
-     * pilihan seksi baris (≤ 60 butir, tiap ≤ 60 karakter, unik tanpa beda huruf besar)
-     */
     daftarSeksi: string[]
-    /**
-     * isian awal paragraf pembuka/penutup penawaran (≤ 3000)
-     */
     teksPembukaPenawaran: string | null
     teksPenutupPenawaran: string | null
     diubahPada: Date

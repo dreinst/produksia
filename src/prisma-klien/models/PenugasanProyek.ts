@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PenugasanProyek
- * Penugasan karyawan (crew atau staf) ke proyek: M:N Karyawan dan Proyek. Karyawan perusahaan utama boleh ditugaskan
- * ke proyek perusahaan lain; biayanya ditagih antar perusahaan. Honor di sini rencana, bukan jurnal.
+ * 
  */
 export type PenugasanProyekModel = runtime.Types.Result.DefaultSelection<Prisma.$PenugasanProyekPayload>
 
@@ -869,15 +868,9 @@ export type $PenugasanProyekPayload<ExtArgs extends runtime.Types.Extensions.Int
     id: string
     karyawanId: string
     proyekId: string
-    /**
-     * Peran di proyek ini, mis. Crew, Kapten, Operator Sound (1-60 karakter)
-     */
     peran: string
     mulai: Date | null
     selesai: Date | null
-    /**
-     * Honor yang disepakati untuk penugasan ini (rupiah); kosong = mengikuti tarif
-     */
     honor: runtime.Decimal | null
     catatan: string | null
     dibuatPada: Date

@@ -1733,10 +1733,6 @@ export type $GudangPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     kode: string
     nama: string
     alamat: string | null
-    /**
-     * Pemilik gudang (opsional). null = gudang fisik bersama, boleh menyimpan barang milik beberapa perusahaan.
-     * Terisi = hanya dokumen perusahaan itu. Kepemilikan stok ditentukan Barang.perusahaanId, bukan gudang.
-     */
     perusahaanId: string | null
   }, ExtArgs["result"]["gudang"]>
   composites: {}

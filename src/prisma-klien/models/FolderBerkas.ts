@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model FolderBerkas
- * Folder logis berkas (pengganti subfolder Drive HKA). Global untuk semua perusahaan.
- * Folder sistem dibuat migrasi dan tidak bisa dihapus/diganti kode; folder buatan boleh ditambah Superadmin/Pemilik.
- * terbatas = file_restrictions HKA: hanya peran di peranBoleh + pemegang berkas.akses-penuh yang bisa melihat isinya.
+ * 
  */
 export type FolderBerkasModel = runtime.Types.Result.DefaultSelection<Prisma.$FolderBerkasPayload>
 

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Konten
- * Konten media sosial (HKA social_posts). Milik satu perusahaan; hapus = arsip lunak.
+ * 
  */
 export type KontenModel = runtime.Types.Result.DefaultSelection<Prisma.$KontenPayload>
 
@@ -2463,36 +2463,18 @@ export type $KontenPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     perusahaanId: string
     judul: string
     platform: $Enums.PlatformKonten
-    /**
-     * Teks bebas; pilihan formulir dari PengaturanPemasaran.jenisKonten
-     */
     jenisKonten: string | null
-    /**
-     * Teks bebas; pilihan formulir dari PengaturanPemasaran.pilarKonten
-     */
     pilar: string | null
     caption: string | null
     cta: string | null
-    /**
-     * Satu string, mis. "#dpro #event" (seperti HKA)
-     */
     tagar: string | null
-    /**
-     * Tanggal terbit, disimpan pukul 12.00 waktu server seperti tanggal dokumen lain; null = belum dijadwalkan
-     */
     tanggalTerbit: Date | null
-    /**
-     * "HH:MM" dibaca dalam ZONA_WAKTU; hanya boleh diisi bila tanggalTerbit diisi
-     */
     jamTerbit: string | null
     status: $Enums.StatusKonten
     statusPersetujuan: $Enums.StatusPersetujuanKonten
     smmId: string | null
     desainerId: string | null
     proyekId: string | null
-    /**
-     * Satu-satunya sumber brief untuk desainer; tugas desain membacanya langsung (tidak disalin)
-     */
     briefDesain: string | null
     catatan: string | null
     dibuatOlehId: string | null

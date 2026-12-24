@@ -66746,15 +66746,9 @@ export type $PenggunaPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     karyawan: Prisma.$KaryawanPayload<ExtArgs>[]
     aksesPerusahaan: Prisma.$AksesPerusahaanPayload<ExtArgs>[]
-    /**
-     * Foto profil (opsional); satu-satunya bidang profil yang boleh diubah sendiri oleh peran non-Superadmin/Pemilik
-     */
     fotoProfil: Prisma.$FotoPayload<ExtArgs> | null
     sesi: Prisma.$SesiPayload<ExtArgs>[]
     permintaanAturUlang: Prisma.$PermintaanAturUlangPayload<ExtArgs>[]
-    /**
-     * Relasi balik alur persetujuan: siapa mengajukan / menyetujui / menolak tiap jenis dokumen
-     */
     ajukanPenawaranPenjualan: Prisma.$PenawaranPenjualanPayload<ExtArgs>[]
     setujuiPenawaranPenjualan: Prisma.$PenawaranPenjualanPayload<ExtArgs>[]
     tolakPenawaranPenjualan: Prisma.$PenawaranPenjualanPayload<ExtArgs>[]
@@ -66870,24 +66864,13 @@ export type $PenggunaPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * Identitas masuk (huruf kecil, unik); email hanya kontak opsional
-     */
     namaPengguna: string
     email: string | null
-    /**
-     * Wajib untuk semua peran KECUALI GUEST (lihat pastikanNomorTelepon di src/lib/aksi/pengguna.ts).
-     * Format 62... tanpa plus, dipakai untuk kirim template WhatsApp saat peminjaman/kerusakan menunggu konfirmasi.
-     */
     nomorTelepon: string | null
     nama: string
     kataSandiHash: string
     peran: $Enums.PeranPengguna
     aktif: boolean
-    /**
-     * Peran tambahan (HKA: banyak peran per pengguna). Hanya SOSMED, IKLAN, DESAINER (dijaga src/lib/aksi/pengguna.ts).
-     * Hak efektif = gabungan peran utama dan tambahan. Logika lama yang membaca `peran` tetap memakai peran utama.
-     */
     peranTambahan: $Enums.PeranPengguna[]
     dibuatPada: Date
   }, ExtArgs["result"]["pengguna"]>

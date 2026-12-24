@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AsetKopSurat
- * Gambar unggahan untuk satu slot kop. Isi biner ada di Berkas/IsiBerkas (D7, jenisEntitas "kop-surat",
- * folder KOP, hak lihat = pengaturan.tulis). Slot tanpa baris ini memakai aset bawaan repo menurut
- * KopSurat.gayaEntitas (kecuali TANDA_TANGAN dan STEMPEL).
+ * 
  */
 export type AsetKopSuratModel = runtime.Types.Result.DefaultSelection<Prisma.$AsetKopSuratPayload>
 
@@ -722,9 +720,6 @@ export type $AsetKopSuratPayload<ExtArgs extends runtime.Types.Extensions.Intern
     kopSuratId: string
     jenis: $Enums.JenisAsetKop
     berkasId: string
-    /**
-     * Dimensi asli (dibaca periksaGambar saat unggah), untuk menjaga rasio dan validasi
-     */
     lebarPx: number
     tinggiPx: number
     dibuatPada: Date

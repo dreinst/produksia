@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TindakLanjut
- * Pengingat tindak lanjut; boleh tanpa lead (pengingat umum). Bila ada lead, perusahaanId = perusahaan lead.
+ * 
  */
 export type TindakLanjutModel = runtime.Types.Result.DefaultSelection<Prisma.$TindakLanjutPayload>
 
@@ -1320,9 +1320,6 @@ export type $TindakLanjutPayload<ExtArgs extends runtime.Types.Extensions.Intern
     catatan: string | null
     status: $Enums.StatusTindakLanjut
     ditugaskanKeId: string | null
-    /**
-     * Waktu notifikasi jatuh tempo dikirim; null = belum. Dikosongkan lagi bila jatuh tempo diubah.
-     */
     diingatkanPada: Date | null
     selesaiPada: Date | null
     dibuatOlehId: string | null

@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ContohRab
- * RAB acara lama baris per baris (src/lib/tabelRab.ts), titik awal rancangan berbentuk tabel. `isi` memuat NET dan harga
- * jual lama, dan `tanda` serta `barangBerNet` memuat keterangan harga, jadi ketiganya hanya untuk pemegang
- * grade-event.kelola. Dimuat dari berkas di luar repo lewat skrip/impor-contoh-rab.ts.
+ * 
  */
 export type ContohRabModel = runtime.Types.Result.DefaultSelection<Prisma.$ContohRabPayload>
 
@@ -895,18 +893,12 @@ export type $ContohRabPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     kunci: string
     jenis: string
     nama: string
-    /**
-     * Teks YYYY-MM atau YYYY-MM-DD, karena tidak semua RAB lama mencatat harinya
-     */
     tanggal: string | null
     peserta: number | null
     hari: number | null
     titik: number | null
     jumlahBarang: number
     barangBerNet: number
-    /**
-     * Sumbernya belum pasti: tetap bisa dipilih, tetapi tidak pernah menjadi pilihan awal
-     */
     ditahan: boolean
     tanda: string | null
     urut: number

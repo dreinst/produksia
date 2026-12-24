@@ -9095,22 +9095,8 @@ export type $JurnalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     tanggal: Date
     keterangan: string | null
     sumber: $Enums.SumberJurnal
-    /**
-     * Proyek kepala jurnal, dipertahankan selama transisi ke dimensi per baris (BarisJurnal.proyekId). Terisi hanya bila
-     * SEMUA baris memakai proyek yang sama; jurnal yang barisnya campur atau tanpa proyek berkepala null. Laporan proyek
-     * tidak membaca kolom ini lagi.
-     */
     proyekId: string | null
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts.
-     * Untuk Jurnal bawaannya DISETUJUI karena berlaku aturan tetap: ADANYA satu baris Jurnal berarti
-     * transaksinya SUDAH masuk buku besar (semua laporan membaca Jurnal tanpa menyaring status).
-     * Draf yang belum dibukukan disimpan di dokumen sumbernya (mis. DokumenKas), bukan sebagai Jurnal.
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
     diajukanOlehId: string | null
     diajukanPada: Date | null

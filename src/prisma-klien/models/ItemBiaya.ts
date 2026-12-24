@@ -14,11 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ItemBiaya
- * Katalog Biaya: item biaya baku beserta satuan dan harga paten (src/lib/katalogBiaya.ts). Global untuk semua
- * perusahaan seperti KategoriAnggaran, dan berdiri sendiri: dipakai Baris Anggaran proyek sekarang, nanti Kas Keluar
- * atau kasbon. Pemakai menyimpan salinan nama, satuan, dan harga saat item dipilih, jadi perubahan harga di sini tidak
- * mengubah baris lama. Harga diubah langsung oleh Pemilik/Superadmin, peran lain lewat PengajuanPerubahan
- * HARGA_ITEM_BIAYA. Kategori lewat tabel hubung KategoriItemBiaya (satu item boleh di beberapa kategori).
+ * 
  */
 export type ItemBiayaModel = runtime.Types.Result.DefaultSelection<Prisma.$ItemBiayaPayload>
 
@@ -1105,34 +1101,13 @@ export type $ItemBiayaPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    /**
-     * Nama tampil, spasi dirapikan, 1-150 karakter
-     */
     nama: string
-    /**
-     * nama huruf kecil dengan spasi tunggal: kunci unik tanpa beda huruf besar (sama dengan KategoriAnggaran)
-     */
     namaKunci: string
-    /**
-     * Satuan baku (pcs, unit, paket, hari, orang, ...), 1-20 karakter
-     */
     satuan: string
-    /**
-     * Harga satuan baku tanpa PPN, rupiah, tidak negatif
-     */
     harga: runtime.Decimal
-    /**
-     * false = tidak muncul di pilihan baru (baris lama yang memakainya tetap)
-     */
     aktif: boolean
     status: $Enums.StatusItemBiaya
-    /**
-     * Catatan asal harga (mis. hasil impor kwitansi), ≤500
-     */
     catatan: string | null
-    /**
-     * Pembuat, tanpa FK seperti RiwayatHargaBarang
-     */
     dibuatOlehId: string | null
     dibuatOleh: string | null
     dibuatPada: Date

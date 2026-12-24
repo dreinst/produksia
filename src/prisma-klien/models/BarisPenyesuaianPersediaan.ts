@@ -711,9 +711,6 @@ export type $BarisPenyesuaianPersediaanPayload<ExtArgs extends runtime.Types.Ext
     barangId: string
     jumlahSebelum: runtime.Decimal
     jumlahSesudah: runtime.Decimal
-    /**
-     * Harga pokok satuan yang dipakai menilai selisih
-     */
     hargaSatuan: runtime.Decimal
   }, ExtArgs["result"]["barisPenyesuaianPersediaan"]>
   composites: {}

@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model GradeEvent
- * Grade event A sampai D beserta margin yang dicari, dihitung dari harga jual (src/lib/gradeEvent.ts). Satu baris per
- * grade, diisi migrasi 20261214090000_grade_event (20/15/10/5) dan hanya diubah Superadmin/Pemilik (hak
- * grade-event.kelola). CHECK di migrasi: kode A sampai D, margin 0 sampai kurang dari 100.
+ * 
  */
 export type GradeEventModel = runtime.Types.Result.DefaultSelection<Prisma.$GradeEventPayload>
 
@@ -602,9 +600,6 @@ export type $GradeEventPayload<ExtArgs extends runtime.Types.Extensions.Internal
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     kode: string
     margin: runtime.Decimal
-    /**
-     * Pengubah terakhir (tanpa FK, seperti log aktivitas); null = nilai awal dari migrasi
-     */
     diubahOlehId: string | null
     diubahOlehNama: string | null
     diubahPada: Date

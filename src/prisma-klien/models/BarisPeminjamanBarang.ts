@@ -716,15 +716,7 @@ export type $BarisPeminjamanBarangPayload<ExtArgs extends runtime.Types.Extensio
     peminjamanId: string
     barangId: string
     jumlah: runtime.Decimal
-    /**
-     * Akumulasi yang sudah kembali dan stoknya sudah ditambah balik (boleh bertahap);
-     * CHECK DB: jumlahKembali <= jumlah
-     */
     jumlahKembali: runtime.Decimal
-    /**
-     * Diisi Kru lewat "ajukan kembali" (belum menyentuh stok); Gudang mengonfirmasi lalu jumlahKembali
-     * disamakan ke nilai ini dan StokBarang ditambah selisihnya. CHECK DB: jumlahDiajukanKembali <= jumlah
-     */
     jumlahDiajukanKembali: runtime.Decimal
   }, ExtArgs["result"]["barisPeminjamanBarang"]>
   composites: {}

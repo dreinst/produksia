@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Sesi
- * Sesi login berbasis basis data: cookie hanya menyimpan token acak, yang disimpan di sini dalam bentuk hash.
+ * 
  */
 export type SesiModel = runtime.Types.Result.DefaultSelection<Prisma.$SesiPayload>
 
@@ -655,9 +655,6 @@ export type $SesiPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     penggunaId: string
     kedaluwarsa: Date
     dibuatPada: Date
-    /**
-     * Lingkup perusahaan pilihan pengguna di sesi ini; null = belum memilih (gabungan bila berhak, selain itu utama)
-     */
     perusahaanAktifId: string | null
   }, ExtArgs["result"]["sesi"]>
   composites: {}

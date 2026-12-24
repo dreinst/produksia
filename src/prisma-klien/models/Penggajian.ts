@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Penggajian
- * Siklus SDM: satu proses gaji per periode (bulan), mencakup semua karyawan yang diikutkan.
- * Jurnal: Dr Beban Gaji Pokok (per akun) + Dr Beban Tunjangan (per akun) / Cr Hutang Potongan Gaji (bila ada potongan) / Cr Kas-Bank (gaji bersih).
+ * 
  */
 export type PenggajianModel = runtime.Types.Result.DefaultSelection<Prisma.$PenggajianPayload>
 
@@ -4909,28 +4908,13 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     ditolakOleh: Prisma.$PenggunaPayload<ExtArgs> | null
     jurnalPembalik: Prisma.$JurnalPayload<ExtArgs> | null
     jurnalPelunasan: Prisma.$JurnalPayload<ExtArgs> | null
-    /**
-     * Rekap absen yang dipakai dokumen Honor Event ini
-     */
     rekapKehadiran: Prisma.$RekapKehadiranMasukPayload<ExtArgs>[]
-    /**
-     * Baris honor karyawan INHOUSE yang dilunasi oleh gaji bulanan ini
-     */
     honorDilunasi: Prisma.$BarisPenggajianPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     nomor: string
-    /**
-     * KUNCI unik periode (dipertahankan @unique demi kueri lama findUnique({ where: { periode } })):
-     * perusahaan utama = "YYYY-MM" (sama persis dengan `bulan`, perilaku lama); perusahaan lain = "YYYY-MM@<perusahaanId>".
-     * Dibentuk HANYA oleh kunciPeriodeGaji() di src/lib/sdm.ts. Kode baru membaca `bulan`, bukan kolom ini.
-     */
     periode: string
-    /**
-     * Bulan gaji "YYYY-MM" untuk semua perusahaan: tampilan, pencarian, keterangan jurnal.
-     * Satu proses berlaku per bulan per perusahaan; koreksi = batalkan (jurnal pembalik) lalu buat ulang
-     */
     bulan: string
     tanggal: Date
     akunKasId: string
@@ -4943,17 +4927,8 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     jurnalId: string | null
     penggunaNama: string
     dibuatPada: Date
-    /**
-     * Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
-     */
     perusahaanId: string
-    /**
-     * Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
-     */
     statusPersetujuan: $Enums.StatusPersetujuan
-    /**
-     * Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
-     */
     dibuatOlehId: string | null
     diajukanOlehId: string | null
     diajukanPada: Date | null
@@ -4962,25 +4937,11 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     ditolakOlehId: string | null
     ditolakPada: Date | null
     catatanPenolakan: string | null
-    /**
-     * Pembatalan dokumen yang sudah DISETUJUI: jurnal asal tidak dihapus, tetapi dibalik oleh jurnal pembalik
-     * bertanggal hari pembatalan. Dokumen tetap tersimpan sebagai jejak audit (lihat hapusDokumen "penggajian").
-     */
     dibatalkanPada: Date | null
     dibatalkanOlehNama: string | null
     jurnalPembalikId: string | null
-    /**
-     * 0 = dokumen berlaku. 1, 2, dan seterusnya = urutan pembatalan untuk bulan yang sama, supaya bulan itu bisa
-     * diproses ulang tanpa melanggar kunci unik (perusahaan, bulan).
-     */
     batalKe: number
-    /**
-     * GAJI_BULANAN atau HONOR_EVENT (lihat enum JenisPenggajian)
-     */
     jenis: $Enums.JenisPenggajian
-    /**
-     * Honor Event: urutan dokumen honor proyek ini (1, 2, ...). Kosong untuk gaji bulanan.
-     */
     honorKe: number | null
     totalUpahEvent: runtime.Decimal
     totalBonus: runtime.Decimal
@@ -4988,10 +4949,6 @@ export type $PenggajianPayload<ExtArgs extends runtime.Types.Extensions.Internal
     totalBpjsKaryawan: runtime.Decimal
     totalBpjsPerusahaan: runtime.Decimal
     totalKasbon: runtime.Decimal
-    /**
-     * Honor Event: pelunasan hutang upah crew lepas lewat kas (Dr Hutang Gaji dan Upah / Cr Kas). Honor karyawan
-     * INHOUSE tidak dilunasi di sini, tetapi lewat gaji bulanan (BarisPenggajian.lunasLewatGajiId).
-     */
     jurnalPelunasanId: string | null
     dilunasiPada: Date | null
     dilunasiOlehNama: string | null

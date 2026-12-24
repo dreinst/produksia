@@ -1,16 +1,11 @@
 import "dotenv/config";
 import { db } from "../src/lib/db";
 
-// Enam perusahaan standar dibuat migrasi 20261109160000_lebur_hka dan menjadi nilai bawaan FK, jadi tidak dihapus.
-// Sengaja salinan lokal, bukan impor ID_PERUSAHAAN_STANDAR dari src/lib/perusahaan.ts: berkas itu memuat otentikasi.ts
-// beserta next/headers dan next/navigation, sedangkan skrip ini dijalankan lewat tsx tanpa Next. skrip/uji-lingkup-perusahaan.ts
-// memeriksa isi keduanya tetap sama.
 const ID_PERUSAHAAN_STANDAR = ["utama", "tapussa", "smara", "bonanova", "sahara", "nawasena"];
 
 async function main() {
   console.log("=== Menghapus semua data transaksi & master data ===");
   await db.logAktivitas.deleteMany();
-  // ---- tabel peleburan HKA (urutan aman FK, diperiksa terhadap basis data) ----
   await db.notifikasi.deleteMany();
   await db.transaksiAntarPerusahaan.deleteMany();
   await db.metrikIklan.deleteMany();
@@ -35,7 +30,6 @@ async function main() {
   await db.tautanAcaraAbsen.deleteMany();
   await db.arsipHonorLama.deleteMany();
   await db.barisAnggaranProyek.deleteMany();
-  // Grade event: grade proyek dihapus, margin per grade kembali ke nilai awal migrasi 20261214090000_grade_event
   await db.gradeProyek.deleteMany();
   await db.rancanganEvent.deleteMany();
   await db.acuanEvent.deleteMany();
@@ -45,7 +39,6 @@ async function main() {
   for (const [kode, margin] of [["A", 20], ["B", 15], ["C", 10], ["D", 5]] as const) {
     await db.gradeEvent.upsert({ where: { kode }, create: { kode, margin }, update: { margin, diubahOlehId: null, diubahOlehNama: null } });
   }
-  // Katalog Biaya: riwayat harga merujuk pengajuan, hubungan kategori menahan hapus kategori
   await db.riwayatHargaItemBiaya.deleteMany();
   await db.pengajuanPerubahan.deleteMany({ where: { itemBiayaId: { not: null } } });
   await db.kategoriItemBiaya.deleteMany();
@@ -123,7 +116,6 @@ async function main() {
   await db.permintaanAturUlang.deleteMany();
   await db.aksesPerusahaan.deleteMany();
   await db.pengguna.deleteMany();
-  // TutupBukuPerusahaan ikut terhapus kaskade dari tutupBuku; FolderBerkas sengaja dipertahankan (folder sistem dari migrasi).
   await db.perusahaan.deleteMany({ where: { id: { notIn: ID_PERUSAHAAN_STANDAR } } });
   console.log("=== Selesai, database bersih ===");
 }
