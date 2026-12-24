@@ -7,12 +7,6 @@ import type { KategoriBaris } from "@/lib/katalogBaris";
 import EditorBarisPenjualan, { barisDipakai, barisKiriman, barisKosong, kunciBarisBaru, type BarisEditor, type OpsiBarangPenjualan } from "@/komponen/penjualan/EditorBarisPenjualan";
 import EditorRencanaTermin, { type ButirTerminAwal } from "@/komponen/penjualan/EditorRencanaTermin";
 
-/*
- * Penyusun isi penawaran dan pesanan penjualan (D2 §7.2, §7.4): mode, isian event, baris, diskon, management fee, PPN,
- * add on (penawaran), dan rencana termin. Angka pratinjau dari hitungDokumenKlien.ts (sen bulat, rumus sama dengan
- * server). Nama isian = yang dibaca buatPenawaran, buatPesanan, dan ubahPenawaran.
- */
-
 export type NilaiAwalPenyusun = {
   mode?: "STANDAR" | "EVENT";
   tampilanEvent?: "RINCI" | "RINGKAS";
@@ -45,12 +39,10 @@ export default function PenyusunDokumenPenjualan({
 }: {
   jenis: "penawaran" | "pesanan";
   daftarBarang: OpsiBarangPenjualan[];
-  /** kategori katalog aktif, induk sebelum anak (pemilih bertingkat di editor baris) */
   daftarKategori?: KategoriBaris[];
   daftarSeksi: string[];
   bolehNego: boolean;
   bolehBawahMinimum: boolean;
-  /** status PKP dan tarif perusahaan dokumen; non-PKP selalu 0% */
   pajak: { pkp: boolean; tarif: number };
   tampilanEventBawaan: "RINCI" | "RINGKAS";
   nilaiAwal?: NilaiAwalPenyusun;
@@ -62,8 +54,6 @@ export default function PenyusunDokumenPenjualan({
   const [nilaiDiskon, setNilaiDiskon] = useState(nilaiAwal.nilaiDiskon ?? "");
   const [jenisFee, setJenisFee] = useState<JenisNilaiKlien>(nilaiAwal.jenisFee ?? "PERSEN");
   const [nilaiFee, setNilaiFee] = useState(nilaiAwal.nilaiFee ?? "");
-  // non-PKP selalu 0% (server memakai 0 karena isian tidak dirender); tarif tersimpan yang berbeda dari tarif sekarang
-  // ditambahkan sebagai opsi supaya nilai terpilih sama dengan yang terkirim dan dipratinjau
   const [ppnPersen, setPpnPersen] = useState(pajak.pkp ? (nilaiAwal.ppnPersen ?? pajak.tarif) : 0);
   const opsiPpn = [...new Set([0, pajak.tarif, ...(pajak.pkp && nilaiAwal.ppnPersen !== undefined ? [nilaiAwal.ppnPersen] : [])])];
   const event = mode === "EVENT";
@@ -89,12 +79,6 @@ export default function PenyusunDokumenPenjualan({
             </label>
           </div>
         </div>
-        {/*
-          Isian event selalu dirender (disembunyikan di mode Standar) supaya semua kunci selalu terkirim (kontrak P25) dan
-          ketikan tidak hilang saat mode ditukar. Mode Standar mengirim nama event, venue, dan tanggal kosong (isian aslinya
-          dinonaktifkan sehingga tidak ikut terkirim), jadi nilai event tersimpan dikosongkan. Tampilan cetak event tetap
-          terkirim apa adanya (lewat isian tersembunyi) karena hanya dipakai saat mode Event.
-        */}
         {!event && (
           <>
             <input type="hidden" name="namaEvent" value="" />
@@ -142,7 +126,6 @@ export default function PenyusunDokumenPenjualan({
             <span>Subtotal</span>
             <span className="angka">{rupiah(r.subtotal)}</span>
           </div>
-          {/* di layar sempit isian turun ke baris sendiri supaya tidak melewati kartu (tinjauan akhir no. 10) */}
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <label htmlFor="nilaiDiskon">Diskon</label>
             <span className="flex min-w-0 basis-full items-center justify-end gap-2 sm:basis-auto">

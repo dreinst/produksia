@@ -14,12 +14,6 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import Ikon from "@/komponen/ui/Ikon";
 import UnggahAsetKop from "@/komponen/cetak/UnggahAsetKop";
 
-/*
- * Ubah satu kop surat (D3 §7.2): gaya, kepala dan kaki, kontak, penimpa identitas, warna; gambar kop per slot (unggah
- * lewat POST /api/cetak/kop/[kopId]/aset); template per jenis dokumen dengan tautan pratinjau contoh; hapus kop. Hak
- * pengaturan.tulis untuk halaman dan semua aksinya.
- */
-
 const LABEL_GAYA: Record<GayaEntitas, string> = { DPRO: "D'Pro", TAPUSSA: "Tapussa", BONANOVA: "Bonanova", SAHARA: "Sahara", NAWASENA: "Nawasena" };
 const GAYA: readonly GayaEntitas[] = ["DPRO", "TAPUSSA", "BONANOVA", "SAHARA", "NAWASENA"];
 const TATA_LETAK_UMUM: { nilai: TataLetakCetak; label: string }[] = [
@@ -78,7 +72,6 @@ function Isian({ k, nilai }: { k: KolomIsian; nilai: string | null }) {
 
 export default async function HalamanUbahKopSurat({ params }: { params: Promise<{ id: string }> }) {
   const pengguna = await wajibHak("pengaturan.tulis");
-  // gambar tanda tangan dan stempel juga butuh hak tanda tangan cetak (tinjauan P31 R4)
   const bolehTtd = punyaHak(pengguna, "tanda-tangan-cetak.buat");
   const { id } = await params;
   const kop = await db.kopSurat.findUnique({
@@ -275,7 +268,7 @@ export default async function HalamanUbahKopSurat({ params }: { params: Promise<
                     </td>
                     <td>
                       {src ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- gambar kop privat dari rute berhak akses, bukan aset statis
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={src} alt={`Pratinjau ${s.label}`} className="h-10 w-auto max-w-[12rem] object-contain" loading="lazy" />
                       ) : (
                         <span className="redup">-</span>

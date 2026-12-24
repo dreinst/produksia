@@ -1,14 +1,3 @@
-/*
- * Pratinjau angka dokumen penjualan di peramban (D2 §3.2, §3.4, §3.8): editor baris, ringkasan diskon, fee, PPN, dan
- * rencana termin. Tanpa Prisma dan tanpa impor apa pun, jadi aman untuk komponen klien (L10). Server tetap sumber
- * kebenaran (dokumenPenjualan.ts, rencanaTermin.ts); fungsi di sini meniru rumusnya untuk tampilan dan mengembalikan
- * pesan galat yang sama sebagai `galat` alih-alih melempar.
- *
- * Semua hitungan memakai sen bulat (BigInt) dengan pembulatan half-up menjauhi nol (sama dengan ROUND_HALF_UP
- * Decimal), bukan float, sehingga hasilnya sama persis dengan server untuk harga bersen dan frekuensi pecahan. Isian
- * dibaca seperti uang() di server: dibulatkan ke 2 desimal lebih dulu. Hasil dikembalikan sebagai number untuk tampilan.
- */
-
 export type AngkaKlien = number | string | null | undefined;
 export type JenisNilaiKlien = "NOMINAL" | "PERSEN";
 
@@ -18,10 +7,8 @@ const DUA = BigInt(2);
 const SEPULUH = BigInt(10);
 const SERATUS = BigInt(100);
 const SEPULUH_RIBU = BigInt(10_000);
-/** Batas nilai termin dan fee nominal server (100.000.000.000.000), dalam sen. */
 const MAKS_NOMINAL_SEN = BigInt("10000000000000000");
 
-/** a / b dibulatkan half-up menjauhi nol (b > 0). */
 function bagiBulat(a: bigint, b: bigint): bigint {
   const negatif = a < NOL;
   const m = negatif ? -a : a;
@@ -30,10 +17,6 @@ function bagiBulat(a: bigint, b: bigint): bigint {
   return negatif ? -hasil : hasil;
 }
 
-/**
- * Isian ke sen (dikali 100, dibulatkan half-up 2 desimal seperti uang()). Kosong = 0. Selain angka desimal sah
- * (boleh bertanda dan berpangkat, mis. "1e3") = null.
- */
 function keSen(v: AngkaKlien): bigint | null {
   if (v === null || v === undefined) return NOL;
   if (typeof v === "number" && !Number.isFinite(v)) return null;
@@ -49,7 +32,6 @@ function keSen(v: AngkaKlien): bigint | null {
   return m[1] === "-" ? -sen : sen;
 }
 
-/** Sen ke number tampilan (lewat teks desimal, jadi tanpa galat pembagian float). */
 function keAngka(sen: bigint): number {
   const negatif = sen < NOL;
   const m = negatif ? -sen : sen;
@@ -57,7 +39,6 @@ function keAngka(sen: bigint): number {
   return negatif ? -n : n;
 }
 
-/** Angka isian: kosong atau tidak sah = 0, dibulatkan 2 desimal seperti server. */
 export function angkaKlien(v: AngkaKlien): number {
   return keAngka(keSen(v) ?? NOL);
 }
@@ -67,7 +48,6 @@ const frekuensiSen = (v: AngkaKlien) => (v === null || v === undefined || (typeo
 
 type BarisKlien = { jumlah: AngkaKlien; harga: AngkaKlien; frekuensi?: AngkaKlien };
 
-/** Nilai satu baris dalam sen: jumlah × frekuensi × harga, satu kali pembulatan (nilaiBaris server). */
 function nilaiBarisSen(b: BarisKlien): bigint {
   return bagiBulat(senAtauNol(b.jumlah) * frekuensiSen(b.frekuensi) * senAtauNol(b.harga), SEPULUH_RIBU);
 }
@@ -76,15 +56,12 @@ function subtotalSen(baris: readonly BarisKlien[]): bigint {
   return baris.reduce((s, b) => s + nilaiBarisSen(b), NOL);
 }
 
-/** nilai × persen / 100 dibulatkan ke sen (hitungDiskon, hitungFee, hitungPpn server); keduanya dalam sen. */
 const persenDari = (nilaiSen: bigint, persenSen: bigint) => bagiBulat(nilaiSen * persenSen, SEPULUH_RIBU);
 
-/** Nilai satu baris: jumlah × frekuensi × harga, satu kali pembulatan; frekuensi kosong = 1; isian tidak sah = 0. */
 export function nilaiBarisKlien(b: BarisKlien): number {
   return keAngka(nilaiBarisSen(b));
 }
 
-/** Jumlah nilai baris (tiap baris dibulatkan dulu). */
 export function subtotalKlien(baris: readonly BarisKlien[]): number {
   return keAngka(subtotalSen(baris));
 }
@@ -93,11 +70,6 @@ const rupiah = (sen: bigint) => keAngka(sen).toLocaleString("id-ID");
 
 export type RingkasanKlien = { subtotal: number; diskon: number; fee: number; total: number; ppn: number; totalDenganPpn: number; galat: string | null };
 
-/**
- * Ringkasan penawaran dan pesanan: total = subtotal - diskon + fee (tanpa PPN), PPN hanya tampilan. `galat` berisi
- * pesan yang sama dengan server bila isian akan ditolak, dengan urutan pemeriksaan bacaRingkasanDokumen: isian diskon
- * dan fee dibaca dulu, lalu diskon, lalu fee. Bila ada galat, diskon dan fee pratinjau 0.
- */
 export function ringkasanDokumenKlien(p: {
   baris: readonly BarisKlien[];
   jenisDiskon: JenisNilaiKlien;
@@ -136,10 +108,6 @@ export function ringkasanDokumenKlien(p: {
 
 export type ButirTerminKlien = { no: number; label: string; jumlah: number; persen: number; bruto: number };
 
-/**
- * Pratinjau rencana termin (meniru selesaikanRencana dan brutoRencana): butir terakhir menutup sisa jumlah, sisa persen
- * (jumlah persen 100), dan sisa nilai kontrak termasuk PPN. Mode kosong = PERSEN.
- */
 export function pratinjauTerminKlien(
   butir: readonly { label?: string | null; mode?: string | null; nilai?: AngkaKlien }[],
   basisMentah: AngkaKlien,
@@ -178,7 +146,6 @@ export function pratinjauTerminKlien(
     const bruto = terakhir ? basis + persenDari(basis, ppn) - hasil.reduce((s, h) => s + h.bruto, NOL) : jumlah + persenDari(jumlah, ppn);
     hasil.push({ no: n, label: label || `Termin ${n}`, jumlah, persen, bruto });
   }
-  // sama dengan periksaBrutoRencana di server: butir bernilai termasuk PPN 0 atau kurang ditolak
   const kecil = hasil.find((h) => h.bruto <= NOL);
   if (kecil) return keluar(`Termin ${kecil.no} terlalu kecil setelah PPN dibulatkan`);
   return keluar(null);
@@ -186,7 +153,6 @@ export function pratinjauTerminKlien(
 
 export type RingkasanFakturKlien = { subtotal: number; diskon: number; fee: number; dpp: number; ppn: number; total: number; galat: string | null };
 
-/** bagianProrata server: nilai pesanan dibagi menurut subtotal, faktur penutup mengambil sisa, tidak melebihi sisa. */
 function prorataSen(nilaiPesanan: bigint, subtotalFaktur: bigint, subtotalPesanan: bigint, sudahLain: bigint, menutup: boolean): bigint {
   const sisa = nilaiPesanan - sudahLain > NOL ? nilaiPesanan - sudahLain : NOL;
   if (nilaiPesanan === NOL || subtotalPesanan <= NOL) return NOL;
@@ -195,15 +161,6 @@ function prorataSen(nilaiPesanan: bigint, subtotalFaktur: bigint, subtotalPesana
   return bagian < sisa ? bagian : sisa;
 }
 
-/**
- * Pratinjau faktur penjualan dari pesanan (meniru bacaDiskonFaktur, diskonWarisan, feeFaktur, dan ringkasanFaktur):
- * - `diskonIsian` null = warisan pesanan (jalur c): PERSEN dari subtotal faktur, NOMINAL prorata dibatasi subtotal.
- *   Diisi = jalur a (jenis + nilai dari komposer).
- * - Fee selalu dari pesanan: PERSEN dari subtotal faktur setelah diskon, NOMINAL prorata.
- * - `menutup` = sesudah faktur ini semua baris pesanan tertagih penuh; `subtotalPesanan` = Σ nilai semua baris pesanan;
- *   `diskonLain` dan `feeLain` = Σ faktur lain pesanan ini.
- * DPP = subtotal - diskon + fee, PPN dari DPP, total = DPP + PPN. Bila ada galat, diskon dan fee pratinjau 0.
- */
 export function ringkasanFakturKlien(p: {
   baris: readonly BarisKlien[];
   menutup: boolean;

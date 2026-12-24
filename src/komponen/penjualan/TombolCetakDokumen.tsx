@@ -5,14 +5,6 @@ import { simpanPdfDokumenFormulir } from "@/lib/aksi/pdfPenjualan";
 import PanelCetak from "@/komponen/cetak/PanelCetak";
 import Ikon from "@/komponen/ui/Ikon";
 
-/**
- * Tombol "Unduh PDF" dan "Cetak" di kepala halaman detail dokumen penjualan (D2 §7.2, DESAIN G10). Unduh PDF adalah
- * tautan biasa (<a download>) ke rute cetak dengan ?unduh=1 dan opsi bawaan dokumen (termasuk tanda tangan bawaan
- * template bila peran berhak), jadi unduhan tidak membuka tab kosong. Cetak membuka panel cetak P31 (kop, ukuran, tanda tangan, tampilan event) dengan Pratinjau
- * PDF di tab baru, Unduh PDF sesuai pilihan, dan Simpan PDF ke Lampiran. Tidak tampil tanpa hak lihat jenis cetak;
- * Simpan hanya bila pengguna boleh mengunggah lampiran dokumen itu. Nilai panel dibaca infoPanelCetak (kueri ringan,
- * tinjauan P45 R3), bukan data cetak lengkap.
- */
 export default async function TombolCetakDokumen({ jenis, id, pengguna, label = "Cetak" }: { jenis: JenisCetakPenjualan; id: string; pengguna: PenggunaSesi; label?: string }) {
   if (!punyaHak(pengguna, HAK_CETAK_PENJUALAN[jenis]) || !bolehLihatHarga(pengguna)) return null;
   const data = await infoPanelCetak(jenis, id);
@@ -29,10 +21,6 @@ export default async function TombolCetakDokumen({ jenis, id, pengguna, label = 
         <Ikon nama="print" className="!text-[18px]" />
         {label}
       </summary>
-      {/* Di bawah lg tombol ini berada di sisi kiri kepala halaman, jadi panel yang menempel ke tepi kanan tombol
-          terpotong di kiri layar. Di sana panel mengalir biasa di bawah tombol dan baris tombol terbuka selebar
-          baris (open:max-lg:w-full). Position fixed tidak dipakai karena pembungkus halaman memegang animasi
-          transform sehingga menjadi acuan fixed. Mulai lg panel tetap melayang di bawah tombol, rata kanan. */}
       <div className="z-30 mt-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg lg:absolute lg:right-0 lg:w-[36rem]">
         <PanelCetak
           jenis={jenis}

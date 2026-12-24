@@ -25,13 +25,6 @@ import {
   type MasukanTataLetak,
 } from "@/lib/cetak/tataLetak/blok";
 
-/*
- * Proposal pengajuan anggaran D'Pro A4 dua halaman (D3 §3.6, spec/10 §5.2), setia dengan build_proposal di
- * dpro-docgen/dpro_docs.py. Halaman 1: nomor, tanggal, tujuan, event, pembuka, tabel anggaran 9 kolom dengan baris
- * total, dan tabel Diajukan/Disetujui. Halaman 2 (selalu halaman baru): penutup, salam dan tanda tangan, kotak Nb.
- * MANAGEMENT FEE, PPN, syarat pembayaran, dan catatan hanya muncul bila diisi, jadi data contoh sama dengan Figma.
- */
-
 export const DPRO_PROPOSAL = {
   margin: { atas: 470, bawah: 300, sisi: 261 },
   watermark: DPRO_INVOICE.A4.watermark,
@@ -59,7 +52,6 @@ const PEMBUKA_BAWAAN = "Bersama ini akan kami sampaikan anggaran yang diperlukan
 const PENUTUP_BAWAAN = "Demikian pengajuan anggaran dari kami. Besar harapan kami untuk bisa bekerjasama dengan anda. Atas perhatian dan kerjasamanya kami ucapkan terima kasih.";
 
 export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Array> {
-  // proposal hanya A4 (UKURAN_SAH); ukuran lain tetap digambar A4
   const mA4: MasukanTataLetak = { ...m, ukuran: "A4" };
   const k = buatKanvas(mA4, "Proposal");
   const P = DPRO_PROPOSAL;
@@ -79,7 +71,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
     jarak(k, sesudah);
   };
 
-  // ---------- Halaman 1 ----------
   k.teks([{ teks: "NO: " }, { teks: dok.nomorTampil, tebal: true }], { x: x0, lebar, ukuran: B, warna: tinta, rata: "kanan" });
   jarak(k, 2);
   k.teks(kotaTanggal(m, dok.tanggal), { x: x0, lebar, ukuran: B, warna: tinta, rata: "kanan" });
@@ -105,7 +96,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
   jarak(k, 6);
   paragraf(dok.surat.teksPembuka?.trim() || PEMBUKA_BAWAAN, pt(46));
 
-  // Tabel anggaran
   const kolom = P.kolom.map(px);
   const garis = { warna: utama, tebal: 0.5 };
   const F = pt(P.hurufTabel);
@@ -144,7 +134,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
   ];
   gambarTabel(k, { x: x0, kolom, kepala, baris: [...rincian, ...daftarTotal], garisBawaan: garis });
 
-  // Diajukan Oleh | Disetujui Oleh, tepat di bawah tabel, tidak terpotong
   {
     const [kiri, kanan] = P.kolomTtd.map(px);
     const [padV, padH] = [px(P.padTtd[0]), px(P.padTtd[1])];
@@ -169,7 +158,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
     k.y = y0 + tinggi;
   }
 
-  // ---------- Halaman 2 ----------
   k.lanjutHalaman();
   paragraf(dok.surat.teksPenutup?.trim() || PENUTUP_BAWAAN, pt(60));
   {
@@ -188,7 +176,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
     if (hGambarSalam !== null) gambarSlot(k, m, "LABEL_SALAM", { x: x + (w - lebarSalam) / 2, y, w: lebarSalam });
     else k.teks(identitas.teksSalam, { ...salam, y });
     y += hSalam;
-    // tanda tangan setinggi paling banyak ruang ini, rasio dijaga
     if (ttd) k.gambar(ttd, { x, y, muat: [w, ruang] }, "TANDA_TANGAN");
     y += ruang;
     if (identitas.penandaTangan) y += k.teks(identitas.penandaTangan, { ...nama, y });
@@ -197,7 +184,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
   jarak(k, pt(60));
   kotakNb(k, m, x0);
 
-  // Tambahan di luar Figma, hanya bila diisi: syarat pembayaran (dengan skema termin) dan catatan
   const tambahan = [syaratDicetak(m), dok.surat.catatan].filter((t): t is string => !!t?.trim());
   for (const t of tambahan) {
     jarak(k, pt(40));
@@ -207,7 +193,6 @@ export async function renderDproProposal(m: MasukanTataLetak): Promise<Uint8Arra
   return k.selesai();
 }
 
-/** Kotak Nb (satu sel bergaris, rata kiri): kontak dan rekening dengan nomor gantung. */
 function kotakNb(k: KanvasCetak, m: MasukanTataLetak, x0: number): void {
   const P = DPRO_PROPOSAL;
   const px = (v: number) => k.px(v);

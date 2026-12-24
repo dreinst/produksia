@@ -2,16 +2,8 @@ import { db } from "@/lib/db";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { BATAS_PERMINTAAN_UNGGAH, bacaFormulirTerbatas, bolehUnggahSesuatu, simpanBerkas } from "@/lib/berkas";
 
-/*
- * Unggah satu berkas (D7 §3.3.9). Lewat route handler, bukan aksi server, karena badan sampai 25 MB sedangkan aksi
- * dibatasi 3 MB. Route handler tidak ikut pemeriksaan Origin bawaan aksi server, jadi asal permintaan diperiksa di sini.
- * Jalur /api/berkas dikeluarkan dari matcher src/proxy.ts supaya badan tidak disangga proxy sebelum rute berjalan:
- * sesi, asal, hak, dan Content-Length diperiksa lebih dulu, lalu badan dibaca dengan aliran yang dipotong di batas.
- */
-
 const galat = (status: number, pesan: string) => Response.json({ ok: false, galat: pesan }, { status });
 
-/** Asal halaman yang sah: proto dan host dari kepala proxy (bila ada), selain itu host permintaan. */
 function asalSah(request: Request): string {
   const h = request.headers;
   const proto = (h.get("x-forwarded-proto") ?? "http").split(",")[0].trim();

@@ -22,18 +22,15 @@ type ParamMentah = Record<string, string | string[] | undefined>;
 const MB = (byte: number) => (byte / 1_048_576).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const daftarPeran = (peran: readonly string[]) => (peran.length ? peran.map((p) => LABEL_PERAN[p as keyof typeof LABEL_PERAN] ?? p).join(", ") : "-");
 
-/** Akses Berkas (D7 §7.6): pembatasan folder per peran, folder buatan, pembatasan berkas per proyek, dan penyimpanan. */
 export default async function HalamanAksesBerkas({ searchParams }: { searchParams: Promise<ParamMentah> }) {
   await wajibHak("berkas.akses-penuh");
   const mentah = (await searchParams).proyek;
   const proyekParam = (Array.isArray(mentah) ? mentah[0] : mentah ?? "").trim();
 
-  // proyek perusahaan yang tidak boleh diakses tidak ditawarkan dan ?proyek= miliknya diabaikan (temuan tinjau T1 no. 1)
   const saringProyek = await saringAksesPerusahaan();
   const [penyimpanan, folder, hitunganFolder, semuaProyek, terbatas] = await Promise.all([
     ringkasPenyimpanan(db),
     db.folderBerkas.findMany({ orderBy: [{ urutan: "asc" }, { kode: "asc" }], select: { kode: true, nama: true, sistem: true, terbatas: true, peranBoleh: true } }),
-    // berkas yang sudah dihapus permanen tidak dihitung: tidak tampil di mana pun dan tidak menahan folder
     db.berkas.groupBy({ by: ["folderKode"], where: { isiDihapusPada: null }, _count: { _all: true } }),
     db.proyek.findMany({ where: saringProyek, orderBy: { kode: "asc" }, select: { id: true, kode: true, nama: true, status: true } }),
     db.aksesBerkasProyek.findMany({

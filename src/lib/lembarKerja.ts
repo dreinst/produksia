@@ -1,18 +1,9 @@
 import { crc32, deflateRawSync, inflateRawSync } from "node:zlib";
 
-/*
- * Baca dan tulis lembar kerja sederhana (CSV dan XLSX) tanpa pustaka luar, untuk impor data induk. Hanya lembar pertama
- * yang dibaca, isinya teks per sel (rumus dibaca hasil terakhirnya, gaya diabaikan). Angka tanggal Excel dikembalikan
- * sebagai teks angka; pemanggil yang tahu kolomnya tanggal mengubahnya lewat tanggalDariSerialExcel.
- */
-
 export type Lembar = string[][];
 
 const BATAS_UKURAN = 5 * 1024 * 1024;
 
-// ---------- CSV ----------
-
-/** CSV dengan pemisah koma atau titik koma (ditebak dari baris pertama), tanda kutip ganda, BOM dibuang. */
 export function bacaCsv(teks: string): Lembar {
   const t = teks.replace(/^﻿/, "");
   const barisPertama = t.slice(0, t.search(/\r?\n|$/));
@@ -55,22 +46,13 @@ function selCsv(v: string): string {
   return /[",;\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
-/** CSV berpemisah koma dengan BOM, supaya Excel membaca huruf non ASCII dengan benar. */
 export function buatCsv(lembar: Lembar): string {
   return "﻿" + lembar.map((b) => b.map(selCsv).join(",")).join("\r\n") + "\r\n";
 }
 
-// ---------- ZIP (cukup untuk XLSX) ----------
-
-/** Batas total isi zip yang boleh diurai untuk satu berkas XLSX (perlindungan zip bomb, temuan tinjau T1 no. 5). */
 export const BATAS_TERURAI = 20 * 1024 * 1024;
 
-/**
- * Indeks isi zip tanpa mengurai apa pun. `ambil(nama)` mengurai satu bagian saat dibutuhkan, dengan jatah ukuran
- * terurai bersama untuk seluruh berkas, jadi bagian yang tidak dibaca (gambar, lembar lain) tidak pernah diurai.
- */
 function bacaZip(buf: Buffer, batasTerurai = BATAS_TERURAI): { ambil: (nama: string) => Buffer | undefined } {
-  // End of Central Directory dicari dari belakang (komentar zip boleh ada)
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) {
     if (buf.readUInt32LE(i) === 0x06054b50) {
@@ -110,7 +92,7 @@ function bacaZip(buf: Buffer, batasTerurai = BATAS_TERURAI): { ambil: (nama: str
         } catch {
           throw new Error(`Isi berkas XLSX terlalu besar setelah diurai (maksimal ${BATAS_TERURAI / 1024 / 1024} MB) atau rusak`);
         }
-      } else return undefined; // metode lain (jarang di XLSX) tidak didukung
+      } else return undefined;
       sisa -= hasil.length;
       if (sisa < 0) throw new Error(`Isi berkas XLSX terlalu besar setelah diurai (maksimal ${BATAS_TERURAI / 1024 / 1024} MB)`);
       return hasil;
@@ -129,7 +111,7 @@ export function buatZip(berkas: { nama: string; isi: Buffer }[]): Buffer {
     const h = Buffer.alloc(30);
     h.writeUInt32LE(0x04034b50, 0);
     h.writeUInt16LE(20, 4);
-    h.writeUInt16LE(0x0800, 6); // nama UTF-8
+    h.writeUInt16LE(0x0800, 6);
     h.writeUInt16LE(8, 8);
     h.writeUInt32LE(crc, 14);
     h.writeUInt32LE(tekan.length, 18);
@@ -160,8 +142,6 @@ export function buatZip(berkas: { nama: string; isi: Buffer }[]): Buffer {
   return Buffer.concat([...lokal, ...pusat, e]);
 }
 
-// ---------- XLSX ----------
-
 function uraiEntitas(s: string): string {
   return s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (_, k: string) => {
     if (k[0] === "#") return String.fromCodePoint(k[1] === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
@@ -170,18 +150,15 @@ function uraiEntitas(s: string): string {
 }
 
 function amankanXml(s: string): string {
-  // karakter kendali selain tab/baris baru tidak sah di XML
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/** Semua teks <t> di dalam potongan XML, digabung (rich text punya beberapa <r><t>). */
 function teksT(xml: string): string {
   let hasil = "";
   for (const m of xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g)) hasil += uraiEntitas(m[1] ?? "");
   return hasil;
 }
 
-/** "AB12" -> indeks kolom 0-based (27). */
 function indeksKolom(ref: string): number {
   const huruf = /^[A-Z]+/.exec(ref)?.[0] ?? "A";
   let n = 0;
@@ -189,13 +166,10 @@ function indeksKolom(ref: string): number {
   return n - 1;
 }
 
-/** Lembar pertama berkas XLSX sebagai teks per sel. */
 export function bacaXlsx(buf: Buffer): Lembar {
   if (buf.length > BATAS_UKURAN) throw new Error("Berkas terlalu besar (maksimal 5 MB)");
-  // hanya workbook, relasinya, lembar pertama, dan sharedStrings yang diurai
   const zip = bacaZip(buf);
   const teks = (n: string) => zip.ambil(n)?.toString("utf8");
-  // lembar pertama menurut workbook.xml lalu relasinya; cadangan sheet1.xml
   let jalurLembar = "xl/worksheets/sheet1.xml";
   const wb = teks("xl/workbook.xml");
   const rel = teks("xl/_rels/workbook.xml.rels");
@@ -238,7 +212,6 @@ function hurufKolom(i: number): string {
   return s;
 }
 
-/** XLSX satu lembar, semua sel teks (inlineStr), baris pertama tebal sebagai kepala kolom. */
 export function buatXlsx(lembar: Lembar, namaLembar = "Data"): Buffer {
   const baris = lembar
     .map((b, r) => `<row r="${r + 1}">${b.map((v, c) => `<c r="${hurufKolom(c)}${r + 1}" t="inlineStr"${r === 0 ? ' s="1"' : ""}><is><t xml:space="preserve">${amankanXml(v)}</t></is></c>`).join("")}</row>`)
@@ -255,7 +228,6 @@ export function buatXlsx(lembar: Lembar, namaLembar = "Data"): Buffer {
   ]);
 }
 
-/** Angka seri tanggal Excel (sistem 1900) ke "YYYY-MM-DD"; null bila bukan angka seri yang wajar. */
 export function tanggalDariSerialExcel(teks: string): string | null {
   if (!/^\d{4,6}(\.\d+)?$/.test(teks)) return null;
   const n = Math.floor(Number(teks));
@@ -264,7 +236,6 @@ export function tanggalDariSerialExcel(teks: string): string | null {
   return t.toISOString().slice(0, 10);
 }
 
-/** CSV atau XLSX menurut tanda tangan isi (zip = XLSX), bukan menurut nama berkas. */
 export function bacaLembarKerja(buf: Buffer): Lembar {
   if (buf.length > BATAS_UKURAN) throw new Error("Berkas terlalu besar (maksimal 5 MB)");
   if (buf.length >= 4 && buf.readUInt32LE(0) === 0x04034b50) return bacaXlsx(buf);

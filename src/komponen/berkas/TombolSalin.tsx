@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Ikon from "@/komponen/ui/Ikon";
 
-/** Menyalin teks ke papan klip; label berubah "Tersalin" selama 2 detik (D7 §7.3). */
 export default function TombolSalin({ teks, className = "tombol tombol-garis tombol-kecil" }: { teks: string; className?: string }) {
   const [tersalin, setTersalin] = useState(false);
   const [galat, setGalat] = useState(false);

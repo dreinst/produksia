@@ -2,13 +2,6 @@ import { Prisma } from "@/prisma-klien/browser";
 import type { Desimal } from "@/lib/uang";
 import type { BarisCetak, DokumenCetak, DokumenCetakPenjualan } from "@/lib/cetak/tipe";
 
-/*
- * Pemetaan data cetak penjualan D2 (uang berupa string toFixed(2)) ke model cetak netral D3 §3.2 (uang berupa
- * Desimal). Satu-satu, tanpa hitung ulang: pembulatan tetap milik server. Hanya `import type` dari kontrak D2
- * (DESAIN.md L6), dan Decimal diambil dari klien Prisma versi peramban, jadi berkas ini tidak pernah memuat basis
- * data. Tata letak hanya menerima hasil fungsi ini.
- */
-
 function D(nilai: string): Desimal {
   let d: Desimal;
   try {
@@ -78,7 +71,6 @@ export function dariDataPenjualan(data: DokumenCetakPenjualan): DokumenCetak {
       sisa: D(r.sisa),
       addOn: r.addOn ? { nilai: D(r.addOn.nilai), keterangan: r.addOn.keterangan } : null,
     },
-    // jumlahBruto = termasuk PPN (D3 §3.2)
     skemaTermin: data.termin.map((t) => ({ no: t.no, label: t.label, persen: D(t.persen), jumlahBruto: D(t.jumlahBruto), jatuhTempo: t.jatuhTempo })),
     konteksTermin: kt
       ? {
@@ -105,7 +97,6 @@ export function dariDataPenjualan(data: DokumenCetakPenjualan): DokumenCetak {
           untukDokumen: data.kwitansi.untukDokumen,
         }
       : null,
-    // rincian kwitansi gaya Sahara dan kwitansi polos: baris faktur atau pesanan terkait (D3 §3.2)
     lampiranItem: data.jenis === "kwitansi" || data.jenis === "kwitansi-dp" ? baris.map((b) => ({ ...b })) : [],
   };
 }

@@ -26,14 +26,6 @@ import {
   type MasukanTataLetak,
 } from "@/lib/cetak/tataLetak/blok";
 
-/*
- * Invoice bertabel D'Pro A4, A5, dan A5 landscape (D3 §3.6, spec/10 §5.1), setia dengan build_invoice di
- * dpro-docgen/dpro_docs.py. Koordinat dalam piksel frame Figma lebar 2480; A5 potret = desain A4 dikali skala
- * 1748/2480 (k.skala). Jarak "pt" yang di generator ditulis langsung dalam pt (mis. after=2) tidak diskalakan, sama
- * dengan generator. Baris Discount, PPN, Uang Muka, Pembayaran Diterima, Retur, dan Sisa Tagihan hanya muncul bila
- * nilainya bukan nol, jadi data contoh menghasilkan tiga baris ringkasan Figma.
- */
-
 export const DPRO_INVOICE = {
   A4: {
     margin: { atas: 440, bawah: 300, sisi: 261 },
@@ -78,10 +70,8 @@ export const DPRO_INVOICE = {
   padKiriBayar: 25,
 } as const;
 
-/** Tinggi gambar tanda tangan: 26,46 mm × skala (A4/A5) atau 14,11 mm (A5 landscape), rasio dijaga. */
 const TINGGI_TTD_MM = { biasa: 26.46, lanskap: 14.11 };
 
-/** Dekorasi D'Pro per halaman: watermark di belakang, kop dan kaki di depan (selebar kertas, menempel tepi). */
 export function lapisanDpro(m: MasukanTataLetak, watermark: { x: number; y: number; w: number; h: number }) {
   return {
     belakang: (k: KanvasCetak) => {
@@ -94,10 +84,6 @@ export function lapisanDpro(m: MasukanTataLetak, watermark: { x: number; y: numb
   };
 }
 
-/**
- * Judul invoice di (x, y) selebar `lebar`, tanpa menggerakkan kursor: gambar JUDUL_INVOICE (lebar 327 px, tengah)
- * bila judulnya INVOICE dan gambarnya ada; selain itu teks Carlito Bold warnaUtama 18 pt × skala, jarak huruf 1 pt.
- */
 function judulInvoice(k: KanvasCetak, m: MasukanTataLetak, x: number, y: number, lebar: number, ukurSaja = false): number {
   const w = k.px(DPRO_INVOICE.judulLebar);
   if (judulSama(m.judul, "INVOICE") && m.tema.aset.JUDUL_INVOICE) {
@@ -108,7 +94,6 @@ function judulInvoice(k: KanvasCetak, m: MasukanTataLetak, x: number, y: number,
   return ukurSaja ? k.ukur(m.judul, opsi).tinggi : k.teks(m.judul, opsi);
 }
 
-/** Label nomor: "Invoice No." bila judulnya INVOICE, selain itu "No. {judul huruf judul}" (D3 §3.6 butir 2). */
 export const labelNomorInvoice = (judul: string) => (judulSama(judul, "INVOICE") ? "Invoice No." : `No. ${hurufJudul(judul.trim())}`);
 
 export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array> {
@@ -126,13 +111,11 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
   const x0 = k.areaIsi.kiri;
   const lebar = k.areaIsi.lebar;
 
-  // 1. Judul terpisah (A4/A5), jarak bawah 62 px
   if (p.judulTerpisah) {
     k.y += judulInvoice(k, m, x0, k.y, lebar);
     jarak(k, pt(p.jarak));
   }
 
-  // 2. ISSUED TO | (judul A5L) | nomor dan tanggal
   {
     const kolom = (LS ? DPRO_INVOICE.kolomAtasLS : DPRO_INVOICE.kolomAtas).map(px);
     const y = k.y;
@@ -142,7 +125,6 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
     const lebarKanan = kolom[kolom.length - 1];
     const hNomor = k.teks(`${labelNomorInvoice(m.judul)} ${dok.nomorTampil}`, { x: xKanan, y, lebar: lebarKanan, ukuran: pt(37), warna: tinta, rata: "kanan" });
     const hKanan = hNomor + 2 + k.teks(formatTanggalPanjang(dok.tanggal), { x: xKanan, y: y + hNomor + 2, lebar: lebarKanan, ukuran: pt(37), warna: tinta, rata: "kanan" });
-    // A5L: judul di kolom tengah, rata tengah secara tegak (cell_style bawaan generator)
     let hTengah = 0;
     if (LS) {
       const hJudul = judulInvoice(k, m, x0 + kolom[0], -1e6, kolom[1], true);
@@ -152,7 +134,6 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
   }
   jarak(k, pt(p.jarak));
 
-  // 4-5. Tabel rincian dan ringkasan
   {
     const kolom = DPRO_INVOICE.kolomTabel.map(px);
     const ukuran = pt(p.hurufTabel);
@@ -197,7 +178,6 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
   }
   jarak(k, pt(p.jarak));
 
-  // 6. Terbilang dari total, label dan isi tidak dipisah halaman
   {
     const label = { x: x0, lebar, ukuran: pt(37), font: "BI" as const, warna: utama, rata: "tengah" as const };
     const isi = { x: x0, lebar, ukuran: pt(35), font: "BI" as const, warna: tinta, rata: "tengah" as const, hurufBesar: true };
@@ -209,7 +189,6 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
   }
   jarak(k, pt(p.jarakSebelumBawah));
 
-  // 7. Blok bawah tak terpotong: metode pembayaran | salam, tanda tangan, nama
   {
     const [kolomKiri, kolomKanan] = DPRO_INVOICE.kolomAtas.map(px);
     const xKiri = x0 + px(DPRO_INVOICE.padKiriBayar);
@@ -261,7 +240,6 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
     k.y = y0 + Math.max(tinggiKiri, tinggiKanan);
   }
 
-  // 8. Catatan tambahan di bawah blok (tidak ada di Figma; hanya bila diisi)
   const catatan = [teksUangMukaDipotong(m), syaratDicetak(m), dok.surat.catatan].filter((t): t is string => !!t?.trim());
   if (catatan.length) {
     jarak(k, pt(p.jarak));

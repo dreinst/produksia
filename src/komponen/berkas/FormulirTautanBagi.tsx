@@ -14,10 +14,6 @@ type StatusTautan = StatusFormulir & { hasil?: { tautan: string; kedaluwarsa: Da
 const formatTanggalJam = (d: Date) =>
   new Date(d).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-/**
- * Membuat tautan bagi publik (D7 §3.3.13, §7.2 no. 3). Token hanya ditampilkan sekali dari hasil aksi, jadi formulir
- * memakai useActionState sendiri (bukan FormulirAksi) supaya tautannya bisa dibaca dan disalin.
- */
 export default function FormulirTautanBagi({ berkasId, tautanAktif }: { berkasId: string; tautanAktif: TautanAktifBerkas[] }) {
   const [status, aksi, sedangProses] = useActionState<StatusTautan, FormData>(buatTautanBagiFormulir.bind(null, berkasId), { galat: null });
   const tautanBaru = status.ok ? status.hasil?.tautan : undefined;
@@ -57,10 +53,6 @@ export default function FormulirTautanBagi({ berkasId, tautanAktif }: { berkasId
   );
 }
 
-/**
- * Daftar tautan aktif beserta tombol Cabut. Dipakai di dalam FormulirTautanBagi, dan sendirian untuk pemegang hak hapus
- * berkas yang tidak punya hak bagikan (D7 §3.3.13 no. 3: mereka boleh mencabut, tetapi tidak membuat tautan).
- */
 export function DaftarTautanAktif({ tautanAktif }: { tautanAktif: TautanAktifBerkas[] }) {
   if (tautanAktif.length === 0) return null;
   return (

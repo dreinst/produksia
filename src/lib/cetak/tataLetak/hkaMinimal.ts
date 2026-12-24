@@ -25,23 +25,14 @@ import {
   uraianKwitansiHka,
 } from "@/lib/cetak/tataLetak/hkaStandar";
 
-/*
- * Tata letak minimal HKA (spec/02 §14): monokrom warna aksen kop, logo kiri dan merek kanan, judul berspasi huruf besar,
- * meta KEPADA/TANGGAL, tabel URAIAN/QTY/SATUAN/JUMLAH tanpa harga satuan, TOTAL TAGIHAN, BAYAR KE, syarat, catatan,
- * tanda tangan hanya bila kop punya nama penanda tangan atau gambar tanda tangan, garis penutup tebal, kaki teks.
- */
-
 export async function renderHkaMinimal(m: MasukanTataLetak, judulBerkas: string): Promise<Uint8Array> {
   const h = mulaiHka(m, judulBerkas, { gelombang: false, ikon: true });
-  // spec/02 §14: warna tinta minimal = warna aksen kop (cadangan #111111). Teks kaki di dekorasi tidak memakai
-  // h.tinta (dekorasiHka memakai ABU.label), jadi perubahan sesudah mulaiHka ini hanya berlaku untuk isi dokumen.
   h.tinta = h.aksen || "#111111";
   const { k, x0, W, mm, tinta } = h;
   const { dok, identitas: i } = m;
   const kw = kwitansiHka(m);
   const angka = (d: Desimal) => formatAngka(d, m.tema.gayaAngka, m.tema.desimal);
 
-  // Kepala dua kolom: logo (atau nama) kiri, merek dan teks kepala kanan, rata tengah tegak
   {
     const w = W / 2;
     const y = k.y;
@@ -63,7 +54,6 @@ export async function renderHkaMinimal(m: MasukanTataLetak, judulBerkas: string)
   paragrafHka(h, dok.nomorTampil, 11, { font: "B", warna: "#222222", rata: "kanan" });
   jarak(k, mm(9));
 
-  // Meta (52 mm + sisa)
   const meta: [string, string][] = [
     [kw ? "DITERIMA DARI:" : "KEPADA:", penerimaHka(m, kw).toLocaleUpperCase("id-ID")],
     ["TANGGAL:", formatTanggalPanjang(dok.tanggal).toLocaleUpperCase("id-ID")],
@@ -79,7 +69,6 @@ export async function renderHkaMinimal(m: MasukanTataLetak, judulBerkas: string)
   }
   jarak(k, mm(4));
 
-  // Tabel item: garis atas kepala 0,8, bawah kepala 2, bawah baris terakhir 0,8
   const pad: [number, number, number, number] = [9, 4, 12, 4];
   const kepala = (isi: string, rata: SelTabel["rata"], tebal: boolean) => sel(h, berspasi(isi), 9.5, { font: tebal ? "B" : "R", rata, pad, garis: garisSisi(tinta, 2, ["bawah"]) });
   const isi = (v: SelTabel["isi"], akhir: boolean, lain: Partial<SelTabel> = {}) => sel(h, v, 10, { pad, garis: akhir ? garisSisi(tinta, 0.8, ["bawah"]) : null, ...lain });
@@ -108,7 +97,6 @@ export async function renderHkaMinimal(m: MasukanTataLetak, judulBerkas: string)
   }
   jarak(k, mm(3));
 
-  // Ringkasan (52 + 36 mm): garis 2 pt di atas TOTAL TAGIHAN dan di bawah baris terakhir
   {
     const r = ringkasanHka(m);
     const atas = garisSisi(tinta, 2, ["atas"]);
@@ -130,9 +118,7 @@ export async function renderHkaMinimal(m: MasukanTataLetak, judulBerkas: string)
   }
   jarak(k, mm(12));
 
-  // BAYAR KE
   if (!kw) {
-    // Judul, jarak 2 mm, dan baris rekening diukur bersama lalu pindah halaman utuh (judul tidak tertinggal sendirian)
     const judulBayar = berspasi("BAYAR KE:");
     const judul = {
       tinggi: k.ukur(judulBayar, o(h, 12, { font: "B" })).tinggi + mm(2),
@@ -166,7 +152,6 @@ export async function renderHkaMinimal(m: MasukanTataLetak, judulBerkas: string)
     butirHka(h, dok.surat.catatan, 9, ABU.teks);
   }
 
-  // Tanda tangan hanya bila kop punya penanda tangan atau gambarnya dibubuhkan
   if (i.penandaTangan?.trim() || tandaTanganDipakai(m)) {
     jarak(k, mm(6));
     tandaTanganHka(h);

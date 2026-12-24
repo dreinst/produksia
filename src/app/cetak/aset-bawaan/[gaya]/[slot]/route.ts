@@ -4,12 +4,6 @@ import { punyaHak } from "@/lib/hakAkses";
 import { asetBawaan, folderGaya } from "@/lib/cetak/aset";
 import type { GayaEntitas, JenisAsetKop } from "@/prisma-klien/enums";
 
-/*
- * Pratinjau gambar bawaan repo per gaya entitas dan slot (D3 §6.3 butir 3) untuk halaman Kop & Template. Hak
- * pengaturan.tulis. Gaya dan slot dicocokkan dengan daftar putih; tidak ada path dari pengguna yang sampai ke sistem
- * berkas. Tanda tangan dan stempel tidak pernah punya gambar bawaan (404).
- */
-
 export const runtime = "nodejs";
 
 const GAYA: readonly GayaEntitas[] = ["DPRO", "TAPUSSA", "BONANOVA", "SAHARA", "NAWASENA"];

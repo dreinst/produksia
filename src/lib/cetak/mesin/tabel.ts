@@ -1,17 +1,7 @@
 import { GalatIsiTerlaluTinggi, type BarisTeksCetak, type Font, type KanvasCetak, type OpsiTeks, type Segmen } from "@/lib/cetak/mesin/kanvas";
 
-/*
- * Tabel di atas KanvasCetak (D3 §3.10): sel gabung (span), latar, garis per sel, perataan mendatar dan tegak,
- * sel uang "Rp" kiri dan angka kanan (pola tab_cell generator D'Pro), zebra, baris total, dan kepala yang diulang di
- * setiap halaman. Baris tidak pernah terpotong: bila tidak muat di sisa halaman, seluruh baris pindah ke halaman
- * berikutnya. Jalan terakhir (tinjauan P09 temuan 3): baris yang lebih tinggi dari satu halaman penuh dipecah per baris
- * teks di setiap sel, dan sel yang isinya sudah habis kosong di lanjutannya. Bila satu baris teks pun tidak muat di
- * halaman kosong, GalatIsiTerlaluTinggi dilempar. Satuan pt. Kursor kanvas berada di bawah tabel setelah selesai.
- */
-
 export type SelTabel = {
   isi: string | Segmen[] | BarisTeksCetak[];
-  /** Jumlah kolom yang digabung, bawaan 1. */
   span?: number;
   rata?: "kiri" | "tengah" | "kanan";
   valign?: "atas" | "tengah" | "bawah";
@@ -19,13 +9,9 @@ export type SelTabel = {
   ukuran: number;
   warna?: string;
   latar?: string;
-  /** undefined = garisBawaan tabel; null = tanpa garis. */
   garis?: { warna: string; tebal: number } | null;
-  /** [atas, kanan, bawah, kiri] dalam pt, bawaan [2, 3, 2, 3]. */
   pad?: [number, number, number, number];
-  /** "Rp" rata kiri dan isi (angka) rata kanan di sel yang sama. */
   rpKiri?: boolean;
-  /** Tinggi baris teks, diteruskan ke OpsiTeks. */
   tinggiBaris?: OpsiTeks["tinggiBaris"];
 };
 
@@ -33,16 +19,12 @@ export type BarisTabel = { sel: SelTabel[]; tinggiMin?: number; tinggiPasti?: nu
 
 export type DefTabel = {
   x: number;
-  /** Lebar tiap kolom dalam pt. */
   kolom: number[];
   kepala?: BarisTabel;
-  /** Ulang kepala di halaman lanjutan, bawaan true. */
   ulangKepala?: boolean;
   baris: BarisTabel[];
   garisBawaan?: { warna: string; tebal: number };
-  /** Latar baris data ganjil (kedua, keempat, ...) yang selnya tidak berlatar. */
   zebra?: string;
-  /** Baris terakhir dianggap baris total: latar untuk sel tanpa latar dan garis atas setebal garisAtas selebar tabel. */
   barisTotal?: { latar: string; garisAtas: number };
 };
 
@@ -89,10 +71,6 @@ function ukurBaris(k: KanvasCetak, def: DefTabel, baris: BarisTabel): BarisTeruk
 
 type GayaBaris = { zebra?: string; total?: { latar: string; garisAtas: number } };
 
-/**
- * Menggambar baris di kursor. Tanpa `potongan`: seluruh baris setinggi b.tinggi. Dengan `potongan`: sepotong baris
- * yang dipecah, setinggi `tinggi`, dan sel ke-i hanya menggambar baris teks rentang[i] dengan perataan atas.
- */
 function gambarBaris(k: KanvasCetak, def: DefTabel, b: BarisTerukur, gaya: GayaBaris, potongan?: { tinggi: number; rentang: { dari: number; sampai: number }[] }): void {
   const y = k.y;
   const tinggi = potongan?.tinggi ?? b.tinggi;
@@ -128,20 +106,12 @@ function gambarBaris(k: KanvasCetak, def: DefTabel, b: BarisTerukur, gaya: GayaB
   k.y = y + tinggi;
 }
 
-/** Tinggi satu baris teks sel (semua baris teks satu sel setinggi sama). */
 const tinggiBarisSel = (s: SelTerukur) => (s.jumlahBaris > 0 ? s.tinggiIsi / s.jumlahBaris : 0);
 
-/**
- * Baris yang lebih tinggi dari satu halaman penuh: digambar sepotong demi sepotong mulai di kursor. Tiap potongan
- * memuat sebanyak mungkin baris teks utuh per sel di sisa halaman (pad atas dan bawah sel diulang), lalu pindah
- * halaman dan mengulang kepala. Potongan terakhir setinggi sisa isi terpanjang.
- */
 function gambarBarisTerpecah(k: KanvasCetak, def: DefTabel, b: BarisTerukur, gaya: GayaBaris, kepala: BarisTerukur | null): void {
   const mulai = b.sel.map(() => 0);
   const sisaTinggi = () => Math.max(0, ...b.sel.map((s, i) => (mulai[i] < s.jumlahBaris ? s.pad[0] + (s.jumlahBaris - mulai[i]) * tinggiBarisSel(s) + s.pad[2] : 0)));
   let pertama = true;
-  // true sesudah pindah halaman (dan kepala diulang). Bila tetap tidak ada kemajuan, pindah lagi tidak akan membantu:
-  // kepala ditambah satu baris teks lebih tinggi dari area halaman (tinjauan P11 butir 3).
   let baruPindah = false;
   for (;;) {
     const ruang = k.sisa();
@@ -160,7 +130,6 @@ function gambarBarisTerpecah(k: KanvasCetak, def: DefTabel, b: BarisTerukur, gay
       continue;
     }
     const tinggi = terakhir ? Math.max(sisaTinggi(), pertama ? (b.baris.tinggiMin ?? 0) : 0) : ruang;
-    // garis atas baris total hanya di potongan pertama; latarnya tetap di lanjutan
     const gayaPotongan = pertama ? gaya : { zebra: gaya.zebra, total: gaya.total && { latar: gaya.total.latar, garisAtas: 0 } };
     gambarBaris(k, def, b, gayaPotongan, { tinggi, rentang });
     pertama = false;
@@ -173,18 +142,15 @@ function gambarBarisTerpecah(k: KanvasCetak, def: DefTabel, b: BarisTerukur, gay
   }
 }
 
-/** Menggambar tabel mulai di kursor kanvas, pindah halaman bila perlu, lalu kursor diletakkan di bawah tabel. */
 export function gambarTabel(k: KanvasCetak, def: DefTabel): void {
   const kepala = def.kepala ? ukurBaris(k, def, def.kepala) : null;
   const ulang = def.ulangKepala ?? true;
   const baris = def.baris.map((b) => ukurBaris(k, def, b));
 
-  // baris yang tidak muat di halaman penuh (sesudah kepala yang diulang) dipecah; tinggi awalnya = satu baris teks
   const ruangPenuh = k.tinggiArea - (kepala && ulang ? kepala.tinggi : 0);
   const terlaluTinggi = (b: BarisTerukur) => b.tinggi > ruangPenuh + 0.01;
   const tinggiAwal = (b: BarisTerukur) => (terlaluTinggi(b) ? Math.max(0, ...b.sel.map((s) => s.pad[0] + tinggiBarisSel(s) + s.pad[2])) : b.tinggi);
 
-  // kepala tidak boleh sendirian di dasar halaman: kepala dan baris pertama dipindah bersama
   k.pastikanRuang((kepala?.tinggi ?? 0) + (baris[0] ? tinggiAwal(baris[0]) : 0));
   if (kepala) gambarBaris(k, def, kepala, {});
   baris.forEach((b, i) => {

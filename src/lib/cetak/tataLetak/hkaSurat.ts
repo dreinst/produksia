@@ -21,12 +21,6 @@ import {
   uraianKwitansiHka,
 } from "@/lib/cetak/tataLetak/hkaStandar";
 
-/*
- * Tata letak surat / SPH HKA (letter, spec/02 §13): kepala tengah, kota dan tanggal, Nomor, Lampiran, Perihal,
- * Kepada, pembuka, tabel spesifikasi dengan baris total di dalamnya, catatan kiri dan kanan berbingkai, syarat,
- * penutup, tanda tangan, kaki bergelombang. Tetap tanpa blok rekening (perilaku HKA, D3 §3.8).
- */
-
 const GARIS = { warna: "#222222", tebal: 0.8 };
 
 export async function renderHkaSurat(m: MasukanTataLetak, judulBerkas: string): Promise<Uint8Array> {
@@ -40,7 +34,6 @@ export async function renderHkaSurat(m: MasukanTataLetak, judulBerkas: string): 
   paragrafHka(h, i.kota ? `${i.kota}, ${formatTanggalPanjang(dok.tanggal)}` : formatTanggalPanjang(dok.tanggal), 10, { rata: "kanan" });
   jarak(k, mm(5));
 
-  // Nomor, Lampiran, Perihal, Kepada (34 mm + sisa)
   const kepada = [satuBaris(dok.kepada.up), kw ? satuBaris(dok.kwitansi?.terimaDari ?? dok.kepada.nama) : satuBaris(dok.kepada.nama)].filter(Boolean).join(" - ");
   const meta: [string, string][] = [
     ["Nomor", dok.nomorTampil],
@@ -60,9 +53,7 @@ export async function renderHkaSurat(m: MasukanTataLetak, judulBerkas: string): 
     jarak(k, mm(4));
   }
 
-  // Tabel: grid #222 0,8 pt, kepala tengah 10, baris total di dalam tabel
   const pad: [number, number, number, number] = [5, 5, 5, 5];
-  // kepala dengan pad samping kecil supaya "Satuan" muat di kolom 13 mm
   const kepala = (isi: string) => sel(h, isi, 10, { font: "B", rata: "tengah", pad: [5, 1.5, 5, 1.5] });
   const isi = (v: SelTabel["isi"], lain: Partial<SelTabel> = {}) => sel(h, v, 10, { pad, ...lain });
   if (kw) {
@@ -109,7 +100,6 @@ export async function renderHkaSurat(m: MasukanTataLetak, judulBerkas: string): 
   }
   jarak(k, mm(5));
 
-  // Catatan kiri dan kanan berbingkai
   const kiri = berbutir(dok.surat.catatan);
   const kanan = berbutir(dok.surat.catatanKanan);
   if (kiri.length || kanan.length) {

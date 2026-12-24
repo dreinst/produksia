@@ -17,20 +17,11 @@ import PenyusunDokumenPenjualan, { type NilaiAwalPenyusun } from "@/komponen/pen
 import IsianTeksDokumen, { type KopPilihan, type NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import type { OpsiBarangPenjualan } from "@/komponen/penjualan/EditorBarisPenjualan";
 
-/*
- * Formulir penawaran dan pesanan penjualan (D2 §7.2) untuk satu perusahaan penerbit. Pilihan barang, proyek, kop,
- * seksi, pajak, dan bawaan teks dimuat untuk perusahaan itu (muatOpsiDokumenPenjualan); server tetap memvalidasi.
- * Isian perusahaan mengikuti pola formulir akar halaman lama (KONTRAK-TAMBAHAN): lingkup utama hanya isian
- * tersembunyi, lingkup perusahaan lain bidang baca saja, gabungan bidang baca saja dengan tautan ganti perusahaan.
- */
-
 export type OpsiDokumenPenjualan = Awaited<ReturnType<typeof muatOpsiDokumenPenjualan>>;
 
-/** Pilihan formulir untuk perusahaan dokumen. Barang JASA-LAIN tidak ditawarkan (baris bebas memakai barangId kosong). */
 export async function muatOpsiDokumenPenjualan(perusahaanId: string, jenis: "penawaran" | "pesanan") {
   const [daftarPelanggan, barang, semuaKategori, daftarProyek, kop, pengaturanDokumen, pengaturan, formatNomor] = await Promise.all([
     db.pelanggan.findMany({ orderBy: { nama: "asc" } }),
-    // katalog: item nonaktif dan item di kategori nonaktif tidak ditawarkan (halaman ubah menambahkan barang baris lama)
     db.barang.findMany({
       where: { kode: { not: KODE_BARANG_LAIN }, aktif: true, titipanKlien: false, ...saringMilikAtauBersama(perusahaanId), AND: [{ OR: [{ kelompokId: null }, { kelompok: { aktif: true } }] }] },
       orderBy: { nama: "asc" },
@@ -76,10 +67,6 @@ export async function muatOpsiDokumenPenjualan(perusahaanId: string, jenis: "pen
   };
 }
 
-/**
- * Kategori katalog untuk pemilih bertingkat: aktif dan induknya aktif, dan berisi item yang ditawarkan (langsung atau
- * lewat subkategori). Urutan induk sebelum anak dengan label "Induk › Anak".
- */
 function kategoriTawaran(semua: KategoriDatar[], barang: readonly { kelompokId?: string | null }[]): KategoriBaris[] {
   const tampil = new Set<string>();
   const datar = datarkanKategori(semua);
@@ -89,7 +76,6 @@ function kategoriTawaran(semua: KategoriDatar[], barang: readonly { kelompokId?:
   return datar.filter((k) => tampil.has(k.id) && berisi.has(k.id)).map((k) => ({ id: k.id, nama: k.nama, indukId: k.indukId, label: k.label }));
 }
 
-/** Bidang perusahaan dokumen: tersembunyi (lingkup utama), atau baca saja dengan petunjuk atau tautan ganti. */
 function BidangPerusahaan({ perusahaan, tampil }: { perusahaan: RingkasPerusahaan; tampil: TampilPerusahaan }) {
   if (tampil === "tersembunyi") return <input type="hidden" name="perusahaanId" value={perusahaan.id} />;
   return (
@@ -118,7 +104,6 @@ function BidangPerusahaan({ perusahaan, tampil }: { perusahaan: RingkasPerusahaa
   );
 }
 
-/** "tetap" = halaman ubah: baca saja, perusahaan dokumen yang sudah tersimpan tidak bisa diganti. */
 export type TampilPerusahaan = "tersembunyi" | "bacaSaja" | "tetap" | { gantiHref: string | null };
 
 export default function FormulirDokumenPenjualan({
@@ -144,19 +129,12 @@ export default function FormulirDokumenPenjualan({
   opsi: OpsiDokumenPenjualan;
   bolehNego: boolean;
   bolehBawahMinimum: boolean;
-  /**
-   * prapengisian dari lead CRM (D4 §8 no. 16). `href` diisi halaman hanya bila pengguna berhak melihat lead dan lead itu
-   * ada di lingkupnya; tanpa itu nama lead tampil sebagai teks biasa.
-   */
   lead?: { id: string; nama: string; namaUsaha: string | null; pelangganId: string; href?: string | null } | null;
   nilaiAwal?: { pelangganId?: string; proyekId?: string | null; berlakuSampai?: string | null; teks?: NilaiTeksDokumen; penyusun?: NilaiAwalPenyusun };
   labelSimpan?: string;
-  /** tombol tambahan sesudah tombol simpan (mis. "Simpan & Buat Faktur") */
   tombolLain?: ReactNode;
-  /** pesan sukses dan tujuan sesudah berhasil untuk aksi yang tidak mengalihkan sendiri (halaman ubah) */
   pesanSukses?: string;
   alihkanKe?: string;
-  /** petunjuk isian nomor cetak khusus (halaman ubah: isian kosong tidak mengubah nomor) */
   petunjukNomor?: string;
 }) {
   const pelangganAwal = lead?.pelangganId ?? nilaiAwal.pelangganId;
@@ -210,7 +188,6 @@ export default function FormulirDokumenPenjualan({
       {penawaran ? (
         <div className="bidang">
           <label className="label" htmlFor="berlakuSampai">Berlaku sampai</label>
-          {/* min hanya untuk formulir tanpa nilai awal: tanggal tersimpan yang sudah lewat tetap boleh disimpan ulang (ubahPenawaran) */}
           <input id="berlakuSampai" name="berlakuSampai" type="date" min={nilaiAwal.berlakuSampai ? undefined : tanggalIso(new Date())} defaultValue={nilaiAwal.berlakuSampai ?? ""} className="isian" />
         </div>
       ) : (
@@ -248,7 +225,6 @@ export default function FormulirDokumenPenjualan({
   );
 }
 
-/** Kartu pilih perusahaan penerbit untuk lingkup gabungan (D2 §7.1). */
 export function PilihPerusahaanPenerbit({ daftar, href }: { daftar: RingkasPerusahaan[]; href: (id: string) => string }) {
   const aktif = daftar.filter((p) => p.aktif);
   return (

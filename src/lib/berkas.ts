@@ -6,20 +6,10 @@ import { bolehAksesPerusahaan, idPerusahaanTerakses, perusahaanDokumenBaru } fro
 import { bersihkanNamaBerkas, deteksiTipe, disajikanInline, kepalaDisposisi } from "@/lib/tipeBerkas";
 import { loloskanWildcard, normalkanKataCari } from "@/lib/daftar";
 
-/*
- * Pustaka berkas (D7 §3.3, §6.1). Isi berkas disimpan di PostgreSQL (IsiBerkas), metadatanya di Berkas.
- * Bukan "use server": dipakai route handler, aksi server, halaman, domain lain, dan skrip uji. Semua fungsi
- * menerima klien (db atau tx) dari pemanggil; tidak ada yang mengimpor db langsung.
- */
-
 export { bersihkanNamaBerkas, deteksiTipe, kepalaDisposisi, ekstensiNama, keluargaDariMime, disajikanInline, type KeluargaBerkas } from "@/lib/tipeBerkas";
 export type { RuangTersembunyi } from "@/lib/log";
 
-// ---------- Konstanta (D7 §3.3.1) ----------
-
-/** 25 MB, sama dengan batas unggah HKA. */
 export const BATAS_UKURAN_BERKAS = 26_214_400;
-/** Batas badan permintaan unggah: berkas + 1 MiB kepala multipart. */
 export const BATAS_PERMINTAAN_UNGGAH = 27_262_976;
 export const MAKS_TAUTAN_AKTIF = 10;
 export const MASA_BERLAKU_TAUTAN = [1, 7, 30] as const;
@@ -29,36 +19,24 @@ export const PESAN_BERKAS_TIDAK_ADA = "Berkas tidak ditemukan";
 export const PESAN_TAUTAN_TIDAK_BERLAKU = "Tautan tidak berlaku atau sudah kedaluwarsa";
 const TAG_BERKAS: readonly TagBerkas[] = ["REFERENSI", "HASIL", "DOKUMEN"];
 
-/** Pengguna semu skrip uji tidak ada di tabel Pengguna, jadi tidak boleh ditulis sebagai kunci asing. */
 const idTersimpan = (pengguna: { id: string }) => (pengguna.id === "skrip-uji" ? null : pengguna.id);
 
-/** Jalankan fn dalam transaksi bila klien masih db; bila klien sudah tx, langsung di tx itu. */
 async function dalamTransaksi<T>(klien: KlienDb, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-  // unggahan 25 MB bisa lebih lama dari batas bawaan transaksi interaktif (5 detik)
   if ("$transaction" in klien) return klien.$transaction((tx) => fn(tx), { timeout: 60_000 });
   return fn(klien);
 }
-
-// ---------- Registri jenis lampiran (D7 §3.3.4, DESAIN §3.3) ----------
 
 export type InfoEntitas = { perusahaanId: string; proyekId: string | null; label: string };
 
 export type JenisLampiran = {
   label: string;
-  /** syarat mutlak melihat berkas jenis ini */
   hakLihat: Hak;
-  /** salah satu cukup, untuk unggah tanpa berkas.buat */
   hakUnggah: readonly Hak[];
-  /** ganti nama/pindah folder tanpa berkas.ubah */
   hakUbah: readonly Hak[];
-  /** buang/pulihkan tanpa berkas.hapus */
   hakHapus: readonly Hak[];
   folderBawaan: string;
-  /** berkas tetap tersembunyi bila folder ini tersembunyi, walau dipindah ke folder lain */
   folderKunci?: string;
-  /** pembaca entitas; null bila tidak ada, terarsip, atau terhapus */
   baca: (klien: KlienDb, id: string) => Promise<InfoEntitas | null>;
-  /** halaman entitas; info dipakai jenis yang tautannya butuh proyek */
   tautan: (id: string, info?: InfoEntitas | null) => string;
 };
 
@@ -184,8 +162,6 @@ export const JENIS_LAMPIRAN = {
     ...dokumenLama("jurnal"),
     folderBawaan: "KEUANGAN",
     baca: async (klien, id) => {
-      // proyek lampiran = proyek kepala jurnal (tahap 3: terisi hanya bila semua baris berproyek sama); jurnal yang
-      // dibagi ke beberapa proyek tidak membatasi lampirannya ke satu proyek
       const d = await klien.jurnal.findUnique({ where: { id }, select: { perusahaanId: true, proyekId: true, nomor: true } });
       return d ? { perusahaanId: d.perusahaanId, proyekId: d.proyekId, label: d.nomor } : null;
     },
@@ -202,7 +178,6 @@ export const JENIS_LAMPIRAN = {
     tautan: () => "/aset-tetap",
   },
   proyek: {
-    // HAK.md §7 no. 13: lihat lewat proyek.lihat (peran pemasaran ikut), ubah tetap data-induk.tulis
     label: "Proyek/Event",
     hakLihat: "proyek.lihat",
     hakUnggah: ["data-induk.tulis"],
@@ -210,11 +185,9 @@ export const JENIS_LAMPIRAN = {
     hakHapus: ["data-induk.tulis"],
     folderBawaan: "DOKUMEN",
     baca: bacaProyek,
-    // halaman detail proyek memakai hak yang sama dengan hakLihat jenis ini (P46)
     tautan: (id) => `/proyek/${id}`,
   },
   "rencana-termin": {
-    // PDF tagihan termin (D2); pesanan.ubah ikut karena tagihan termin diterbitkan lewat hak itu
     label: "Tagihan Termin",
     hakLihat: "pesanan.lihat",
     hakUnggah: ["pesanan.buat", "pesanan.ubah"],
@@ -318,7 +291,6 @@ export const JENIS_LAMPIRAN = {
     tautan: (id, info) => (info?.proyekId ? `/proyek/${info.proyekId}/keuangan/bayar/${id}` : "/proyek"),
   },
   "laporan-keuangan-proyek": {
-    // terpisah dari jenis proyek supaya PDF berisi margin dan bagi hasil tidak terbuka bagi pemegang proyek.lihat saja (D5 §5.3)
     label: "Laporan Keuangan Proyek",
     hakLihat: "anggaran-proyek.lihat",
     hakUnggah: ["anggaran-proyek.ubah"],
@@ -337,12 +309,10 @@ export function jenisLampiranSah(nilai: string | null | undefined): nilai is Jen
   return !!nilai && Object.prototype.hasOwnProperty.call(JENIS_LAMPIRAN, nilai);
 }
 
-/** Entri registri untuk jenis tersimpan; undefined untuk null atau jenis tak dikenal. */
 export function jenisLampiran(nilai: string | null | undefined): JenisLampiran | undefined {
   return jenisLampiranSah(nilai) ? JENIS_LAMPIRAN[nilai] : undefined;
 }
 
-/** Pemetaan jenis cetak penjualan ke jenis lampiran (DESAIN §3.3). */
 export const JENIS_CETAK_KE_LAMPIRAN = {
   penawaran: "penawaran",
   faktur: "faktur",
@@ -350,8 +320,6 @@ export const JENIS_CETAK_KE_LAMPIRAN = {
   "kwitansi-dp": "uang-muka",
   "tagihan-termin": "rencana-termin",
 } as const satisfies Record<string, JenisEntitas>;
-
-// ---------- Hak per berkas (D7 §3.3.5) ----------
 
 export type AksiBerkas = "lihat" | "unduh" | "unggah" | "ubah" | "hapus" | "bagikan";
 const HAK_BERKAS: Record<AksiBerkas, Hak> = {
@@ -363,29 +331,21 @@ const HAK_BERKAS: Record<AksiBerkas, Hak> = {
   bagikan: "berkas.bagikan",
 };
 
-/** Hak aksi atas berkas menurut jenis lampirannya. Pembatasan folder/proyek dinilai terpisah (berkasTersembunyi). */
 export function bolehAksesBerkas(pengguna: PenggunaSesi, berkas: { jenisEntitas: string | null }, aksi: AksiBerkas): boolean {
   const j = jenisLampiran(berkas.jenisEntitas);
-  if (berkas.jenisEntitas && !j) return punyaHak(pengguna, "berkas.akses-penuh"); // jenis tak dikenal
-  if (j && !punyaHak(pengguna, j.hakLihat)) return false; // 1. modul tidak boleh dilihat
-  if (punyaHak(pengguna, HAK_BERKAS[aksi])) return true; // 2. hak berkas umum
-  if (aksi === "bagikan" || !j) return false; // 3. bagikan selalu butuh berkas.bagikan
-  if (aksi === "lihat" || aksi === "unduh") return true; // 4. lewat hak lihat modul
+  if (berkas.jenisEntitas && !j) return punyaHak(pengguna, "berkas.akses-penuh");
+  if (j && !punyaHak(pengguna, j.hakLihat)) return false;
+  if (punyaHak(pengguna, HAK_BERKAS[aksi])) return true;
+  if (aksi === "bagikan" || !j) return false;
+  if (aksi === "lihat" || aksi === "unduh") return true;
   const daftar = aksi === "unggah" ? j.hakUnggah : aksi === "ubah" ? j.hakUbah : j.hakHapus;
   return daftar.some((h) => punyaHak(pengguna, h));
 }
 
-// ---------- Ruang tersembunyi dan syarat kueri (D7 §3.3.8) ----------
-
-/** Jenis lampiran yang hak lihatnya tidak dimiliki pengguna: berkasnya dan catatan log-nya tersembunyi. */
 export function jenisLampiranTanpaHakLihat(pengguna: PenggunaSesi): JenisEntitas[] {
   return DAFTAR_JENIS.filter((k) => !punyaHak(pengguna, JENIS_LAMPIRAN[k].hakLihat));
 }
 
-/**
- * Folder terbatas dan proyek terbatas yang tidak boleh dibuka pengguna, ditambah perusahaan yang boleh diakses
- * (AksesPerusahaan, temuan tinjau T1 no. 1). null = akses penuh: berkas.akses-penuh DAN boleh semua perusahaan.
- */
 export async function ruangTersembunyi(klien: KlienDb, pengguna: PenggunaSesi): Promise<RuangTersembunyi> {
   const perusahaan = (await idPerusahaanTerakses(pengguna)) ?? undefined;
   if (punyaHak(pengguna, "berkas.akses-penuh")) return perusahaan ? { folder: [], proyek: [], perusahaan } : null;
@@ -409,16 +369,9 @@ export function berkasTersembunyi(b: { folderKode: string; jenisEntitas: string 
   return ruang.folder.includes(b.folderKode) || (!!kunci && ruang.folder.includes(kunci)) || (!!b.proyekId && ruang.proyek.includes(b.proyekId));
 }
 
-/** Slot kop bernilai hukum (D3): gambarnya butuh pengaturan.tulis DAN tanda-tangan-cetak.buat (tinjauan P31 R4). */
 export const SLOT_KOP_TANDA_TANGAN = ["TANDA_TANGAN", "STEMPEL"] as const;
 export const slotTandaTangan = (jenis: string): boolean => (SLOT_KOP_TANDA_TANGAN as readonly string[]).includes(jenis);
 
-/**
- * Syarat Prisma berkas terlihat (daftar, pencarian, lampiran, hitungan). Cabang null ditulis eksplisit karena di SQL
- * NOT IN bernilai NULL untuk kolom NULL, sehingga berkas umum dan berkas tanpa proyek ikut hilang tanpa cabang itu.
- * Berkas kop surat mengikuti ambilBerkasTerlihat: tanpa tanda-tangan-cetak.buat hanya gambar yang terpasang di slot
- * selain tanda tangan dan stempel yang terlihat (tinjauan P33 R4).
- */
 export function syaratBerkasTerlihat(pengguna: PenggunaSesi, ruang: RuangTersembunyi, opsi: { sampah?: boolean } = {}): Prisma.BerkasWhereInput {
   const jenisBoleh = DAFTAR_JENIS.filter((k) => punyaHak(pengguna, JENIS_LAMPIRAN[k].hakLihat));
   const jenisKunciTersembunyi = ruang
@@ -436,7 +389,6 @@ export function syaratBerkasTerlihat(pengguna: PenggunaSesi, ruang: RuangTersemb
             { folderKode: { notIn: ruang.folder } },
             { OR: [{ jenisEntitas: null }, { jenisEntitas: { notIn: jenisKunciTersembunyi } }] },
             { OR: [{ proyekId: null }, { proyekId: { notIn: ruang.proyek } }] },
-            // berkas perusahaan yang tidak boleh diakses pengguna tidak pernah terlihat (temuan tinjau T1 no. 1)
             ...(ruang.perusahaan ? [{ perusahaanId: { in: ruang.perusahaan } }] : []),
           ]
         : []),
@@ -448,7 +400,6 @@ export function syaratBerkasTerlihat(pengguna: PenggunaSesi, ruang: RuangTersemb
                 { jenisEntitas: null },
                 { jenisEntitas: { not: "kop-surat" } },
                 { asetKopSurat: { is: { jenis: { notIn: [...SLOT_KOP_TANDA_TANGAN] } } } },
-                // sudah dilepas ke Sampah: slot yang tercatat di berkas; null (tidak diketahui) tetap tertutup karena NOT IN null
                 { slotKop: { notIn: [...SLOT_KOP_TANDA_TANGAN] } },
               ],
             },
@@ -456,8 +407,6 @@ export function syaratBerkasTerlihat(pengguna: PenggunaSesi, ruang: RuangTersemb
     ],
   };
 }
-
-// ---------- Metadata ----------
 
 const PILIH_META = {
   id: true,
@@ -480,13 +429,8 @@ const PILIH_META = {
   isiDihapusPada: true,
 } as const satisfies Prisma.BerkasSelect;
 
-/** Metadata berkas tanpa isi biner. */
 export type MetaBerkas = Prisma.BerkasGetPayload<{ select: typeof PILIH_META }>;
 
-/**
- * Metadata berkas yang boleh dilihat pengguna, atau null bila tidak ada, sudah dibuang (kecuali opsi.sampah), isinya
- * sudah dihapus permanen, tersembunyi oleh ruang, atau tidak lolos hak lihat. Tidak pernah membaca isi.
- */
 export async function ambilBerkasTerlihat(klien: KlienDb, pengguna: PenggunaSesi, id: string, opsi: { sampah?: boolean } = {}): Promise<MetaBerkas | null> {
   if (!id) return null;
   const b = await klien.berkas.findUnique({ where: { id }, select: PILIH_META });
@@ -494,9 +438,6 @@ export async function ambilBerkasTerlihat(klien: KlienDb, pengguna: PenggunaSesi
   if (opsi.sampah ? !b.dihapusPada : !!b.dihapusPada) return null;
   if (!bolehAksesBerkas(pengguna, b, "lihat")) return null;
   if (berkasTersembunyi(b, await ruangTersembunyi(klien, pengguna))) return null;
-  // Gambar kop tanpa tanda-tangan-cetak.buat: hanya yang berslot selain tanda tangan dan stempel. Slot dibaca dari
-  // pemasangan saat ini, lalu dari slotKop di berkasnya (berkas yang sudah dilepas ke Sampah). Slot yang tidak
-  // diketahui (berkas kop yang bukan dari rute aset kop, atau log lama tidak memulihkannya) tetap tertutup.
   if (b.jenisEntitas === "kop-surat" && !punyaHak(pengguna, "tanda-tangan-cetak.buat")) {
     const [aset, catatan] = await Promise.all([
       klien.asetKopSurat.findUnique({ where: { berkasId: b.id }, select: { jenis: true } }),
@@ -508,12 +449,6 @@ export async function ambilBerkasTerlihat(klien: KlienDb, pengguna: PenggunaSesi
   return b;
 }
 
-// ---------- Log berkas (D7 §3.3.16) ----------
-
-/**
- * Catatan log modul berkas. meta selalu memuat folder, folderKunci, jenisEntitas, dan proyekId (null ditulis sebagai
- * JSON null, bukan dihilangkan) karena syaratLogTerlihat membandingkan keempat path itu.
- */
 export async function catatLogBerkas(
   klien: KlienDb,
   pelaku: PenggunaSesi,
@@ -533,12 +468,9 @@ export async function catatLogBerkas(
   });
 }
 
-/** Empat kunci meta yang disaring syaratLogTerlihat. Dipakai juga pencatat log berkas di luar catatLogBerkas. */
 export function metaRuangLog(folder: string | null, jenisEntitas: string | null, proyekId: string | null): { folder: string | null; folderKunci: string | null; jenisEntitas: string | null; proyekId: string | null } {
   return { folder, folderKunci: jenisLampiran(jenisEntitas)?.folderKunci ?? null, jenisEntitas: jenisEntitas ?? null, proyekId };
 }
-
-// ---------- Unggah (D7 §3.3.9) ----------
 
 export type HasilBerkas<T> = { ok: true; nilai: T } | { ok: false; status: 400 | 401 | 403 | 404 | 411 | 413 | 415; galat: string };
 
@@ -549,32 +481,19 @@ export type MasukanBerkas = {
   entitasId?: string | null;
   tag?: string | null;
   proyekId?: string | null;
-  /** perusahaan unggahan umum; kosong = isian perusahaanId di dataFormulir, lalu lingkup aktif */
   perusahaanId?: string | null;
   dataFormulir?: FormData;
 };
 
-/**
- * Benar bila pengguna boleh mengunggah ke setidaknya satu tujuan (berkas umum atau salah satu jenis lampiran).
- * Dipakai POST /api/berkas untuk menolak 403 sebelum badan permintaan dibaca.
- */
 export function bolehUnggahSesuatu(pengguna: PenggunaSesi): boolean {
   return bolehAksesBerkas(pengguna, { jenisEntitas: null }, "unggah") || DAFTAR_JENIS.some((k) => bolehAksesBerkas(pengguna, { jenisEntitas: k }, "unggah"));
 }
 
-/**
- * Membaca badan multipart paling banyak `batas` byte. Pengurai formulir berhenti begitu jumlah byte melewati batas,
- * jadi formulir dari badan yang lebih besar dari batas tidak pernah dirakit. 413 bila melewati batas, 400 bila
- * formulirnya tidak valid. Cabang "melewati batas" hanya lapis kedua: rute sudah memeriksa Content-Length dan parser
- * HTTP Node berhenti di Content-Length. Aliran sumber sengaja tidak dibatalkan (cancel): di route handler cancel
- * menghancurkan IncomingMessage beserta soketnya, sehingga jawaban 413 bisa tidak sampai ke klien.
- */
 export async function bacaFormulirTerbatas(request: Request, batas: number): Promise<FormData | 400 | 413> {
   if (!request.body) return 400;
   const pembaca = request.body.getReader();
   let terbaca = 0;
   let lewat = false;
-  // aliran tarik: potongan berikutnya baru dibaca saat pengurai formulir memintanya, jadi tidak ada yang disangga di depan
   const terbatas = new ReadableStream<Uint8Array>({
     async pull(kendali) {
       const { done, value } = await pembaca.read();
@@ -594,24 +513,16 @@ export async function bacaFormulirTerbatas(request: Request, batas: number): Pro
   }
 }
 
-// dibulatkan ke atas supaya berkas yang sedikit di atas batas tidak tertulis "25 MB"
 const MB = (byte: number) => (Math.ceil((byte / 1024 / 1024) * 10) / 10).toLocaleString("id-ID", { maximumFractionDigits: 1 });
 const teks = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-/**
- * Menyimpan satu berkas (metadata, isi, dan log UNGGAH dalam satu transaksi). Galat validasi dikembalikan sebagai
- * { ok: false, status, galat }, tidak dilempar; galat tak terduga dilempar.
- */
 export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masukan: MasukanBerkas): Promise<HasilBerkas<MetaBerkas>> {
   const gagal = (status: 400 | 403 | 404 | 413 | 415, galat: string): HasilBerkas<MetaBerkas> => ({ ok: false, status, galat });
-  // 1. berkas sungguhan (peramban mengirim File kosong tanpa nama bila tidak ada yang dipilih)
   const berkas = masukan.berkas;
   if (!(berkas instanceof File) || (berkas.size === 0 && !berkas.name)) return gagal(400, "Pilih berkas yang akan diunggah");
-  // 2. ukuran dari kepala File
   if (berkas.size <= 0) return gagal(400, `Berkas ${berkas.name} kosong`);
   if (berkas.size > BATAS_UKURAN_BERKAS) return gagal(413, `Ukuran berkas maksimal 25 MB (${berkas.name} ${MB(berkas.size)} MB)`);
 
-  // 3. tujuan lampiran
   const jenisMasukan = teks(masukan.jenisEntitas);
   let j: JenisLampiran | undefined;
   let info: InfoEntitas | null = null;
@@ -621,11 +532,9 @@ export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masuk
     if (!j) return gagal(400, "Jenis lampiran tidak dikenal");
     if (!entitasId) return gagal(400, "Data tujuan lampiran wajib diisi");
     info = await j.baca(klien, entitasId);
-    // entitas perusahaan yang tidak boleh diakses pengguna dijawab sama dengan yang tidak ada (temuan tinjau T1 no. 1)
     if (!info || !(await bolehAksesPerusahaan(info.perusahaanId, pengguna))) return gagal(404, "Data tujuan lampiran tidak ditemukan");
   }
 
-  // 4. perusahaan dan proyek: lampiran mewarisi entitas, unggahan umum memilih sendiri
   let perusahaanId: string;
   let proyekId: string | null;
   if (info) {
@@ -638,8 +547,6 @@ export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masuk
     try {
       perusahaanId = await perusahaanDokumenBaru(fd, klien);
     } catch (galat) {
-      // hanya galat validasi (Error biasa dari perusahaanDokumenBaru) yang diteruskan ke klien; galat Prisma, koneksi,
-      // dan galat tak terduga lain dilempar supaya dijawab 500 tanpa rincian
       if (galat instanceof Error && Object.getPrototypeOf(galat) === Error.prototype) return gagal(400, galat.message);
       throw galat;
     }
@@ -650,21 +557,17 @@ export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masuk
     }
   }
 
-  // 5. folder
   const folderKode = teks(masukan.folderKode) || j?.folderBawaan || FOLDER_BAWAAN;
   if (!(await klien.folderBerkas.findUnique({ where: { kode: folderKode }, select: { kode: true } }))) return gagal(400, "Folder tidak dikenal");
 
-  // 6. tag
   const tagMasukan = teks(masukan.tag);
   if (tagMasukan && !(TAG_BERKAS as readonly string[]).includes(tagMasukan)) return gagal(400, "Tag berkas tidak dikenal");
   const tag: TagBerkas | null = tagMasukan ? (tagMasukan as TagBerkas) : j ? "REFERENSI" : null;
 
-  // 7, 8. hak dan pembatasan
   const jenisEntitas = j ? jenisMasukan : null;
   if (!bolehAksesBerkas(pengguna, { jenisEntitas }, "unggah")) return gagal(403, "Anda tidak punya hak mengunggah berkas di sini");
   if (berkasTersembunyi({ folderKode, jenisEntitas, proyekId }, await ruangTersembunyi(klien, pengguna))) return gagal(403, "Anda tidak punya akses ke folder atau proyek ini");
 
-  // 9, 10, 11. isi, tipe dari magic bytes, nama, sidik
   const isi = new Uint8Array(await berkas.arrayBuffer());
   if (isi.byteLength <= 0) return gagal(400, `Berkas ${berkas.name} kosong`);
   if (isi.byteLength > BATAS_UKURAN_BERKAS) return gagal(413, `Ukuran berkas maksimal 25 MB (${berkas.name} ${MB(isi.byteLength)} MB)`);
@@ -673,7 +576,6 @@ export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masuk
   const namaBerkas = bersihkanNamaBerkas(berkas.name, tipe.ekstensi);
   const sha256 = createHash("sha256").update(isi).digest("hex");
 
-  // 12. satu transaksi: metadata, isi, log
   const nilai = await dalamTransaksi(klien, async (tx) => {
     const b = await tx.berkas.create({
       data: {
@@ -702,18 +604,11 @@ export async function simpanBerkas(klien: KlienDb, pengguna: PenggunaSesi, masuk
   return { ok: true, nilai };
 }
 
-// ---------- Pratinjau, unduh, dan tautan publik (D7 §3.3.10, §3.3.13) ----------
-
 export type HasilKirim = { status: 200 | 304 | 401 | 404; kepala: Record<string, string>; isi?: Uint8Array<ArrayBuffer>; galat?: string };
 
 const cocokEtag = (ifNoneMatch: string | null, etag: string) =>
   !!ifNoneMatch && ifNoneMatch.split(",").some((t) => { const x = t.trim().replace(/^W\//, ""); return x === etag || x === "*"; });
 
-/**
- * Isi berkas untuk GET /api/berkas/[id]. Tidak berhak dijawab 404 (bukan 403) supaya keberadaan berkas tidak bocor.
- * Pratinjau: If-None-Match yang cocok dijawab 304 tanpa membaca isi (private, no-cache + ETag). Unduhan (?unduh=1)
- * tidak pernah 304 dan tidak boleh disimpan cache peramban (private, no-store), jadi setiap unduhan dicatat UNDUH.
- */
 export async function bacaUntukDikirim(klien: KlienDb, pengguna: PenggunaSesi | null, id: string, opsi: { unduh: boolean; ifNoneMatch: string | null }): Promise<HasilKirim> {
   if (!pengguna) return { status: 401, kepala: {}, galat: "Belum masuk" };
   const b = await ambilBerkasTerlihat(klien, pengguna, id);
@@ -744,7 +639,6 @@ export async function bacaUntukDikirim(klien: KlienDb, pengguna: PenggunaSesi | 
   };
 }
 
-/** SHA-256 heksadesimal token tautan bagi (yang tersimpan hanya hash-nya). */
 export function hashTokenBagi(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -761,7 +655,6 @@ const kepalaTautanPublik = (namaBerkas: string, ukuran: number): Record<string, 
   "X-Content-Type-Options": "nosniff",
 });
 
-/** Baris tautan yang masih berlaku (belum dicabut, belum kedaluwarsa, berkasnya aktif dan isinya ada), atau null. */
 async function tautanPublikBerlaku(klien: KlienDb, token: string, sekarang: Date) {
   if (!token || token.length > 200) return null;
   const t = await klien.tautanBagiBerkas.findUnique({
@@ -774,10 +667,6 @@ async function tautanPublikBerlaku(klien: KlienDb, token: string, sekarang: Date
 
 const TAUTAN_TIDAK_BERLAKU = { status: 404 as const, kepala: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } };
 
-/**
- * Isi berkas untuk GET /b/[token] (tanpa sesi). Pembatasan folder/proyek tidak dinilai: tautan adalah izin eksplisit.
- * Selalu attachment. Tidak menulis LogAktivitas; penghitung unduhan ada di baris tautan.
- */
 export async function bacaTautanPublik(klien: KlienDb, token: string): Promise<HasilTautanPublik> {
   const sekarang = new Date();
   const t = await tautanPublikBerlaku(klien, token, sekarang);
@@ -788,21 +677,12 @@ export async function bacaTautanPublik(klien: KlienDb, token: string): Promise<H
   return { status: 200, kepala: kepalaTautanPublik(t.berkas.namaBerkas, isi.isi.byteLength), isi: new Uint8Array(isi.isi) };
 }
 
-/**
- * Jawaban HEAD /b/[token]: status dan kepala yang sama dengan GET, tanpa membaca isi dan tanpa menaikkan penghitung
- * unduhan (pengambil pratinjau tautan seperti WhatsApp sering mengirim HEAD lebih dulu).
- */
 export async function periksaTautanPublik(klien: KlienDb, token: string): Promise<HasilTautanPublik> {
   const t = await tautanPublikBerlaku(klien, token, new Date());
   if (!t) return TAUTAN_TIDAK_BERLAKU;
   return { status: 200, kepala: kepalaTautanPublik(t.berkas.namaBerkas, t.berkas.ukuran) };
 }
 
-/**
- * Membuat tautan bagi publik (D7 §3.3.13): berkas aktif terlihat, aksi bagikan boleh, masa berlaku 1/7/30 hari
- * (kosong = 7), tautan aktif kurang dari 10. Yang disimpan hanya hash token; token asli dikembalikan sekali dan
- * tidak pernah masuk log.
- */
 export async function buatTautanBagiBerkas(klien: KlienDb, pengguna: PenggunaSesi, berkasId: string, masaBerlaku: string): Promise<{ token: string; kedaluwarsa: Date; tautanId: string }> {
   const b = await ambilBerkasTerlihat(klien, pengguna, berkasId);
   if (!b) throw new Error(PESAN_BERKAS_TIDAK_ADA);
@@ -814,9 +694,6 @@ export async function buatTautanBagiBerkas(klien: KlienDb, pengguna: PenggunaSes
   const token = randomBytes(32).toString("base64url");
   const kedaluwarsa = new Date(sekarang.getTime() + hari * 24 * 60 * 60 * 1000);
   const tautanId = await dalamTransaksi(klien, async (tx) => {
-    // baris berkas dikunci supaya permintaan serentak dihitung bergantian dan batas 10 tautan aktif tidak terlewati
-    // syarat dihapusPada/isiDihapusPada diulang di bawah kunci: berkas yang dibuang sesudah pemeriksaan awal tidak
-    // boleh mendapat tautan baru, karena tautan itu akan hidup lagi saat berkas dipulihkan
     const terkunci = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Berkas" WHERE "id" = ${b.id} AND "dihapusPada" IS NULL AND "isiDihapusPada" IS NULL FOR UPDATE`;
     if (terkunci.length === 0) throw new Error(PESAN_BERKAS_TIDAK_ADA);
     const aktif = await tx.tautanBagiBerkas.count({ where: { berkasId: b.id, dicabutPada: null, kedaluwarsa: { gt: sekarang } } });
@@ -828,21 +705,15 @@ export async function buatTautanBagiBerkas(klien: KlienDb, pengguna: PenggunaSes
   return { token, kedaluwarsa, tautanId };
 }
 
-// ---------- Daftar, folder, pencarian (D7 §3.3.14, §3.6, §6.1) ----------
-
 export type SaringBerkas = {
   folderKode?: string | null;
   jenisEntitas?: string | null;
   entitasId?: string | null;
-  /** id proyek, atau null untuk berkas tanpa proyek; undefined = semua */
   proyekId?: string | null;
   q?: string | null;
-  /** REFERENSI ikut memuat tag null (dibaca REFERENSI) */
   tag?: TagBerkas | null;
-  /** lingkup satu perusahaan; null/undefined = gabungan */
   perusahaanId?: string | null;
   sampah?: boolean;
-  /** satu berkas saja (?sorot=) */
   id?: string | null;
 };
 
@@ -851,7 +722,6 @@ export type BarisBerkas = Prisma.BerkasGetPayload<{ select: typeof PILIH_BARIS }
 
 const syaratTag = (tag: TagBerkas): Prisma.BerkasWhereInput => (tag === "REFERENSI" ? { OR: [{ tag: "REFERENSI" }, { tag: null }] } : { tag });
 
-/** Daftar berkas yang terlihat beserta totalnya. */
 export async function daftarBerkasTerlihat(
   klien: KlienDb,
   pengguna: PenggunaSesi,
@@ -885,7 +755,6 @@ export async function daftarBerkasTerlihat(
   return { total, baris };
 }
 
-/** Folder yang terlihat beserta jumlah berkas aktif terlihat di dalamnya. Folder tersembunyi tidak didaftar. */
 export async function daftarFolderTerlihat(klien: KlienDb, pengguna: PenggunaSesi, opsi: { perusahaanId?: string | null } = {}): Promise<{ kode: string; nama: string; terbatas: boolean; jumlah: number }[]> {
   const ruang = await ruangTersembunyi(klien, pengguna);
   const [folder, hitungan] = await Promise.all([
@@ -902,7 +771,6 @@ export async function daftarFolderTerlihat(klien: KlienDb, pengguna: PenggunaSes
 
 export type HasilCariBerkas = { id: string; namaBerkas: string; tipeMime: string; folderKode: string; jenisEntitas: string | null; perusahaanId: string; dibuatPada: Date; tautan: string };
 
-/** Pencarian nama berkas untuk /cari (paling banyak 10), memakai syarat terlihat yang sama dengan daftar. */
 export async function cariBerkas(klien: KlienDb, pengguna: PenggunaSesi, q: string, perusahaanId?: string | null): Promise<HasilCariBerkas[]> {
   const kata = normalkanKataCari(q);
   if (!kata) return [];
@@ -916,21 +784,16 @@ export async function cariBerkas(klien: KlienDb, pengguna: PenggunaSesi, q: stri
   return baris.map((b) => ({ ...b, tautan: `/berkas?sorot=${b.id}` }));
 }
 
-/** Penyimpanan terpakai: berkas yang isinya belum dihapus permanen (termasuk Sampah). */
 export async function ringkasPenyimpanan(klien: KlienDb): Promise<{ jumlah: number; totalByte: number }> {
   const r = await klien.berkas.aggregate({ where: { isiDihapusPada: null }, _count: { _all: true }, _sum: { ukuran: true } });
   return { jumlah: r._count._all, totalByte: r._sum.ukuran ?? 0 };
 }
 
-// ---------- Pembantu untuk domain (D7 §3.3.14, DESAIN §3.1) ----------
-
-/** Isi biner tanpa cek hak, hanya untuk penyaji cetak (gambar kop privat). null bila isi sudah dihapus permanen. */
 export async function bacaIsiBerkas(klien: KlienDb, berkasId: string): Promise<Uint8Array<ArrayBuffer> | null> {
   const isi = await klien.isiBerkas.findUnique({ where: { berkasId } });
   return isi ? new Uint8Array(isi.isi) : null;
 }
 
-/** Berkas aktif satu entitas tanpa melihat hak pembaca (mis. syarat "minimal satu berkas HASIL" D6). */
 export async function daftarBerkasAktifEntitas(klien: KlienDb, jenisEntitas: JenisEntitas, entitasId: string, opsi: { tag?: TagBerkas } = {}): Promise<MetaBerkas[]> {
   return klien.berkas.findMany({
     where: { AND: [{ jenisEntitas, entitasId, dihapusPada: null, isiDihapusPada: null }, opsi.tag ? syaratTag(opsi.tag) : {}] },
@@ -939,10 +802,6 @@ export async function daftarBerkasAktifEntitas(klien: KlienDb, jenisEntitas: Jen
   });
 }
 
-/**
- * Buang satu berkas aktif ke Sampah di transaksi pemanggil, cabut semua tautan aktifnya, dan catat BUANG.
- * Tanpa cek hak (pemanggil yang memeriksa). false bila berkas tidak ada atau sudah tidak aktif.
- */
 export async function buangSatuBerkas(tx: KlienDb, berkasId: string, pengguna: PenggunaSesi, opsi: { keterangan?: string | null } = {}): Promise<boolean> {
   const sekarang = new Date();
   const b = await tx.berkas.findUnique({ where: { id: berkasId }, select: PILIH_META });
@@ -954,10 +813,6 @@ export async function buangSatuBerkas(tx: KlienDb, berkasId: string, pengguna: P
   return true;
 }
 
-/**
- * Buang semua lampiran aktif satu entitas (opsional satu tag) dan cabut tautannya. Satu log BUANG bila ada yang
- * dibuang. Dipakai domain baru saat entitasnya dihapus fisik; tidak dipakai untuk dokumen akuntansi lama.
- */
 export async function buangLampiranEntitas(tx: KlienDb, jenisEntitas: JenisEntitas, entitasId: string, pengguna: PenggunaSesi, opsi: { tag?: TagBerkas } = {}): Promise<number> {
   const j: JenisLampiran = JENIS_LAMPIRAN[jenisEntitas];
   const aktif = await daftarBerkasAktifEntitas(tx, jenisEntitas, entitasId, opsi);
@@ -966,7 +821,6 @@ export async function buangLampiranEntitas(tx: KlienDb, jenisEntitas: JenisEntit
   const ids = aktif.map((b) => b.id);
   await tx.berkas.updateMany({ where: { id: { in: ids }, dihapusPada: null }, data: { dihapusPada: sekarang, dihapusOlehId: idTersimpan(pengguna), dihapusOlehNama: pengguna.nama } });
   await tx.tautanBagiBerkas.updateMany({ where: { berkasId: { in: ids }, dicabutPada: null }, data: { dicabutPada: sekarang, dicabutOlehId: idTersimpan(pengguna) } });
-  // folder log = folder kunci jenis (atau bawaannya), supaya catatan lampiran folder terbatas ikut tersembunyi
   await catatAktivitas(tx, pengguna, {
     aksi: "BUANG",
     jenis: "Berkas",
@@ -980,15 +834,11 @@ export async function buangLampiranEntitas(tx: KlienDb, jenisEntitas: JenisEntit
   return aktif.length;
 }
 
-/** Proyek lampiran mengikuti entitasnya (aktif dan Sampah). Dipanggil domain saat proyek entitas berubah. */
 export async function sinkronProyekLampiran(tx: KlienDb, jenisEntitas: JenisEntitas, entitasId: string, proyekIdBaru: string | null): Promise<number> {
   const r = await tx.berkas.updateMany({ where: { jenisEntitas, entitasId }, data: { proyekId: proyekIdBaru } });
   return r.count;
 }
 
-// ---------- Pembantu aksi pengaturan berkas (dipakai src/lib/aksi/berkas.ts) ----------
-
-/** Peran boleh dari isian: SUPERADMIN/PEMILIK dibuang, selain PERAN_DAPAT_DIATUR ditolak, hasil unik dan terurut. */
 export function rapikanPeranBoleh(nilai: readonly unknown[]): PeranPengguna[] {
   const terpilih = new Set<PeranPengguna>();
   for (const v of nilai) {
@@ -1003,18 +853,12 @@ export function rapikanPeranBoleh(nilai: readonly unknown[]): PeranPengguna[] {
 export const PANJANG_NAMA_FOLDER = 40;
 const PANJANG_KODE_FOLDER = 30;
 
-/**
- * Kode folder buatan dari nama (D7 §3.3.17): huruf besar, selain A-Z0-9 jadi _, _ beruntun dirapikan, _ di tepi
- * dibuang, maksimal 30, diawali huruf (selain itu diawali F_). Kode yang terlalu pendek untuk batasan basis data
- * (minimal 2 karakter) juga diawali F_.
- */
 export function kodeFolderDariNama(nama: string): string {
   let kode = nama.toUpperCase().replace(/[^A-Z0-9]/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "").slice(0, PANJANG_KODE_FOLDER).replace(/_+$/g, "");
   if (!/^[A-Z]/.test(kode) || kode.length < 2) kode = `F_${kode}`.slice(0, PANJANG_KODE_FOLDER).replace(/_+$/g, "");
   return kode.length < 2 ? "F_" : kode;
 }
 
-/** Kode bebas bentrok: akhiran _2, _3, dst., tetap paling panjang 30. */
 export function kodeFolderUnik(dasar: string, terpakai: ReadonlySet<string>): string {
   if (!terpakai.has(dasar)) return dasar;
   for (let n = 2; ; n++) {
@@ -1024,7 +868,6 @@ export function kodeFolderUnik(dasar: string, terpakai: ReadonlySet<string>): st
   }
 }
 
-/** Nama folder dari isian: dipangkas, 1-40 karakter. */
 export function bacaNamaFolder(nilai: unknown): string {
   const nama = teks(nilai).replace(/\s+/g, " ");
   if (!nama) throw new Error("Nama folder wajib diisi");

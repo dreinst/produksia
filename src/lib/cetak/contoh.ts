@@ -3,18 +3,8 @@ import type { GayaEntitas } from "@/prisma-klien/enums";
 import { dariDataPenjualan } from "@/lib/cetak/dariDataPenjualan";
 import type { DokumenCetak, DokumenCetakPenjualan, IdentitasCetak, TemaCetak } from "@/lib/cetak/tipe";
 
-/*
- * Data contoh cetak (D3 §1.6): angka uji generator D'Pro (spec/10 §4.3, contoh/*.json milik pengguna) dan angka HKA
- * (spec/02 §4). Dipakai pratinjau template dan uji tata letak. Bentuknya data D2 (uang string toFixed(2)) supaya
- * melewati dariDataPenjualan yang sama dengan dokumen nyata. Murni data, tanpa basis data dan tanpa berkas.
- *
- * Data rekaan ditandai di komentarnya: kwitansi dan invoice tulisan Nawasena, kwitansi SMARA, rincian baris HKA
- * "Nawasena" dan "Evoked" (arsip HKA hanya memuat subtotalnya), serta rincian baris invoice tulisan DPRO 8.261.539.
- */
-
 type Uang = number | string;
 const s2 = (v: Uang) => new Prisma.Decimal(v).toFixed(2);
-/** Siang WIB supaya tanggal kalender sama di zona mana pun. */
 const tgl = (iso: string) => new Date(`${iso}T05:00:00Z`);
 
 type BarisContoh = { nama: string; jumlah?: Uang; satuan?: string; frekuensi?: Uang; satuanFrekuensi?: string | null; harga: Uang; keterangan?: string | null; deskripsi?: string | null; bagian?: string | null };
@@ -52,7 +42,6 @@ type IsianRingkasan = {
   addOn?: { nilai: Uang; keterangan: string | null };
 };
 
-/** dpp = subtotal - diskon + fee, total = dpp + ppn, sisa = total - terbayar - retur (rumus D2). */
 function ringkasan(r: IsianRingkasan): DokumenCetakPenjualan["ringkasan"] {
   const D = (v: Uang | undefined) => new Prisma.Decimal(v ?? 0);
   const dpp = D(r.subtotal).minus(D(r.diskon?.jumlah)).plus(D(r.fee?.jumlah));
@@ -125,9 +114,6 @@ const kwitansi = (terimaDari: string, jumlah: Uang, keperluan: string): DokumenC
   untukDokumen: null,
 });
 
-// ---------- D'Pro (spec/10 §4.3) ----------
-
-/** contoh/invoice.json: total 73.166.600, management fee 10% 7.316.660, grand total 80.483.260. */
 const INVOICE_DPRO = dokumen({
   jenis: "faktur",
   perusahaanId: "utama",
@@ -144,7 +130,6 @@ const INVOICE_DPRO = dokumen({
   ringkasan: ringkasan({ subtotal: 73_166_600, fee: { jenis: "PERSEN", nilai: 10, jumlah: 7_316_660 } }),
 });
 
-/** contoh/proposal.json: 12 baris, total biaya langsung 159.515.000, diskon 890.000, grand total 158.625.000, add on 3.625.000. */
 const PROPOSAL_DPRO = dokumen({
   jenis: "penawaran",
   perusahaanId: "utama",
@@ -155,7 +140,6 @@ const PROPOSAL_DPRO = dokumen({
   baris: baris([
     { nama: "Akomodasi Hotel - Twin Room (utk 2 org)", jumlah: 25, satuan: "kamar", frekuensi: 3, satuanFrekuensi: "malam", harga: 650_000, keterangan: "25 kamar x 3 malam (27-30 Agu). Estimasi hotel bintang 4, sudah termasuk sarapan" },
     { nama: "Akomodasi Hotel - Single Room", jumlah: 3, satuan: "kamar", frekuensi: 3, satuanFrekuensi: "malam", harga: 550_000, keterangan: "3 kamar x 3 malam. Estimasi hotel bintang 4, sudah termasuk sarapan" },
-    // data asli: keterangan menulis 6 kali makan, freq 5 (jangan diperbaiki, spec/10 §4.3)
     { nama: "Konsumsi tambahan (makan siang & malam di luar hotel)", jumlah: 53, satuan: "orang", frekuensi: 5, satuanFrekuensi: "kali", harga: 60_000, keterangan: "53 pax x 6 kali makan (H1 malam; H2 siang & malam; H3 siang & malam; H4 siang)" },
     { nama: "Snackbox", jumlah: 55, satuan: "orang", frekuensi: 6, satuanFrekuensi: "kali", harga: 15_000, keterangan: "Snack Pagi Sore" },
     { nama: "Sewa Bus Pariwisata AC (Big Bus 50 seat, all include)", jumlah: 1, satuan: "unit", frekuensi: 4, satuanFrekuensi: "hari", harga: 3_500_000, keterangan: "1 unit x 4 hari, termasuk BBM, tol, parkir, sopir & co-driver, Surabaya-Malang PP + mobilisasi lokal" },
@@ -170,7 +154,6 @@ const PROPOSAL_DPRO = dokumen({
   ringkasan: ringkasan({ subtotal: 159_515_000, diskon: { jenis: "NOMINAL", nilai: 890_000, jumlah: 890_000 }, addOn: { nilai: 3_625_000, keterangan: null } }),
 });
 
-/** Invoice tulisan DPRO (contoh Azalia): 8.261.539. Rincian satu baris rekaan; angka dan pelanggan dari spec/10 §4.3. */
 const INVOICE_TULISAN_DPRO = dokumen({
   jenis: "faktur",
   perusahaanId: "utama",
@@ -180,7 +163,6 @@ const INVOICE_TULISAN_DPRO = dokumen({
   baris: baris([{ nama: "Pembayaran Talent Azalia", harga: 8_261_539 }]),
 });
 
-/** contoh/kw-dpro.json */
 const KWITANSI_DPRO = dokumen({
   jenis: "kwitansi-dp",
   perusahaanId: "utama",
@@ -190,7 +172,6 @@ const KWITANSI_DPRO = dokumen({
   kwitansi: kwitansi("Hendy Pratama, PT. Tamapro", 44_340_000, "Pembayaran Termin 2 Event BamBimBoom Fest, Utama Raya, 27 September 2026"),
 });
 
-/** contoh/kw-tapussa.json */
 const KWITANSI_TAPUSSA = dokumen({
   jenis: "kwitansi",
   perusahaanId: "tapussa",
@@ -200,7 +181,6 @@ const KWITANSI_TAPUSSA = dokumen({
   kwitansi: kwitansi("KPw Bank Indonesia Malang", 12_650_000, "Pembayaran Talent Pada Kegiatan QRIS Jelajah Indonesia 2026"),
 });
 
-/** contoh/kw-bonanova.json: digunakan_untuk_2 menjadi baris baru di keperluan. */
 const KWITANSI_BONANOVA = dokumen({
   jenis: "kwitansi-dp",
   perusahaanId: "bonanova",
@@ -210,7 +190,6 @@ const KWITANSI_BONANOVA = dokumen({
   kwitansi: kwitansi("Cansa", 500_000, "DP Pembayaran Bonanova Ruby (Keyboard dan Vocal)\n11 Oktober 2026"),
 });
 
-/** contoh/kw-sahara.json: dua item lampiran, total 531.000. */
 const KWITANSI_SAHARA = dokumen({
   jenis: "kwitansi",
   perusahaanId: "sahara",
@@ -224,7 +203,6 @@ const KWITANSI_SAHARA = dokumen({
   kwitansi: kwitansi("PT. Bentoel Prima Tbk., Karanglo", 531_000, "Paket Konsumsi BAT Karanglo"),
 });
 
-/** Rekaan: kuitansi Nawasena (arsip hanya memuat contoh buatan admin dengan salah ketik nominal). */
 const KWITANSI_NAWASENA = dokumen({
   jenis: "kwitansi",
   perusahaanId: "nawasena",
@@ -234,7 +212,6 @@ const KWITANSI_NAWASENA = dokumen({
   kwitansi: kwitansi("Baam Entertainment", 2_500_000, "Pembayaran Talent Azalia, 24 Oktober 2026"),
 });
 
-/** Rekaan: invoice tulisan Nawasena. */
 const INVOICE_TULISAN_NAWASENA = dokumen({
   jenis: "faktur",
   perusahaanId: "nawasena",
@@ -245,7 +222,6 @@ const INVOICE_TULISAN_NAWASENA = dokumen({
   baris: baris([{ nama: "Talent Azalia", harga: 2_500_000 }]),
 });
 
-/** Rekaan: kwitansi SMARA (template Kwitansi SMARA.docx tanpa contoh isi) dengan lampiran dua item. */
 const KWITANSI_SMARA = dokumen({
   jenis: "kwitansi",
   perusahaanId: "smara",
@@ -259,9 +235,6 @@ const KWITANSI_SMARA = dokumen({
   kwitansi: kwitansi("Contoh Pelanggan", 2_000_000, "Sewa perlengkapan dan operator acara"),
 });
 
-// ---------- HKA (spec/02 §4) ----------
-
-/** Standar: qty 2 x 1.000.000 dengan diskon baris 10% (Produksia: harga 900.000), diskon dokumen 5%, PPN 11%. */
 const HKA_STANDAR = dokumen({
   jenis: "faktur",
   perusahaanId: "utama",
@@ -273,7 +246,6 @@ const HKA_STANDAR = dokumen({
   ringkasan: ringkasan({ subtotal: 1_800_000, diskon: { jenis: "PERSEN", nilai: 5, jumlah: 90_000 }, ppnPersen: 11, ppn: 188_100 }),
 });
 
-/** Event "Nawasena", rinci: subtotal 65.500.000 (empat baris rekaan, sama dengan uji pustaka bersama), fee 10%, PPN 11%. */
 const HKA_NAWASENA = dokumen({
   jenis: "faktur",
   perusahaanId: "nawasena",
@@ -290,7 +262,6 @@ const HKA_NAWASENA = dokumen({
   ringkasan: ringkasan({ subtotal: 65_500_000, fee: { jenis: "PERSEN", nilai: 10, jumlah: 6_550_000 }, ppnPersen: 11, ppn: 7_925_500 }),
 });
 
-/** Event "Evoked", ringkas: subtotal 18.135.000 (enam baris rekaan), fee 10%, PPN 0, terbayar 13.300.000, sisa 6.648.500. */
 const HKA_EVOKED = dokumen({
   jenis: "faktur",
   perusahaanId: "utama",
@@ -309,7 +280,6 @@ const HKA_EVOKED = dokumen({
   ringkasan: ringkasan({ subtotal: 18_135_000, fee: { jenis: "PERSEN", nilai: 10, jumlah: 1_813_500 }, terbayar: 13_300_000 }),
 });
 
-/** Data D2 contoh (uang string), urut menurut kegunaan. */
 export const DATA_CONTOH = {
   invoiceDpro: INVOICE_DPRO,
   proposalDpro: PROPOSAL_DPRO,
@@ -328,12 +298,10 @@ export const DATA_CONTOH = {
 
 export type NamaContoh = keyof typeof DATA_CONTOH;
 
-/** Dokumen contoh dalam model cetak netral (salinan baru tiap panggilan). */
 export function dokumenContoh(nama: NamaContoh): DokumenCetak {
   return dariDataPenjualan(DATA_CONTOH[nama]);
 }
 
-/** Kwitansi contoh per gaya entitas (dan SMARA untuk kwitansi polos). */
 export const KWITANSI_CONTOH: Record<GayaEntitas | "SMARA", NamaContoh> = {
   DPRO: "kwitansiDpro",
   TAPUSSA: "kwitansiTapussa",
@@ -342,8 +310,6 @@ export const KWITANSI_CONTOH: Record<GayaEntitas | "SMARA", NamaContoh> = {
   NAWASENA: "kwitansiNawasena",
   SMARA: "kwitansiSmara",
 };
-
-// ---------- Identitas dan warna per entitas (spec/10 §1.1, §1.2, §6.2; preset kop D3 §3.1) ----------
 
 type EntitasContoh = GayaEntitas | "SMARA" | "POLOS";
 
@@ -376,7 +342,6 @@ const identitas = (i: Partial<IdentitasCetak> & { nama: string }): IdentitasCeta
 });
 
 export const IDENTITAS_CONTOH: Record<EntitasContoh, IdentitasCetak> = {
-  // namaBank "BANK CENTRAL ASIA" = penimpa kop preset DPRO (invoice mencetak nama bank panjang)
   DPRO: identitas({
     nama: "D'Production",
     alamat: "Jl. Raya Pandanlandung No. 16 Malang",
@@ -435,7 +400,6 @@ export const IDENTITAS_CONTOH: Record<EntitasContoh, IdentitasCetak> = {
 type WarnaTema = Pick<TemaCetak, "warnaAksen" | "warnaUtama" | "warnaSekunder" | "warnaLembut" | "warnaTinta">;
 const warna = (w: Partial<WarnaTema>): WarnaTema => ({ warnaAksen: "#111111", warnaUtama: "#1F3550", warnaSekunder: "#003E9F", warnaLembut: "#DBE4F0", warnaTinta: "#111111", ...w });
 
-/** Warna preset kop (D3 §3.1 PRESET_KOP); yang tidak disebut preset memakai bawaan skema KopSurat. */
 export const WARNA_CONTOH: Record<EntitasContoh, WarnaTema> = {
   DPRO: warna({ warnaAksen: "#CA1E1E", warnaUtama: "#0B2144", warnaSekunder: "#003E9F", warnaLembut: "#DBE4F0", warnaTinta: "#1A1A1F" }),
   TAPUSSA: warna({ warnaAksen: "#F05B21", warnaUtama: "#3F3F97", warnaSekunder: "#C9302C", warnaTinta: "#000000" }),

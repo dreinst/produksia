@@ -5,51 +5,27 @@ import type { UkuranKertas } from "@/prisma-klien/enums";
 import { bersihkanTeks } from "@/lib/cetak/format";
 import { DIR_ASET_CETAK, jalurFont, periksaGambar, type Font } from "@/lib/cetak/aset";
 
-/*
- * KanvasCetak (D3 §3.10): pembungkus pdfkit untuk tata letak setia. Semua koordinat dalam pt dari tepi kiri atas
- * kertas. pdfkit tidak pernah dibiarkan menambah halaman atau membungkus teks sendiri: kanvas memecah baris dengan
- * pengukur pdfkit (widthOfString), menggambar per potongan dengan lineBreak: false, dan memutuskan pindah halaman
- * lewat pastikanRuang. Gambar hanya yang lolos periksaGambar (sekali per objek), atau berkas di src/aset-cetak.
- */
-
 export type { Font };
-/**
- * Segmen teks. `ukuran` (pt) opsional: tanpa ukuran, segmen memakai OpsiTeks.ukuran. Tinggi baris tetap dari
- * OpsiTeks.ukuran, jadi ukuran segmen dimaksudkan lebih kecil atau sama (mis. deskripsi di bawah nama); segmen yang
- * lebih besar bisa menyentuh baris di atasnya. Baris dengan ukuran campuran diluruskan pada garis dasar yang sama.
- */
 export type Segmen = { teks: string; tebal?: boolean; miring?: boolean; ukuran?: number };
 
-/** Bentuk BarisTeks D2 (src/lib/teksBerbutir.ts, P20); ditulis struktural supaya mesin tidak bergantung pada D2. */
 export type BarisTeksCetak = { jenis: "paragraf" | "butir" | "subbutir"; isi: { teks: string; tebal: boolean; ukuran?: number }[] };
 
 export type OpsiTeks = {
   x: number;
-  /** Tanpa y: digambar di kursor dan kursor turun setinggi teks. Dengan y: kursor tidak berubah. */
   y?: number;
   lebar: number;
   ukuran: number;
   font?: Font;
   warna?: string;
   rata?: "kiri" | "tengah" | "kanan" | "rata";
-  /** Angka = kelipatan spasi tunggal (1,3 = spasi 1,3 Word); { pasti } = tinggi baris dalam pt. Bawaan 1. */
   tinggiBaris?: number | { pasti: number };
   indenPertama?: number;
   hurufBesar?: boolean;
   garisBawah?: boolean;
-  /** Jarak antarhuruf dalam pt. */
   jarakHuruf?: number;
-  /**
-   * Hanya baris hasil pemecahan dengan indeks dari <= i < sampai yang digambar; baris `dari` diletakkan di y (atau di
-   * kursor). Dipakai gambarTabel untuk memecah baris tabel yang lebih tinggi dari satu halaman. Diabaikan oleh ukur.
-   */
   rentang?: { dari: number; sampai: number };
 };
 
-/**
- * Isi yang tetap tidak muat walau sudah di halaman kosong (mis. satu baris teks atau gambar yang lebih tinggi dari
- * area halaman). Pesannya aman ditampilkan ke pengguna; pemanggil (rute cetak, aksi simpan PDF) menangkapnya.
- */
 export class GalatIsiTerlaluTinggi extends Error {
   constructor(message = "Isi dokumen terlalu tinggi untuk satu halaman dan tidak bisa dipecah. Perpendek uraiannya atau pilih kertas yang lebih besar.") {
     super(message);
@@ -59,7 +35,6 @@ export class GalatIsiTerlaluTinggi extends Error {
 
 export type Perekam = {
   halaman: number;
-  /** `potongan` hanya terisi pada baris yang memuat segmen berukuran lain dari `ukuran` (fitur ukuran per segmen). */
   teks: { halaman: number; teks: string; x: number; y: number; lebar: number; tinggi: number; ukuran: number; potongan?: { teks: string; ukuran: number }[] }[];
   gambar: { halaman: number; slot: string | null; x: number; y: number; w: number; h: number }[];
   peringatan: string[];
@@ -73,17 +48,11 @@ export const KERTAS: Record<UkuranKertas, Kertas> = {
   A5: { lebarMm: 148, tinggiMm: 210 },
   A5_LANDSCAPE: { lebarMm: 210, tinggiMm: 148 },
 };
-/** Skala desain D'Pro: 1 untuk A4 dan A5 landscape, 1748/2480 untuk A5 potret (D3 §3.6). */
 export const SKALA_KERTAS: Record<UkuranKertas, number> = { A4: 1, A5: 1748 / 2480, A5_LANDSCAPE: 1 };
 
 type Lapisan = { belakang?: (k: KanvasCetak) => void; depan?: (k: KanvasCetak, ke: number, dari: number) => void };
-/**
- * Garis. `pola` = [panjang garis, jarak] dalam pt, mengalahkan pola bawaan `gaya` yang sebanding tebal (dipakai bila
- * desain menetapkan pola tetap, mis. titik 0,5/1,5 pt dan putus 3/1,5 pt di kwitansi D3 §3.7).
- */
 export type GayaGaris = { warna: string; tebal: number; gaya?: "penuh" | "putus" | "titik"; pola?: [number, number] };
 
-/** Potongan teks satu font dan satu ukuran di dalam satu baris. */
 type Potongan = { teks: string; font: Font; ukuran: number };
 type Token = { spasi: boolean; potongan: Potongan[]; lebar: number };
 type BarisJadi = { token: Token[]; lebar: number; akhirParagraf: boolean; inden: number };
@@ -115,7 +84,6 @@ export class KanvasCetak {
   private readonly pemeriksaGlyph = new Map<Font, (c: number) => boolean>();
   private readonly gambarTerbuka = new WeakMap<Uint8Array, GambarTerbuka>();
   private readonly isiBerkas = new Map<string, Uint8Array>();
-  /** simpanan lebarTeks, kunci `${font}|${ukuran}|${jarakHuruf}|${teks}` */
   private readonly simpananLebar = new Map<string, number>();
   private readonly halaman: { kertas: Kertas; lapisan: Lapisan }[] = [];
   private indeks = -1;
@@ -123,7 +91,6 @@ export class KanvasCetak {
   private area = { atas: 0, bawah: 0, kiri: 0, kanan: 0 };
   private stempel: string | null = null;
   private sudahSelesai = false;
-  /** Skala bawaan untuk px() dan ukuranHuruf() bila argumen s tidak diberikan (tata letak A5 potret: 1748/2480). */
   skala = 1;
 
   constructor(opsi: { judul: string; subjek: string; penulis: string; perekam?: Perekam }) {
@@ -141,8 +108,6 @@ export class KanvasCetak {
     for (const f of SEMUA_FONT) {
       this.doc.registerFont(f, jalurFont(f));
       this.doc.font(f);
-      // pdfkit tidak menyimpan font di kunci nama terdaftar bila font bernama sama sudah ada (Regular dari opsi
-      // `font`), sehingga setiap font("R") membuka dan mengurai TTF lagi. Simpan sendiri supaya font() memakai cache.
       this.doc._fontFamilies[f] = this.doc._font;
       this.glyph.set(f, this.doc._font.font);
       this.ascender.set(f, this.doc._font.ascender / 1000);
@@ -150,23 +115,17 @@ export class KanvasCetak {
     this.doc.font("R");
   }
 
-  // ---------- Satuan ----------
-
   mm(v: number): number {
     return v * PT_PER_MM;
   }
 
-  /** Piksel frame desain (lebar 2480 = 210 mm) ke pt: mm = px × 210 / 2480 × s. */
   px(v: number, s: number = this.skala): number {
     return this.mm((v * MM_FRAME * s) / LEBAR_FRAME_PX);
   }
 
-  /** Ukuran huruf dari piksel frame: round(px × 0,24003 × s × 2) / 2. */
   ukuranHuruf(px: number, s: number = this.skala): number {
     return Math.round(px * 0.24003 * s * 2) / 2;
   }
-
-  // ---------- Halaman dan kursor ----------
 
   get halamanKe(): number {
     return this.indeks + 1;
@@ -190,7 +149,6 @@ export class KanvasCetak {
     return h.kertas;
   }
 
-  /** Halaman baru dengan lapisan belakang (digambar sekarang) dan depan (digambar saat selesai, per halaman). */
   halamanBaru(kertas: Kertas, lapisan: Lapisan = {}): void {
     if (this.sudahSelesai) throw new Error("KanvasCetak sudah selesai");
     this.doc.addPage({ size: [this.mm(kertas.lebarMm), this.mm(kertas.tinggiMm)], margin: 0 });
@@ -201,7 +159,6 @@ export class KanvasCetak {
     lapisan.belakang?.(this);
   }
 
-  /** Area isi dalam pt dari tepi kertas; berlaku untuk halaman ini dan halaman lanjutan. Kursor ke atas area. */
   aturArea(area: { atas: number; bawah: number; kiri: number; kanan: number }): void {
     this.area = { ...area };
     this._y = area.atas;
@@ -219,16 +176,10 @@ export class KanvasCetak {
     this._y = v;
   }
 
-  /** Tinggi tersisa di area isi halaman ini. */
   sisa(): number {
     return this.tinggiKertas - this.area.bawah - this._y;
   }
 
-  /**
-   * Pindah ke halaman lanjutan (kertas dan lapisan sama) bila sisa() < tinggi. Mengembalikan true bila halaman
-   * ditambah. Halaman yang masih kosong tidak ditambah lagi walau isinya lebih tinggi dari satu halaman: tanpa
-   * `ketat` hanya peringatan dicatat, dengan `ketat` dilempar GalatIsiTerlaluTinggi supaya isi tidak terpotong diam-diam.
-   */
   pastikanRuang(tinggi: number, opsi: { ketat?: boolean } = {}): boolean {
     if (this.sisa() >= tinggi - 0.01) return false;
     if (this.halamanKosong()) {
@@ -241,17 +192,14 @@ export class KanvasCetak {
     return true;
   }
 
-  /** Kursor masih di atas area isi (belum ada isi yang mengalir di halaman ini). */
   halamanKosong(): boolean {
     return this._y <= this.area.atas + 0.01;
   }
 
-  /** Tinggi area isi satu halaman penuh. */
   get tinggiArea(): number {
     return this.tinggiKertas - this.area.atas - this.area.bawah;
   }
 
-  /** Pindah ke halaman lanjutan dengan kertas dan lapisan halaman ini. */
   lanjutHalaman(): void {
     const { kertas, lapisan } = this.halaman[this.indeks] ?? {};
     if (!kertas) throw new Error("KanvasCetak: belum ada halaman (panggil halamanBaru dulu)");
@@ -262,9 +210,6 @@ export class KanvasCetak {
     this.perekam?.peringatan.push(pesan);
   }
 
-  // ---------- Teks ----------
-
-  /** Pemeriksa glyph per font dengan simpanan per titik kode (pencarian cmap fontkit mahal bila diulang per huruf). */
   private adaGlyph(font: Font): (c: number) => boolean {
     let cek = this.pemeriksaGlyph.get(font);
     if (!cek) {
@@ -284,11 +229,6 @@ export class KanvasCetak {
     this.doc.font(font).fontSize(ukuran);
   }
 
-  /**
-   * Lebar teks per (font, ukuran, jarak huruf, teks). Pemecah baris mengukur kata yang sama berulang kali (catatan
-   * orkestrator sesudah perbaikan P30), jadi lebar potongan sampai 64 karakter disimpan per kanvas. Lebar hanya
-   * bergantung pada keempat kunci itu; penggambar selalu memanggil aturFont sendiri sebelum doc.text.
-   */
   private lebarTeks(teks: string, font: Font, ukuran: number, jarakHuruf: number): number {
     if (!teks) return 0;
     const simpan = teks.length <= 64;
@@ -308,27 +248,23 @@ export class KanvasCetak {
     return this.doc.currentLineHeight(true) * t;
   }
 
-  /** Teks atau segmen dibersihkan (bersihkanTeks dengan glyph Carlito font masing-masing) dan dipecah per font. */
   private potongSegmen(isi: string | Segmen[], opsi: OpsiTeks): Potongan[] {
     const dasar = opsi.font ?? "R";
     const daftar = typeof isi === "string" ? [{ teks: isi }] : isi;
     return daftar.map((s) => {
       const font = fontSegmen(dasar, s);
       const teks = opsi.hurufBesar ? s.teks.toLocaleUpperCase("id-ID") : s.teks;
-      // ukuran segmen yang bukan angka positif diabaikan (jatuh ke ukuran dasar), supaya pdfkit tidak menerima NaN
       const ukuran = typeof s.ukuran === "number" && Number.isFinite(s.ukuran) && s.ukuran > 0 ? s.ukuran : opsi.ukuran;
       return { teks: bersihkanTeks(teks, this.adaGlyph(font)), font, ukuran };
     });
   }
 
-  /** Pemecah baris: paragraf per "\n", kata dipisah spasi, kata yang lebih lebar dari baris dipotong per huruf. */
   private susunBaris(isi: string | Segmen[], opsi: OpsiTeks): BarisJadi[] {
     const jarak = opsi.jarakHuruf ?? 0;
     const inden = opsi.indenPertama ?? 0;
     const lebarPot = (p: Potongan) => this.lebarTeks(p.teks, p.font, p.ukuran, jarak) + (p.teks ? jarak : 0);
     const buatToken = (potongan: Potongan[], spasi: boolean): Token => ({ spasi, potongan, lebar: potongan.reduce((n, p) => n + lebarPot(p), 0) });
 
-    // paragraf berisi deret token (kata atau spasi), dengan kata yang boleh melintasi beberapa segmen
     const paragraf: Token[][] = [[]];
     let kata: Potongan[] = [];
     const tutupKata = () => {
@@ -355,7 +291,6 @@ export class KanvasCetak {
     for (const token of paragraf) {
       let baris: Token[] = [];
       let lebar = 0;
-      // indenPertama berlaku untuk baris pertama setiap paragraf, seperti inden baris pertama Word
       let pertama = true;
       const batas = () => opsi.lebar - (pertama ? inden : 0);
       const tutupBaris = (akhirParagraf: boolean) => {
@@ -385,18 +320,15 @@ export class KanvasCetak {
           antre.unshift(t);
           continue;
         }
-        // satu kata lebih lebar dari baris: potong per huruf
         const [muat, sisa] = this.potongKata(t, batas(), opsi);
         baris.push(muat);
         lebar += muat.lebar;
         tutupBaris(false);
         if (sisa) antre.unshift(sisa);
       }
-      // paragraf kosong atau hanya spasi tetap satu baris kosong (jarak antarparagraf dari Word atau textarea)
       if (baris.length || !token.some((t) => !t.spasi)) tutupBaris(true);
       else if (hasil.length) hasil[hasil.length - 1].akhirParagraf = true;
     }
-    // teks kosong sama sekali: nol baris
     if (hasil.length === 1 && hasil[0].token.length === 0 && paragraf.length === 1) return [];
     return hasil;
   }
@@ -423,13 +355,11 @@ export class KanvasCetak {
     return [gabung(huruf.slice(0, n)), n < huruf.length ? gabung(huruf.slice(n)) : null];
   }
 
-  /** Ukuran teks bila digambar dengan opsi ini (tanpa menggambar). */
   ukur(isi: string | Segmen[], opsi: OpsiTeks): { lebar: number; tinggi: number; jumlahBaris: number } {
     const baris = this.susunBaris(isi, opsi);
     return { lebar: baris.reduce((m, b) => Math.max(m, b.lebar + b.inden), 0), tinggi: baris.length * this.tinggiBaris(opsi), jumlahBaris: baris.length };
   }
 
-  /** Menggambar teks dan mengembalikan tingginya. Tidak pernah memicu halaman baru. */
   teks(isi: string | Segmen[], opsi: OpsiTeks): number {
     const baris = this.susunBaris(isi, opsi);
     return this.gambarBaris(opsi.rentang ? baris.slice(opsi.rentang.dari, opsi.rentang.sampai) : baris, opsi);
@@ -457,7 +387,6 @@ export class KanvasCetak {
         for (const p of t.potongan) {
           if (!p.teks) continue;
           this.aturFont(p.font, p.ukuran);
-          // segmen berukuran lain diluruskan pada garis dasar potongan berukuran dasar; ukuran dasar tidak bergeser
           const geser = p.ukuran === opsi.ukuran ? 0 : this.ascender.get(p.font)! * (opsi.ukuran - p.ukuran);
           this.doc.fillColor(warna).text(p.teks, x, yb + geser, { lineBreak: false, characterSpacing: jarak });
           ascender = Math.max(ascender, this.ascender.get(p.font)!);
@@ -485,7 +414,6 @@ export class KanvasCetak {
     return tinggi;
   }
 
-  /** Potongan berurutan berukuran sama digabung (untuk perekam). */
   private gabungUkuran(daftar: { teks: string; ukuran: number }[]): { teks: string; ukuran: number }[] {
     const hasil: { teks: string; ukuran: number }[] = [];
     for (const p of daftar) {
@@ -496,7 +424,6 @@ export class KanvasCetak {
     return hasil;
   }
 
-  /** Teks berbutir D2: butir inden 3 mm dengan "•", sub-butir inden 8 mm dengan "▪" (Carlito tidak punya "■"). */
   private butir(b: BarisTeksCetak): { inden: number; penanda: string | null } {
     if (b.jenis === "butir") return { inden: this.mm(3), penanda: "•" };
     if (b.jenis === "subbutir") return { inden: this.mm(8), penanda: "▪" };
@@ -517,10 +444,8 @@ export class KanvasCetak {
     return { lebar, tinggi, jumlahBaris };
   }
 
-  /** Menggambar teks berbutir, mengembalikan tinggi. Tanpa y: dimulai di kursor dan kursor turun. */
   teksBerbutir(daftar: BarisTeksCetak[], opsi: OpsiTeks): number {
     let y = opsi.y ?? this._y;
-    // indeks baris dihitung lintas butir; penanda hanya digambar bersama baris pertama butirnya
     let ke = 0;
     for (const b of daftar) {
       const { inden, penanda } = this.butir(b);
@@ -539,11 +464,6 @@ export class KanvasCetak {
     return tinggi;
   }
 
-  /**
-   * Teks yang harus muat di kotak: ukuran diturunkan 0,5 pt sampai paling banyak `baris` baris dan setinggi kotak,
-   * tidak di bawah ukuranMin. Bila tetap tidak muat, baris berlebih dibuang dan diakhiri "…" (peringatan dicatat).
-   * Isi diletakkan di tengah kotak secara vertikal.
-   */
   teksMuat(isi: string, kotak: { x: number; y: number; w: number; h: number }, opsi: OpsiTeks & { ukuranMin: number; baris: number }): void {
     let ukuran = opsi.ukuran;
     const dasar = { ...opsi, x: kotak.x, lebar: kotak.w };
@@ -568,8 +488,6 @@ export class KanvasCetak {
     const tinggi = baris.length * this.tinggiBaris(final);
     this.gambarBaris(baris, { ...final, y: kotak.y + Math.max(0, (kotak.h - tinggi) / 2) });
   }
-
-  // ---------- Garis, kotak, gambar ----------
 
   private gayaDash(g: GayaGaris): void {
     if (g.pola && (g.gaya ?? "penuh") !== "penuh") this.doc.dash(g.pola[0], { space: g.pola[1] });
@@ -608,17 +526,12 @@ export class KanvasCetak {
     if (sisi.includes("kanan")) this.garis(x + w, y, x + w, y + h, g);
   }
 
-  /** Lingkaran berisi warna (ikon sosial tata letak HKA). */
   lingkaran(cx: number, cy: number, r: number, gaya: { isi: string }): void {
     this.doc.save();
     this.doc.circle(cx, cy, r).fill(gaya.isi);
     this.doc.restore();
   }
 
-  /**
-   * Bidang tertutup berisi warna dari deret langkah: `ke` memulai, `garis` menarik garis lurus, `kurva` menarik kurva
-   * Bezier kubik [kontrol1 x, y, kontrol2 x, y, ujung x, y]. Dipakai gelombang kaki tata letak HKA.
-   */
   bentuk(langkah: ({ ke: [number, number] } | { garis: [number, number] } | { kurva: [number, number, number, number, number, number] })[], gaya: { isi: string }): void {
     this.doc.save();
     for (const l of langkah) {
@@ -630,12 +543,6 @@ export class KanvasCetak {
     this.doc.restore();
   }
 
-  /**
-   * Gambar PNG/JPEG. Uint8Array harus lolos periksaGambar (diperiksa sekali per objek di sini juga); string harus
-   * jalur di dalam src/aset-cetak. Objek yang sama ditanam sekali per PDF walau digambar di banyak halaman.
-   * Ukuran: w saja atau h saja menjaga rasio; w dan h meregang; muat [w, h] memasukkan gambar ke kotak dengan rasio
-   * tetap, diratakan `rata` (bawaan tengah) secara mendatar dan di tengah secara tegak.
-   */
   gambar(
     isi: Uint8Array | string,
     kotak: { x: number; y: number; w?: number; h?: number; muat?: [number, number]; rata?: "tengah" | "kiri" | "kanan"; opasitas?: number },
@@ -678,7 +585,6 @@ export class KanvasCetak {
     return { w, h };
   }
 
-  /** Gambar terbuka (periksaGambar sekali per objek), dipakai ulang di setiap halaman. */
   private bukaGambar(data: Uint8Array): GambarTerbuka {
     let gbr = this.gambarTerbuka.get(data);
     if (!gbr) {
@@ -689,10 +595,6 @@ export class KanvasCetak {
     return gbr;
   }
 
-  /**
-   * Lebar dan tinggi piksel gambar seperti yang akan digambar `gambar` (sisi ditukar bila orientasi EXIF JPEG lebih
-   * dari 4), tanpa menggambar. Dipakai tata letak untuk menyisakan ruang yang sama persis dengan gambarnya.
-   */
   ukuranGambar(isi: Uint8Array | string): { lebar: number; tinggi: number } {
     const gbr = this.bukaGambar(typeof isi === "string" ? this.bacaAset(isi) : isi);
     const putar = (gbr.orientation ?? 1) > 4;
@@ -710,7 +612,6 @@ export class KanvasCetak {
     return data;
   }
 
-  /** Teks diagonal (mis. DRAF) di tengah setiap halaman sebagai lapisan paling depan (D3 §3.3). */
   stempelStatus(teks: string): void {
     this.stempel = teks;
   }
@@ -728,14 +629,12 @@ export class KanvasCetak {
     const cy = this.tinggiKertas / 2;
     this.doc.save();
     this.doc.fillColor("#DC2626").fillOpacity(0.15);
-    // sudut negatif di sistem koordinat pdfkit (y ke bawah) = naik dari kiri bawah ke kanan atas
     this.doc.rotate(-35, { origin: [cx, cy] });
     this.doc.text(teks, cx - lebar / 2, cy - tinggi / 2, { lineBreak: false });
     this.doc.restore();
     this.perekam?.teks.push({ halaman: this.halamanKe, teks, x: cx - lebar / 2, y: cy - tinggi / 2, lebar, tinggi, ukuran });
   }
 
-  /** Menggambar lapisan depan dan stempel setiap halaman, menutup dokumen, dan mengembalikan isi PDF. */
   async selesai(): Promise<Uint8Array> {
     if (this.sudahSelesai) throw new Error("KanvasCetak sudah selesai");
     if (this.halaman.length === 0) throw new Error("KanvasCetak: dokumen tanpa halaman");

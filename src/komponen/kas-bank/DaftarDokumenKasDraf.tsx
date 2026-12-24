@@ -6,13 +6,6 @@ import { SelPersetujuan } from "@/komponen/KontrolPersetujuan";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/**
- * Kas Masuk / Kas Keluar yang belum masuk buku besar (draf, menunggu, atau ditolak).
- * Dokumen yang sudah disetujui tidak tampil di sini: begitu disetujui, jurnal KM/KK-nya dibuat
- * dan barisnya muncul di tabel jurnal halaman yang sama.
- * `perusahaanId` = lingkup halaman (KONTRAK-TAMBAHAN P18): string = hanya draf perusahaan itu, null = gabungan dengan
- * kolom Perusahaan, tidak diisi = semua draf tanpa kolom (perilaku lama).
- */
 export default async function DaftarDokumenKasDraf({
   jenis,
   pengguna,

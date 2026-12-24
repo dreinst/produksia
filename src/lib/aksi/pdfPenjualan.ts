@@ -8,12 +8,6 @@ import { HAK_CETAK_PENJUALAN, infoPanelCetak, jenisCetakPenjualanSah, type Jenis
 import { pastikanTerakses } from "@/lib/perusahaan";
 import { simpanPdfDokumenPenjualan } from "@/lib/pdf/dokumenPenjualan";
 
-/*
- * Aksi "Simpan PDF ke Lampiran" dokumen penjualan (D2 §6.2, DESAIN F4). Isian formulir sama dengan rute cetak GET:
- * `kop`, `ukuran`, `ttd`, `tampilan`. Tanpa redirect: FormulirCetak menampilkan pesanSukses dan LampiranBerkas di
- * halaman detail memuat PDF baru sesudah revalidasi.
- */
-
 const HALAMAN: Record<JenisCetakPenjualan, string> = {
   penawaran: "/penjualan/penawaran/[id]",
   faktur: "/penjualan/faktur/[id]",
@@ -28,7 +22,6 @@ export async function simpanPdfDokumen(jenis: string, id: string, dataFormulir: 
     throw new Error("Jenis dokumen tidak dikenal");
   }
   const pengguna = await wajibHakAksi(HAK_CETAK_PENJUALAN[jenis]);
-  // dokumen perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
   await pastikanTerakses(await infoPanelCetak(jenis, String(id ?? "")), "Dokumen tidak ditemukan", pengguna);
   await simpanPdfDokumenPenjualan(db, pengguna, jenis, id, dataFormulir);
   revalidatePath(HALAMAN[jenis], "page");

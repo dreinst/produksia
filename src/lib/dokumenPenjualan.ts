@@ -8,14 +8,6 @@ import { catatAktivitas, type DataLog, type KlienDb, type PelakuLog } from "@/li
 import { tanggalIso } from "@/lib/waktu";
 import { KODE_BARANG_LAIN } from "@/lib/barangLainLain";
 
-/*
- * Pustaka dokumen penjualan gaya HKA dan D'Pro (D2 §3). Pembantu murni dan berbasis transaksi untuk aksi penjualan
- * (P21, P23, P25) dan halaman (P26 sampai P28). Berkas ini bukan "use server", jadi fungsinya tidak menjadi endpoint
- * publik. Aturan impor L1: berkas ini boleh mengimpor akuntansi.ts, tetapi akuntansi.ts tidak boleh mengimpor berkas
- * ini. Pratinjau di peramban memakai salinan angka biasa di hitungDokumenKlien.ts; server tetap sumber kebenaran.
- */
-
-// Satu fungsi nilai baris untuk semua titik hitung (D2 §3.2, DESAIN §3.1): letaknya di nilaiBaris.ts (aman untuk klien)
 export { nilaiBaris, bobotBaris, subtotalBaris, type BarisNilai };
 
 type Klien = PrismaClient | Prisma.TransactionClient;
@@ -23,12 +15,9 @@ type Angka = Desimal | number | string;
 
 const NOL = D(0);
 
-// ---------- Jenis dokumen dan label ----------
-
 export const JENIS_DOKUMEN_PENJUALAN = ["penawaran", "pesanan", "faktur", "penerimaan", "uangMuka"] as const;
 export type JenisDokumenPenjualan = (typeof JENIS_DOKUMEN_PENJUALAN)[number];
 
-/** Label log, sama dengan LABEL di src/lib/aksi/hapusDokumen.ts. */
 export const LABEL_DOKUMEN_PENJUALAN: Record<JenisDokumenPenjualan, string> = {
   penawaran: "Penawaran Penjualan",
   pesanan: "Pesanan Penjualan",
@@ -41,26 +30,18 @@ export function jenisDokumenPenjualanSah(nilai: string): nilai is JenisDokumenPe
   return (JENIS_DOKUMEN_PENJUALAN as readonly string[]).includes(nilai);
 }
 
-// ---------- Isian awal teks (D2 §3.3) ----------
-
 export const TEKS_PEMBUKA_BAWAAN =
   "Bersama ini akan kami sampaikan anggaran yang diperlukan untuk acara yang saudara selenggarakan. Anggaran yang kami ajukan adalah sebagai berikut:";
 export const TEKS_PENUTUP_BAWAAN =
   "Demikian pengajuan anggaran dari kami. Besar harapan kami untuk bisa bekerjasama dengan anda. Atas perhatian dan kerjasamanya kami ucapkan terima kasih.";
-/** Pilihan seksi bawaan bila PengaturanDokumenPenjualan.daftarSeksi kosong (padanan item_sections HKA). */
 export const SEKSI_BAWAAN = ["Transportasi", "Akomodasi", "Venue", "Produksi", "Talent / Artis", "Kru / Tenaga", "Konsumsi", "Pemasaran", "Lain-lain"] as const;
 export const MAKS_SEKSI = 60;
 export const PANJANG_SEKSI_PENGATURAN = 60;
 
-/** Panjang teks dalam code point (emoji dihitung satu). */
 const panjang = (s: string) => Array.from(s).length;
 const potongKodeTitik = (s: string, batas: number) => (panjang(s) > batas ? Array.from(s).slice(0, batas).join("") : s);
 const rapikanSpasi = (s: string) => s.replace(/\s+/g, " ").trim();
 
-/**
- * Daftar seksi pengaturan dokumen (textarea satu per baris, aturan HKA): spasi dirapikan, dipotong 60 karakter, baris
- * kosong dan duplikat tanpa beda huruf besar dibuang, paling banyak 60 butir.
- */
 export function rapikanDaftarSeksi(teks: string | null | undefined): string[] {
   const hasil: string[] = [];
   const sudah = new Set<string>();
@@ -74,8 +55,6 @@ export function rapikanDaftarSeksi(teks: string | null | undefined): string[] {
   }
   return hasil;
 }
-
-// ---------- Validasi teks (D2 §3.1) ----------
 
 export const ATURAN_TEKS = {
   judulCetak: { label: "Judul cetak", batas: 60 },
@@ -102,7 +81,6 @@ export const ATURAN_TEKS = {
 } as const satisfies Record<string, { label: string; batas: number }>;
 export type KolomTeks = keyof typeof ATURAN_TEKS;
 
-/** Teks surat penawaran, pesanan, dan faktur (bisa diwarisi pesanan ke faktur). */
 export const KOLOM_TEKS_SURAT = [
   "perihal", "lampiran", "referensi", "teksPembuka", "teksPenutup", "catatan", "catatanKanan", "syaratPembayaran", "infoBank",
   "kepada", "kepadaUp", "kepadaAlamat", "kepadaTelepon", "kepadaEmail",
@@ -110,21 +88,18 @@ export const KOLOM_TEKS_SURAT = [
 export const KOLOM_TEKS_EVENT = ["namaEvent", "venue", "tanggalEvent"] as const satisfies readonly KolomTeks[];
 export const KOLOM_TEKS_PENAWARAN = [...KOLOM_TEKS_SURAT, ...KOLOM_TEKS_EVENT, "judulCetak", "keteranganAddOn"] as const satisfies readonly KolomTeks[];
 export const KOLOM_TEKS_PESANAN = [...KOLOM_TEKS_SURAT, ...KOLOM_TEKS_EVENT] as const satisfies readonly KolomTeks[];
-/** Faktur: teks surat diwarisi pesanan bila kuncinya tidak ada di formulir; judul cetak tidak diwarisi (pesanan tidak punya). */
 export const KOLOM_TEKS_FAKTUR = [...KOLOM_TEKS_SURAT, "judulCetak"] as const satisfies readonly KolomTeks[];
 export const KOLOM_TEKS_PENERIMAAN = ["judulCetak", "terimaDari", "keperluan", "catatan"] as const satisfies readonly KolomTeks[];
 export const KOLOM_TEKS_UANG_MUKA = ["judulCetak", "terimaDari", "keperluan"] as const satisfies readonly KolomTeks[];
 
 const POLA_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-/** Dipangkas, CRLF dan CR menjadi LF, kosong menjadi null. */
 export function rapikanTeks(nilai: unknown): string | null {
   if (nilai === null || nilai === undefined) return null;
   const s = String(nilai).replace(/\r\n?/g, "\n").trim();
   return s === "" ? null : s;
 }
 
-/** Satu isian teks dokumen menurut ATURAN_TEKS: batas panjang, dan pola email untuk kepadaEmail. */
 export function bacaTeks(nilai: unknown, kolom: KolomTeks): string | null {
   const s = rapikanTeks(nilai);
   if (s === null) return null;
@@ -134,11 +109,6 @@ export function bacaTeks(nilai: unknown, kolom: KolomTeks): string | null {
   return s;
 }
 
-/**
- * Teks dokumen dari formulir. Kunci yang ADA di formulir menimpa warisan (string kosong = sengaja dikosongkan), kunci
- * yang tidak ada memakai warisan (faktur dari pesanan, D2 §3.5). `bawaanSyarat` mengisi syaratPembayaran bila kuncinya
- * tidak ada dan warisannya kosong. Tanpa warisan, kunci yang tidak ada bernilai null: server tidak menambah teks sendiri.
- */
 export function bacaTeksDokumen<K extends KolomTeks>(
   dataFormulir: FormData,
   kolom: readonly K[],
@@ -155,9 +125,6 @@ export function bacaTeksDokumen<K extends KolomTeks>(
   return hasil;
 }
 
-// ---------- Enum dan angka ----------
-
-/** Mode dokumen; kosong = STANDAR. */
 export function bacaModeDokumen(nilai: unknown): ModeDokumen {
   const s = rapikanTeks(nilai);
   if (s === null || s === "STANDAR") return "STANDAR";
@@ -165,7 +132,6 @@ export function bacaModeDokumen(nilai: unknown): ModeDokumen {
   throw new Error("Mode dokumen tidak dikenal");
 }
 
-/** Tampilan event; kosong = bawaan pengaturan dokumen (RINCI bila belum diatur). */
 export function bacaTampilanEvent(nilai: unknown, bawaan: TampilanEvent = "RINCI"): TampilanEvent {
   const s = rapikanTeks(nilai);
   if (s === null) return bawaan;
@@ -173,7 +139,6 @@ export function bacaTampilanEvent(nilai: unknown, bawaan: TampilanEvent = "RINCI
   throw new Error("Tampilan event tidak dikenal");
 }
 
-/** Jenis diskon (bawaan NOMINAL) atau management fee (bawaan PERSEN), mengikuti bawaan kolom skema. */
 export function bacaJenisNilai(nilai: unknown, untuk: "diskon" | "fee"): JenisNilai {
   const s = rapikanTeks(nilai);
   if (s === null) return untuk === "diskon" ? "NOMINAL" : "PERSEN";
@@ -181,7 +146,6 @@ export function bacaJenisNilai(nilai: unknown, untuk: "diskon" | "fee"): JenisNi
   throw new Error(untuk === "diskon" ? "Jenis diskon tidak dikenal" : "Jenis management fee tidak dikenal");
 }
 
-/** Angka uang opsional: kosong = 0, selain angka sah ditolak dengan nama bidang. Tanda negatif diperiksa pemanggil. */
 export function bacaAngka(nilai: unknown, label: string): Desimal {
   const s = rapikanTeks(nilai);
   if (s === null) return NOL;
@@ -192,7 +156,6 @@ export function bacaAngka(nilai: unknown, label: string): Desimal {
   }
 }
 
-/** Add on penawaran (informasi di bawah grand total, tidak dijumlahkan): kosong = null, tidak boleh negatif. */
 export function bacaNilaiAddOn(nilai: unknown): Desimal | null {
   if (rapikanTeks(nilai) === null) return null;
   const d = bacaAngka(nilai, "Add on");
@@ -200,9 +163,6 @@ export function bacaNilaiAddOn(nilai: unknown): Desimal | null {
   return d;
 }
 
-// ---------- Tanggal ----------
-
-/** "YYYY-MM-DD" dibaca jam 12.00 (pola aksi lama, mis. prive); kosong = null; selain itu galat dengan pesan pemanggil. */
 export function bacaTanggalIsian(nilai: unknown, pesanTidakValid: string): Date | null {
   const s = rapikanTeks(nilai);
   if (s === null) return null;
@@ -213,17 +173,12 @@ export function bacaTanggalIsian(nilai: unknown, pesanTidakValid: string): Date 
   return t;
 }
 
-/** Berlaku sampai (penawaran). Saat buat tidak boleh sebelum hari ini (per hari di ZONA_WAKTU). */
 export function bacaBerlakuSampai(nilai: unknown, opsi: { saatBuat: boolean; hariIni?: Date }): Date | null {
   const t = bacaTanggalIsian(nilai, "Tanggal berlaku tidak valid");
   if (t && opsi.saatBuat && tanggalIso(t) < tanggalIso(opsi.hariIni ?? new Date())) throw new Error("Berlaku sampai tidak boleh sebelum hari ini");
   return t;
 }
 
-/**
- * Jatuh tempo faktur (D2 §3.5): isian ada dan sah dipakai, tidak boleh sebelum tanggal faktur. Tanpa isian, termin
- * pengaturan perusahaan seperti aksi lama (tanggalJatuhTempo).
- */
 export function bacaJatuhTempo(dataFormulir: FormData, terminHari: number, tanggalFaktur: Date = new Date()): Date {
   const t = bacaTanggalIsian(dataFormulir.get("jatuhTempo"), "Jatuh tempo tidak valid");
   if (!t) return tanggalJatuhTempo(terminHari, tanggalFaktur);
@@ -231,22 +186,16 @@ export function bacaJatuhTempo(dataFormulir: FormData, terminHari: number, tangg
   return t;
 }
 
-// ---------- Kop surat ----------
-
-/** Isian kopSuratId mentah (dipangkas); kosong = null (kop bawaan perusahaan). */
 export function bacaKopSuratId(dataFormulir: FormData): string | null {
   return rapikanTeks(dataFormulir.get("kopSuratId"));
 }
 
-/** Kop harus ada, belum dihapus, dan milik perusahaan dokumen (D2 §3.1). null dibiarkan (kop bawaan). */
 export async function pastikanKopSuratDokumen(klien: Klien, kopSuratId: string | null, perusahaanId: string): Promise<string | null> {
   if (!kopSuratId) return null;
   const kop = await klien.kopSurat.findFirst({ where: { id: kopSuratId, perusahaanId, dihapusPada: null }, select: { id: true } });
   if (!kop) throw new Error("Kop surat tidak ditemukan atau bukan milik perusahaan dokumen");
   return kop.id;
 }
-
-// ---------- Baris penawaran dan pesanan (D2 §3.3) ----------
 
 export const MAKS_BARIS_DOKUMEN = 500;
 export const FREKUENSI_MAKS = D(1_000_000);
@@ -261,7 +210,6 @@ export const ATURAN_TEKS_BARIS = {
 } as const satisfies Record<string, { label: string; batas: number }>;
 export type KolomTeksBaris = keyof typeof ATURAN_TEKS_BARIS;
 
-/** Satu baris hasil baca. barangId null = baris bebas (diselesaikan ke Barang JASA-LAIN di transaksi). */
 export type BarisDokumen = {
   barangId: string | null;
   nama: string | null;
@@ -301,12 +249,6 @@ const objek = (x: unknown): Record<string, unknown> => (x && typeof x === "objec
 const idTeks = (x: unknown): string | null => (typeof x === "string" && x.trim() ? x.trim() : typeof x === "number" ? String(x) : null);
 const angkaMentah = (x: unknown): string | number | null | undefined => (typeof x === "string" || typeof x === "number" ? x : x == null ? undefined : String(x));
 
-/**
- * Membaca larik baris penawaran atau pesanan (superset bacaBaris lama). Baris tanpa barang dan tanpa nama dibuang
- * diam-diam, juga baris berjumlah 0 atau kurang. Mode STANDAR memaksa frekuensi 1 dan mengosongkan satuan frekuensi
- * serta seksi tanpa galat. `{n}` di pesan = nomor baris pada kiriman (mulai 1); urutan = posisi di antara baris yang
- * dipakai (0, 1, 2, ...).
- */
 export function uraiBarisDokumen(larik: readonly unknown[], opsi: { mode: ModeDokumen }): BarisDokumen[] {
   if (larik.length > MAKS_BARIS_DOKUMEN) throw new Error(`Maksimal ${MAKS_BARIS_DOKUMEN} baris per dokumen`);
   const event = opsi.mode === "EVENT";
@@ -344,7 +286,6 @@ export function uraiBarisDokumen(larik: readonly unknown[], opsi: { mode: ModeDo
   return hasil;
 }
 
-/** Isian `baris` (JSON larik) formulir penawaran atau pesanan, D2 §3.3. */
 export function bacaBarisDokumen(dataFormulir: FormData, opsi: { mode: ModeDokumen }): BarisDokumen[] {
   return uraiBarisDokumen(bacaJsonBaris(dataFormulir.get("baris"), "Minimal 1 baris barang wajib diisi"), opsi);
 }
@@ -353,14 +294,8 @@ export function adaBarisBebas(baris: readonly { barangId: string | null }[]): bo
   return baris.some((b) => !b.barangId);
 }
 
-/** Katalog untuk pastikanHakBarisBebas: id Barang JASA-LAIN (bila sudah ada) dan nama asli barang katalog per id. */
 export type KatalogBarisBebas = { idBarangLain: string | null; namaBarang: ReadonlyMap<string, string> };
 
-/**
- * Baris bebas tidak punya harga katalog, jadi harganya harga nego: wajib hak harga.nego (D2 §3.3). Baris yang
- * barangId-nya Barang JASA-LAIN juga baris bebas, dan baris barang katalog yang namanya diganti (isian `nama` berbeda
- * dari nama barang) juga butuh hak itu, supaya pengendalian nego tidak bisa dilewati (tinjauan P23 S2).
- */
 export function pastikanHakBarisBebas(pengguna: PenggunaSesi, baris: readonly { barangId: string | null; nama?: string | null }[], katalog?: KatalogBarisBebas) {
   if (punyaHak(pengguna, "harga.nego")) return;
   const idLain = katalog?.idBarangLain ?? null;
@@ -370,14 +305,12 @@ export function pastikanHakBarisBebas(pengguna: PenggunaSesi, baris: readonly { 
   for (const b of baris) {
     if (!b.barangId || !b.nama) continue;
     const asli = katalog?.namaBarang.get(b.barangId);
-    // barang yang tidak ada ditolak pemeriksaan kepemilikan barang sesudahnya
     if (asli !== undefined && rapikanSpasi(b.nama) !== rapikanSpasi(asli)) {
       throw new Error(`Mengganti nama barang ${asli} butuh hak "Harga jual · boleh nego"`);
     }
   }
 }
 
-/** Membaca katalog (JASA-LAIN dan nama barang baris) lalu pastikanHakBarisBebas; tanpa kueri bila pengguna boleh nego. */
 export async function periksaHakBarisBebas(klien: Klien, pengguna: PenggunaSesi, baris: readonly { barangId: string | null; nama?: string | null }[]) {
   if (punyaHak(pengguna, "harga.nego")) return;
   const ids = [...new Set(baris.flatMap((b) => (b.barangId ? [b.barangId] : [])))];
@@ -388,11 +321,6 @@ export async function periksaHakBarisBebas(klien: Klien, pengguna: PenggunaSesi,
   });
 }
 
-/**
- * Aturan harga jual di penawaran dan pesanan (dipindah dari aksi/penjualan.ts supaya buat dan ubah memakai satu aturan):
- * di bawah harga jual barang hanya pemegang hak "harga.nego"; di bawah harga minimum barang (bila diisi) hanya Pemilik
- * atau Superadmin.
- */
 export async function periksaHargaNego(klien: Klien, pengguna: PenggunaSesi, daftarBaris: readonly { barangId: string; harga: Desimal }[]) {
   const daftarBarang = await klien.barang.findMany({
     where: { id: { in: daftarBaris.map((l) => l.barangId) } },
@@ -415,12 +343,6 @@ export async function periksaHargaNego(klien: Klien, pengguna: PenggunaSesi, daf
   }
 }
 
-/**
- * Barang titipan klien atau nonaktif tidak boleh masuk BARIS BARU dokumen penjualan, sama dengan saringan pemilih di
- * formulir (muatOpsiDokumenPenjualan), supaya permintaan langsung yang melewati UI juga ditolak (tinjauan akhir no. 3).
- * `barangLama`: barang yang sudah ada di dokumen yang sedang diubah; baris lama itu tetap boleh dipertahankan walau
- * barangnya kemudian dinonaktifkan atau ditandai titipan.
- */
 export async function pastikanBarangBolehDijual(klien: Klien, barangIds: readonly string[], barangLama: readonly string[] = []) {
   const lama = new Set(barangLama);
   const baru = [...new Set(barangIds)].filter((id) => !lama.has(id));
@@ -440,12 +362,10 @@ export async function pastikanBarangBolehDijual(klien: Klien, barangIds: readonl
   }
 }
 
-/** Baris berbarang (bukan baris bebas) untuk periksaHargaNego dan pastikanBarangMilik. */
 export function barisBerbarang(baris: readonly BarisDokumen[]): { barangId: string; jumlah: Desimal; harga: Desimal }[] {
   return baris.flatMap((b) => (b.barangId ? [{ barangId: b.barangId, jumlah: b.jumlah, harga: b.harga }] : []));
 }
 
-/** Data Prisma baris penawaran atau pesanan (nested create); subtotal = nilaiBaris. barangId sudah diselesaikan. */
 export function dataBarisDokumen(baris: readonly (BarisDokumen & { barangId: string })[]) {
   return baris.map((l) => ({
     barangId: l.barangId,
@@ -462,8 +382,6 @@ export function dataBarisDokumen(baris: readonly (BarisDokumen & { barangId: str
     keterangan: l.keterangan,
   }));
 }
-
-// ---------- Ringkasan nilai: diskon, fee, PPN, total (D2 §3.4) ----------
 
 export const FEE_NOMINAL_MAKS = D("100000000000000");
 
@@ -488,10 +406,6 @@ export function hitungFee(dasar: Desimal, jenis: JenisNilai, nilai: Desimal): De
 
 export type RingkasanDokumen = { subtotal: Desimal; diskon: Desimal; fee: Desimal; total: Desimal };
 
-/**
- * Penawaran dan pesanan: total = subtotal - diskon + fee, TANPA PPN (arti kolom total lama). Fee dihitung dari subtotal
- * setelah diskon. PPN hanya tampilan dan nilai termin. Add on tidak ikut apa pun.
- */
 export function ringkasanDokumen(p: {
   subtotal: Desimal;
   jenisDiskon: JenisNilai;
@@ -507,7 +421,6 @@ export function ringkasanDokumen(p: {
   return { subtotal, diskon, fee, total: subtotal.minus(diskon).plus(fee) };
 }
 
-/** Isian diskon dan fee formulir penawaran atau pesanan lalu ringkasan nilainya. */
 export function bacaRingkasanDokumen(dataFormulir: FormData, baris: readonly BarisNilai[], dokumen: "penawaran" | "pesanan") {
   const jenisDiskon = bacaJenisNilai(dataFormulir.get("jenisDiskon"), "diskon");
   const nilaiDiskon = bacaAngka(dataFormulir.get("nilaiDiskon"), "Diskon");
@@ -516,37 +429,24 @@ export function bacaRingkasanDokumen(dataFormulir: FormData, baris: readonly Bar
   return { jenisDiskon, nilaiDiskon, jenisFee, nilaiFee, ...ringkasanDokumen({ subtotal: subtotalBaris(baris), jenisDiskon, nilaiDiskon, jenisFee, nilaiFee, dokumen }) };
 }
 
-/**
- * Subtotal PENAWARAN dan PESANAN (D2 §3.4): subtotal = total + diskon - fee, karena total kedua dokumen itu tanpa PPN.
- * Tidak ada kolom subtotal. JANGAN dipakai untuk faktur (total faktur memuat PPN); pakai subtotalFaktur. Tipe menolak
- * objek yang punya `dpp` (kepala faktur).
- */
 export function subtotalDokumen(d: { total: Angka; diskon: Angka; fee: Angka; dpp?: never }): Desimal {
   return D(d.total).plus(D(d.diskon)).minus(D(d.fee));
 }
 
-/** Subtotal FAKTUR (dan dasar prorata retur): subtotal = dpp + diskon - fee, karena dpp = subtotal - diskon + fee. */
 export function subtotalFaktur(f: { dpp: Angka; diskon: Angka; fee: Angka }): Desimal {
   return D(f.dpp).plus(D(f.diskon)).minus(D(f.fee));
 }
 
-/** Faktur: dpp = subtotal - diskon + fee, PPN dari dpp, total = dpp + PPN. */
 export function ringkasanFaktur(p: { subtotal: Desimal; diskon: Desimal; fee: Desimal; ppnPersen: Desimal }): { dpp: Desimal; ppn: Desimal; total: Desimal } {
   const dpp = p.subtotal.minus(p.diskon).plus(p.fee);
   const ppn = hitungPpn(dpp, p.ppnPersen);
   return { dpp, ppn, total: dpp.plus(ppn) };
 }
 
-// ---------- Faktur: jalur per id baris dan jalur lama (D2 §3.5) ----------
-
 export type MasukanBarisFaktur =
   | { jalur: "ID"; baris: { barisPesananId: string; barangId?: string | null; jumlah: Desimal }[] }
   | { jalur: "LAMA"; baris: { barangId: string; jumlah: Desimal; harga: Desimal }[] };
 
-/**
- * Isian `baris` faktur. Semua baris dengan barisPesananId = jalur ID (komposer baru); tidak satu pun = jalur lama
- * (skrip uji dan seed, perilaku bacaBaris lama); campuran ditolak. Baris tanpa barang dan tanpa id dibuang.
- */
 export function bacaBarisFaktur(dataFormulir: FormData): MasukanBarisFaktur {
   const larik = bacaJsonBaris(dataFormulir.get("baris"), "Minimal 1 baris barang wajib diisi").map(objek);
   const dipakai = larik.filter((l) => idTeks(l.barisPesananId) || idTeks(l.barangId));
@@ -563,13 +463,11 @@ export function bacaBarisFaktur(dataFormulir: FormData): MasukanBarisFaktur {
   return { jalur: "LAMA", baris };
 }
 
-/** Baris pesanan yang dibutuhkan pembantu faktur (urut sesuai tampilan: urutan, lalu id). */
 export type BarisPesananSumber = {
   id: string;
   barangId: string;
   jumlah: Angka;
   jumlahDifaktur: Angka;
-  /** prioritas jalur lama bila data SJ tidak dikirim (tinjauan P25 T1); tanpa nilai dianggap 0 */
   jumlahTerkirim?: Angka;
   harga: Angka;
   frekuensi: Angka;
@@ -591,11 +489,9 @@ export type PesananSumber = {
   jenisFee: JenisNilai;
   nilaiFee: Angka;
   fee: Angka;
-  /** faktur lain pesanan ini, semua status (draf juga sudah mengonsumsi baris) */
   faktur?: readonly { fee: Angka; diskon: Angka }[];
 };
 
-/** Baris faktur siap disimpan; nilainya nilaiBaris(baris). */
 export type BarisFakturSiap = {
   barisPesananId: string | null;
   barangId: string;
@@ -613,11 +509,6 @@ export type BarisFakturSiap = {
 
 const urutBarisPesanan = (baris: readonly BarisPesananSumber[]) => [...baris].sort((a, b) => a.urutan - b.urutan || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
-/**
- * Jalur ID: tiap id harus baris pesanan ini; jumlah dijumlahkan per id lalu dibandingkan dengan sisa yang belum
- * ditagih. Harga, frekuensi, dan teks diambil dari baris pesanan (nilai klien diabaikan), satu baris faktur per id,
- * urut seperti pesanan.
- */
 export function siapkanBarisJalurId(pesanan: Pick<PesananSumber, "baris">, masukan: readonly { barisPesananId: string; jumlah: Desimal }[]): BarisFakturSiap[] {
   const peta = new Map(pesanan.baris.map((b) => [b.id, b]));
   const diminta = new Map<string, Desimal>();
@@ -649,26 +540,13 @@ export function siapkanBarisJalurId(pesanan: Pick<PesananSumber, "baris">, masuk
   return hasil;
 }
 
-/**
- * Jalur lama hanya untuk pesanan STANDAR bergaya lama: frekuensi 1 dan tanpa baris bernama. Barang yang sama di
- * beberapa baris tetap boleh (perilaku lama, tinjauan P23 S1): jumlahnya dibagi ke baris-baris itu.
- */
 export function jalurLamaBolehUntuk(pesanan: Pick<PesananSumber, "mode" | "baris">): boolean {
   if (pesanan.mode !== "STANDAR") return false;
   return pesanan.baris.every((b) => D(b.frekuensi).equals(1) && !b.nama);
 }
 
-/** Barang terkirim yang belum difaktur di satu baris pesanan (satu entri per baris SJ, urut tanggal SJ). */
 export type TerkirimBelumDifaktur = { barisPesananId: string; jumlah: Angka };
 
-/**
- * Urutan kunci baris pesanan penjualan (tinjauan P25 R6, P27 R1): jalur yang memperbarui jumlahTerkirim, jumlahDifaktur,
- * atau kolom baris pesanan mengunci baris pesanannya lebih dulu, urut id. Id tidak pernah berubah, jadi dua transaksi
- * selalu mengunci dengan urutan yang sama walau `urutan` baris sedang ditukar (tinjauan perbaikan P27 R2). Kuncinya
- * FOR NO KEY UPDATE, sama dengan UPDATE biasa, jadi tidak bentrok dengan FOR KEY SHARE dari sisipan baris SJ atau
- * faktur yang menaut baris itu. Tanpa `ids`: semua baris pesanan (buatFaktur dan hapus faktur). Dengan `ids`: baris itu
- * saja (surat jalan, hapus surat jalan, ubah tampilan pesanan).
- */
 export async function kunciBarisPesananPenjualan(tx: Prisma.TransactionClient, pesananId: string, ids?: readonly string[]) {
   if (ids === undefined) {
     await tx.$queryRaw`SELECT "id" FROM "BarisPesananPenjualan" WHERE "pesananId" = ${pesananId} ORDER BY "id" FOR NO KEY UPDATE`;
@@ -677,10 +555,6 @@ export async function kunciBarisPesananPenjualan(tx: Prisma.TransactionClient, p
   }
 }
 
-/**
- * Kunci baris SJ (FOR UPDATE, urut id) sebelum sisa jumlahDifaktur-nya dibaca atau diubah (tinjauan P27 S1). Dipanggil
- * sesudah kunci baris pesanan. `barangIds` membatasi ke barang tertentu; tanpa itu semua baris SJ pesanan.
- */
 export async function kunciBarisSuratJalanPesanan(tx: Prisma.TransactionClient, pesananId: string, barangIds?: readonly string[]) {
   if (barangIds === undefined) {
     await tx.$queryRaw`SELECT "id" FROM "BarisPengiriman" WHERE "pengirimanId" IN (SELECT "id" FROM "PengirimanPesanan" WHERE "pesananId" = ${pesananId}) ORDER BY "id" FOR UPDATE`;
@@ -689,16 +563,11 @@ export async function kunciBarisSuratJalanPesanan(tx: Prisma.TransactionClient, 
   }
 }
 
-/** Kunci baris SJ tertentu (FOR UPDATE, urut id), misalnya baris yang tercatat di KonsumsiSuratJalan sebuah faktur. */
 export async function kunciBarisSuratJalan(tx: Prisma.TransactionClient, ids: readonly string[]) {
   if (ids.length === 0) return;
   await tx.$queryRaw`SELECT "id" FROM "BarisPengiriman" WHERE "id" = ANY(${[...new Set(ids)]}::text[]) ORDER BY "id" FOR UPDATE`;
 }
 
-/**
- * Baris SJ pesanan yang belum habis difaktur, urut tanggal SJ lalu id (urutan konsumsi transit di buatFaktur). Dipakai
- * jalur lama untuk mendahulukan baris pesanan yang barangnya sudah dikirim (tinjauan P25 T1).
- */
 export async function bacaTerkirimBelumDifaktur(klien: Klien, pesananId: string): Promise<TerkirimBelumDifaktur[]> {
   const baris = await klien.barisPengiriman.findMany({
     where: { pengiriman: { pesananId } },
@@ -708,17 +577,6 @@ export async function bacaTerkirimBelumDifaktur(klien: Klien, pesananId: string)
   return baris.map((b) => ({ barisPesananId: b.barisPesananId, jumlah: D(b.jumlah).minus(D(b.jumlahDifaktur)) })).filter((b) => b.jumlah.gt(0));
 }
 
-/**
- * Jalur lama (kompatibilitas): validasi sisa per barang seperti kode lama (jumlah sisa semua baris berbarang sama,
- * pesan sama), harga dari kiriman, frekuensi 1, teks baris kosong. Jumlah tiap baris kiriman dibagi ke baris pesanan
- * berbarang sama, sehingga barisPesananId terisi per potongan (tinjauan P23 S1). Kiriman yang secara kumulatif
- * melebihi sisa barang itu ditolak dengan pesan yang sama (tinjauan P23 R1).
- *
- * Urutan pembagian (tinjauan P25 T1): lebih dulu baris pesanan yang barangnya sudah dikirim tetapi belum difaktur,
- * menurut `terkirim` (baris SJ urut tanggal, sama dengan urutan konsumsi transit kode lama), lalu sisanya urut
- * `urutan` dan id. Dengan begitu konsumsi SJ per baris pesanan sama banyak dengan konsumsi per barang kode lama, dan
- * HPP diakui di faktur yang sama. Tanpa `terkirim`, prioritasnya dihitung dari `jumlahTerkirim - jumlahDifaktur`.
- */
 export function siapkanBarisJalurLama(
   pesanan: Pick<PesananSumber, "mode" | "baris">,
   masukan: readonly { barangId: string; jumlah: Desimal; harga: Desimal }[],
@@ -752,18 +610,15 @@ export function siapkanBarisJalurLama(
       tersisa = tersisa.minus(ambil);
       return ambil;
     };
-    // 1) barang yang sudah dikirim dan belum difaktur, urut tanggal SJ
     for (const t of antrean) {
       if (tersisa.lte(0)) break;
       const b = petaCocok.get(t.id);
       if (b && t.sisa.gt(0)) t.sisa = t.sisa.minus(ambilKe(b, t.sisa));
     }
-    // 2) sisanya urut urutan lalu id; jumlah ruang positif >= sisaKumulatif >= jumlah kiriman, jadi pembagian selalu habis
     for (const b of cocok) {
       if (tersisa.lte(0)) break;
       ambilKe(b, tersisa);
     }
-    // satu baris faktur per baris pesanan, urut tampilan
     for (const b of cocok) {
       const jumlah = bagian.get(b.id);
       if (!jumlah) continue;
@@ -777,7 +632,6 @@ export function siapkanBarisFaktur(pesanan: Pick<PesananSumber, "mode" | "baris"
   return masukan.jalur === "ID" ? siapkanBarisJalurId(pesanan, masukan.baris) : siapkanBarisJalurLama(pesanan, masukan.baris, terkirim);
 }
 
-/** Data Prisma baris faktur (nested create); nilaiTransit dihitung aksi saat konsumsi surat jalan. */
 export function dataBarisFaktur(baris: readonly BarisFakturSiap[], nilaiTransit: readonly Desimal[] = []) {
   return baris.map((l, i) => ({
     barangId: l.barangId,
@@ -799,11 +653,6 @@ export function dataBarisFaktur(baris: readonly BarisFakturSiap[], nilaiTransit:
 
 export type KonteksProrata = { subtotalPesanan: Desimal; feeLain: Desimal; diskonLain: Desimal; menutup: boolean };
 
-/**
- * Konteks prorata diskon dan fee nominal pesanan (D2 §3.4). `menutup` = sesudah faktur ini setiap baris pesanan sudah
- * ditagih penuh, sehingga faktur ini mengambil sisa pembulatan. `pesanan.baris.jumlahDifaktur` adalah nilai SEBELUM
- * faktur ini (dibaca sebelum transaksi).
- */
 export function konteksProrata(pesanan: Pick<PesananSumber, "baris" | "faktur">, daftarBaris: readonly Pick<BarisFakturSiap, "barisPesananId" | "jumlah">[]): KonteksProrata {
   const tambahan = new Map<string, Desimal>();
   for (const l of daftarBaris) if (l.barisPesananId) tambahan.set(l.barisPesananId, (tambahan.get(l.barisPesananId) ?? NOL).plus(l.jumlah));
@@ -816,7 +665,6 @@ export function konteksProrata(pesanan: Pick<PesananSumber, "baris" | "faktur">,
   };
 }
 
-/** Bagian nilai nominal pesanan untuk satu faktur: prorata subtotal, faktur penutup mengambil sisa, tidak melebihi sisa. */
 export function bagianProrata(nilaiPesanan: Desimal, subtotalFaktur: Desimal, subtotalPesanan: Desimal, sudahLain: Desimal, menutup: boolean): Desimal {
   const sisa = terbesar(nilaiPesanan.minus(sudahLain), NOL);
   if (nilaiPesanan.isZero() || subtotalPesanan.lte(0)) return NOL;
@@ -824,26 +672,16 @@ export function bagianProrata(nilaiPesanan: Desimal, subtotalFaktur: Desimal, su
   return terkecil(uang(nilaiPesanan.mul(subtotalFaktur).div(subtotalPesanan)), sisa);
 }
 
-/** Fee faktur dari pesanan (server, bukan formulir): PERSEN dari subtotal faktur setelah diskon, NOMINAL prorata. */
 export function feeFaktur(p: Pick<PesananSumber, "jenisFee" | "nilaiFee" | "fee">, subtotal: Desimal, diskon: Desimal, ctx: KonteksProrata): Desimal {
   if (p.jenisFee === "PERSEN") return hitungFee(subtotal.minus(diskon), "PERSEN", D(p.nilaiFee));
   return bagianProrata(D(p.fee), subtotal, ctx.subtotalPesanan, ctx.feeLain, ctx.menutup);
 }
 
-/**
- * Diskon warisan pesanan bila formulir faktur tidak mengirim diskon: PERSEN dari subtotal faktur, NOMINAL prorata.
- * Bagian nominal dibatasi subtotal faktur ini, supaya faktur penutup yang mewarisi sisa diskon (karena faktur lain
- * memakai diskon sendiri) tidak ditolak "melebihi subtotal faktur". Fee tidak dibatasi begitu.
- */
 export function diskonWarisan(p: Pick<PesananSumber, "jenisDiskon" | "nilaiDiskon" | "diskon">, subtotal: Desimal, ctx: KonteksProrata): Desimal {
   if (p.jenisDiskon === "PERSEN") return hitungDiskon(subtotal, "PERSEN", D(p.nilaiDiskon));
   return terkecil(bagianProrata(D(p.diskon), subtotal, ctx.subtotalPesanan, ctx.diskonLain, ctx.menutup), terbesar(subtotal, NOL));
 }
 
-/**
- * Diskon faktur menurut prioritas isian (D2 §3.4): (a) jenisDiskon + nilaiDiskon, (b) isian lama `diskon` nominal
- * (uji-diskon), (c) warisan pesanan. Diskon melebihi subtotal ditolak dengan pesan lama.
- */
 export function bacaDiskonFaktur(
   dataFormulir: FormData,
   subtotal: Desimal,
@@ -867,13 +705,10 @@ export function bacaDiskonFaktur(
   return hasil;
 }
 
-// ---------- Retur: jalur per id baris faktur dan jalur lama (D2 §3.6) ----------
-
 export type MasukanBarisRetur =
   | { jalur: "ID"; baris: { barisFakturId: string; barangId?: string | null; jumlah: Desimal }[] }
   | { jalur: "LAMA"; baris: { barangId: string; jumlah: Desimal }[] };
 
-/** Isian `baris` retur; pesan kosong sama dengan aksi lama. Campuran berid dan tidak ditolak. */
 export function bacaBarisRetur(dataFormulir: FormData, pesanKosong = "Minimal 1 baris barang wajib diretur"): MasukanBarisRetur {
   const larik = bacaJsonBaris(dataFormulir.get("baris"), pesanKosong).map(objek);
   const dipakai = larik.filter((l) => idTeks(l.barisFakturId) || idTeks(l.barangId));
@@ -893,10 +728,6 @@ export type BarisFakturSumber = { id: string; barangId: string; jumlah: Angka; h
 export type BarisReturSebelumnya = { barisFakturId: string | null; barangId: string; jumlah: Angka };
 export type BarisReturSiap = { barisFakturId: string; barangId: string; jumlah: Desimal; harga: Desimal; frekuensi: Desimal };
 
-/**
- * Sisa yang bisa diretur per baris faktur: jumlah baris - retur yang menunjuk baris itu - bagian retur lama tanpa
- * barisFakturId. Retur lama (data sebelum migrasi yang ambigu) dibagi ke baris berbarang sama urut id naik sampai habis.
- */
 export function sisaReturPerBaris(barisFaktur: readonly BarisFakturSumber[], returSebelumnya: readonly BarisReturSebelumnya[]): Map<string, Desimal> {
   const sisa = new Map<string, Desimal>();
   for (const b of barisFaktur) {
@@ -918,7 +749,6 @@ export function sisaReturPerBaris(barisFaktur: readonly BarisFakturSumber[], ret
   return sisa;
 }
 
-/** Jalur ID: id harus baris faktur ini, jumlah kumulatif per id dibatasi sisa, harga dan frekuensi dari baris itu. */
 export function siapkanReturJalurId(
   faktur: { baris: readonly BarisFakturSumber[] },
   returSebelumnya: readonly BarisReturSebelumnya[],
@@ -941,11 +771,6 @@ export function siapkanReturJalurId(
   return hasil;
 }
 
-/**
- * Jalur lama: kiriman dijumlahkan per barang lebih dulu (tinjauan P23 R2), lalu dibatasi seperti kode lama (difaktur
- * dikurangi semua retur barang itu, pesan sama). Jumlahnya dibagi ke baris faktur berbarang sama urut `urutan` lalu id
- * menurut sisaReturPerBaris (tinjauan P23 S1); harga dan frekuensi dari baris faktur yang menerima potongan itu.
- */
 export function siapkanReturJalurLama(
   faktur: { baris: readonly BarisFakturSumber[] },
   returSebelumnya: readonly BarisReturSebelumnya[],
@@ -978,22 +803,12 @@ export function siapkanBarisRetur(faktur: { baris: readonly BarisFakturSumber[] 
   return masukan.jalur === "ID" ? siapkanReturJalurId(faktur, returSebelumnya, masukan.baris) : siapkanReturJalurLama(faktur, returSebelumnya, masukan.baris);
 }
 
-/**
- * Benar bila sesudah retur ini setiap baris faktur sudah diretur penuh, sehingga retur ini mengambil sisa diskon dan
- * fee faktur (pola bagianProrata).
- */
 export function returMenutup(faktur: { baris: readonly BarisFakturSumber[] }, returSebelumnya: readonly BarisReturSebelumnya[], baris: readonly Pick<BarisReturSiap, "barisFakturId" | "jumlah">[]): boolean {
   const sisa = sisaReturPerBaris(faktur.baris, returSebelumnya);
   for (const l of baris) sisa.set(l.barisFakturId, (sisa.get(l.barisFakturId) ?? NOL).minus(l.jumlah));
   return faktur.baris.every((b) => (sisa.get(b.id) ?? NOL).lte(0));
 }
 
-/**
- * Nilai retur (D2 §3.6): bruto dari nilaiBaris baris faktur yang dicocokkan; diskon dan fee faktur dibalik prorata
- * terhadap subtotal faktur (= dpp + diskon - fee, sama dengan bruto lama bila tanpa fee); PPN dari dpp retur. Bila
- * `sebelumnya` diberikan, diskon dan fee dibatasi sisa faktur sesudah retur sebelumnya, dan retur yang `menutup`
- * mengambil seluruh sisanya, supaya Σ retur tidak melebihi diskon atau fee faktur karena pembulatan (tinjauan P23 R3).
- */
 export function nilaiRetur(
   faktur: { dpp: Angka; diskon: Angka; fee: Angka; ppnPersen: Angka },
   baris: readonly BarisNilai[],
@@ -1014,9 +829,6 @@ export function nilaiRetur(
   return { bruto, diskon, fee, dpp, ppn, total: dpp.plus(ppn) };
 }
 
-// ---------- Konversi dan pewarisan kolom (D2 §3.9) ----------
-
-/** Kolom kepala penawaran yang disalin ke pesanan saat konversi (selain nomor, tanggal, status, dan persetujuan). */
 export const KOLOM_SALIN_PENAWARAN_KE_PESANAN = [
   "pelangganId", "proyekId", "perusahaanId",
   "mode", "tampilanEvent", "namaEvent", "venue", "tanggalEvent",
@@ -1025,24 +837,18 @@ export const KOLOM_SALIN_PENAWARAN_KE_PESANAN = [
   "kepada", "kepadaUp", "kepadaAlamat", "kepadaTelepon", "kepadaEmail", "kopSuratId", "leadId",
 ] as const;
 
-/** Kolom baris penawaran yang disalin ke baris pesanan. */
 export const KOLOM_SALIN_BARIS = ["barangId", "jumlah", "harga", "frekuensi", "satuanFrekuensi", "bagian", "urutan", "nama", "deskripsi", "satuan", "keterangan"] as const;
 
-/** Kolom kepala pesanan yang diwarisi faktur di server (tidak dari formulir); teks surat lewat bacaTeksDokumen. */
 export const KOLOM_WARISAN_FAKTUR = ["mode", "tampilanEvent", "namaEvent", "venue", "tanggalEvent", "jenisFee", "nilaiFee"] as const;
 
-/** Mengambil kolom tertentu dari objek sumber (konversi dan warisan). */
 export function salinKolom<T extends object, K extends keyof T>(sumber: T, kolom: readonly K[]): Pick<T, K> {
   const hasil = {} as Pick<T, K>;
   for (const k of kolom) hasil[k] = sumber[k];
   return hasil;
 }
 
-// ---------- Ubah tampilan setelah simpan (D2 §3.11) ----------
-
 const TAMPILAN_SURAT = [...KOLOM_TEKS_SURAT, "kopSuratId", "namaEvent", "venue", "tanggalEvent", "tampilanEvent"] as const;
 
-/** Daftar putih ubahTampilanDokumen. Kunci di luar daftar diabaikan diam-diam, jadi total atau diskon tidak pernah tertulis. */
 export const KOLOM_TAMPILAN = {
   penawaran: ["judulCetak", "nomorCetak", ...TAMPILAN_SURAT, "nilaiAddOn", "keteranganAddOn", "berlakuSampai"],
   pesanan: [...TAMPILAN_SURAT],
@@ -1051,23 +857,16 @@ export const KOLOM_TAMPILAN = {
   uangMuka: ["judulCetak", "nomorCetak", "terimaDari", "keperluan", "kopSuratId"],
 } as const satisfies Record<JenisDokumenPenjualan, readonly string[]>;
 
-/** Kolom teks baris yang boleh diubah lewat ubahTampilanDokumen (penawaran, pesanan, faktur). */
 export const KOLOM_TAMPILAN_BARIS = ["nama", "deskripsi", "satuan", "keterangan", "bagian", "urutan"] as const;
 
 const kolomTeksSah = (k: string): k is KolomTeks => Object.prototype.hasOwnProperty.call(ATURAN_TEKS, k);
 
-/**
- * Isian ubahTampilanDokumen yang ada di formulir, hanya dari daftar putih jenis itu. Teks divalidasi ATURAN_TEKS,
- * tampilanEvent dan nilaiAddOn dibaca seperti saat buat, tanggal dibaca tanpa syarat hari ini. nomorCetak dan
- * kopSuratId dikembalikan apa adanya (dipangkas) untuk diperiksa pemanggil (bacaNomorCetakManual, pastikanKopSuratDokumen).
- */
 export function bacaIsianTampilan(jenis: JenisDokumenPenjualan, dataFormulir: FormData): { kolom: string[]; data: Record<string, unknown> } {
   const kolom: string[] = [];
   const data: Record<string, unknown> = {};
   for (const k of KOLOM_TAMPILAN[jenis] as readonly string[]) {
     if (!dataFormulir.has(k)) continue;
     const v = dataFormulir.get(k);
-    // jatuh tempo faktur dan tampilan event tidak bisa dikosongkan: isian kosong diabaikan (kolom tidak ikut diubah)
     if ((k === "jatuhTempo" || k === "tampilanEvent") && rapikanTeks(v) === null) continue;
     if (kolomTeksSah(k)) data[k] = bacaTeks(v, k);
     else if (k === "tampilanEvent") data[k] = bacaTampilanEvent(v);
@@ -1082,10 +881,6 @@ export function bacaIsianTampilan(jenis: JenisDokumenPenjualan, dataFormulir: Fo
 
 export type IsianBarisTampilan = { id: string; data: Partial<Record<(typeof KOLOM_TAMPILAN_BARIS)[number], string | number | null>> };
 
-/**
- * Baris tampilan yang namanya benar-benar berubah dibanding tersimpan (spasi dirapikan), dalam bentuk masukan
- * periksaHakBarisBebas: { barangId, nama baru }. Nama kosong berarti kembali ke nama katalog (tinjauan P25 S1).
- */
 export function barisNamaDiganti(
   isian: readonly IsianBarisTampilan[],
   tersimpan: ReadonlyMap<string, { barangId: string; nama: string | null }>,
@@ -1098,7 +893,6 @@ export function barisNamaDiganti(
   });
 }
 
-/** Isian `baris` ubahTampilanDokumen (JSON [{ id, nama, ... }]); hanya kolom teks dan urutan yang kuncinya ada. */
 export function bacaBarisTampilan(dataFormulir: FormData): IsianBarisTampilan[] {
   const raw = dataFormulir.get("baris");
   if (typeof raw !== "string" || !raw.trim()) return [];
@@ -1122,7 +916,6 @@ export function bacaBarisTampilan(dataFormulir: FormData): IsianBarisTampilan[] 
   });
 }
 
-/** Batas panjang nilai teks di meta log perubahan. */
 export const PANJANG_META_LOG = 200;
 
 function nilaiMeta(v: unknown): string | number | boolean | null {
@@ -1132,7 +925,6 @@ function nilaiMeta(v: unknown): string | number | boolean | null {
   return potongKodeTitik(String(v), PANJANG_META_LOG);
 }
 
-/** Meta log UBAH_TAMPILAN: { kolom, dari, ke } untuk kolom yang dikirim; teks dipotong 200 karakter. */
 export function ringkasPerubahan(lama: Record<string, unknown>, baru: Record<string, unknown>, kolom: readonly string[]) {
   const dari: Record<string, string | number | boolean | null> = {};
   const ke: Record<string, string | number | boolean | null> = {};
@@ -1143,9 +935,6 @@ export function ringkasPerubahan(lama: Record<string, unknown>, baru: Record<str
   return { kolom: [...kolom], dari, ke };
 }
 
-// ---------- Log ----------
-
-/** Log aktivitas modul penjualan (D2 §6). Panggil dengan tx yang sama dengan perubahan datanya. */
 export async function catatLogPenjualan(klien: KlienDb, pelaku: PelakuLog, data: Omit<DataLog, "modul">): Promise<void> {
   await catatAktivitas(klien, pelaku, { ...data, modul: "penjualan" });
 }

@@ -1,10 +1,6 @@
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { hapusDokumenFormulir, hapusDokumenLaluKembaliFormulir, type JenisDokumen } from "@/lib/aksi/hapusDokumen";
 
-/**
- * Tombol "Hapus" untuk dokumen transaksi: membalik stok, jurnal, dan status dokumen induk dalam satu transaksi.
- * `kembaliKeDaftar` (halaman detail dokumen penjualan) mengalihkan ke daftar jenisnya sesudah berhasil.
- */
 export default function TombolHapusDokumen({
   jenis,
   id,
@@ -22,7 +18,6 @@ export default function TombolHapusDokumen({
   pesanKonfirmasi?: string;
   className?: string;
   kembaliKeDaftar?: boolean;
-  /** Teks tombol; "Batalkan" untuk dokumen yang dibalik dengan jurnal pembalik, bukan dihapus. */
   label?: string;
 }) {
   if (!boleh) return null;

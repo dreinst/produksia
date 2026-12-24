@@ -9,18 +9,6 @@ import { rentangTanggalTeks } from "@/lib/cetak/format";
 import type { DokumenCetakPenjualan, JenisCetakPenjualan } from "@/lib/cetak/tipe";
 import { tujuanOtomatis, type SumberTujuan } from "@/lib/tujuanDokumen";
 
-/*
- * Data bisnis dokumen penjualan untuk dicetak (D2 §6.3). D2 menyusun angka dan teks; D3 (src/lib/cetak) hanya menata
- * letak. Semua uang dikirim sebagai string toFixed(2) supaya pembulatan tetap milik server. Bukan "use server": rute
- * cetak dan aksi simpan PDF memeriksa hak (HAK_CETAK_PENJUALAN) sebelum memanggil fungsi ini.
- *
- * Permintaan D3 §10.1: kwitansi dan kwitansi DP membawa baris faktur atau pesanan terkait (lampiran rincian), dan
- * dokumen berstatus DIBATALKAN diberi draf = true supaya cetakannya bertanda DRAF.
- *
- * Rekening pembayaran selalu mengikuti rekening perusahaan penerbit (dan penimpa di kop suratnya): infoBank dikirim
- * null, kolom infoBank lama di dokumen tidak dibaca lagi. Penyaji menaruh peringatan bila rekening belum diisi.
- */
-
 export type { DokumenCetakPenjualan, JenisCetakPenjualan } from "@/lib/cetak/tipe";
 export { HAK_CETAK_PENJUALAN, JENIS_CETAK_PENJUALAN, jenisCetakPenjualanSah } from "@/lib/cetak/tipe";
 
@@ -48,7 +36,6 @@ type BarisSumber = {
   barang: { nama: string; satuan: string };
 };
 
-/** Baris cetak urut `urutan` lalu id; nama dan satuan kosong memakai data barang; nilai = subtotal tersimpan atau nilaiBaris. */
 function barisCetak(baris: readonly BarisSumber[]): BarisCetakData[] {
   return [...baris]
     .sort((a, b) => a.urutan - b.urutan || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
@@ -70,11 +57,6 @@ function barisCetak(baris: readonly BarisSumber[]): BarisCetakData[] {
 type Kepada = SumberTujuan & { kepadaAlamat: string | null; kepadaTelepon: string | null; kepadaEmail: string | null };
 type PelangganCetak = { nama: string; namaKontak: string | null; alamat: string | null; telepon: string | null; email: string | null; npwp: string | null };
 
-/**
- * Tujuan cetak. Kepada dan U.p. selalu otomatis (tujuanOtomatis: nama event atau pelanggan, kontak pelanggan); kolom
- * kepada dan kepadaUp lama di dokumen diabaikan. Alamat, telepon, dan email: isian dokumen, kalau kosong data induk
- * pelanggan saat dicetak.
- */
 function kepadaCetak(d: Kepada, p: PelangganCetak): DokumenCetakPenjualan["kepada"] {
   const { kepada, up } = tujuanOtomatis(d, p);
   return { nama: kepada, up, alamat: d.kepadaAlamat ?? p.alamat, telepon: d.kepadaTelepon ?? p.telepon, email: d.kepadaEmail ?? p.email, npwp: p.npwp };
@@ -83,7 +65,6 @@ function kepadaCetak(d: Kepada, p: PelangganCetak): DokumenCetakPenjualan["kepad
 type Event = { mode: "STANDAR" | "EVENT"; tampilanEvent: "RINCI" | "RINGKAS"; namaEvent: string | null; venue: string | null; tanggalEvent: string | null };
 type ProyekCetak = { tanggalMulai: Date | null; tanggalSelesai: Date | null } | null;
 
-/** Event cetak: tanggalEvent kosong = rentang tanggal proyek ("27-30 Agustus 2026"). */
 function eventCetak(d: Event, proyek: ProyekCetak): DokumenCetakPenjualan["event"] {
   let tanggalEvent = d.tanggalEvent;
   if (!tanggalEvent && proyek?.tanggalMulai) tanggalEvent = rentangTanggalTeks(proyek.tanggalMulai, proyek.tanggalSelesai ?? proyek.tanggalMulai);
@@ -93,7 +74,6 @@ function eventCetak(d: Event, proyek: ProyekCetak): DokumenCetakPenjualan["event
 type Surat = { perihal: string | null; lampiran: string | null; teksPembuka: string | null; teksPenutup: string | null };
 const suratKosong: Surat = { perihal: null, lampiran: null, teksPembuka: null, teksPenutup: null };
 
-/** Ringkasan penawaran atau pesanan (total tanpa PPN): PPN hanya tampilan, grand total = total + PPN. */
 function ringkasanDokumen(d: { total: Uang; diskon: Uang; fee: Uang; jenisDiskon: "NOMINAL" | "PERSEN"; nilaiDiskon: Uang; jenisFee: "NOMINAL" | "PERSEN"; nilaiFee: Uang; ppnPersen: Uang }, addOn: Ringkasan["addOn"]): Ringkasan {
   const ppn = hitungPpn(D(d.total), D(d.ppnPersen));
   const total = D(d.total).plus(ppn);
@@ -117,7 +97,6 @@ function ringkasanDokumen(d: { total: Uang; diskon: Uang; fee: Uang; jenisDiskon
   };
 }
 
-/** Ringkasan faktur: terbayar = uang muka + Σ(penerimaan + potongan pajak); sisa = total - terbayar - retur (rumus sisa lama). */
 function ringkasanFaktur(f: {
   dpp: Uang; diskon: Uang; fee: Uang; jenisDiskon: "NOMINAL" | "PERSEN"; nilaiDiskon: Uang; jenisFee: "NOMINAL" | "PERSEN"; nilaiFee: Uang; ppnPersen: Uang; ppn: Uang; total: Uang; uangMuka: Uang;
   penerimaan: readonly { jumlah: Uang; potonganPajak: Uang }[];
@@ -150,19 +129,12 @@ const PROYEK = { select: { tanggalMulai: true, tanggalSelesai: true } } as const
 const BARIS = { include: { barang: { select: { nama: true, satuan: true } } } } as const;
 const TERMIN = { select: { id: true, no: true, label: true, jumlah: true, persen: true, jatuhTempo: true, ditagihPada: true, nomorCetak: true } } as const;
 
-/** Butir termin cetak dengan nilai termasuk PPN dari brutoRencana (butir terakhir menutup sisa PPN, KONTRAK-TAMBAHAN P25). */
 function terminRencana(butir: readonly { no: number; label: string; jumlah: Uang; persen: Uang; jatuhTempo: Date | null }[], ppnPersen: Uang, status: string): DokumenCetakPenjualan["termin"] {
   return brutoRencana(butir, ppnPersen).map(({ butir: b, bruto }) => ({ no: b.no, label: b.label, persen: s2(b.persen), jumlah: s2(b.jumlah), jumlahBruto: s2(bruto), jatuhTempo: b.jatuhTempo, status }));
 }
 
-/** Rujukan dokumen asal penawaran: nomor cetak, kalau kosong nomor internal. */
 const nomorTampil = (d: { nomorCetak?: string | null; nomor: string }) => d.nomorCetak ?? d.nomor;
 
-/**
- * Data cetak satu dokumen penjualan; null bila dokumen tidak ada (atau, untuk tagihan termin, butir bukan milik pesanan).
- * `jenis` memakai kosakata cetak: kwitansi = PenerimaanPenjualan, kwitansi-dp = UangMukaPelanggan, tagihan-termin =
- * RencanaTermin pesanan.
- */
 export async function dataCetakPenjualan(jenis: JenisCetakPenjualan, id: string, klien: Klien = db): Promise<DokumenCetakPenjualan | null> {
   switch (jenis) {
     case "penawaran":
@@ -180,13 +152,8 @@ export async function dataCetakPenjualan(jenis: JenisCetakPenjualan, id: string,
   }
 }
 
-/** Nilai yang dibutuhkan panel Cetak di halaman detail (perusahaan, kop, tanda draf, mode dan tampilan event). */
 export type InfoPanelCetak = { perusahaanId: string; kopSuratId: string | null; draf: boolean; modeEvent: boolean; tampilan: "RINCI" | "RINGKAS" };
 
-/**
- * Kueri ringan untuk TombolCetakDokumen (tinjauan P45 R3): hanya kolom yang dipakai panel, dengan aturan draf yang sama
- * dengan dataCetakPenjualan. Data cetak lengkap tetap hanya dibaca rute cetak dan aksi simpan. null bila tidak ada.
- */
 export async function infoPanelCetak(jenis: JenisCetakPenjualan, id: string, klien: Klien = db): Promise<InfoPanelCetak | null> {
   const ev = (e: { mode: "STANDAR" | "EVENT"; tampilanEvent: "RINCI" | "RINGKAS" }) => ({ modeEvent: e.mode === "EVENT", tampilan: e.tampilanEvent });
   const EV = { mode: true, tampilanEvent: true } as const;
@@ -266,7 +233,6 @@ async function bacaFaktur(klien: Klien, id: string) {
 }
 type FakturCetak = NonNullable<Awaited<ReturnType<typeof bacaFaktur>>>;
 
-/** Rujukan dokumen asal faktur: nomor tampil penawaran asal pesanan, kalau tidak ada nomor pesanan. */
 const asalFaktur = (f: FakturCetak) => (f.pesanan?.penawaran ? nomorTampil(f.pesanan.penawaran) : (f.pesanan?.nomor ?? null));
 
 async function cetakFaktur(klien: Klien, id: string): Promise<DokumenCetakPenjualan | null> {
@@ -279,7 +245,6 @@ async function cetakFaktur(klien: Klien, id: string): Promise<DokumenCetakPenjua
     kopSuratId: f.kopSuratId,
     nomorTampil: nomorTampil(f),
     nomorInternal: f.nomor,
-    // faktur belum disetujui (draf, menunggu, ditolak) atau dibatalkan dicetak bertanda DRAF
     draf: f.statusPersetujuan !== "DISETUJUI" || f.status === "DIBATALKAN",
     judul: f.judulCetak,
     tanggal: f.tanggal,
@@ -325,7 +290,6 @@ async function cetakKwitansi(klien: Klien, id: string): Promise<DokumenCetakPenj
     kepada: kepadaCetak(f, t.pelanggan),
     surat: suratKosong,
     event: eventCetak(f, f.pesanan?.proyek ?? null),
-    // lampiran rincian (D3 §10.1): baris faktur yang dilunasi
     baris: barisCetak(f.baris),
     ringkasan: ringkasanFaktur(f),
     uangMukaDipakai: [],
@@ -333,7 +297,6 @@ async function cetakKwitansi(klien: Klien, id: string): Promise<DokumenCetakPenj
     konteksTermin: null,
     kwitansi: {
       terimaDari: t.terimaDari ?? t.pelanggan.nama,
-      // nilai piutang yang dilunasi; potongan PPh 23 dicetak sebagai catatan
       jumlah: s2(D(t.jumlah).plus(D(t.potonganPajak))),
       potonganPajak: s2(t.potonganPajak),
       keperluan: t.keperluan ?? `Pembayaran ${nomorFaktur}`,
@@ -377,7 +340,6 @@ async function cetakKwitansiDp(klien: Klien, id: string): Promise<DokumenCetakPe
   const p = await bacaPesanan(klien, u.pesananId);
   if (!p) return null;
   const asal = p.penawaran ? nomorTampil(p.penawaran) : p.nomor;
-  // keperluan kosong: "Pembayaran {label termin} {nama event}" bila bertermin, kalau tidak keterangan uang muka
   const keperluan = u.keperluan ?? (u.rencanaTermin ? `Pembayaran ${u.rencanaTermin.label}${p.namaEvent ? ` ${p.namaEvent}` : ""}` : (u.keterangan ?? `Uang muka ${asal}`));
   return {
     jenis: "kwitansi-dp",
@@ -394,7 +356,6 @@ async function cetakKwitansiDp(klien: Klien, id: string): Promise<DokumenCetakPe
     kepada: kepadaCetak(p, u.pelanggan),
     surat: suratKosong,
     event: eventCetak(p, p.proyek),
-    // lampiran rincian (D3 §10.1): baris pesanan yang dibayar di muka
     baris: barisCetak(p.baris),
     ringkasan: ringkasanDokumen(p, null),
     uangMukaDipakai: [],
@@ -418,7 +379,6 @@ async function cetakTagihanTermin(klien: Klien, id: string): Promise<DokumenCeta
   const b = progres.butir.find((x) => x.id === id);
   const butir = p.rencanaTermin.find((x) => x.id === id);
   if (!b || !butir) return null;
-  // Σ uang muka butir bernomor lebih kecil + uang muka tanpa termin; sisa = kontrak bruto - Σ bruto butir no <= n
   const dibayarSebelumnya = jumlahkan(progres.butir.filter((x) => x.no < b.no).map((x) => x.dibayar)).plus(progres.dpTanpaTermin);
   const sisaSetelahTermin = progres.nilaiKontrakBruto.minus(jumlahkan(progres.butir.filter((x) => x.no <= b.no).map((x) => x.bruto)));
   const asal = p.penawaran ? nomorTampil(p.penawaran) : p.nomor;
@@ -430,7 +390,6 @@ async function cetakTagihanTermin(klien: Klien, id: string): Promise<DokumenCeta
     kopSuratId: p.kopSuratId,
     nomorTampil: butir.nomorCetak ?? nomorInternal,
     nomorInternal,
-    // tagihan yang belum diterbitkan dicetak bertanda DRAF
     draf: !butir.ditagihPada || p.status === "DIBATALKAN",
     judul: null,
     tanggal: butir.ditagihPada ?? new Date(),
@@ -439,7 +398,6 @@ async function cetakTagihanTermin(klien: Klien, id: string): Promise<DokumenCeta
     kepada: kepadaCetak(p, p.pelanggan),
     surat: { perihal: p.perihal, lampiran: p.lampiran, teksPembuka: p.teksPembuka, teksPenutup: p.teksPenutup },
     event: eventCetak(p, p.proyek),
-    // kosong: D3 membangun satu baris dari konteksTermin
     baris: [],
     ringkasan: {
       subtotal: s2(b.jumlah),
@@ -482,22 +440,10 @@ async function cetakTagihanTermin(klien: Klien, id: string): Promise<DokumenCeta
   };
 }
 
-/** Status butir tanpa informasi bayar (Lunas dan Dibayar sebagian bersumber dari uang muka dan penerimaan), sama dengan PanelTermin. */
 function terminTanpaBayar(termin: DokumenCetakPenjualan["termin"]): DokumenCetakPenjualan["termin"] {
   return termin.map((t) => ({ ...t, status: t.ditagih ? "Ditagih" : "Belum ditagih" }));
 }
 
-/**
- * Data cetak untuk satu pengguna (KONTRAK-TAMBAHAN P31): kwitansi membawa baris dan ringkasan faktur yang dilunasinya,
- * dan kwitansi DP membawa baris, ringkasan, dan progres termin pesanannya. Pemegang penerimaan.lihat atau
- * uang-muka.lihat tanpa faktur.lihat (kwitansi) atau pesanan.lihat (kwitansi DP) tidak boleh melihat isi dokumen asal
- * itu lewat PDF, jadi bagian tersebut dikosongkan. Nomor dokumen asal dan nilai kwitansi tetap, karena tercantum di
- * kwitansi itu sendiri. Rute cetak dan aksi simpan PDF memanggil ini sesudah dataCetakPenjualan.
- *
- * Tagihan termin dan progres termin kwitansi DP (tinjauan P31 R1): tanpa uang-muka.lihat DAN penerimaan.lihat,
- * pembayaran disembunyikan seperti PanelTermin, yaitu terbayar 0, sisa = nilai butir, "Sudah dibayar (termin
- * sebelumnya)" tidak dicetak, dan status butir hanya Ditagih atau Belum ditagih.
- */
 export function dataCetakUntukPengguna(data: DokumenCetakPenjualan, pengguna: PenggunaSesi): DokumenCetakPenjualan {
   const hakAsal = data.jenis === "kwitansi" ? "faktur.lihat" : data.jenis === "kwitansi-dp" ? "pesanan.lihat" : null;
   const lihatBayar = punyaHak(pengguna, "uang-muka.lihat") && punyaHak(pengguna, "penerimaan.lihat");

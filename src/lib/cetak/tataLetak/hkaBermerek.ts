@@ -31,12 +31,6 @@ import {
   uraianKwitansiHka,
 } from "@/lib/cetak/tataLetak/hkaStandar";
 
-/*
- * Tata letak bermerek HKA (branded, spec/02 §12): kepala tengah, judul dengan tabel meta bergaris bawah, KEPADA dan
- * PEMBAYARAN KE dua kolom, tabel item berkepala aksen, TOTAL TAGIHAN, catatan bank, rekening, syarat, catatan, tanda
- * tangan, dan kaki bergelombang. Judul memakai warnaUtama kop (HKA tetap #1f3550, sama dengan bawaan kop generik).
- */
-
 const GARIS_TABEL = "#C9D3DE";
 
 export async function renderHkaBermerek(m: MasukanTataLetak, judulBerkas: string): Promise<Uint8Array> {
@@ -49,7 +43,6 @@ export async function renderHkaBermerek(m: MasukanTataLetak, judulBerkas: string
   kepalaTengah(h);
   jarak(k, mm(6));
 
-  // Judul (kiri) dan meta (kanan 27 + 50 mm), garis bawah navy 1,4 pt
   {
     const wMeta = mm(80);
     const y = k.y;
@@ -76,7 +69,6 @@ export async function renderHkaBermerek(m: MasukanTataLetak, judulBerkas: string
     jarak(k, mm(5));
   }
 
-  // KEPADA | PEMBAYARAN KE
   {
     const w = W / 2;
     const y = k.y;
@@ -94,7 +86,6 @@ export async function renderHkaBermerek(m: MasukanTataLetak, judulBerkas: string
     jarak(k, mm(6));
   }
 
-  // Tabel item: kepala aksen, grid 0,6 pt
   const grid = { warna: GARIS_TABEL, tebal: 0.6 };
   const pad: [number, number, number, number] = [5, 5, 5, 5];
   const kepala = (isi: string, rata: SelTabel["rata"] = "kiri") => sel(h, isi, 10, { font: "B", warna: PUTIH, latar: aksen, rata, pad });
@@ -122,7 +113,6 @@ export async function renderHkaBermerek(m: MasukanTataLetak, judulBerkas: string
       })),
     });
 
-    // TOTAL TAGIHAN rata kanan (42 + 46 mm)
     const r = ringkasanHka(m);
     const bawah = garisSisi(GARIS_TABEL, 0.6, ["bawah"]);
     const baris = (label: string, nilai: string, total = false): BarisTabel => {
@@ -137,7 +127,6 @@ export async function renderHkaBermerek(m: MasukanTataLetak, judulBerkas: string
     ]);
     jarak(k, mm(5));
 
-    // Catatan bank, rekening, syarat
     if (i.catatanBank?.trim()) paragrafHka(h, i.catatanBank.trim(), 9.5, { warna: ABU.teks });
     const rekening = rekeningHka(m);
     if (rekening) {

@@ -4,14 +4,6 @@ import zlib from "node:zlib";
 import PDFDocument from "pdfkit";
 import { GayaEntitas, JenisAsetKop } from "@/prisma-klien/enums";
 
-/*
- * Aset cetak bawaan repo (D3 §1.5) dan validasi gambar sinkron (D3 §6.4). Hanya untuk server: membaca berkas dan
- * memuat pdfkit. Folder src/aset-cetak ikut .next/standalone lewat outputFileTracingIncludes di next.config.ts;
- * server standalone menjalankan process.chdir ke foldernya, jadi process.cwd() menunjuk ke tempat yang benar di
- * next dev, next start standalone, dan skrip uji.
- */
-
-/** Varian Carlito: Regular, Bold, Italic, BoldItalic. */
 export type Font = "R" | "B" | "I" | "BI";
 
 export const DIR_ASET_CETAK = path.join(process.cwd(), "src", "aset-cetak");
@@ -23,27 +15,18 @@ const BERKAS_FONT: Record<Font, string> = {
   BI: "Carlito-BoldItalic.ttf",
 };
 
-/** Jalur absolut berkas font Carlito. */
 export function jalurFont(font: Font = "R"): string {
   return path.join(DIR_ASET_CETAK, "font", BERKAS_FONT[font]);
 }
 
-/** Slot yang tidak pernah punya aset bawaan: hanya dari unggahan privat (D3 §1.5, DESAIN.md G9). */
 const SLOT_TANPA_BAWAAN: ReadonlySet<JenisAsetKop> = new Set<JenisAsetKop>([JenisAsetKop.TANDA_TANGAN, JenisAsetKop.STEMPEL]);
 
-/** Nama berkas slot: KOP = kop.png, JUDUL_INVOICE = judul-invoice.png. */
 export const namaBerkasSlot = (slot: JenisAsetKop) => `${slot.toLowerCase().replace(/_/g, "-")}.png`;
 
-/** Folder gaya: DPRO = dpro. */
 export const folderGaya = (gaya: GayaEntitas) => gaya.toLowerCase();
 
 const cacheBawaan = new Map<string, Uint8Array | null>();
 
-/**
- * Gambar bawaan repo untuk gaya entitas dan slot, atau null bila tidak ada (mis. Bonanova tanpa kop, atau slot
- * tanda tangan dan stempel). Gaya dan slot dicocokkan dengan enum, jadi masukan dari URL tidak bisa keluar folder.
- * Hasil disimpan di memori: objek yang sama dipakai ulang, sehingga kanvas menanam gambarnya sekali per PDF.
- */
 export function asetBawaan(gaya: GayaEntitas, slot: JenisAsetKop): Uint8Array | null {
   if (!Object.values(GayaEntitas).includes(gaya) || !Object.values(JenisAsetKop).includes(slot) || SLOT_TANPA_BAWAAN.has(slot)) return null;
   const jalur = path.join(DIR_ASET_CETAK, folderGaya(gaya), namaBerkasSlot(slot));
@@ -58,27 +41,16 @@ export function asetBawaan(gaya: GayaEntitas, slot: JenisAsetKop): Uint8Array | 
   return isi;
 }
 
-// ---------- Validasi gambar sinkron (D3 §6.4) ----------
-
 export const PESAN_GAMBAR_TIDAK_SAH = "Gambar tidak bisa dipakai di PDF, simpan ulang sebagai PNG atau JPEG standar";
-/**
- * PNG dengan kedalaman selain 8 bit, tRNS pada PNG abu-abu atau RGB, dan JPEG selain SOF0/SOF1/SOF2. Semuanya
- * struktural sah, tetapi png-js/pdfkit merendernya salah tanpa galat (masker alfa rusak, piksel nol, warna kunci
- * salah) atau pembaca PDF tidak mendukung DCTDecode-nya.
- */
 export const PESAN_GAMBAR_FORMAT = "Gambar tidak bisa dipakai di PDF. Simpan ulang gambar sebagai PNG 8 bit atau JPEG.";
-/** Resolusi melewati batas memori (lebar × tinggi atau data piksel mentah), walau ukuran berkasnya kecil. */
 export const PESAN_GAMBAR_TERLALU_BESAR = "Resolusi gambar terlalu besar untuk PDF. Perkecil gambar (misalnya lebar 2480 piksel) lalu unggah ulang.";
 export const SISI_GAMBAR_MIN = 16;
 export const SISI_GAMBAR_MAKS = 8000;
-/** Batas lebar × tinggi PNG (penyimpangan D3 §6.4): kop D'Pro 2480 × 415 masih jauh di bawahnya. */
 export const PIKSEL_GAMBAR_MAKS = 25_000_000;
-/** Batas data piksel mentah PNG sesudah inflate, diperiksa SEBELUM inflate (penyimpangan D3 §6.4). */
 export const DATA_MENTAH_GAMBAR_MAKS = 64 * 1024 * 1024;
 
 export type InfoGambar = { tipe: "image/png" | "image/jpeg"; lebarPx: number; tinggiPx: number };
 
-/** Galat validasi; `pesan` berisi teks untuk pengguna bila berbeda dari PESAN_GAMBAR_TIDAK_SAH. */
 class GambarTidakSah extends Error {
   constructor(
     alasan: string,
@@ -91,7 +63,6 @@ class GambarTidakSah extends Error {
 const TANDA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 let tabelCrc: Uint32Array | null = null;
-/** CRC-32 PNG (polinom 0xEDB88320). Ditulis sendiri supaya tidak bergantung pada zlib.crc32 (Node 22.2+). */
 function crc32(data: Uint8Array, awal: number, akhir: number): number {
   if (!tabelCrc) {
     tabelCrc = new Uint32Array(256);
@@ -111,7 +82,6 @@ const u16 = (d: Uint8Array, i: number) => (d[i] << 8) | d[i + 1];
 
 const KANAL_PNG: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 const KEDALAMAN_SAH: Record<number, number[]> = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
-// Adam7: [xMulai, yMulai, xLangkah, yLangkah]
 const ADAM7 = [
   [0, 0, 8, 8],
   [4, 0, 8, 8],
@@ -122,11 +92,6 @@ const ADAM7 = [
   [0, 1, 1, 2],
 ];
 
-/**
- * Memeriksa PNG tanpa melempar dari callback asinkron: tanda tangan, rantai chunk dan CRC, IHDR, PLTE untuk palet,
- * inflate IDAT sinkron, panjang data per baris (termasuk Adam7), dan byte filter 0-4 di awal setiap baris. png-js
- * mendekode piksel di callback zlib dan melempar di sana, sehingga galat yang lolos pemeriksaan ini mematikan proses.
- */
 function periksaPng(d: Uint8Array): { lebar: number; tinggi: number } {
   if (d.length < 8 || TANDA_PNG.some((b, i) => d[i] !== b)) throw new GambarTidakSah("tanda tangan PNG");
   let i = 8;
@@ -165,8 +130,6 @@ function periksaPng(d: Uint8Array): { lebar: number; tinggi: number } {
   if (ihdr.warna === 3 && !adaPlte) throw new GambarTidakSah("PLTE tidak ada");
   const { lebar, tinggi, kedalaman, warna, interlace } = ihdr;
   if (lebar < SISI_GAMBAR_MIN || tinggi < SISI_GAMBAR_MIN || lebar > SISI_GAMBAR_MAKS || tinggi > SISI_GAMBAR_MAKS) throw new GambarTidakSah("ukuran sisi");
-  // png-js menghitung bait per piksel sebagai pecahan untuk kedalaman < 8 bit (palet ber-tRNS dan interlace rusak),
-  // membuang bait rendah 16 bit, dan membaca tRNS abu-abu/RGB dengan salah. Hanya 8 bit dan tRNS palet yang aman.
   if (kedalaman !== 8) throw new GambarTidakSah(`kedalaman ${kedalaman} bit`, PESAN_GAMBAR_FORMAT);
   if (adaTrns && warna !== 3) throw new GambarTidakSah("tRNS pada PNG bukan palet", PESAN_GAMBAR_FORMAT);
   if (lebar * tinggi > PIKSEL_GAMBAR_MAKS) throw new GambarTidakSah("jumlah piksel", PESAN_GAMBAR_TERLALU_BESAR);
@@ -202,10 +165,6 @@ function periksaPng(d: Uint8Array): { lebar: number; tinggi: number } {
   return { lebar, tinggi };
 }
 
-/**
- * JPEG: FF D8 di awal, segmen sampai SOF (C0-CF kecuali C4, C8, CC) untuk lebar dan tinggi, dan FF D9 ada. Hanya
- * SOF0, SOF1, dan SOF2 yang diterima: lossless (SOF3) dan aritmetika (SOF9 ke atas) tidak didukung kebanyakan pembaca PDF.
- */
 function periksaJpeg(d: Uint8Array): { lebar: number; tinggi: number } {
   if (d.length < 4 || d[0] !== 0xff || d[1] !== 0xd8) throw new GambarTidakSah("tanda tangan JPEG");
   let i = 2;
@@ -235,27 +194,15 @@ function periksaJpeg(d: Uint8Array): { lebar: number; tinggi: number } {
   return sof;
 }
 
-/** Dokumen uji untuk openImage, dibuat sekali: konstruktor mengurai Carlito (±600 KB) lewat fontkit. */
 let dokumenUji: (PDFKit.PDFDocument & { openImage(src: Buffer): unknown }) | null = null;
-/**
- * Hasil validasi per objek. Aset bawaan (asetBawaan) adalah objek yang sama di setiap PDF, jadi tidak diperiksa ulang
- * di setiap cetakan. Pemanggil tidak boleh mengubah isi Uint8Array sesudah diperiksa.
- */
 const sudahDiperiksa = new WeakMap<Uint8Array, InfoGambar>();
 
-/**
- * Validasi gambar yang akan digambar pdfkit, seluruhnya sinkron sehingga semua galat bisa ditangkap (D3 §6.4).
- * JANGAN memvalidasi dengan menggambar di PDF uji: PNG rusak melempar dari callback zlib png-js dan mematikan proses.
- * Galat apa pun menjadi Error dengan PESAN_GAMBAR_TIDAK_SAH, PESAN_GAMBAR_FORMAT, atau PESAN_GAMBAR_TERLALU_BESAR
- * (ketiganya aman ditampilkan); alasan teknisnya ada di `cause`.
- */
 export function periksaGambar(isi: Uint8Array): InfoGambar {
   const tersimpan = sudahDiperiksa.get(isi);
   if (tersimpan) return tersimpan;
   try {
     const png = isi.length >= 8 && isi[0] === 0x89;
     const { lebar, tinggi } = png ? periksaPng(isi) : periksaJpeg(isi);
-    // pemeriksaan akhir: pdfkit mengenali formatnya (sinkron; GIF, WebP, SVG ditolak di sini)
     dokumenUji ??= new PDFDocument({ autoFirstPage: false, font: jalurFont("R") }) as PDFKit.PDFDocument & { openImage(src: Buffer): unknown };
     dokumenUji.openImage(Buffer.from(isi.buffer, isi.byteOffset, isi.byteLength));
     const info: InfoGambar = { tipe: png ? "image/png" : "image/jpeg", lebarPx: lebar, tinggiPx: tinggi };

@@ -28,12 +28,6 @@ import {
   type MetaBerkas,
 } from "@/lib/berkas";
 
-/*
- * Aksi berkas (D7 §6.3). Unggah tidak lewat aksi server (badan sampai 25 MB, aksi dibatasi 3 MB), tetapi lewat
- * POST /api/berkas. Pernyataan pertama tiap aksi: wajibMasukAksi (hak dinilai per berkas sesudahnya) atau
- * wajibHakAksi("berkas.akses-penuh").
- */
-
 const teks = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const idTersimpan = (pengguna: PenggunaSesi) => (pengguna.id === "skrip-uji" ? null : pengguna.id);
 
@@ -48,15 +42,12 @@ function revalidasiPengaturan() {
   revalidatePath("/pengaturan/berkas");
 }
 
-/** Berkas aktif yang terlihat dan boleh dikenai aksi; selain itu galat dengan pesan yang tidak membocorkan keberadaan. */
 async function berkasUntukAksi(pengguna: PenggunaSesi, id: string, aksi: "ubah" | "hapus" | "bagikan", pesanTanpaHak: string, opsi: { sampah?: boolean } = {}): Promise<MetaBerkas> {
   const b = await ambilBerkasTerlihat(db, pengguna, id, opsi);
   if (!b) throw new Error(opsi.sampah ? "Berkas tidak ditemukan di Sampah" : PESAN_BERKAS_TIDAK_ADA);
   if (!bolehAksesBerkas(pengguna, b, aksi)) throw new Error(pesanTanpaHak);
   return b;
 }
-
-// ---------- Ganti nama dan pindah (D7 §3.3.11) ----------
 
 export async function ubahBerkas(id: string, dataFormulir: FormData) {
   const pengguna = await wajibMasukAksi();
@@ -65,8 +56,6 @@ export async function ubahBerkas(id: string, dataFormulir: FormData) {
 
   const namaMasukan = teks(dataFormulir, "namaBerkas");
   const ekstensi = ekstensiNama(b.namaBerkas);
-  // Isian nama di panel Ubah berisi nama tanpa ekstensi. Bila tidak diubah, nama lama dipertahankan apa adanya, karena
-  // membangun ulang nama bisa mengubahnya diam-diam (ekstensi ganda "a.pdf.pdf" atau ekstensi berhuruf besar "FOTO.JPG").
   const namaTampil = (ekstensi ? b.namaBerkas.slice(0, -(ekstensi.length + 1)) : b.namaBerkas).trim();
   const namaBerkas = namaMasukan && namaMasukan !== namaTampil ? bersihkanNamaBerkas(namaMasukan, ekstensi || "bin") : b.namaBerkas;
 
@@ -101,8 +90,6 @@ export async function ubahBerkas(id: string, dataFormulir: FormData) {
   revalidasiBerkas(b);
 }
 
-// ---------- Buang, pulihkan, hapus permanen (D7 §3.3.12) ----------
-
 export async function buangBerkas(id: string) {
   const pengguna = await wajibMasukAksi();
   const b = await berkasUntukAksi(pengguna, id, "hapus", "Anda tidak punya hak membuang berkas ini");
@@ -114,7 +101,6 @@ export async function pulihkanBerkas(id: string) {
   const pengguna = await wajibMasukAksi();
   const b = await berkasUntukAksi(pengguna, id, "hapus", "Anda tidak punya hak memulihkan berkas ini", { sampah: true });
   await db.$transaction(async (tx) => {
-    // tautan yang sudah dicabut saat dibuang tidak dihidupkan lagi
     const r = await tx.berkas.updateMany({ where: { id: b.id, dihapusPada: { not: null }, isiDihapusPada: null }, data: { dihapusPada: null, dihapusOlehId: null, dihapusOlehNama: null } });
     if (r.count === 0) throw new Error("Berkas tidak ditemukan di Sampah");
     await catatLogBerkas(tx, pengguna, b, "PULIHKAN");
@@ -125,7 +111,6 @@ export async function pulihkanBerkas(id: string) {
 export async function hapusPermanenBerkas(id: string) {
   const pengguna = await wajibHakAksi("berkas.akses-penuh");
   const b = await db.berkas.findUnique({ where: { id }, select: { id: true, namaBerkas: true, folderKode: true, proyekId: true, perusahaanId: true, jenisEntitas: true, ukuran: true, dihapusPada: true, isiDihapusPada: true } });
-  // berkas perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
   if (!b || b.isiDihapusPada || !(await bolehAksesPerusahaan(b.perusahaanId, pengguna))) throw new Error(PESAN_BERKAS_TIDAK_ADA);
   if (!b.dihapusPada) throw new Error("Buang berkas ke Sampah dulu sebelum menghapus permanen");
   await db.$transaction(async (tx) => {
@@ -137,9 +122,6 @@ export async function hapusPermanenBerkas(id: string) {
   revalidatePath("/berkas");
 }
 
-// ---------- Tautan bagi publik (D7 §3.3.13) ----------
-
-/** Asal situs untuk tautan lengkap; kosong di luar permintaan HTTP (skrip uji). */
 async function asalSitus(): Promise<string> {
   try {
     const h = await headers();
@@ -180,8 +162,6 @@ export async function cabutTautanBagi(tautanId: string) {
   revalidatePath("/berkas");
 }
 
-// ---------- Akses folder per peran (D7 §3.3.6) ----------
-
 export async function simpanAksesFolder(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("berkas.akses-penuh");
   const kodeDirender = [...new Set(dataFormulir.getAll("folderDirender").map((v) => String(v).trim()).filter(Boolean))];
@@ -211,8 +191,6 @@ export async function simpanAksesFolder(dataFormulir: FormData) {
   });
   revalidasiPengaturan();
 }
-
-// ---------- Folder buatan (D7 §3.3.17) ----------
 
 async function pastikanNamaFolderUnik(nama: string, kecuali?: string) {
   const sama = await db.folderBerkas.findFirst({ where: { nama: { equals: nama, mode: "insensitive" }, ...(kecuali ? { kode: { not: kecuali } } : {}) }, select: { kode: true } });
@@ -253,8 +231,6 @@ export async function hapusFolderBerkas(kode: string) {
   if (!folder) throw new Error("Folder tidak dikenal");
   if (folder.sistem) throw new Error("Folder sistem tidak bisa dihapus");
   await db.$transaction(async (tx) => {
-    // Berkas yang sudah dihapus permanen tidak bisa dipindah lagi, jadi tidak menahan folder: metadatanya dipindah ke
-    // LAINNYA. Berkas aktif dan berkas di Sampah tetap menahan folder. Unggahan serentak ke folder ini ditahan FK.
     const aktif = await tx.berkas.count({ where: { folderKode: kode, dihapusPada: null, isiDihapusPada: null } });
     const diSampah = await tx.berkas.count({ where: { folderKode: kode, dihapusPada: { not: null }, isiDihapusPada: null } });
     if (aktif + diSampah > 0) {
@@ -277,8 +253,6 @@ export async function hapusFolderBerkas(kode: string) {
   });
   revalidasiPengaturan();
 }
-
-// ---------- Akses berkas per proyek (D7 §3.3.7) ----------
 
 export async function simpanAksesBerkasProyek(proyekId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("berkas.akses-penuh");
@@ -328,8 +302,6 @@ export async function bukaPembatasanProyek(proyekId: string) {
   });
   revalidasiPengaturan();
 }
-
-// ---------- Versi formulir (useActionState) ----------
 
 export async function ubahBerkasFormulir(id: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => ubahBerkas(id, dataFormulir));

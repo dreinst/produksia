@@ -10,12 +10,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Daftar kop surat satu perusahaan (D3 §7.2). ?perusahaan= memilih perusahaan; kosong = lingkup aktif, gabungan =
- * utama. Tanpa menu sendiri: dibuka dari kartu "Dokumen cetak" di halaman perusahaan. Semua aksi lewat
- * src/lib/aksi/kopSurat.ts (pengaturan.tulis).
- */
-
 const LABEL_GAYA: Record<GayaEntitas, string> = { DPRO: "D'Pro", TAPUSSA: "Tapussa", BONANOVA: "Bonanova", SAHARA: "Sahara", NAWASENA: "Nawasena" };
 
 const PILIHAN_PRESET: { nilai: string; label: string }[] = [
@@ -33,7 +27,6 @@ export default async function HalamanKopSurat({ searchParams }: { searchParams: 
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
   const [lingkup, semuaMentah] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(true)]);
-  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const semua = semuaMentah.filter((x) => !terakses || terakses.includes(x.id));
   const p: RingkasPerusahaan =

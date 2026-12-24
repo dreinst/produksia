@@ -13,14 +13,6 @@ import { LABEL_SLOT_ASET, PRESET_KOP, UKURAN_SAH, galatTemplate, tataLetakHka } 
 import type { Prisma } from "@/prisma-klien/client";
 import type { GayaAngka, GayaEntitas, JenisAsetKop, JenisDokumenCetak, TataLetakCetak, UkuranKertas } from "@/prisma-klien/enums";
 
-/*
- * Aksi kop surat dan template cetak (D3 §6.1). Semua aksi memegang pengaturan.tulis. Isian dibaca dan divalidasi di luar
- * transaksi, lalu satu transaksi untuk perubahan dan log (modul pengaturan, jenis "Kop Surat" atau "Template Cetak").
- * Baris Perusahaan pemilik kop dikunci FOR NO KEY UPDATE di awal transaksi, jadi buat, jadikan bawaan, dan hapus kop di
- * satu perusahaan berjalan bergiliran: nama unik dan satu kop bawaan per perusahaan tetap terjaga, dan sisipan dokumen
- * yang merujuk perusahaan itu (KEY SHARE) tidak tertahan. Unggah gambar kop lewat POST /api/cetak/kop/[kopId]/aset.
- */
-
 type Tx = Prisma.TransactionClient;
 
 const GAYA_ENTITAS: readonly GayaEntitas[] = ["DPRO", "TAPUSSA", "BONANOVA", "SAHARA", "NAWASENA"];
@@ -29,7 +21,6 @@ const JENIS_ASET: readonly JenisAsetKop[] = ["KOP", "KAKI", "WATERMARK", "LOGO",
 const SEMUA_UKURAN: readonly UkuranKertas[] = ["A4", "A5", "A5_LANDSCAPE"];
 const PESAN_KOP_TIDAK_ADA = "Kop surat tidak ditemukan";
 
-/** Kolom teks kop (D3 §3.5): batas khusus kop dari komentar skema, penimpa identitas dari batas Perusahaan (D1 §3.7). */
 const KOLOM_TEKS = {
   judulMerek: { label: "Judul merek", maks: 60 },
   teksKepala: { label: "Tagline kepala", maks: 120 },
@@ -66,7 +57,6 @@ const KOLOM_WARNA = {
 } as const;
 type KolomWarna = keyof typeof KOLOM_WARNA;
 
-/** Kolom rekening yang nilainya tidak ditulis ke log (hanya nama kolomnya). */
 const KOLOM_TANPA_NILAI_LOG = new Set(["namaBank", "cabangBank", "nomorRekening", "atasNamaRekening", "npwp"]);
 
 const teks = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -84,12 +74,10 @@ function bacaGaya(nilai: string): GayaEntitas | null {
   return nilai as GayaEntitas;
 }
 
-/** Kunci baris Perusahaan pemilik kop (FOR NO KEY UPDATE) supaya aksi kop satu perusahaan berjalan bergiliran. */
 async function kunciPerusahaanKop(tx: Tx, perusahaanId: string) {
   await tx.$queryRaw`SELECT 1 FROM "Perusahaan" WHERE "id" = ${perusahaanId} FOR NO KEY UPDATE`;
 }
 
-/** Nama kop unik tanpa beda huruf besar di antara kop belum terhapus perusahaan itu (dibaca sesudah kunci). */
 async function pastikanNamaUnik(tx: Tx, perusahaanId: string, nama: string, kecualiId: string | null) {
   const sama = await tx.kopSurat.findFirst({
     where: { perusahaanId, dihapusPada: null, nama: { equals: nama, mode: "insensitive" }, ...(kecualiId ? { NOT: { id: kecualiId } } : {}) },
@@ -98,9 +86,7 @@ async function pastikanNamaUnik(tx: Tx, perusahaanId: string, nama: string, kecu
   if (sama) throw new Error("Nama kop sudah dipakai di perusahaan ini");
 }
 
-/** Kop aktif (belum dihapus) sesudah perusahaannya dikunci; argumen hasil .bind diperiksa ulang di sini. */
 async function kopAktif(tx: Tx, id: string) {
-  // kop perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
   const awal = await pastikanTerakses(await tx.kopSurat.findUnique({ where: { id }, select: { perusahaanId: true } }), PESAN_KOP_TIDAK_ADA);
   await kunciPerusahaanKop(tx, awal.perusahaanId);
   const kop = await tx.kopSurat.findUnique({ where: { id } });
@@ -115,8 +101,6 @@ function segarkan(kopId?: string) {
   revalidatePath("/pengaturan/perusahaan/kop");
   if (kopId) revalidatePath(`/pengaturan/perusahaan/kop/${kopId}`);
 }
-
-// ---------- Buat kop ----------
 
 export async function buatKopSurat(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
@@ -151,13 +135,6 @@ export async function buatKopSuratFormulir(_sebelumnya: StatusFormulir, dataForm
   return jalankanFormulir(() => buatKopSurat(dataFormulir));
 }
 
-// ---------- Ubah kop ----------
-
-/**
- * Ubah kop (D3 §6.1): daftar putih kolom gaya, kepala dan kaki, kontak, penimpa identitas, warna, dan tampilan.
- * perusahaanId tidak bisa diubah. Kolom teks yang tidak dikirim tetap; yang dikirim kosong menjadi null (teksSalam
- * kembali ke "Hormat kami,"). Kotak tampilLogo dan tampilWatermark dibaca bila formulir mengirim penanda kotakTampil.
- */
 export async function ubahKopSurat(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const data: Prisma.KopSuratUpdateInput = {};
@@ -210,8 +187,6 @@ export async function ubahKopSuratFormulir(id: string, _sebelumnya: StatusFormul
   return jalankanFormulir(() => ubahKopSurat(id, dataFormulir));
 }
 
-// ---------- Kop bawaan dan hapus ----------
-
 export async function jadikanKopBawaan(id: string) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   await db.$transaction(async (tx) => {
@@ -224,16 +199,10 @@ export async function jadikanKopBawaan(id: string) {
   segarkan(id);
 }
 
-// Dipakai lewat .bind(null, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 export async function jadikanKopBawaanFormulir(id: string) {
   return jalankanFormulir(() => jadikanKopBawaan(id));
 }
 
-/**
- * Hapus lunak (D3 §3.5): dihapusPada diisi dan bawaan dilepas. Bila kop bawaan yang dihapus dan perusahaan masih punya
- * kop lain, kop dengan diubahPada terbaru dijadikan bawaan di transaksi yang sama. Gambar dan berkasnya dibiarkan.
- * Dokumen yang merujuk kop ini dicetak dengan kop bawaan perusahaan (pilihKop melewati kop terhapus).
- */
 export async function hapusKopSurat(id: string) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const perusahaanId = await db.$transaction(async (tx) => {
@@ -251,27 +220,18 @@ export async function hapusKopSurat(id: string) {
   redirect(`/pengaturan/perusahaan/kop?perusahaan=${encodeURIComponent(perusahaanId)}`);
 }
 
-// Dipakai lewat .bind(null, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 export async function hapusKopSuratFormulir(id: string) {
   return jalankanFormulir(() => hapusKopSurat(id));
 }
 
-// ---------- Template per jenis dokumen ----------
-
 type IsianTemplateBaris = { tataLetak: TataLetakCetak; ukuran: UkuranKertas; gayaAngka: GayaAngka | null; judul: string | null; tandaTanganBawaan: boolean } | null;
 
-/** Nilai terakhir sebuah kunci (pola isian tersembunyi "0" lalu kotak centang "1"). */
 function terakhir(fd: FormData, k: string): string {
   const semua = fd.getAll(k);
   const v = semua[semua.length - 1];
   return typeof v === "string" ? v.trim() : "";
 }
 
-/**
- * Simpan template per jenis dokumen (D3 §6.1): `tataLetak_J` kosong menghapus baris (ikut tata letak umum), selain itu
- * baris di-upsert. Semua baris divalidasi dulu (galatTemplate, judul paling panjang 60), baru ditulis dalam satu
- * transaksi. Jenis yang kuncinya tidak dikirim tidak disentuh.
- */
 export async function simpanTemplateCetak(kopId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const awal = await pastikanTerakses(await db.kopSurat.findUnique({ where: { id: kopId }, select: { dihapusPada: true, perusahaanId: true } }), PESAN_KOP_TIDAK_ADA);
@@ -328,14 +288,6 @@ export async function simpanTemplateCetakFormulir(kopId: string, _sebelumnya: St
   return jalankanFormulir(() => simpanTemplateCetak(kopId, dataFormulir));
 }
 
-// ---------- Hapus gambar kop ----------
-
-/**
- * Hapus gambar satu slot: baris AsetKopSurat dihapus dan berkasnya dibuang ke Sampah (buangSatuBerkas D7). Slot
- * tanda tangan dan stempel juga butuh tanda-tangan-cetak.buat (tinjauan P31 R4). Baris kop dikunci FOR NO KEY UPDATE
- * sebelum aset dibaca, sama dengan rute unggah, lalu aset dihapus bersyarat id yang dibaca (tinjauan P31 R5), jadi
- * hapus yang berpapasan dengan unggah slot yang sama mendapat pesan jelas, bukan galat P2025.
- */
 export async function hapusAsetKop(kopId: string, jenis: string) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   if (!(JENIS_ASET as readonly string[]).includes(jenis)) throw new Error("Jenis gambar tidak dikenal");
@@ -354,7 +306,6 @@ export async function hapusAsetKop(kopId: string, jenis: string) {
   segarkan(kopId);
 }
 
-// Dipakai lewat .bind(null, kopId, jenis); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 export async function hapusAsetKopFormulir(kopId: string, jenis: string) {
   return jalankanFormulir(() => hapusAsetKop(kopId, jenis));
 }

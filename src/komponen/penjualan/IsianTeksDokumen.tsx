@@ -1,19 +1,9 @@
-/*
- * Isian teks surat dokumen penjualan (D2 §7.2): judul dan nomor cetak, alamat dan kontak tujuan surat, paragraf,
- * catatan, syarat pembayaran, dan kop. Tanpa hook dan tanpa impor server, jadi boleh dipakai komponen server maupun
- * klien (PenyusunFaktur). Nama isian sama dengan kolom yang dibaca server (KOLOM_TEKS_* di dokumenPenjualan.ts); batas
- * panjang di sini hanya bantuan, server tetap memeriksa.
- */
-
 export type KopPilihan = { id: string; nama: string; bawaan: boolean };
 export type JenisIsianTeks = "penawaran" | "pesanan" | "faktur";
 export type NilaiTeksDokumen = Partial<Record<string, string | null>>;
 
 type Bidang = { nama: string; label: string; batas: number; jenis?: "teks" | "panjang" | "email"; petunjuk?: string; placeholder?: string };
 
-// Kepada, U.p., dan info rekening tidak lagi diisi manual (src/lib/tujuanDokumen.ts): Kepada = nama event atau
-// pelanggan, U.p. = kontak pelanggan, rekening = rekening perusahaan penerbit. Kolom lamanya tidak dikirim formulir,
-// jadi nilai lama di basis data tidak tertimpa dan tidak dipakai lagi.
 const TUJUAN: Bidang[] = [
   { nama: "kepadaAlamat", label: "Alamat tujuan", batas: 500, jenis: "panjang" },
   { nama: "kepadaTelepon", label: "Telepon tujuan", batas: 40 },
@@ -45,8 +35,6 @@ function Isian({ b, nilai, awalan }: { b: Bidang; nilai: string; awalan: string 
       {panjang ? (
         <textarea id={id} name={b.nama} rows={3} maxLength={b.batas} defaultValue={nilai} placeholder={b.placeholder} className="isian" />
       ) : (
-        // email memakai type="text" + inputMode: validasi email peramban lebih ketat dari POLA_EMAIL server, dan isian di
-        // dalam <details> tertutup yang ditolak peramban memblokir kirim tanpa pesan. Server tetap memvalidasi.
         <input id={id} name={b.nama} type="text" inputMode={b.jenis === "email" ? "email" : undefined} maxLength={b.batas} defaultValue={nilai} placeholder={b.placeholder} className="isian" />
       )}
       {b.petunjuk && <span className="petunjuk">{b.petunjuk}</span>}
@@ -54,7 +42,6 @@ function Isian({ b, nilai, awalan }: { b: Bidang; nilai: string; awalan: string 
   );
 }
 
-/** Pilihan kop surat milik perusahaan dokumen. Tidak dirender bila perusahaan belum punya kop (kunci tidak dikirim). */
 export function PilihKopSurat({ daftarKop, nilai, id = "kopSuratId" }: { daftarKop: readonly KopPilihan[]; nilai?: string | null; id?: string }) {
   if (daftarKop.length === 0) return null;
   const awal = nilai && daftarKop.some((k) => k.id === nilai) ? nilai : "";
@@ -87,16 +74,11 @@ export default function IsianTeksDokumen({
   awalan = "teks",
 }: {
   jenis: JenisIsianTeks;
-  /** nilai awal per nama isian (teks surat, kopSuratId, nomorCetak, judulCetak) */
   nilai?: NilaiTeksDokumen;
   daftarKop: readonly KopPilihan[];
-  /** judul cetak dan nomor cetak (penawaran dan faktur; pesanan tidak punya) */
   tampilkanJudulNomor?: boolean;
-  /** format nomor cetak aktif untuk jenis ini: nomor kosong diisi otomatis */
   nomorOtomatis?: boolean;
-  /** petunjuk isian nomor cetak yang menimpa petunjuk bawaan (mis. halaman ubah: kosong berarti tidak berubah) */
   petunjukNomor?: string;
-  /** awalan id isian, supaya dua isian di satu halaman tidak bentrok */
   awalan?: string;
 }) {
   const v = (k: string) => nilai[k] ?? "";

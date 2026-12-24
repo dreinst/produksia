@@ -2,13 +2,6 @@ import { SEKSI_BAWAAN } from "@/lib/dokumenPenjualan";
 import { simpanPengaturanDokumenPenjualanFormulir } from "@/lib/aksi/dokumenPenjualan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 
-/*
- * Editor seksi baris dokumen penjualan satu perusahaan di halaman Daftar Pilihan (P44 e.12). Memakai aksi dan hak
- * halaman Dokumen & Nomor Cetak yang sudah ada (simpanPengaturanDokumenPenjualan, wajib pengaturan.tulis). Aksi itu
- * menyimpan semua bawaan dokumen sekaligus, jadi isian lainnya (syarat pembayaran, tampilan event, paragraf pembuka
- * dan penutup) dikirim ulang apa adanya lewat isian tersembunyi supaya tidak terhapus. Halaman pemasang memegang
- * wajibHak("pengaturan.tulis") dan pilihan perusahaan aktif.
- */
 export type BawaanDokumen = {
   syaratPembayaran: string | null;
   tampilanEvent: "RINCI" | "RINGKAS";

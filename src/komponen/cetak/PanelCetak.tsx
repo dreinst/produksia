@@ -8,13 +8,6 @@ import FormulirCetak, { type OpsiKopCetak, type UkuranOpsi } from "@/komponen/ce
 
 const KE_OPSI: Record<UkuranKertas, UkuranOpsi> = { A4: "A4", A5: "A5", A5_LANDSCAPE: "A5L" };
 
-/**
- * Panel cetak satu dokumen penjualan (D3 §7.1), dipasang tombol cetak di halaman detail (P45). Memuat kop perusahaan
- * dokumen, lalu untuk tiap kop menghitung template efektif (pilihKopDanTemplate, aturan yang sama dengan penyaji):
- * ukuran sah, ukuran dan tanda tangan awal, dan apakah tampilan event bisa dipilih. Alasan tanpa tanda tangan: dokumen
- * draf, peran tanpa tanda-tangan-cetak.buat, atau kop tanpa gambar tanda tangan. Pemasang wajib memeriksa
- * HAK_CETAK_PENJUALAN[jenis] lebih dulu.
- */
 export default async function PanelCetak({
   jenis,
   id,

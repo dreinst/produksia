@@ -21,14 +21,6 @@ import {
   type MasukanTataLetak,
 } from "@/lib/cetak/tataLetak/blok";
 
-/*
- * Kwitansi dan invoice tulisan per entitas (D3 §3.7, spec/10 §5.3), setia dengan build di
- * dpro-docgen/kwitansi.py. Semua posisi dalam piksel frame lebar 2480; tinggi frame H = 1748 (A5 landscape) atau
- * 3508 (A4). Posisi isi sama untuk kedua ukuran, hanya dekorasi yang menempel bawah bergeser H - tinggi. Isian
- * mengalir ke baris berposisi tetap: bila tidak muat, ukuran turun sampai 6 pt lalu baris terakhir dipotong dengan
- * peringatan "teks terpotong". Jenis faktur dan tagihan termin dicetak sebagai invoice tulisan.
- */
-
 type Isi = "TERIMA_DARI" | "TERBILANG" | "KEPERLUAN" | null;
 type Teks = { y: number; x: number; teks: string; ukuran: number; tebal?: boolean; garisBawah?: boolean };
 type Bagian = { jenis: "kota" | "kotaTipis" | "salam" | "ttd" | "nama" | "namaGaris" | "jabatan"; teks?: string; y: number; ukuran: number };
@@ -109,7 +101,6 @@ export const PARAMETER_KWITANSI: Record<GayaEntitas, ParamKwitansi> = {
     gambar: [
       { slot: "KOP", x: 0, y: () => 0, w: 2480, h: 283, belakang: false },
       { slot: "LOGO", x: 1260, y: () => 150, w: 1012, h: 217, belakang: false },
-      // mode invoice: JUDUL_INVOICE
       { slot: "JUDUL_KWITANSI", x: 1867, y: () => 366, w: 383, h: 76, belakang: false, hanyaHal1: true },
       { slot: "KAKI", x: 0, y: (H) => H - 204, w: 2480, h: 204, belakang: false },
     ],
@@ -149,7 +140,6 @@ export const PARAMETER_KWITANSI: Record<GayaEntitas, ParamKwitansi> = {
     tinta: HITAM,
     warnaLabel: HITAM,
     gambar: [
-      // A4 memakai { x: 1925, y: H - 2450, w: 555, h: 2450 } (lihat posisiGambar)
       { slot: "WATERMARK", x: 2084, y: () => 0, w: 396, h: 1747, belakang: true },
       { slot: "LOGO", x: 136, y: () => 110, w: 600, h: 230, belakang: false },
     ],
@@ -276,31 +266,20 @@ export const PARAMETER_KWITANSI: Record<GayaEntitas, ParamKwitansi> = {
   },
 };
 
-/** Lampiran item Sahara (DG:kwitansi.py tambah_lampiran_item). */
 const LAMPIRAN_SAHARA = { jarakAtas: 400, judul: 52, jarakJudul: 50, x: 170, kolom: [130, 900, 160, 200, 360, 390], tinggi: 99, ukuran: 40, merah: "#EE0000" } as const;
 const KANAN_PX = 120;
 const BAWAH_PX = 150;
-/** Lebar gambar judul Nawasena yang lebarnya mengikuti rasio, bila gambarnya tidak ada (judul teks). */
 const LEBAR_JUDUL_TEKS = 500;
 const UKURAN_MIN_ISIAN = 6;
-/** Pola garis isian D3 §3.7 dalam pt (panjang, jarak), tidak bergantung tebal garis. */
 const POLA_GARIS = { titik: [0.5, 1.5], putus: [3, 1.5] } as const satisfies Record<string, [number, number]>;
-/** Gabungan nama baris untuk keperluan invoice tulisan paling banyak sekian baris di ukuran isian (D3 §3.7). */
 const BARIS_KEPERLUAN_INVOICE = 2;
 
-/** Mode invoice tulisan untuk faktur dan tagihan termin (D3 §3.7). */
 export const modeInvoiceTulisan = (m: MasukanTataLetak) => m.dok.jenis === "faktur" || m.dok.jenis === "tagihan-termin";
 
-/** Jumlah kwitansi: nilai kwitansi; invoice tulisan memakai total dokumen (tagihan termin: total termin). */
 export function jumlahKwitansi(m: MasukanTataLetak): Desimal {
   return !modeInvoiceTulisan(m) && m.dok.kwitansi ? m.dok.kwitansi.jumlah : m.dok.ringkasan.total;
 }
 
-/**
- * Keperluan invoice tulisan: perihal, nama baris digabung "; ", atau "Tagihan {nomor}". Nama baris ditambahkan satu
- * per satu selama gabungannya paling banyak dua baris di ukuran isian; bila ada yang tidak muat, ditutup "; dll."
- * (D3 §3.7 "≤ 2 baris"). Satu nama yang sendirian lebih dari dua baris tetap dipakai dan diatur isiSlotBaris.
- */
 function keperluan(m: MasukanTataLetak, k: KanvasCetak, opsi: { lebar: number; ukuran: number }): string {
   if (!modeInvoiceTulisan(m)) return m.dok.kwitansi?.keperluan ?? "";
   const perihal = m.dok.surat.perihal?.trim();
@@ -320,7 +299,6 @@ function keperluan(m: MasukanTataLetak, k: KanvasCetak, opsi: { lebar: number; u
   return hasil;
 }
 
-/** Posisi gambar per ukuran; pengecualian watermark Bonanova A4 (D3 §3.7). */
 function posisiGambar(gaya: GayaEntitas, g: GambarKw, H: number): { x: number; y: number; w: number | null; h: number } {
   if (gaya === "BONANOVA" && g.slot === "WATERMARK" && H > 2000) return { x: 1925, y: H - 2450, w: 555, h: 2450 };
   return { x: g.x, y: g.y(H), w: g.w, h: g.h };
@@ -340,7 +318,6 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
   const label = P.warnaLabel;
   const jumlah = jumlahKwitansi(m);
 
-  // gambar judul: varian INVOICE di mode invoice, dipakai hanya bila judulnya judul bawaan gambar (D3 §3.1)
   const slotJudul: JenisAsetKop = invoice ? "JUDUL_INVOICE" : "JUDUL_KWITANSI";
   const pakaiGambarJudul = (invoice ? judulSama(m.judul, "INVOICE") : judulSama(m.judul, "KWITANSI", "KUITANSI")) && !!m.tema.aset[slotJudul];
   const gambarDekorasi = (kk: KanvasCetak, belakang: boolean, ke: number) => {
@@ -373,7 +350,6 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
     },
   });
 
-  // ---------- Blok nomor ----------
   const nb = P.nomor;
   if (nb.jenis === "kotak") {
     nb.isi.forEach((isi, i) => {
@@ -395,7 +371,6 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
     teksKotak(k, formatTanggalPanjang(dok.tanggal), kotak, { ...opsi, rata: "tengah" });
   }
 
-  // ---------- Baris isian bergaris ----------
   const rw = P.baris;
   const lebarNilai = px(rw.akhir - rw.nilaiX);
   const ukuranBaris = pt(rw.ukuran);
@@ -414,7 +389,6 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
     }
     if (rw.garis) k.garis(px(rw.nilaiX), yBawah, px(rw.akhir), yBawah, rw.garis.gaya === "penuh" ? rw.garis : { ...rw.garis, pola: [...POLA_GARIS[rw.garis.gaya]] });
     if (!b.isi) return;
-    // baris lanjutan (isi null) sesudah baris ini menampung sisa teksnya
     let slot = 1;
     while (rw.daftar[i + slot] && rw.daftar[i + slot].isi === null) slot++;
     const { baris, ukuran } = isiSlotBaris(k, nilaiIsi[b.isi], slot, { lebar: lebarNilai, ukuran: ukuranBaris, font: "B", ukuranMin: UKURAN_MIN_ISIAN });
@@ -423,25 +397,20 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
     });
   });
 
-  // ---------- Kotak nominal ----------
   const nm = P.nominal;
   const kotakNominal = { x: px(nm.x), y: px(nm.y), w: px(nm.w), h: px(nm.ukuran * 1.6) };
   k.kotak(kotakNominal.x, kotakNominal.y, kotakNominal.w, kotakNominal.h, { isi: nm.latar });
-  // nominal selalu bergaya TITIK seperti generator (DG:kwitansi.py), apa pun gaya angka template (D3 §3.7)
   teksKotak(k, formatRupiah(jumlah, "TITIK", m.tema.desimal, { akhiran: nm.akhiran }), kotakNominal, { ukuran: pt(nm.ukuran), ukuranMin: UKURAN_MIN_ISIAN, font: "B", warna: PUTIH, rata: "tengah" });
   const potongan = !invoice ? dok.kwitansi?.potonganPajak : null;
   if (bukanNol(potongan)) {
     k.teks(`Termasuk PPh 23 dipotong pelanggan: ${rupiah(m, potongan!)}`, { x: kotakNominal.x, y: kotakNominal.y + kotakNominal.h + px(8), lebar: px(P.bawah.ttdX - nm.x), ukuran: pt(28), warna: tinta });
   }
 
-  // ---------- Blok bawah: pembayaran (kiri) | tanda tangan (kanan) ----------
   const bt = P.bawah;
   const infoBank = dok.surat.infoBank?.trim() || null;
-  // batas bawah kolom kiri: margin bawah atau tepi atas kaki gaya ini (kaki digambar di lapisan depan)
   const kaki = m.tema.aset.KAKI ? P.gambar.find((g) => g.slot === "KAKI") : undefined;
   const batasKiri = px(Math.min(H - BAWAH_PX, kaki ? kaki.y(H) : Infinity));
   if (infoBank) {
-    // info rekening dokumen: tab jadi spasi, turun ukuran sampai 6 pt, lalu dipotong dengan peringatan
     const t = bt.kiri[0];
     const y0 = px(t.y);
     const lebarKiri = px(bt.ttdX - t.x);
@@ -469,9 +438,7 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
     const y = px(b.y);
     if (b.jenis === "ttd") {
       const h = px(b.ukuran);
-      // rasio gambar tanda tangan 1000:560; tanpa gambar ruangnya tetap disisakan
       if (ttd) {
-        // kotak 1000:560 di tengah kolom tanda tangan (sumbu sama dengan kota, salam, dan nama)
         const lebarTtd = Math.min(wTtd, (h * 1000) / 560);
         k.gambar(ttd, { x: xTtd + (wTtd - lebarTtd) / 2, y, muat: [lebarTtd, h] }, "TANDA_TANGAN");
       }
@@ -489,17 +456,13 @@ export async function renderKwitansiEntitas(m: MasukanTataLetak, gaya: GayaEntit
     const atas = px(Math.min(...bt.bagian.map((b) => b.y), ...bt.kiri.map((t) => t.y)));
     k.kotak(xTtd, atas, wTtd, bawahKanan - atas, { garis: { warna: HITAM, tebal: 0.75 } });
   }
-  // ruang tanda tangan sengaja dibiarkan kosong tanpa gambar (bisa ditandatangani basah, D3 §3.3)
-  // isi kwitansi tidak boleh menimpa batas bawah; peringatan bila terjadi (mis. data contoh berubah)
   if (bawahKanan > k.tinggiKertas - px(BAWAH_PX) + 0.01) k.peringatan(`Blok tanda tangan melewati margin bawah di ${bawahKanan.toFixed(1)} pt`);
 
-  // ---------- Lampiran item (Sahara) ----------
   if (P.lampiranItem && dok.lampiranItem.length) gambarLampiran(k, m);
 
   return k.selesai();
 }
 
-/** Halaman LAMPIRAN Sahara: tabel item dengan kepala dan baris TOTAL merah. */
 function gambarLampiran(k: KanvasCetak, m: MasukanTataLetak): void {
   const L = LAMPIRAN_SAHARA;
   const px = (v: number) => k.px(v);
@@ -507,7 +470,6 @@ function gambarLampiran(k: KanvasCetak, m: MasukanTataLetak): void {
   const g = m.tema.gayaAngka;
   const rp = (d: Desimal) => formatRupiah(d, g, m.tema.desimal);
   k.lanjutHalaman();
-  // halaman lanjutan lampiran mulai di bawah dekorasi (jarak 400 px), sama untuk halaman berikutnya bila tabel panjang
   k.aturArea({ atas: px(L.jarakAtas + 19), bawah: px(BAWAH_PX), kiri: px(L.x), kanan: px(KANAN_PX) });
   k.teks("LAMPIRAN", { x: px(L.x), lebar: px(1000), ukuran: pt(L.judul), font: "B", warna: HITAM, tinggiBaris: { pasti: 1.25 * pt(L.judul) } });
   k.y += px(L.jarakJudul);

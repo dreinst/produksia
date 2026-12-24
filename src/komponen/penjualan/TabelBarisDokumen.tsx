@@ -7,7 +7,6 @@ import TeksBerbutir from "@/komponen/penjualan/TeksBerbutir";
 
 type Angka = Desimal | number | string;
 
-/** Baris dokumen siap tampil: nama dan satuan sudah memakai nilai tampil atau katalog. */
 export type BarisTampil = {
   id: string;
   kode: string;
@@ -23,7 +22,6 @@ export type BarisTampil = {
   bagian: string | null;
 };
 
-/** Baris Prisma penawaran, pesanan, atau faktur (dengan barang) menjadi BarisTampil. Tanpa `this`, aman untuk .map. */
 export function barisTampil(b: {
   id: string;
   barang: { kode: string; nama: string; satuan: string | null };
@@ -34,7 +32,6 @@ export function barisTampil(b: {
   frekuensi: Angka;
   satuanFrekuensi: string | null;
   harga: Angka;
-  /** subtotal tersimpan (penawaran, faktur); pesanan tidak punya kolom ini, jadi dihitung nilaiBaris */
   subtotal?: Angka;
   keterangan: string | null;
   bagian: string | null;
@@ -59,7 +56,6 @@ const angka = (x: Angka) => D(x).toNumber().toLocaleString("id-ID");
 
 type Kelompok = { bagian: string | null; baris: BarisTampil[] };
 
-/** Baris berurutan dengan seksi sama dikelompokkan (urutan dokumen dipertahankan, D2 §3.6). */
 function kelompokkan(baris: readonly BarisTampil[]): Kelompok[] {
   const hasil: Kelompok[] = [];
   for (const b of baris) {
@@ -70,11 +66,6 @@ function kelompokkan(baris: readonly BarisTampil[]): Kelompok[] {
   return hasil;
 }
 
-/**
- * Rincian baris dokumen penjualan (D2 §7.2, §7.3): nama dengan deskripsi berbutir, qty dan satuan, frekuensi di mode
- * event, harga, jumlah, dan keterangan (kolom hanya tampil bila ada isinya). Di mode event judul seksi disisipkan
- * saat seksi berganti, dan tiap seksi bernama ditutup subtotalnya.
- */
 export default function TabelBarisDokumen({ baris, mode, kosong = "Tidak ada baris." }: { baris: readonly BarisTampil[]; mode: ModeDokumen; kosong?: string }) {
   const event = mode === "EVENT";
   const adaKeterangan = baris.some((b) => b.keterangan);

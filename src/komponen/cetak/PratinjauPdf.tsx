@@ -11,15 +11,8 @@ function langganan(ubah: () => void) {
   return () => mq.removeEventListener("change", ubah);
 }
 
-/** Layar lg ke atas dan peramban bisa menampilkan PDF di dalam halaman (navigator.pdfViewerEnabled). */
 const bisaSemat = () => window.matchMedia(KUERI_LEBAR).matches && navigator.pdfViewerEnabled !== false;
 
-/**
- * Pratinjau PDF dokumen di dalam halaman. Mulai lg, bila peramban punya penampil PDF, PDF disematkan di iframe yang
- * baru dimuat saat mendekati layar (loading="lazy"). Di layar kecil, peramban tanpa penampil PDF, dan saat render
- * server, yang tampil tombol "Buka pratinjau" ke tab baru, jadi PDF tidak dibuat untuk iframe yang tidak terlihat.
- * `src` sudah memuat ttd=0 (pratinjau tidak dicatat sebagai cetak) dan penanda versi dari server.
- */
 export default function PratinjauPdf({ src, judul }: { src: string; judul: string }) {
   const semat = useSyncExternalStore(langganan, bisaSemat, () => false);
   if (!semat) {

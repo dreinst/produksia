@@ -7,13 +7,11 @@ type Props = {
   name: string;
   maksimal?: number;
   wajib?: boolean;
-  /** Teks tombol. */
   label?: string;
 };
 
 const SISI_MAKS = 1280;
 
-/** Kompresi di klien supaya foto HP (3-8 MB) muat di batas 1 MB server. Gagal dekode: kirim berkas asli. */
 async function kompres(berkas: File): Promise<File> {
   try {
     const gambar = await createImageBitmap(berkas, { imageOrientation: "from-image" });
@@ -31,7 +29,6 @@ async function kompres(berkas: File): Promise<File> {
   }
 }
 
-/** Input foto kamera untuk formulir aksi server: tombol besar, pratinjau, dan kompresi sebelum kirim. */
 export default function PemilihFoto({ name, maksimal = 1, wajib, label = "Ambil foto" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const tombolRef = useRef<HTMLButtonElement>(null);
@@ -45,10 +42,6 @@ export default function PemilihFoto({ name, maksimal = 1, wajib, label = "Ambil 
     if (inputRef.current) inputRef.current.files = dt.files;
   };
 
-  // React me-reset formulir tiap aksi server selesai (juga saat gagal) dan itu mengosongkan input file,
-  // padahal pratinjau masih tampil. Berkas ditulis ulang setelah reset bawaan berjalan (microtask) supaya
-  // validasi required tetap lolos saat kirim ulang. Bila aksi sukses, FormulirAksi memasang ulang isian
-  // sehingga komponen ini mulai kosong lagi.
   useEffect(() => {
     const form = inputRef.current?.form;
     if (!form) return;
@@ -76,7 +69,6 @@ export default function PemilihFoto({ name, maksimal = 1, wajib, label = "Ambil 
     if (tombolKirim) tombolKirim.disabled = true;
     try {
       const baru = await Promise.all(Array.from(dipilih).map(kompres));
-      // Pilihan terbaru menang: maksimal 1 berarti ganti, lebih dari 1 berarti ditambah lalu dipotong dari depan.
       const semua = [...daftar, ...baru.map((b) => ({ berkas: b, url: URL.createObjectURL(b) }))];
       const gabungan = semua.slice(-maksimal);
       semua.slice(0, semua.length - gabungan.length).forEach((d) => URL.revokeObjectURL(d.url));
@@ -109,7 +101,6 @@ export default function PemilihFoto({ name, maksimal = 1, wajib, label = "Ambil 
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => saatPilih(e.target.files)}
-        // Input tersembunyi: gelembung validasi bawaan tidak terlihat, jadi pesan ditampilkan sendiri di bawah tombol.
         onInvalid={(e) => {
           e.preventDefault();
           setGalat("Foto wajib dilampirkan");

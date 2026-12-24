@@ -1,16 +1,9 @@
 import { Prisma } from "@/prisma-klien/browser";
 import type { Desimal } from "@/lib/uang";
 
-/*
- * Terbilang rupiah (D3 §3.4): algoritma HKA yang identik dengan D'Pro untuk bilangan bulat, ditulis ulang dengan
- * bigint. Bedanya dengan sumber: sen tidak dibulatkan (Produksia menyimpan sen, jadi terbilang sama dengan angka yang
- * tercetak) dan nol menjadi "nol rupiah". Fungsi murni, aman untuk komponen klien.
- */
-
 export type GayaTerbilang = "KAPITAL" | "JUDUL";
 
 const SATUAN = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
-// target kompilasi ES2017 belum mengenal literal 12n, jadi konstanta bigint dibuat lewat BigInt()
 const B = (n: number | string) => BigInt(n);
 const SKALA: readonly [bigint, string][] = [
   [B("1000000000000"), "triliun"],
@@ -35,10 +28,6 @@ function eja(n: bigint): string {
 
 const hurufJudul = (s: string) => s.replace(/(^|\s)(\S)/g, (_, spasi: string, huruf: string) => spasi + huruf.toUpperCase());
 
-/**
- * Terbilang rupiah. KAPITAL = huruf besar semua (invoice D'Pro, HKA); JUDUL = huruf besar di awal tiap kata
- * (kwitansi D'Pro). Nilai dari 10^15 ke atas ditulis angka ("1000000000000000 RUPIAH", perilaku HKA). Negatif ditolak.
- */
 export function terbilangRupiah(nilai: Desimal | number | string, gaya: GayaTerbilang = "KAPITAL"): string {
   let d: Desimal;
   try {
@@ -47,7 +36,6 @@ export function terbilangRupiah(nilai: Desimal | number | string, gaya: GayaTerb
     throw new Error(`Angka tidak valid: ${String(nilai)}`);
   }
   if (!d.isFinite()) throw new Error(`Angka tidak valid: ${String(nilai)}`);
-  // tanda diperiksa setelah pembulatan: -0,001 tercetak 0, jadi diterima sebagai nol
   const bulat = d.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
   if (bulat.isNegative() && !bulat.isZero()) throw new Error("Terbilang tidak menerima nilai negatif");
   const [bagianBulat, bagianSen] = bulat.abs().toFixed(2).split(".");

@@ -34,7 +34,6 @@ const UKURAN_HALAMAN_BERKAS = 30;
 type ParamMentah = Record<string, string | string[] | undefined>;
 const satu = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "").trim();
 
-/** Query string /berkas dari pasangan yang terisi. */
 function tautanBerkas(isian: Record<string, string | undefined>): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(isian)) if (v) sp.set(k, v);
@@ -42,14 +41,8 @@ function tautanBerkas(isian: Record<string, string | undefined>): string {
   return s ? `/berkas?${s}` : "/berkas";
 }
 
-/**
- * Halaman detail tujuan "Menempel di" yang tidak ada di menu: detail kampanye (kampanye.lihat), detail proyek
- * (proyek.lihat), keuangan proyek (anggaran-proyek.lihat), dan dokumen mitra (talangan-mitra.lihat,
- * pembayaran-mitra.lihat). Hak halaman itu sama dengan hakLihat jenis lampirannya, jadi pembaca berkas boleh membukanya.
- */
 const RUTE_DETAIL_LAMPIRAN: readonly RegExp[] = [/^\/pemasaran\/iklan\/[^/]+$/, /^\/proyek\/[^/]+$/, /^\/proyek\/[^/]+\/keuangan(\/(talangan|bayar)\/[^/]+)?$/];
 
-/** Halaman Berkas (D7 §7.2): folder terlihat, unggah umum, daftar berkas dengan aksi per baris, dan Sampah. */
 export default async function HalamanBerkas({ searchParams }: { searchParams: Promise<ParamMentah> }) {
   const pengguna = await wajibHak("berkas.lihat");
   const param = await bacaParamDaftar(searchParams, UKURAN_HALAMAN_BERKAS);
@@ -75,7 +68,6 @@ export default async function HalamanBerkas({ searchParams }: { searchParams: Pr
   const { total, baris } = await daftarBerkasTerlihat(
     db,
     pengguna,
-    // sorot di Sampah hanya mencari berkas yang memang dibuang, supaya baris aktif tidak tampil di tabel Sampah
     sorot
       ? { id: sorot, sampah }
       : {
@@ -88,8 +80,6 @@ export default async function HalamanBerkas({ searchParams }: { searchParams: Pr
     { lewati: sorot ? 0 : param.lewati, ambil: param.ambil },
   );
 
-  // "Menempel di": label entitas bertaut, atau "(sudah dihapus)" untuk lampiran yatim (D7 §3.3.15).
-  // Tabel Sampah tidak punya kolom ini, jadi entitasnya tidak dibaca.
   const hrefMenu = new Set(semuaHrefMenu());
   const entitas = await Promise.all(
     baris.map(async (b) => {
@@ -98,8 +88,6 @@ export default async function HalamanBerkas({ searchParams }: { searchParams: Pr
       if (!j || !b.entitasId) return null;
       const info = await j.baca(db, b.entitasId);
       const href = info ? j.tautan(b.entitasId, info) : null;
-      // tautan hanya dirender bila rutenya ada: alamat menu (G19) atau halaman detail yang haknya sama dengan hakLihat
-      // jenis lampirannya (RUTE_DETAIL_LAMPIRAN, P46)
       const jalur = href?.split("?")[0] ?? "";
       return { label: j.label, nama: info?.label ?? null, href: href && (hrefMenu.has(jalur) || RUTE_DETAIL_LAMPIRAN.some((r) => r.test(jalur))) ? href : null };
     }),
@@ -353,7 +341,6 @@ export default async function HalamanBerkas({ searchParams }: { searchParams: Pr
   );
 }
 
-/** Tombol per baris; tiap tombol hanya tampil bila bolehAksesBerkas untuk aksinya (D7 §7.2 no. 3). */
 function AksiBaris({
   b,
   bolehUbah,
@@ -374,7 +361,6 @@ function AksiBaris({
   const keluarga = keluargaDariMime(b.tipeMime);
   const ekstensi = ekstensiNama(b.namaBerkas);
   const namaTanpaEkstensi = ekstensi ? b.namaBerkas.slice(0, -(ekstensi.length + 1)) : b.namaBerkas;
-  // pilihan folder dan proyek selalu memuat nilai sekarang, walau proyeknya sudah batal
   const pilihanFolder = folder.some((f) => f.kode === b.folderKode) ? folder : [{ kode: b.folderKode, nama: b.folder.nama }, ...folder];
   const pilihanProyek = !b.proyekId || proyek.some((p) => p.id === b.proyekId) ? proyek : [{ id: b.proyekId, kode: b.proyek?.kode ?? "", nama: b.proyek?.nama ?? "" }, ...proyek];
 
@@ -408,7 +394,6 @@ function AksiBaris({
           </div>
         </details>
       ) : (
-        // pemegang hak hapus tanpa hak bagikan tetap boleh melihat dan mencabut tautan aktif
         tautanAktif.length > 0 && <TautanAktifSaja tautanAktif={tautanAktif} className="w-full text-right" lebar="w-80 ml-auto" />
       )}
       {bolehUbah && (

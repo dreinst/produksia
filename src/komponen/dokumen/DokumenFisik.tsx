@@ -5,12 +5,6 @@ import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
 
-/*
- * Sisi fisik dokumen penjualan untuk peran tanpa harga (Gudang dan sejenisnya) yang diberi hak lihat dokumen lewat
- * HakAksesPeran (tahap 1 butir 7). Kueri di sini hanya memilih kolom non uang, jadi harga, diskon, pajak, subtotal,
- * total, dan nilai uang lain tidak pernah sampai ke HTML maupun payload RSC.
- */
-
 type JenisFisik = "penawaran" | "pesanan" | "faktur" | "penerimaan" | "uang-muka";
 
 const LABEL: Record<JenisFisik, { judul: string; jalur: string }> = {

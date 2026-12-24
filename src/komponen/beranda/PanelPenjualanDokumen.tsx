@@ -25,12 +25,6 @@ export type DataPenjualanDokumen = {
   pendapatanLunas: { tahun: number; nilai: Desimal } | null;
 };
 
-/**
- * Data panel dokumen penjualan (D7 §3.5): penawaran per status (penawaran.lihat), faktur belum lunas dan pendapatan
- * lunas tahun buku berjalan (faktur.lihat). Bagian tanpa hak bernilai null dan kuerinya tidak dijalankan.
- * Faktur belum lunas memakai definisi beranda keuangan: DISETUJUI, status bukan LUNAS, sisa = total - uang muka
- * - penerimaan (termasuk potongan pajak) - retur.
- */
 export async function muatPenjualanDokumen(pengguna: PenggunaSesi, perusahaanId: string | null): Promise<DataPenjualanDokumen> {
   const p = saringPerusahaan(perusahaanId);
   const bolehPenawaran = punyaHak(pengguna, "penawaran.lihat");
@@ -76,7 +70,6 @@ export async function muatPenjualanDokumen(pengguna: PenggunaSesi, perusahaanId:
         .minus(jumlahkan(f.retur.map((r) => r.total))),
       perusahaan: f.perusahaan,
     }));
-    // jatuh tempo terdekat dulu; tanpa jatuh tempo paling akhir
     const urut = [...baris].sort((a, b) => {
       if (!a.jatuhTempo || !b.jatuhTempo) return (a.jatuhTempo ? 0 : 1) - (b.jatuhTempo ? 0 : 1) || a.nomor.localeCompare(b.nomor);
       return a.jatuhTempo.getTime() - b.jatuhTempo.getTime() || a.nomor.localeCompare(b.nomor);
@@ -91,7 +84,6 @@ export async function muatPenjualanDokumen(pengguna: PenggunaSesi, perusahaanId:
 }
 
 const URUTAN_STATUS = ["DRAF", "DIPROSES", "SEBAGIAN", "DIKONVERSI", "LUNAS", "DIBATALKAN"];
-/** Label status penawaran (sama dengan LencanaStatus). */
 const LABEL_STATUS_DOKUMEN: Record<string, string> = { DRAF: "Draf", DIPROSES: "Diproses", SEBAGIAN: "Sebagian", DIKONVERSI: "Dikonversi", LUNAS: "Lunas", DIBATALKAN: "Dibatalkan" };
 const urutanStatus = (s: string) => (URUTAN_STATUS.indexOf(s) + 1 || 99);
 

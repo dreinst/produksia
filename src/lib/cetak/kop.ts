@@ -5,18 +5,8 @@ import { asetBawaan, periksaGambar, type InfoGambar } from "@/lib/cetak/aset";
 import type { Perekam } from "@/lib/cetak/mesin/kanvas";
 import type { DokumenCetak, IdentitasCetak, JenisCetak, OpsiCetak, TampilanEventCetak, TemaCetak } from "@/lib/cetak/tipe";
 
-/*
- * Kop surat dan template cetak (D3 §3.1, §3.5): pemilihan kop, template, tata letak, ukuran, gaya angka, judul, dan
- * tampilan event; identitas cetak (kop menimpa Perusahaan); pemuatan aset gambar (unggahan privat Berkas dulu, lalu
- * aset bawaan repo); preset kop D'Pro; dan batas unggahan aset kop. Hanya untuk server (membaca basis data dan
- * berkas). Tata letak tidak pernah memanggil berkas ini; penyaji (src/lib/cetak/index.ts) yang menyiapkan masukannya.
- */
-
 type KlienDb = PrismaClient | Prisma.TransactionClient;
 
-// ---------- Tabel aturan (D3 §3.1) ----------
-
-/** Jenis data D2 ke enum template. */
 export const JENIS_DOKUMEN_CETAK: Record<JenisCetak, JenisDokumenCetak> = {
   penawaran: "PENAWARAN",
   "tagihan-termin": "TAGIHAN_TERMIN",
@@ -35,7 +25,6 @@ export const TATA_LETAK_SAH: Record<JenisDokumenCetak, readonly TataLetakCetak[]
   KWITANSI_DP: [...HKA, "KWITANSI_ENTITAS", "KWITANSI_POLOS"],
 };
 
-/** Ukuran sah per tata letak; elemen pertama = bawaan. */
 export const UKURAN_SAH: Record<TataLetakCetak, readonly UkuranKertas[]> = {
   HKA_STANDAR: ["A4"],
   HKA_BERMEREK: ["A4"],
@@ -47,7 +36,6 @@ export const UKURAN_SAH: Record<TataLetakCetak, readonly UkuranKertas[]> = {
   KWITANSI_POLOS: ["A4"],
 };
 
-/** Semua tata letak memakai titik ("Rp 80.483.260") sesuai keputusan P-29; koma tetap bisa dipilih per template. */
 export const GAYA_ANGKA_BAWAAN: Record<TataLetakCetak, GayaAngka> = {
   HKA_STANDAR: "TITIK",
   HKA_BERMEREK: "TITIK",
@@ -88,7 +76,6 @@ export const LABEL_JENIS_DOKUMEN: Record<JenisDokumenCetak, string> = {
 
 export const LABEL_UKURAN: Record<UkuranKertas, string> = { A4: "A4", A5: "A5", A5_LANDSCAPE: "A5 landscape" };
 
-/** Judul berkas unduhan per jenis (D3 §3.1 tabel judul). */
 export function judulBerkasCetak(jenis: JenisDokumenCetak, tataLetak: TataLetakCetak): string {
   if (jenis === "PENAWARAN") return tataLetak === "DPRO_PROPOSAL" ? "Proposal" : "Penawaran";
   if (jenis === "TAGIHAN_TERMIN") return "Tagihan Termin";
@@ -96,13 +83,8 @@ export function judulBerkasCetak(jenis: JenisDokumenCetak, tataLetak: TataLetakC
   return "Kwitansi";
 }
 
-/** Tata letak HKA (dokumen mode event bertata letak ini memakai tampilan event bertema kop). */
 export const tataLetakHka = (t: TataLetakCetak) => (HKA as readonly string[]).includes(t);
 
-/**
- * Pesan galat untuk satu baris template (D3 §3.5), atau null bila sah. Dipakai aksi simpan template (P31) dan
- * pengaman pemilihan template.
- */
 export function galatTemplate(jenis: JenisDokumenCetak, tataLetak: TataLetakCetak, ukuran: UkuranKertas, gayaEntitas: GayaEntitas | null): string | null {
   if (!TATA_LETAK_SAH[jenis].includes(tataLetak)) return `Tata letak ${LABEL_TATA_LETAK[tataLetak]} tidak bisa dipakai untuk ${LABEL_JENIS_DOKUMEN[jenis].toLocaleLowerCase("id-ID")}`;
   if (tataLetak === "KWITANSI_ENTITAS" && !gayaEntitas) return "Kwitansi entitas butuh gaya entitas di kop ini";
@@ -110,23 +92,15 @@ export function galatTemplate(jenis: JenisDokumenCetak, tataLetak: TataLetakCeta
   return null;
 }
 
-// ---------- Preset kop (D3 §3.1) ----------
-
 type IsianTemplate = { tataLetak: TataLetakCetak; ukuran: UkuranKertas; judul?: string; tandaTanganBawaan?: boolean };
 export type PresetKop = {
   gayaEntitas: GayaEntitas | null;
   isian: Partial<Pick<KopSurat, "judulMerek" | "singkatanBank" | "namaBank" | "namaKontak" | "teleponKontak" | "warnaAksen" | "warnaUtama" | "warnaSekunder" | "warnaLembut" | "warnaTinta" | "tataLetakUmum">>;
   template: Partial<Record<JenisDokumenCetak, IsianTemplate>>;
 };
-/** Kwitansi: tanda tangan hanya bila dicentang (perilaku bot, spec/10 §9.1 no. 11). */
 const KW = (tataLetak: TataLetakCetak, ukuran: UkuranKertas): IsianTemplate => ({ tataLetak, ukuran, tandaTanganBawaan: false });
 const A5L = "A5_LANDSCAPE" as const;
 
-/**
- * Preset kop per entitas D'Pro. Identitas, rekening, dan penanda tangan TIDAK disalin (sudah di Perusahaan, D1 §2.5);
- * preset hanya mengisi gaya, warna, kolom khusus kop, dan template. DPRO mengisi penimpa namaBank supaya invoice
- * mencetak nama bank panjang seperti Figma tanpa mengubah data perusahaan.
- */
 export const PRESET_KOP: Record<"DPRO" | "TAPUSSA" | "BONANOVA" | "SAHARA" | "SMARA" | "NAWASENA" | "GENERIK", PresetKop> = {
   DPRO: {
     gayaEntitas: "DPRO",
@@ -185,15 +159,10 @@ export const PRESET_KOP: Record<"DPRO" | "TAPUSSA" | "BONANOVA" | "SAHARA" | "SM
   GENERIK: { gayaEntitas: null, isian: {}, template: {} },
 };
 
-/** Usulan preset untuk perusahaan standar D1 (formulir buat kop). */
 export const PRESET_PERUSAHAAN: Record<string, keyof typeof PRESET_KOP> = { utama: "DPRO", tapussa: "TAPUSSA", bonanova: "BONANOVA", sahara: "SAHARA", smara: "SMARA", nawasena: "NAWASENA" };
 
-// ---------- Kop terpilih ----------
-
-/** Kop untuk dicetak: baris KopSurat, atau kop polos virtual (id null) bila perusahaan belum punya kop. */
 export type KopCetak = Omit<KopSurat, "id" | "dibuatPada" | "diubahPada" | "dihapusPada"> & { id: string | null };
 
-/** Kop polos virtual (D3 §3.1 langkah 1.5): identitas Perusahaan saja, warna bawaan skema, tata letak standar. */
 export function kopPolos(perusahaanId: string): KopCetak {
   return {
     id: null,
@@ -238,7 +207,6 @@ export function kopPolos(perusahaanId: string): KopCetak {
 
 export const PESAN_KOP_BUKAN_MILIK = "Kop surat tidak ditemukan atau bukan milik perusahaan dokumen ini";
 
-/** Galat cetak yang aman ditampilkan, dengan status HTTP untuk rute cetak (D3 §6.2). Diekspor ulang src/lib/cetak. */
 export class GalatCetak extends Error {
   constructor(
     readonly status: 400 | 404,
@@ -249,11 +217,6 @@ export class GalatCetak extends Error {
   }
 }
 
-/**
- * Kop untuk satu dokumen (D3 §3.1 langkah 1): `kopId` pilihan (wajib milik perusahaan dokumen dan belum dihapus,
- * selain itu GalatCetak 400), kop dokumen (dilewati diam-diam bila dihapus atau beda perusahaan), kop bawaan
- * perusahaan (diubahPada terbaru bila lebih dari satu), kop pertama urut nama, lalu kop polos virtual.
- */
 export async function pilihKop(klien: KlienDb, perusahaanId: string, kopDokumen: string | null, kopId: string | null): Promise<KopCetak> {
   const aktif = { perusahaanId, dihapusPada: null };
   if (kopId) {
@@ -275,7 +238,6 @@ export type TemplateEfektif = { tataLetak: TataLetakCetak; ukuran: UkuranKertas;
 
 export type PilihanCetak = {
   kop: KopCetak;
-  /** baris TemplateCetak, atau bawaan kop (tata letak umum, A4) bila tidak ada */
   template: TemplateEfektif;
   jenisDokumen: JenisDokumenCetak;
   tataLetak: TataLetakCetak;
@@ -283,17 +245,11 @@ export type PilihanCetak = {
   gayaAngka: GayaAngka;
   judul: string;
   judulBerkas: string;
-  /** tampilan event HKA (penawaran dan faktur mode event bertata letak HKA_*); null = tata letak biasa */
   tampilanEvent: TampilanEventCetak | null;
 };
 
 const UKURAN_OPSI: Record<NonNullable<OpsiCetak["ukuran"]>, UkuranKertas> = { A4: "A4", A5: "A5", A5L: "A5_LANDSCAPE" };
 
-/**
- * Pilih kop, template, tata letak, ukuran, tampilan event, gaya angka, dan judul (D3 §3.1 langkah 1, 3-8). Template
- * yang tidak sah lagi (tata letak tidak cocok jenis, atau kwitansi entitas tanpa gaya entitas) jatuh ke tata letak
- * umum kop dengan peringatan di perekam, bukan galat.
- */
 export async function pilihKopDanTemplate(
   klien: KlienDb,
   dok: Pick<DokumenCetak, "jenis" | "perusahaanId" | "kopSuratId" | "judul" | "event">,
@@ -325,8 +281,6 @@ export async function pilihKopDanTemplate(
   return { kop, template, jenisDokumen, tataLetak, ukuran, gayaAngka, judul, judulBerkas: judulBerkasCetak(jenisDokumen, tataLetak), tampilanEvent };
 }
 
-// ---------- Identitas dan tema ----------
-
 const KOLOM_PENIMPA = [
   "namaLegal",
   "alamat",
@@ -348,11 +302,6 @@ export type PerusahaanCetak = Pick<Perusahaan, "nama" | (typeof KOLOM_PENIMPA)[n
 
 const isi = (s: string | null | undefined) => (s?.trim() ? s.trim() : null);
 
-/**
- * Identitas cetak (D3 §3.1 langkah 2): setiap kolom penimpa kop, bila kosong kolom Perusahaan bernama sama. nama =
- * Perusahaan.nama; namaLegal dan judulMerek kosong = nama. singkatanBank, namaKontak, teleponKontak dibiarkan null
- * bila kosong (tata letak memakai namaBank, penandaTangan, telepon sebagai cadangan).
- */
 export function identitasCetak(kop: KopCetak, perusahaan: PerusahaanCetak): IdentitasCetak {
   const nilai = Object.fromEntries(KOLOM_PENIMPA.map((k) => [k, isi(kop[k]) ?? isi(perusahaan[k])])) as Record<(typeof KOLOM_PENIMPA)[number], string | null>;
   return {
@@ -372,7 +321,6 @@ export function identitasCetak(kop: KopCetak, perusahaan: PerusahaanCetak): Iden
   };
 }
 
-/** Warna dan tampilan tema dari kop (tanpa gaya angka, desimal, dan aset yang diisi penyaji). */
 export function temaKop(kop: KopCetak): Pick<TemaCetak, "warnaAksen" | "warnaUtama" | "warnaSekunder" | "warnaLembut" | "warnaTinta" | "tampilLogo" | "tampilWatermark" | "gayaEntitas"> {
   return {
     warnaAksen: kop.warnaAksen,
@@ -386,9 +334,6 @@ export function temaKop(kop: KopCetak): Pick<TemaCetak, "warnaAksen" | "warnaUta
   };
 }
 
-// ---------- Aset gambar ----------
-
-/** Slot gambar dekorasi yang dipakai tiap tata letak (tanda tangan dan stempel ditambah penyaji bila boleh). */
 export const SLOT_TATA_LETAK: Record<TataLetakCetak, readonly JenisAsetKop[]> = {
   HKA_STANDAR: ["LOGO"],
   HKA_BERMEREK: ["LOGO"],
@@ -400,15 +345,8 @@ export const SLOT_TATA_LETAK: Record<TataLetakCetak, readonly JenisAsetKop[]> = 
   KWITANSI_POLOS: [],
 };
 
-/** Slot tanpa aset bawaan repo: hanya unggahan privat (tidak pernah disalin dari generator D'Pro). */
 const SLOT_PRIVAT: readonly JenisAsetKop[] = ["TANDA_TANGAN", "STEMPEL"];
 
-/**
- * Aset gambar kop untuk slot yang diminta (D3 §3.1 langkah 10): AsetKopSurat yang berkasnya aktif, isinya masih ada,
- * dan terlampir ke kop ini lebih dulu; bila tidak ada atau gagal pemeriksaan, aset bawaan repo menurut gaya entitas
- * (kecuali TANDA_TANGAN dan STEMPEL). Aset unggahan yang gagal diperiksa dilewati dengan peringatan di perekam,
- * jadi gambar rusak tidak pernah sampai ke pdfkit.
- */
 export async function muatAsetKop(klien: KlienDb, kop: KopCetak, slot: readonly JenisAsetKop[], perekam?: Perekam): Promise<TemaCetak["aset"]> {
   const peta: TemaCetak["aset"] = {};
   if (!slot.length) return peta;
@@ -438,9 +376,7 @@ export async function muatAsetKop(klien: KlienDb, kop: KopCetak, slot: readonly 
   return peta;
 }
 
-/** Batas ukuran berkas aset kop (D3 §3.5). */
 export const BATAS_UKURAN_ASET_KOP = 2 * 1024 * 1024;
-/** Batas sisi aset kop dari kepala berkas, diperiksa SEBELUM periksaGambar mengurai seluruh piksel (kontrak P30). */
 export const SISI_ASET_KOP_MAKS = 6000;
 export const SISI_ASET_KOP_MIN = 16;
 export const PESAN_ASET_KOSONG = "Pilih satu gambar";
@@ -448,7 +384,6 @@ export const PESAN_ASET_TERLALU_BESAR = "Ukuran gambar maksimal 2 MB";
 export const PESAN_ASET_FORMAT = "Gambar kop harus PNG atau JPEG";
 export const PESAN_ASET_DIMENSI = `Dimensi gambar harus ${SISI_ASET_KOP_MIN} sampai ${SISI_ASET_KOP_MAKS} piksel`;
 
-/** Lebar dan tinggi dari kepala PNG (IHDR) atau JPEG (SOF) tanpa mengurai piksel; null bila tidak terbaca. */
 function sisiDariKepala(d: Uint8Array): { lebar: number; tinggi: number } | null {
   const u32 = (i: number) => ((d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3]) >>> 0;
   const u16 = (i: number) => (d[i] << 8) | d[i + 1];
@@ -475,11 +410,6 @@ function sisiDariKepala(d: Uint8Array): { lebar: number; tinggi: number } | null
   return null;
 }
 
-/**
- * Pemeriksaan aset kop sebelum disimpan atau dipakai: ada isinya, paling besar 2 MB, PNG atau JPEG dari tanda
- * tangannya, sisi 16 sampai 6000 piksel menurut kepala berkas, lalu periksaGambar. Semua galat berupa Error yang
- * pesannya aman ditampilkan (pesan periksaGambar diteruskan apa adanya, kontrak P09).
- */
 export function periksaAsetKop(isiGambar: Uint8Array): InfoGambar {
   if (!isiGambar.length) throw new Error(PESAN_ASET_KOSONG);
   if (isiGambar.length > BATAS_UKURAN_ASET_KOP) throw new Error(PESAN_ASET_TERLALU_BESAR);
@@ -491,7 +421,6 @@ export function periksaAsetKop(isiGambar: Uint8Array): InfoGambar {
   return periksaGambar(isiGambar);
 }
 
-/** Label slot gambar kop (halaman Kop & Template dan log). */
 export const LABEL_SLOT_ASET: Record<JenisAsetKop, string> = {
   KOP: "Kop",
   KAKI: "Kaki",

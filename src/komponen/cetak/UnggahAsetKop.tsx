@@ -4,13 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Ikon from "@/komponen/ui/Ikon";
 
-/** Sama dengan BATAS_UKURAN_ASET_KOP (src/lib/cetak/kop.ts); server memeriksa ulang ukuran, format, dan dimensi. */
 const BATAS_UKURAN = 2 * 1024 * 1024;
 
-/**
- * Unggah satu gambar kop (D3 §7.1): pilih PNG atau JPEG, periksa ukuran di peramban, kirim ke
- * POST /api/cetak/kop/{kopId}/aset, lalu muat ulang data halaman. Galat dari jawaban JSON server ditampilkan apa adanya.
- */
 export default function UnggahAsetKop({ kopId, jenis, label }: { kopId: string; jenis: string; label: string }) {
   const router = useRouter();
   const masukan = useRef<HTMLInputElement>(null);

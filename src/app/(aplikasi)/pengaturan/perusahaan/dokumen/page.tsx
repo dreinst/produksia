@@ -9,12 +9,6 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Pengaturan dokumen penjualan dan format nomor cetak per perusahaan (D2 §7.7). ?perusahaan= memilih perusahaan;
- * kosong = perusahaan lingkup aktif, gabungan = utama. Diakses dari kartu "Dokumen cetak" di halaman perusahaan, tanpa
- * menu sendiri. Server memvalidasi semua isian (simpanPengaturanDokumenPenjualan, simpanFormatNomor).
- */
-
 const CONTOH_POLA: Partial<Record<JenisNomorCetak, string>> = {
   penawaran: "{SEQ3}/DPRO/P1/{ROMAN}/{YYYY}",
   faktur: "{SEQ3}/DPRO-INV2/{ROMAN}/{YYYY}",
@@ -30,7 +24,6 @@ export default async function HalamanPengaturanDokumen({ searchParams }: { searc
   const q = await searchParams;
   const pilihan = typeof q.perusahaan === "string" ? q.perusahaan : undefined;
   const [lingkup, semuaMentah] = await Promise.all([lingkupPerusahaan(), daftarPerusahaan(true)]);
-  // hanya perusahaan yang boleh diakses pengguna; id lain diperlakukan sama dengan id tak dikenal (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const semua = semuaMentah.filter((x) => !terakses || terakses.includes(x.id));
   const p: RingkasPerusahaan =
@@ -214,7 +207,6 @@ export default async function HalamanPengaturanDokumen({ searchParams }: { searc
                   </div>
                   <div className="md:col-span-4 flex flex-wrap items-center gap-4">
                     <label className="flex items-center gap-2 text-sm">
-                      {/* isian tersembunyi lebih dulu: kotak tidak dicentang mengirim aktif=0 (bacaCentang membaca nilai terakhir) */}
                       <input type="hidden" name="aktif" value="0" />
                       <input type="checkbox" name="aktif" value="1" defaultChecked={f?.aktif ?? true} /> Aktif
                     </label>

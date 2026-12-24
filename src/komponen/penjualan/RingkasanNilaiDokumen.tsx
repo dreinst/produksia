@@ -17,7 +17,6 @@ type Props =
   | {
       jenis: "faktur";
       dokumen: NilaiBerjenis & { total: Angka; dpp: Angka; ppn: Angka; uangMuka: Angka };
-      /** pemakaian uang muka per kuitansi DP, urut tanggal; href hanya untuk halaman yang ada */
       uangMuka: { label: string; jumlah: Angka; href?: string }[];
       terbayar: Angka;
       retur: Angka;
@@ -27,11 +26,6 @@ type Baris = { label: string; nilai: Desimal; kunci: string; tebal?: boolean; ku
 
 const persen = (x: Angka) => D(x).toNumber().toLocaleString("id-ID");
 
-/**
- * Ringkasan nilai dokumen (D2 §7.2). Penawaran dan pesanan: total tersimpan TANPA PPN (subtotal - diskon + fee), PPN
- * hanya tampilan dari total itu, lalu add on di luar total. Faktur: DPP, PPN, dan total tersimpan, lalu uang muka
- * dipakai, terbayar (termasuk potongan PPh 23), retur, dan sisa dengan rumus sisa faktur lama.
- */
 export default function RingkasanNilaiDokumen(p: Props) {
   const d = p.dokumen;
   const diskon = D(d.diskon);
@@ -49,7 +43,6 @@ export default function RingkasanNilaiDokumen(p: Props) {
     if (ppnPersen.gt(0) || D(f.ppn).gt(0)) baris.push({ kunci: "ppn", label: `PPN ${persen(ppnPersen)}%`, nilai: D(f.ppn) });
     baris.push({ kunci: "total", label: "Total", nilai: D(f.total), tebal: true });
     p.uangMuka.forEach((u, i) => baris.push({ kunci: `um-${i}`, label: `Uang muka dipakai · ${u.label}`, nilai: D(u.jumlah), kurang: true, href: u.href }));
-    // faktur lama tanpa baris pemakaian tetap menampilkan kolom uangMuka
     const tanpaRincian = D(f.uangMuka).minus(jumlahkan(p.uangMuka.map((u) => u.jumlah)));
     if (tanpaRincian.gt(0)) baris.push({ kunci: "um-lama", label: "Uang muka dipakai", nilai: tanpaRincian, kurang: true });
     if (D(p.terbayar).gt(0)) baris.push({ kunci: "terbayar", label: "Terbayar", nilai: D(p.terbayar), kurang: true });

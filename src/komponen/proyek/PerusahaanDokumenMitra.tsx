@@ -1,11 +1,5 @@
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 
-/*
- * Bagian perusahaan di formulir Talangan Mitra dan Pembayaran ke Mitra (tinjauan P37 S2). Dokumen mitra selalu dibukukan
- * ke perusahaan proyek, bukan lingkup aktif, jadi formulir menyebut perusahaannya bila lingkup aktif berbeda. Perusahaan
- * yang diarsipkan menggantikan formulir dengan pesan, karena server menolak dokumen baru untuknya.
- */
-
 type PerusahaanProyek = { kode: string; nama: string; warna: string | null };
 
 export function PesanPerusahaanDiarsipkan({ perusahaan }: { perusahaan: PerusahaanProyek }) {

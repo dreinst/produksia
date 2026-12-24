@@ -4,24 +4,16 @@ import { HAK_CETAK_PENJUALAN, type JenisCetakPenjualan } from "@/lib/cetak/tipe"
 import PratinjauPdf from "@/komponen/cetak/PratinjauPdf";
 import Ikon from "@/komponen/ui/Ikon";
 
-/** Penanda versi pratinjau: berubah tiap render server, jadi iframe dimuat ulang sesudah aksi di halaman yang sama. */
 function versiPratinjau() {
   return Date.now().toString(36);
 }
 
-/** Alamat PDF pratinjau: tanpa tanda tangan (ttd=0) supaya tidak tercatat sebagai cetak; unduhan tetap ?unduh=1. */
 export function alamatPratinjau(jenis: JenisCetakPenjualan, id: string, versi = versiPratinjau()) {
   return `/cetak/${jenis}/${encodeURIComponent(id)}?ttd=0&v=${versi}`;
 }
 
 export type PilihanPratinjau = { kunci: string; label: string; href: string; aktif: boolean };
 
-/**
- * Kartu "Pratinjau dokumen" di halaman detail dokumen penjualan: PDF yang sama dengan hasil cetak (kop dan template
- * bawaan dokumen), supaya Pemilik dan Superadmin bisa memeriksa isi sebelum menyetujui dan Admin melihat hasil
- * suntingannya. Tidak tampil tanpa hak lihat jenis cetak. `pilihan` dipakai pesanan untuk memilih butir termin.
- * Pratinjau tidak bertanda tangan; tanda tangan dan stempel hanya ada di unduhan.
- */
 export default function KartuPratinjauDokumen({
   jenis,
   id,

@@ -11,16 +11,9 @@ import { renderHkaSurat } from "@/lib/cetak/tataLetak/hkaSurat";
 import { renderKwitansiEntitas } from "@/lib/cetak/tataLetak/kwitansiEntitas";
 import { renderKwitansiPolos } from "@/lib/cetak/tataLetak/kwitansiPolos";
 
-/*
- * Dispatcher tata letak (D3 §1.6): memilih fungsi tata letak dari pilihan kop dan template. Tidak membaca basis
- * data; penyaji (src/lib/cetak/index.ts) atau uji menyiapkan MasukanTataLetak lengkap.
- */
-
 export type PilihanTataLetak = {
   tataLetak: TataLetakCetak;
-  /** tampilan event HKA untuk penawaran dan faktur mode event bertata letak HKA_*; null = tata letak biasa */
   tampilanEvent: TampilanEventCetak | null;
-  /** judul berkas untuk metadata PDF tata letak HKA ("Penawaran", "Invoice", ...) */
   judulBerkas: string;
 };
 

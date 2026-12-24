@@ -2,10 +2,6 @@ import { db } from "@/lib/db";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { bacaUntukDikirim } from "@/lib/berkas";
 
-/**
- * Pratinjau (gambar dan PDF inline) dan unduh (?unduh=1, selalu attachment) satu berkas (D7 §3.3.10). Wajib masuk;
- * berkas yang tidak boleh dilihat dijawab 404 supaya keberadaannya tidak bocor.
- */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;

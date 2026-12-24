@@ -21,21 +21,10 @@ import {
   type MasukanTataLetak,
 } from "@/lib/cetak/tataLetak/blok";
 
-/*
- * Tata letak generik HKA (D3 §3.8, spec/02 §11-§15) dan blok bersamanya. Geometri, ukuran huruf, dan urutan blok
- * mengikuti generator HKA (ReportLab, Helvetica) apa adanya di atas KanvasCetak, dengan Carlito pada ukuran pt yang
- * sama dan label berbahasa Indonesia. Kertas selalu A4, margin kiri dan kanan 18 mm, atas 12 mm, bawah 18 mm (30 mm
- * bila ada ikon sosial, 42 mm untuk kaki bergelombang yang berisi ikon atau alamat kaki). Blok bersama di berkas ini
- * dipakai tata letak bermerek, surat, minimal, dan tampilan event.
- */
-
-/** Jarak baris paragraf HKA: ukuran × 1,35 (P() generator). */
 export const SPASI_HKA = 1.35;
-/** Ascender Carlito (hhea 1950/2048): jarak puncak kotak baris ke garis dasar per pt ukuran huruf. */
 const ASCENDER = 1950 / 2048;
 export const ABU = { label: "#777777", teks: "#444444", sedang: "#555555", gelap: "#333333", garisTipis: "#DDDDDD" } as const;
 
-/** Campur warna HEX ke putih sebanyak `jumlah` (0,85 = sangat muda), seperti tint() generator HKA. */
 export function tint(hex: string, jumlah: number): string {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
   const n = parseInt(hex.slice(1), 16);
@@ -43,7 +32,6 @@ export function tint(hex: string, jumlah: number): string {
   return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => campur(v).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
-/** Huruf dipisah satu spasi, antarkata tiga spasi tak putus: "INVOICE" jadi "I N V O I C E" (spaced() HKA). */
 export const berspasi = (t: string) =>
   t
     .split(/\s+/)
@@ -54,7 +42,6 @@ export const berspasi = (t: string) =>
 export type Hka = {
   k: KanvasCetak;
   m: MasukanTataLetak;
-  /** tepi kiri dan lebar isi (174 mm) dalam pt */
   x0: number;
   W: number;
   mm: (v: number) => number;
@@ -63,15 +50,12 @@ export type Hka = {
 };
 
 export type OpsiDekorasi = {
-  /** gelombang kaki warna aksen dengan alamat kaki (bermerek, surat) */
   gelombang: boolean;
-  /** ikon sosial di kiri bawah (dokumen biasa; tampilan event hanya bila kaki bergelombang) */
   ikon: boolean;
 };
 
 type Ikon = { huruf: string; nilai: string };
 
-/** Ikon sosial berurutan: IG (Instagram), @ (email), f (Facebook), T (telepon), hanya yang terisi. */
 export function ikonSosial(m: MasukanTataLetak): Ikon[] {
   const i = m.identitas;
   return [
@@ -82,22 +66,15 @@ export function ikonSosial(m: MasukanTataLetak): Ikon[] {
   ].filter((x): x is Ikon => !!x.nilai?.trim());
 }
 
-/** Opsi teks HKA: jarak baris 1,35 × ukuran. */
 export function o(h: Hka, ukuran: number, lain: Partial<OpsiTeks> = {}): OpsiTeks {
   return { x: h.x0, lebar: h.W, ukuran, warna: h.tinta, tinggiBaris: { pasti: SPASI_HKA * ukuran }, ...lain };
 }
 
-/**
- * Kanvas HKA: A4, area isi, dan dekorasi setiap halaman (watermark logo 22%, ikon sosial, gelombang dan alamat kaki,
- * atau teks kaki). Halaman pertama sudah dibuat dan kursor di atas area isi.
- */
 export function mulaiHka(m: MasukanTataLetak, judulBerkas: string, d: OpsiDekorasi): Hka {
   const k = buatKanvas({ ...m, ukuran: "A4" }, judulBerkas);
   const mm = (v: number) => k.mm(v);
   const ikon = d.ikon ? ikonSosial(m) : [];
   const deko = d.gelombang && (ikon.length > 0 || !!m.identitas.alamatKaki?.trim());
-  // bawah 30 mm bila ada ikon sosial tanpa gelombang (D3 §3.8: ikon HKA menimpa isi di margin 18 mm);
-  // gelombang tanpa ikon dan alamat tetap 19 mm tingginya, jadi margin 22 mm supaya isi tidak tertutup
   const bawah = d.gelombang ? (deko ? 42 : 22) : ikon.length ? 30 : 18;
   const h: Hka = { k, m, x0: mm(18), W: mm(174), mm, aksen: m.tema.warnaAksen, tinta: m.tema.warnaTinta };
   k.aturArea({ atas: mm(12), bawah: mm(bawah), kiri: mm(18), kanan: mm(18) });
@@ -105,7 +82,6 @@ export function mulaiHka(m: MasukanTataLetak, judulBerkas: string, d: OpsiDekora
   return h;
 }
 
-/** Dekorasi halaman HKA (page_deco, spec/02 §11.4), digambar di lapisan belakang setiap halaman. */
 function dekorasiHka(k: KanvasCetak, h: Hka, d: OpsiDekorasi, ikon: Ikon[]): void {
   const { m } = h;
   const mm = (v: number) => k.mm(v);
@@ -118,7 +94,6 @@ function dekorasiHka(k: KanvasCetak, h: Hka, d: OpsiDekorasi, ikon: Ikon[]): voi
     const tinggi = (w * u.tinggi) / u.lebar;
     k.gambar(logo, { x: (L - w) / 2, y: T / 2 + mm(10) - tinggi / 2, w, h: tinggi, opasitas: 0.22 }, "WATERMARK");
   }
-  // y dari bawah kertas seperti ReportLab, diubah ke koordinat kanvas
   const dariBawah = (v: number) => T - v;
   ikon.forEach((ik, i) => {
     const x = mm(22 + (i % 2) * 62);
@@ -154,10 +129,8 @@ function dekorasiHka(k: KanvasCetak, h: Hka, d: OpsiDekorasi, ikon: Ikon[]): voi
   }
 }
 
-/** Judul merek diisi sendiri (bukan cadangan nama perusahaan). */
 const merekEksplisit = (m: MasukanTataLetak) => m.identitas.judulMerek !== m.identitas.nama;
 
-/** Kepala tengah (centered_header, spec/02 §11.5): logo 22 mm, judul merek, teks kepala. */
 export function kepalaTengah(h: Hka): void {
   const { k, m, x0, W } = h;
   const logo = m.tema.aset.LOGO;
@@ -170,8 +143,6 @@ export function kepalaTengah(h: Hka): void {
   if (m.identitas.teksKepala?.trim()) k.teks(m.identitas.teksKepala.trim(), o(h, 10, { font: "B", warna: tint(h.aksen, 0.35), rata: "tengah" }));
 }
 
-// ---------- Label dan angka ----------
-
 export const LABEL_NOMOR_HKA: Record<JenisCetak, string> = {
   penawaran: "No. Penawaran",
   "tagihan-termin": "No. Tagihan",
@@ -180,13 +151,8 @@ export const LABEL_NOMOR_HKA: Record<JenisCetak, string> = {
   "kwitansi-dp": "No. Kwitansi",
 };
 
-/** Batas baris alamat pelanggan di blok KEPADA (textarea 500 karakter, baris baru disimpan apa adanya). */
 export const MAKS_BARIS_ALAMAT = 6;
 
-/**
- * Alamat pelanggan paling banyak MAKS_BARIS_ALAMAT baris. Sisanya dibuang, baris terakhir ditutup "…", dan peringatan
- * "teks terpotong" dicatat, supaya blok KEPADA yang digambar ber-y tetap tidak meluap keluar kertas.
- */
 export function alamatHka(h: Hka, alamat: string | null | undefined): string | null {
   const baris = (alamat ?? "").trim().split("\n").map((s) => s.trimEnd());
   if (!baris.join("").trim()) return null;
@@ -197,14 +163,8 @@ export function alamatHka(h: Hka, alamat: string | null | undefined): string | n
   return sisa.join("\n");
 }
 
-/** Nama penerima kwitansi (terima dari) atau nama pelanggan, selalu satu baris. */
 export const penerimaHka = (m: MasukanTataLetak, kw: boolean) => satuBaris(kw ? (m.dok.kwitansi?.terimaDari ?? m.dok.kepada.nama) : m.dok.kepada.nama);
 
-/**
- * Baris label dan nilai berposisi tetap (rekening): tinggi seluruh baris diukur dulu, lalu pindah halaman bila tidak
- * muat (ruangUtuh), supaya tidak turun ke kaki halaman. `awalan` (mis. judul "BAYAR KE:" beserta jaraknya) ikut
- * diukur dan digambar sesudah pindah halaman, supaya judul tidak tertinggal sendirian di halaman sebelumnya.
- */
 export function barisLabelHka(
   h: Hka,
   daftar: [string, string][],
@@ -224,26 +184,18 @@ export function barisLabelHka(
 
 export const kwitansiHka = (m: MasukanTataLetak) => m.dok.jenis === "kwitansi" || m.dok.jenis === "kwitansi-dp";
 
-/** Rupiah dengan awalan pilihan ("Rp ", "Rp. ", "Rp.", atau ""). */
 export const rpHka = (m: MasukanTataLetak, d: Desimal, awalan = "Rp ") => formatRupiah(d, m.tema.gayaAngka, m.tema.desimal, { awalan });
 export const qtyHka = (m: MasukanTataLetak, d: Desimal) => formatJumlah(d, m.tema.gayaAngka);
 
-/** Jumlah baris; frekuensi selain 1 ditulis sesudahnya supaya jumlah × harga tetap terbaca. */
 export function qtyBaris(m: MasukanTataLetak, b: BarisCetak, denganSatuan = false): string {
   const dasar = denganSatuan ? `${qtyHka(m, b.jumlah)} ${b.satuan}` : qtyHka(m, b.jumlah);
   return b.frekuensi.equals(1) ? dasar : `${dasar} × ${qtyHka(m, b.frekuensi)}${b.satuanFrekuensi ? ` ${b.satuanFrekuensi}` : ""}`;
 }
 
-/** Nama penerbit huruf besar di blok tanda tangan: nama legal (cadangan nama perusahaan). */
 export const namaPenerbit = (m: MasukanTataLetak) => (m.identitas.namaLegal || m.identitas.nama).toLocaleUpperCase("id-ID");
 
 export type BarisTotalHka = { label: string; nilai: Desimal; kurang?: boolean };
 
-/**
- * Baris ringkasan (totals_rows HKA dengan penyesuaian D3 §3.8): Subtotal, Diskon (bila ada), Management Fee (bila
- * ada; HKA hanya mencetaknya di event, tetapi tanpa baris ini Total tidak sama dengan jumlah barisnya), PPN (bila
- * tidak 0), lalu Total, dan baris tambahan faktur (Uang muka, Pembayaran diterima, Retur, Sisa tagihan, D3 §3.2).
- */
 export function ringkasanHka(m: MasukanTataLetak): { rinci: BarisTotalHka[]; total: Desimal; tambahan: BarisTotalHka[] } {
   const r = m.dok.ringkasan;
   const rinci: BarisTotalHka[] = [{ label: "Subtotal", nilai: r.subtotal }];
@@ -262,10 +214,8 @@ export function ringkasanHka(m: MasukanTataLetak): { rinci: BarisTotalHka[]; tot
   return { rinci, total: r.total, tambahan };
 }
 
-/** Nilai baris total: "- Rp ..." untuk pengurang. */
 export const nilaiTotal = (m: MasukanTataLetak, b: BarisTotalHka, awalan = "Rp ") => (b.kurang ? `- ${rpHka(m, b.nilai, awalan)}` : rpHka(m, b.nilai, awalan));
 
-/** Rekening penerbit (entity_bank): null bila dokumen punya info bank sendiri. */
 export function rekeningHka(m: MasukanTataLetak): [string, string][] | null {
   if (m.dok.surat.infoBank?.trim()) return null;
   const i = m.identitas;
@@ -276,7 +226,6 @@ export function rekeningHka(m: MasukanTataLetak): [string, string][] | null {
   ];
 }
 
-/** Baris rekening sebagai teks: info bank dokumen, atau bank, nomor, dan "a.n. pemilik" (yang kosong dibuang). */
 export function teksRekeningHka(m: MasukanTataLetak): string {
   const info = m.dok.surat.infoBank?.trim();
   if (info) return info;
@@ -284,13 +233,11 @@ export function teksRekeningHka(m: MasukanTataLetak): string {
   return [i.namaBank, i.nomorRekening, i.atasNamaRekening ? `a.n. ${i.atasNamaRekening}` : null].filter((s): s is string => !!s?.trim()).join("\n");
 }
 
-/** Syarat pembayaran cetak (skema termin penawaran) ditambah daftar uang muka yang dipotong faktur. */
 export function syaratHka(m: MasukanTataLetak): string | null {
   const bagian = [syaratDicetak(m), teksUangMukaDipotong(m)].filter((s): s is string => !!s);
   return bagian.length ? bagian.join("\n") : null;
 }
 
-/** Teks berbutir mengalir di kursor selebar isi (atau kolom). */
 export function butirHka(h: Hka, teks: string | null | undefined, ukuran: number, warna: string, lain: Partial<OpsiTeks> = {}): boolean {
   const daftar = berbutir(teks);
   if (!daftar.length) return false;
@@ -298,12 +245,10 @@ export function butirHka(h: Hka, teks: string | null | undefined, ukuran: number
   return true;
 }
 
-/** Paragraf biasa yang mengalir antarhalaman. */
 export function paragrafHka(h: Hka, teks: string | Segmen[], ukuran: number, lain: Partial<OpsiTeks> = {}): void {
   alirTeks(h.k, teks, o(h, ukuran, lain));
 }
 
-/** Tanggal kedua dan labelnya untuk meta: Berlaku sampai, Jatuh tempo, atau tanggal bayar kwitansi. */
 export function tanggalKeduaHka(m: MasukanTataLetak, labelKwitansi: string): { label: string; nilai: string } {
   if (kwitansiHka(m)) return { label: labelKwitansi, nilai: formatTanggalPendek(m.dok.tanggal) };
   const t = m.dok.tanggalKedua;
@@ -311,27 +256,18 @@ export function tanggalKeduaHka(m: MasukanTataLetak, labelKwitansi: string): { l
   return { label, nilai: t ? formatTanggalPendek(t.tanggal) : "-" };
 }
 
-/** Uraian kwitansi: keperluan, atau "Pembayaran {dokumen}". */
 export function uraianKwitansiHka(m: MasukanTataLetak): string {
   const kw = m.dok.kwitansi;
   return satuBaris(kw?.keperluan) || (kw?.untukDokumen ? `Pembayaran invoice ${kw.untukDokumen}` : `Pembayaran ${m.dok.nomorTampil}`);
 }
 
-/** Jumlah kwitansi (jumlah diterima termasuk potongan pajak, D2 §6.3), atau total dokumen bila tanpa data kwitansi. */
 export const jumlahKwitansiHka = (m: MasukanTataLetak) => m.dok.kwitansi?.jumlah ?? m.dok.ringkasan.total;
 
-/** Catatan potongan PPh 23 di bawah nominal kwitansi (D3 §3.2). */
 export function catatanPotonganHka(h: Hka, ukuran = 9): void {
   const pot = h.m.dok.kwitansi?.potonganPajak;
   if (bukanNol(pot)) paragrafHka(h, `Termasuk PPh 23 dipotong pelanggan: ${rpHka(h.m, pot!)}`, ukuran, { warna: ABU.teks });
 }
 
-// ---------- Tanda tangan ----------
-
-/**
- * Blok tanda tangan HKA (signature_block, spec/02 §11.3) di kolom kanan 62 mm: salam, nama penerbit huruf besar,
- * gambar 22 mm atau ruang 18 mm, nama bergaris bawah, jabatan. Tidak terpotong antarhalaman.
- */
 export function tandaTanganHka(h: Hka): void {
   const { k, m } = h;
   const lebar = h.mm(62);
@@ -355,23 +291,15 @@ export function tandaTanganHka(h: Hka): void {
   k.y = y;
 }
 
-// ---------- Tabel bantu ----------
-
-/** Sel tabel HKA dengan bawaan ukuran dan warna tinta. */
 export function sel(h: Hka, isi: SelTabel["isi"], ukuran: number, lain: Partial<SelTabel> = {}): SelTabel {
   return { isi, ukuran, warna: h.tinta, tinggiBaris: { pasti: SPASI_HKA * ukuran }, ...lain };
 }
 
-/**
- * Garis sel hanya di sisi tertentu. Tipe garis sel mesin hanya { warna, tebal }; kotak() kanvas yang menggambarnya
- * menerima `sisi` juga, jadi objek ini diteruskan apa adanya.
- */
 export function garisSisi(warna: string, tebal: number, sisi: ("atas" | "bawah" | "kiri" | "kanan")[]): SelTabel["garis"] {
   const g: { warna: string; tebal: number; sisi: typeof sisi } = { warna, tebal, sisi };
   return g;
 }
 
-/** Isi sel uraian: nama (opsional tebal) lalu deskripsi berbutir. */
 export function uraianBaris(b: BarisCetak, denganNama: boolean): SelTabel["isi"] {
   const deskripsi = berbutir(b.deskripsi);
   if (!denganNama) return deskripsi.length ? deskripsi : "-";
@@ -379,26 +307,17 @@ export function uraianBaris(b: BarisCetak, denganNama: boolean): SelTabel["isi"]
   return [{ jenis: "paragraf", isi: [{ teks: b.nama, tebal: false }] }, ...deskripsi];
 }
 
-/** Tabel ringkasan rata kanan: label | nilai. */
 export function tabelTotalKanan(h: Hka, kolom: [number, number], baris: BarisTabel[], garis?: { warna: string; tebal: number }): void {
   const lebar = kolom[0] + kolom[1];
   gambarTabel(h.k, { x: h.x0 + h.W - lebar, kolom, baris, garisBawaan: garis, ulangKepala: false });
 }
 
-// ---------- Tata letak standar (spec/02 §15) ----------
-
-/**
- * Tata letak standar: kepala tiga kolom (logo bila tampilLogo, identitas penerbit, judul dan nomor), pelanggan dan
- * meta, tabel item, ringkasan, syarat, rekening, catatan, tanda tangan, kaki teks. Kolom diskon baris HKA tidak ada
- * karena baris Produksia tidak menyimpan diskon per baris; lebarnya masuk ke kolom uraian.
- */
 export async function renderHkaStandar(m: MasukanTataLetak, judulBerkas: string): Promise<Uint8Array> {
   const h = mulaiHka(m, judulBerkas, { gelombang: false, ikon: true });
   const { k, x0, W, mm, aksen } = h;
   const { dok, identitas: i } = m;
   const kw = kwitansiHka(m);
 
-  // 1. Kepala tiga kolom, garis bawah aksen 1,2 pt
   {
     const logo = m.tema.tampilLogo ? m.tema.aset.LOGO : undefined;
     const wLogo = logo ? mm(22) : 1;
@@ -427,7 +346,6 @@ export async function renderHkaStandar(m: MasukanTataLetak, judulBerkas: string)
     jarak(k, mm(6));
   }
 
-  // 2. Pelanggan (kiri) dan meta (kanan 28 + 42 mm)
   {
     const wMeta = mm(72);
     const wKiri = W - wMeta;
@@ -451,7 +369,6 @@ export async function renderHkaStandar(m: MasukanTataLetak, judulBerkas: string)
     jarak(k, mm(6));
   }
 
-  // 3. Tabel item
   const garisBaris = garisSisi(ABU.garisTipis, 0.4, ["bawah"]);
   const kepalaSel = (isi: string, rata: SelTabel["rata"] = "kiri") => sel(h, isi, 8, { font: "B", warna: PUTIH, latar: aksen, rata, pad: [5, 5, 5, 5], garis: null });
   const isiSel = (isi: SelTabel["isi"], ukuran: number, lain: Partial<SelTabel> = {}) => sel(h, isi, ukuran, { pad: [5, 5, 5, 5], garis: garisBaris, ...lain });
@@ -482,7 +399,6 @@ export async function renderHkaStandar(m: MasukanTataLetak, judulBerkas: string)
   }
   jarak(k, mm(4));
 
-  // 4. Ringkasan, syarat, rekening (kwitansi: metode pembayaran)
   if (kw) {
     paragrafHka(h, `Metode pembayaran: ${satuBaris(dok.kwitansi?.metodeBayar) || "-"}`, 9);
     catatanPotonganHka(h);
@@ -511,14 +427,12 @@ export async function renderHkaStandar(m: MasukanTataLetak, judulBerkas: string)
     }
   }
 
-  // 5. Catatan
   if (berbutir(dok.surat.catatan).length) {
     paragrafHka(h, "CATATAN", 7, { font: "B", warna: ABU.label });
     butirHka(h, dok.surat.catatan, 8.5, h.tinta);
     jarak(k, mm(3));
   }
 
-  // 6. Tanda tangan
   jarak(k, mm(6));
   tandaTanganHka(h);
   return k.selesai();

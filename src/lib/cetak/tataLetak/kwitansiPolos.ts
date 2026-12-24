@@ -5,12 +5,6 @@ import { terbilangRupiah } from "@/lib/cetak/terbilang";
 import { bukanNol, buatKanvas, isiTokenRekening, jarak, kotaTanggal, ruangUtuh, rupiah, tandaTanganDipakai, teksKotak, type MasukanTataLetak } from "@/lib/cetak/tataLetak/blok";
 import { jumlahKwitansi, modeInvoiceTulisan } from "@/lib/cetak/tataLetak/kwitansiEntitas";
 
-/*
- * Kwitansi polos (KWITANSI_POLOS, pola Kwitansi SMARA.docx tanpa Figma, D3 §3.7 dan spec/10 §5.3): A4, margin
- * 19,05 mm, Carlito, tanpa gambar dekorasi. Merek, judul, nomor, tiga baris isian, kotak nominal, lampiran item
- * bila ada, lalu pembayaran (kiri) dan tanda tangan (kanan) yang tidak dipisah halaman.
- */
-
 export const KWITANSI_POLOS = {
   marginMm: 19.05,
   hurufMerek: 26,
@@ -47,7 +41,6 @@ export async function renderKwitansiPolos(m: MasukanTataLetak): Promise<Uint8Arr
   k.teks(`No: ${dok.nomorTampil}`, { ...tengah, ukuran: P.huruf });
   jarak(k, mm(8));
 
-  // baris label : nilai, nilai dibungkus
   const xTitik = x0 + mm(P.labelMm);
   const xNilai = xTitik + mm(P.titikDuaMm);
   const isian: [string, string][] = [
@@ -63,7 +56,6 @@ export async function renderKwitansiPolos(m: MasukanTataLetak): Promise<Uint8Arr
     jarak(k, 4);
   }
 
-  // kotak nominal bergaris
   jarak(k, mm(3));
   const hNominal = P.hurufNominal * 1.6;
   k.kotak(x0, k.y, mm(P.nominalMm), hNominal, { garis: { warna: tinta, tebal: 0.75 } });
@@ -75,7 +67,6 @@ export async function renderKwitansiPolos(m: MasukanTataLetak): Promise<Uint8Arr
     k.teks(`Termasuk PPh 23 dipotong pelanggan: ${rupiah(m, potongan!)}`, { x: x0, lebar, ukuran: 9, warna: tinta });
   }
 
-  // lampiran item
   const item = dok.lampiranItem;
   if (item.length) {
     jarak(k, mm(6));
@@ -92,7 +83,6 @@ export async function renderKwitansiPolos(m: MasukanTataLetak): Promise<Uint8Arr
     gambarTabel(k, { x: x0, kolom: P.kolomLampiranMm.map(mm), kepala, baris, garisBawaan: { warna: tinta, tebal: 0.5 } });
   }
 
-  // pembayaran | tanda tangan, tidak dipisah halaman
   jarak(k, mm(8));
   const lebarKanan = mm(P.kolomTtdMm);
   const xKanan = x0 + lebar - lebarKanan;

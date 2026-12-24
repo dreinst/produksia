@@ -13,17 +13,8 @@ import DialogPratinjauGambar from "@/komponen/berkas/DialogPratinjauGambar";
 import FormulirTautanBagi, { DaftarTautanAktif, type TautanAktifBerkas } from "@/komponen/berkas/FormulirTautanBagi";
 import PemilihBerkas from "@/komponen/berkas/PemilihBerkas";
 
-/*
- * Lampiran satu entitas (D7 §7.3). Komponen server; dipasang domain pemilik halaman detail (D2/D3 dokumen, D5 biaya
- * proyek, D6 laci konten, tugas, dan kampanye). Pembantu di bawah juga dipakai halaman /berkas.
- */
-
 const MAKS_LAMPIRAN = 100;
 
-/**
- * Tautan bagi aktif per berkas beserta boleh-tidaknya pengguna mencabut (pembuat, hak hapus berkas, atau akses penuh).
- * Dimuat untuk berkas yang boleh dibagikan ATAU dihapus pengguna, karena pemegang hak hapus boleh mencabut tautan.
- */
 export async function petaTautanAktif(pengguna: PenggunaSesi, berkas: readonly Pick<MetaBerkas, "id" | "jenisEntitas">[]): Promise<Map<string, TautanAktifBerkas[]>> {
   const peta = new Map<string, TautanAktifBerkas[]>();
   const bisaBagikan = berkas.filter((b) => bolehAksesBerkas(pengguna, b, "bagikan") || bolehAksesBerkas(pengguna, b, "hapus"));
@@ -44,11 +35,6 @@ export async function petaTautanAktif(pengguna: PenggunaSesi, berkas: readonly P
   return peta;
 }
 
-/**
- * Nama berkas sebagai pemicu: gambar membuka pratinjau, PDF membuka tab baru, jenis lain teks biasa. Nama selalu di
- * <bdi> supaya karakter arah teks di nama tidak memengaruhi teks di sekitarnya. Penyamaran ekstensi di dalam nama
- * itu sendiri (mis. U+202E) dicegah bersihkanNamaBerkas saat nama disimpan, bukan oleh <bdi>.
- */
 export function NamaBerkas({ b }: { b: Pick<MetaBerkas, "id" | "namaBerkas" | "tipeMime"> }) {
   const keluarga = keluargaDariMime(b.tipeMime);
   if (keluarga === "gambar") return <DialogPratinjauGambar id={b.id} nama={b.namaBerkas} label={b.namaBerkas} tanpaIkon className="text-left font-medium text-slate-900 hover:text-blue-700 hover:underline break-all" />;
@@ -65,7 +51,6 @@ export function NamaBerkas({ b }: { b: Pick<MetaBerkas, "id" | "namaBerkas" | "t
   );
 }
 
-/** Tautan aktif untuk pemegang hak hapus tanpa hak bagikan: hanya daftar dan tombol Cabut, tanpa formulir pembuatan. */
 export function TautanAktifSaja({ tautanAktif, className = "", lebar = "w-72 sm:w-80" }: { tautanAktif: TautanAktifBerkas[]; className?: string; lebar?: string }) {
   return (
     <details className={className}>
@@ -91,7 +76,6 @@ export default async function LampiranBerkas({
   entitasId: string;
   judul?: string;
   tag?: TagBerkas;
-  /** penyaring tambahan dari domain (mis. dokumen yang sudah final) */
   bolehUnggah?: boolean;
   kosong?: string;
 }) {
@@ -101,8 +85,6 @@ export default async function LampiranBerkas({
   const tautan = await petaTautanAktif(pengguna, baris);
   const unggah = bolehUnggah && bolehAksesBerkas(pengguna, { jenisEntitas }, "unggah");
 
-  // saluran pesan sukses per kartu: halaman atau laci yang memasang beberapa kartu tidak menampilkan pesan Buang dan
-  // Cabut berlipat (perbaikan tinjauan P43 R3)
   return (
     <SaluranPesanSukses saluran={`lampiran:${jenisEntitas}:${entitasId}:${tag ?? ""}`}>
     <section className="kartu space-y-4" aria-label={judul}>

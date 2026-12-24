@@ -8,13 +8,6 @@ import { kepalaDisposisi } from "@/lib/berkas";
 import { GalatIsiTerlaluTinggi } from "@/lib/cetak";
 import { buatPdfLaporanKeuanganProyek, dataLaporanKeuanganProyek, namaBerkasLaporanKeuangan } from "@/lib/pdf/laporanKeuanganProyek";
 
-/*
- * PDF laporan keuangan satu proyek (D5 §6.4). Di luar /api, jadi pengguna tanpa cookie dialihkan proxy ke
- * /masuk?kembali=... Pratinjau dibuka di tab baru (inline) tanpa log; ?unduh=1 menjadi attachment dan dicatat CETAK
- * modul anggaran-proyek. Header keamanan global tidak dilonggarkan. Bagian bagi hasil hanya untuk bagi-hasil.lihat
- * (diatur dataLaporanKeuanganProyek).
- */
-
 export const runtime = "nodejs";
 
 const teks = (status: number, pesan: string) => new Response(pesan, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } });
@@ -26,7 +19,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!pengguna) redirect(`/masuk?kembali=${encodeURIComponent(url.pathname + url.search)}`);
   if (!punyaHak(pengguna, "anggaran-proyek.lihat")) return teks(403, "Anda tidak punya hak melihat keuangan proyek ini");
   try {
-    // proyek perusahaan yang tidak boleh diakses dijawab sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
     const milik = await db.proyek.findUnique({ where: { id }, select: { perusahaanId: true } });
     if (!milik || !(await bolehAksesPerusahaan(milik.perusahaanId, pengguna))) return teks(404, "Proyek tidak ditemukan");
     const data = await dataLaporanKeuanganProyek(db, id, pengguna);

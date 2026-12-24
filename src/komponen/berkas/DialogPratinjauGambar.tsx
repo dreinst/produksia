@@ -4,13 +4,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Ikon from "@/komponen/ui/Ikon";
 
-/**
- * Tombol pratinjau dan dialog gambar (D7 §7.3), pola DialogVerifikasi: latar gelap, kotak role="dialog", tutup
- * lewat Escape, klik latar, atau tombol Tutup. Gambar dimuat dari /api/berkas/{id} (hak dinilai di route handler).
- * Nama berkas dirender di <bdi> supaya karakter arah teks di nama tidak membalik teks di sekitarnya.
- * Lapisan dialog dipasang ke document.body lewat portal. Bila dirender di tempat, sel lekat tabel (td-lekat, sticky
- * z-10) mengurungnya di konteks tumpukan sel itu, sehingga tombol baris lain dan bilah atas tampil di atas dialog.
- */
 export default function DialogPratinjauGambar({
   id,
   nama,
@@ -22,7 +15,6 @@ export default function DialogPratinjauGambar({
   nama: string;
   label?: string;
   className?: string;
-  /** true: tombol hanya berisi label (mis. nama berkas sebagai pemicu) */
   tanpaIkon?: boolean;
 }) {
   const [buka, setBuka] = useState(false);
@@ -59,7 +51,7 @@ export default function DialogPratinjauGambar({
                 </h2>
               </div>
               <div className="p-4 flex justify-center bg-slate-50 max-h-[70vh] overflow-auto">
-                {/* eslint-disable-next-line @next/next/no-img-element -- berkas privat lewat route handler, bukan aset statis */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/api/berkas/${id}`} alt={nama} className="max-w-full h-auto object-contain" />
               </div>
               <div className="flex justify-end gap-2 px-5 py-3 border-t border-slate-100">

@@ -9,20 +9,6 @@ import { D, type Desimal } from "@/lib/uang";
 import { GalatIsiTerlaluTinggi, KanvasCetak, KERTAS, gambarTabel, formatRupiah, formatTanggalPendek, type BarisTabel, type Perekam, type SelTabel } from "@/lib/cetak";
 import { desimalDokumen } from "@/lib/cetak/format";
 
-/*
- * Laporan keuangan satu proyek dalam PDF (D5 §6.4, §6.5; D3 §3.9), padanan pdf_finance.py HKA. Server saja.
- * - dataLaporanKeuanganProyek menyusun angka dari fungsi yang sama dengan halaman /proyek/[id]/keuangan
- *   (ringkasanKeuanganProyek dan rincianRealisasi), jadi PDF tidak pernah berbeda dari layar. Bagian bagi hasil dan
- *   pembayaran ke mitra hanya dimuat untuk pemegang bagi-hasil.lihat; tanpa hak itu baris bagi laba di biaya ikut
- *   dibuang (rincianRealisasi denganBagiHasil false) dan jumlahnya hanya tampil sebagai keterangan. Dokumen pendapatan
- *   disaring hak lihat per jenis, sama dengan tab Pendapatan.
- * - buatPdfLaporanKeuanganProyek hanya menggambar (A4, Carlito, tanpa kop dan tanpa tanda tangan, angka gaya titik).
- * - simpanLaporanKeuanganProyek menyimpan PDF ke jenis lampiran laporan-keuangan-proyek; aksi server di
- *   src/lib/aksi/laporanKeuanganProyek.ts memanggilnya sesudah wajibHakAksi. Berkas itu dibaca setiap pemegang
- *   anggaran-proyek.lihat, jadi isinya selalu versi lampiran (dataLaporanKeuanganLampiran, perbaikan tinjauan P45 T2):
- *   tanpa bagian bagi hasil, tanpa pembayaran ke mitra, tanpa baris bagi laba, dan pendapatan hanya sebagai total.
- */
-
 type Klien = PrismaClient | Prisma.TransactionClient;
 
 export type BarisPendapatanLaporan = { jenis: string; nomor: string; status: string; tanggal: Date; nilai: Desimal };
@@ -36,32 +22,22 @@ export type DataLaporanKeuanganProyek = {
   ringkasan: RingkasanKeuangan;
   pendapatan: BarisPendapatanLaporan[];
   biaya: {
-    /** urut tanggal naik, tanpa baris akun Bagi Hasil Mitra Proyek */
     baris: BarisBiayaLaporan[];
-    /** baris jurnal lebih banyak dari batas; tabel hanya memuat baris terbaru */
     terpotong: boolean;
     batas: number;
-    /** Σ baris tabel */
     total: Desimal;
-    /** biaya aktual dikurangi talangan mitra yang disetujui */
     dibayarPerusahaan: Desimal;
-    /** Σ talangan mitra yang disetujui (modal yang dikembalikan) */
     ditalangiMitra: Desimal;
-    /** Σ bagi laba mitra yang disembunyikan karena pembaca tanpa bagi-hasil.lihat; null bila pembaca memegangnya */
     bagiLabaTersembunyi: Desimal | null;
   };
-  /** null bila pembaca tidak memegang bagi-hasil.lihat (D5 §9.1 B20) */
   bagiHasil: BagiHasilProyek | null;
-  /** pembayaran ke mitra yang disetujui, urut tanggal naik; kosong tanpa bagi-hasil.lihat dan pembayaran-mitra.lihat */
   pembayaranMitra: PembayaranMitraLaporan[];
-  /** true = versi lampiran berkas (hak minimum pembaca lampiran): pendapatan hanya total, tanpa daftar dokumen */
   versiLampiran: boolean;
 };
 
 const NOL = D(0);
 const LABEL_PERSETUJUAN: Record<string, string> = { DRAFT: "Draf", MENUNGGU: "Menunggu", DISETUJUI: "Disetujui", DITOLAK: "Ditolak" };
 
-/** Data laporan; null bila proyek tidak ada. Tidak memeriksa anggaran-proyek.lihat: rute dan aksi memeriksanya lebih dulu. */
 export async function dataLaporanKeuanganProyek(klien: Klien, proyekId: string, pengguna: PenggunaSesi): Promise<DataLaporanKeuanganProyek | null> {
   const boleh = (h: Parameters<typeof punyaHak>[1]) => punyaHak(pengguna, h);
   const lihatBagi = boleh("bagi-hasil.lihat");
@@ -69,7 +45,6 @@ export async function dataLaporanKeuanganProyek(klien: Klien, proyekId: string, 
   if (!kp) return null;
   const { proyek, ringkasan } = kp;
 
-  // 2. Pendapatan: jenis dan urutan sama dengan tab Pendapatan
   const pendapatan: BarisPendapatanLaporan[] = [];
   const urut = [{ tanggal: "desc" as const }, { nomor: "desc" as const }];
   if (boleh("penawaran.lihat"))
@@ -91,7 +66,6 @@ export async function dataLaporanKeuanganProyek(klien: Klien, proyekId: string, 
         nilai: D(d.jumlah),
       });
 
-  // 4. Biaya aktual: rincian yang sama dengan tab Biaya, baris bagi laba tidak termasuk biaya aktual
   const rinci = await rincianRealisasi(klien, proyekId, { denganBagiHasil: lihatBagi });
   const barisBiaya = rinci.baris.filter((b) => !b.bagiHasil);
   const talangan = barisBiaya.length
@@ -106,7 +80,6 @@ export async function dataLaporanKeuanganProyek(klien: Klien, proyekId: string, 
     return { tanggal: b.tanggal, nomorJurnal: b.nomorJurnal, kategori: b.kategori, uraian: `${b.keterangan ?? b.akun.nama}${v ? ` (${v})` : ""}`, didanaiOleh: b.didanaiOleh, jumlah: b.jumlah };
   });
 
-  // 6. Pembayaran ke mitra: hanya yang disetujui (muatBagiHasil), urut tanggal naik
   const bh = kp.bagiHasil;
   const namaMitra = new Map((bh?.mitra ?? []).map((m) => [m.id, m.nama]));
   const pembayaranMitra: PembayaranMitraLaporan[] =
@@ -137,28 +110,17 @@ export async function dataLaporanKeuanganProyek(klien: Klien, proyekId: string, 
   };
 }
 
-/**
- * Data laporan untuk berkas lampiran laporan-keuangan-proyek (perbaikan tinjauan P45 T2): disusun untuk pengguna
- * sintetis yang hanya memegang hak lihat registri lampiran itu (anggaran-proyek.lihat), jadi tidak memuat bagi hasil,
- * pembayaran ke mitra, baris bagi laba, maupun daftar dokumen pendapatan, apa pun hak penyimpannya.
- */
 export async function dataLaporanKeuanganLampiran(klien: Klien, proyekId: string, pengguna: PenggunaSesi): Promise<DataLaporanKeuanganProyek | null> {
   const pembaca: PenggunaSesi = { ...pengguna, hak: [JENIS_LAMPIRAN["laporan-keuangan-proyek"].hakLihat] };
   const d = await dataLaporanKeuanganProyek(klien, proyekId, pembaca);
   return d ? { ...d, pendapatan: [], versiLampiran: true } : null;
 }
 
-/**
- * Nama berkas `Laporan-Keuangan-{kode}-{nama}.pdf` (D5 §6.4 butir 6, aturan HKA): dari nama proyek hanya huruf, angka,
- * spasi, `-`, `_`, dipangkas, spasi menjadi `-`, paling panjang 60 karakter, kosong menjadi `proyek`.
- */
 export function namaBerkasLaporanKeuangan(p: { kode: string; nama: string }): string {
   const nama = [...p.nama.normalize("NFC").replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/\s+/g, "-")].slice(0, 60).join("") || "proyek";
   const kode = p.kode.normalize("NFC").replace(/[^\p{L}\p{N}_-]/gu, "-") || "proyek";
   return `Laporan-Keuangan-${kode}-${nama}.pdf`;
 }
-
-// ---------- Gambar ----------
 
 const HITAM = "#111111";
 const TEKS = "#18181B";
@@ -182,7 +144,6 @@ const TEKS_URUTAN_PEMBAGIAN =
 
 const teksPersen = (v: Desimal | null) => (v === null ? "-" : `${Number(v.toString()).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`);
 
-/** Semua nilai uang laporan, untuk satu jumlah desimal per dokumen (pola desimalDokumen D3 §3.4). */
 function nilaiUang(d: DataLaporanKeuanganProyek): Desimal[] {
   const r = d.ringkasan;
   const bh = d.bagiHasil;
@@ -197,7 +158,6 @@ function nilaiUang(d: DataLaporanKeuanganProyek): Desimal[] {
   ];
 }
 
-/** PDF laporan keuangan proyek (D5 §6.5). Galat GalatIsiTerlaluTinggi diteruskan ke pemanggil. */
 export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek, opsi: { perekam?: Perekam } = {}): Promise<Uint8Array> {
   const { proyek, ringkasan: r } = d;
   const k = new KanvasCetak({ judul: `Laporan keuangan ${proyek.nama}`, subjek: `Laporan Keuangan Proyek ${proyek.kode}`, penulis: proyek.perusahaan.nama, perekam: opsi.perekam });
@@ -224,7 +184,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
     k.pastikanRuang(k.ukur(isi, o).tinggi, { ketat: true });
     k.teks(isi, o);
   };
-  /** Judul bagian 11 pt dengan jarak 7 mm di atasnya; `ruang` = tinggi yang harus muat bersama judul (mm). */
   const judulBagian = (teks: string, ruang = 16) => {
     if (!k.halamanKosong()) jarak(mm(7));
     k.pastikanRuang(mm(ruang));
@@ -247,7 +206,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
       ...(total ? { barisTotal: TOTAL } : {}),
     });
   };
-  /** Kunci-nilai tanpa garis; `kolom` dalam mm, baris berisi pasangan [label, nilai, tebal]. */
   const kunciNilai = (kolomMm: number[], baris: ([string, string, boolean] | null)[][]) => {
     const jumlah = kolomMm.reduce((a, b) => a + b, 0);
     gambarTabel(k, {
@@ -263,7 +221,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
   };
   const kosong = (teks: string) => paragraf(teks, { warna: ABU, font: "I" });
 
-  // 1. Kepala
   k.teks("LAPORAN KEUANGAN PROYEK", { x: x0, lebar: W, ukuran: 8, font: "B", warna: ABU, jarakHuruf: 0.8 });
   jarak(mm(1));
   k.teks(proyek.nama, { x: x0, lebar: W, ukuran: 16, font: "B", warna: HITAM });
@@ -277,7 +234,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
     k.teks("Versi lampiran berkas: tanpa rincian dokumen pendapatan dan tanpa bagian bagi hasil. Versi lengkap tersedia lewat Unduh PDF bagi pemegang haknya.", { x: x0, lebar: W, ukuran: 8, font: "I", warna: AMBER });
   }
 
-  // 1. Ringkasan
   judulBagian("1. Ringkasan");
   const piutangNegatif = r.piutang.lt(0);
   kunciNilai(
@@ -291,7 +247,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
     ],
   );
 
-  // 2. Pendapatan
   judulBagian("2. Pendapatan");
   if (d.versiLampiran)
     paragraf(`Rincian dokumen pendapatan tidak dimuat di versi lampiran. ${LABEL_PENDAPATAN[r.sumberPendapatan]} ${rp(r.pendapatanRencana)}, ditagih ${rp(r.ditagih)}, diterima ${rp(r.diterima)}.`, { warna: ABU });
@@ -303,7 +258,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
       d.pendapatan.map((p) => ({ sel: [sel(`${p.jenis} ${p.nomor}`), sel(p.status, { warna: ABU }), sel(formatTanggalPendek(p.tanggal)), uang(p.nilai)] })),
     );
 
-  // 3. Anggaran vs aktual
   judulBagian("3. Anggaran vs aktual");
   if (r.kategori.length === 0) kosong("Belum ada anggaran maupun biaya.");
   else {
@@ -321,10 +275,8 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
     );
   }
 
-  // 4. Biaya aktual dan pembayar
   judulBagian("4. Biaya aktual dan pembayar");
   const b = d.biaya;
-  // tinjauan P45 R1: jumlah baris yang benar-benar tercetak, karena baris bagi laba di dalam batas sudah dibuang
   if (b.terpotong)
     paragraf(`Menampilkan ${b.baris.length.toLocaleString("id-ID")} baris biaya terbaru. Baris yang lebih lama tidak tercetak, tetapi tetap dihitung di biaya aktual ${rp(r.aktual)}.`, { warna: AMBER });
   if (b.terpotong) jarak(mm(1.5));
@@ -346,10 +298,8 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
     paragraf(`Total beban di LPJ termasuk bagi laba mitra ${rp(b.bagiLabaTersembunyi)}. Rincian per mitra hanya terlihat oleh pemegang hak bagi hasil.`, { warna: ABU });
   }
 
-  // 5. Penyelesaian dan bagi hasil (hanya bagi-hasil.lihat)
   const bh = d.bagiHasil;
   if (bh) {
-    // padanan CondPageBreak(95 mm) HKA: bagian penyelesaian tidak dimulai di dasar halaman
     judulBagian("5. Penyelesaian dan bagi hasil", 95);
     const ps = bh.penyelesaian;
     kunciNilai(
@@ -394,7 +344,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
       paragraf(`Catatan: ${p}`, { warna: AMBER });
     }
 
-    // 6. Pembayaran ke mitra
     if (d.pembayaranMitra.length > 0) {
       judulBagian("6. Pembayaran ke mitra");
       const total = d.pembayaranMitra.reduce((t, p) => t.plus(p.jumlah), NOL);
@@ -413,16 +362,6 @@ export async function buatPdfLaporanKeuanganProyek(d: DataLaporanKeuanganProyek,
   return k.selesai();
 }
 
-// ---------- Simpan ke berkas ----------
-
-/**
- * Simpan laporan sebagai lampiran `laporan-keuangan-proyek` proyek itu (D5 §6.2 baris simpanLaporanKeuanganKeBerkas):
- * hak lihat diperiksa di sini, hak unggah dan pembatasan folder diperiksa simpanBerkas (anggaran-proyek.ubah atau
- * berkas.buat). Berkas bertag DOKUMEN; perusahaan, proyek, dan folder KEUANGAN diturunkan dari registri. Log UNGGAH
- * (simpanBerkas) dan CETAK (meta disimpanKeBerkas, berkasId) ditulis dalam satu transaksi. Galat yang aman
- * ditampilkan dilempar sebagai Error biasa.
- */
-/** `opsiUji.perekam` hanya untuk uji: merekam teks PDF yang disimpan. */
 export async function simpanLaporanKeuanganProyek(klien: PrismaClient, pengguna: PenggunaSesi, proyekId: string, opsiUji: { perekam?: Perekam } = {}): Promise<MetaBerkas> {
   pastikanHak(pengguna, "anggaran-proyek.lihat");
   const data = await dataLaporanKeuanganLampiran(klien, String(proyekId ?? ""), pengguna);
@@ -431,7 +370,6 @@ export async function simpanLaporanKeuanganProyek(klien: PrismaClient, pengguna:
   try {
     isi = await buatPdfLaporanKeuanganProyek(data, { perekam: opsiUji.perekam });
   } catch (e) {
-    // GalatIsiTerlaluTinggi berpesan aman; galat lain hanya dicatat
     if (e instanceof GalatIsiTerlaluTinggi) throw new Error(e.message);
     console.error("[cetak] laporan keuangan proyek", e);
     throw new Error("PDF gagal dibuat. Coba lagi atau hubungi admin.");

@@ -1,7 +1,6 @@
 export const BATAS_UKURAN_FOTO = 1_000_000;
 export const MAKS_FOTO_PER_KIRIM = 3;
 
-/** Jenis berkas dibaca dari magic bytes, bukan dari file.type yang bisa dipalsukan klien. */
 function tipeGambar(isi: Uint8Array): string | null {
   const awal = (mulai: number, teks: string) => [...teks].every((c, i) => isi[mulai + i] === c.charCodeAt(0));
   if (isi.length >= 3 && isi[0] === 0xff && isi[1] === 0xd8 && isi[2] === 0xff) return "image/jpeg";
@@ -10,7 +9,6 @@ function tipeGambar(isi: Uint8Array): string | null {
   return null;
 }
 
-/** Membaca foto dari input file multiple; entri kosong yang dikirim browser saat input kosong diabaikan. */
 export async function bacaFotoDariFormulir(
   dataFormulir: FormData,
   nama: string,
@@ -26,7 +24,6 @@ export async function bacaFotoDariFormulir(
   const hasil = [];
   for (const b of berkas) {
     if (b.size > BATAS_UKURAN_FOTO) throw new Error(`Ukuran foto maksimal ${Math.round(BATAS_UKURAN_FOTO / 1000)} KB (${b.name || "foto"} ${Math.round(b.size / 1000)} KB)`);
-    // Uint8Array<ArrayBuffer>, bukan Buffer: kolom Bytes Prisma 7 menolak Buffer<ArrayBufferLike>
     const isi = new Uint8Array(await b.arrayBuffer());
     const tipe = tipeGambar(isi);
     if (!tipe) throw new Error(`Format ${b.name || "foto"} tidak didukung (hanya JPEG, PNG, WebP)`);

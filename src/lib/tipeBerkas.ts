@@ -1,10 +1,3 @@
-/*
- * Jenis berkas yang diterima, nama tampil, dan kepala Content-Disposition (D7 §3.3.2, §3.3.3, §3.3.10).
- * Murni (tanpa basis data), jadi boleh dipakai komponen klien. Tipe selalu ditentukan dari magic bytes yang
- * harus cocok dengan keluarga ekstensinya; File.type dari klien tidak pernah dipercaya.
- */
-
-/** Keluarga tampilan berkas (ikon di halaman Berkas). */
 export type KeluargaBerkas = "gambar" | "pdf" | "lembar" | "video" | "arsip" | "lain";
 
 export type HasilDeteksiTipe =
@@ -30,7 +23,6 @@ const MEREK_HEIC = ["heic", "heix", "hevc", "hevx", "mif1", "msf1", "heif"];
 const HEIC = (isi: Uint8Array) => FTYP(isi) && MEREK_HEIC.some((m) => teksPada(isi, m, 8));
 const PSD = (isi: Uint8Array) => teksPada(isi, "8BPS");
 
-/** Teks: tanpa byte 00 di 8 KB pertama dan seluruh isi UTF-8 sah. */
 function TEKS(isi: Uint8Array): boolean {
   if (isi.subarray(0, 8192).includes(0)) return false;
   try {
@@ -66,20 +58,16 @@ const ATURAN: Record<string, AturanTipe> = {
   csv: { tipeMime: "text/csv; charset=utf-8", keluarga: "lembar", inline: false, cocok: TEKS },
 };
 
-/** Ekstensi yang diterima (untuk atribut accept di klien; server tetap memeriksa isi). */
 export const EKSTENSI_DITERIMA: readonly string[] = Object.keys(ATURAN);
 
-/** Isi yang selalu ditolak apa pun ekstensinya: program Windows (MZ), ELF, dan skrip (#!). */
 const isiBerbahaya = (isi: Uint8Array) => teksPada(isi, "MZ") || awalan(isi, [0x7f, 0x45, 0x4c, 0x46]) || teksPada(isi, "#!");
 
-/** Ekstensi huruf kecil dari nama asli, atau "" bila tidak ada. */
 export function ekstensiNama(nama: string): string {
   const dasar = nama.split(/[\\/]/).pop() ?? "";
   const titik = dasar.lastIndexOf(".");
   return titik > 0 && titik < dasar.length - 1 ? dasar.slice(titik + 1).toLowerCase() : "";
 }
 
-/** Deteksi tipe dari magic bytes (D7 §3.3.2). Ekstensi di luar tabel, isi yang tidak cocok, dan nama tanpa ekstensi ditolak. */
 export function deteksiTipe(isi: Uint8Array, namaAsli: string): HasilDeteksiTipe {
   const ekstensi = ekstensiNama(namaAsli);
   if (!ekstensi) return { ok: false, galat: "Berkas wajib punya ekstensi (mis. .pdf, .jpg)" };
@@ -89,23 +77,17 @@ export function deteksiTipe(isi: Uint8Array, namaAsli: string): HasilDeteksiTipe
   return { ok: true, ekstensi, tipeMime: aturan.tipeMime, keluarga: aturan.keluarga, inline: aturan.inline };
 }
 
-/** Keluarga tampilan dari tipeMime tersimpan. */
 export function keluargaDariMime(tipeMime: string): KeluargaBerkas {
   for (const a of Object.values(ATURAN)) if (a.tipeMime === tipeMime) return a.keluarga;
   return "lain";
 }
 
-/** Benar bila berkas bertipe ini disajikan inline (gambar raster dan PDF). */
 export function disajikanInline(tipeMime: string): boolean {
   return Object.values(ATURAN).some((a) => a.tipeMime === tipeMime && a.inline);
 }
 
 export const PANJANG_NAMA_BERKAS = 200;
 
-/**
- * Potong teks paling banyak `batas` unit UTF-16 tanpa membelah pasangan surrogate (emoji di batas ikut dibuang
- * utuh), lalu ganti surrogate tunggal yang mungkin sudah ada dengan U+FFFD supaya hasilnya selalu UTF-16 sah.
- */
 export function potongAman(teks: string, batas: number): string {
   let hasil = "";
   for (const c of teks) {
@@ -115,18 +97,10 @@ export function potongAman(teks: string, batas: number): string {
   return utf16Sah(hasil);
 }
 
-/** Surrogate tunggal diganti U+FFFD (pengganti String.prototype.toWellFormed yang belum ada di lib ES2017). */
 export function utf16Sah(teks: string): string {
   return teks.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "\ufffd");
 }
 
-/**
- * Nama tampil yang aman (D7 §3.3.3): NFC, tanpa karakter kendali dan / \ : * ? " < > |, spasi rapi, tanpa titik/spasi
- * di tepi, ekstensi hasil deteksi selalu di akhir (tidak ganda), total paling panjang 200 karakter.
- * Tambahan dari D7: karakter format Unicode (Cf: pengatur arah teks seperti U+202E, lebar nol, BOM), kendali C1, dan
- * pemisah baris/paragraf U+2028/U+2029 ikut dibuang supaya nama tidak bisa menyamarkan ekstensinya di tampilan.
- * Pemotongan per code point, jadi emoji di batas tidak terbelah.
- */
 export function bersihkanNamaBerkas(nama: string, ekstensi: string): string {
   const ext = ekstensi.toLowerCase();
   let dasar = utf16Sah(nama)
@@ -141,11 +115,8 @@ export function bersihkanNamaBerkas(nama: string, ekstensi: string): string {
   return `${dasar || "berkas"}.${ext}`;
 }
 
-/** Kepala Content-Disposition RFC 5987: filename ASCII aman dan filename* UTF-8. */
 export function kepalaDisposisi(jenis: "inline" | "attachment", nama: string): string {
   const amanAscii = nama.replace(/[^\x20-\x7e]|["\\]/g, "_");
-  // encodeURIComponent membiarkan ' ( ) * ! yang bukan attr-char RFC 5987, jadi ikut disandikan. Surrogate tunggal
-  // diganti dulu karena encodeURIComponent melemparnya sebagai URIError.
   const tersandi = encodeURIComponent(utf16Sah(nama)).replace(/['()*!]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
   return `${jenis}; filename="${amanAscii}"; filename*=UTF-8''${tersandi}`;
 }

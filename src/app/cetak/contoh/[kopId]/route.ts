@@ -10,20 +10,12 @@ import { DATA_CONTOH, KWITANSI_CONTOH, type NamaContoh } from "@/lib/cetak/conto
 import type { DokumenCetakPenjualan, JenisCetakPenjualan, TampilanEventCetak } from "@/lib/cetak/tipe";
 import type { JenisDokumenCetak, TataLetakCetak } from "@/prisma-klien/enums";
 
-/*
- * Pratinjau template satu kop dengan data contoh (D3 §6.3 butir 2), dibuka dari halaman Kop & Template. Hak
- * pengaturan.tulis. Data contoh D'Pro dan HKA (src/lib/cetak/contoh.ts) diberi perusahaan dan kop milik kop ini, lalu
- * dirender penyaji yang sama dengan dokumen nyata, berstempel CONTOH. Identitas yang tercetak berasal dari kop dan
- * perusahaannya. Tanda tangan hanya bila kop punya gambarnya dan pengguna memegang tanda-tangan-cetak.buat. Tanpa log.
- */
-
 export const runtime = "nodejs";
 
 const teks = (status: number, pesan: string) => new Response(pesan, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } });
 
 const JENIS_CETAK = Object.fromEntries(Object.entries(JENIS_DOKUMEN_CETAK).map(([j, d]) => [d, j])) as Record<JenisDokumenCetak, JenisCetakPenjualan>;
 
-/** Data contoh yang paling cocok untuk jenis dan tata letak terpilih. */
 function namaContoh(jenis: JenisDokumenCetak, tataLetak: TataLetakCetak, gaya: string | null, tampilan: TampilanEventCetak | null): NamaContoh {
   if (jenis === "PENAWARAN") return "proposalDpro";
   if (jenis === "KWITANSI" || jenis === "KWITANSI_DP") {
@@ -48,7 +40,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ kopI
   try {
     const opsi = bacaOpsiCetak(url.searchParams);
     const kop = await db.kopSurat.findUnique({ where: { id: kopId } });
-    // kop perusahaan yang tidak boleh diakses dijawab sama dengan kop yang tidak ada (temuan tinjau T1 no. 1)
     if (!kop || kop.dihapusPada || !(await bolehAksesPerusahaan(kop.perusahaanId, pengguna))) return teks(404, "Kop surat tidak ditemukan");
     const jenisCetak = JENIS_CETAK[jenisDok];
     const pilihan = await pilihKopDanTemplate(

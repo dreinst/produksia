@@ -49,13 +49,6 @@ import { bacaRencanaTermin, brutoRencana, dataButirTermin, kunciButirTermin, pas
 import { alokasiNomorCetak, bacaFormatNomor, bacaNomorCetakManual, setelNomorTerakhir, simpanNomorCetak, type JenisNomorCetak } from "@/lib/nomorCetak";
 import type { StatusKomersial } from "@/prisma-klien/enums";
 
-/*
- * Aksi dokumen penjualan sesudah simpan (D2 §6.2, P25): ubah penawaran draf, status komersial, tampilan cetak semua
- * dokumen, rencana termin, tagihan termin, pengaturan dokumen, dan format nomor cetak. Pembantu murni ada di
- * dokumenPenjualan.ts, rencanaTermin.ts, dan nomorCetak.ts. Tidak ada aksi di sini yang membuat atau mengubah jurnal.
- * Log memakai catatLogPenjualan (modul "penjualan"). Simpan PDF (simpanPdfDokumen) milik P31/P45.
- */
-
 const LABEL_STATUS_KOMERSIAL: Record<StatusKomersial, string> = {
   DRAF: "Draf",
   TERKIRIM: "Terkirim",
@@ -65,7 +58,6 @@ const LABEL_STATUS_KOMERSIAL: Record<StatusKomersial, string> = {
 };
 const STATUS_KOMERSIAL = Object.keys(LABEL_STATUS_KOMERSIAL) as StatusKomersial[];
 
-/** Hak ubah per jenis dokumen (D2 §3.12). Jenis yang tidak dikenal ditolak sebelum hak diperiksa. */
 const HAK_UBAH: Record<JenisDokumenPenjualan, Hak> = {
   penawaran: "penawaran.ubah",
   pesanan: "pesanan.ubah",
@@ -74,7 +66,6 @@ const HAK_UBAH: Record<JenisDokumenPenjualan, Hak> = {
   uangMuka: "uang-muka.ubah",
 };
 
-/** Jenis nomor cetak untuk kolom nomorCetak dokumen (pesanan tidak punya nomor cetak). */
 const JENIS_NOMOR: Partial<Record<JenisDokumenPenjualan, JenisNomorCetak>> = {
   penawaran: "penawaran",
   faktur: "faktur",
@@ -95,10 +86,6 @@ function hakUbah(jenis: string): Hak {
   return HAK_UBAH[jenis];
 }
 
-/**
- * Sesi diperiksa lebih dulu, baru jenis dan hak (tinjauan P25 R3), supaya pemanggil tanpa sesi selalu mendapat
- * penolakan sesi, bukan pesan validasi jenis.
- */
 async function wajibHakJenisAksi(hak: (jenis: string) => Hak, jenis: string): Promise<PenggunaSesi> {
   const pengguna = await wajibMasukAksi();
   pastikanHak(pengguna, hak(jenis));
@@ -109,14 +96,6 @@ function segarkan(...jalur: string[]) {
   for (const j of jalur) revalidatePath(j);
 }
 
-// ---------- Ubah penawaran draf ----------
-
-/**
- * Mengubah penawaran yang belum dikonversi (D2 §3.11): semua isian buatPenawaran dengan aturan yang sama. Perusahaan
- * tidak bisa diganti. Kunci teks yang tidak ada di formulir memakai nilai tersimpan; nomor cetak hanya berubah bila
- * diisi nomor manual baru; baris dan rencana termin diganti seluruhnya dan rencana diselesaikan ulang terhadap total
- * baru (KONTRAK-TAMBAHAN P23/P25).
- */
 export async function ubahPenawaran(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penawaran.ubah");
   const lama = await pastikanTerakses(await db.penawaranPenjualan.findUnique({ where: { id } }), "Penawaran tidak ditemukan");
@@ -124,11 +103,9 @@ export async function ubahPenawaran(id: string, dataFormulir: FormData) {
   const perusahaanId = lama.perusahaanId;
   const isianPerusahaan = rapikanTeks(dataFormulir.get("perusahaanId"));
   if (isianPerusahaan && isianPerusahaan !== perusahaanId) throw new Error("Perusahaan penawaran tidak bisa diganti");
-  // perusahaan arsip ditolak seperti perusahaanDokumenBaru di buat (tinjauan P25 R5)
   const perusahaan = await db.perusahaan.findUnique({ where: { id: perusahaanId }, select: { nama: true, aktif: true } });
   if (perusahaan && !perusahaan.aktif) throw new Error(`Perusahaan ${perusahaan.nama} sudah diarsipkan; penawarannya tidak bisa diubah`);
 
-  // urutan pemeriksaan sama dengan buatPenawaran: pelanggan, baris, hak nego, barang, proyek
   const pelangganId = rapikanTeks(dataFormulir.get("pelangganId")) ?? "";
   if (!pelangganId) throw new Error("Pelanggan wajib dipilih");
   const mode = bacaModeDokumen(dataFormulir.get("mode"));
@@ -136,7 +113,6 @@ export async function ubahPenawaran(id: string, dataFormulir: FormData) {
   await periksaHakBarisBebas(db, pengguna, daftarBaris);
   const berbarang = barisBerbarang(daftarBaris);
   await periksaHargaNego(db, pengguna, berbarang);
-  // baris lama boleh tetap memakai barang yang kini nonaktif atau titipan; barang baru tidak (tinjauan akhir no. 3)
   const barangLama = await db.barisPenawaranPenjualan.findMany({ where: { penawaranId: id }, select: { barangId: true } });
   await pastikanBarangBolehDijual(db, berbarang.map((l) => l.barangId), barangLama.map((b) => b.barangId));
   await pastikanBarangMilik(db, berbarang.map((l) => l.barangId), perusahaanId);
@@ -155,17 +131,14 @@ export async function ubahPenawaran(id: string, dataFormulir: FormData) {
 
   const teks = bacaTeksDokumen(dataFormulir, KOLOM_TEKS_PENAWARAN, { warisan: lama });
   const nilaiAddOn = dataFormulir.has("nilaiAddOn") ? bacaNilaiAddOn(dataFormulir.get("nilaiAddOn")) : lama.nilaiAddOn;
-  // berlaku sampai yang tidak diubah boleh sudah lewat; tanggal baru tidak boleh sebelum hari ini (aturan buat)
   let berlakuSampai = lama.berlakuSampai;
   if (dataFormulir.has("berlakuSampai")) {
     const t = bacaBerlakuSampai(dataFormulir.get("berlakuSampai"), { saatBuat: false });
     const sama = (t ? tanggalIso(t) : null) === (lama.berlakuSampai ? tanggalIso(lama.berlakuSampai) : null);
     berlakuSampai = sama ? lama.berlakuSampai : bacaBerlakuSampai(dataFormulir.get("berlakuSampai"), { saatBuat: true });
   }
-  // lead: kunci leadId yang ada di formulir mengganti tautan (kosong = lepas); lead baru diperiksa seperti saat buat
   const leadId = dataFormulir.has("leadId") ? rapikanTeks(dataFormulir.get("leadId")) : lama.leadId;
   if (leadId && leadId !== lama.leadId) pastikanHak(pengguna, "lead.lihat");
-  // nomor cetak: otomatis tetap; nomor manual baru boleh mengganti (unik per perusahaan, kecuali dokumen ini)
   const isianNomor = rapikanTeks(dataFormulir.get("nomorCetak"));
   const nomorBaru = isianNomor && isianNomor !== lama.nomorCetak ? await bacaNomorCetakManual(db, { jenis: "penawaran", perusahaanId, isian: isianNomor, kecualiId: id }) : null;
   const nomorCetak = nomorBaru ?? lama.nomorCetak;
@@ -174,7 +147,6 @@ export async function ubahPenawaran(id: string, dataFormulir: FormData) {
     if (leadId && leadId !== lama.leadId) await pastikanLeadUntukPenawaran(tx, leadId, perusahaanId);
     const kopSuratId = dataFormulir.has("kopSuratId") ? await pastikanKopSuratDokumen(tx, bacaKopSuratId(dataFormulir), perusahaanId) : lama.kopSuratId;
     const baris = adaBarisBebas(daftarBaris) ? isiBarangLainLain(daftarBaris, await pastikanBarangLainLain(tx)) : (daftarBaris as (BarisDokumen & { barangId: string })[]);
-    // bersyarat status DRAF: konversi yang berjalan bersamaan menang atau kalah utuh (klaimnya juga bersyarat)
     const { count } = await (nomorBaru ? simpanNomorCetak(nomorBaru, () => tulis()) : tulis());
     async function tulis() {
       return tx.penawaranPenjualan.updateMany({
@@ -219,9 +191,6 @@ export async function ubahPenawaran(id: string, dataFormulir: FormData) {
   segarkan(JALUR.penawaran, `${JALUR.penawaran}/${id}`);
 }
 
-// ---------- Status komersial penawaran ----------
-
-/** Status komersial penawaran (D2 §3.10). Penawaran yang sudah dikonversi terkunci di Diterima. */
 export async function ubahStatusPenawaran(id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penawaran.ubah");
   const ke = rapikanTeks(dataFormulir.get("statusKomersial"));
@@ -229,7 +198,6 @@ export async function ubahStatusPenawaran(id: string, dataFormulir: FormData) {
   const statusKe = ke as StatusKomersial;
 
   await db.$transaction(async (tx) => {
-    // kunci baris penawaran supaya bergiliran dengan konversi dan ubah status lain
     await tx.$queryRaw`SELECT 1 FROM "PenawaranPenjualan" WHERE "id" = ${id} FOR UPDATE`;
     const p = await pastikanTerakses(await tx.penawaranPenjualan.findUnique({ where: { id }, select: { nomor: true, status: true, statusKomersial: true, perusahaanId: true } }), "Penawaran tidak ditemukan");
     if (p.status === "DIKONVERSI" && statusKe !== "DITERIMA") throw new Error("Penawaran sudah menjadi pesanan; statusnya tetap Diterima");
@@ -247,8 +215,6 @@ export async function ubahStatusPenawaran(id: string, dataFormulir: FormData) {
   });
   segarkan(JALUR.penawaran, `${JALUR.penawaran}/${id}`);
 }
-
-// ---------- Ubah tampilan ----------
 
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 type DokumenTampilan = { id: string; nomor: string; perusahaanId: string; nomorCetak?: string | null; statusPersetujuan?: string } & Record<string, unknown>;
@@ -268,17 +234,10 @@ async function bacaDokumenTampilan(tx: typeof db | Tx, jenis: JenisDokumenPenjua
   }
 }
 
-/**
- * Mengubah kolom tampilan dokumen (daftar putih KOLOM_TAMPILAN, D2 §3.11) dan teks baris. Kunci di luar daftar putih
- * diabaikan, jadi nilai uang tidak pernah tertulis. Nomor cetak manual unik per perusahaan; nomor cetak faktur yang
- * sudah disetujui hanya untuk pemegang faktur.setujui. Faktur dikunci seperti persetujuan supaya tidak berlomba
- * dengan posting nomor cetak.
- */
 export async function ubahTampilanDokumen(jenis: JenisDokumenPenjualan, id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakJenisAksi(hakUbah, jenis);
   const { kolom, data } = bacaIsianTampilan(jenis, dataFormulir);
   const barisIsian = jenis === "penawaran" || jenis === "pesanan" || jenis === "faktur" ? bacaBarisTampilan(dataFormulir) : [];
-  // dokumen perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
   const awal = await pastikanTerakses(await bacaDokumenTampilan(db, jenis, id), `${LABEL_DOKUMEN_PENJUALAN[jenis]} tidak ditemukan`);
   const jenisNomor = JENIS_NOMOR[jenis];
   if (kolom.includes("nomorCetak") && jenisNomor && data.nomorCetak !== null && data.nomorCetak !== awal.nomorCetak) {
@@ -287,8 +246,6 @@ export async function ubahTampilanDokumen(jenis: JenisDokumenPenjualan, id: stri
 
   await db.$transaction(async (tx) => {
     if (jenis === "faktur") await BERKAS.faktur.kunci(tx, id);
-    // baris pesanan dikunci urut id sebelum kepala dan barisnya ditulis, urutan yang sama dengan faktur dan surat jalan,
-    // jadi urutan isian formulir (atau `urutan` yang ditukar) tidak bisa membuat deadlock (tinjauan perbaikan P27 R2)
     if (jenis === "pesanan" && barisIsian.length) await kunciBarisPesananPenjualan(tx, id, barisIsian.map((b) => b.id));
     const lama = await bacaDokumenTampilan(tx, jenis, id);
     if (!lama) throw new Error(`${LABEL_DOKUMEN_PENJUALAN[jenis]} tidak ditemukan`);
@@ -296,7 +253,6 @@ export async function ubahTampilanDokumen(jenis: JenisDokumenPenjualan, id: stri
     if (jenis === "faktur" && berubahNomor && lama.statusPersetujuan === "DISETUJUI" && !punyaHak(pengguna, "faktur.setujui")) {
       throw new Error("Nomor cetak faktur yang sudah disetujui hanya bisa diubah pemegang hak setujui faktur");
     }
-    // aturan jatuh tempo sama dengan buat faktur (tinjauan P25 R4)
     if (jenis === "faktur" && data.jatuhTempo instanceof Date && "tanggal" in lama && lama.tanggal instanceof Date && tanggalIso(data.jatuhTempo) < tanggalIso(lama.tanggal)) {
       throw new Error("Jatuh tempo tidak boleh sebelum tanggal faktur");
     }
@@ -309,8 +265,6 @@ export async function ubahTampilanDokumen(jenis: JenisDokumenPenjualan, id: stri
       const tersimpan = await bacaIdBaris(tx, jenis, id);
       const milik = new Map(tersimpan.map((b) => [b.id, b]));
       for (const b of barisIsian) if (!milik.has(b.id)) throw new Error("Baris tidak ditemukan di dokumen ini");
-      // mengganti nama baris memakai aturan nego yang sama dengan buat (tinjauan P25 S1): nama barang katalog yang
-      // diganti dan baris bebas (JASA-LAIN) butuh harga.nego; nama yang tidak berubah tidak diperiksa
       await periksaHakBarisBebas(tx, pengguna, barisNamaDiganti(barisIsian, milik));
       for (const b of barisIsian) if (Object.keys(b.data).length) await perbaruiBaris(tx, jenis, b.id, b.data);
     }
@@ -351,13 +305,6 @@ function perbaruiBaris(tx: Tx, jenis: JenisDokumenPenjualan, id: string, data: R
   return tx.barisFakturPenjualan.update({ where: { id }, data });
 }
 
-// ---------- Rencana termin ----------
-
-/**
- * Mengganti seluruh rencana termin (D2 §3.8): penawaran selama DRAF; pesanan selama tidak satu butir pun ditagih atau
- * dibayar. Basis = total dokumen. Butir pesanan dikunci FOR UPDATE lebih dulu, jadi pembayaran atau penerbitan tagihan
- * yang berjalan bersamaan menunggu lalu melihat rencana baru.
- */
 export async function ubahRencanaTermin(jenis: "penawaran" | "pesanan", id: string, dataFormulir: FormData) {
   const pengguna = await wajibHakJenisAksi((j) => {
     if (j !== "penawaran" && j !== "pesanan") throw new Error("Rencana termin hanya ada di penawaran dan pesanan");
@@ -400,13 +347,6 @@ export async function ubahRencanaTermin(jenis: "penawaran" | "pesanan", id: stri
   segarkan(JALUR[jenis], `${JALUR[jenis]}/${id}`);
 }
 
-// ---------- Tagihan termin ----------
-
-/**
- * Menerbitkan tagihan termin satu butir pesanan (D2 §6.2): ditagihPada diisi bila kosong, nomor cetak diisi bila kosong
- * (manual atau otomatis "tagihan-termin", ditulis bersyarat nomorCetak null), jatuh tempo diperbarui bila diisi.
- * Terbit ulang tanpa perubahan tidak mengubah apa pun. Tidak ada jurnal.
- */
 export async function terbitkanTagihanTermin(rencanaTerminId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pesanan.ubah");
   const awal = await pastikanTerakses(await db.rencanaTermin.findUnique({ where: { id: rencanaTerminId }, select: { perusahaanId: true, pesananId: true, nomorCetak: true } }), "Termin tidak ditemukan");
@@ -420,8 +360,6 @@ export async function terbitkanTagihanTermin(rencanaTerminId: string, dataFormul
     if (!k) throw new Error("Termin tidak ditemukan");
     const b = k.butir;
     if (!b.pesananId) throw new Error("Tagihan termin diterbitkan dari pesanan");
-    // Butir yang sudah lunas (dibayar sebelum ditagih) tidak diberi tagihan bernomor cetak (tinjauan perbaikan P27 tahap
-    // 2 T4). Tombol terbit tanpa hak lihat bayar tetap tampil, jadi penolakan ini yang menjaga; pesannya sama untuk semua.
     if (!b.ditagihPada && b.pesanan) {
       const bruto = brutoRencana(b.pesanan.rencanaTermin, b.pesanan.ppnPersen).find((x) => x.butir.no === b.no)?.bruto ?? D(0);
       if (bruto.minus(k.dibayar).lte(0)) throw new Error(`Termin ${b.label} sudah lunas; tagihannya tidak perlu diterbitkan`);
@@ -456,10 +394,6 @@ export async function terbitkanTagihanTermin(rencanaTerminId: string, dataFormul
   segarkan(JALUR.pesanan, `${JALUR.pesanan}/${awal.pesananId}`);
 }
 
-/**
- * Membatalkan tagihan termin (D2 §6.2): ditagihPada dan nomorCetak dikosongkan (lubang nomor diterima). Ditolak bila
- * butir sudah dibayar. Pemeriksaan dan penulisan di satu transaksi lewat pastikanBatalTagihanTermin (kunci butir).
- */
 export async function batalkanTagihanTermin(rencanaTerminId: string) {
   const pengguna = await wajibHakAksi("pesanan.ubah");
   await pastikanTerakses(await db.rencanaTermin.findUnique({ where: { id: String(rencanaTerminId ?? "") }, select: { perusahaanId: true } }), "Termin tidak ditemukan");
@@ -482,18 +416,14 @@ export async function batalkanTagihanTermin(rencanaTerminId: string) {
   segarkan(JALUR.pesanan, `${JALUR.pesanan}/${pesananId}`);
 }
 
-// ---------- Pengaturan dokumen dan format nomor ----------
-
 async function bacaPerusahaanIsian(dataFormulir: FormData) {
   const perusahaanId = rapikanTeks(dataFormulir.get("perusahaanId"));
   if (!perusahaanId) throw new Error("Perusahaan wajib dipilih");
   const p = await db.perusahaan.findUnique({ where: { id: perusahaanId }, select: { id: true, kode: true } });
-  // perusahaan yang tidak boleh diakses pengguna diperlakukan sama dengan yang tidak ada (temuan tinjau T1 no. 1)
   if (!p || !(await bolehAksesPerusahaan(p.id))) throw new Error("Perusahaan tidak ditemukan");
   return p;
 }
 
-/** Pengaturan dokumen penjualan per perusahaan (D2 §6.2): syarat pembayaran, tampilan event, seksi, teks penawaran. */
 export async function simpanPengaturanDokumenPenjualan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const p = await bacaPerusahaanIsian(dataFormulir);
@@ -515,11 +445,9 @@ export async function simpanPengaturanDokumenPenjualan(dataFormulir: FormData) {
       perusahaanId: p.id,
     });
   });
-  // Daftar Pilihan menanam editor seksi baris, jadi ikut disegarkan
   segarkan("/pengaturan", "/pengaturan/daftar-pilihan");
 }
 
-/** Isian boolean formulir: nilai terakhir (kotak centang sesudah isian tersembunyi); tidak ada = bawaan. */
 function bacaCentang(dataFormulir: FormData, kunci: string, bawaan: boolean): boolean {
   const semua = dataFormulir.getAll(kunci);
   if (semua.length === 0) return bawaan;
@@ -529,10 +457,6 @@ function bacaCentang(dataFormulir: FormData, kunci: string, bawaan: boolean): bo
   throw new Error(`Isian ${kunci} tidak valid`);
 }
 
-/**
- * Format nomor cetak per perusahaan dan jenis (D2 §3.7). Jenis berkunci deret sama wajib memakai reset yang sama
- * (KONTRAK-TAMBAHAN P28). nomorTerakhir menyetel penghitung periode berjalan, tidak boleh mundur.
- */
 export async function simpanFormatNomor(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   const p = await bacaPerusahaanIsian(dataFormulir);
@@ -543,8 +467,6 @@ export async function simpanFormatNomor(dataFormulir: FormData) {
     kode: dataFormulir.get("kode"),
     digit: dataFormulir.get("digit"),
     kunciDeret: dataFormulir.get("kunciDeret"),
-    // "resetNomor" dipakai halaman pengaturan: isian bernama "reset" menimpa method form.reset() di peramban, sehingga
-    // reset formulir React sesudah aksi gagal. Kunci lama "reset" tetap diterima.
     reset: dataFormulir.get("resetNomor") ?? dataFormulir.get("reset"),
   });
   const aktif = bacaCentang(dataFormulir, "aktif", true);
@@ -556,9 +478,6 @@ export async function simpanFormatNomor(dataFormulir: FormData) {
   }
 
   await db.$transaction(async (tx) => {
-    // kunci penasihat per (perusahaan, kunci deret) supaya dua simpan format serentak berkunci deret sama tidak lolos
-    // pemeriksaan reset deret bersama. Bukan FOR UPDATE pada Perusahaan, karena itu menahan setiap sisipan dokumen
-    // perusahaan (FOR KEY SHARE) dan bisa deadlock dengan alokasi nomor cetak (tinjauan P25 R2).
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('format-nomor'), hashtext(${p.id + "/" + f.kunciDeret}))`;
     const lain = await tx.formatNomor.findFirst({ where: { perusahaanId: p.id, kunciDeret: f.kunciDeret, NOT: { jenis: f.jenis }, reset: { not: f.reset } }, select: { jenis: true, reset: true } });
     if (lain) throw new Error(`Format ${lain.jenis} memakai kunci deret ${f.kunciDeret} dengan reset ${lain.reset}; jenis dengan kunci deret sama wajib memakai reset yang sama`);
@@ -579,7 +498,6 @@ export async function simpanFormatNomor(dataFormulir: FormData) {
   segarkan("/pengaturan");
 }
 
-/** Menghapus format nomor; penghitung dibiarkan supaya nomor tidak terulang bila format dipasang lagi. */
 export async function hapusFormatNomor(id: string) {
   const pengguna = await wajibHakAksi("pengaturan.tulis");
   await db.$transaction(async (tx) => {
@@ -598,8 +516,6 @@ export async function hapusFormatNomor(id: string) {
   segarkan("/pengaturan");
 }
 
-// ---------- Varian untuk <FormulirAksi> ----------
-
 export async function ubahPenawaranFormulir(id: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => ubahPenawaran(id, dataFormulir));
 }
@@ -615,7 +531,6 @@ export async function ubahRencanaTerminFormulir(jenis: "penawaran" | "pesanan", 
 export async function terbitkanTagihanTerminFormulir(rencanaTerminId: string, _sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => terbitkanTagihanTermin(rencanaTerminId, dataFormulir));
 }
-// Dipakai lewat .bind(null, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 export async function batalkanTagihanTerminFormulir(rencanaTerminId: string) {
   return jalankanFormulir(() => batalkanTagihanTermin(rencanaTerminId));
 }

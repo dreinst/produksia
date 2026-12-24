@@ -6,7 +6,6 @@ import Ikon from "@/komponen/ui/Ikon";
 import { EKSTENSI_DITERIMA } from "@/lib/tipeBerkas";
 import { ukuranBerkas } from "@/komponen/berkas/IkonBerkas";
 
-/** Sama dengan BATAS_UKURAN_BERKAS di src/lib/berkas.ts (25 MB); server tetap memeriksa ulang. */
 const BATAS_UKURAN = 26_214_400;
 const MAKS_PER_PILIHAN = 20;
 const ACCEPT = EKSTENSI_DITERIMA.map((e) => `.${e}`).join(",");
@@ -14,7 +13,6 @@ const ACCEPT = EKSTENSI_DITERIMA.map((e) => `.${e}`).join(",");
 type Pilihan = { id: string; kode: string; nama: string; perusahaanId?: string };
 type Butir = { kunci: string; berkas: File; status: "siap" | "kebesaran" | "unggah" | "selesai" | "gagal"; kemajuan: number; galat?: string };
 
-/** Kirim satu berkas ke POST /api/berkas lewat XMLHttpRequest supaya kemajuan unggah bisa ditampilkan. */
 function kirim(fd: FormData, kemajuan: (persen: number) => void): Promise<{ ok: boolean; galat?: string }> {
   return new Promise((selesai) => {
     const xhr = new XMLHttpRequest();
@@ -33,10 +31,6 @@ function kirim(fd: FormData, kemajuan: (persen: number) => void): Promise<{ ok: 
   });
 }
 
-/**
- * Pemilih dan pengunggah berkas (D7 §7.3): berkas dipilih banyak sekaligus (paling banyak 20), yang melebihi 25 MB
- * ditandai dan tidak diunggah, lalu dikirim satu per satu. Galat tiap berkas berasal dari jawaban JSON server.
- */
 export default function PemilihBerkas({
   jenisEntitas,
   entitasId,

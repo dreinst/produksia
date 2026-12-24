@@ -8,20 +8,11 @@ import type { Desimal } from "@/lib/uang";
 import { PUTIH, barisDicetak, berbutir, bukanNol, hurufJudul, jarak, persen, ruangUtuh, satuBaris, tandaTanganDipakai, type MasukanTataLetak } from "@/lib/cetak/tataLetak/blok";
 import { ABU, LABEL_NOMOR_HKA, alamatHka, butirHka, ikonSosial, kepalaTengah, mulaiHka, namaPenerbit, o, paragrafHka, qtyHka, rpHka, sel, syaratHka, teksRekeningHka, tint, type Hka } from "@/lib/cetak/tataLetak/hkaStandar";
 
-/*
- * Tampilan event HKA (spec/02 §16, D3 §3.8) untuk penawaran dan faktur mode event bertata letak HKA_*: rinci (satu
- * halaman detail dengan terbilang, metode pembayaran, stempel, tanda tangan), ringkas (faktur: halaman ringkas paket
- * lalu halaman RAB; penawaran: halaman RAB saja). Tata letak kop hanya menentukan warna, kepala tengah, dan kaki:
- * kaki bergelombang hanya bila kop bermerek atau surat dan punya ikon sosial atau alamat kaki.
- */
-
 const GRID = { warna: "#9AA3AD", tebal: 0.4 };
 const HITAM = { warna: "#000000", tebal: 0.6 };
 
-/** Stempel/e-meterai: hanya faktur bukan draf, dengan izin dan permintaan yang sama dengan tanda tangan (D3 §3.3). */
 const stempelDipakai = (m: MasukanTataLetak) => (m.dok.jenis === "faktur" && m.tandaTangan && !m.dok.draf ? (m.tema.aset.STEMPEL ?? null) : null);
 
-/** Tabel event (event_table): baris judul bagian setiap kali bagian berganti. RAB memakai kepala huruf besar. */
 function tabelEvent(h: Hka, rab: boolean): void {
   const { k, m, x0, W, mm, aksen } = h;
   const kepalaTeks = rab ? ["URAIAN", "QTY", "SATUAN", "FREQ", "HARGA", "TOTAL"] : ["Item", "Qty", "Satuan", "Freq", "Harga", "Total Harga"];
@@ -58,7 +49,6 @@ function tabelEvent(h: Hka, rab: boolean): void {
   });
 }
 
-/** Tabel total event (totals_table): GRAND TOTAL, lalu Total Terbayar dan Sisa Tagihan faktur bila sudah dibayar. */
 function totalEvent(h: Hka, denganBayar: boolean): void {
   const { m, mm, aksen } = h;
   const r = m.dok.ringkasan;
@@ -83,7 +73,6 @@ function totalEvent(h: Hka, denganBayar: boolean): void {
   gambarTabel(h.k, { x: h.x0 + h.W - lebar, kolom: [mm(44), mm(36)], baris, garisBawaan: GRID, ulangKepala: false });
 }
 
-/** Baris rekening event (bank_lines): baris berisi 6 digit atau lebih dicetak tebal ukuran + 2. */
 function barisRekening(h: Hka, x: number, lebar: number, y: number, ukuran: number, rata: "kiri" | "tengah", gambar: boolean): number {
   let tinggi = 0;
   for (const baris of teksRekeningHka(h.m).split("\n").map((s) => s.trim()).filter(Boolean)) {
@@ -94,10 +83,6 @@ function barisRekening(h: Hka, x: number, lebar: number, y: number, ukuran: numb
   return tinggi;
 }
 
-/**
- * Tanda tangan event (signature_col): salam tebal, nama penerbit huruf besar (bila diminta), gambar 22 mm atau ruang
- * 18 mm, nama bergaris bawah tebal, jabatan. Mengembalikan tingginya; `gambar` false hanya mengukur.
- */
 function ttdEvent(h: Hka, x: number, lebar: number, y: number, salam: string, denganPenerbit: boolean, gambar: boolean): number {
   const { k, m } = h;
   const ttd = tandaTanganDipakai(m);
@@ -116,7 +101,6 @@ function ttdEvent(h: Hka, x: number, lebar: number, y: number, salam: string, de
   return tinggi;
 }
 
-/** Tanda tangan event di kolom (kiri atau kanan) yang tidak terpotong. */
 function blokTtdEvent(h: Hka, sisi: "kiri" | "kanan", lebarMm: number, salam: string, denganPenerbit: boolean): void {
   const lebar = h.mm(lebarMm);
   const x = sisi === "kiri" ? h.x0 : h.x0 + h.W - lebar;
@@ -124,7 +108,6 @@ function blokTtdEvent(h: Hka, sisi: "kiri" | "kanan", lebarMm: number, salam: st
   h.k.y += ttdEvent(h, x, lebar, h.k.y, salam, denganPenerbit, true);
 }
 
-/** Judul bagian dan butir (SYARAT PEMBAYARAN, CATATAN). */
 function bagianButir(h: Hka, judul: string, teks: string | null | undefined): void {
   if (!berbutir(teks).length) return;
   jarak(h.k, h.mm(4));
@@ -132,7 +115,6 @@ function bagianButir(h: Hka, judul: string, teks: string | null | undefined): vo
   butirHka(h, teks, 8.5, h.tinta);
 }
 
-/** Tampilan rinci (detail_story). */
 function rinci(h: Hka): void {
   const { k, m, x0, W, mm, aksen } = h;
   const { dok } = m;
@@ -175,7 +157,6 @@ function rinci(h: Hka): void {
   }
   jarak(k, mm(7));
 
-  // Blok bawah tiga kolom 38% | 20% | 42%, tidak terpotong
   {
     const [w1, w2, w3] = [0.38 * W, 0.2 * W, 0.42 * W];
     const stempel = stempelDipakai(m);
@@ -192,12 +173,10 @@ function rinci(h: Hka): void {
     ttdEvent(h, x0 + w1 + w2, w3, y, m.identitas.teksSalam, false, true);
     k.y = y + Math.max(tKiri, tTengah, tKanan);
   }
-  // syarat juga untuk penawaran supaya skema termin tercetak (D3 §3.8, menutup celah HKA spec/02 §7.7)
   bagianButir(h, "SYARAT PEMBAYARAN", syaratHka(m));
   bagianButir(h, "CATATAN", dok.surat.catatan);
 }
 
-/** Halaman RAB (rab_story). `lampiran` false = penawaran ringkas (RAB saja, dengan baris nomor dan syarat). */
 function rab(h: Hka, lampiran: boolean): void {
   const { k, m, x0, W, mm, aksen } = h;
   const { dok } = m;
@@ -231,7 +210,6 @@ function rab(h: Hka, lampiran: boolean): void {
   blokTtdEvent(h, "kanan", 62, "Mengetahui,", true);
 }
 
-/** Halaman ringkas faktur (summary_story), lalu halaman RAB. */
 function ringkas(h: Hka): void {
   const { k, m, x0, W, mm } = h;
   const { dok } = m;
@@ -254,7 +232,6 @@ function ringkas(h: Hka): void {
   paragrafHka(h, hurufJudul(m.judul), 10.5, { font: "B", rata: "tengah", garisBawah: true });
   jarak(k, mm(3));
 
-  // Tabel ringkas paket
   const paket: [string, Desimal, boolean][] = [[satuBaris(dok.event.namaEvent) || satuBaris(dok.surat.perihal) || "Paket acara", r.subtotal, false]];
   if (bukanNol(r.diskon)) paket.push(["Diskon", r.diskon, true]);
   if (bukanNol(r.fee)) paket.push([r.feePersen ? `Management Fee ${persen(m, r.feePersen)}%` : "Management Fee", r.fee, false]);
@@ -283,7 +260,6 @@ function ringkas(h: Hka): void {
   }
   jarak(k, mm(6));
 
-  // Termasuk (kiri) | jatuh tempo dan rekening (kanan)
   {
     const wKanan = mm(70);
     const wKiri = W - wKanan;
@@ -318,10 +294,6 @@ function ringkas(h: Hka): void {
   rab(h, true);
 }
 
-/**
- * Tampilan event HKA. `tataLetakKop` = tata letak HKA template (menentukan kaki bergelombang). Penawaran ringkas
- * hanya halaman RAB; faktur ringkas halaman ringkas lalu RAB; rinci satu tampilan detail.
- */
 export async function renderHkaEvent(m: MasukanTataLetak, judulBerkas: string, tampilan: TampilanEventCetak, tataLetakKop: TataLetakCetak): Promise<Uint8Array> {
   const bergelombang = tataLetakKop === "HKA_BERMEREK" || tataLetakKop === "HKA_SURAT";
   const deko = bergelombang && (ikonSosial(m).length > 0 || !!m.identitas.alamatKaki?.trim());
