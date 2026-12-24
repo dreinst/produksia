@@ -36,6 +36,7 @@ async function periksa(putaran: string, aktif: string | null) {
       const macam = !j ? "luar" : j.jalan ? "langsung" : j.pilihan ? "tombol" : "tanpa angka", acara = /acara|event|proyek/.test(jenis), catat = (x: string) => salah.push(`[${putaran}, ${aktif ?? "semua"}] ${x} | ${kalimat} => ${j?.teks}`);
       hitung[macam] = (hitung[macam] ?? 0) + 1;
       if (j && macam === "tombol" && !j.pilihan!.some((x) => x.label.includes(nama)) && !j.pilihan!.some((x) => MIRIP.some((m) => x.label.includes(m)))) catat("tombol tidak menyebut perusahaan atau nama lengkap");
+      if (j && !acara && /belum punya angka untuk itu(?! di )/.test(j.teks) && macam !== "langsung") catat("perusahaan yang diperiksa tidak disebut");
       if (!j || macam !== "langsung") continue;
       if (MIRIP.some((m) => j.teks.includes(m))) catat("angka milik nama yang tidak ditulis");
       if (!j.teks.includes(nama)) catat("perusahaannya tidak ditulis");

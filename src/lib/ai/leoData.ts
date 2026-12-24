@@ -619,7 +619,7 @@ type Warisan = Cakupan & Pick<Konteks, "dasar">;
 const AWALAN_SUSULAN = /^(?:(?:kalau|terus|dan|yang|untuk|di|punya|khusus) )+/;
 /** Alat yang menjawab tentang benda atau dokumen, tidak tentang keuangan perusahaan. */
 const TENTANG_BENDA: ReadonlySet<string> = new Set(["stok", "vendor_barang", "rancangan", "menunggu_persetujuan"]);
-const setahun = (p: PeriodeData) => p.dari.endsWith("-01-01") && p.sampai.slice(5) > "01-31";
+const setahun = (p: PeriodeData) => p.dari.endsWith("-01-01") && p.sampai === `${p.dari.slice(0, 4)}-12-31`;
 /** "kalau bulan lalu?", "kalau SMARA?", "per bulan?", "terkecil?": mengubah satu hal, selebihnya sama dengan pertanyaan sebelumnya. */
 function gantiSatuHal(x: Kalimat, w: Waktu, lalu: Warisan, kini: string): { c: Panggilan; w: Waktu } | null {
   const c: Panggilan = { ...lalu.panggilan }, awalan = x.s.match(AWALAN_SUSULAN)?.[0] ?? "", inti = x.s.slice(awalan.length).replace(/(?: (?:gimana|berapa|saja))+$/, "");
@@ -960,9 +960,11 @@ export async function jawabBentuk(sesi: SumberSesi, kalimat: string, kini = hari
     if (!g.susulan && !alasan && ada.length === 1 && ada[0].siap.c === satu.c && !satu.ragu && !(mirip && tunjuk) && !diwarisi && bacaan.length) return jawabSiap(sesi, klien, h, kunci, [ada[0].siap], kini, false, dasar);
     const siap = ada.length ? ada.map((y) => y.siap) : calon.flatMap((y) => { const periode = pilihPeriode(y.c, y.w, kini); return "alasan" in periode ? [] : [{ c: y.c, nama: y.nama, periode }]; });
     if (siap.length) simpanKonteks(kunci, { cakupan: siap.slice(0, 3).map((y) => cakupanDari(y, h)), dasar }); else lupakanKonteks(kunci);
-    const sisa = [...new Set(calon.filter((y) => y.mirip && !ada.some((z) => z.siap.nama[0] === y.nama[0])).map((y) => y.nama[0]))], lewat = ada.length >= 3 && sisa.length > 0, tanpaAngka = lewat ? [] : sisa;
-    if (ada.length) return { teks: alasan ? `${alasan}, maksudmu ini?` : g.susulan ? "Pertanyaan itu menyambung ke yang sebelumnya. Maksudmu ini?" : mirip ? `Nama itu belum lengkap, maksudmu ini?${tanpaAngka.length ? ` ${sebutNama(tanpaAngka)} belum punya angka untuk itu.` : ""}${lewat ? " Kalau belum ada di sini, tulis nama lengkapnya." : ""}` : diwarisi && ada.length === 1 ? (ada[0].siap.c === satu.c ? "Yang tadi kamu tanyakan tidak punya angka untuk itu. Maksudmu ini?" : "Periode atau perusahaan bawaannya belum punya angka. Maksudmu yang tadi?") : "Itu bisa berarti lebih dari satu angka, maksudmu ini?", pilihan: ada.map(({ label, isian }) => ({ label, isian })), cara: "data: tafsir" };
-    if (mirip && !alasan) return { teks: `Nama itu cocok dengan ${sebutNama(sisa)}, dan yang kubaca belum punya angka untuk itu. Tulis nama lengkapnya.`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: nama belum lengkap" };
+    const takAda = calon.filter((y) => y.mirip && !ada.some((z) => z.siap.nama[0] === y.nama[0])), idPt = (y: Calon) => (y.c.perusahaan === "aktif" ? h.aktif : y.c.perusahaan === "semua" ? null : y.c.perusahaan);
+    const ptKosong = [...new Set(takAda.map(idPt))], diPt = ptKosong.length === 1 ? ` di ${ptKosong[0] === null ? "semua perusahaan" : h.daftar.find((p) => p.id === ptKosong[0])?.nama ?? "perusahaan ini"}` : "";
+    const sisa = [...new Set(takAda.map((y) => y.nama[0]))], lewat = ada.length >= 3 && sisa.length > 0, tanpaAngka = lewat ? [] : sisa;
+    if (ada.length) return { teks: alasan ? `${alasan}, maksudmu ini?` : g.susulan ? "Pertanyaan itu menyambung ke yang sebelumnya. Maksudmu ini?" : mirip ? `Nama itu belum lengkap, maksudmu ini?${tanpaAngka.length ? ` ${sebutNama(tanpaAngka)} belum punya angka untuk itu${diPt}.` : ""}${lewat ? " Kalau belum ada di sini, tulis nama lengkapnya." : ""}` : diwarisi && ada.length === 1 ? (ada[0].siap.c === satu.c ? "Yang tadi kamu tanyakan tidak punya angka untuk itu. Maksudmu ini?" : "Periode atau perusahaan bawaannya belum punya angka. Maksudmu yang tadi?") : "Itu bisa berarti lebih dari satu angka, maksudmu ini?", pilihan: ada.map(({ label, isian }) => ({ label, isian })), cara: "data: tafsir" };
+    if (mirip && !alasan) return { teks: `Nama itu cocok dengan ${sebutNama(sisa)}, dan yang kubaca belum punya angka untuk itu${diPt}. Tulis nama lengkapnya.`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: nama belum lengkap" };
     return { teks: `${alasan || `Angkanya belum ada${kosong.length ? ` untuk ${kosong[0]}` : ""}`}${alasan ? ", jadi angkanya belum kutampilkan" : ""}.${w.sisa.length ? CONTOH_WAKTU : ""}`, sumber: halamanAlat(pengguna, h, satu.c.alat, satu.w, kini), cara: "data: periode" };
   });
 }
