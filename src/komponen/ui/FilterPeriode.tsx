@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Ikon from "@/komponen/ui/Ikon";
+import { siangHariIniWib } from "@/lib/waktu";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -18,7 +19,7 @@ export default function FilterPeriode({
   tambahan?: ReactNode;
   tersembunyi?: Record<string, string | undefined>;
 }) {
-  const hariIni = new Date();
+  const hariIni = siangHariIniWib();
   const tahun = tahunBuku ?? hariIni.getFullYear();
   const tahunBerjalan = tahun === hariIni.getFullYear();
   const akhirTahunBuku = tahunBerjalan ? iso(hariIni) : `${tahun}-12-31`;

@@ -12,6 +12,7 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import CatatanGabungan from "@/komponen/CatatanGabungan";
 import { akhirTahun } from "@/lib/tutupBuku";
+import { bulanIniWib } from "@/lib/waktu";
 
 const angka = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -28,9 +29,8 @@ const peringatanAkun = (perusahaanId: string, nama: string) => (
 
 function TabelMasaPajak(p: { r: RingkasanPajak; pengaturan: PengaturanPajak; perusahaanId: string; namaPerusahaan?: string; aktif: boolean; tahun: number; bolehTulis: boolean; bolehHapus: boolean }) {
   const { r, pengaturan, tahun } = p;
-  const sekarang = new Date();
   const akunSiap = !!pengaturan.akunBebanPphFinalId && !!pengaturan.akunHutangPphFinalId;
-  const bulanBerjalan = (b: number) => new Date(tahun, b - 1, 1) <= sekarang;
+  const bulanBerjalan = (b: number) => `${tahun}-${String(b).padStart(2, "0")}` <= bulanIniWib();
   return (
     <div className="bungkus-tabel">
       <table className="tabel min-w-[64rem]">

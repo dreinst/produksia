@@ -13,6 +13,7 @@ import { gantiTahunBukuFormulir } from "@/lib/aksi/pengaturan";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { aktifDi, menuBagian, type BagianMenu, type Grup, type KunciBagian } from "@/lib/menu";
 import type { RingkasPerusahaan } from "@/lib/perusahaan";
+import { siangHariIniWib } from "@/lib/waktu";
 
 const BARIS = "min-h-11 md:min-h-8";
 const BARIS_SUB = "min-h-11 md:min-h-7";
@@ -241,7 +242,7 @@ export default function BilahSamping({
   saatTutup: () => void;
 }) {
   const pathname = usePathname();
-  const hariIni = new Date();
+  const hariIni = siangHariIniWib();
   const tahunBerjalan = tahunBuku === hariIni.getFullYear();
   const akhirTahunBuku = tahunBerjalan ? `${tahunBuku}-${String(hariIni.getMonth() + 1).padStart(2, "0")}-${String(hariIni.getDate()).padStart(2, "0")}` : `${tahunBuku}-12-31`;
   const bolehGantiTahun = punyaHak(pengguna, "pengaturan.tulis") && bolehGabungan;

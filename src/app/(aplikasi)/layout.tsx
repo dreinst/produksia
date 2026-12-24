@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { penggunaSaatIni, sesiSaatIni } from "@/lib/otentikasi";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { PERUSAHAAN_UTAMA, aksesPerusahaan, daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
+import { tahunIniWib } from "@/lib/waktu";
 
 export default async function TataLetakAplikasi({ children }: { children: ReactNode }) {
   const pengguna = await penggunaSaatIni();
@@ -21,7 +22,7 @@ export default async function TataLetakAplikasi({ children }: { children: ReactN
     aksesPerusahaan(pengguna.id),
   ]);
   const perusahaanBoleh = akses ? semuaPerusahaan.filter((p) => akses.has(p.id)) : semuaPerusahaan;
-  const tahunIni = new Date().getFullYear();
+  const tahunIni = tahunIniWib();
   const tahunAwal = rentang._min.tanggal?.getFullYear() ?? tahunIni;
   const tahunAkhir = rentang._max.tanggal?.getFullYear() ?? tahunIni;
   const tahunJurnal = Array.from({ length: Math.max(0, tahunAkhir - tahunAwal + 1) }, (_, i) => tahunAwal + i);

@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
 import { saringPerusahaan } from "@/lib/perusahaan";
+import { tanggalIso } from "@/lib/waktu";
 
 const LENCANA = { perusahaan: { select: { kode: true, nama: true, warna: true } } } as const;
 
 export async function muatDataBerandaKeuangan(perusahaanId: string | null, sekarang: Date = new Date()) {
   const p = saringPerusahaan(perusahaanId);
-  const awalBulan = new Date(sekarang.getFullYear(), sekarang.getMonth(), 1);
+  const awalBulan = new Date(`${tanggalIso(sekarang).slice(0, 7)}-01T00:00:00`);
   const [
     fakturJualBelumLunas,
     fakturBeliBelumLunas,

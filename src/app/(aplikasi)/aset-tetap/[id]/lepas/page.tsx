@@ -9,6 +9,7 @@ import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupPerusahaan, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
+import { hariIniWib } from "@/lib/waktu";
 
 const rp = (n: number) => n.toLocaleString("id-ID");
 
@@ -27,7 +28,7 @@ export default async function HalamanLepasAset({ params }: { params: Promise<{ i
   const akumulasi = aset.penyusutan.reduce((s, p) => s + Number(p.jumlah), 0);
   const nilaiBuku = Number(aset.hargaPerolehan) - akumulasi;
   const bawaanLabaRugi = akunLabaRugi.find((a) => a.kode === "4-9200")?.id ?? akunLabaRugi.find((a) => a.jenis === "PENDAPATAN")?.id ?? "";
-  const hariIni = new Date().toISOString().slice(0, 10);
+  const hariIni = hariIniWib();
 
   return (
     <div className="space-y-6 max-w-3xl">

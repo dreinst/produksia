@@ -13,6 +13,7 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { D, jumlahkan } from "@/lib/uang";
 import { LABEL_JENIS_PENGAJUAN, wajibPengajuan } from "@/lib/pengajuanPerubahan";
+import { tahunIniWib } from "@/lib/waktu";
 
 const rp = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");
 const tanggal = (d: Date) => d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
@@ -55,7 +56,7 @@ export default async function HalamanTutupBuku({ searchParams }: { searchParams:
       labaBersih: tanpaRincian ? (terlihat(PERUSAHAAN_UTAMA) ? t.labaBersih : D(0)) : jumlahkan(rincianPerusahaan.map((r) => D(r.labaBersih))),
     };
   });
-  const tahunIni = new Date().getFullYear();
+  const tahunIni = tahunIniWib();
   const tahunAwal = Math.min(batasJurnal._min.tanggal?.getFullYear() ?? tahunIni, pengaturan.tahunBuku, ...daftarTutup.map((t) => t.tahun));
   const tahunAkhir = Math.max(batasJurnal._max.tanggal?.getFullYear() ?? tahunIni, tahunIni, pengaturan.tahunBuku);
   const daftarTahun: number[] = [];

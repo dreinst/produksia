@@ -17,6 +17,7 @@ import { akunPeranMitra, kunciBarisMitra, pesanModalMelebihi, postingPembayaranM
 import { bacaUang, D, format, uang, type Desimal } from "@/lib/uang";
 import type { Prisma } from "@/prisma-klien/client";
 import { mitraIndukDariNama } from "@/lib/mitra";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 const MODUL = "bagi-hasil" as const;
 const PANJANG_NAMA_MITRA = 120;
@@ -220,9 +221,7 @@ function bacaTanggal(fd: FormData): Date {
   const t = teks(fd, "tanggal");
   const tanggal = t ? new Date(`${t}T12:00:00`) : new Date();
   if (Number.isNaN(tanggal.getTime())) throw new Error("Tanggal tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(t);
   return tanggal;
 }
 

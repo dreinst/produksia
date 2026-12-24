@@ -12,7 +12,7 @@ import { D, uang, bacaUang, jumlahkan, format, type Desimal } from "@/lib/uang";
 import { catatJurnalPerolehanAset } from "@/lib/akuntansi";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
-import { tanggalIso } from "@/lib/waktu";
+import { tanggalIso, pastikanBukanMasaDepan } from "@/lib/waktu";
 
 async function perusahaanAsetBaru(dataFormulir: FormData, akunIds: string[]): Promise<string> {
   const isian = String(dataFormulir.get("perusahaanId") ?? "").trim();
@@ -214,9 +214,7 @@ export async function lepasAset(dataFormulir: FormData) {
   if (jenis === "DIJUAL" && hargaJual.gt(0) && !akunPenerimaanId) throw new Error("Akun Kas/Bank penerima hasil penjualan wajib dipilih");
   const tanggal = tanggalTeks ? new Date(`${tanggalTeks}T12:00:00`) : new Date();
   if (Number.isNaN(tanggal.getTime())) throw new Error("Tanggal pelepasan tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal pelepasan tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks, "Tanggal pelepasan tidak boleh di masa depan");
   await pastikanAkunRinci(db, [akunLabaRugiId, ...(akunPenerimaanId ? [akunPenerimaanId] : [])]);
 
   await db.$transaction(async (tx) => {

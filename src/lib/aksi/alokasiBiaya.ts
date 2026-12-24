@@ -14,6 +14,7 @@ import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { dataDraf, dataLangsungDisetujui, idPenggunaTersimpan, persetujuanWajib } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { kunciAlokasi, pastikanSaldoCukup, postingAlokasiBiayaProyek } from "@/lib/alokasiBiaya";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 type BarisMasuk = { proyekId: string; jumlah: ReturnType<typeof uang>; keterangan: string | null; urutan: number };
 
@@ -42,7 +43,7 @@ export async function buatAlokasiBiayaProyek(dataFormulir: FormData) {
   const tanggalTeks = String(dataFormulir.get("tanggal") ?? "");
   const tanggal = new Date(`${tanggalTeks}T12:00:00`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalTeks) || Number.isNaN(tanggal.getTime())) throw new Error("Tanggal tidak valid");
-  if (tanggal.getTime() > Date.now() + 86_400_000) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks);
   const akunBebanId = String(dataFormulir.get("akunBebanId") ?? "");
   const akun = akunBebanId ? await db.akun.findUnique({ where: { id: akunBebanId }, select: { kode: true, jenis: true } }) : null;
   if (!akun) throw new Error("Akun beban wajib dipilih");

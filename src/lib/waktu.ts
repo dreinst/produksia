@@ -44,3 +44,15 @@ export function hariIniWib(): string {
 export function bulanIniWib(): string {
   return hariIniWib().slice(0, 7);
 }
+
+export function tahunIniWib(): number {
+  return Number(hariIniWib().slice(0, 4));
+}
+
+export function siangHariIniWib(): Date {
+  return new Date(`${hariIniWib()}T12:00:00`);
+}
+
+export function pastikanBukanMasaDepan(tanggalTeks: string, pesan = "Tanggal tidak boleh di masa depan") {
+  if (tanggalTeks > hariIniWib()) throw new Error(pesan);
+}

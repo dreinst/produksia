@@ -12,6 +12,7 @@ import { NomorDokumen } from "@/komponen/ui/Lencana";
 import KolomPerusahaan from "@/komponen/KolomPerusahaan";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { hariIniWib } from "@/lib/waktu";
 
 export default async function HalamanPrive({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pengguna = await wajibHak("prive.lihat");
@@ -35,7 +36,7 @@ export default async function HalamanPrive({ searchParams }: { searchParams: Pro
   const kodePerusahaan = new Map(semuaPerusahaan.map((x) => [x.id, x.kode]));
   const akhiran = (milik: string | null) => (!pf && milik ? ` · ${kodePerusahaan.get(milik) ?? milik}` : "");
   const akunPriveBawaan = (akunPrivePemetaan && daftarAkunModal.some((a) => a.id === akunPrivePemetaan.id) ? akunPrivePemetaan.id : undefined) ?? daftarAkunModal.find((a) => /prive/i.test(a.nama))?.id ?? "";
-  const hariIni = new Date().toISOString().slice(0, 10);
+  const hariIni = hariIniWib();
 
   return (
     <div className="space-y-8">

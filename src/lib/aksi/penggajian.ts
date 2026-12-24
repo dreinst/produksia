@@ -18,6 +18,7 @@ import { format } from "@/lib/uang";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import type { Prisma } from "@/prisma-klien/client";
+import { bulanIniWib, pastikanBukanMasaDepan, tanggalIso } from "@/lib/waktu";
 
 const NOL = D(0);
 
@@ -38,9 +39,7 @@ function bacaTanggal(dataFormulir: FormData, nama = "tanggal"): Date {
   const teks = String(dataFormulir.get(nama) ?? "");
   const tanggal = teks ? new Date(`${teks}T12:00:00`) : new Date();
   if (Number.isNaN(tanggal.getTime())) throw new Error("Tanggal tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(teks);
   return tanggal;
 }
 
@@ -235,7 +234,7 @@ export async function buatHonorEvent(dataFormulir: FormData) {
     const siap = await siapkanHonorEvent(tx, proyekId, isian, undefined, tanggal);
     if (!siap.rekap.length) throw new Error("Tidak ada rekap absen baru untuk proyek ini");
     if (siap.peringatan.length) throw new Error(siap.peringatan.join("; "));
-    const bulanDok = tanggal.toISOString().slice(0, 7);
+    const bulanDok = tanggalIso(tanggal).slice(0, 7);
     if (siap.bulanAcara && bulanDok !== siap.bulanAcara) throw new Error(`Tanggal Honor Event harus di bulan selesainya acara (${siap.bulanAcara})`);
     const rekapIds = siap.rekap.map((r) => r.id);
     await tx.$queryRaw`SELECT 1 FROM "RekapKehadiranMasuk" WHERE "id" = ANY(${rekapIds}) FOR UPDATE`;
@@ -265,7 +264,7 @@ export async function buatHonorEvent(dataFormulir: FormData) {
         jenis: "HONOR_EVENT",
         honorKe: await honorKeBerikutnya(tx, proyekId),
         periode: `HONOR@${nomor}`,
-        bulan: tanggal.toISOString().slice(0, 7),
+        bulan: tanggalIso(tanggal).slice(0, 7),
         perusahaanId: PERUSAHAAN_UTAMA,
         tanggal,
         akunKasId,
@@ -347,7 +346,7 @@ export async function lunasiHonorEvent(dataFormulir: FormData) {
   if (g.jurnalPelunasanId) throw new Error(`${g.nomor} sudah dilunasi`);
   const akunKasId = String(dataFormulir.get("akunKasId") ?? "") || g.akunKasId;
   await bacaAkunKas(akunKasId, g.perusahaanId);
-  if (tanggal < new Date(g.tanggal.toISOString().slice(0, 10))) throw new Error("Tanggal pelunasan tidak boleh sebelum tanggal honor");
+  if (tanggalIso(tanggal) < tanggalIso(g.tanggal)) throw new Error("Tanggal pelunasan tidak boleh sebelum tanggal honor");
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "Penggajian" WHERE "id" = ${id} FOR UPDATE`;
     const lagi = await tx.penggajian.findUniqueOrThrow({ where: { id }, select: { jurnalPelunasanId: true, dibatalkanPada: true, statusPersetujuan: true, baris: { where: { jenisKaryawan: { not: "INHOUSE" } }, select: { karyawanId: true } } } });
@@ -432,7 +431,7 @@ export async function putuskanKomponenGaji(dataFormulir: FormData) {
 }
 
 async function segarkanGajiKaryawan(tx: Prisma.TransactionClient, karyawanId: string) {
-  const bulanIni = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
+  const bulanIni = bulanIniWib();
   const v = await tx.komponenGaji.findFirst({ where: { karyawanId, status: "DISETUJUI", berlakuMulai: { lte: bulanIni } }, orderBy: [{ berlakuMulai: "desc" }, { diputuskanPada: "desc" }] });
   if (!v) return;
   await tx.karyawan.update({ where: { id: karyawanId }, data: { gajiPokok: v.gajiPokok, tunjangan: D(v.tunjJabatan).plus(v.tunjKeluarga).plus(v.tunjLain) } });

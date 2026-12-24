@@ -210,6 +210,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
 - `periksaSinkron` menandai piutang atau utang tidak sinkron bila ada faktur yang dibayar atau diretur melebihi totalnya, atau faktur belum sah yang punya pembayaran atau retur, walaupun jumlah keseluruhannya cocok dengan buku besar. Nomor fakturnya tampil di halaman Integritas.
 - Retur atas faktur yang sudah lunas tetap boleh dan membuat sisa faktur itu negatif: nilainya kelebihan bayar milik pelanggan atau tagihan kita ke pemasok. Itu tidak dianggap salah catat, jadi tidak menandai tidak sinkron.
+- Hari ini, tahun di nomor dokumen, isian tanggal awal di formulir, dan larangan tanggal di masa depan dihitung menurut WIB (`hariIniWib` di `src/lib/waktu.ts`), apa pun zona waktu servernya. Tanggal besok ditolak sejak pukul 00.00 WIB hari ini, termasuk untuk setoran PPh 21 dan alokasi biaya yang dulu longgar satu hari.
 
 ## 9. Yang sengaja belum dibuat
 

@@ -11,6 +11,7 @@ import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import { dataLangsungDisetujui } from "@/lib/persetujuan";
 import { pastikanAkunMilik, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 export async function buatPrive(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("prive.buat");
@@ -25,9 +26,7 @@ export async function buatPrive(dataFormulir: FormData) {
   const jumlah = bacaUang(dataFormulir.get("jumlah"), "Jumlah");
   const tanggal = tanggalTeks ? new Date(`${tanggalTeks}T12:00:00`) : new Date();
   if (Number.isNaN(tanggal.getTime())) throw new Error("Tanggal tidak valid");
-  const akhirHariIni = new Date();
-  akhirHariIni.setHours(23, 59, 59, 999);
-  if (tanggal > akhirHariIni) throw new Error("Tanggal tidak boleh di masa depan");
+  pastikanBukanMasaDepan(tanggalTeks);
   const [akunKas, akunPrive] = await Promise.all([db.akun.findUnique({ where: { id: akunKasId } }), db.akun.findUnique({ where: { id: akunPriveId } })]);
   if (!akunKas?.kasBank) throw new Error("Akun sumber harus akun kas/bank");
   if (!akunPrive || akunPrive.jenis !== "MODAL") throw new Error("Akun prive harus akun modal");

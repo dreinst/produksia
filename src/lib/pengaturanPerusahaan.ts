@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 import { D, uang, type Desimal } from "@/lib/uang";
+import { tahunIniWib } from "@/lib/waktu";
 
 type Klien = PrismaClient | Prisma.TransactionClient;
 
@@ -29,7 +30,7 @@ export const PENGATURAN_BAWAAN: PengaturanPajak = {
   pkp: false,
   tarifPpnPersen: D(11),
   terminHari: 14,
-  tahunBuku: new Date().getFullYear(),
+  tahunBuku: tahunIniWib(),
   akunPpnKeluaranId: null,
   akunPpnMasukanId: null,
   akunPph23DimukaId: null,
@@ -49,7 +50,7 @@ export const ambilPengaturanPerusahaan = cache(async (klien: Klien = db, perusah
     klien.pengaturanPerusahaan.findUnique({ where: utama ? { id: "default" } : { perusahaanId } }),
     utama ? null : klien.pengaturanPerusahaan.findUnique({ where: { id: "default" } }),
   ]);
-  const tahunGlobal = (utama ? p : global)?.tahunBuku ?? new Date().getFullYear();
+  const tahunGlobal = (utama ? p : global)?.tahunBuku ?? tahunIniWib();
   if (!p) {
     if (utama) return PENGATURAN_BAWAAN;
     const perusahaan = await klien.perusahaan.findUnique({ where: { id: perusahaanId }, select: { nama: true } });

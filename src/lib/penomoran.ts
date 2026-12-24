@@ -1,4 +1,5 @@
 import type { Prisma } from "@/prisma-klien/client";
+import { tahunIniWib } from "@/lib/waktu";
 
 type DelegasiBernomor = {
   findFirst: (args: {
@@ -9,7 +10,7 @@ type DelegasiBernomor = {
 };
 
 export async function nomorDokumenBerikutnya(delegasi: DelegasiBernomor, prefix: string) {
-  const base = `${prefix}-${new Date().getFullYear()}-`;
+  const base = `${prefix}-${tahunIniWib()}-`;
   const terakhir = await delegasi.findFirst({
     where: { nomor: { startsWith: base } },
     orderBy: { nomor: "desc" },

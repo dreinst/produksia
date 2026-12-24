@@ -4,6 +4,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatAsetTetapFormulir } from "@/lib/aksi/asetTetap";
 import KolomPerusahaan from "@/komponen/KolomPerusahaan";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, perusahaanFormulir, saringMilikAtauBersama } from "@/lib/perusahaan";
+import { hariIniWib } from "@/lib/waktu";
 
 export default async function HalamanAsetTetapBaru() {
   await wajibHak("aset.buat");
@@ -14,7 +15,7 @@ export default async function HalamanAsetTetapBaru() {
     daftarPerusahaan(),
   ]);
   const akhiran = (milik: { kode: string } | null) => (!p && milik ? ` · ${milik.kode}` : "");
-  const hariIni = new Date().toISOString().slice(0, 10);
+  const hariIni = hariIniWib();
 
   return (
     <div className="space-y-6 max-w-2xl">

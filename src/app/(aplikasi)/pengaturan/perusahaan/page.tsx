@@ -9,6 +9,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import Ikon from "@/komponen/ui/Ikon";
+import { tahunIniWib } from "@/lib/waktu";
 
 const LABEL_JENIS: Record<string, string> = { AGENSI: "Agensi", MEREK: "Merek", KLIEN: "Klien" };
 
@@ -110,7 +111,7 @@ export default async function HalamanPengaturanPerusahaan() {
 
           <div className="bidang">
             <label className="label" htmlFor="tahunBuku">Tahun buku yang dibuka</label>
-            <input id="tahunBuku" name="tahunBuku" type="number" min={2000} max={2100} defaultValue={tersimpan?.tahunBuku ?? ""} placeholder={String(new Date().getFullYear())} className="isian" />
+            <input id="tahunBuku" name="tahunBuku" type="number" min={2000} max={2100} defaultValue={tersimpan?.tahunBuku ?? ""} placeholder={String(tahunIniWib())} className="isian" />
             <span className="petunjuk">Bawaan periode laporan & pintasan; kosongkan untuk mengikuti tahun kalender. Bisa diganti cepat dari kartu perusahaan di sidebar</span>
           </div>
 

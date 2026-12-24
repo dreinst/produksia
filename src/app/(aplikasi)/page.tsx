@@ -16,6 +16,7 @@ import { pilihTab, tabBeranda } from "@/lib/beranda";
 import TabBeranda from "@/komponen/beranda/TabBeranda";
 import DasborModul from "@/komponen/beranda/DasborModul";
 import BerandaKosong from "@/komponen/beranda/BerandaKosong";
+import { bulanIniWib } from "@/lib/waktu";
 
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 const NORMAL_DEBIT = new Set(["ASET", "BEBAN"]);
@@ -40,7 +41,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   if (tab === null) return <BerandaKosong pengguna={pengguna} />;
   if (tab !== "keuangan") return <DasborModul tab={tab} daftarTab={daftarTab} pengguna={pengguna} />;
   const now = new Date();
-  const labelPeriode = now.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+  const labelPeriode = now.toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
 
   const lingkup = await lingkupPerusahaan();
   const lingkupId = lingkup.perusahaanId;
@@ -124,7 +125,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     .sort((a, b) => a.ratio - b.ratio)
     .slice(0, 3);
 
-  const kunciPeriode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const kunciPeriode = bulanIniWib();
   const periode = new Date(`${kunciPeriode}-01T00:00:00.000Z`);
   const penyusutanBulanan = daftarAset.reduce((s, a) => s + (Number(a.hargaPerolehan) - Number(a.nilaiSisa)) / a.umurBulan, 0);
   const penyusutanTercatat = daftarAset.length > 0 && daftarAset.every((a) => a.penyusutan.some((d) => d.periode.getTime() === periode.getTime()));
@@ -461,7 +462,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
                 <h3 className="text-sm font-bold text-slate-900">Penyusutan Aset Tetap</h3>
                 <p className="text-xs text-slate-500 mt-0.5">Garis lurus (straight-baris) per bulan</p>
               </div>
-              <span className="lencana lencana-slate">{now.toLocaleDateString("id-ID", { month: "short", year: "numeric" })}</span>
+              <span className="lencana lencana-slate">{now.toLocaleDateString("id-ID", { month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}</span>
             </div>
             <div className="ubin space-y-2 text-xs">
               <div className="flex justify-between items-center text-slate-500">
