@@ -5,11 +5,6 @@ import type { PenggunaSesi } from "@/lib/hakAkses";
 import { catatAktivitas, type PelakuLog } from "@/lib/log";
 import { aliasBeda, kunciNamaPemasok, rapikanTeks } from "@/lib/namaPemasok";
 
-/*
- * Daftar pemasok dengan usaha, bidang, nama lain, jumlah acara, dan barangnya. NET tidak pernah ikut di sini, untuk peran
- * mana pun; yang butuh NET memakai halaman Barang per Pemasok.
- */
-
 export type BarisPemasok = {
   id: string;
   kode: string;
@@ -21,33 +16,24 @@ export type BarisPemasok = {
   alias: string[];
   jumlahAcara: number | null;
   tahunAcara: number | null;
-  /** Jumlah baris barang, dan yang cocok dengan kata kunci bila ada. */
   jumlahBarang: number;
   jumlahCocok: number;
   contoh: string[];
-  /** Baris barang yang ikut terhapus bila pemasoknya dihapus (tanpa baris yang dibaca dari anggaran). */
   barangTercatat: number;
   tanda: string;
 };
 
 const BATAS_CONTOH = 3;
 
-/** Data yang bisa diubah di formulir pemasok, dan yang dibandingkan lewat tandaPemasok. */
 export const PILIH_PEMASOK = {
   id: true, kode: true, nama: true, usaha: true, kontak: true, bidang: true, telepon: true, alamat: true, mataUangId: true,
   alias: { select: { id: true, nama: true, kunci: true }, orderBy: { nama: "asc" } },
 } satisfies Prisma.PemasokSelect;
 type DataPemasok = Prisma.PemasokGetPayload<{ select: typeof PILIH_PEMASOK }>;
 
-/** Sidik isi pemasok saat halaman dibuka, untuk menolak simpanan bila sementara itu sudah diubah orang lain. */
 export const tandaPemasok = (p: DataPemasok) =>
   createHash("sha256").update(JSON.stringify([p.kode, p.nama, p.usaha, p.kontak, p.bidang, p.telepon, p.alamat, p.mataUangId, p.alias.map((a) => a.nama).sort()])).digest("hex").slice(0, 24);
 
-/**
- * Kata kunci dicocokkan ke identitas (nama, kode, nama lain, usaha, nama kontak, bidang) atau ke satu barang; semua katanya harus ada di
- * tempat yang sama. Urutan hasil pencarian: nama atau bidangnya cocok, lalu yang paling banyak barang cocoknya.
- * ponytail: disaring di memori (ratusan pemasok, sekitar seribu baris barang); pindahkan ke SQL bila datanya puluhan ribu.
- */
 export async function muatDaftarPemasok(klien: PrismaClient, pengguna: PenggunaSesi, q: string): Promise<BarisPemasok[]> {
   const [pemasok, barang] = await Promise.all([
     klien.pemasok.findMany({
@@ -99,10 +85,8 @@ function bacaIsianPemasok(f: FormData): IsianPemasok {
   return { kode: kolom("kode") ?? "", nama, usaha: kolom("usaha"), kontak: kolom("kontak"), bidang: kolom("bidang"), telepon: kolom("telepon"), alamat: kolom("alamat"), mataUangId: kolom("mataUangId"), alias };
 }
 
-/** Tabelnya dikunci sebelum diperiksa, supaya dua simpanan serentak atau skrip penyatuan tidak saling melewati pemeriksaan. */
 const kunciPemasok = (tx: Prisma.TransactionClient) => tx.$executeRaw`LOCK TABLE "Pemasok" IN SHARE ROW EXCLUSIVE MODE`;
 
-/** Kode sesudah VND- terbesar. Kode pemasok yang dilebur atau dikeluarkan skrip ikut dihitung, supaya --batal tetap bisa. */
 async function kodeBerikutnya(tx: Prisma.TransactionClient): Promise<string> {
   const [{ n }] = await tx.$queryRaw<{ n: number }[]>`
     SELECT COALESCE(max(m[1]::int), 0)::int AS n FROM (
@@ -114,12 +98,6 @@ async function kodeBerikutnya(tx: Prisma.TransactionClient): Promise<string> {
 const PESAN_BERUBAH = "sudah diubah orang lain sejak halaman dibuka. Muat ulang halaman lalu periksa lagi";
 const PESAN_HILANG = "Pemasok ini sudah dihapus orang lain. Muat ulang halaman";
 
-/**
- * Menambah (`id` null) atau mengubah pemasok beserta nama lainnya. Nama dan nama lain tidak boleh sama dengan nama utama
- * maupun nama lain pemasok lain, tanpa membedakan huruf besar kecil dan spasi berlebih. Nama utama yang tidak diganti
- * selalu lolos, jadi data lama yang terlanjur kembar tetap bisa diubah teleponnya.
- * Saat nama diganti, nama lama dicatat sebagai nama lain karena RAB lama masih menyebutnya; sesudah itu bisa dilepas.
- */
 export async function simpanPemasok(klien: PrismaClient, pengguna: PelakuLog, id: string | null, dataFormulir: FormData): Promise<void> {
   const isi = bacaIsianPemasok(dataFormulir);
   await klien.$transaction(async (tx) => {
@@ -141,9 +119,8 @@ export async function simpanPemasok(klien: PrismaClient, pengguna: PelakuLog, id
       const dipakai = pemakai(kunciBaru);
       if (dipakai) throw new Error(`"${isi.nama}" ${dipakai}; pakai pemasok itu`);
     }
-    // nama lain yang hanya beda huruf dari nama utama tidak tampil di formulir, jadi dibiarkan
     const punya = (lama?.alias ?? []).filter((a) => a.kunci !== kunciLama);
-    const diminta = new Map(isi.alias.map((a) => [kunciNamaPemasok(a), a] as const).reverse()); // dibalik: ejaan pertama yang dipakai
+    const diminta = new Map(isi.alias.map((a) => [kunciNamaPemasok(a), a] as const).reverse());
     diminta.delete(kunciBaru);
     const tambah = [...diminta].filter(([k]) => !(lama?.alias ?? []).some((a) => a.kunci === k)), lepas = punya.filter((a) => !diminta.has(a.kunci) && a.kunci !== kunciBaru);
     for (const [k, a] of tambah) {
@@ -170,11 +147,6 @@ export async function simpanPemasok(klien: PrismaClient, pengguna: PelakuLog, id
   });
 }
 
-/**
- * Menghapus pemasok beserta nama lain dan barang tercatatnya. Pesanan WhatsApp tetap ada tanpa tautan pemasok, dan
- * anggaran proyek tidak tersentuh. Ditolak bila dipakai dokumen pembelian, atau bila isi dan jumlah barangnya sudah berbeda
- * dari yang dilihat pengguna di dialog.
- */
 export async function hapusPemasok(klien: PrismaClient, pengguna: PelakuLog, id: string, dataFormulir: FormData): Promise<void> {
   await klien.$transaction(async (tx) => {
     await kunciPemasok(tx);

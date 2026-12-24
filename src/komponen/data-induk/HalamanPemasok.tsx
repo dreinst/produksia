@@ -15,14 +15,12 @@ import { teksJumlahAcara } from "@/lib/namaPemasok";
 const BATAS_ALIAS = 2;
 const awalBesar = (teks: string) => teks.charAt(0).toUpperCase() + teks.slice(1);
 
-/** Daftar pemasok: usaha asal, nama kontak, bidang usaha, nama lain, jumlah acara menurut RAB, dan contoh barangnya. Tanpa NET untuk semua peran. */
 export default async function HalamanPemasok({ pengguna, searchParams }: { pengguna: PenggunaSesi; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const config = ambilKonfigurasiEntitas("pemasok")!;
   const bolehTulis = punyaHak(pengguna, hakDataInduk("pemasok").tulis), bolehHapus = punyaHak(pengguna, "pemasok.hapus");
   const param = { ...(await bacaParamDaftar(searchParams)), q: normalkanKataCari((await searchParams).q) };
   const [semua, daftarOpsi] = await Promise.all([muatDaftarPemasok(db, pengguna, param.q), bolehTulis ? ambilDaftarOpsi(config) : ({} as Awaited<ReturnType<typeof ambilDaftarOpsi>>)]);
 
-  // tahun cukup ditulis sekali di keterangan selama semua pemasok dihitung dari tahun yang sama
   const tahun = [...new Set(semua.flatMap((p) => p.tahunAcara ?? []))], satuTahun = tahun.length === 1;
 
   return (
@@ -37,7 +35,6 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
 
       <PesanSuksesHalaman />
 
-      {/* terlipat supaya kotak cari langsung terlihat di HP */}
       {bolehTulis && (
         <details>
           <summary data-leo="tambah-pemasok" className="tombol tombol-utama min-h-11 cursor-pointer">Tambah {config.label}</summary>

@@ -3,7 +3,6 @@ import type { BarisBarang } from "@/lib/barangPemasok";
 
 const rp = (n: number | null) => (n === null ? "Belum ada" : `Rp ${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })}`);
 
-/** Tabel barang per pemasok. Kolom NET hanya dirender bila server menyertakan `harga` (Superadmin dan Pemilik). */
 export default function TabelBarangPemasok({ baris, denganNet, denganPemasok, kosong }: { baris: BarisBarang[]; denganNet: boolean; denganPemasok: boolean; kosong: string }) {
   return (
     <div className="bungkus-tabel">

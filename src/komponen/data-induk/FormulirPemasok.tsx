@@ -7,13 +7,8 @@ import type { StatusFormulir } from "@/lib/statusFormulir";
 type Aksi = (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
 export type NilaiPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[]; tanda: string };
 
-/**
- * Formulir tambah dan ubah pemasok. Dikirim lewat onSubmit (bukan prop `action`) karena React mengosongkan isian sesudah
- * `action` selesai, termasuk saat galat. Pasang ulang dengan `key={nilai.tanda}` supaya isian mengikuti data tersimpan.
- */
 export default function FormulirPemasok({ aksi, nilai, opsiMataUang }: { aksi: Aksi; nilai?: NilaiPemasok; opsiMataUang: { id: string; label: string }[] }) {
   const [versi, setVersi] = useState(0);
-  // isian yang berhasil ditambahkan dikosongkan dengan memasang ulang formulirnya
   return <Isian key={versi} aksi={aksi} nilai={nilai} opsiMataUang={opsiMataUang} selesai={() => setVersi((v) => v + 1)} />;
 }
 
@@ -25,7 +20,7 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
     const hasil = await aksi(sebelumnya, data);
     if (hasil.ok && !hasil.galat) {
       umumkanPesanSukses(nilai ? "Perubahan tersimpan." : `Pemasok ${String(data.get("nama")).trim()} ditambahkan.`, alamat);
-      window.scrollTo({ top: 0 }); // pesannya di atas halaman, tombol simpannya di bawah
+      window.scrollTo({ top: 0 });
       if (!nilai) selesai();
     }
     return hasil;
@@ -82,7 +77,6 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
             </ul>
           )}
           <div className="flex gap-2">
-            {/* bernama sama dengan yang di atas, jadi yang sudah diketik tetapi belum ditekan Tambahkan ikut tersimpan */}
             <input
               id={`${idAwal}-alias`} name="namaLain" value={aliasBaru} maxLength={200} className="isian min-h-11"
               onChange={(e) => setAliasBaru(e.target.value)}

@@ -78,8 +78,6 @@ function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" 
   return dibayar.gt(0) || retur.gt(0) ? "SEBAGIAN" : "DRAF";
 }
 
-// ---------- Pesanan Pembelian ----------
-
 export async function buatPesananPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pesanan-pembelian.buat");
   const pemasokId = String(dataFormulir.get("pemasokId") ?? "");
@@ -87,7 +85,6 @@ export async function buatPesananPembelian(dataFormulir: FormData) {
   const daftarBaris = bacaBaris(dataFormulir);
   const total = totalBaris(daftarBaris);
 
-  // dokumen akar (D1 §3.3): perusahaan dari isian atau lingkup; barang dan proyek harus milik perusahaan itu
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   await pastikanBarangMilik(db, daftarBaris.map((l) => l.barangId), perusahaanId);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
@@ -100,7 +97,6 @@ export async function buatPesananPembelian(dataFormulir: FormData) {
       pemasokId,
       proyekId,
       total,
-      // Pesanan pembelian belum ikut alur persetujuan (tidak menghasilkan jurnal)
       ...dataLangsungDisetujui(pengguna),
       baris: { create: daftarBaris.map((l) => ({ barangId: l.barangId, jumlah: l.jumlah, harga: l.harga })) },
     },
@@ -109,8 +105,6 @@ export async function buatPesananPembelian(dataFormulir: FormData) {
   revalidatePath("/pembelian/pesanan");
   redirect("/pembelian/pesanan");
 }
-
-// ---------- Penerimaan Barang ----------
 
 export async function buatPenerimaanBarang(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penerimaan-barang.buat");
@@ -129,14 +123,12 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
   for (const l of daftarBaris) {
     const barisPesanan = pesanan.baris.find((ol) => ol.id === l.barisPesananId);
     if (!barisPesanan) throw new Error("Baris pesanan tidak ditemukan");
-    // stok, harga rata-rata, dan jurnal memakai barangId baris formulir, jadi wajib sama dengan baris pesanan (tinjauan P13 butir 2)
     if (barisPesanan.barangId !== l.barangId) throw new Error("Barang tidak sesuai baris pesanan");
     const sisa = D(barisPesanan.jumlah).minus(barisPesanan.jumlahDiterima);
     if (l.jumlah.gt(sisa)) {
       throw new Error(`Kuantitas terima melebihi sisa pesanan (sisa ${format(sisa)}, diminta ${format(l.jumlah)})`);
     }
   }
-  // dokumen anak mewarisi perusahaan pesanan; gudang harus milik perusahaan itu atau bersama
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
 
@@ -144,7 +136,6 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     const daftarJenis = await jenisBarang(tx, daftarBaris.map((l) => l.barangId));
-    // nilai persediaan yang masuk = harga di pesanan pembelian
     const barisNilai = daftarBaris.map((l) => ({
       barangId: l.barangId,
       jumlah: l.jumlah,
@@ -171,7 +162,6 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
     });
 
     await kunciStokUrut(tx, barisNilai.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId, buatKosong: true })));
-    // urut barangId seperti kunci stok, supaya kunci Barang (harga rata) juga berurutan (tinjauan P22b T4)
     for (const baris of urutBarang(barisNilai)) {
       if (daftarJenis.get(baris.barangId) === "BARANG") {
         await tambahStok(tx, baris.barangId, gudangId, baris.jumlah);
@@ -196,18 +186,13 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
   redirect("/pembelian/penerimaan-barang");
 }
 
-// ---------- Faktur Pembelian ----------
-
 export async function buatFakturPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("faktur-pembelian.buat");
   const pesananId = String(dataFormulir.get("pesananId") ?? "");
   const penerimaanId = String(dataFormulir.get("penerimaanId") ?? "") || null;
   if (!pesananId) throw new Error("Pesanan wajib dipilih");
   const daftarBaris = bacaBaris(dataFormulir);
-  // catatan A D1 §3.3: pengaturan pajak perusahaan pesanan dibaca di posisi lama supaya urutan pesan galat tetap;
-  // bila pesanan tidak ada, pengaturan utama dipakai sementara dan findUniqueOrThrow di bawah melempar galat lama
   const indukPerusahaan = await db.pesananPembelian.findUnique({ where: { id: pesananId }, select: { perusahaanId: true } });
-  // pesanan perusahaan yang tidak boleh diakses ditolak sama dengan pesanan yang tidak ada (temuan tinjau T1 no. 1)
   if (indukPerusahaan) await pastikanTerakses(indukPerusahaan, PESAN_DATA_TIDAK_ADA, pengguna);
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   const ppnPersen = bacaTarifPpn(dataFormulir.get("ppnPersen"), pengaturan);
@@ -226,14 +211,12 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
     }
   }
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
-  // penerimaan yang ditaut harus milik pesanan ini, sehingga juga milik perusahaan yang sama (tinjauan P13 butir 6)
   if (penerimaanId) {
     const penerimaan = await db.penerimaanBarang.findUnique({ where: { id: penerimaanId }, select: { pesananId: true } });
     if (!penerimaan || penerimaan.pesananId !== pesananId) throw new Error("Penerimaan barang tidak sesuai pesanan pembelian ini");
   }
   const hargaPesanan = new Map(pesanan.baris.map((ol) => [ol.barangId, D(ol.harga)]));
 
-  // Mata uang transaksi: pilihan formulir, kalau kosong mengikuti mata uang bawaan pemasok
   const pemasok = await db.pemasok.findUniqueOrThrow({ where: { id: pesanan.pemasokId }, select: { mataUangId: true } });
   const { mataUangId, kurs } = await bacaMataUangDokumen(db, dataFormulir, pemasok.mataUangId, new Date());
   const nilaiAsli = mataUangId ? nilaiDalamMataUang(total, kurs) : null;
@@ -265,20 +248,18 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
       },
     });
 
-    // urut barangId supaya kunci Barang (harga rata) berurutan sama di semua jalur (tinjauan P22b T4)
     for (const l of urutBarang(daftarBaris)) {
       const barisPesanan = await tx.barisPesananPembelian.findFirst({ where: { pesananId, barangId: l.barangId } });
       if (barisPesanan) {
         await tx.barisPesananPembelian.update({ where: { id: barisPesanan.id }, data: { jumlahDifaktur: { increment: l.jumlah } } });
       }
-      // harga faktur beda dari pesanan → selisihnya menyesuaikan harga pokok rata-rata stok
       if (daftarJenis.get(l.barangId) === "BARANG") {
         const dasar = hargaPesanan.get(l.barangId) ?? l.harga;
         await sesuaikanHargaRata(tx, l.barangId, kali(l.jumlah, l.harga.minus(dasar)));
       }
     }
 
-    if (perluPersetujuan) return; // jurnal dicatat saat faktur disetujui (src/lib/persetujuan.ts)
+    if (perluPersetujuan) return;
 
     const jurnal = await catatJurnalFakturPembelian(tx, faktur, daftarBaris, hargaPesanan, pengaturan.akunPpnMasukanId, {
       asli: mataUangId ? { mataUangId, kurs } : null,
@@ -292,8 +273,6 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
   redirect("/pembelian/faktur");
 }
 
-// ---------- Pembayaran Pembelian ----------
-
 export async function buatPembayaranPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pembayaran.buat");
   const fakturId = String(dataFormulir.get("fakturId") ?? "");
@@ -304,9 +283,7 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
   const jumlah = bacaUang(dataFormulir.get("jumlah"), "Jumlah bayar");
   const potonganMentah = dataFormulir.get("potonganPajak");
   const potonganPajak = typeof potonganMentah === "string" && potonganMentah.trim() !== "" ? bacaUang(potonganMentah, "Potongan PPh 23", { allowZero: true }) : D(0);
-  // catatan A D1 §3.3: pengaturan perusahaan faktur dibaca di posisi lama
   const indukPerusahaan = await db.fakturPembelian.findUnique({ where: { id: fakturId }, select: { perusahaanId: true } });
-  // faktur perusahaan yang tidak boleh diakses ditolak sama dengan faktur yang tidak ada (temuan tinjau T1 no. 1)
   if (indukPerusahaan) await pastikanTerakses(indukPerusahaan, PESAN_DATA_TIDAK_ADA, pengguna);
   const pengaturan = await ambilPengaturanPerusahaan(db, indukPerusahaan?.perusahaanId ?? PERUSAHAAN_UTAMA);
   if (potonganPajak.gt(0) && !pengaturan.akunPph23DipotongId) throw new Error(pesanAkunPajakBelumDiatur("Akun Hutang PPh 23", pengaturan.nama));
@@ -341,8 +318,6 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
   revalidatePath("/pembelian/faktur");
   redirect("/pembelian/pembayaran");
 }
-
-// ---------- Retur Pembelian ----------
 
 export async function buatReturPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("retur-pembelian.buat");
@@ -427,7 +402,6 @@ export async function buatReturPembelian(dataFormulir: FormData) {
     }
     await tx.fakturPembelian.update({ where: { id: fakturId }, data: { status } });
 
-    // harga pokok rata-rata tidak berubah saat barang keluar, jadi jurnal aman dihitung setelah stok berkurang
     const jurnal = await catatJurnalReturPembelian(tx, { nomor: retur.nomor, total, ppn, perusahaanId }, barisRetur, pengaturan.akunPpnMasukanId);
     if (jurnal) await tx.returPembelian.update({ where: { id: retur.id }, data: { jurnalId: jurnal.id } });
     await tandaiProyek(tx, jurnal, faktur.pesanan?.proyekId);
@@ -437,8 +411,6 @@ export async function buatReturPembelian(dataFormulir: FormData) {
   revalidatePath("/pembelian/faktur");
   redirect("/pembelian/retur");
 }
-
-// ---------- Varian untuk <FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
 
 export async function buatPesananPembelianFormulir(_sebelumnya: StatusFormulir, dataFormulir: FormData) {
   return jalankanFormulir(() => buatPesananPembelian(dataFormulir));

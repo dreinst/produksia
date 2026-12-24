@@ -8,16 +8,14 @@ import type { StatusFormulir } from "@/lib/statusFormulir";
 type Props = {
   aksi: (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
   pemasok: { nama: string; kode: string; tanda: string; barangTercatat: number };
-  /** Halaman tujuan sesudah terhapus, untuk tombol di halaman pemasok itu sendiri. */
   alihkanKe?: string;
 };
 
-/** Tombol hapus dengan dialog di dalam halaman yang menyebut nama dan jumlah barang yang ikut terhapus. */
 export default function TombolHapusPemasok({ aksi, pemasok, alihkanKe }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [status, kirim, sedangProses] = useActionState(async (sebelumnya: StatusFormulir, data: FormData | null) => {
-    if (!data) return { galat: null }; // dialog dibuka lagi: galat lama dibuang
+    if (!data) return { galat: null };
     const alamat = umumkanPesanSukses(null);
     const hasil = await aksi(sebelumnya, data);
     if (hasil.ok && !hasil.galat) {

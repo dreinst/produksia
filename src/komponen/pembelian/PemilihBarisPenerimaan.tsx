@@ -25,7 +25,6 @@ export default function PemilihBarisPenerimaan({ daftarBaris }: { daftarBaris: B
   return (
     <div className="md:col-span-2 space-y-2">
       <input type="hidden" name="baris" value={JSON.stringify(isian)} />
-      {/* Mobile (< md): satu kartu per baris */}
       <div className="md:hidden space-y-3">
         {daftarBaris.map((l, i) => {
           const sisa = Number(l.jumlah) - Number(l.jumlahDiterima);
@@ -56,7 +55,6 @@ export default function PemilihBarisPenerimaan({ daftarBaris }: { daftarBaris: B
         })}
       </div>
 
-      {/* Desktop (md+): tabel biasa */}
       <div className="hidden md:block kartu kartu-tabel"><div className="bungkus-tabel">
         <table className="tabel-polos min-w-[36rem]">
         <thead>

@@ -4,7 +4,6 @@ import { BATAS_PESANAN_MENUNGGU, type AntreanPesanan as DataAntrean, type BarisM
 
 const tanggal = (t: Date) => t.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
-/** Sisa kuantitas per barang; dipakai kartu HP dan tabel desktop supaya isinya sama. */
 function DaftarSisa({ baris }: { baris: BarisMenunggu[] }) {
   return (
     <ul className="space-y-0.5">
@@ -18,10 +17,6 @@ function DaftarSisa({ baris }: { baris: BarisMenunggu[] }) {
   );
 }
 
-/**
- * Kartu antrean kerja gudang di halaman Penerimaan Barang dan Pengiriman: pesanan yang barangnya belum diterima atau
- * dikirim semua, dengan tombol ke formulirnya. Tanpa harga dan total (lihat src/lib/pesananTerbuka.ts).
- */
 export default function AntreanPesanan({
   antrean,
   judul,
@@ -37,10 +32,8 @@ export default function AntreanPesanan({
   labelMitra: string;
   labelSisa: string;
   labelAksi: string;
-  /** Rute formulir; id pesanan ditempel sebagai ?pesananId= */
   hrefFormulir: string;
   pesanKosong: string;
-  /** Lingkup gabungan menampilkan kolom Perusahaan, sama dengan tabel di bawahnya */
   gabungan: boolean;
 }) {
   return (
@@ -49,7 +42,6 @@ export default function AntreanPesanan({
         <h2 className="judul-kartu">{judul}</h2>
         <span className="text-xs text-slate-500">{antrean.total.toLocaleString("id-ID")} pesanan</span>
       </div>
-      {/* HP (< md): kartu per pesanan, karena antrean ini dikerjakan di gudang lewat HP */}
       <div className="md:hidden divide-y divide-slate-100">
         {antrean.daftar.map((p) => (
           <div key={p.id} className="p-4 space-y-2 text-sm">
@@ -72,7 +64,6 @@ export default function AntreanPesanan({
         {antrean.daftar.length === 0 && <p className="p-4 text-center redup">{pesanKosong}</p>}
       </div>
 
-      {/* Desktop (md+): tabel */}
       <div className="hidden md:block bungkus-tabel">
         <table className="tabel min-w-[36rem]">
           <thead>

@@ -5,16 +5,6 @@ import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { kunciNamaPemasok } from "@/lib/namaPemasok";
 import { saringAksesPerusahaan } from "@/lib/perusahaan";
 
-/*
- * Barang per pemasok menurut RAB, dari dua sumber: BarangPemasok (impor RAB lama, nama vendornya sudah dirapikan) dan
- * BarisAnggaranProyek yang diisi di aplikasi sesudahnya (nama vendor sama dengan nama atau nama lain pemasok). Baris anggaran
- * yang sudah diwakili BarangPemasok dilewati supaya tidak ganda.
- * Baris anggaran dari rancangan acuan event (kunciSumber berawalan "acuan:") juga dilewati: isinya perkiraan, belum
- * pernah dibeli dari vendor itu.
- * NET 0 berarti belum diisi di RAB, bukan gratis, jadi ditampilkan sebagai belum ada.
- * NET hanya untuk pemegang grade-event.kelola. Bagi peran lain kolom NET tidak dibaca dari basis data.
- */
-
 export type BarisBarang = {
   id: string;
   pemasokId: string;
@@ -26,17 +16,14 @@ export type BarisBarang = {
   acara: string;
   bersama: boolean;
   perluDicek: boolean;
-  /** Hanya ada untuk Superadmin dan Pemilik. */
   harga?: { netSatuan: number | null; net: number | null };
 };
 
 export const bolehLihatNetBarang = (pengguna: PenggunaSesi) => punyaHak(pengguna, "grade-event.kelola");
 const angka = (v: { toString(): string } | null | undefined) => (v == null ? null : Number(v.toString()));
 
-/** Semua barang yang cocok, urut pemasok lalu barang. Tiap kata di `q` harus ada di nama barang. */
 export async function muatBarangPemasok(klien: PrismaClient, pengguna: PenggunaSesi, saringan: { q?: string; pemasokId?: string }): Promise<BarisBarang[]> {
   const net = bolehLihatNetBarang(pengguna);
-  // {} = akses penuh. Prisma membuang { proyek: {} } di dalam OR, jadi saringannya hanya dipasang bila ada isinya
   const akses = await saringAksesPerusahaan(pengguna);
   const kata = (saringan.q ?? "").split(/\s+/).filter(Boolean).slice(0, 8).map((k) => cocokTeks(loloskanWildcard(k)));
   const [impor, anggaran, pemasok] = await Promise.all([
@@ -45,7 +32,6 @@ export async function muatBarangPemasok(klien: PrismaClient, pengguna: PenggunaS
       select: { id: true, pemasokId: true, nama: true, kategori: true, satuan: true, jumlah: true, namaAcara: true, bersama: true, perluDicek: true, pemasok: { select: { nama: true } }, netSatuan: net, net },
     }),
     klien.barisAnggaranProyek.findMany({
-      // NOT saja membuang baris ber-kunciSumber null, jadi null ditulis tersendiri
       where: { AND: [...kata.map((k) => ({ deskripsi: k })), { OR: [{ kunciSumber: null }, { NOT: { kunciSumber: { startsWith: AWALAN_KUNCI_ACUAN } } }] }], vendor: { not: null }, barangPemasok: { none: {} }, proyek: akses },
       select: { id: true, vendor: true, deskripsi: true, satuan: true, jumlah: true, kategori: { select: { nama: true } }, proyek: { select: { nama: true } }, hargaSatuan: net, rencana: net },
     }),
@@ -68,7 +54,6 @@ export async function muatBarangPemasok(klien: PrismaClient, pengguna: PenggunaS
   return hasil.sort((a, b) => a.pemasok.localeCompare(b.pemasok, "id") || a.nama.localeCompare(b.nama, "id") || a.id.localeCompare(b.id));
 }
 
-/** Total NET yang aman dijumlahkan: tanpa baris gabungan beberapa vendor dan tanpa baris yang perlu dicek. */
 export function totalNetPasti(baris: readonly BarisBarang[]): { total: number; dihitung: number; dilewati: number } {
   let total = 0, dihitung = 0;
   for (const b of baris) if (b.harga?.net != null && !b.bersama && !b.perluDicek) { total += b.harga.net; dihitung++; }

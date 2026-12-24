@@ -7,7 +7,6 @@ import { aliasBeda, teksJumlahAcara } from "@/lib/namaPemasok";
 
 const BATAS = 20;
 
-/** Ringkasan barang di halaman ubah pemasok; daftar lengkapnya di /data-induk/pemasok/barang?pemasok=id. */
 export default async function KartuBarangPemasok({ pemasokId, pengguna }: { pemasokId: string; pengguna: PenggunaSesi }) {
   const [baris, pemasok] = await Promise.all([
     muatBarangPemasok(db, pengguna, { pemasokId }),
