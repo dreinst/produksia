@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { HAK_BAWAAN, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
@@ -23,13 +22,6 @@ import { ajukanKonten, buatKonten, kirimKeDesain, ubahKonten } from "../src/lib/
 import { buangBerkas, pulihkanBerkas } from "../src/lib/aksi/berkas";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji pustaka dan aksi Tugas Desain (P40, D6 §9.3 D1 sampai D14, pola D6 §9.1), ditambah pewarisan perusahaan tugas
- * manual dari konten (K17 bagian tugas), brief dibaca langsung lewat detailTugasDesain (K9), dan dua penautan serentak
- * ke konten yang sama. Data uji berawalan "UJI-D6", pengguna sementara uji-d6-*, akun seed owner, owner2, admin, kasir,
- * superadmin. Berkas uji PNG 8 byte lewat simpanBerkas, dibuang lewat aksi berkas. Tanpa baris HakAksesPeran.
- */
 
 const AWALAN = "UJI-D6";
 const PENGGUNA_UJI: [string, PeranPengguna][] = [
@@ -68,7 +60,6 @@ async function bersihkan(mulai: Date | null) {
   await db.pengguna.deleteMany({ where: { namaPengguna: { startsWith: "uji-d6-" } } });
 }
 
-/** Hasil Promise.allSettled dari aksi: sukses bila lolos atau berakhir revalidate/redirect (di luar HTTP). */
 function aksiSukses(h: PromiseSettledResult<unknown>): boolean {
   if (h.status === "fulfilled") return true;
   const e = h.reason as { digest?: string; message?: string };
@@ -94,7 +85,6 @@ async function main() {
   const proyekA = await db.proyek.create({ data: { kode: "UJI-D6-PRJ-A", nama: "Event Uji D6 A" } });
   const proyekB = await db.proyek.create({ data: { kode: "UJI-D6-PRJ-B", nama: "Event Uji D6 B" } });
   const proyekS = await db.proyek.create({ data: { kode: "UJI-D6-PRJ-S", nama: "Event Uji D6 SMARA", perusahaanId: "smara" } });
-  // kampanye uji dibuat langsung (aksi kampanye milik P41)
   const kampanyeU = await db.kampanye.create({ data: { nama: `${AWALAN} Kampanye utama`, proyekId: proyekA.id, dibuatOlehNama: "Skrip Uji" } });
   const kampanyeS = await db.kampanye.create({ data: { nama: `${AWALAN} Kampanye SMARA`, perusahaanId: "smara", dibuatOlehNama: "Skrip Uji" } });
 
@@ -109,7 +99,6 @@ async function main() {
     return db.konten.findFirstOrThrow({ where: { judul } });
   };
   const formTugas = (o: Record<string, string | null | undefined>) => formulir({ perusahaanId: "utama", prioritas: "SEDANG", ...o });
-  /** Formulir ubah tugas: isi tugas sekarang ditambah perubahan. */
   const formUbahTugas = async (id: string, o: Record<string, string | null> = {}) => {
     const t = await db.tugasDesain.findUniqueOrThrow({ where: { id } });
     return formulir({ judul: t.judul, deskripsi: t.deskripsi, prioritas: t.prioritas, tenggat: t.tenggat ? tanggalIso(t.tenggat) : null, desainerId: t.desainerId, kontenId: t.kontenId, kampanyeId: t.kampanyeId, proyekId: t.proyekId, status: t.status, ...o });
@@ -202,7 +191,6 @@ async function main() {
     await sebagai(SOS, () => harusDitolak("SOSMED ke REVISI catatan 3001", () => pindahStatusDesain(t1.id, "REVISI", "x".repeat(3001)), "Catatan revisi maksimal 3000"));
     await sebagai(IKL, () => harusDitolak("IKLAN pindah status", () => pindahStatusDesain(t1.id, "DIKERJAKAN"), "tidak punya hak"));
     await sebagai(DSN, () => harusDitolak("status tidak dikenal", () => pindahStatusDesain(t1.id, "VIRAL"), "Status tidak dikenal"));
-    // versi papan: transaksi selesai lebih dulu, revalidasi di luar HTTP menjadi galat yang dikembalikan, bukan dilempar
     await sebagai(SOS, () => pindahStatusDesainDariPapan(t1.id, "REVISI", "warna kurang kontras"));
     const t1Rev = await db.tugasDesain.findUniqueOrThrow({ where: { id: t1.id }, include: { revisi: true } });
     pastikan(t1Rev.status === "REVISI" && t1Rev.jumlahRevisi === 1 && t1Rev.catatanRevisi === "warna kurang kontras" && t1Rev.revisi.length === 1 && t1Rev.revisi[0].nomorRevisi === 1 && t1Rev.revisi[0].keputusan === "MINTA_REVISI", "seret ke Revisi: RevisiDesain #1 MINTA_REVISI dengan catatan");
@@ -332,7 +320,6 @@ async function main() {
     const semuaPapanSaya = papanSaya.flatMap((k) => k.tugas);
     pastikan(papanSaya.length === 7 && semuaPapanSaya.length > 0 && semuaPapanSaya.every((t) => t.desainer?.id === desainer.id), "tugasKanban saya hanya memuat tugas desainer itu");
     pastikan(!!papanSaya.find((k) => k.status === "SELESAI")?.tugas.some((t) => t.id === t2.id), "kolom SELESAI memuat T2");
-    // T2 dibuat seolah selesai 40 hari lalu (diubahPada diisi lewat SQL supaya @updatedAt tidak menimpanya)
     const diubahT2 = (await db.tugasDesain.findUniqueOrThrow({ where: { id: t2.id } })).diubahPada;
     await db.$executeRaw`UPDATE "TugasDesain" SET "diubahPada" = ${new Date(Date.now() - 40 * 86_400_000)} WHERE "id" = ${t2.id}`;
     const papanLama = await tugasKanban(db, { saya: true }, desainer.id, "utama");
@@ -357,7 +344,6 @@ async function main() {
     pastikan(kartuKanbanTugas({ ...barisT1, status: "DIKERJAKAN" }, { href: (id) => id, sekarang: new Date("2026-12-05T12:00:00") }).baris?.includes("Lewat tenggat 01 Des 2026") === true && kartuKanbanTugas(barisT1, { href: (id) => id, sekarang: new Date("2026-12-05T12:00:00") }).baris?.includes("Tenggat 01 Des 2026") === true, "kartu menandai lewat tenggat hanya bila belum disetujui");
 
     console.log("=== D15. Perbaikan tinjauan P41 ===");
-    // S1: melepas konten yang kuncinya dipegang tugas butuh tugas-desain.hapus atau tugas-desain.setujui
     const kontenS1 = await kontenBaru(`${AWALAN} Konten S1`);
     const JUDUL_S1 = `${AWALAN} S1 lepas konten`;
     await sebagai(IKL, () => jalankan("tugas untuk konten S1", () => buatTugasDesain(formTugas({ judul: JUDUL_S1, kontenId: kontenS1.id, desainerId: desainer.id }))));
@@ -367,7 +353,6 @@ async function main() {
     const kontenS1b = await kontenBaru(`${AWALAN} Konten S1b`);
     await sebagai(DSN, async () => harusDitolak("DESAINER mengganti konten tugas", async () => ubahTugasDesain(tS1.id, await formUbahTugas(tS1.id, { kontenId: kontenS1b.id })), "Hanya peninjau desain"));
     pastikan((await db.tugasDesain.findUniqueOrThrow({ where: { id: tS1.id } })).kunciKontenAktif === kontenS1.id, "kunci konten S1 tetap dipegang tugas");
-    // S1: tugas Disetujui dipindah ke konten lain kembali Ditugaskan dengan log STATUS dan N7
     await sebagai("owner", () => jalankan("owner setujui tugas S1 langsung", () => pindahStatusDesain(tS1.id, "DISETUJUI")));
     const n7Awal = await jumlahNotif(desainer.id, "Tugas desain dipindah ke Ditugaskan");
     await sebagai(SOS, async () => jalankan("SOSMED (peninjau) memindah tugas Disetujui ke konten S1b", async () => ubahTugasDesain(tS1.id, await formUbahTugas(tS1.id, { kontenId: kontenS1b.id }))));
@@ -377,10 +362,6 @@ async function main() {
     const logStatusS1 = async () => (await db.logAktivitas.findMany({ where: { modul: "tugas-desain", aksi: "STATUS", entitasId: tS1.id, waktu: { gte: mulaiUji } }, select: { meta: true } })).map((l) => l.meta as { dari?: string; ke?: string });
     pastikan((await logStatusS1()).some((m) => m.dari === "DISETUJUI" && m.ke === "DITUGASKAN"), "log STATUS Disetujui ke Ditugaskan");
     await sebagai(SOS, () => jalankan("konten S1 bebas sesudah dilepas peninjau", () => ajukanKonten(kontenS1.id, formulir({}))));
-    // S2: status Permintaan dari formulir untuk tugas yang bukan Permintaan mengikuti jalur biasa (log sebenarnya).
-    // Sejak perbaikan tinjauan P43 R2, Permintaan dengan desainer terisi ditolak di formulir dan papan, jadi asersi
-    // semula (ADMIN menyimpan Permintaan dengan desainer tetap terisi, lalu N7) diganti penolakan itu ditambah jalur
-    // yang mengosongkan desainer.
     await sebagai("owner", () => jalankan("owner setujui tugas S1 lagi", () => pindahStatusDesain(tS1.id, "DISETUJUI")));
     await sebagai("admin", async () =>
       harusDitolak("ADMIN mengirim status Permintaan dengan desainer terisi", async () => ubahTugasDesain(tS1.id, await formUbahTugas(tS1.id, { status: "PERMINTAAN" })), "Kosongkan desainer"),
@@ -393,11 +374,9 @@ async function main() {
     pastikan((await logStatusS1()).some((m) => m.dari === "DISETUJUI" && m.ke === "PERMINTAAN") && !(await logStatusS1()).some((m) => m.ke === "DITUGASKAN" && m.dari === "PERMINTAAN"), "S2: log STATUS memakai status lama sebenarnya");
     await sebagai("admin", async () => jalankan("simpan ulang tanpa perubahan", async () => ubahTugasDesain(tS1.id, await formUbahTugas(tS1.id))));
     pastikan((await db.tugasDesain.findUniqueOrThrow({ where: { id: tS1.id } })).status === "PERMINTAAN", "R2: simpan ulang tidak membalik status");
-    // R1: galat unik kunciKontenAktif dari adapter pg dikenali
     let galatUnik: unknown = null;
     await db.tugasDesain.create({ data: { judul: `${AWALAN} R1 ganda`, kontenId: kontenS1b.id, kunciKontenAktif: kontenS1b.id, dibuatOlehNama: "Skrip Uji" } }).catch((e) => (galatUnik = e));
     pastikan(galatUnikKunciKonten(galatUnik) && !galatUnikKunciKonten(new Error("lain")), "R1: P2002 kunciKontenAktif dikenali lewat meta adapter");
-    // R4: brief konten dan kampanye hanya bagi pemegang hak lihatnya
     const JUDUL_R4 = `${AWALAN} R4 kampanye`;
     await sebagai("owner", () => jalankan("tugas dengan kampanye", () => buatTugasDesain(formTugas({ judul: JUDUL_R4, kampanyeId: kampanyeU.id }))));
     const tR4 = await tugasBernama(JUDUL_R4);
@@ -405,7 +384,6 @@ async function main() {
     const tanpaKonten: PenggunaSesi = { ...sesi(owner), hak: HAK_BAWAAN.PEMILIK.filter((h) => !h.startsWith("konten.")) };
     const detailR4 = await detailTugasDesain(db, tS1.id, tanpaKonten);
     pastikan(detailR4?.konten === null && detailR4.kontenId === kontenS1b.id && (await detailTugasDesain(db, tS1.id, sesi(owner)))?.konten?.id === kontenS1b.id, "R4: tanpa konten.lihat brief tidak ikut, kontenId tetap");
-    // R5: penerima notifikasi disaring hak lihat tautannya
     pastikan(hakTautanPemasaran("/pemasaran/konten?konten=x") === "konten.lihat" && hakTautanPemasaran("/pemasaran/desain?tugas=x") === "tugas-desain.lihat" && hakTautanPemasaran("/crm") === null, "R5: hak tautan Pemasaran");
     const BATAL = new Error("batal");
     let jumlahR5 = -1;
@@ -418,10 +396,8 @@ async function main() {
         if (e !== BATAL) throw e;
       });
     pastikan(jumlahR5 === 1, "R5: KASIR (tanpa konten.lihat) tidak menerima notifikasi konten, desainer menerima");
-    // R6: Superadmin ditolak sebagai penanggung jawab baru
     await harusDitolak("Superadmin sebagai desainer", () => pastikanPenanggungJawab(db, superadmin.id, "tugas-desain.ubah", "Desainer"), "Desainer harus pengguna aktif");
     await sebagai(IKL, () => harusDitolak("tugas dengan desainer Superadmin", () => buatTugasDesain(formTugas({ judul: `${AWALAN} R6`, desainerId: superadmin.id })), "Desainer harus pengguna aktif"));
-    // R7: kirim ke desain dengan desainer kosong dan desainer konten yang tidak lagi berhak
     const kontenR7 = await kontenBaru(`${AWALAN} Konten R7`);
     await db.konten.update({ where: { id: kontenR7.id }, data: { desainerId: kasir.id } });
     await sebagai(IKL, () => harusDitolak("kirim ke desain, desainer konten tidak berhak", () => kirimKeDesain(kontenR7.id, formulir({})), PESAN_DESAINER_KONTEN_TIDAK_BERHAK));

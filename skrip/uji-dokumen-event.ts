@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, type Desimal } from "../src/lib/uang";
@@ -29,21 +28,6 @@ import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * P23: alur penuh dokumen penjualan mode event lewat aksi (D2 §9.2 uji-dokumen-event, angka D2 §4.1):
- *  1. data uji; 2. penolakan buatPenawaran (tanpa dokumen tersimpan); 3. mode STANDAR memaksa frekuensi dan seksi netral;
- *  4. penawaran EVENT tiga baris dengan baris bebas, diskon, fee, termin, teks; 5. konversi menyalin kolom, baris, termin;
- *  6. SJ mengurangi stok per unit (bukan per frekuensi); 7. uang muka termin dan batasnya; 8. faktur jalur ID dengan
- *  jurnal D2 §4.1 dan nomor cetak jalur langsung; 9. sinkron dan omzet pajak; 10. akun fee salah dan fee negatif;
- *  11. faktur lewat persetujuan; 12. retur jalur ID ber-fee; 13. pelunasan dan basis kas; 14. hak; 15. hapus berurutan.
- * Tambahan kontrak P23:
- *  16. dokumen di sesi tapussa (UJI_PERUSAHAAN) dan jurnalnya milik tapussa, rujukan milik perusahaan lain ditolak,
- *      nomor cetak per perusahaan saat dibuat;
- *  17. pengaturan pajak dari perusahaan dokumen, batas uang muka pesanan bertermin memakai nilai kontrak bruto pesanan
- *      (butir terakhir bisa dibayar penuh), pesanan tanpa termin memakai rumus lama, butir termin bruto 0 ditolak.
- * Semua data uji dihapus (dokumen lewat hapusDokumen), pemetaan fee dan HakAksesPeran dipulihkan, periksaSinkron sama.
- */
-
 const AWALAN_KODE = "EVT";
 const KODE_PERUSAHAAN_PKP = "UJEVTPKP";
 const PENGAJU = "uji-evt-pengaju";
@@ -72,7 +56,6 @@ async function denganEnv<T>(isian: Record<string, string | undefined>, fn: () =>
 const sebagaiPeran = <T>(peran: string, fn: () => Promise<T>) => denganEnv({ UJI_PERAN: peran, UJI_PENGGUNA: undefined }, fn);
 const diPerusahaan = <T>(perusahaanId: string, fn: () => Promise<T>) => denganEnv({ UJI_PERUSAHAAN: perusahaanId }, fn);
 
-/** Debit dan kredit per akun satu jurnal. */
 async function petaJurnal(jurnalId: string | null | undefined) {
   const peta = new Map<string, { debit: Desimal; kredit: Desimal }>();
   if (!jurnalId) return peta;
@@ -83,10 +66,8 @@ async function petaJurnal(jurnalId: string | null | undefined) {
   return peta;
 }
 
-/** Semua pelanggan uji (kode PLG-EVT...). */
 const pelangganUji = async () => (await db.pelanggan.findMany({ where: { kode: { startsWith: `PLG-${AWALAN_KODE}` } }, select: { id: true } })).map((p) => p.id);
 
-/** Cadangan bila suite berhenti di tengah: hapus langsung dokumen dan data induk uji beserta jurnalnya. */
 async function bersihkan() {
   const pel = await pelangganUji();
   const jurnalIds: string[] = [];
@@ -164,7 +145,6 @@ async function main() {
     await uji(mulaiUji, tahun);
   } finally {
     aturPersetujuan(false);
-    // log hapus dan persetujuan dokumen uji (nomor dokumen dipakai ulang pada putaran berikutnya)
     await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji }, penggunaNama: { in: ["Skrip Uji", "Pengaju Uji Event", "Pemeriksa Uji Event"] } } });
     if (hakNegoKasirAwal) await db.hakAksesPeran.upsert({ where: { peran_hak: { peran: "KASIR", hak: "harga.nego" } }, create: hakNegoKasirAwal, update: { boleh: hakNegoKasirAwal.boleh } });
     else await db.hakAksesPeran.deleteMany({ where: { peran: "KASIR", hak: "harga.nego" } });
@@ -303,7 +283,6 @@ async function uji(mulaiUji: Date, tahun: number) {
   pastikan(pnwSesudah.status === "DIKONVERSI" && pnwSesudah.statusKomersial === "DITERIMA" && pnwSesudah.statusKomersialPada !== null, "penawaran DIKONVERSI dan status komersial Diterima");
   const [bpSound, bpKamar, bpDok] = psj.baris;
 
-  // pesanan kedua (bagian 7, 10, 11): jasa 2 × 3 hari @ 100.000, fee nominal 50.000, termin 50% + sisa
   await jalankan("PSJ EVENT kedua kru 2 × 3 hari, fee nominal 50.000", () =>
     buatPesanan(formulir({ pelangganId: pelanggan.id, mode: "EVENT", baris: [{ barangId: kru.id, jumlah: 2, frekuensi: 3, satuanFrekuensi: "hari", harga: 100_000 }], jenisFee: "NOMINAL", nilaiFee: 50_000, ppnPersen: 0, rencanaTermin: [{ label: "DP", nilai: 50 }, { label: "Sisa" }] })),
   );
@@ -419,7 +398,6 @@ async function uji(mulaiUji: Date, tahun: number) {
   const sebelumKasir = await jumlahPenawaran();
   await sebagaiPeran("KASIR", () => jalankan("KASIR membuat penawaran", () => buatPenawaran(formulir(pnwKecil))));
   pastikan((await jumlahPenawaran()) === sebelumKasir + 1, "penawaran KASIR tersimpan");
-  // tinjauan P23 S2: JASA-LAIN dan nama barang katalog yang diganti juga butuh harga.nego
   const lainLain = await db.barang.findUniqueOrThrow({ where: { kode: KODE_BARANG_LAIN } });
   await db.hakAksesPeran.upsert({ where: { peran_hak: { peran: "KASIR", hak: "harga.nego" } }, create: { peran: "KASIR", hak: "harga.nego", boleh: false }, update: { boleh: false } });
   await sebagaiPeran("KASIR", async () => {
@@ -429,7 +407,6 @@ async function uji(mulaiUji: Date, tahun: number) {
   });
   await db.hakAksesPeran.delete({ where: { peran_hak: { peran: "KASIR", hak: "harga.nego" } } });
   pastikan((await jumlahPenawaran()) === sebelumKasir + 2, "hanya penawaran dengan nama katalog yang sama yang tersimpan");
-  // keputusan user 2 Des 2026: harga.nego hanya Admin, KASIR tidak lagi memegangnya secara bawaan
   await sebagaiPeran("KASIR", () => harusDitolak("KASIR (tanpa harga.nego bawaan) mengganti nama barang katalog", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: kamar.id, nama: "Kamar Twin Deluxe", jumlah: 1, harga: 650_000 }] })), "Mengganti nama barang Kamar Twin Uji butuh hak"));
   await sebagaiPeran("ADMIN", () => jalankan("ADMIN dengan harga.nego bawaan mengganti nama barang katalog", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: kamar.id, nama: "Kamar Twin Deluxe", jumlah: 1, harga: 650_000 }] }))));
   pastikan((await jumlahPenawaran()) === sebelumKasir + 3, "pemegang harga.nego (Admin) boleh mengganti nama barang katalog");
@@ -454,7 +431,6 @@ async function uji(mulaiUji: Date, tahun: number) {
   pastikan((await db.rencanaTermin.count({ where: { pesananId: psj.id } })) === 0, "butir termin pesanan ikut terhapus");
   await hapus("penawaran", pnw.id, "penawaran event");
   await hapus("faktur", fj2.id, "faktur hasil persetujuan");
-  // notifikasi persetujuan (diminta, disetujui) untuk faktur uji dibuang supaya suite lain tidak terpengaruh
   await db.notifikasi.deleteMany({ where: { judul: { contains: fj2.nomor } } });
   await hapus("pesanan", psj2.id, "pesanan kedua");
   for (const p of await db.penawaranPenjualan.findMany({ where: { pelangganId: pelanggan.id }, select: { id: true, nomor: true } })) await hapus("penawaran", p.id, `penawaran ${p.nomor}`);
@@ -466,7 +442,6 @@ async function uji(mulaiUji: Date, tahun: number) {
   pastikan(s15.seimbang && s15.persediaan.sinkron && s15.piutang.sinkron && s15.uangMuka.sinkron, "periksaSinkron sinkron sesudah semua dokumen dihapus");
 }
 
-/** Bagian 16: dokumen dibuat di sesi tapussa (UJI_PERUSAHAAN) beserta jurnalnya milik tapussa; nomor cetak per perusahaan. */
 async function bagianPerusahaanLain(d: { kas: { id: string }; modal: { id: string }; pelanggan: { id: string }; proyek: { id: string }; sound: { id: string }; tahun: number }) {
   console.log("=== 16. Sesi tapussa: dokumen dan jurnal milik tapussa ===");
   const T = "tapussa";
@@ -499,7 +474,6 @@ async function bagianPerusahaanLain(d: { kas: { id: string }; modal: { id: strin
   const psjT = await db.pesananPenjualan.findFirstOrThrow({ where: { penawaranId: pnwT.id }, include: { baris: true, rencanaTermin: { orderBy: { no: "asc" } } } });
   pastikan(psjT.perusahaanId === T && psjT.proyekId === proyekT.id && psjT.rencanaTermin.every((t) => t.perusahaanId === T), "pesanan mewarisi perusahaan dan proyek penawaran");
 
-  // dokumen anak dibuat di sesi utama tetap milik tapussa (mewarisi induk, bukan lingkup)
   await harusDitolak("SJ pesanan tapussa dari gudang milik utama", () => buatPengiriman(formulir({ pesananId: psjT.id, gudangId: gudangU.id, baris: [{ barisPesananId: psjT.baris[0].id, barangId: barangT.id, jumlah: 1 }] })), "milik D'Production");
   await jalankan("SJ tapussa 4", () => buatPengiriman(formulir({ pesananId: psjT.id, gudangId: gudangT.id, baris: [{ barisPesananId: psjT.baris[0].id, barangId: barangT.id, jumlah: 4 }] })));
   await harusDitolak("UM pesanan tapussa ke kas milik utama", () => buatUangMuka(formulir({ pesananId: psjT.id, akunId: kasU.id, jumlah: 100_000 })), "tidak bisa dipakai di pembukuan Tapussa");
@@ -547,7 +521,6 @@ async function bagianPerusahaanLain(d: { kas: { id: string }; modal: { id: strin
   void d.kas;
 }
 
-/** Bagian 17: pengaturan pajak dari perusahaan dokumen, batas uang muka bertermin, butir termin bruto 0. */
 async function bagianPajakDanTermin(d: { kas: { id: string }; pelanggan: { id: string } }) {
   console.log("=== 17. Pengaturan pajak perusahaan dokumen dan batas uang muka bertermin ===");
   const pkp = await db.perusahaan.create({ data: { kode: KODE_PERUSAHAAN_PKP, nama: "PT Uji Event PKP", urutan: 97 } });
@@ -556,7 +529,6 @@ async function bagianPajakDanTermin(d: { kas: { id: string }; pelanggan: { id: s
   const jasaB = await db.barang.create({ data: { kode: `JS-${AWALAN_KODE}-BERSAMA`, nama: "Jasa Bersama Uji Event", jenis: "JASA", satuan: "paket", hargaBeli: 0, hargaJual: 1, perusahaanId: null } });
 
   await harusDitolak("pesanan PPN 11% di utama (non-PKP)", () => buatPesanan(formulir({ pelangganId: d.pelanggan.id, ppnPersen: 11, baris: [{ barangId: jasaB.id, jumlah: 1, harga: 1_000_000 }] })), "belum PKP");
-  // pesanan bertermin dengan PPN pesanan 12% (berbeda dari tarif pengaturan 11%): batas uang muka = nilai kontrak bruto pesanan
   await jalankan("PSJ PKP bertermin 20.000.001, PPN 12%", () =>
     buatPesanan(formulir({ pelangganId: d.pelanggan.id, perusahaanId: pkp.id, ppnPersen: 12, baris: [{ barangId: jasaB.id, jumlah: 1, harga: "20000001" }], rencanaTermin: [{ label: "DP", nilai: 50 }, { label: "Pelunasan" }] })),
   );
@@ -567,11 +539,9 @@ async function bagianPajakDanTermin(d: { kas: { id: string }; pelanggan: { id: s
   await harusDitolak("UM tambahan 0,01 sesudah kontrak bruto lunas", () => buatUangMuka(formulir({ pesananId: psjB.id, akunId: d.kas.id, jumlah: "0.01" })), "maks 0");
   const umB = await db.uangMukaPelanggan.findMany({ where: { pesananId: psjB.id } });
   pastikan(umB.length === 2 && umB.every((u) => u.perusahaanId === pkp.id) && umB.reduce((s, u) => s.plus(u.jumlah), D(0)).equals(D("22400001.12")), "dua UM termin = nilai kontrak bruto 22.400.001,12 (rumus lama dengan tarif 11% hanya 22.200.001,11)");
-  // pesanan tanpa termin: rumus lama dari pengaturan perusahaan pesanan (tarif 11%), bukan PPN pesanan
   await jalankan("PSJ PKP tanpa termin 1.000.000, PPN 12%", () => buatPesanan(formulir({ pelangganId: d.pelanggan.id, perusahaanId: pkp.id, ppnPersen: 12, baris: [{ barangId: jasaB.id, jumlah: 1, harga: 1_000_000 }] })));
   const psjC = await db.pesananPenjualan.findFirstOrThrow({ where: { perusahaanId: pkp.id, total: 1_000_000 }, include: { baris: true } });
   await harusDitolak("UM pesanan tanpa termin melebihi total + PPN tarif pengaturan", () => buatUangMuka(formulir({ pesananId: psjC.id, akunId: d.kas.id, jumlah: 1_110_001 })), "maks 1.110.000");
-  // faktur memakai pengaturan perusahaan pesanan: PPN 11% sah, jurnal PPN keluaran milik perusahaan PKP
   await jalankan("FJ PKP PPN 11%", () => buatFaktur(formulir({ pesananId: psjC.id, ppnPersen: 11, baris: [{ barisPesananId: psjC.baris[0].id, jumlah: 1 }] })));
   const fjC = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psjC.id } });
   const jC = await db.jurnal.findUniqueOrThrow({ where: { id: fjC.jurnalId! }, include: { baris: true } });
@@ -579,7 +549,6 @@ async function bagianPajakDanTermin(d: { kas: { id: string }; pelanggan: { id: s
   pastikan(fjC.jatuhTempo !== null && Math.round((fjC.jatuhTempo.getTime() - fjC.tanggal.getTime()) / 86_400_000) === 14, "jatuh tempo dari termin hari pengaturan perusahaan dokumen");
   await harusDitolak("TRM potongan PPh 23 tanpa akun di pengaturan perusahaan faktur", () => buatPenerimaan(formulir({ fakturId: fjC.id, akunId: d.kas.id, jumlah: 100_000, potonganPajak: 2_000 })), "belum diatur untuk PT Uji Event PKP");
 
-  // butir termin bernilai termasuk PPN 0 (tinjauan P22 R2): server dan pratinjau klien memberi pesan sama
   const butirKecil = [{ mode: "NOMINAL", nilai: "0.05" }, { mode: "NOMINAL", nilai: "0.01" }, { mode: "NOMINAL", nilai: "0.05" }, {}];
   await harusDitolak("PSJ termin dengan butir terakhir bruto 0", () => buatPesanan(formulir({ pelangganId: d.pelanggan.id, perusahaanId: pkp.id, ppnPersen: 11, baris: [{ barangId: jasaB.id, jumlah: 1, harga: "0.12" }], rencanaTermin: butirKecil })), "Termin 4 terlalu kecil setelah PPN dibulatkan");
   pastikan(pratinjauTerminKlien(butirKecil, "0.12", 11).galat === "Termin 4 terlalu kecil setelah PPN dibulatkan", "pratinjau klien memberi pesan yang sama");

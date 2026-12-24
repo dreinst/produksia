@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -53,26 +52,14 @@ import {
 import type { JenisAktivitasLead } from "../src/prisma-klien/enums";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji pustaka dan aksi CRM (P22, D4 §9.1 kecuali bagian 10 pengingat di uji-notifikasi.ts dan bagian 12 penawaran dari
- * lead di uji-penawaran-lead.ts P23). Data uji: perusahaan UJICRMB dan UJICRMC, pengguna nonaktif uji-crm-nonaktif,
- * karyawan KRY-UJICRM (bila admin belum punya karyawan), pelanggan UJICRM-P1, lead dan tindak lanjut berawalan
- * "UjiCRM ". Pengguna seed owner, owner2, admin, dan kasir dipakai sebagai pelaku nyata. Semua data uji, notifikasi
- * untuk pengguna seed sejak uji mulai, dan log modul crm sejak uji mulai dihapus di akhir. CRM tidak membuat jurnal.
- * Bagian 17b (perbaikan tinjauan P22) memakai perusahaan UJICRMR1 sampai UJICRMR4 dan penyesuaian hak sementara
- * ADMIN tanpa lead.lihat, keduanya dibuang lagi.
- */
-
 const AWALAN = "UjiCRM ";
 const KODE_B = "UJICRMB";
 const KODE_C = "UJICRMC";
-/** Perusahaan baru per putaran uji serentak buatLead dan pengaturan (tinjauan P22 R1). */
 const AWALAN_KODE_R1 = "UJICRMR";
 const KODE_P1 = "UJICRM-P1";
 const NONAKTIF = "uji-crm-nonaktif";
 const KODE_KARYAWAN = "KRY-UJICRM";
 
-/** Membersihkan semua data uji (di awal untuk sisa putaran yang terhenti, dan di akhir). */
 async function bersihkan(mulai: Date | null) {
   const perusahaan = await db.perusahaan.findMany({ where: { OR: [{ kode: { in: [KODE_B, KODE_C] } }, { kode: { startsWith: AWALAN_KODE_R1 } }] }, select: { id: true } });
   const pIds = perusahaan.map((p) => p.id);
@@ -90,8 +77,6 @@ async function bersihkan(mulai: Date | null) {
   }
   await db.pengguna.deleteMany({ where: { namaPengguna: NONAKTIF } });
   await db.perusahaan.deleteMany({ where: { id: { in: pIds } } });
-  // penyesuaian hak ADMIN lead.lihat bagian 17b dipulihkan di finally-nya sendiri, jadi baris milik pengguna tidak
-  // dihapus di sini (tinjauan perbaikan P22 butir 6)
 }
 
 async function main() {
@@ -112,7 +97,6 @@ async function main() {
   const tahapB = async (nama: string) => db.tahapLead.findFirstOrThrow({ where: { perusahaanId: B, nama } });
   const formLead = (o: Record<string, string> = {}) =>
     formulir({ perusahaanId: B, nama: `${AWALAN}A`, namaUsaha: "PT Uji Lead A", telepon: "+62 811 1111 2222", whatsapp: "0811 1111 2222", sumber: "Instagram", picId: admin.id, nilaiEstimasi: "25000000", ...o });
-  /** Formulir ubah yang mengirim ulang isi lead sekarang (opsional kosong = ""). */
   const formUbah = async (leadId: string, o: Record<string, string> = {}) => {
     const l = await db.lead.findUniqueOrThrow({ where: { id: leadId } });
     return formulir({
@@ -337,7 +321,6 @@ async function main() {
     pastikan((aktKonversi.meta as { baru?: unknown }).baru === true && (await db.logAktivitas.count({ where: { modul: "crm", aksi: "KONVERSI", entitasId: k1.id } })) === 1, "aktivitas DIKONVERSI baru dan satu log KONVERSI");
     await jalankan("konversi K1 lagi (idempoten)", () => konversi(k1.id));
     pastikan((await jumlahPelanggan()) === awalPelanggan + 1 && (await jumlahAktivitas(k1.id, "DIKONVERSI")) === 1, "konversi ulang tidak membuat pelanggan baru");
-    // satu sebagai() di luar Promise.all: sebagai() bersarang serentak memulihkan UJI_PENGGUNA dengan urutan yang salah
     await sebagai("owner", () =>
       Promise.all([
         jalankan("konversi K2 serentak (1)", () => konversiLeadKePelanggan(k2.id, formulir({}))),
@@ -368,7 +351,6 @@ async function main() {
     await harusDitolak("konversi lead tidak ada", () => konversi("tidak-ada"), "Lead tidak ditemukan");
     process.env.UJI_PERAN = "ADMIN";
     try {
-      // ADMIN memegang lead.ubah; konversi butuh juga data-induk.tulis (D4 §3.16)
       if (!punyaHak("ADMIN", "data-induk.tulis")) await harusDitolak("ADMIN tanpa data-induk.tulis", () => konversiLeadKePelanggan(leadC.id, formulir({})), "tidak punya hak");
       else console.log("[ok] ADMIN memegang data-induk.tulis, kasus tanpa hak tambahan dilewati");
     } finally {
@@ -536,7 +518,6 @@ async function main() {
     pastikan((await db.aktivitasLead.findFirstOrThrow({ where: { leadId: leadB.id, isi: "dari skrip" } })).penggunaId === null, "catatAktivitasLead: pengguna semu disimpan tanpa penggunaId");
 
     console.log("=== 17b. Perbaikan tinjauan P22 (S1, R1, R3, R4) ===");
-    // S1: penerima berganti mengosongkan diingatkanPada, jadi penerima baru tetap diingatkan
     const notifPengingat = (penggunaId: string, judul: string) => db.notifikasi.count({ where: { penggunaId, judul: "Tindak lanjut jatuh tempo", isi: judul } });
     const judulS1 = `${AWALAN}TL S1`;
     const ubahS1 = (nama: string, penerimaId: string, jatuhTempo = "2026-01-05T09:00") =>
@@ -556,12 +537,10 @@ async function main() {
     await jalankan("ubah TL tanpa mengganti penerima dan jatuh tempo", () => ubahS1("owner", owner.id));
     pastikan((await db.tindakLanjut.findUniqueOrThrow({ where: { id: tlS1.id } })).diingatkanPada !== null, "S1 kontrol: penerima dan jatuh tempo sama, diingatkanPada tetap");
 
-    // R3: PIC dan penerima pengingat yang kehilangan lead.lihat tidak diberi tahu
     const kalahAwalAdmin = await jumlahNotif(admin.id, "Deal kalah: ");
     const menangAwalAdmin = await jumlahNotif(admin.id, "Deal menang: ");
     const judulR3 = `${AWALAN}TL R3`;
     await jalankan("TL lewat jatuh tempo untuk admin (R3)", () => buatTL({ judul: judulR3, perusahaanId: B, jatuhTempo: "2026-01-05T09:00", ditugaskanKeId: admin.id }));
-    // penyesuaian yang sudah ada (dipasang pengguna) disimpan lalu dipulihkan persis
     const kunciHakAdmin = { peran_hak: { peran: "ADMIN" as const, hak: "lead.lihat" } };
     const hakAdminLama = await db.hakAksesPeran.findUnique({ where: kunciHakAdmin });
     await db.hakAksesPeran.upsert({ where: kunciHakAdmin, create: { peran: "ADMIN", hak: "lead.lihat", boleh: false }, update: { boleh: false } });
@@ -583,7 +562,6 @@ async function main() {
     await db.tindakLanjut.create({ data: { perusahaanId: B, judul: `${AWALAN}TL R3 nonaktif`, jatuhTempo: new Date("2026-01-05T02:00:00Z"), ditugaskanKeId: nonaktif.id, dibuatOlehNama: "Uji" } });
     pastikan((await periksaPengingatTindakLanjut(nonaktif.id, new Date(), { paksa: true })) === 0 && (await db.tindakLanjut.findFirstOrThrow({ where: { judul: `${AWALAN}TL R3 nonaktif` } })).diingatkanPada === null, "R3: penerima nonaktif tidak diingatkan dan TL tidak diklaim");
 
-    // R1: buatLead dan tambah tahap atau sumber serentak di perusahaan yang belum pernah membuka CRM
     for (let i = 1; i <= 4; i++) {
       const kode = `${AWALAN_KODE_R1}${i}`;
       const R = (await db.perusahaan.create({ data: { kode, nama: `PT Uji CRM R${i}`, urutan: 99 } })).id;
@@ -612,14 +590,12 @@ async function main() {
     }
     pastikan(process.env.UJI_PENGGUNA === undefined, "UJI_PENGGUNA dipulihkan sesudah uji serentak R1");
 
-    // R4: kode manual berpola otomatis ditolak; nomor otomatis yang habis memberi pesan jelas
     await buatLeadK("K6", { namaUsaha: "CV Konversi Uji Enam", telepon: "0811 7777 6001", whatsapp: "0811 7777 6002", sumber: sisaSumber[0].nama });
     const k6 = await leadBernama("K6");
     const tahunUsaha = (await kodePelangganBerikutnya(db)).slice(4, 8);
     await harusDitolak("kode manual PLG-tahun-999999999", () => konversi(k6.id, { kode: `PLG-${tahunUsaha}-999999999` }), "Kode berpola PLG-tahun-nomor dipakai penomoran otomatis");
     await harusDitolak("kode manual PLG-tahun-0001", () => konversi(k6.id, { kode: "PLG-2020-0001" }), "Kode berpola PLG-tahun-nomor dipakai penomoran otomatis");
     pastikan((await db.lead.findUniqueOrThrow({ where: { id: k6.id } })).pelangganId === null, "R4: lead K6 belum dikonversi sesudah kode ditolak");
-    // kode itu tetap bisa dibuat dari Data Induk (di luar CRM): nomor otomatis berikutnya ditolak dengan pesan jelas
     const plgMaks = await db.pelanggan.create({ data: { kode: `PLG-${tahunUsaha}-999999999`, nama: "Pelanggan Uji Kode Maks", namaKontak: `${AWALAN}Maks` } });
     try {
       await harusDitolak("kodePelangganBerikutnya sesudah 999999999", () => kodePelangganBerikutnya(db), `Nomor kode pelanggan otomatis PLG-${tahunUsaha}- sudah habis karena ada pelanggan berkode PLG-${tahunUsaha}-999999999`);

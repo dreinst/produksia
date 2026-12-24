@@ -1,17 +1,10 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { verifikasiKataSandi } from "../src/lib/kataSandi";
 import { mintaAturUlang, pakaiTautanAturUlang, periksaTautanAturUlang } from "../src/lib/aksi/otentikasi";
 import { buatTautanAturUlang, tolakPermintaanAturUlang, aturUlangKataSandi } from "../src/lib/aksi/pengguna";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
-
-/*
- * Lupa kata sandi tanpa email: permintaan dari halaman masuk → Superadmin/Pemilik/Admin membuat tautan
- * sekali pakai (24 jam) → pengguna membuat kata sandi baru → sesi lama dicabut. Nama pengguna yang tidak ada
- * tidak menghasilkan galat (tidak membocorkan keberadaan akun) dan permintaan terbuka tidak digandakan.
- */
 
 async function main() {
   const mulaiUji = new Date();

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { buatJurnalManual, buatKasMasuk, buatKasKeluar } from "../src/lib/aksi/jurnal";
@@ -83,7 +82,7 @@ async function main() {
   const kasLines = await db.barisJurnal.findMany({ where: { akunId: kas.id } });
   const kasDebit = kasLines.reduce((s, l) => s + Number(l.debit), 0);
   const kasCredit = kasLines.reduce((s, l) => s + Number(l.kredit), 0);
-  const kasBalance = kasDebit - kasCredit; // ASET = debit normal
+  const kasBalance = kasDebit - kasCredit;
   console.log(`Kas: debit ${kasDebit}, kredit ${kasCredit}, saldo (expect 450000): ${kasBalance}`);
   if (kasBalance !== 450000) throw new Error(`Saldo Kas salah, dapat ${kasBalance}, harusnya 450000`);
 
@@ -102,8 +101,6 @@ async function main() {
   if (totalDebit !== totalKredit) throw new Error("Neraca saldo tidak seimbang!");
 
   console.log("=== Cleanup ===");
-  // Hanya hapus jurnal yang dibuat SELAMA test ini (berdasarkan waktu), bukan berdasarkan keterangan —
-  // keterangan "Setoran modal"/"Setor tunai" juga dipakai data seed dan pernah bikin cleanup salah sasaran.
   const journalIds = (
     await db.jurnal.findMany({ where: { tanggal: { gte: mulaiUji } }, select: { id: true } })
   ).map((j) => j.id);

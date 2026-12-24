@@ -1,8 +1,3 @@
-/*
- * Seratus pertanyaan bebas, ditulis sebelum aturan dan pemeriksa jawaban diubah. SISIH tidak dipakai menyetel, hanya mengukur.
- * Bentuk baris: peran | pertanyaan | yang diterima. Yang diterima berupa id topik (salah satu harus muncul sebagai jawaban atau
- * pilihan), atau tanda: !luar (ditolak sebagai di luar Produksia), !belum (mengaku, tanpa jawaban), !obrolan, !data.
- */
 import type { PeranUji } from "./leo-ai-pertanyaan";
 
 const pecah = (s: string) => s.trim().split("\n").map((b) => {

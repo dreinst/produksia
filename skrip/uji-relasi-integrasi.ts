@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { tambahMitraProyek, ubahMitraProyek } from "../src/lib/aksi/bagiHasil";
@@ -12,10 +11,6 @@ import { samarkanRekening } from "../src/lib/karyawan";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Relasi baru brief integrasi absen: data induk Mitra (7.2), PenugasanProyek (7.1), AksesPerusahaan (7.3), dan
- * Karyawan per perusahaan (7.4). Data uji berawalan UJIREL dan dibersihkan di akhir.
- */
 const AW = "UJIREL";
 
 async function bersihkan() {

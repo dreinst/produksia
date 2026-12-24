@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka dan aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import type { Prisma } from "../src/prisma-klien/client";
@@ -26,21 +25,11 @@ import { ubahStokBarang } from "../src/lib/aksi/dataInduk";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji jurnal wajib perusahaan (P11, D1 §4.1-§4.5, §4.11, D5 §2.5): catatJurnal menolak jurnal tanpa perusahaan dan
- * akun milik perusahaan lain (D1 §9.1 kasus 22), pembungkus G5 membaca perusahaan dokumen, posting persetujuan memakai
- * perusahaan dan pengaturan dokumen, aset (perolehan, penyusutan per perusahaan, pelepasan; kasus 9 dan 12), penilaian
- * kurs per perusahaan (kasus 13), jurnal gaji, stok awal, hapus transaksi antar perusahaan, kunci tahun buku untuk
- * semua perusahaan (bagian P11 dari kasus 29-30), akun standar baru, dan jasa flagship bersama. Data uji berkode UJIJP
- * dibuat lewat db atau aksi dan dihapus di awal dan di akhir; periksaSinkron(db) seimbang sebelum dan sesudah.
- */
-
 const KODE = "UJIJP";
-const PERIODE_GAJI = "2017-10"; // bulan lampau yang tidak dipakai suite lain
+const PERIODE_GAJI = "2017-10";
 const PERIODE_GAJI_DRAF = "2017-11";
-const TAHUN_TUTUP_UJI = 2001; // tahun tanpa data, hanya untuk menguji kunci tahun buku
+const TAHUN_TUTUP_UJI = 2001;
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN (dan opsional UJI_PERAN) sementara; "semua" = gabungan. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -54,16 +43,11 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
   }
 }
 
-/** "YYYY-MM" bulan sesudah p. */
 function bulanBerikut(p: string): string {
   const [th, bl] = p.split("-").map(Number);
   return bl === 12 ? `${th + 1}-01` : `${th}-${String(bl + 1).padStart(2, "0")}`;
 }
 
-/**
- * Menyusulkan penyusutan aset perusahaan utama yang tertinggal sampai sebelum `sampai`, supaya penyusutan gabungan di
- * periode `sampai` tidak ditolak aturan urutan periode. Mengembalikan id jurnal susulan urut dibuat.
- */
 async function susulPenyusutanUtama(sampai: string): Promise<string[]> {
   const daftar = await db.asetTetap.findMany({ where: { perusahaanId: PERUSAHAAN_UTAMA, status: "AKTIF", statusPersetujuan: "DISETUJUI" }, include: { penyusutan: true } });
   const harapan = daftar
@@ -79,7 +63,6 @@ async function susulPenyusutanUtama(sampai: string): Promise<string[]> {
 }
 
 class Batal extends Error {}
-/** Menjalankan fn di dalam transaksi lalu membatalkannya; mengembalikan hasil fn (data uji tidak tersimpan). */
 async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   let hasil: T | undefined;
   try {
@@ -93,21 +76,18 @@ async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>)
   return hasil as T;
 }
 
-/** Tanggal lokal YYYY-MM-DD (bukan UTC). */
 const isoLokal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const sama = (a: { toString(): string } | null | undefined, b: { toString(): string } | number) => D(a?.toString() ?? 0).equals(D(b.toString()));
 const NOL = D(0);
 const nomorLog: string[] = [];
 const awalUji = new Date();
 
-/** Hapus jurnal langsung beserta barisnya (hanya jurnal buatan uji ini). */
 async function hapusJurnalLangsung(jurnalIds: string[]) {
   if (jurnalIds.length === 0) return;
   await db.barisJurnal.deleteMany({ where: { jurnalId: { in: jurnalIds } } });
   await db.jurnal.deleteMany({ where: { id: { in: jurnalIds } } });
 }
 
-/** Jumlah debit dan kredit semua jurnal satu perusahaan. */
 async function neracaJurnal(perusahaanId: string) {
   const a = await db.barisJurnal.aggregate({ where: { jurnal: { perusahaanId } }, _sum: { debit: true, kredit: true } });
   return { debit: D(a._sum.debit ?? 0), kredit: D(a._sum.kredit ?? 0) };
@@ -158,7 +138,6 @@ async function main() {
   pastikan(sinkronAwal.seimbang, "buku besar seimbang sebelum uji");
   const jumlahJurnalAwal = await db.jurnal.count();
   const hariIni = new Date();
-  // aset diperoleh 10 hari lalu dan dilepas hari ini, jadi tidak pernah bertanggal di masa depan
   const tanggalPerolehanUji = isoLokal(new Date(hariIni.getTime() - 10 * 24 * 60 * 60 * 1000));
 
   console.log("=== 1. Akun standar baru (D1 §4.5, D5 §2.5) dan jasa flagship bersama ===");
@@ -215,7 +194,6 @@ async function main() {
     const hasil = await dalamTxBatal(async (tx) => {
       const awal = await terapkanBaganAkunStandar(tx);
       const normal = tanpaPeta ? await akunAntarPerusahaan(tx) : null;
-      // akun pengguna yang kebetulan memakai kode standar: 1-1750 dijadikan BEBAN, 2-1550 diberi pemilik
       await tx.akun.update({ where: { kode: "1-1750" }, data: { jenis: "BEBAN" } });
       const beda = await terapkanBaganAkunStandar(tx);
       let galatJenis = "";
@@ -311,7 +289,6 @@ async function main() {
   await jalankan("hapus aset isian", async () => hapusDokumen("aset", (await db.asetTetap.findUniqueOrThrow({ where: { kode: `${KODE}-AT-ISI` } })).id));
   await jalankan("hapus aset gabungan", async () => hapusDokumen("aset", (await db.asetTetap.findUniqueOrThrow({ where: { kode: `${KODE}-AT-G` } })).id));
 
-  // posting aset lewat alur persetujuan
   aturPersetujuan(true);
   await dengan({ perusahaan: U }, () => jalankan("aset draf perusahaan uji", () => buatAsetTetap(isianAset("AT-DRAF", kasU.id))));
   aturPersetujuan(false);
@@ -323,8 +300,6 @@ async function main() {
   pastikan(asetDraf.statusPersetujuan === "DRAFT" && asetDraf.perusahaanId === U && posAset?.perusahaanId === U, "posting aset draf: jurnal perolehan milik perusahaan aset");
   await jalankan("hapus aset draf", () => hapusDokumen("aset", asetDraf.id));
 
-  // penyusutan: periode = bulan perolehan aset uji. Penyusutan wajib berurutan per aset dan tidak melewati periode
-  // berjalan, jadi aset seed perusahaan utama disusulkan dulu sampai bulan sebelumnya (jurnal susulan dihapus lagi).
   const periodePny = tanggalPerolehanUji.slice(0, 7);
   await dengan({ perusahaan: U }, () => jalankan(`penyusutan ${periodePny} lingkup perusahaan uji`, () => jalankanPenyusutanBulanan(formulir({ periode: periodePny }))));
   const pnyU = await db.penyusutanAset.findMany({ where: { periode: new Date(`${periodePny}-01T00:00:00.000Z`) }, include: { aset: true, jurnal: true } });
@@ -348,7 +323,6 @@ async function main() {
   pastikan((await db.penyusutanAset.count({ where: { periode: new Date(`${periodePny}-01T00:00:00.000Z`) } })) === 0, "penyusutan uji terhapus semua");
   for (const id of jurnalSusulan.reverse()) await jalankan("hapus penyusutan susulan", () => hapusDokumen("penyusutan", id));
 
-  // pelepasan mewarisi perusahaan aset
   await harusDitolak("pelepasan aset perusahaan uji dengan akun laba rugi milik utama", () => lepasAset(formulir({ asetId: asetU.id, jenis: "DIJUAL", tanggal: isoLokal(hariIni), hargaJual: 1_000_000, akunPenerimaanId: kasU.id, akunLabaRugiId: labaRugiUt.id })), `Akun ${KODE}-LR-UT`);
   await jalankan("pelepasan aset perusahaan uji", () => lepasAset(formulir({ asetId: asetU.id, jenis: "DIJUAL", tanggal: isoLokal(hariIni), hargaJual: 1_000_000, akunPenerimaanId: kasU.id, akunLabaRugiId: labaRugiB.id })));
   const lepas = await db.pelepasanAset.findUniqueOrThrow({ where: { asetId: asetU.id }, include: { jurnal: true } });
@@ -431,7 +405,6 @@ async function main() {
   pastikan(psStok.jurnal?.perusahaanId === U && psStok.jurnal.nomor.startsWith("JU-PS"), "jurnal JU-PS koreksi stok milik pemilik barang");
   pastikan(psStok.perusahaanId === U, "dokumen penyesuaian koreksi stok milik pemilik barang (mode langsung)");
   await jalankan("hapus koreksi stok", () => hapusDokumen("penyesuaian", psStok.id));
-  // tinjauan P11 butir 1: saat persetujuan menyala, draf dan jurnal saat disetujui juga milik pemilik barang
   aturPersetujuan(true);
   await dengan({ perusahaan: U }, () => jalankan("koreksi stok draf barang perusahaan uji", () => ubahStokBarang(barangU.id, formulir({ gudangId: gudangU.id, stok: 7, akunLawanId: pendapatanB.id }))));
   aturPersetujuan(false);

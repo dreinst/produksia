@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 
 import { db } from "../src/lib/db";
@@ -10,23 +9,10 @@ import { catatKurs, jalankanPenilaianKurs, tambahMataUang } from "../src/lib/aks
 import { kursPada } from "../src/lib/mataUang";
 import { jalankanRevaluasi } from "../src/lib/selisihKurs";
 
-/*
- * Uji akuntansi multi mata uang.
- *
- * Aturan yang diperiksa:
- *   - IDR adalah mata uang fungsional: SELURUH baris jurnal tetap rupiah, tidak ada baris mata uang asing
- *   - faktur mata uang asing menyimpan mataUangId + kurs (snapshot) + nilaiAsli (nilai dalam mata uang itu)
- *   - baris jurnalnya membawa jejak mataUangAsliId/kursAsli/nilaiAsli, nilainya = nilai rupiah / kurs
- *   - kurs baru yang dimasukkan belakangan TIDAK mengubah jurnal yang sudah tercatat
- *   - penilaian kembali (revaluasi) mencatat satu jurnal JU-SK yang seimbang dan idempoten
- *   - transaksi memakai mata uang yang kursnya belum ada ditolak dengan pesan jelas
- */
-
-const KODE_UJI = "UJD"; // kode ISO 4217 palsu khusus uji, supaya tidak mengganggu daftar sungguhan
+const KODE_UJI = "UJD";
 
 async function bersihkanSisaUji() {
   const mu = await db.mataUang.findUnique({ where: { kode: KODE_UJI } });
-  // Jurnal yang harus ikut dibuang: jurnal penilaian kurs + jurnal faktur milik pelanggan uji
   const fakturUji = await db.fakturPenjualan.findMany({ where: { pelanggan: { kode: "CUST-MU" } }, select: { jurnalId: true } });
   const jurnalUji = [
     ...(await db.jurnal.findMany({ where: { sumber: "SELISIH_KURS" }, select: { id: true } })),
@@ -47,11 +33,6 @@ async function bersihkanSisaUji() {
   await db.akun.deleteMany({ where: { kode: "MU-SELISIHKURS" } });
 }
 
-// Tanggal lokal, BUKAN toISOString() (UTC): server mengartikan string tanggal formulir
-// di zona waktu lokal (`new Date(\`${nilai}T00:00:00\`)`, lihat src/lib/aksi/dataInduk.ts
-// & sejenisnya). Antara tengah malam UTC dan tengah malam WIB (00:00-07:00 WIB), toISOString()
-// melaporkan tanggal KEMARIN padahal dokumen yang baru dibuat sudah bertanggal HARI INI secara
-// lokal, jadi revaluasi kurs salah menganggap dokumen itu "di masa depan" dan mengabaikannya.
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 async function main() {
@@ -60,7 +41,6 @@ async function main() {
   await bersihkanSisaUji();
   await terapkanBaganAkunStandar(db);
 
-  // Akun Selisih Kurs + pemetaannya
   const akunSelisihKurs = await db.akun.create({ data: { kode: "MU-SELISIHKURS", nama: "Selisih Kurs Uji", jenis: "BEBAN" } });
   const pemetaanSebelum = await db.pemetaanAkun.findUniqueOrThrow({ where: { id: "default" } });
   await db.pemetaanAkun.update({ where: { id: "default" }, data: { selisihKursId: akunSelisihKurs.id } });
@@ -118,8 +98,6 @@ async function main() {
   );
 
   console.log("\n=== 4. Penilaian kembali (revaluasi) piutang mata uang asing ===");
-  // Aksi servernya dipanggil lewat `jalankan` karena revalidatePath hanya jalan di dalam permintaan HTTP;
-  // hasilnya diperiksa dari basis data (transaksinya sudah commit sebelum revalidatePath).
   await jalankan("jalankan penilaian kembali", () => jalankanPenilaianKurs(formulir({ tanggal: iso(mulaiUji) })));
   pastikan((await db.jurnal.count({ where: { sumber: "SELISIH_KURS" } })) === 1, "penilaian kembali menghasilkan 1 jurnal JU-SK");
   const logRevaluasi = await db.logAktivitas.findFirstOrThrow({ where: { aksi: "REVALUASI", waktu: { gte: mulaiUji } } });

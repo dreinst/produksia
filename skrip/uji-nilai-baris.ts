@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { db } from "../src/lib/db";
@@ -75,28 +74,12 @@ import { KODE_BARANG_LAIN, isiBarangLainLain, pastikanBarangLainLain } from "../
 import { nilaiBarisKlien, pratinjauTerminKlien, ringkasanDokumenKlien, subtotalKlien } from "../src/lib/hitungDokumenKlien";
 import { formulir, harusDitolak, pastikan } from "./bantuan";
 
-/*
- * Uji pustaka dokumen penjualan (P20, D2 §9.2 uji-nilai-baris kasus 3 sampai 8 dan 11; kasus 1, 2, 9, 10 ada di
- * uji-pustaka-bersama P08):
- * - angka contoh D'Pro (proposal 12 baris, invoice ber-fee) dan HKA (Nawasena, Evoked, standar) lewat bacaBarisDokumen,
- *   ringkasanDokumen, dan ringkasanFaktur; penolakan diskon dan fee; prorata fee dan diskon nominal antar faktur;
- *   rencana termin; uraiTeksBerbutir;
- * - pembantu lain P20: baca baris (baris bebas, mode STANDAR dan EVENT, batas), teks dokumen dan warisan, enum, tanggal,
- *   jalur ID dan jalur lama faktur dan retur, nilai retur ber-fee, daftar putih tampilan, kolom konversi, seksi;
- * - pratinjau klien (hitungDokumenKlien) sama dengan server; berkas klien tanpa impor; akuntansi.ts tidak mengimpor
- *   dokumenPenjualan.ts (L1);
- * - fungsi berbasis data (Barang JASA-LAIN, kop surat, batas dan progres termin, log penjualan) di transaksi yang
- *   selalu dibatalkan, jadi suite ini tidak meninggalkan data.
- */
-
 const NOL = D(0);
 const teks = (d: Desimal) => d.toFixed(2);
 const sama = (d: Desimal, harap: string | number) => d.equals(D(harap));
 
-/** Penanda pembatalan transaksi uji. */
 class Batal extends Error {}
 
-/** Menjalankan fn di transaksi yang selalu dibatalkan di akhir. */
 async function diTransaksiBatal(fn: (tx: Parameters<Parameters<typeof db.$transaction>[0]>[0]) => Promise<void>) {
   try {
     await db.$transaction(async (tx) => {
@@ -108,7 +91,6 @@ async function diTransaksiBatal(fn: (tx: Parameters<Parameters<typeof db.$transa
   }
 }
 
-/** Generator angka acak berbenih (mulberry32), supaya uji acak bisa diulang. */
 function acak(benih: number) {
   let a = benih >>> 0;
   return () => {
@@ -120,7 +102,6 @@ function acak(benih: number) {
   };
 }
 
-/** Baris pesanan sumber untuk pembantu faktur. */
 function barisPesanan(id: string, barangId: string, jumlah: number, harga: number, lain: Partial<BarisPesananSumber> = {}): BarisPesananSumber {
   return { id, barangId, jumlah, jumlahDifaktur: 0, harga, frekuensi: 1, satuanFrekuensi: null, bagian: null, urutan: 0, nama: null, deskripsi: null, satuan: null, keterangan: null, ...lain };
 }
@@ -130,7 +111,6 @@ async function main() {
   pastikan(nilaiBaris === nilaiBarisAsli.nilaiBaris && subtotalBaris === nilaiBarisAsli.subtotalBaris, "dokumenPenjualan mengekspor ulang nilaiBaris dan subtotalBaris dari nilaiBaris.ts (fungsi yang sama)");
 
   console.log("=== 1. Proposal D'Pro (D2 §9.2 kasus 3) ===");
-  // spec/10 §4.3: proposal 064/DPRO/P1/VIII/2026, 12 baris persis, baris 3 frekuensi 5
   const proposal = [
     [25, 3, 650_000, "Akomodasi"],
     [3, 3, 550_000, "Akomodasi"],
@@ -168,7 +148,6 @@ async function main() {
   pastikan(subtotalDokumen(feePersen).equals(D(73_166_600)), "identitas subtotal dokumen ber-fee");
 
   console.log("=== 3. Contoh HKA (kasus 5) ===");
-  // spec/02 §4 hanya memuat subtotal; rincian baris di bawah rekaan yang berjumlah sama (lihat P08 penyimpangan 3)
   const nawasena = bacaBarisDokumen(
     formulir({ baris: [{ nama: "Panggung", jumlah: 1, harga: 25_000_000 }, { nama: "Kru", jumlah: 10, frekuensi: 2, harga: 750_000 }, { nama: "Konsumsi", jumlah: 100, frekuensi: 3, harga: 50_000 }, { nama: "Sound", jumlah: 1, harga: 10_500_000 }] }),
     { mode: "EVENT" },
@@ -183,7 +162,6 @@ async function main() {
   const rStandar = ringkasanDokumen({ subtotal: subtotalBaris(standar), jenisDiskon: "PERSEN", nilaiDiskon: D(5), jenisFee: "PERSEN", nilaiFee: NOL, dokumen: "penawaran" });
   const fStandar = ringkasanFaktur({ subtotal: rStandar.subtotal, diskon: rStandar.diskon, fee: rStandar.fee, ppnPersen: D(11) });
   pastikan(teks(rStandar.diskon) === "90000.00" && teks(fStandar.ppn) === "188100.00" && teks(fStandar.total) === "1898100.00", "HKA standar: 2 x 900.000, diskon 5% = 90.000, PPN 188.100, total 1.898.100");
-  // angka uji-dokumen-event (D2 §4.1): sound 2 x 3 hari x 1.000.000, kamar 25 x 3 x 650.000, dokumentasi 7.000.000
   const rEvent = ringkasanDokumen({ subtotal: D(61_750_000), jenisDiskon: "NOMINAL", nilaiDiskon: D(890_000), jenisFee: "PERSEN", nilaiFee: D(10), dokumen: "penawaran" });
   pastikan(teks(rEvent.fee) === "6086000.00" && teks(rEvent.total) === "66946000.00", "contoh D2 §4.1: fee 10% dari subtotal setelah diskon = 6.086.000, total 66.946.000");
 
@@ -233,10 +211,8 @@ async function main() {
   const dPersen = diskonWarisan(pesananPersen, sub1, ctx1);
   pastikan(teks(dPersen) === "1463332.00" && teks(feeFaktur(pesananPersen, sub1, dPersen, ctx1)) === "2780330.80", "PERSEN dihitung dari subtotal faktur: diskon 5% = 1.463.332, fee 10% dari subtotal setelah diskon = 2.780.330,80");
   pastikan(feeFaktur({ jenisFee: "PERSEN", nilaiFee: 0, fee: 0 }, D(5000), NOL, ctx1).isZero() && diskonWarisan({ jenisDiskon: "NOMINAL", nilaiDiskon: 0, diskon: 0 }, D(5000), ctx1).isZero(), "pesanan lama (fee dan diskon 0) menghasilkan 0");
-  // fee nominal tidak pernah melebihi sisa walau prorata lebih besar
   const pesananSisaKecil = { ...pesananFee, faktur: [{ fee: 7_000_000, diskon: 0 }] };
   pastikan(teks(feeFaktur(pesananSisaKecil, sub1, NOL, konteksProrata(pesananSisaKecil, f1))) === "316660.00", "fee nominal dibatasi sisa fee pesanan");
-  // bacaDiskonFaktur: jalur a, b, c dan pesan lama
   const da = bacaDiskonFaktur(formulir({ jenisDiskon: "PERSEN", nilaiDiskon: 10 }), sub1, pesananFee, ctx1);
   pastikan(da.jenisDiskon === "PERSEN" && sama(da.nilaiDiskon, 10) && teks(da.diskon) === "2926664.00", "diskon faktur jalur a: jenisDiskon dan nilaiDiskon dari formulir");
   const db_ = bacaDiskonFaktur(formulir({ diskon: "15000" }), sub1, pesananFee, ctx1);
@@ -281,14 +257,12 @@ async function main() {
   await harusDitolak("ubah rencana pesanan sesudah dibayar", async () => pastikanRencanaPesananBolehDiubah([{ label: "DP", ditagihPada: null, jumlahUangMuka: 0 }, { label: "T2", ditagihPada: null, jumlahUangMuka: 1 }]), "Termin T2 sudah ditagih atau dibayar");
   pastikanRencanaPesananBolehDiubah([{ label: "DP", ditagihPada: null, jumlahUangMuka: 0 }]);
   await harusDitolak("batalkan tagihan yang sudah dibayar", async () => pastikanTagihanBolehDibatalkan({ label: "DP", jumlahUangMuka: 1 }), "Termin DP sudah dibayar; hapus uang mukanya dulu");
-  // rencana [DP 3.000.000, Pelunasan 7.000.000]: DP bukan butir terakhir, jadi bruto = 3.000.000 + PPN
   const rencanaUji = [{ no: 1, jumlah: 3_000_000 }, { no: 2, jumlah: 7_000_000 }];
   const batas = periksaBatasTermin({ butir: { pesananId: "p1", no: 1, label: "DP" }, rencana: rencanaUji, pesananId: "p1", ppnPersen: 11, sudahDibayar: 3_000_000, jumlahBaru: 330_000 });
   pastikan(teks(batas.bruto) === "3330000.00" && teks(batas.sisa) === "330000.00", "batas termin: sisa bruto 330.000 boleh dibayar tepat");
   await harusDitolak("bayar melebihi nilai termin", async () => periksaBatasTermin({ butir: { pesananId: "p1", no: 1, label: "DP" }, rencana: rencanaUji, pesananId: "p1", ppnPersen: 11, sudahDibayar: 3_000_000, jumlahBaru: "330000.01" }), "Pembayaran melebihi nilai termin DP (sisa 330.000)");
   await harusDitolak("termin milik pesanan lain", async () => periksaBatasTermin({ butir: { pesananId: "p2", no: 1, label: "DP" }, rencana: rencanaUji, pesananId: "p1", ppnPersen: 0, sudahDibayar: 0, jumlahBaru: 1 }), "Termin tidak ditemukan di pesanan ini");
   await harusDitolak("termin penawaran (tanpa pesanan)", async () => periksaBatasTermin({ butir: { pesananId: null, no: 1, label: "DP" }, rencana: rencanaUji, pesananId: "p1", ppnPersen: 0, sudahDibayar: 0, jumlahBaru: 1 }), "Termin tidak ditemukan di pesanan ini");
-  // progres murni: termin 1 lunas, termin 2 ditagih, termin 3 lewat jatuh tempo; UM tanpa termin dan penerimaan faktur
   const hariIni = new Date("2026-11-11T05:00:00Z");
   const progres = hitungProgresTermin(
     {
@@ -422,7 +396,6 @@ async function main() {
   pastikan(lama.length === 1 && lama[0].barisPesananId === "p1" && sama(lama[0].harga, 900) && sama(lama[0].frekuensi, 1) && lama[0].nama === null, "jalur lama: harga dari kiriman, frekuensi 1, barisPesananId baris satu-satunya");
   await harusDitolak("jalur lama melebihi sisa", async () => siapkanBarisFaktur(pesananLama, { jalur: "LAMA", baris: [{ barangId: "brg-1", jumlah: D(4), harga: D(1) }] }), "Kuantitas faktur melebihi sisa yang belum ditagih (sisa 3, diminta 4)");
   await harusDitolak("jalur lama barang tidak ada", async () => siapkanBarisFaktur(pesananLama, { jalur: "LAMA", baris: [{ barangId: "brg-x", jumlah: D(1), harga: D(1) }] }), "Barang tidak ada di pesanan ini");
-  // perbaikan tinjauan P23 S1: pesanan STANDAR berbarang ganda lewat jalur lama dibagi ke baris berbarang sama urut urutan lalu id
   const ganda = siapkanBarisFaktur({ ...pesananLama, baris: [barisPesanan("p1", "brg-1", 1, 1), barisPesanan("p2", "brg-1", 2, 1)] }, { jalur: "LAMA", baris: [{ barangId: "brg-1", jumlah: D(2), harga: D(1) }] });
   pastikan(ganda.map((b) => `${b.barisPesananId}:${b.jumlah.toNumber()}`).join() === "p1:1,p2:1", "jalur lama pesanan barang ganda: jumlah dibagi ke baris berbarang sama");
   await harusDitolak("jalur lama pesanan barang ganda melebihi sisa barang", async () => siapkanBarisFaktur({ ...pesananLama, baris: [barisPesanan("p1", "brg-1", 1, 1), barisPesanan("p2", "brg-1", 1, 1)] }, { jalur: "LAMA", baris: [{ barangId: "brg-1", jumlah: D(3), harga: D(1) }] }), "sisa 2, diminta 3");
@@ -444,14 +417,12 @@ async function main() {
   await harusDitolak("retur id baris faktur lain", async () => siapkanBarisRetur(fakturRetur, [], { jalur: "ID", baris: [{ barisFakturId: "lain", jumlah: D(1) }] }), "Baris faktur tidak ditemukan di faktur ini");
   await harusDitolak("retur campuran", async () => bacaBarisRetur(formulir({ baris: [{ barisFakturId: "f1", jumlah: 1 }, { barangId: "brg-g", jumlah: 1 }] })), "Baris retur harus semuanya memakai baris faktur atau semuanya tidak");
   await harusDitolak("retur tanpa baris", async () => bacaBarisRetur(formulir({ baris: [] })), "Minimal 1 baris barang wajib diretur");
-  // perbaikan tinjauan P23 S1/R2: retur jalur lama barang ganda dijumlahkan per barang lalu dibagi ke baris faktur urut id
   const returGanda = siapkanBarisRetur(fakturRetur, [], { jalur: "LAMA", baris: [{ barangId: "brg-g", jumlah: D(1) }, { barangId: "brg-g", jumlah: D(2) }] });
   pastikan(returGanda.map((b) => `${b.barisFakturId}:${b.jumlah.toNumber()}:${b.harga.toNumber()}`).join() === "f1:2:100000,f2:1:200000", "retur jalur lama barang ganda: f1 penuh lalu f2 dengan harga barisnya");
   const returTunggal = siapkanBarisRetur(fakturRetur, [{ barisFakturId: "f3", barangId: "brg-t", jumlah: 1 }], bacaBarisRetur(formulir({ baris: [{ barangId: "brg-t", jumlah: 3 }] })));
   pastikan(returTunggal[0].barisFakturId === "f3" && sama(returTunggal[0].jumlah, 3), "retur jalur lama barang tunggal: barisFakturId terisi");
   await harusDitolak("retur jalur lama melebihi", async () => siapkanBarisRetur(fakturRetur, [{ barisFakturId: "f3", barangId: "brg-t", jumlah: 1 }], { jalur: "LAMA", baris: [{ barangId: "brg-t", jumlah: D(4) }] }), "Kuantitas retur melebihi yang bisa diretur (maks 3, diminta 4)");
   await harusDitolak("retur jalur lama barang tidak ada", async () => siapkanBarisRetur(fakturRetur, [], { jalur: "LAMA", baris: [{ barangId: "brg-x", jumlah: D(1) }] }), "Barang tidak ada di faktur ini");
-  // uji-dokumen-event kasus 12: retur 5 kamar x 3 malam x 650.000 dari faktur subtotal 61.750.000, diskon 890.000, fee 6.086.000
   const rRetur = nilaiRetur({ dpp: 66_946_000, diskon: 890_000, fee: 6_086_000, ppnPersen: 0 }, [{ jumlah: 5, harga: 650_000, frekuensi: 3 }]);
   pastikan(teks(rRetur.bruto) === "9750000.00" && teks(rRetur.diskon) === "140526.32" && teks(rRetur.fee) === "960947.37" && teks(rRetur.dpp) === "10570421.05" && teks(rRetur.total) === "10570421.05", "nilai retur ber-fee: diskon 140.526,32, fee 960.947,37, dpp = total 10.570.421,05");
   const rReturLama = nilaiRetur({ dpp: 900, diskon: 100, fee: 0, ppnPersen: 11 }, [{ jumlah: 1, harga: 500 }]);
@@ -540,8 +511,6 @@ async function main() {
   pastikan((await db.pesananPenjualan.count({ where: { nomor: { startsWith: "UJINB-" } } })) === 0 && (await db.logAktivitas.count()) === jumlahLogAwal && (await db.kopSurat.count({ where: { nama: "Kop Uji Nilai Baris" } })) === 0, "transaksi uji dibatalkan: pesanan, kop, dan log tidak tertinggal");
 
   console.log("=== 15. Pratinjau klien sama dengan server ===");
-  // Angka dokumen nyata: harga rupiah bulat, jumlah bulat atau setengah, frekuensi bulat. Harga bersen, frekuensi
-  // pecahan, diskon, fee, PPN, dan termin acak ada di bagian 17 (perbaikan tinjauan P20 S3).
   const rnd = acak(20_261_111);
   let beda = 0;
   for (let i = 0; i < 1000; i++) {
@@ -581,7 +550,6 @@ async function main() {
   await bagianPerbaikanTinjauan(pelanggan!.id, kas!.id, hariIni);
 }
 
-/** Pesan galat fungsi server, atau null bila lolos. */
 function galatDari(fn: () => unknown): string | null {
   try {
     fn();
@@ -591,13 +559,10 @@ function galatDari(fn: () => unknown): string | null {
   }
 }
 
-/** Angka acak dua desimal (teks) antara 0 dan maks. */
 const sen2 = (rnd: () => number, maks: number) => (Math.floor(rnd() * maks * 100) / 100).toFixed(2);
 
-/** Bagian 17: perbaikan tinjauan P20 (S1 sampai S3, R1 sampai R6). */
 async function bagianPerbaikanTinjauan(pelangganId: string, akunKasId: string, hariIni: Date) {
   console.log("=== 17a. S1: bruto butir terakhir menutup sisa PPN ===");
-  // contoh tinjauan: basis 20.000.001, rencana 50% lalu sisa, PPN 11%
   const rencanaS1 = selesaikanRencana([{ label: "DP", mode: "PERSEN", nilai: 50 }, { label: "Pelunasan" }], D("20000001"));
   const brutoS1 = brutoRencana(rencanaS1, 11);
   pastikan(teks(nilaiBrutoKontrak(D("20000001"), 11)) === "22200001.11", "nilai kontrak bruto 20.000.001 + PPN 2.200.000,11 = 22.200.001,11");
@@ -643,7 +608,7 @@ async function bagianPerbaikanTinjauan(pelangganId: string, akunKasId: string, h
   console.log("=== 17b. S2: subtotalDokumen untuk penawaran dan pesanan, subtotalFaktur untuk faktur ===");
   pastikan(sama(subtotalFaktur({ dpp: 100, diskon: 0, fee: 0 }), 100) && sama(subtotalFaktur({ dpp: 66_946_000, diskon: 890_000, fee: 6_086_000 }), 61_750_000), "subtotalFaktur = dpp + diskon - fee (faktur dpp 100 PPN 11 total 111: subtotal 100)");
   pastikan(sama(subtotalDokumen({ total: 72_050_000, diskon: 0, fee: 6_550_000 }), 65_500_000), "subtotalDokumen penawaran dan pesanan = total + diskon - fee");
-  // @ts-expect-error kepala faktur (punya dpp) tidak boleh masuk subtotalDokumen
+  // @ts-expect-error uji-tipe
   subtotalDokumen({ total: 111, diskon: 0, fee: 0, dpp: 100 });
   console.log("[ok] tipe subtotalDokumen menolak objek ber-dpp (diperiksa tsc lewat @ts-expect-error)");
 
@@ -749,7 +714,6 @@ async function bagianPerbaikanTinjauan(pelangganId: string, akunKasId: string, h
     const k = await db.$transaction((tx) => kunciButirTermin(tx, t1.id));
     pastikan(k?.butir.id === t1.id && k.jumlahUangMuka === 0 && D(k.dibayar).isZero() && k.butir.pesanan?.rencanaTermin.length === 2, "kunciButirTermin membaca butir, rencana pesanan, dan uang muka butir");
     pastikan((await db.$transaction((tx) => kunciButirTermin(tx, "tidak-ada"))) === null, "kunciButirTermin butir tidak ada = null");
-    // transaksi A memegang kunci butir lalu mencatat uang muka; B (batal tagihan) mulai sesudahnya dan harus menunggu A
     let lepasA: () => void = () => {};
     const tahanA = new Promise<void>((r) => (lepasA = r));
     let kunciA: () => void = () => {};

@@ -2,7 +2,6 @@ import "dotenv/config";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
 
-/** Memastikan buku besar sinkron dengan dokumen & stok pada keadaan basis data saat ini. */
 async function main() {
   const s = await periksaSinkron(db);
   const rp = (v: { toString(): string }) => Number(v).toLocaleString("id-ID");

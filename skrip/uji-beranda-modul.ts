@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman, aksi, dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { existsSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -31,16 +30,6 @@ import AngkaBergerak from "../src/komponen/ui/AngkaBergerak";
 import type { PeranPengguna } from "../src/prisma-klien/client";
 import { aturPersetujuan, formulir, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji tab Pemasaran dan Keuangan Proyek di beranda (paket DF4): rumus iklan Decimal (contoh angka D6 §3.3), rumus
- * ringkasan keuangan proyek (contoh D5 §3.7), ringkasan konten, desain, dan iklan pada data uji di dua perusahaan,
- * keuangan proyek yang biaya dan pendapatannya sama dengan LPJ, panel per hak dan per lingkup, dan tautan panel.
- * Tambahan P01: faktur draf yang memakai sisa DP tidak mengubah ditagih dan diterima, jumlahTotal dan keterangan batas
- * 500 proyek, sisa percobaan terputus dibersihkan di awal, serta periksaSinkron dan angka jurnal, akun, stok sama
- * sebelum dan sesudah suite.
- * Data uji memakai perusahaan UJM1/UJM2, pengguna ujimodul-*, dan kode UJM-*; semuanya dibersihkan di akhir.
- */
-
 const PREFIKS = "ujimodul-";
 
 async function denganEnv<T>(isian: Record<string, string | undefined>, fn: () => Promise<T>): Promise<T> {
@@ -67,7 +56,6 @@ function penggunaSintetis(peran: PeranPengguna, hak: readonly Hak[] = hitungHak(
 const sama = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const samaD = (a: Desimal | null, b: string | number) => a !== null && a.equals(D(b));
 
-/** Menjalankan komponen server (termasuk async) secara rekursif untuk mengumpulkan teks dan href. */
 async function render(node: ReactNode): Promise<{ teks: string; href: string[] }> {
   const teks: string[] = [];
   const href: string[] = [];
@@ -93,7 +81,6 @@ async function render(node: ReactNode): Promise<{ teks: string; href: string[] }
   return { teks: teks.join(""), href };
 }
 
-/** Tautan internal harus menuju halaman yang ada; segmen yang tidak ada boleh cocok dengan folder [id]. */
 function ruteAda(href: string): boolean {
   const jalur = href.split("?")[0].split("#")[0];
   if (jalur === "/" || jalur === "") return existsSync("src/app/(aplikasi)/page.tsx");
@@ -106,7 +93,6 @@ function ruteAda(href: string): boolean {
   return existsSync(`${dir}/page.tsx`);
 }
 
-/** Hapus data uji pemasaran dan proyek langsung (juga sisa percobaan yang terputus). Dokumen berjurnal dihapus lewat hapusDokumen di main. */
 async function bersihkanDataUji() {
   const ids = (await db.perusahaan.findMany({ where: { kode: { in: ["UJM1", "UJM2"] } }, select: { id: true } })).map((p) => p.id);
   await db.tugasDesain.deleteMany({ where: { perusahaanId: { in: ids } } });
@@ -117,15 +103,8 @@ async function bersihkanDataUji() {
   await db.pengguna.deleteMany({ where: { namaPengguna: { startsWith: PREFIKS } } });
 }
 
-/** Kode proyek massal untuk menguji batas 500 proyek daftarKeuanganProyek (milik perusahaan uji UJM2). */
 const PREFIKS_PROYEK_MASSAL = "UJM-PRJ-M";
 
-/**
- * Dokumen berjurnal data uji keuangan proyek (pelanggan UJM-CUST, akun UJM-*), termasuk sisa percobaan yang terputus
- * (pastikan memanggil process.exit, jadi pembersihan akhir bisa terlewat). Dihapus lewat hapusDokumen supaya jurnal,
- * uang muka, dan progres pesanan ikut dibalik: kas, penerimaan, faktur (terbaru dulu), uang muka, pesanan, penawaran.
- * Mengembalikan nomor dokumen dan jurnal yang disentuh, untuk membersihkan log aktivitasnya.
- */
 async function bersihkanDokumenProyekUji(): Promise<string[]> {
   const akunUji = (await db.akun.findMany({ where: { kode: { startsWith: "UJM-" } }, select: { id: true } })).map((a) => a.id);
   const pelanggan = { pelanggan: { kode: "UJM-CUST" } };
@@ -133,7 +112,6 @@ async function bersihkanDokumenProyekUji(): Promise<string[]> {
   const nomor = (await db.jurnal.findMany({ where: { baris: { some: { akunId: { in: akunUji } } } }, select: { nomor: true } })).map((j) => j.nomor);
   const hapus = async (jenis: Parameters<typeof hapusDokumen>[0], d: { id: string; nomor: string }) => {
     nomor.push(d.nomor);
-    // jalankan mengabaikan galat revalidatePath di luar permintaan HTTP (datanya sudah terhapus saat itu)
     await jalankan(`hapus ${d.nomor}`, () => hapusDokumen(jenis, d.id)).catch((e: unknown) => console.warn(`[bersih] ${d.nomor} gagal dihapus: ${(e as Error).message}`));
   };
   for (const d of await db.dokumenKas.findMany({ where: { OR: [{ akunKasId: { in: akunUji } }, { akunLawanId: { in: akunUji } }] }, select: { id: true, nomor: true } })) await hapus("dokumenKas", d);
@@ -146,7 +124,6 @@ async function bersihkanDokumenProyekUji(): Promise<string[]> {
   return nomor;
 }
 
-/** Angka pembanding pembersihan: jumlah jurnal, baris jurnal, akun, dan baris stok beserta totalnya. */
 async function potretAkuntansi() {
   const stok = await db.stokBarang.aggregate({ _count: true, _sum: { jumlah: true } });
   return JSON.stringify({ jurnal: await db.jurnal.count(), barisJurnal: await db.barisJurnal.count(), akun: await db.akun.count(), stok: stok._count, jumlahStok: String(stok._sum.jumlah ?? 0) });
@@ -162,7 +139,6 @@ async function bersihkanDataProyekLangsung() {
 }
 
 async function main() {
-  // sisa percobaan yang terputus: dokumen berjurnal dulu, lalu data induk proyek, lalu data uji lain
   await bersihkanDokumenProyekUji();
   await bersihkanDataProyekLangsung();
   await bersihkanDataUji();
@@ -334,7 +310,6 @@ async function main() {
   pastikan(panelP2.teks.includes("UJM Perusahaan dua") && !panelP2.teks.includes("UJM Tiga hari") && panelP2.teks.includes("Rp 1.000"), "lingkup perusahaan dua: hanya konten dan iklan perusahaan dua");
   const panelGab = await render(PanelPemasaran({ pengguna: pemilik, perusahaanId: null }));
   pastikan(panelGab.teks.includes("UJM1") && panelGab.teks.includes("UJM2"), "gabungan: daftar akan terbit memuat lencana perusahaan");
-  // P46: tautan "Buka ..." per kartu dan judul konten mendatang ke lacinya
   pastikan(["/pemasaran/konten", "/pemasaran/desain", "/pemasaran/iklan"].every((h) => panelGab.href.includes(h)) && panelGab.href.some((h) => h.startsWith("/pemasaran/konten?konten=")), "PEMILIK: Buka kalender konten, Buka tugas desain, Buka iklan, dan judul konten menaut lacinya");
   pastikan(!panelSosmed.href.includes("/pemasaran/iklan") && panelSosmed.href.includes("/pemasaran/desain"), "SOSMED tanpa kampanye.lihat: tanpa tautan Buka iklan");
   const panelIklanSaja = await render(PanelPemasaran({ pengguna: penggunaSintetis("IKLAN", ["kampanye.lihat"]), perusahaanId: p1.id }));
@@ -358,7 +333,6 @@ async function main() {
   pastikan((mGab.find((b) => b.kode === "konten")?.jumlah ?? 0) - sebelumKontenGab.menungguPersetujuan === 2, "gabungan: konten menunggu kedua perusahaan");
   const panelSayaS = await render(PanelSaya({ pengguna: penggunaSintetis("SOSMED"), perusahaanId: p1.id }));
   pastikan(panelSayaS.teks.includes("Tinjauan desain") && !panelSayaS.href.includes("/persetujuan"), "SOSMED: baris Tinjauan desain tanpa tautan Persetujuan (bukan dokumen maker-checker)");
-  // P46: judul tugas desain saya ke laci tugas, baris konten dan desain menunggu ke daftar Pemasaran
   pastikan(panelSayaD.href.some((h) => h.startsWith("/pemasaran/desain?tugas=")), "DESAINER: judul tugas desain saya menaut laci tugas");
   const panelSayaP = await render(PanelSaya({ pengguna: pemilik, perusahaanId: p1.id }));
   pastikan(panelSayaP.href.includes(TAUTAN_MENUNGGU.konten.href) && panelSayaP.href.includes(TAUTAN_MENUNGGU.desain.href), "PEMILIK: baris konten dan desain menunggu menaut ke daftar Perencana Konten dan Tugas Desain");
@@ -391,7 +365,6 @@ async function main() {
       { proyekId: proyek2.id, kategoriId: katB.id, deskripsi: "Rencana dua", rencana: 250000 },
     ],
   });
-  // dua unit: faktur pertama menagih satu unit, sisanya untuk kasus faktur draf di bagian 13
   await jalankan("PNW jasa 2 × 1.000.000 (proyek uji)", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, proyekId: proyek.id, baris: [{ barangId: jasa.id, jumlah: 2, harga: 1000000 }] })));
   const pnw = await db.penawaranPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id } });
   await jalankan("konversi ke PSJ", () => konversiPenawaranKePesanan(pnw.id));
@@ -449,7 +422,6 @@ async function main() {
   const panelAdmin = await render(PanelProyek({ pengguna: adminTanpaLpj, perusahaanId: "utama" }));
   pastikan(panelAdmin.teks.includes("UJM-PRJ-1") && !panelAdmin.href.some((h) => h.startsWith("/rekonsiliasi")), "tanpa rekonsiliasi.lihat: angka tampil tanpa tautan LPJ");
   pastikan(!panelUtama.teks.includes("proyek pertama") && !panelDua.teks.includes("proyek pertama"), "di bawah batas: tanpa keterangan total terpotong");
-  // lebih dari 500 proyek berjalan dalam satu lingkup: daftar dan total terpotong, jumlahTotal tetap semua proyek
   await db.proyek.createMany({ data: Array.from({ length: BATAS_PROYEK_MUAT }, (_, i) => ({ kode: `${PREFIKS_PROYEK_MASSAL}${String(i).padStart(3, "0")}`, nama: `Proyek massal ${i}`, perusahaanId: p2.id })) });
   const dMassal = await daftarKeuanganProyek(db, { status: "BERJALAN" }, p2.id);
   pastikan(dMassal.baris.length === BATAS_PROYEK_MUAT && dMassal.jumlahTotal === BATAS_PROYEK_MUAT + 1, `lebih dari batas: ${dMassal.baris.length} baris dimuat, jumlahTotal ${dMassal.jumlahTotal}`);

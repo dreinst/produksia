@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -14,13 +13,6 @@ import {
 } from "../src/lib/aksi/kerusakan";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Laporan Kerusakan Barang: pola sama dengan Peminjaman Barang (skrip/uji-peminjaman.ts) TAPI tanpa
- * alur "kembali" -- begitu disetujui (di skrip uji, alur persetujuan MATI bawaan, jadi langsung
- * DISETUJUI), StokBarang berkurang PERMANEN saat itu juga (lihat src/lib/persetujuan.ts, berkas
- * "kerusakan"). Tidak menjurnal. Alur maker-checker sungguhan (DRAFT -> MENUNGGU -> DISETUJUI/DITOLAK)
- * diuji terpisah di skrip/uji-persetujuan.ts, sama seperti dokumen lain.
- */
 const JPEG_PALSU = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
 const BUKAN_GAMBAR = Buffer.from("halo ini bukan gambar");
 

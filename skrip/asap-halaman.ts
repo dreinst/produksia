@@ -2,15 +2,6 @@ import "dotenv/config";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
 
-/*
- * Uji asap halaman: membuat sesi login langsung di basis data, lalu mengambil tiap halaman lewat HTTP
- * dan memastikan balasannya 200 serta memuat penanda yang diharapkan. Gunanya menangkap galat runtime
- * (kueri Prisma salah, komponen melempar) yang tidak terlihat dari `next build` maupun skrip regresi.
- *
- * Cara pakai (butuh server hidup, mis. `npm run start` di terminal lain):
- *   ALAMAT=http://localhost:3000 npx tsx skrip/asap-halaman.ts
- */
-
 const ALAMAT = process.env.ALAMAT ?? "http://localhost:3000";
 const NAMA_COOKIE_SESI = "sesi_ac";
 

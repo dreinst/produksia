@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -10,10 +9,6 @@ import { buatKasMasuk } from "../src/lib/aksi/jurnal";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Tutup buku: jurnal penutup memindahkan laba tahun ke Laba Ditahan; Laba Rugi tahun itu tetap terbaca,
- * Neraca tetap seimbang; tahun yang ditutup terkunci (jurnal baru & penghapusan ditolak); buka kembali memulihkan.
- */
 const n = (v: { toString(): string }) => Number(v);
 async function saldo(akunId: string, sampai?: Date) {
   const agg = await db.barisJurnal.aggregate({ where: { akunId, ...(sampai ? { jurnal: { tanggal: { lte: sampai } } } : {}) }, _sum: { debit: true, kredit: true } });

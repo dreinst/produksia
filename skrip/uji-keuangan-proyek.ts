@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { mitraIndukDariNama } from "../src/lib/mitra";
@@ -26,18 +25,6 @@ import { bukaPembatasanProyek, simpanAksesBerkasProyek } from "../src/lib/aksi/b
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji mitra, bagi hasil, dan ringkasan keuangan proyek (P35, D5 §9.1). Bagian A fungsi murni bagi hasil (A1 sampai A7,
- * ditunda dari P34). Bagian B alur basis data: B0 persiapan, B1 tampilan proyek, B2 validasi proyek lewat data induk,
- * B3 tanda pembatasan berkas di data /proyek, B6 dan B7 ringkasan, realisasi, dan ember kategori, B10 mitra, B11
- * talangan, B12 contoh B, B13 pembayaran (termasuk dua pengembalian modal serentak saat buat), B14 urutan hapus, B15
- * persetujuan, B16 bawaan hak, B17 hitungan modul, B18 daftar keuangan per perusahaan, B21 log, B22 bersih-bersih, dan
- * uji serentak pola E (KONTRAK-TAMBAHAN, urutan kunci keuangan proyek). B4, B5, B8, B9, B19 ada di uji-anggaran-proyek
- * (P34); B20 (data laporan PDF) milik paket PDF laporan keuangan proyek.
- * Data uji berawalan KPU. Kategori dan pemetaan dipulihkan seperti awal, log dan notifikasi uji dibuang, dan
- * periksaSinkron sama di awal dan akhir. Tidak ada baris HakAksesPeran yang dibuat.
- */
 
 const K = "KPU";
 const P2 = "tapussa";
@@ -84,10 +71,6 @@ async function tungguAntre(pid: number, n: number) {
   throw new Error(`antrean kunci tidak mencapai ${n}`);
 }
 
-/**
- * Transaksi X memegang kunci baris proyek (kunciBarisProyek) lalu menulis baris mitra, pola E tinjauan P33 S1.
- * `tulisDulu`: mitra ditulis sebelum tahanan dilepas (X memegang proyek dan mitra), selain itu sesudahnya.
- */
 async function pegangProyekTulisMitra<T>(proyekId: string, mitraId: string, tulisDulu: boolean, selagi: (pid: number) => Promise<T>): Promise<{ hasil: T; x: string }> {
   let lepas!: () => void;
   let siap!: (pid: number) => void;
@@ -118,8 +101,6 @@ async function pegangProyekTulisMitra<T>(proyekId: string, mitraId: string, tuli
     await x;
   }
 }
-
-// ---------- Bagian A: fungsi murni ----------
 
 function bagianA() {
   const m = (id: string, mode: "PERSEN" | "NOMINAL", nilai: number): MitraBagi => ({ id, nama: id, mode, nilai: D(nilai) });
@@ -187,7 +168,6 @@ function bagianA() {
     st(100, "100.5") === "LUNAS" && st(100, "100.51") === "LEBIH_BAYAR" && st(100, "99.5") === "LUNAS" && st(100, "99.49") === "DIBAYAR_SEBAGIAN" && st(0, 0) === "BELUM_ADA_HAK" && st(0, 1) === "LEBIH_BAYAR" && st(100, 0) === "PERLU_DIBAYAR",
     "A7 (100; 100,5) lunas, (100; 100,51) lebih bayar, (100; 99,5) lunas, (100; 99,49) sebagian, (0; 0) belum ada hak, (0; 1) lebih bayar, (100; 0) perlu dibayar",
   );
-  // tinjauan P35 R1: biaya aktual negatif tanpa talangan tidak memicu peringatan talangan; dengan talangan tetap muncul
   const tanpaTalangan = hitungBagiHasil({ marginRencana: D(0), marginKas: D(500), diterima: D(0), aktual: D(-500) }, [], new Map(), new Map());
   const denganTalangan = hitungBagiHasil({ marginRencana: D(0), marginKas: D(500), diterima: D(0), aktual: D(-500) }, [{ id: "M", nama: "M", mode: "PERSEN", nilai: D(10) }], new Map([["M", D(1_000)]]), new Map());
   pastikan(
@@ -195,8 +175,6 @@ function bagianA() {
     `R1 peringatan biaya aktual kurang dari talangan hanya bila ada talangan (${JSON.stringify(tanpaTalangan.peringatan)})`,
   );
 }
-
-// ---------- Bersih-bersih ----------
 
 async function bersihkanDokumen(): Promise<string[]> {
   const akunUji = (await db.akun.findMany({ where: { kode: { startsWith: `${K}-` } }, select: { id: true } })).map((a) => a.id);
@@ -211,7 +189,6 @@ async function bersihkanDokumen(): Promise<string[]> {
   for (const d of await db.pembayaranMitra.findMany({ where: { proyekId: { in: proyekUji } }, ...terbaru })) await hapus("pembayaranMitra", d);
   for (const d of await db.talanganMitra.findMany({ where: { proyekId: { in: proyekUji } }, ...terbaru })) await hapus("talanganMitra", d);
   for (const d of await db.dokumenKas.findMany({ where: { OR: [{ akunKasId: { in: akunUji } }, { akunLawanId: { in: akunUji } }] }, select: { id: true, nomor: true } })) await hapus("dokumenKas", d);
-  // kas keluar dengan persetujuan mati langsung menjadi jurnal KAS_KELUAR tanpa DokumenKas
   for (const j of await db.jurnal.findMany({ where: { sumber: { in: ["KAS_MASUK", "KAS_KELUAR"] }, baris: { some: { akunId: { in: akunUji } } } }, select: { id: true, nomor: true } })) await hapus("jurnal", j);
   for (const d of await db.penerimaanPenjualan.findMany({ where: { faktur: pelanggan }, ...terbaru })) await hapus("penerimaan", d);
   for (const d of await db.fakturPenjualan.findMany({ where: pelanggan, ...terbaru })) await hapus("faktur", d);
@@ -430,7 +407,6 @@ async function main() {
     await harusDitolak("akun bukan kas", () => buatPembayaranMitra(prj2.id, isiBayar({ akunKasId: a1600.id })), "Akun sumber harus akun kas/bank");
     await harusDitolak("akun kas kosong", () => buatPembayaranMitra(prj2.id, isiBayar({ akunKasId: "" })), "Akun kas/bank wajib dipilih");
     await sebagaiPeran("KASIR", () => harusDitolak("KASIR buat pembayaran", () => buatPembayaranMitra(prj2.id, isiBayar({})), "tidak punya hak"));
-    // dua pengembalian serentak atas sisa 2.000.000: kunci baris mitra di transaksi buat membuat tepat satu yang lolos
     const serentak = await Promise.all([aksi(() => buatPembayaranMitra(prj2.id, isiBayar({ jumlah: 1_500_000 }))), aksi(() => buatPembayaranMitra(prj2.id, isiBayar({ jumlah: 1_500_000 })))]);
     pastikan(serentak.filter((x) => x === "ok").length === 1 && serentak.some((x) => x.includes("melebihi sisa modal Mitra B (Rp 500.000)")), `dua pengembalian 1.500.000 serentak saat buat: tepat satu lolos (${serentak.join(" | ")})`);
     const bymSerentak = await db.pembayaranMitra.findFirstOrThrow({ where: { mitraId: mB.id } });
@@ -457,7 +433,6 @@ async function main() {
     log.pembayaran++;
     bh = (await ringkasanKeuanganProyek(db, prj2.id, { denganBagiHasil: true }))!.bagiHasil!;
     pastikan(bm(mA.id).status === "LEBIH_BAYAR" && sama(bm(mA.id).terutang, -1_000_000), "A lebih bayar (terutang -1.000.000)");
-    // R4: tanpa bagi-hasil.lihat baris bagi laba per mitra dibuang, jumlahnya hanya sebagai keterangan "termasuk bagi laba"
     const rinciBagi = await rincianRealisasi(db, prj2.id, { denganBagiHasil: true });
     const rinciTanpa = await rincianRealisasi(db, prj2.id, { denganBagiHasil: false });
     const sigma = (xs: { jumlah: Desimal }[]) => xs.reduce((t, b) => t.plus(b.jumlah), D(0));
@@ -469,7 +444,6 @@ async function main() {
       rinciTanpa.baris.every((b) => !b.bagiHasil && !(b.keterangan ?? "").startsWith("Bagi laba")) && sama(rinciTanpa.bagiLabaTersembunyi, 3_050_000) && sigma(rinciTanpa.baris).equals(k2.ringkasan.aktual) && sigma(rinciTanpa.baris).plus(rinciTanpa.bagiLabaTersembunyi!).equals(sigma(rinciBagi.baris)),
       `R4: tanpa bagi hasil, baris bagi laba dibuang, Σ = aktual, bagi laba tersembunyi 3.050.000 (${rinciTanpa.bagiLabaTersembunyi})`,
     );
-    // R6: penanda terpotong
     const rinciSatu = await rincianRealisasi(db, prj2.id, { denganBagiHasil: true, batas: 1 });
     const rinciPas = await rincianRealisasi(db, prj2.id, { denganBagiHasil: true, batas: rinciBagi.baris.length });
     pastikan(rinciSatu.terpotong && rinciSatu.baris.length === 1 && rinciSatu.batas === 1 && !rinciPas.terpotong && rinciPas.baris.length === rinciBagi.baris.length && !rinciBagi.terpotong, "R6: rincian terpotong ditandai, tepat di batas tidak terpotong");
@@ -519,7 +493,6 @@ async function main() {
     }
 
     console.log("=== R7 dan R2 tinjauan P35: penjaga buat dan posting dokumen mitra ===");
-    // perusahaan proyek diarsipkan: buat ditolak (pastikanPerusahaanAktif), dan draf lama tidak bisa disetujui (R2)
     aturPersetujuan(true);
     try {
       await sebagai("owner", () => jalankan("owner buat talangan A 1.000 (draf, sebelum arsip)", () => buatTalanganMitra(prj2.id, isiTalangan({ mitraId: mA.id, jumlah: 1_000 }))));
@@ -549,7 +522,6 @@ async function main() {
     } finally {
       aturPersetujuan(false);
     }
-    // akun milik perusahaan lain dan tahun tertutup
     const bebanUtama = await db.akun.create({ data: { kode: `${K}-BUT`, nama: "Beban Uji Milik Utama", jenis: "BEBAN", perusahaanId: "utama" } });
     const kasUtama = await db.akun.create({ data: { kode: `${K}-KUT`, nama: "Kas Uji Milik Utama", jenis: "ASET", kasBank: true, perusahaanId: "utama" } });
     await harusDitolak("talangan dengan akun beban milik perusahaan lain", () => buatTalanganMitra(prj2.id, isiTalangan({ mitraId: mA.id, akunBebanId: bebanUtama.id, jumlah: 1_000 })), `Akun ${K}-BUT Beban Uji Milik Utama milik`);
@@ -564,8 +536,6 @@ async function main() {
       await db.tutupBuku.delete({ where: { id: tutupUji.id } });
     }
     pastikan((await db.talanganMitra.count({ where: { proyekId: prj2.id, mitraId: mA.id } })) === 0 && (await db.pembayaranMitra.count({ where: { mitraId: mA.id, jenis: "LABA", jumlah: 1_000 } })) === 0, "penolakan tidak menyimpan dokumen");
-    // jumlah lampiran di rincian realisasi: talangan berlampiran terlihat 1 oleh PEMILIK dan ADMIN, 0 bagi ADMIN sesudah
-    // proyek dibatasi, PEMILIK (akses penuh) tetap 1
     await jalankan("talangan A 1.000 berlampiran", () => buatTalanganMitra(prj2.id, isiTalangan({ mitraId: mA.id, jumlah: 1_000 })));
     log.talangan++;
     const tLamp = await db.talanganMitra.findFirstOrThrow({ where: { proyekId: prj2.id, mitraId: mA.id } });
@@ -584,7 +554,6 @@ async function main() {
       await db.berkas.delete({ where: { id: bLamp.id } });
     }
     await jalankan("hapus talangan berlampiran", () => hapusDokumen("talanganMitra", tLamp.id));
-    // hapus mitra berbarengan dengan buat talangan atas mitra itu: tanpa deadlock, tepat satu yang lolos
     for (let i = 0; i < 4; i++) {
       await tambah(`mitra HM${i}`, { nama: `Mitra HM${i}`, mode: "NOMINAL", nilai: 1_000 });
       const mH = await db.mitraProyek.findFirstOrThrow({ where: { proyekId: prj2.id, nama: `Mitra HM${i}` } });
@@ -604,7 +573,6 @@ async function main() {
         log.mitra.HAPUS++;
       }
     }
-    // butir termin ditagih lewat aksi P25 masuk "ditagih" ringkasan (PAKET P35 uji_baru), dan keluar lagi saat dibatalkan
     {
       const prjT = await db.proyek.create({ data: { kode: `PRJ-${K}-TRM`, nama: "Event Uji Termin", pelangganId: pelanggan.id } });
       await jalankan("PNW termin 1.000.000", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, proyekId: prjT.id, baris: [{ barangId: jasa.id, jumlah: 1, harga: 1_000_000 }] })));
@@ -636,11 +604,9 @@ async function main() {
       return d;
     };
     await sebagai("owner", async () => {
-      // E1: X memegang proyek; setujui (kunci mitra, sisipan jurnal ber-proyekId) tidak boleh tertahan; X lalu menulis mitra
       const p1 = await modalE();
       const e1 = await pegangProyekTulisMitra(prj2.id, mE.id, false, () => Promise.race([aksi(() => setujuiDokumen("pembayaranMitra", p1.id)), new Promise<string>((r) => setTimeout(() => r("TERTAHAN"), 15_000))]));
       pastikan(e1.hasil === "ok" && e1.x === "ok", `E1 X pegang proyek, setujui MODAL selesai tanpa menunggu, X menulis mitra: setujui=[${e1.hasil}] X=[${e1.x}]`);
-      // E2: X memegang proyek dan sudah menulis mitra; setujui menunggu kunci mitra lalu selesai sesudah X
       const p2 = await modalE();
       const e2 = await pegangProyekTulisMitra(prj2.id, mE.id, true, async (pid) => {
         const janji = aksi(() => setujuiDokumen("pembayaranMitra", p2.id));
@@ -649,7 +615,6 @@ async function main() {
       });
       const h2 = await e2.hasil.janji;
       pastikan(h2 === "ok" && e2.x === "ok", `E2 X pegang proyek lalu mitra, setujui MODAL menunggu lalu selesai: setujui=[${h2}] X=[${e2.x}]`);
-      // E3: aksi sungguhan ubahMitraProyek (proyek lalu mitra) berbarengan dengan setujui MODAL
       for (let i = 0; i < 3; i++) {
         const p = await modalE();
         const h = await Promise.all([aksi(() => ubahMitraProyek(prj2.id, mE.id, formulir({ nama: "Mitra E", mode: "PERSEN", nilai: 10 + i }))), aksi(() => setujuiDokumen("pembayaranMitra", p.id))]);
@@ -662,9 +627,6 @@ async function main() {
     console.log("=== Hapus proyek (catatan orkestrator sesudah P35) ===");
     await sebagai("owner", async () => {
       await harusDitolak("hapus proyek yang punya dokumen mitra, mitra, dan jurnal", () => hapusDataInduk("proyek", prj2.id), `Proyek PRJ-${K}2 masih punya`);
-      // posting dokumen mitra memegang kunci mitra lalu menyisipkan jurnal ber-proyekId (FOR KEY SHARE Proyek). Hapus
-      // proyek yang berjalan di tengahnya harus langsung ditolak dengan pesan jelas, tanpa menunggu kunci mitra dan
-      // tanpa deadlock. Kode lama (DELETE langsung) menunggu kunci mitra lewat cascade lalu bertemu siklus ini.
       let lepas!: () => void;
       const tahan = new Promise<void>((r) => (lepas = r));
       let siap!: () => void;
@@ -692,10 +654,6 @@ async function main() {
         awalTunggu !== "TERTAHAN" && hHapus.includes(`Proyek PRJ-${K}2 masih punya`) && hPosting === "ok" && (await db.proyek.count({ where: { id: prj2.id } })) === 1,
         `hapus proyek selagi kunci mitra dipegang: langsung ditolak dengan pesan jelas, posting selesai (hapus=[${awalTunggu === "TERTAHAN" ? "TERTAHAN, lalu " : ""}${hHapus}] posting=[${hPosting}])`,
       );
-      // pola skrip peninjau P35 (tinjau35b): buat talangan mitra dan hapus proyek serentak atas proyek bermitra tanpa
-      // dokumen. Mitra ikut terhapus (CASCADE), jadi hasil yang sah ada dua: talangan tersimpan dan hapus ditolak, atau
-      // proyek terhapus dan talangan ditolak "Mitra tidak ditemukan". Tidak boleh ada deadlock atau galat mentah.
-      // Kode lama (DELETE langsung) menunggu kunci mitra lewat cascade sehingga sebagian putaran berakhir deadlock.
       const hasilSerentak = { talangan: 0, hapus: 0 };
       for (let i = 0; i < 6; i++) {
         const prjD = await db.proyek.create({ data: { kode: `PRJ-${K}-HD${i}`, nama: `Event Uji Hapus Serentak ${i}`, perusahaanId: P2 } });
@@ -715,15 +673,12 @@ async function main() {
           talanganMenang || hapusMenang,
           `putaran ${i}: buat talangan dan hapus proyek serentak tanpa deadlock, salah satu menang dan lawannya ditolak jelas (talangan=[${hT.replace(/\s+/g, " ").slice(-160)}] hapus=[${hH.replace(/\s+/g, " ").slice(-160)}])`,
         );
-        // talangan uji dibuang lagi supaya angka hutang mitra perusahaan kedua di B18 tetap
         for (const t of await db.talanganMitra.findMany({ where: { proyekId: prjD.id }, select: { id: true, nomor: true } })) {
           nomorDokumen.push(t.nomor);
           await jalankan(`hapus ${t.nomor}`, () => hapusDokumen("talanganMitra", t.id));
         }
       }
       console.log(`  (putaran serentak: talangan menang ${hasilSerentak.talangan}, hapus menang ${hasilSerentak.hapus})`);
-      // hapus proyek selagi baris mitranya dikunci transaksi lain (jalur dokumen mitra sebelum menyisipkan dokumen):
-      // tidak menunggu kunci itu, langsung ditolak, dan transaksi lawannya tetap selesai
       {
         const prjK = await db.proyek.create({ data: { kode: `PRJ-${K}-HK`, nama: "Event Uji Hapus Terkunci", perusahaanId: P2 } });
         const mK = await db.mitraProyek.create({ data: { proyekId: prjK.id, mitraIndukId: (await mitraIndukDariNama(db, "Mitra HK")).id, nama: "Mitra HK", mode: "PERSEN", nilai: 5 } });
@@ -753,10 +708,6 @@ async function main() {
         await jalankan("hapus proyek bermitra sesudah kunci dilepas", () => hapusDataInduk("proyek", prjK.id));
         pastikan((await db.proyek.count({ where: { id: prjK.id } })) === 0 && (await db.mitraProyek.count({ where: { id: mK.id } })) === 0, "proyek bermitra tanpa dokumen terhapus, mitranya ikut terhapus (CASCADE)");
       }
-      // tinjauan P37 R3 (1), diubah sesudah tinjauan P44 S1: pra-kunci pesanan dan penawaran kembali FOR UPDATE, karena
-      // FOR NO KEY UPDATE membentuk kebuntuan dengan buatPengiriman (diuji di blok berikutnya). Hapus proyek selagi
-      // sisipan anak pesanan belum selesai kini menunggu sisipan itu, lalu selesai (pesanan dikosongkan proyeknya), atau
-      // ditolak "Proyek masih dipakai" bila menunggu melewati batas waktu transaksi. Sisipan anaknya tetap tersimpan.
       {
         const prjN = await db.proyek.create({ data: { kode: `PRJ-${K}-HN`, nama: "Event Uji Hapus Sisipan Pesanan", perusahaanId: P2 } });
         const psnN = await db.pesananPenjualan.create({ data: { nomor: `PSJ-${K}-HN`, pelangganId: pelanggan.id, perusahaanId: P2, proyekId: prjN.id, total: 1_000 } });
@@ -793,10 +744,6 @@ async function main() {
           await db.proyek.deleteMany({ where: { id: prjN.id } });
         }
       }
-      // tinjauan P44 S1: urutan kunci buatPengiriman (sisip SJ mengambil KEY SHARE pesanan, tandaiProyek mengambil KEY
-      // SHARE Proyek, lalu status pesanan diubah) dengan hapus proyek di antara langkah 2 dan 3. Dengan FOR NO KEY UPDATE
-      // keduanya buntu (40P01 lewat P2010). Dengan FOR UPDATE, hapus menunggu SJ lalu selesai; bila tetap gagal karena
-      // kebuntuan atau batas waktu, pesannya harus "Proyek masih dipakai". SJ selalu selesai.
       {
         const prjS = await db.proyek.create({ data: { kode: `PRJ-${K}-HS`, nama: "Event Uji Hapus Kebuntuan SJ", perusahaanId: P2 } });
         const psnS = await db.pesananPenjualan.create({ data: { nomor: `PSJ-${K}-HS`, pelangganId: pelanggan.id, perusahaanId: P2, proyekId: prjS.id, total: 1_000 } });
@@ -819,7 +766,6 @@ async function main() {
             .then(() => "ok", (e: Error) => e.message);
           await terkunci;
           const hapusS = aksi(() => hapusDataInduk("proyek", prjS.id));
-          // beri waktu hapus mengambil kunci yang bisa ia ambil dan mulai menunggu sebelum SJ melanjutkan
           await new Promise((r) => setTimeout(r, 800));
           lepas();
           const [hSj, hHapusS] = await Promise.all([sj, hapusS]);
@@ -837,9 +783,6 @@ async function main() {
           await db.proyek.deleteMany({ where: { id: prjS.id } });
         }
       }
-      // tinjauan P37 R3 (2): hapus yang menunggu kunci jalur lain melewati batas transaksi interaktif (5 detik, P2028)
-      // diterjemahkan menjadi "Proyek masih dipakai", bukan pesan galat umum. Lawannya memegang pesanan FOR SHARE seperti
-      // sinkron anggaran, yang tetap diserialkan dengan hapus. Proyek dan pesanan tidak berubah.
       {
         const prjT = await db.proyek.create({ data: { kode: `PRJ-${K}-HT`, nama: "Event Uji Hapus Batas Waktu", perusahaanId: P2 } });
         const psnT = await db.pesananPenjualan.create({ data: { nomor: `PSJ-${K}-HT`, pelangganId: pelanggan.id, perusahaanId: P2, proyekId: prjT.id, total: 1_000 } });
@@ -873,7 +816,6 @@ async function main() {
           await db.proyek.deleteMany({ where: { id: prjT.id } });
         }
       }
-      // berkas proyek (FK RESTRICT, D7 §3.3.7 no. 5) tetap menahan hapus, termasuk berkas di Sampah
       {
         const prjB = await db.proyek.create({ data: { kode: `PRJ-${K}-HB`, nama: "Event Uji Hapus Berkas", perusahaanId: P2 } });
         const bk = await db.berkas.create({ data: { perusahaanId: P2, namaBerkas: `${K}-hapus.txt`, tipeMime: "text/plain", ukuran: 1, sha256: "0".repeat(64), proyekId: prjB.id, diunggahOlehNama: "Skrip Uji", dihapusPada: new Date() } });
@@ -881,8 +823,6 @@ async function main() {
         await db.berkas.delete({ where: { id: bk.id } });
         await jalankan("hapus proyek sesudah berkasnya dihapus permanen", () => hapusDataInduk("proyek", prjB.id));
       }
-      // regresi perilaku main: proyek dengan jurnal, baris anggaran, dan konten (tanpa dokumen mitra dan berkas) tetap
-      // terhapus. Jurnal dan konten kehilangan proyekId (SET NULL), baris anggaran ikut terhapus (CASCADE).
       const prjH = await db.proyek.create({ data: { kode: `PRJ-${K}-HPS`, nama: "Event Uji Hapus", perusahaanId: P2 } });
       const konten = await db.konten.create({ data: { judul: `${K} konten hapus proyek`, dibuatOlehNama: "Skrip Uji", proyekId: prjH.id, status: "DRAF" } });
       const jurnalH = await db.jurnal.create({ data: { nomor: `JU-${K}-HPS`, keterangan: `${K} jurnal hapus proyek`, proyekId: prjH.id, perusahaanId: P2 } });

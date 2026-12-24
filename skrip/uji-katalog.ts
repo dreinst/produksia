@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -12,21 +11,6 @@ import { buatPenawaran } from "../src/lib/aksi/penjualan";
 import { muatOpsiDokumenPenjualan } from "../src/komponen/penjualan/FormulirDokumenPenjualan";
 import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "../src/lib/imporKatalog";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * Katalog harga (fitur/katalog-harga):
- * 1. pengisian baris dari katalog (fungsi klien): harga, satuan, durasi, deskripsi; isian ketikan pengguna dipertahankan;
- *    tambah satu kategori melewati komponen paket yang paketnya ikut;
- * 2. hak katalog.kelola: KASIR dan GUDANG ditolak, ADMIN boleh;
- * 3. kategori dua tingkat dan nama kembar ditolak;
- * 4. paket: harga = jumlah komponen dan ikut berubah saat harga komponen berubah, dengan riwayat dan log;
- * 5. harga yang sudah tersimpan di penawaran tidak berubah saat harga katalog diubah;
- * 6. item dan kategori nonaktif tidak ditawarkan di formulir dokumen;
- * 7. urutan dari layar basi ditolak;
- * 8. impor JSON proposal 089: kurasi (nama generik, titipan klien, paket DPRO), total cocok dengan PDF, idempoten,
- *    dan peralihan dari impor versi pertama.
- * Semua data uji dihapus di akhir.
- */
 
 const K = "KTLUJI";
 const mulaiUji = new Date();
@@ -137,7 +121,6 @@ async function main() {
   await harusDitolak("kategori yang punya anak dijadikan subkategori", () => simpanKategoriKatalog(golf.id, formulir({ nama: `${K} Golf`, indukId: lain.id })), "punya subkategori");
 
   console.log("=== 4. Item dan paket ===");
-  // revalidatePath melempar di luar permintaan HTTP sesudah transaksi selesai, jadi id dicari dari namanya
   const buatItem = async (nama: string, harga: string, kelompokId: string, tambahan: Record<string, string> = {}) => {
     await jalankan(`tambah item ${nama}`, () => simpanItemKatalog(null, formulir({ nama: `${K} ${nama}`, satuan: "Pax", satuanDurasi: "Day", hargaJual: harga, kelompokId, ...tambahan })));
     const { id } = await db.barang.findFirstOrThrow({ where: { nama: `${K} ${nama}` }, select: { id: true } });
@@ -222,9 +205,7 @@ async function main() {
   );
   const opsiPaket = opsi.daftarBarang.find((b) => b.id === idPaket);
   pastikan(opsiPaket?.komponen?.map((k) => k.id).join(",") === `${idGreen},${idBola}`, "opsi paket membawa daftar komponen berurutan");
-  // Bola komponen paket aktif: paketnya dinonaktifkan dulu (tinjauan akhir no. 4)
   await harusDitolak("nonaktifkan Bola selagi jadi komponen paket aktif", () => aturAktifItemKatalog(idBola, false), "masih menjadi komponen paket aktif");
-  // satu aksi per jalankan: revalidatePath di luar permintaan HTTP melempar galat yang ditelan jalankan
   await jalankan("nonaktifkan paket", () => aturAktifItemKatalog(idPaket, false));
   await jalankan("nonaktifkan Bola", () => aturAktifItemKatalog(idBola, false));
   opsi = await muatOpsiDokumenPenjualan("utama", "penawaran");
@@ -308,7 +289,6 @@ async function main() {
     console.log(`[ok] impor dilewati: basis data uji sudah memuat ${sudahAda} item ${data.sumber}`);
   } else {
     const sebelum = { barang: await db.barang.count(), kategori: await db.kelompokBarang.count() };
-    // skrip tanpa --terapkan = uji kering: menghitung lewat transaksi yang dibatalkan, tidak menulis (tinjauan akhir no. 9)
     const keluaran = execFileSync("npx", ["tsx", "skrip/impor-katalog.ts"], { encoding: "utf8", env: process.env });
     pastikan(
       keluaran.includes("UJI KERING") && keluaran.includes("item baru 95") && (await db.barang.count()) === sebelum.barang && (await db.kelompokBarang.count()) === sebelum.kategori,
@@ -339,7 +319,6 @@ async function main() {
         "nama asli dari proposal tercatat di riwayat item baru",
       );
 
-      // peralihan dari impor versi pertama: tiru keadaan lama pada beberapa item lalu impor ulang
       const flight = await db.barang.findUniqueOrThrow({ where: { kode: "P089-CHA1" } });
       await db.barang.update({ where: { id: polo.id }, data: { nama: "Polo shirt (Merah Maroon + bordir logo BMPD)", keteranganSumber: null, kelompokId: null } });
       await db.barang.update({ where: { id: flight.id }, data: { keteranganSumber: null, titipanKlien: false, aktif: true } });

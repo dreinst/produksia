@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka dan aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, jumlahkan } from "../src/lib/uang";
@@ -35,18 +34,10 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji pustaka perusahaan lanjutan (P10): D1 §9.1 kasus 1, 2, 3, 10, 11, kepemilikan akun (pastikanAkunMilik),
- * pengaturan pajak per perusahaan, pilihan kas/karyawan/proyek per perusahaan, status proyek D5 §3.1, PPh Final dan
- * penggajian per perusahaan, faktor DPP keuangan proyek, dan saldo antar perusahaan. Data uji berkode UJIPR dibuat
- * lewat db dan dihapus di awal dan di akhir; periksaSinkron(db) seimbang sebelum dan sesudah.
- */
-
 const KODE = "UJIPR";
-const PERIODE_GAJI = "2018-11"; // bulan lampau yang tidak dipakai suite lain
+const PERIODE_GAJI = "2018-11";
 const PERIODE_GAJI_GABUNGAN = "2018-12";
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN (dan opsional UJI_PERAN) sementara; "semua" = gabungan. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -62,7 +53,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
 
 const sama = (a: { toString(): string } | null | undefined, b: { toString(): string } | null | undefined) => D(a?.toString() ?? 0).equals(D(b?.toString() ?? 0));
 
-/** Hapus jurnal langsung beserta barisnya (hanya jurnal buatan uji ini). */
 async function hapusJurnalLangsung(jurnalIds: string[]) {
   if (jurnalIds.length === 0) return;
   await db.barisJurnal.deleteMany({ where: { jurnalId: { in: jurnalIds } } });
@@ -72,7 +62,6 @@ async function hapusJurnalLangsung(jurnalIds: string[]) {
 async function bersihkanData() {
   const pt = await db.perusahaan.findUnique({ where: { kode: KODE }, select: { id: true } });
   const akunUji = (await db.akun.findMany({ where: { kode: { startsWith: `${KODE}-` } }, select: { id: true } })).map((a) => a.id);
-  // dokumen lewat hapusDokumen supaya jurnalnya ikut dibalik
   const gaji = await db.penggajian.findMany({ where: { OR: [{ bulan: { in: [PERIODE_GAJI, PERIODE_GAJI_GABUNGAN] }, baris: { some: { karyawan: { kode: { startsWith: `${KODE}-` } } } } }, ...(pt ? [{ perusahaanId: pt.id }] : [])] }, select: { id: true } });
   for (const g of gaji) await buangPenggajianUji(g.id);
   if (pt) for (const p of await db.pphFinalBulanan.findMany({ where: { perusahaanId: pt.id }, select: { id: true } })) await jalankan(`hapus PPh Final uji ${p.id}`, () => hapusDokumen("pphFinal", p.id));
@@ -87,7 +76,6 @@ async function bersihkanData() {
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { startsWith: `${KODE}-` } }, { nomor: { in: nomorLog }, waktu: { gte: awalUji } }] } });
 }
 
-/** Nomor dokumen yang dibuat uji ini; log BUAT/CATAT/HAPUS-nya dihapus di akhir (log lain tidak disentuh). */
 const nomorLog: string[] = [];
 const awalUji = new Date();
 
@@ -203,7 +191,7 @@ async function main() {
       nama: pt.nama,
       terminHari: 30,
       pphFinalPersen: 0.5,
-      tahunBuku: 1999, // kolom global: harus diabaikan untuk perusahaan selain utama
+      tahunBuku: 1999,
       akunBebanPphFinalId: barisDefault.akunBebanPphFinalId,
       akunHutangPphFinalId: barisDefault.akunHutangPphFinalId,
     },
@@ -244,10 +232,7 @@ async function main() {
   pastikan(gajiGabungan.perusahaanId === U && gajiGabungan.jurnal?.perusahaanId === U && (await db.penggajian.count({ where: { bulan: periodeLain } })) === 1, "penggajian gabungan masuk perusahaan karyawan, jurnalnya juga");
   await dengan({ perusahaan: "semua" }, () => harusDitolak("gabungan dengan isian perusahaan: aturan biasa", () => buatPenggajian(formulir({ periode: periodeLain, perusahaanId: U, akunKasId: kasU.id, baris: barisGaji(karyawanU, 100) })), "sudah diproses"));
   await buangPenggajianUji(gajiGabungan.id);
-  // perbaikan tinjauan P10 butir 9: gabungan dengan karyawan yang tidak ada memberi pesan yang sama dengan lingkup lain
   await dengan({ perusahaan: "semua" }, () => harusDitolak("gabungan dengan karyawan tidak dikenal", () => buatPenggajian(formulir({ periode: periodeLain, akunKasId: kasBersama.id, baris: barisGaji({ id: "tidak-ada" }, 100) })), "Karyawan tidak ditemukan"));
-  // butir 2 dan 10: saat persetujuan menyala, akun beban karyawan milik perusahaan lain ditolak sebelum draf dibuat,
-  // dan draf yang lolos berjurnal di perusahaan penggajian saat disetujui lewat setujuiDokumen
   const karyawanUBebanUt = await db.karyawan.create({ data: { kode: `${KODE}-KRY-U2`, nama: "Karyawan Uji Beban Utama", gajiPokok: 1_000_000, perusahaanId: U, akunBebanId: bebanUt.id } });
   aturPersetujuan(true);
   try {
@@ -308,7 +293,6 @@ async function main() {
       : bulanGab.tercatat?.jumlahCatatan === 1 && bulanGab.tercatat.nomorJurnal === pphU.jurnal!.nomor,
     `gabungan: catatan PPh Final per periode dijumlah (${bulanGab.tercatat?.jumlahCatatan} catatan)`,
   );
-  // perbaikan tinjauan P10 butir 1, 3, dan 4: ringkasan gabungan per perusahaan (halaman Pajak di lingkup gabungan)
   const gab1 = await ringkasanPajakGabungan(db, tahun);
   const entriU = gab1.perPerusahaan.find((x) => x.perusahaan.id === U);
   pastikan(entriU !== undefined && gab1.perPerusahaan.some((x) => x.perusahaan.id === PERUSAHAAN_UTAMA) && entriU.pengaturan.perusahaanId === U && adaAngkaPajak(entriU.ringkasan), "ringkasanPajakGabungan memuat utama dan perusahaan uji dengan pengaturannya sendiri");
@@ -318,14 +302,12 @@ async function main() {
   await dengan({ perusahaan: U }, () => harusDitolak("PPh Final ganda di perusahaan uji", () => catatPphFinal(formulir({ periode: bulanIni })), `PPh Final periode ${bulanIni} sudah dicatat`));
   await dengan({ perusahaan: "semua" }, () => harusDitolak("PPh Final gabungan dengan isian perusahaan uji", () => catatPphFinal(formulir({ periode: bulanIni, perusahaanId: U })), "sudah dicatat"));
   pastikan(!(await db.pphFinalBulanan.findMany({ where: { periode: bulanIni } })).some((p) => p.perusahaanId !== U && p.perusahaanId !== "utama"), "tidak ada catatan PPh Final di perusahaan lain");
-  // akun PPh Final milik perusahaan lain ditolak sebelum jurnal dibuat
   await db.pengaturanPerusahaan.update({ where: { id: idPengaturan(U) }, data: { akunBebanPphFinalId: bebanUt.id } });
   const bulanLalu = new Date(tahun, bulan - 2, 15);
   const periodeLalu = `${bulanLalu.getFullYear()}-${String(bulanLalu.getMonth() + 1).padStart(2, "0")}`;
   await dengan({ perusahaan: U }, () => harusDitolak("akun beban PPh Final milik utama", () => catatPphFinal(formulir({ periode: periodeLalu })), `Akun ${KODE}-BEBAN-UT Beban Uji Utama milik ${namaUtama}`));
   await db.pengaturanPerusahaan.update({ where: { id: idPengaturan(U) }, data: { akunBebanPphFinalId: barisDefault.akunBebanPphFinalId } });
   await jalankan("hapus PPh Final perusahaan uji", () => hapusDokumen("pphFinal", pphU.id));
-  // butir 4: omzet negatif (retur) perusahaan uji tidak mengurangi PPh Final perusahaan lain
   const akunPendapatan = await db.akun.findUniqueOrThrow({ where: { kode: "4-1100" } });
   const jurnalRetur = await db.jurnal.create({ data: { nomor: `${KODE}-JU-RETUR`, tanggal: sekarang, keterangan: "Retur uji perusahaan", sumber: "MANUAL", perusahaanId: U, baris: { create: [{ akunId: akunPendapatan.id, debit: 5_000_000, kredit: 0 }, { akunId: kasU.id, debit: 0, kredit: 5_000_000 }] } } });
   const gab2 = await ringkasanPajakGabungan(db, tahun);
@@ -333,8 +315,6 @@ async function main() {
   const pphLain = jumlahkan(gab2.perPerusahaan.filter((x) => x.perusahaan.id !== U).map((x) => x.ringkasan.total.pphFinal));
   pastikan(sama(entriU2.ringkasan.bulan[bulan - 1].omzet, -3_000_000) && entriU2.ringkasan.total.pphFinal.isZero() && sama(gab2.total.pphFinal, pphLain), "omzet perusahaan uji negatif: PPh Final-nya 0 dan PPh Final gabungan = PPh Final perusahaan lain");
   await hapusJurnalLangsung([jurnalOmzet.id, jurnalRetur.id]);
-  // tinjauan P12 R1: omzet +1.000.000 di Januari dan -1.000.000 di Februari membuat total setahun nol, tetapi PPh Final
-  // Januari tetap 5.000, jadi perusahaan itu harus tampil di Pajak gabungan (kartu gabungan ikut menjumlahnya)
   const tahunR1 = tahun - 1;
   const jurnalR1a = await db.jurnal.create({ data: { nomor: `${KODE}-JU-R1A`, tanggal: new Date(tahunR1, 0, 15, 10), keterangan: "Omzet uji R1", sumber: "MANUAL", perusahaanId: U, baris: { create: [{ akunId: kasU.id, debit: 1_000_000, kredit: 0 }, { akunId: akunPendapatan.id, debit: 0, kredit: 1_000_000 }] } } });
   const jurnalR1b = await db.jurnal.create({ data: { nomor: `${KODE}-JU-R1B`, tanggal: new Date(tahunR1, 1, 15, 10), keterangan: "Koreksi uji R1", sumber: "MANUAL", perusahaanId: U, baris: { create: [{ akunId: akunPendapatan.id, debit: 1_000_000, kredit: 0 }, { akunId: kasU.id, debit: 0, kredit: 1_000_000 }] } } });
@@ -409,7 +389,6 @@ function muatFaktor(peta: Awaited<ReturnType<typeof muatMasukanKeuangan>>, proye
   return m.faktorDppUangMuka;
 }
 
-/** Ringkasan pajak sama per bulan: omzet, omzet faktur, PPN, PPh 23, dan catatan PPh Final. */
 function samaRingkasan(a: RingkasanPajak, b: RingkasanPajak): boolean {
   return a.bulan.every((x, i) => {
     const y = b.bulan[i];

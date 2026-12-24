@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -13,15 +12,6 @@ import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, sebagai } from "./bantuan";
 import { ACUAN_UJI, AWALAN, HARGA_RAHASIA, JENIS_UJI, bersihkanAcuanUji, formRancangan, isiAcuanUji } from "./data-uji-acuan";
 
-/*
- * Acuan RAB event dan barang per pemasok:
- *  1. Hitungan murni: jumlah dan harga menurut skala, total, kebutuhan tanpa harga, harga resmi, tanggal.
- *  2. Hak dan menu per peran; butir untuk tim tanpa satu pun angka harga.
- *  3. Aksi: Admin menyusun tanpa bisa mengubah NET, formulir usang ditolak, skala berubah menghitung ulang jumlah.
- *  4. Terapkan rancangan yang sudah disetujui (alur persetujuannya di uji-persetujuan-acuan.ts): hanya Superadmin dan Pemilik, isi baris anggaran, klik ganda serentak tidak menggandakan.
- *  5. Barang per pemasok: gabungan impor dan baris anggaran tanpa ganda, NET per peran, baris bersama tidak dijumlahkan.
- */
-
 function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new Error(`[FAIL] ${pesan}`);
   console.log(`[ok] ${pesan}`);
@@ -32,7 +22,6 @@ async function harusDitolak(label: string, fn: () => Promise<unknown>, potongan:
   pastikan(pesan !== null && pesan.includes(potongan), `${label}: "${pesan}"`);
 }
 const sintetis = (peran: PeranPengguna): PenggunaSesi => ({ id: `sintetis-${peran}`, nama: peran, namaPengguna: `sintetis-${peran}`, email: null, nomorTelepon: null, peran, hak: hitungHak(peran) });
-// angka utuh saja: id acak bisa kebetulan memuat potongan yang sama (mis. "...9" + "0007")
 const tanpaHarga = (v: unknown) => { const t = JSON.stringify(v); return HARGA_RAHASIA.filter((h) => new RegExp(`(?<![a-z0-9])${h.replaceAll(".", "\\.")}(?![a-z0-9])`).test(t)); };
 
 async function main() {

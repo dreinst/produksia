@@ -1,8 +1,6 @@
 import { db } from "../src/lib/db";
 
-/* Data karangan untuk uji-satukan-pemasok.ts dan asap-pemasok.ts. Awalan UJSP; dibersihkan di awal dan akhir. */
 export const AWALAN = "UJSP";
-/** NET karangan: tidak boleh muncul di daftar pemasok, log, atau respons peran selain Superadmin dan Pemilik. */
 export const NET_RAHASIA = ["717171", "727272", "737373", "747474"].flatMap((a) => [a, Number(a).toLocaleString("id-ID"), Number(a).toLocaleString("en-US")]);
 
 export async function bersihkanPemasokUji() {
@@ -24,14 +22,13 @@ export async function bersihkanPemasokUji() {
 
 export async function isiPemasokUji() {
   const buat = (n: number, nama: string, telepon: string | null = null) => db.pemasok.create({ data: { kode: `${AWALAN}-${n}`, nama: `${AWALAN} ${nama}`, telepon } });
-  // spasi ganda dan huruf besar disengaja: pencocokan nama memakai kunciNamaPemasok
   const trans = await buat(1, "OMEGA + Trans", "0811"), omega = await buat(2, "omega"), panel = await buat(3, "Panel Omega"), delta = await buat(4, "Delta");
   const proyek = await db.proyek.create({ data: { kode: `${AWALAN}-P`, nama: `${AWALAN} Proyek`, perusahaanId: "utama" } });
   const kategori = await db.kategoriAnggaran.create({ data: { nama: `${AWALAN} Produksi`, namaKunci: `${AWALAN.toLowerCase()} produksi`, urutan: 1000 } });
   await db.barisAnggaranProyek.create({ data: { proyekId: proyek.id, kategoriId: kategori.id, deskripsi: "Baris tim ujsp", vendor: panel.nama, rencana: 747474 } });
   const b = (pemasokId: string, kunci: string, nama: string, net: number, bersama = false) => ({ pemasokId, nama, kategori: "Produksi", jumlah: 1, net, netSatuan: net, namaAcara: `${AWALAN} Acara`, kunciSumber: `${AWALAN}|${kunci}`, bersama, tertulisDiRab: "UJSP asli" });
   await db.barangPemasok.createMany({ data: [
-    b(omega.id, "1", "Megatron ujsp", 717171, true), b(trans.id, "1", "Megatron ujsp", 717171), // satu baris RAB, dua nama vendor yang sama
+    b(omega.id, "1", "Megatron ujsp", 717171, true), b(trans.id, "1", "Megatron ujsp", 717171),
     b(omega.id, "2", "Rigging ujsp", 727272, true), b(panel.id, "2", "Rigging ujsp", 727272, true), b(delta.id, "2", "Rigging ujsp", 727272, true),
     b(panel.id, "3", "Kabel ujsp", 737373), b(delta.id, "4", "Pasang layarujsp", 737373),
   ] });

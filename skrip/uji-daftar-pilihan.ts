@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman dan aksi di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
@@ -10,14 +9,6 @@ import FormulirAksi from "../src/komponen/FormulirAksi";
 import PesanSuksesHalaman from "../src/komponen/PesanSuksesHalaman";
 import HalamanDaftarPilihan from "../src/app/(aplikasi)/pengaturan/daftar-pilihan/page";
 import { pastikan } from "./bantuan";
-
-/*
- * Daftar Pilihan (P44 e.12): editor tertanam Sumber lead dan Seksi baris dokumen. Editor memakai aksi dan hak halaman
- * asalnya, jadi uji ini memeriksa (1) halaman memasang editor hanya bagi yang berhak, (2) isian yang dikirim editor
- * lewat aksi yang terpasang di formulirnya mengubah data seperti halaman asal, (3) isian bawaan dokumen lainnya tidak
- * ikut terhapus saat menyimpan seksi, (4) hak ditegakkan oleh aksi, bukan hanya oleh tampilan.
- * Data uji: perusahaan UJDP, dibuat dan dihapus di sini. Penyesuaian hak ADMIN sementara di HakAksesPeran dikembalikan di finally.
- */
 
 const ID = "ujdp-satu";
 const KODE = "UJDP";
@@ -37,7 +28,6 @@ type Isian = { name: string; value: string; type: string };
 type FormTelusur = { aksi: (s: unknown, fd: FormData) => Promise<{ galat: string | null }>; pesanKonfirmasi?: string; pesanSuksesHalaman?: string; isian: Isian[] };
 type Hasil = { teks: string; form: FormTelusur[]; tautan: string[] };
 
-/** Menelusuri keluaran halaman: komponen server dijalankan, FormulirAksi dicatat beserta isian di dalamnya. */
 async function telusuri(node: ReactNode | Promise<ReactNode>): Promise<Hasil> {
   const hasil: Hasil = { teks: "", form: [], tautan: [] };
   const jalan = async (n: ReactNode | Promise<ReactNode>, form: FormTelusur | null): Promise<string> => {
@@ -74,7 +64,6 @@ const dataForm = (f: FormTelusur, timpa: Record<string, string> = {}) => {
   for (const i of f.isian) fd.set(i.name, i.name in timpa ? timpa[i.name] : i.value);
   return fd;
 };
-/** Mengirim formulir seperti peramban: aksi yang terpasang, dijalankan sebagai peran. console.error dibungkam (revalidatePath di luar permintaan HTTP). */
 async function kirim(peran: string, f: FormTelusur, timpa: Record<string, string> = {}) {
   const galatAsli = console.error;
   console.error = () => {};
@@ -150,7 +139,6 @@ async function main() {
     pastikan(!(await namaSumber()).includes("Podcast") && (await namaSumber()).length === SUMBER_BAWAAN.length, "PEMILIK menghapus Podcast; sumber lain utuh");
     pastikan((await db.logAktivitas.count({ where: { perusahaanId: ID, jenis: "Sumber Lead", aksi: "BUAT", nomor: "Podcast" } })) === 1 && (await db.logAktivitas.count({ where: { perusahaanId: ID, jenis: "Sumber Lead", aksi: "HAPUS", nomor: "Podcast" } })) === 1, "log BUAT dan HAPUS Sumber Lead tercatat seperti dari Pengaturan CRM");
     const h2 = await halaman("PEMILIK");
-    // sisakan satu sumber: hapus sampai tinggal satu, yang terakhir ditolak
     let sisa = h2;
     while ((await namaSumber()).length > 1) {
       await kirim("PEMILIK", formHapusSumber(sisa)[0]);
@@ -160,7 +148,6 @@ async function main() {
     pastikan(/Minimal satu sumber/.test(terakhir.galat ?? "") && (await namaSumber()).length === 1, "sumber terakhir tidak bisa dihapus");
 
     console.log("=== 4. Seksi baris dokumen: simpan lewat editor ===");
-    // bawaan dokumen lain yang harus selamat
     await db.pengaturanDokumenPenjualan.upsert({
       where: { perusahaanId: ID },
       create: { perusahaanId: ID, syaratPembayaran: "Termin 50% di muka\nSisa saat acara selesai", tampilanEvent: "RINGKAS", teksPembukaPenawaran: "Dengan hormat,\nBerikut penawaran kami.", teksPenutupPenawaran: "Terima kasih." },
@@ -188,7 +175,6 @@ async function main() {
     pastikan(d2.daftarSeksi.length === 0 && d2.syaratPembayaran === d1.syaratPembayaran && d2.tampilanEvent === "RINGKAS", "mengosongkan textarea mengembalikan ke bawaan tanpa menyentuh isian dokumen lain");
     const h5 = await halaman("PEMILIK");
     pastikan(SEKSI_BAWAAN.every((n) => h5.teks.includes(n)), "daftar seksi bawaan tampil lagi");
-    // tanpa baris pengaturan sama sekali: menyimpan seksi membuat baris dengan bawaan skema
     await db.pengaturanDokumenPenjualan.deleteMany({ where: { perusahaanId: ID } });
     const h6 = await halaman("PEMILIK");
     await kirim("PEMILIK", formSeksi(h6)!, { daftarSeksi: "Venue" });

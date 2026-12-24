@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi, pustaka, dan halaman beranda di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
@@ -26,29 +25,11 @@ import AngkaBergerak from "../src/komponen/ui/AngkaBergerak";
 import HalamanIntegritasPerusahaan from "../src/app/(aplikasi)/pengaturan/perusahaan/integritas/page";
 import { aturPersetujuan, formulir, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji laporan per perusahaan dan konsistensi perusahaan (P14, D1 §4.6, §4.8, §4.9, §9.1 kasus 24 sampai 28).
- * Data perusahaan uji UJILP dibuat lewat aksi P13 (penyesuaian, pembelian, kas, jurnal manual, prive) dan jurnal
- * langsung, ditambah pesanan dan faktur jasa yang dibuat lewat aksi penjualan lama (masih di utama sampai P23) lalu
- * dipindah ke perusahaan uji beserta jurnalnya. Diuji:
- * - kasus 24: Neraca, Arus Kas, dan Σ debit = Σ kredit seimbang per perusahaan;
- * - kasus 25: saldo setiap akun gabungan = jumlah per perusahaan;
- * - setiap fungsi laporan: gabungan = jumlah per perusahaan, tanpa opsi = opsi kosong, angka utama tidak berubah oleh
- *   data perusahaan lain, dan angka perusahaan uji sesuai data;
- * - kasus 26 dan 27: periksaSinkron perusahaan uji cocok dan utama tidak berubah;
- * - kasus 28: periksaKonsistensiPerusahaan nol pada data bersih, dan setiap kode menemukan pelanggaran yang dibuat
- *   sengaja di transaksi yang dibatalkan;
- * - kartu Integritas beranda: butir konsistensi hanya di gabungan, ikut merah bila ada pelanggaran.
- * Data uji dihapus di awal dan akhir (juga saat galat); periksaSinkron(db) sama dengan sebelum uji.
- */
-
 const KODE = "UJILP";
 const awalUji = new Date();
-/** Nomor dokumen yang dibuat atau dihapus selama uji; lognya dibersihkan di akhir. */
 const nomorLog: string[] = [];
 const json = (x: unknown) => JSON.stringify(x);
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN dan UJI_PERAN sementara; "semua" = gabungan. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -63,7 +44,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
 }
 
 class Batal extends Error {}
-/** Menjalankan fn di dalam transaksi lalu membatalkannya; mengembalikan hasil fn (perubahan tidak tersimpan). */
 async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   let hasil: T | undefined;
   try {
@@ -77,7 +57,6 @@ async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>)
   return hasil as T;
 }
 
-/** Menjalankan komponen server (termasuk async) secara rekursif dan mengumpulkan teksnya. */
 async function render(node: ReactNode): Promise<string> {
   const teks: string[] = [];
   const jalan = async (n: ReactNode | Promise<ReactNode>): Promise<void> => {
@@ -140,7 +119,6 @@ async function bersihkanData() {
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { startsWith: `${KODE}-` } }, { nomor: { in: nomorLog }, waktu: { gte: awalUji } }] } });
 }
 
-/** Hasil semua fungsi laporan untuk satu lingkup (undefined = tanpa argumen perusahaan, perilaku lama). */
 async function semuaLaporan(perusahaanId: string | undefined, periode: ReturnType<typeof bacaPeriode>) {
   const o = perusahaanId ? { perusahaanId } : undefined;
   const sebelum = new Date(periode.dari.getTime() - 1);
@@ -162,7 +140,6 @@ async function semuaLaporan(perusahaanId: string | undefined, periode: ReturnTyp
 }
 type Laporan = Awaited<ReturnType<typeof semuaLaporan>>;
 
-/** Angka pokok tiap laporan, untuk penjumlahan per perusahaan. */
 function angkaPokok(l: Laporan): Record<string, Desimal> {
   return {
     "neraca.totalAset": l.neraca.totalAset,
@@ -253,7 +230,6 @@ async function main() {
   const fb = await db.fakturPembelian.findFirstOrThrow({ where: { pesananId: psb.id } });
   await jalankan("BYR 100.000", () => buatPembayaranPembelian(formulir({ fakturId: fb.id, akunId: kasU.id, jumlah: 100_000 })));
   const byr = await db.pembayaranPembelian.findFirstOrThrow({ where: { fakturId: fb.id } });
-  // penjualan masih lewat aksi lama (P23): dibuat di utama dengan jasa bersama, lalu dipindah ke perusahaan uji bersama jurnalnya
   await jalankan("PSJ jasa 1.000.000", () => buatPesanan(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: jasaB.id, jumlah: 1, harga: 1_000_000 }] })));
   const psj = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id } });
   await jalankan("FJ jasa 1.000.000", () => buatFaktur(formulir({ pesananId: psj.id, baris: [{ barangId: jasaB.id, jumlah: 1, harga: 1_000_000 }] })));
@@ -303,7 +279,6 @@ async function main() {
   for (const k of Object.keys(lamaUtama) as (keyof Laporan)[]) {
     pastikan(json(lapUtama[k]) === json(lamaUtama[k]), `${k} utama identik dengan sebelum data perusahaan uji`);
   }
-  // angka perusahaan uji
   pastikan(sama(lapU.prive.total, 75_000) && lapU.prive.rincian.length === 1 && lapU.prive.perPemilik[0]?.pemilikNama === "Pemilik Uji Laporan", "laporan prive perusahaan uji: satu prive 75.000");
   pastikan(sama(lapU.hutang.total, D(fb.total).minus(100_000)) && lapU.hutang.jumlahFaktur === 1 && lapU.hutang.kelompok[0].faktur[0].perusahaanId === U, `laporan hutang perusahaan uji: FB ${fb.nomor} sisa ${D(fb.total).minus(100_000)}, baris umur milik perusahaan uji`);
   pastikan(sama(lapU.piutang.total, fj.total) && lapU.piutang.jumlahFaktur === 1 && lapU.piutang.kelompok[0].faktur[0].perusahaanId === U, `laporan piutang perusahaan uji: FJ ${fj.nomor} ${fj.total}`);
@@ -320,7 +295,6 @@ async function main() {
   console.log("=== 6. Kasus 26 dan 27: periksaSinkron per perusahaan ===");
   const sinkronU = await periksaSinkron(db, { perusahaanId: U });
   pastikan(semuaCocok(sinkronU), `kasus 26: perusahaan uji seimbang dan semua butir cocok (${BUTIR.map((b) => `${b} ${sinkronU[b].bukuBesar}/${sinkronU[b].dokumen}`).join(", ")})`);
-  // nilai stok dokumen memakai harga rata-rata 2 desimal (30 @ 9.333,33), jadi yang tepat 280.000 adalah buku besarnya
   pastikan(sinkronU.persediaan.bukuBesar.equals(D(280_000)) && sinkronU.hutang.dokumen.equals(D(fb.total).minus(100_000)) && sinkronU.piutang.dokumen.equals(D(fj.total)), `perusahaan uji: persediaan buku besar 280.000 (stok ${sinkronU.persediaan.dokumen}), hutang sisa FB, piutang FJ`);
   const sinkronUtama = await periksaSinkron(db, { perusahaanId: PERUSAHAAN_UTAMA });
   pastikan(BUTIR.every((b) => sinkronUtama[b].bukuBesar.equals(sinkronUtamaAwal[b].bukuBesar) && sinkronUtama[b].dokumen.equals(sinkronUtamaAwal[b].dokumen)), "kasus 27: keenam butir utama sama persis dengan sebelum data perusahaan uji");
@@ -346,7 +320,6 @@ async function main() {
     const km = await tx.jurnal.findFirstOrThrow({ where: { keterangan: `${KODE} KM` }, include: { baris: true } });
     await tx.barisJurnal.update({ where: { id: km.baris.find((b) => b.akunId === pendapatanB.id)!.id }, data: { akunId: akunUt.id } });
   });
-  // tinjauan P14 R4: akun di kepala dokumen, termasuk draf yang belum berjurnal
   await cekPelanggaran("draf KM perusahaan uji dengan akun lawan milik utama", { AKUN_DOKUMEN: 1 }, async (tx) => {
     const akunUt = await tx.akun.create({ data: { kode: `${KODE}-PDPT-UT`, nama: "Pendapatan Uji Laporan Utama", jenis: "PENDAPATAN", perusahaanId: PERUSAHAAN_UTAMA } });
     await tx.dokumenKas.create({ data: { nomor: `${KODE}-KM-DRAF`, jenis: "MASUK", akunKasId: kasU.id, akunLawanId: akunUt.id, jumlah: 1, dibuatOleh: "Uji", perusahaanId: U } });
@@ -357,7 +330,6 @@ async function main() {
   });
   await cekPelanggaran("gudang perusahaan uji menjadi milik utama", { GUDANG_DOKUMEN: 2, STOK_GUDANG: 1 }, (tx) => tx.gudang.update({ where: { id: gudangU.id }, data: { perusahaanId: PERUSAHAAN_UTAMA } }));
   await cekPelanggaran("barang perusahaan uji menjadi milik utama", { BARANG_BARIS: 4, STOK_GUDANG: 1 }, (tx) => tx.barang.update({ where: { id: barangU.id }, data: { perusahaanId: PERUSAHAAN_UTAMA } }));
-  // tahap 3: proyek perusahaan lain di jurnal sekarang ditolak trigger DB (jurnal_proyek_sah, baris_jurnal_proyek_sah)
   let ditolakDb = "";
   try {
     await dalamTxBatal(async (tx) => {
@@ -368,7 +340,6 @@ async function main() {
     ditolakDb = String((e as Error).message);
   }
   pastikan(ditolakDb.includes("milik perusahaan lain"), `jurnal manual memakai proyek utama ditolak trigger DB (${ditolakDb.slice(-120)})`);
-  // pemeriksa Integritas tetap menangkap data lama yang melanggar: trigger dimatikan di dalam transaksi yang dibatalkan
   const barisJu = await db.barisJurnal.count({ where: { jurnal: { keterangan: `${KODE} JU` } } });
   await cekPelanggaran("jurnal manual memakai proyek utama (data lama, trigger mati)", { PROYEK_DOKUMEN: 1 + barisJu }, async (tx) => {
     await tx.$executeRawUnsafe(`ALTER TABLE "Jurnal" DISABLE TRIGGER "jurnal_proyek_sah"`);

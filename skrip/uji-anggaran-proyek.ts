@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, uang } from "../src/lib/uang";
@@ -18,19 +17,6 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { terapkanBaganAkun } from "../src/lib/aksi/pengaturan";
 import { terapkanBaganAkunStandar } from "../src/lib/baganAkun";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji kategori dan anggaran proyek (P34, D5 §9.1): bagian A fungsi murni (A8 sampai A16; A1 sampai A7 bagi hasil
- * milik P35 bersama src/lib/bagiHasil.ts), bagian B alur basis data untuk kategori bawaan (B0), kategori dan
- * pemetaan (B4), baris anggaran (B5), sinkron dari penawaran dan pesanan (B8, B9), samakan anggaran biaya LPJ (B19),
- * dan konsistensi perusahaan sumber impor. Perbaikan tinjauan P34: sinkron serentak dengan hapus dan ubah dokumen
- * sumber (S1, memakai klien transaksi yang ditahan seperti skrip peninjau), pemetaan bawaan yang dikosongkan tidak
- * dibuat ulang (S2), ganti perusahaan proyek dengan baris anggaran dari dokumen yang pindah proyek (R1), dua sinkron
- * serentak yang menambah baris (R2), samakan tanpa baris anggaran (R3), dan aturan nama pemetaan bawaan (R4).
- * Data uji berawalan KPA (proyek, pelanggan, barang, akun, perusahaan,
- * kategori "KPA ..."). Kategori dan pemetaan yang tidak ada saat uji mulai dihapus lagi, nama kategori yang diganti
- * dipulihkan, dan penyesuaian HakAksesPeran sementara dipulihkan di finally.
- */
 
 const AWALAN = "KPA";
 const juta = (n: number) => D(n * 1_000_000);
@@ -51,7 +37,6 @@ async function bersihkanData() {
   await db.perusahaan.deleteMany({ where: { kode: `${AWALAN}X` } });
 }
 
-/** Menunggu sampai n sesi terhalang oleh pid penahan (langsung atau berantai). false bila tidak tercapai. */
 async function tungguAntre(pid: number, n: number, percobaan = 400): Promise<boolean> {
   for (let t = 0; t < percobaan; t++) {
     const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`
@@ -65,7 +50,6 @@ async function tungguAntre(pid: number, n: number, percobaan = 400): Promise<boo
   return false;
 }
 
-/** Galat revalidatePath atau redirect di luar HTTP terjadi sesudah transaksi selesai, jadi dianggap sukses. */
 async function aksi(k: () => Promise<unknown>): Promise<string> {
   try {
     await k();
@@ -77,10 +61,6 @@ async function aksi(k: () => Promise<unknown>): Promise<string> {
   }
 }
 
-/**
- * Proksi klien transaksi yang menahan panggilan `barisAnggaranProyek.{metode}` sampai `gerbang` dibuka (pola skrip
- * peninjau P34). Urutan pernyataan kode asli tidak berubah; `sampai` terpenuhi saat panggilan itu dicapai.
- */
 function tahanDi(tx: Prisma.TransactionClient, metode: string, sampai: () => void, gerbang: Promise<void>): Prisma.TransactionClient {
   const asli = tx.barisAnggaranProyek;
   const ikat = (o: object, k: string | symbol) => {
@@ -101,10 +81,6 @@ function tahanDi(tx: Prisma.TransactionClient, metode: string, sampai: () => voi
   return new Proxy(tx, { get: (t, k) => (k === "barisAnggaranProyek" ? model : ikat(t, k)) }) as Prisma.TransactionClient;
 }
 
-/**
- * Sinkron dokumen sumber di transaksi T1 yang ditahan pada `barisAnggaranProyek.{metode}`, lalu `selagi(pid T1)`
- * dijalankan, lalu tahanan dilepas. Mengembalikan hasil T1 ("ok" + hasil sinkron, atau pesan galat) dan hasil selagi.
- */
 async function sinkronDitahan<T>(proyek: { id: string; kode: string }, sumber: { jenis: "penawaran" | "pesanan"; id: string }, metode: string, selagi: (pid: number) => Promise<T>) {
   let lepas!: () => void;
   const gerbang = new Promise<void>((r) => (lepas = r));
@@ -228,7 +204,6 @@ async function main() {
   const logAksi = (aksi: string, entitasId?: string) => db.logAktivitas.count({ where: { modul: "anggaran-proyek", aksi, waktu: { gte: mulai }, ...(entitasId ? { entitasId } : {}) } });
   try {
     console.log("=== B0. Kategori bawaan dan pemetaan akun bawaan ===");
-    // aksi "Terapkan ke sistem" di Pengaturan, Bagan Akun Standar ikut menerapkan kategori bawaan (D5 §8 no. 23)
     await jalankan("terapkanBaganAkun (pengaturan)", () => sebagai("owner", () => terapkanBaganAkun()));
     pastikan((await db.kategoriAnggaran.count({ where: { bawaan: true } })) === KATEGORI_BAWAAN.length, "sesudah Terapkan ke sistem: 9 kategori bawaan ada");
     const kedua = await terapkanKategoriAnggaranBawaan(db);
@@ -242,12 +217,8 @@ async function main() {
     pastikan(peta.kategoriUntukAkun((await akunKode("5-1500")).id) === idBawaan(10) && peta.kategoriUntukAkun((await akunKode("5-1600")).id) === idBawaan(20), "5-1500 Talent / Artis, 5-1600 Venue");
     pastikan((await db.akunKategoriAnggaran.count({ where: { akun: { kode: "5-1700" } } })) === 0, "5-1700 (bagi hasil) tidak pernah dipetakan");
     pastikan((await pemetaanBawaanDilewati(db)).length === 0, "data seed: tidak ada akun berkode bawaan yang dilewati pemetaan bawaan");
-    // kode standar dipakai akun dengan jenis, kelompok, atau nama lain: tidak dipetakan (tinjauan P34 R4). Kategori
-    // Talent / Artis, Venue, Pemasaran, dan Logistik dihapus lalu dibuat ulang supaya pemetaan bawaannya dicoba lagi
-    // (pemetaan bawaan hanya untuk kategori yang baru dibuat, S2). Semua digulung balik.
     await db
       .$transaction(async (tx) => {
-        // tautan Katalog Biaya menahan hapus kategori (FK Restrict); ikut dilepas di transaksi yang digulung balik ini
         await tx.kategoriItemBiaya.deleteMany({ where: { kategori: { bawaan: true, urutan: { in: [10, 20, 60, 70] } } } });
         await tx.kategoriAnggaran.deleteMany({ where: { bawaan: true, urutan: { in: [10, 20, 60, 70] } } });
         await tx.akun.update({ where: { kode: "5-1500" }, data: { nama: "  biaya TALENT /  artis " } });
@@ -265,10 +236,6 @@ async function main() {
         if (e.message !== BATAL) throw e;
       });
     pastikan((await db.akunKategoriAnggaran.count({ where: { akun: { kode: { in: ["5-1500", "5-1600"] } } } })) === 2, "akun 5-1500 dan 5-1600 kembali seperti semula sesudah digulung balik");
-    // tinjauan P36 S1: kategori bawaan sudah dibuat lebih dulu (Siapkan kategori bawaan, baris anggaran, atau sinkron
-    // pertama), lalu "Terapkan ke sistem" membuat 5-1500 dan 5-1600 yang belum ada. Kedua akun baru itu tetap dipetakan,
-    // sedangkan akun lama yang pemetaannya dikosongkan tetap kosong (S2). Akun lama diberi kode lain supaya bagan
-    // standar membuat akun baru berkode sama. Semua digulung balik.
     await db
       .$transaction(
         async (tx) => {
@@ -296,7 +263,6 @@ async function main() {
         if (e.message !== BATAL) throw e;
       });
     pastikan((await db.akun.count({ where: { kode: { in: ["5-1500-LAMA", "5-1600-LAMA"] } } })) === 0 && (await db.akunKategoriAnggaran.count({ where: { akun: { kode: { in: ["5-1500", "5-1600", "5-3200"] } } } })) === 3, "akun dan pemetaan kembali seperti semula sesudah digulung balik (S1)");
-    // pemetaan bawaan yang dikosongkan pengguna tidak dibuat ulang (tinjauan P34 S2)
     const a3100 = await akunKode("5-3100");
     await jalankan("kosongkan pemetaan 5-3100", () => sebagai("owner", () => simpanPemetaanKategori(formulir({ [`kategori_${a3100.id}`]: "" }))));
     pastikan((await muatPetaKategori(db)).kategoriUntukAkun(a3100.id) === idBawaan(80), "5-3100 dikosongkan: ikut induk 5-3000 (Operasional)");
@@ -311,7 +277,6 @@ async function main() {
     );
     pastikan((await pemetaanBawaanDilewati(db)).length === 0, "akun yang sengaja dikosongkan tetapi cocok bagan standar tidak masuk daftar periksa");
     await jalankan("pulihkan pemetaan 5-3100", () => sebagai("owner", () => simpanPemetaanKategori(formulir({ [`kategori_${a3100.id}`]: idBawaan(70) }))));
-    // kategori bawaan yang diganti nama tidak dibuat ulang
     const venue = bawaan.find((k) => k.urutan === 20)!;
     await jalankan("ganti nama Venue", () => sebagai("owner", () => ubahKategoriAnggaran(venue.id, formulir({ nama: "Venue Acara" }))));
     pastikan((await terapkanKategoriAnggaranBawaan(db)).kategoriDibuat === 0 && (await db.kategoriAnggaran.count({ where: { bawaan: true } })) === 9, "sesudah ganti nama, terapkan ulang tidak membuat Venue baru");
@@ -439,7 +404,6 @@ async function main() {
     log = await logTerakhir();
     const status1 = await statusSinkronAnggaran(db, p1.id);
     pastikan(log.aksi === "SINKRON" && log.meta.ditambah === 0 && log.meta.diperbarui === 0 && log.meta.dihapus === 0 && status1.get(`penawaran:${pnw.id}`)?.basi === false && status1.get(`penawaran:${pnw.id}`)?.jumlahBaris === 2, "sinkron ulang (0, 0, 0) dan tidak basi");
-    // baris dokumen diubah: Sound 5 juta, Lights dihapus, Stage 1,5 juta (id baris Sound berganti, kunci tetap)
     const [sSound, sLights] = pnw.baris;
     await db.barisPenawaranPenjualan.delete({ where: { id: sSound.id } });
     await db.barisPenawaranPenjualan.delete({ where: { id: sLights.id } });
@@ -460,7 +424,6 @@ async function main() {
     pastikan(per.get("lights kpa||1")!.dihapusDariSumber && D(per.get("stage kpa||1")!.rencana).isZero(), "Lights ditandai tidak ada lagi di dokumen; Stage baris baru berencana 0");
     pastikan((await statusSinkronAnggaran(db, p1.id)).get(`penawaran:${pnw.id}`)?.basi === false, "sesudah sinkron: tidak basi");
     await jalankan("hapus baris Stage", () => sebagai("owner", () => hapusBarisAnggaran(p1.id, per.get("stage kpa||1")!.id)));
-    // bagian: kategori dari bagian (yang ada menang, yang baru dibuat); Lights kembali ke dokumen
     await db.barisPenawaranPenjualan.createMany({
       data: [
         { penawaranId: pnw.id, barangId: bLights.id, jumlah: 2, harga: 1_000_000, subtotal: 2_000_000, urutan: 3 },
@@ -476,7 +439,6 @@ async function main() {
     pastikan(!per2.get("lights kpa||1")!.dihapusDariSumber && per2.get("backdrop|kpa dekorasi panggung|1")!.kategori.nama === "KPA Dekorasi Panggung" && per2.get("genset|venue|1")!.kategori.nama === "Venue", "Lights cocok lagi; bagian baru jadi kategori baru, bagian 'venue' memakai Venue");
     pastikan(sama(log.meta.kategoriBaru, ["KPA Dekorasi Panggung"]) && log.meta.ditambah === 3, `meta kategoriBaru ${JSON.stringify(log.meta)}`);
     const totalSesudah = impor.length;
-    // dokumen mendapat satu baris baru lebih dulu, jadi kedua sinkron serentak sama-sama ingin menambah baris (tinjauan P34 R2)
     await db.barisPenawaranPenjualan.create({ data: { penawaranId: pnw.id, barangId: bStage.id, nama: "Kabel KPA", jumlah: 1, harga: 100_000, subtotal: 100_000, urutan: 6 } });
     const logSebelumSerentak = new Date();
     const serentak = await Promise.all([aksi(() => sinkron(p1.id, `penawaran:${pnw.id}`)), aksi(() => sinkron(p1.id, `penawaran:${pnw.id}`))]);
@@ -494,9 +456,6 @@ async function main() {
       await jalankan(`impor ${d.nomor}`, () => sinkron(p3.id, `penawaran:${d.id}`));
       return d;
     };
-    // S1a: sinkron yang menambah satu baris ditahan tepat sebelum sisipan; hapus penawaran berjalan di tengahnya.
-    // Tanpa kunci dokumen sumber di depan, hapus (dokumen lalu baris anggaran) dan sinkron (baris anggaran lalu dokumen)
-    // saling mengunci dan salah satunya gagal P2034.
     const pnwH = await pnwBaru(4_100_000);
     await db.barisPenawaranPenjualan.create({ data: { penawaranId: pnwH.id, barangId: bStage.id, nama: "Tambahan Hapus", jumlah: 1, harga: 500_000, subtotal: 500_000, urutan: 9 } });
     const s1a = await sinkronDitahan(p3, { jenis: "penawaran", id: pnwH.id }, "createMany", async (pid) => {
@@ -510,8 +469,6 @@ async function main() {
       s1a.t1.ok && s1a.t1.h.ditambah === 1 && s1a.hasil.antre && hapusH === "ok" && (await db.penawaranPenjualan.count({ where: { id: pnwH.id } })) === 0 && sisaH.length === 3 && sisaH.every((b) => b.sumberPenawaranId === null),
       `S1a sinkron (menambah 1 baris) dan hapus penawaran serentak: hapus menunggu sinkron lalu berhasil, 3 baris anggaran tetap dengan sumber dikosongkan (sinkron=[${s1a.t1.ok ? `ditambah ${s1a.t1.h.ditambah}` : s1a.t1.pesan}] hapus=[${hapusH}] antre=${s1a.hasil.antre})`,
     );
-    // S1b: ubah penawaran saat sinkron sedang berjalan menunggu sinkron selesai (FOR SHARE), jadi sinkron tidak memakai
-    // isi yang berubah di tengah jalan. Sesudahnya dokumen basi dan sinkron berikutnya menyamakannya.
     const pnwU = await pnwBaru(4_200_000);
     const s1b = await sinkronDitahan(p3, { jenis: "penawaran", id: pnwU.id }, "findMany", async (pid) => {
       const ubah = aksi(() => sebagai("owner", () => ubahPenawaran(pnwU.id, formulir({ pelangganId: pelanggan.id, proyekId: p3.id, baris: [{ barangId: bSound.id, jumlah: 1, harga: 4_300_000 }, { barangId: bLights.id, jumlah: 1, harga: 1_000_000 }] }))));
@@ -524,9 +481,6 @@ async function main() {
     await jalankan("sinkron sesudah ubah", () => sinkron(p3.id, `penawaran:${pnwU.id}`));
     const soundU = await db.barisAnggaranProyek.findFirstOrThrow({ where: { sumberPenawaranId: pnwU.id, kunciSumber: "sound kpa||1" } });
     pastikan((await statusSinkronAnggaran(db, p3.id)).get(`penawaran:${pnwU.id}`)?.basi === false && D(soundU.nilaiAcuan).equals(D(4_300_000)), "sinkron berikutnya memakai isi terbaru (acuan Sound 4,3 juta) dan tidak basi");
-    // tinjauan P36 R1: sinkron pertama memegang penawaran (FOR SHARE) lalu meminta Proyek, sementara hapus proyek masuk di
-    // antaranya. Hapus mengunci pesanan dan penawaran proyek lebih dulu, jadi menunggu sinkron selesai lalu terhapus
-    // (baris anggaran ikut terhapus, penawaran dikosongkan proyeknya). Kode lama mengunci Proyek dulu dan deadlock.
     for (let i = 0; i < 3; i++) {
       const pH = await db.proyek.create({ data: { kode: `${AWALAN}-PRJ-HS${i}`, nama: `Event Uji Hapus Sinkron ${i}`, pelangganId: pelanggan.id } });
       await jalankan(`PNW hapus sinkron ${i}`, () => sebagai("owner", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, proyekId: pH.id, baris: [{ barangId: bSound.id, jumlah: 1, harga: 1_000_000 }] }))));
@@ -577,7 +531,6 @@ async function main() {
         else await db.hakAksesPeran.deleteMany({ where: { peran: "ADMIN", hak: "penawaran.lihat" } });
       }
     } else console.log("[lewati] ADMIN tanpa anggaran-proyek.buat atau penawaran.lihat bawaan");
-    // dokumen berbeda perusahaan dengan proyek ditolak (dipasang sementara lalu dipulihkan)
     const X = (await db.perusahaan.create({ data: { kode: `${AWALAN}X`, nama: "PT Uji KPA X", urutan: 95 } })).id;
     await db.penawaranPenjualan.update({ where: { id: pnw2.id }, data: { perusahaanId: X } });
     try {
@@ -612,7 +565,6 @@ async function main() {
       });
 
     console.log("=== Ganti perusahaan proyek dengan baris anggaran dari dokumen yang pindah proyek (tinjauan P34 R1) ===");
-    // pnw2 diimpor ke proyek dua lalu dipindah ke proyek tiga; baris anggaran proyek dua tetap menunjuk pnw2
     await db.penawaranPenjualan.update({ where: { id: pnw2.id }, data: { proyekId: p3.id } });
     try {
       pastikan(!(await statusSinkronAnggaran(db, p2.id)).has(`penawaran:${pnw2.id}`) && (await db.barisAnggaranProyek.count({ where: { proyekId: p2.id, sumberPenawaranId: pnw2.id } })) === nSumber, "statusSinkronAnggaran tidak mencantumkan dokumen yang sudah pindah proyek; barisnya tetap");
@@ -628,7 +580,6 @@ async function main() {
   } finally {
     await bersihkanDokumen();
     await bersihkanData();
-    // kategori dan pemetaan yang tidak ada saat mulai dibuang, nama kategori lama dipulihkan
     await db.akunKategoriAnggaran.deleteMany({ where: { akunId: { notIn: [...pemetaanAwal.keys()] } } });
     for (const [akunId, kategoriId] of pemetaanAwal) await db.akunKategoriAnggaran.upsert({ where: { akunId }, create: { akunId, kategoriId }, update: { kategoriId } });
     await db.barisAnggaranProyek.deleteMany({ where: { kategoriId: { notIn: [...kategoriAwal.keys()] }, proyek: { kode: { startsWith: `${AWALAN}-` } } } });

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, type Desimal } from "../src/lib/uang";
@@ -11,13 +10,6 @@ import { buatPenawaran, konversiPenawaranKePesanan, buatUangMuka, buatFaktur, bu
 import { ubahRencanaTermin, terbitkanTagihanTermin, batalkanTagihanTermin, simpanFormatNomor } from "../src/lib/aksi/dokumenPenjualan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * P25: rencana termin, tagihan termin, dan data cetak (D2 §9.2 uji-termin): ubah rencana penawaran dan pesanan,
- * terbitkan dan batalkan tagihan dengan nomor cetak tagihan-termin, penjaga sudah ditagih atau dibayar, progres
- * termin, uang muka termin dan tanpa termin, faktur final FIFO, dataCetakPenjualan untuk kelima jenis (uang berupa
- * string, draf sesuai status), hak, dan bersih-bersih.
- */
 
 const K = "UJITRM";
 const DERET = "surat-uji-trm";

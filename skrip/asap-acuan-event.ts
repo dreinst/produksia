@@ -9,14 +9,6 @@ import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, sebagai } from "./bantuan";
 import { AWALAN, HARGA_RAHASIA, JENIS_UJI, bersihkanAcuanUji, formRancangan, isiAcuanUji, tanpaId } from "./data-uji-acuan";
 
-/*
- * Uji respons mentah per peran untuk acuan event dan barang per pemasok. Butuh server hidup dengan basis data yang sama:
- *   ALAMAT=http://localhost:3000 npx tsx skrip/asap-acuan-event.ts
- * Tiap halaman diambil dua kali: HTML penuh dan muatan RSC (header RSC: 1; Next mengalihkannya ke ?_rsc=... dulu), lalu
- * dicari angka harga karangan. Halaman rancangan, daftar, dan /persetujuan diulang di tiap keadaan: tanpa grade, bergrade,
- * diajukan, disetujui, dan dibuka untuk revisi. Admin hanya boleh menerima harga resmi butir terpilih, tanpa NET, harga
- * persis, dasar harga, kode grade, margin, dan harga versi lama.
- */
 const ALAMAT = process.env.ALAMAT ?? "http://localhost:3000";
 let gagal = 0;
 const cek = (ok: boolean, pesan: string) => { console.log(`${ok ? "[ok]" : "[GAGAL]"} ${pesan}`); if (!ok) gagal++; };
@@ -61,16 +53,13 @@ async function main() {
         else cek(tampil && bocor.length === 0, `${label}: tampil tanpa NET${bocor.length ? `, BOCOR ${bocor.join(" ")}` : ""}`);
       }
     };
-    /** Yang diterima Admin: `ada` harus tampil, `terlarang` tidak boleh ada di HTML maupun RSC. */
     const periksaAdmin = async (keadaan: string, ada: string[], terlarang: string[]) => {
       for (const jalur of [jalurR, "/proyek/acuan-event", "/persetujuan", "/notifikasi", "/pengaturan/log-aktivitas"]) for (const rsc of [false, true]) {
         const { teks, status } = await ambilTeks("ADMIN", jalur, rsc);
         const label = `${keadaan}: ADMIN ${jalur.replace(id, "[id]")} ${rsc ? "RSC" : "HTML"} ${status}`;
         const angkaBocor = memuat(teks, terlarang);
-        // kata kunci hanya diperiksa di halaman rancangan; halaman lain memuat menu dan modul yang tidak terkait
         const kataBocor = jalur === jalurR ? ["margin", "Margin", "gradeKode", "marginDisetujui", "dasarHarga", "netIsi", "netSatuan", "totalNet", "median"].filter((k) => teks.includes(k)) : [];
         cek(status === 200 && angkaBocor.length === 0 && kataBocor.length === 0, `${label}: tanpa NET, harga persis, dan margin${[...angkaBocor, ...kataBocor].length ? `, BOCOR ${[...angkaBocor, ...kataBocor].join(" ")}` : ""}`);
-        // teks jadi hanya ada di HTML; RSC membawa props mentah komponen klien
         if (jalur === jalurR && !rsc) for (const x of ada) cek(teks.includes(x), `${label}: memuat ${x}`);
       }
     };
@@ -81,7 +70,6 @@ async function main() {
       await sebagai("owner", () => jalankan(`Pemilik memilih grade ${gradeKode}`, () => simpanRancangan(id, { versi: x.versi, nama: x.nama, peserta: x.peserta, hari: x.hari, titik: x.titik, tanggalAcara: "", dasarHarga: "median", gradeKode, butir })));
     };
     const hitung = async () => { const x = await ambil(); const { margin } = await db.gradeEvent.findUniqueOrThrow({ where: { kode: x.gradeKode! } }); return { h: hitungResmi(x.butir as unknown as Butir[], x.dasarHarga as DasarHarga, margin), m: Number(margin) }; };
-    /** Harga persis sebelum dibulatkan (satuan, jumlah, total) dan total NET. */
     const persis = ({ h, m }: Awaited<ReturnType<typeof hitung>>) => {
       const f = 1 - m / 100;
       return angka(...h.butir.flatMap((b) => [b.netSatuan / f, (b.netSatuan * b.jumlah) / f, Math.round(b.netSatuan / f), Math.round((b.netSatuan * b.jumlah) / f), b.netSatuan * b.jumlah]), Math.round(h.totalNet.toNumber() / f), h.totalNet.toNumber()).filter((a) => !angka(...h.butir.flatMap((b) => [b.hargaSatuan, b.hargaJumlah]), h.totalHarga.toNumber()).includes(a));

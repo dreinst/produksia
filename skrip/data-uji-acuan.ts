@@ -4,10 +4,6 @@ import { formulir } from "./bantuan";
 import type { IsiAcuan } from "../src/lib/acuanEvent";
 import type { IsiContohRab } from "../src/lib/tabelRab";
 
-/*
- * Data buatan untuk uji acuan event (uji-acuan-event.ts, uji-persetujuan-acuan.ts, dan asap-acuan-event.ts). Semua angka karangan dan sengaja
- * ganjil supaya mudah dicari di respons mentah. Awalan UJAE; dibersihkan di awal dan akhir.
- */
 export const AWALAN = "UJAE";
 export const JENIS_UJI = "ujae-lari";
 
@@ -32,14 +28,11 @@ export const ACUAN_UJI: IsiAcuan = {
   kru: [{ peran: "Kru uji", jumlah: { a: 12 } }],
   ceklis: [{ teks: "Ceklis uji", dasar: "usulan" }],
 };
-/** Teks harga yang tidak boleh muncul di respons peran tanpa NET (angka mentah dan yang sudah diformat). */
-/** Id cuid bisa memuat deretan angka yang kebetulan sama dengan harga uji, jadi dibuang sebelum harga dicari di respons. */
 export const tanpaId = (teks: string) => teks.replace(/\bc[a-z0-9]{24}\b/g, "[id]");
 export const HARGA_RAHASIA = ["70013", "71027", "72041", "90007", "700031", "1400062", "2100093", "7700013", "77000171", "616161", "626262", "636363", "646464"].flatMap((a) => [a, Number(a).toLocaleString("id-ID"), Number(a).toLocaleString("en-US")]);
 
 export const formRancangan = (nama = `${AWALAN} Rancangan`) => formulir({ jenis: JENIS_UJI, nama, peserta: 1000, hari: 2, titik: 5, tanggalAcara: "2027-05-09" });
 
-/** RAB contoh karangan: empat barang, satu tanpa NET, satu ber-NET 0 yang sudah menjadi null, dan satu yang perlu dicek. */
 export const KUNCI_CONTOH = "ujae-contoh";
 const barang = (deskripsi: string, qty: number, satuan: string, freq: number, satuanFreq: string, netSatuan: number | null, jualLama: number | null, lain: Partial<IsiContohRab["bagian"][number]["barang"][number]> = {}) => ({ deskripsi, ukuran: "", qty, satuan, freq, satuanFreq, vendor: "", kategori: `${AWALAN} Produksi`, catatan: "", netSatuan, jualLama, cek: "", ...lain });
 export const CONTOH_UJI: IsiContohRab = {
@@ -56,7 +49,6 @@ export const formTabel = (contoh: string, nama = `${AWALAN} Tabel`) => formulir(
 
 export async function bersihkanAcuanUji() {
   const proyek = (await db.proyek.findMany({ where: { kode: { startsWith: AWALAN } }, select: { id: true } })).map((p) => p.id);
-  // potret persetujuan sengaja tidak bisa dihapus (trigger); hanya pembersih data uji ini yang mematikannya sebentar
   await db.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`ALTER TABLE "PersetujuanRancangan" DISABLE TRIGGER "persetujuan_rancangan_tetap"`);
     await tx.persetujuanRancangan.deleteMany({ where: { rancangan: { jenis: JENIS_UJI } } });
@@ -80,7 +72,6 @@ export async function isiAcuanUji() {
   const lain = await db.proyek.create({ data: { kode: `${AWALAN}-03`, nama: `${AWALAN} Proyek Lain`, perusahaanId: "tapussa" } });
   const [satu, dua] = await Promise.all([1, 2].map((n) => db.pemasok.create({ data: { kode: `${AWALAN}-V${n}`, nama: `${AWALAN} Vendor ${n === 1 ? "Satu" : "Dua"}` } })));
   const kategori = await db.kategoriAnggaran.create({ data: { nama: `${AWALAN} Produksi`, namaKunci: `${AWALAN.toLowerCase()} produksi`, urutan: 1000 } });
-  // satu baris anggaran hasil impor (tertaut ke BarangPemasok) dan satu yang diisi tim di aplikasi
   const impor = await db.barisAnggaranProyek.create({ data: { proyekId: proyek.id, kategoriId: kategori.id, deskripsi: "Layar ledujae impor", vendor: satu.nama, rencana: 616161, kunciSumber: `uji:${AWALAN}|S!1` } });
   await db.barisAnggaranProyek.create({ data: { proyekId: proyek.id, kategoriId: kategori.id, deskripsi: "Layar ledujae isian tim", vendor: satu.nama.toUpperCase(), rencana: 626262, catatan: "NET satuan Rp 626.262" } });
   const dasar = { kategori: "Produksi", satuan: "unit", jumlah: 2, namaAcara: `${AWALAN} Acara A` };

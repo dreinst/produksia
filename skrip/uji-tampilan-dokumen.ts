@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, type Desimal } from "../src/lib/uang";
@@ -9,14 +8,6 @@ import { ubahPenawaran, ubahRencanaTermin, ubahStatusPenawaran, ubahTampilanDoku
 import { KODE_BARANG_LAIN } from "../src/lib/barangLainLain";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * P25: ubah setelah simpan (D2 §9.2 uji-tampilan-dokumen): daftar putih ubahTampilanDokumen dan lognya, validasi teks
- * dan kop, teks baris, nomor cetak faktur disetujui, ubahPenawaran draf (baris, total, rencana termin diselesaikan
- * ulang), status komersial dan konversi, pengaturan dokumen penjualan, hak per jenis, dan bersih-bersih.
- * Perbaikan tinjauan P25: ganti nama baris lewat tampilan butuh harga.nego seperti buat (S1), sesi diperiksa sebelum
- * jenis (R3), jatuh tempo tidak sebelum tanggal faktur (R4), dan penawaran perusahaan arsip tidak bisa diubah (R5).
- */
 
 const K = "UJITMP";
 const s2 = (x: unknown) => D(x as Desimal).toFixed(2);
@@ -68,13 +59,11 @@ async function main() {
     await uji(mulaiUji);
   } finally {
     await bersihkan();
-    // pengaturan dokumen utama dipulihkan persis (atau dihapus bila sebelumnya tidak ada)
     if (pengaturanAwal) {
       const { syaratPembayaran, tampilanEvent, daftarSeksi, teksPembukaPenawaran, teksPenutupPenawaran } = pengaturanAwal;
       await db.pengaturanDokumenPenjualan.update({ where: { perusahaanId: "utama" }, data: { syaratPembayaran, tampilanEvent, daftarSeksi, teksPembukaPenawaran, teksPenutupPenawaran } });
     } else await db.pengaturanDokumenPenjualan.deleteMany({ where: { perusahaanId: "utama" } });
     await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji }, penggunaNama: "Skrip Uji" } });
-    // Barang JASA-LAIN yang dibuat baris bebas suite ini dibuang lagi bila tidak dipakai dokumen lain
     if (!lainLainAwal) {
       const dipakai =
         (await db.barisPenawaranPenjualan.count({ where: { barang: { kode: KODE_BARANG_LAIN } } })) +
@@ -98,7 +87,6 @@ async function uji(mulaiUji: Date) {
   const kopLain = await db.kopSurat.create({ data: { perusahaanId: "tapussa", nama: `${K} Kop Tapussa` } });
   const log = (aksi: string, entitasId: string) => db.logAktivitas.findMany({ where: { aksi, entitasId, modul: "penjualan", waktu: { gte: mulaiUji } }, orderBy: { waktu: "asc" } });
 
-  // dokumen dasar: pesanan, faktur, penerimaan, uang muka
   await jalankan("PSJ dua baris", () => buatPesanan(formulir({ pelangganId: pelanggan.id, ppnPersen: 0, perihal: "Lama", baris: [{ barangId: jasa.id, jumlah: 2, harga: 100_000 }, { barangId: jasa.id, jumlah: 1, harga: 150_000 }] })));
   const psj = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id }, include: { baris: { orderBy: { urutan: "asc" } } } });
   await jalankan("UM pesanan", () => buatUangMuka(formulir({ pesananId: psj.id, akunId: kas.id, jumlah: 50_000 })));
@@ -119,7 +107,6 @@ async function uji(mulaiUji: Date) {
   pastikan((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fj.id } })).jatuhTempo?.getTime() === fj.jatuhTempo?.getTime(), "jatuh tempo kosong tidak mengosongkan kolom");
   await jalankan("faktur: jatuh tempo baru", () => ubahTampilanDokumen("faktur", fj.id, formulir({ jatuhTempo: "2030-01-15" })));
   pastikan((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fj.id } })).jatuhTempo?.getDate() === 15, "jatuh tempo faktur diubah");
-  // tinjauan P25 R4: aturan yang sama dengan buat faktur
   await harusDitolak("faktur: jatuh tempo sebelum tanggal faktur", () => ubahTampilanDokumen("faktur", fj.id, formulir({ jatuhTempo: "2020-01-01" })), "Jatuh tempo tidak boleh sebelum tanggal faktur");
   pastikan((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fj.id } })).jatuhTempo?.getDate() === 15, "jatuh tempo yang ditolak tidak tersimpan");
 
@@ -131,7 +118,6 @@ async function uji(mulaiUji: Date) {
   pastikan((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fj.id } })).kopSuratId === kopUtama.id, "kop faktur diganti");
   await harusDitolak("jenis tidak dikenal", () => ubahTampilanDokumen("retur" as never, fj.id, formulir({ perihal: "x" })), "Jenis dokumen tidak dikenal");
   await harusDitolak("dokumen tidak ada", () => ubahTampilanDokumen("faktur", "tidak-ada", formulir({ perihal: "x" })), "Faktur Penjualan tidak ditemukan");
-  // tinjauan P25 R3: tanpa sesi selalu ditolak sesi lebih dulu, termasuk untuk jenis yang tidak dikenal
   await denganEnv({ UJI_TANPA_SESI: undefined }, async () => {
     await harusDitolak("tanpa sesi, jenis tampilan tidak dikenal", () => ubahTampilanDokumen("retur" as never, fj.id, formulir({ perihal: "x" })), "Sesi sudah berakhir");
     await harusDitolak("tanpa sesi, rencana termin faktur", () => ubahRencanaTermin("faktur" as never, fj.id, formulir({})), "Sesi sudah berakhir");
@@ -170,7 +156,6 @@ async function uji(mulaiUji: Date) {
   const [bKatalog2, bBebas2] = await db.barisPesananPenjualan.findMany({ where: { pesananId: psjBebas.id }, orderBy: { urutan: "asc" } });
   pastikan(bf2.nama === "Paket Dokumentasi" && bf2.deskripsi === "oleh kasir", `nama yang tidak berubah tidak diperiksa; deskripsi tersimpan (${bf2.nama})`);
   pastikan(bKatalog2.nama === "Jasa Uji Tampilan" && bBebas2.nama === "Transport kru" && bBebas2.keterangan === "oleh kasir", "nama katalog dan nama baris bebas yang sama diterima");
-  // keputusan user 2 Des 2026: harga.nego hanya Admin; KASIR tanpa penyesuaian pun ditolak
   await sebagaiPeran("KASIR", () => harusDitolak("KASIR (tanpa nego bawaan) mengganti nama baris bebas", () => ubahTampilanDokumen("pesanan", psjBebas.id, formulir({ baris: [{ id: bBebas.id, nama: "Transport kru dan alat" }] })), "Baris bebas (tanpa barang katalog) butuh hak"));
   await sebagaiPeran("ADMIN", () => jalankan("ADMIN dengan nego bawaan mengganti nama baris bebas", () => ubahTampilanDokumen("pesanan", psjBebas.id, formulir({ baris: [{ id: bBebas.id, nama: "Transport kru dan alat" }] }))));
   pastikan((await db.barisPesananPenjualan.findUniqueOrThrow({ where: { id: bBebas.id } })).nama === "Transport kru dan alat", "pemegang harga.nego (Admin) tetap boleh mengganti nama");
@@ -207,7 +192,6 @@ async function uji(mulaiUji: Date) {
   await harusDitolak("ubah penawaran: perusahaan diganti", () => ubahPenawaran(pnw.id, formulir({ perusahaanId: "tapussa", pelangganId: pelanggan.id, baris: [{ barangId: jasa.id, jumlah: 1, harga: 100_000 }] })), "Perusahaan penawaran tidak bisa diganti");
   await harusDitolak("ubah penawaran: fee persen 101", () => ubahPenawaran(pnw.id, formulir({ pelangganId: pelanggan.id, nilaiFee: 101, baris: [{ barangId: jasa.id, jumlah: 1, harga: 100_000 }] })), "Persen management fee");
   await harusDitolak("ubah penawaran: nomor cetak milik penawaran lain", () => ubahPenawaran(pnw.id, formulir({ pelangganId: pelanggan.id, nomorCetak: `${K}/PNW/1`, baris: [{ barangId: jasa.id, jumlah: 1, harga: 100_000 }] })), "sudah dipakai dokumen lain");
-  // tinjauan P25 R5: penawaran draf milik perusahaan arsip tidak bisa diubah, seperti buat yang menolak perusahaan arsip
   await jalankan("PNW draf tapussa", () => buatPenawaran(formulir({ perusahaanId: "tapussa", pelangganId: pelanggan.id, ppnPersen: 0, perihal: "Arsip", baris: [{ barangId: jasa.id, jumlah: 1, harga: 100_000 }] })));
   const pnwArsip = await db.penawaranPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id, perihal: "Arsip" } });
   const tapussa = await db.perusahaan.findUniqueOrThrow({ where: { id: "tapussa" }, select: { nama: true, aktif: true } });

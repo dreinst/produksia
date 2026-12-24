@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan halaman di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
@@ -22,28 +21,11 @@ import { catatJurnalFakturPenjualan } from "../src/lib/akuntansi";
 import { bacaTarifPpn, pesanAkunPajakBelumDiatur } from "../src/lib/pengaturanPerusahaan";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji aksi dan halaman Pengaturan Perusahaan (P19, D1 §3.6, §3.7, §6.1, §6.2, §7.2, §9.1 kasus 20, 21, 33):
- * - buatPerusahaan: validasi identitas (kode, nama, email, NPWP, warna, jenis, urutan), kode ganda, baris
- *   PengaturanPerusahaan ber-id perusahaan, akun pajak kosong disalin dari baris "default" hanya bila bersama, log;
- * - ubahPerusahaan: arsip dan aktifkan (dokumen baru perusahaan arsip ditolak), utama tidak bisa diarsipkan, utama
- *   menulis baris "default" (nama ikut, tanpa baris kedua), validasi pajak lama, upsert berkunci idPengaturan untuk
- *   perusahaan tanpa baris, kode unik, akun pajak milik perusahaan lain ditolak, akun milik utama di baris default
- *   ditolak selama ada perusahaan tanpa pengaturan sendiri, ringkasan log;
- * - simpanPengaturanUmum hanya mengubah tahun buku dan wajib persetujuan;
- * - pemetaan akun standar dan tambahan menolak akun berpemilik;
- * - hak: KASIR ditolak di semua aksi tulis dan halaman; gantiPerusahaanAktif di luar HTTP (kasus 33);
- * - hapus perusahaan yang masih dirujuk ditolak 23001 dengan pesan "masih dipakai" (tidak ada aksi hapus fisik);
- * - render halaman daftar, ubah (utama dan lain), baru, dan integritas.
- * Data uji berkode UJIPA dan UJIPB dihapus di awal dan akhir; baris utama dan "default" dikembalikan.
- */
-
 const KODE = "UJIPA";
 const KODE2 = "UJIPB";
 const KOLOM_AKUN = ["akunPpnKeluaranId", "akunPpnMasukanId", "akunPph23DimukaId", "akunPph23DipotongId", "akunBebanPphFinalId", "akunHutangPphFinalId"] as const;
 const awalUji = new Date();
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN dan UJI_PERAN sementara. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -59,10 +41,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
 
 type HasilRender = { teks: string; href: string[]; isian: { name: string; value: string; type: string; disabled: boolean; checked: boolean }[] };
 
-/**
- * Menjalankan komponen server secara rekursif dan mengumpulkan teks, tautan, dan isian. FormulirAksi (klien, ber-hook)
- * hanya dirender anaknya.
- */
 async function render(node: ReactNode): Promise<HasilRender> {
   const hasil: HasilRender = { teks: "", href: [], isian: [] };
   const teks: string[] = [];
@@ -98,7 +76,6 @@ async function render(node: ReactNode): Promise<HasilRender> {
   return hasil;
 }
 
-/** Halaman harus dialihkan (wajibHak) atau notFound; mengembalikan digest galat Next. */
 async function digestHalaman(fn: () => Promise<unknown>): Promise<string> {
   try {
     await fn();
@@ -122,7 +99,6 @@ async function bersihkanData() {
   await db.logAktivitas.deleteMany({ where: { OR: [{ perusahaanId: { in: ids } }, { jenis: "Perusahaan", nomor: { startsWith: "UJIP" } }, { jenis: "Perusahaan", nomor: "DPRO", waktu: { gte: awalUji } }] } });
 }
 
-/** Isian formulir perusahaan lengkap (semua bidang yang dikirim FormPerusahaan). */
 function isiPerusahaan(tambahan: Record<string, string | null | undefined> = {}): FormData {
   return formulir({
     kode: KODE,
@@ -162,7 +138,6 @@ async function main() {
         pastikan(d.startsWith("NEXT_REDIRECT") && d.includes("tanpa-akses"), `KASIR dialihkan dari ${jalur}`);
       }
     });
-    // integritas memakai buku-besar.lihat; peran tanpa hak itu dialihkan
     const dGudang = await dengan({ peran: "GUDANG" }, () => digestHalaman(() => HalamanIntegritasPerusahaan()));
     pastikan(dGudang.startsWith("NEXT_REDIRECT") && dGudang.includes("tanpa-akses"), "GUDANG dialihkan dari halaman integritas");
     await harusDitolak("ganti lingkup di luar HTTP (kasus 33)", () => gantiPerusahaanAktif(formulir({ perusahaanId: "semua" })), "hanya bisa diganti dari peramban");
@@ -187,7 +162,6 @@ async function main() {
     pastikan((await db.perusahaan.count({ where: { kode: KODE } })) === 0, "perusahaan yang ditolak tidak tersimpan");
 
     console.log("=== 3. Buat perusahaan ===");
-    // akun milik utama di baris default tidak disalin ke perusahaan baru (D1 §3.4); diuji dengan menunjuk sementara
     const akunUtama = await db.akun.create({ data: { kode: `${KODE}-PPNK-UT`, nama: "Hutang PPN Uji Utama", jenis: "KEWAJIBAN", kelompok: false, perusahaanId: PERUSAHAAN_UTAMA } });
     await db.pengaturanPerusahaan.update({ where: { id: "default" }, data: { akunPpnKeluaranId: akunUtama.id } });
     try {
@@ -246,7 +220,6 @@ async function main() {
     await harusDitolak("akun pajak milik perusahaan lain", () => ubahPerusahaan(U.id, isiU({ akunPpnKeluaranId: akunU2.id })), `Akun ${KODE}-PPNK-U2 Hutang PPN Uji U2 milik PT Uji Tanpa Pengaturan, tidak bisa dipakai di pengaturan pajak PT Uji Pengaturan`);
     await jalankan("akun pajak milik perusahaan sendiri", () => ubahPerusahaan(U.id, isiU({ akunPpnKeluaranId: akunU.id })));
     pastikan((await db.pengaturanPerusahaan.findUniqueOrThrow({ where: { id: U.id } })).akunPpnKeluaranId === akunU.id, "akun pajak milik perusahaan sendiri tersimpan");
-    // baris default dipakai perusahaan tanpa pengaturan (U2), jadi akun milik utama ditolak
     const isiUtama = (tambahan: Record<string, string | null | undefined> = {}) =>
       formulir({
         kode: utamaAwal.kode,
@@ -383,7 +356,6 @@ async function main() {
     const halTapussa = await render(await HalamanUbahPerusahaan({ params: Promise.resolve({ id: "tapussa" }) }));
     const adaBarisTapussa = (await db.pengaturanPerusahaan.count({ where: { perusahaanId: "tapussa" } })) > 0;
     pastikan(halTapussa.teks.includes(adaBarisTapussa ? "Tersimpan" : "Masih bawaan") && halTapussa.isian.some((x) => x.name === "aktif" && x.type === "checkbox" && !x.disabled), "perusahaan lain: kotak aktif bisa diubah");
-    // pilihan akun pajak perusahaan U: akun miliknya dan bersama, tanpa akun U2
     const halU = await render(await HalamanUbahPerusahaan({ params: Promise.resolve({ id: U.id }) }));
     pastikan(halU.teks.includes(`${KODE}-PPNK-U - Hutang PPN Uji U`) && !halU.teks.includes(`${KODE}-PPNK-U2`), "pilihan akun pajak: milik perusahaan itu dan bersama");
     const d404 = await digestHalaman(() => HalamanUbahPerusahaan({ params: Promise.resolve({ id: "tidak-ada" }) }));
@@ -394,13 +366,10 @@ async function main() {
     pastikan(integritas.teks.includes("Integritas per Perusahaan") && integritas.teks.includes("Gabungan") && integritas.teks.includes(KODE) && integritas.teks.includes("DPRO"), "halaman integritas: baris per perusahaan dan Gabungan");
     pastikan(integritas.teks.includes("Semua dokumen dan jurnal konsisten per perusahaan") && integritas.teks.includes("Jurnal berbeda perusahaan dengan dokumennya"), "halaman integritas: konsistensi dihitung langsung");
 
-    // Perbaikan tinjauan P19 (ditambahkan sesudah P19, suite milik P19): temuan 1, 3, 4, 5, dan Pemetaan Akun
     console.log("=== 12. Perbaikan tinjauan P19 ===");
-    // temuan 5: tautan ke Perusahaan & Pajak hanya untuk pemegang pengaturan.tulis
     pastikan(integritas.href.includes("/pengaturan/perusahaan") && !integritas.href.includes("/"), "integritas PEMILIK: Kembali dan jejak ke Perusahaan & Pajak");
     const integritasAdmin = await dengan({ peran: "ADMIN" }, async () => render(await HalamanIntegritasPerusahaan()));
     pastikan(integritasAdmin.teks.includes("Integritas per Perusahaan") && !integritasAdmin.href.includes("/pengaturan/perusahaan") && integritasAdmin.href.includes("/") && integritasAdmin.teks.includes("Dashboard"), "integritas ADMIN: tanpa tautan ke halaman tanpa-akses, Kembali ke Dashboard");
-    // temuan 1: galat satu pemeriksaan hanya menandai barisnya
     const queryRawAsli = db.$queryRaw;
     const klienRaw = db as unknown as Record<string, unknown>;
     const memuatId = (a: unknown[], id: string): boolean => a.some((x) => x === id || (typeof x === "object" && x !== null && "values" in x && memuatId((x as { values: unknown[] }).values, id)));
@@ -432,7 +401,6 @@ async function main() {
     })();
     const jumlahBarisIntegritas = (await db.perusahaan.count({ where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] } })) + 2;
     pastikan((gagalSemua.teks.match(/Gagal diperiksa, lihat log server/g) ?? []).length === jumlahBarisIntegritas && !gagalSemua.teks.includes("Semua dokumen dan jurnal konsisten"), "integritas: semua pemeriksaan gagal, halaman tetap tampil dengan tanda gagal per baris dan konsistensi");
-    // temuan 3: selama ada perusahaan tanpa pengaturan, pilihan akun pajak utama hanya akun bersama dan yang tersimpan
     const akunMilikUtama = await db.akun.create({ data: { kode: `${KODE}-UTM`, nama: "Aset Milik Utama Uji", jenis: "ASET", kelompok: false, perusahaanId: PERUSAHAAN_UTAMA } });
     const tanpaPengaturanUji = await db.perusahaan.create({ data: { kode: "UJIPD", nama: "PT Uji Tanpa Pajak", urutan: 93 } });
     const halUtamaTerbatas = await render(await HalamanUbahPerusahaan({ params: Promise.resolve({ id: PERUSAHAAN_UTAMA }) }));
@@ -450,7 +418,6 @@ async function main() {
     const halTapussaAkun = await render(await HalamanUbahPerusahaan({ params: Promise.resolve({ id: "tapussa" }) }));
     pastikan(!halTapussaAkun.teks.includes("Pilihan akun pajak hanya berisi akun bersama") && !halTapussaAkun.teks.includes(`${KODE}-UTM`), "perusahaan lain: tanpa petunjuk, akun milik utama tidak ditawarkan (seperti sebelumnya)");
     await db.perusahaan.delete({ where: { id: tanpaPengaturanUji.id } });
-    // Pemetaan Akun: pilihan hanya akun bersama
     const halPemetaan = await render(await HalamanPemetaanAkun());
     pastikan(halPemetaan.teks.includes(`${KODE}-BERSAMA - Akun Bersama Uji`) && !halPemetaan.teks.includes(`${KODE}-PPNK-U`) && !halPemetaan.teks.includes(`${KODE}-UTM`), "Pemetaan Akun: akun berpemilik tidak ditawarkan, akun bersama ditawarkan");
     await db.pemetaanAkunTambahan.update({ where: { id: peta.id }, data: { akunId: akunU.id } });
@@ -458,7 +425,6 @@ async function main() {
     pastikan(halPemetaanLama.teks.includes(`${KODE}-PPNK-U - Hutang PPN Uji U (milik ${KODE}, ganti ke akun bersama)`) && !halPemetaanLama.teks.includes(`${KODE}-PPNK-U2`), "Pemetaan Akun: akun berpemilik yang tersimpan tetap tampil dengan tanda");
     await db.pemetaanAkunTambahan.update({ where: { id: peta.id }, data: { akunId: akunBersama.id } });
     await db.akun.delete({ where: { id: akunMilikUtama.id } });
-    // temuan 4: pesan akun pajak dan PKP menyebut perusahaan dokumen
     const namaU = (await db.perusahaan.findUniqueOrThrow({ where: { id: U.id } })).nama;
     pastikan(pesanAkunPajakBelumDiatur("Akun PPN Keluaran", "TAPUSSA") === "Akun PPN Keluaran belum diatur untuk TAPUSSA (Pengaturan > Perusahaan & Pajak > TAPUSSA)", "bentuk pesan akun pajak belum diatur");
     const galatJurnal = await db
@@ -488,7 +454,6 @@ async function main() {
       await db.pengaturanPerusahaan.update({ where: { id: U.id }, data: { akunBebanPphFinalId: barisPajakU.akunBebanPphFinalId } });
     }
   } finally {
-    // kembalikan baris utama dan default seperti semula
     const { id: idUtama, dibuatPada, diubahPada, ...dataUtama } = utamaAwal;
     void [idUtama, dibuatPada, diubahPada];
     await db.perusahaan.update({ where: { id: PERUSAHAAN_UTAMA }, data: dataUtama });

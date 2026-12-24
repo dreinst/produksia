@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { posix } from "node:path";
@@ -40,14 +39,6 @@ import {
 import { terbilangRupiah } from "../src/lib/cetak/terbilang";
 import { harusDitolak, pastikan } from "./bantuan";
 
-/*
- * Uji pustaka hitung bersama (P08): nilaiBaris/bobotBaris/subtotalBaris (D2 §3.2, §9.2 kasus 1, 2) dengan angka
- * contoh D'Pro dan HKA, nomor cetak (D2 §3.7, §9.2 kasus 9, 10, ditambah alokasi di basis data: bersamaan, reset,
- * deret bersama, lompat bentrok, nomor manual, format nonaktif), format dan terbilang cetak (D3 §3.4), serta
- * keamanan impor berkas yang dipakai komponen klien. Data basis data memakai perusahaan uji berkode UJPB1 yang
- * dihapus beserta FormatNomor, PenghitungNomor, penawaran, dan pelanggannya di awal dan di akhir.
- */
-
 const KODE_PT = "UJPB1";
 const KODE_PLG = "UJPB-PLG";
 
@@ -62,7 +53,6 @@ async function bersihkanData() {
   await db.pelanggan.deleteMany({ where: { kode: KODE_PLG } });
 }
 
-/** Pembangkit acak berbenih (mulberry32) supaya 1.000 pasangan uji sama di setiap putaran. */
 function acakBerbenih(benih: number) {
   let a = benih >>> 0;
   return () => {
@@ -86,8 +76,8 @@ async function main() {
   const acak = acakBerbenih(20261111);
   let beda = 0;
   for (let i = 0; i < 1000; i++) {
-    const jumlah = (1 + Math.floor(acak() * 1_000_000)) / 100; // 0,01 sampai 10.000
-    const harga = Math.floor(acak() * 10_000_000_001) / 100; // 0 sampai 100.000.000
+    const jumlah = (1 + Math.floor(acak() * 1_000_000)) / 100;
+    const harga = Math.floor(acak() * 10_000_000_001) / 100;
     const j = jumlah.toFixed(2);
     const h = harga.toFixed(2);
     const acuan = kali(j, h);
@@ -116,13 +106,11 @@ async function main() {
   pastikan(nilaiBaris({ jumlah: 1, harga: 1 }).constructor === D(0).constructor, "Decimal nilaiBaris sekelas dengan Decimal server (uang.ts)");
 
   console.log("=== 2. Angka contoh D'Pro dan HKA dari subtotalBaris ===");
-  // Invoice D'Pro 071/DPRO-INV2/IX/2026 (spec/10 §4.3): lima baris berjumlah 1, fee nominal 7.316.660
   const invoiceDpro = [29_990_900, 5_850_000, 7_815_000, 5_400_000, 24_110_700].map((harga) => ({ jumlah: 1, harga }));
   const totalInvoice = subtotalBaris(invoiceDpro);
   pastikan(totalInvoice.toFixed(2) === "73166600.00", `invoice D'Pro: subtotal ${totalInvoice.toFixed(2)} = 73.166.600`);
   const feeInvoice = uang(totalInvoice.mul(10).div(100));
   pastikan(feeInvoice.toFixed(2) === "7316660.00" && totalInvoice.plus(feeInvoice).toFixed(2) === "80483260.00", "invoice D'Pro: fee 10% = 7.316.660, grand total 80.483.260");
-  // Proposal D'Pro 064/DPRO/P1/VIII/2026 (spec/10 §4.3): 12 baris persis, baris 3 frekuensi 5
   const proposalDpro = [
     [25, 3, 650_000],
     [3, 3, 550_000],
@@ -141,8 +129,6 @@ async function main() {
   pastikan(nilaiProposal.join() === "48750000,4950000,15900000,4950000,14000000,5200000,13250000,7000000,12000000,6890000,6625000,20000000", "proposal D'Pro: nilai tiap baris sama dengan kolom amount");
   const subtotalProposal = subtotalBaris(proposalDpro);
   pastikan(subtotalProposal.toFixed(2) === "159515000.00" && subtotalProposal.minus(890_000).toFixed(2) === "158625000.00", "proposal D'Pro: total biaya langsung 159.515.000, setelah diskon 890.000 = 158.625.000");
-  // HKA "Nawasena" (spec/02 §4): subtotal 65.500.000, fee 10%, PPN 11% dari DPP. Rincian baris uji HKA tidak ada
-  // di arsip, jadi empat baris event di bawah ini rekaan yang berjumlah 65.500.000.
   const nawasena = [
     { jumlah: 1, frekuensi: 1, harga: 25_000_000 },
     { jumlah: 10, frekuensi: 2, harga: 750_000 },
@@ -164,8 +150,8 @@ async function main() {
   pastikan(isiPola("TQ-{YY}{MM}-{SEQ2}", isian(1, tgl("2026-11-11T05:00:00Z"))) === "TQ-2611-01", "pola HKA = TQ-2611-01");
   pastikan(isiPola("{SEQ3}", isian(12345, tgl("2026-11-11T05:00:00Z"))) === "12345" && isiPola("{SEQ}", isian(7, tgl("2026-11-11T05:00:00Z"))) === "0007", "{SEQ3} tidak memotong 12345; {SEQ} digit 4 = 0007");
   pastikan(isiPola("{KODE}-{KODE}-{SEQ}", isian(5, tgl("2026-11-11T05:00:00Z"), { kode: "A", digit: 3 })) === "A-A-005", "token yang muncul dua kali diganti semua");
-  const malamTahunBaru = tgl("2026-12-31T16:30:00Z"); // 23.30 WIB 31 Des
-  const pagiTahunBaru = tgl("2026-12-31T17:30:00Z"); // 00.30 WIB 1 Jan
+  const malamTahunBaru = tgl("2026-12-31T16:30:00Z");
+  const pagiTahunBaru = tgl("2026-12-31T17:30:00Z");
   pastikan(isiPola("{ROMAN}/{YYYY}", isian(1, malamTahunBaru)) === "XII/2026" && periodeReset("TAHUNAN", malamTahunBaru) === "2026", "23.30 WIB 31 Des: XII/2026, periode 2026");
   pastikan(isiPola("{ROMAN}/{YYYY}", isian(1, pagiTahunBaru)) === "I/2027" && periodeReset("TAHUNAN", pagiTahunBaru) === "2027" && periodeReset("BULANAN", pagiTahunBaru) === "2027-01", "00.30 WIB 1 Jan: I/2027, periode 2027 dan 2027-01");
   pastikan(periodeReset("TIDAK_PERNAH", pagiTahunBaru) === "-", "TIDAK_PERNAH: periode -");
@@ -219,26 +205,20 @@ async function main() {
   await harusDitolak("nomor terakhir negatif", () => setelNomorTerakhir(db, { perusahaanId: pt.id, kunciDeret: "surat-ujpb", reset: "TAHUNAN", nilai: -1 }), "Nomor terakhir harus bilangan bulat 0 atau lebih");
   await setelNomorTerakhir(db, { perusahaanId: pt.id, kunciDeret: "surat-ujpb", reset: "TAHUNAN", nilai: 71, tanggal: sep2026 });
   pastikan((await nilaiPenghitung("surat-ujpb", "2026")) === 71, "nomor terakhir sama dengan penghitung diterima tanpa perubahan");
-  // deret bersama: penawaran dengan kunci deret yang sama melanjutkan urutan faktur
   await db.formatNomor.create({ data: { perusahaanId: pt.id, jenis: "penawaran", pola: "{SEQ3}/{KODE}/P1/{ROMAN}/{YYYY}", kunciDeret: "surat-ujpb" } });
   pastikan((await alokasi("penawaran", sep2026)) === `072/${KODE_PT}/P1/IX/2026`, "deret bersama: penawaran 072, kode kosong = kode perusahaan");
-  // reset tahunan
   pastikan((await alokasi("faktur", tgl("2027-01-05T05:00:00Z"))) === "001/DPRO-INV2/I/2027" && (await nilaiPenghitung("surat-ujpb", "2026")) === 72, "reset tahunan: Januari 2027 mulai dari 001, penghitung 2026 tetap 72");
   pastikan((await alokasi("faktur", pagiTahunBaru)) === "002/DPRO-INV2/I/2027" && (await alokasi("faktur", malamTahunBaru)) === "073/DPRO-INV2/XII/2026", "tanggal di batas tahun memakai zona waktu (00.30 WIB ke 2027, 23.30 WIB ke 2026)");
-  // reset bulanan
   await db.formatNomor.create({ data: { perusahaanId: pt.id, jenis: "kwitansi", pola: "KW-{YY}{MM}-{SEQ2}", kunciDeret: "kw-ujpb", reset: "BULANAN" } });
   const kwNov = [await alokasi("kwitansi", tgl("2026-11-02T05:00:00Z")), await alokasi("kwitansi", tgl("2026-11-30T05:00:00Z"))];
   pastikan(kwNov.join() === "KW-2611-01,KW-2611-02" && (await alokasi("kwitansi", tgl("2026-12-01T05:00:00Z"))) === "KW-2612-01", "reset bulanan: November 01, 02; Desember mulai 01");
   pastikan((await nilaiPenghitung("kw-ujpb", "2026-11")) === 2 && (await nilaiPenghitung("kw-ujpb", "2026-12")) === 1, "penghitung bulanan berperiode YYYY-MM");
-  // tidak pernah reset
   await db.formatNomor.create({ data: { perusahaanId: pt.id, jenis: "tagihan-termin", pola: "TG-{SEQ}", kunciDeret: "tg-ujpb", reset: "TIDAK_PERNAH" } });
   pastikan((await alokasi("tagihan-termin", sep2026)) === "TG-0001" && (await alokasi("tagihan-termin", tgl("2028-03-01T05:00:00Z"))) === "TG-0002" && (await nilaiPenghitung("tg-ujpb", "-")) === 2, "TIDAK_PERNAH: urut berlanjut lintas tahun, periode -");
-  // bersamaan: lima transaksi serentak mendapat nomor berbeda
   const sebelumSerentak = (await nilaiPenghitung("surat-ujpb", "2026"))!;
   const serentak = await Promise.all(Array.from({ length: 5 }, () => alokasi("faktur", sep2026)));
   pastikan(new Set(serentak).size === 5 && serentak.every((n) => !!n && /^0\d\d\/DPRO-INV2\/IX\/2026$/.test(n)), `lima alokasi serentak berbeda: ${serentak.join(", ")}`);
   pastikan((await nilaiPenghitung("surat-ujpb", "2026")) === sebelumSerentak + 5, "penghitung naik tepat 5");
-  // alokasi di transaksi yang batal tidak memakan nomor
   await db
     .$transaction(async (tx) => {
       await alokasiNomorCetak(tx, { perusahaanId: pt.id, jenis: "faktur", tanggal: sep2026 });
@@ -260,26 +240,21 @@ async function main() {
   const pnw2 = await db.penawaranPenjualan.create({ data: { nomor: `${KODE_PLG}-PNW-2`, pelangganId: plg.id, perusahaanId: pt.id, nomorCetak: `${String(berikut + 1).padStart(3, "0")}/${KODE_PT}/P1/IX/2026` } });
   const lompatDua = await alokasi("penawaran", sep2026);
   pastikan(lompatDua === `${String(berikut + 2).padStart(3, "0")}/${KODE_PT}/P1/IX/2026`, `dua nomor berurutan terpakai: dilompati dua kali (${lompatDua})`);
-  // perbaikan tinjauan P08 butir 1: 20 nomor manual berurutan di atas penghitung dilompati sekaligus, penghitung ikut naik
   const kunciSurat = { perusahaanId_kunciDeret_periode: { perusahaanId: pt.id, kunciDeret: "surat-ujpb", periode: "2026" } };
   await db.penghitungNomor.update({ where: kunciSurat, data: { nilai: 900 } });
   for (let n = 901; n <= 920; n++) await db.penawaranPenjualan.create({ data: { nomor: `${KODE_PLG}-PNW-${n}`, pelangganId: plg.id, perusahaanId: pt.id, nomorCetak: `${n}/${KODE_PT}/P1/IX/2026` } });
   const lewatiDuaPuluh = await alokasi("penawaran", sep2026);
   pastikan(lewatiDuaPuluh === `921/${KODE_PT}/P1/IX/2026` && (await nilaiPenghitung("surat-ujpb", "2026")) === 921, `20 nomor manual terpakai: alokasi otomatis 921 dan penghitung 921 (${lewatiDuaPuluh})`);
   pastikan((await alokasi("penawaran", sep2026)) === `922/${KODE_PT}/P1/IX/2026`, "alokasi berikutnya langsung 922 tanpa menabrak nomor manual lagi");
-  // blok kedua lompatan: 600 nomor terpakai di atas penghitung (lebih dari satu blok 500)
   await db.penghitungNomor.update({ where: kunciSurat, data: { nilai: 1000 } });
   await db.penawaranPenjualan.createMany({ data: Array.from({ length: 600 }, (_, i) => ({ nomor: `${KODE_PLG}-PNW-${1001 + i}`, pelangganId: plg.id, perusahaanId: pt.id, nomorCetak: `${1001 + i}/${KODE_PT}/P1/IX/2026` })) });
   pastikan((await alokasi("penawaran", sep2026)) === `1601/${KODE_PT}/P1/IX/2026` && (await nilaiPenghitung("surat-ujpb", "2026")) === 1601, "600 nomor terpakai: alokasi 1601 dan penghitung 1601");
-  // tidak ada nomor bebas dalam batas (di sini batas nilai kolom penghitung): galat menyebut nomor bentrok, penghitung tetap
   const nilaiMaks = 2_147_483_647;
   await db.penghitungNomor.update({ where: kunciSurat, data: { nilai: nilaiMaks - 1 } });
   await db.penawaranPenjualan.create({ data: { nomor: `${KODE_PLG}-PNW-MAKS`, pelangganId: plg.id, perusahaanId: pt.id, nomorCetak: `${nilaiMaks}/${KODE_PT}/P1/IX/2026` } });
   await harusDitolak("semua nomor dalam batas terpakai", () => alokasi("penawaran", sep2026), `Nomor cetak ${nilaiMaks}/${KODE_PT}/P1/IX/2026 sampai ${nilaiMaks}/${KODE_PT}/P1/IX/2026 sudah dipakai semua. Setel Nomor terakhir`);
   pastikan((await nilaiPenghitung("surat-ujpb", "2026")) === nilaiMaks - 1, "alokasi gagal: transaksi batal, penghitung kembali ke nilai semula");
   pastikan(MAKS_LOMPAT_NOMOR_CETAK === 10_000, "batas lompatan 10.000 nomor");
-  // perbaikan tinjauan P10 butir 8: penghitung tepat di batas kolom int memberi pesan, bukan galat Postgres mentah,
-  // dan setelNomorTerakhir menolak nilai di atas NOMOR_TERAKHIR_MAKS
   await db.penghitungNomor.update({ where: kunciSurat, data: { nilai: nilaiMaks } });
   await harusDitolak("penghitung di batas kolom int", () => alokasi("penawaran", sep2026), "Penghitung nomor cetak sudah mencapai batas tertinggi. Ganti kunci deret");
   pastikan((await nilaiPenghitung("surat-ujpb", "2026")) === nilaiMaks, "penghitung di batas tidak berubah");
@@ -288,9 +263,8 @@ async function main() {
   await harusDitolak("nomor terakhir di atas batas", () => setelNomorTerakhir(db, { perusahaanId: pt.id, kunciDeret: "surat-ujpb", reset: "TAHUNAN", nilai: NOMOR_TERAKHIR_MAKS + 1, tanggal: sep2026 }), "Nomor terakhir paling besar 999.999.999");
   await setelNomorTerakhir(db, { perusahaanId: pt.id, kunciDeret: "surat-ujpb", reset: "TAHUNAN", nilai: NOMOR_TERAKHIR_MAKS, tanggal: sep2026 });
   pastikan((await nilaiPenghitung("surat-ujpb", "2026")) === NOMOR_TERAKHIR_MAKS, "nomor terakhir tepat di batas diterima");
-  // perbaikan tinjauan P08 butir 9: TypeScript menolak db biasa (tsc di CI gagal bila baris berikut tidak lagi galat)
   const alokasiDenganDbBiasa = () =>
-    // @ts-expect-error alokasiNomorCetak hanya menerima klien transaksi, bukan db biasa
+    // @ts-expect-error uji-tipe
     alokasiNomorCetak(db, { perusahaanId: pt.id, jenis: "penawaran", tanggal: sep2026 });
   pastikan(typeof alokasiDenganDbBiasa === "function", "alokasiNomorCetak bertipe klien transaksi");
   await db.penghitungNomor.update({ where: kunciSurat, data: { nilai: 900 } });
@@ -301,7 +275,6 @@ async function main() {
   pastikan((await bacaNomorCetakManual(db, { jenis: "penawaran", perusahaanId: pt.id, isian: nomorBentrok, kecualiId: pnw.id })) === nomorBentrok, "nomor manual milik dokumen sendiri (ubah) diterima");
   await harusDitolak("nomor manual 61 karakter", () => bacaNomorCetakManual(db, { jenis: "penawaran", perusahaanId: pt.id, isian: "N".repeat(61) }), "Nomor cetak paling panjang 60 karakter");
   await harusDitolak("nomor manual berkarakter kendali", () => bacaNomorCetakManual(db, { jenis: "penawaran", perusahaanId: pt.id, isian: "A\nB" }), "karakter yang tidak diizinkan");
-  // perbaikan tinjauan P08 butir 7: karakter format dan kendali C1 ditolak, nomor dinormalkan NFC
   for (const [label, isian] of [["lebar nol", "071/DPRO\u200B"], ["RLO", "071/\u202EORPD"], ["BOM di tengah (BOM di tepi dipangkas trim)", "07\uFEFF1"], ["kendali C1", "071\u0085"], ["pemisah baris Unicode", "071\u2028A"]] as const) {
     await harusDitolak(`nomor manual dengan ${label}`, () => bacaNomorCetakManual(db, { jenis: "penawaran", perusahaanId: pt.id, isian }), "karakter yang tidak diizinkan");
   }
@@ -376,7 +349,6 @@ async function main() {
   for (const [nilai, harapan] of harapanJudul) pastikan(terbilangRupiah(nilai, "JUDUL") === harapan, `terbilang JUDUL ${nilai}: ${harapan}`);
   pastikan(terbilangRupiah(D("80483260.00")) === harapanTerbilang[0][1], "terbilang menerima Decimal server");
   await harusDitolak("terbilang negatif", async () => terbilangRupiah(-1), "tidak menerima nilai negatif");
-  // perbaikan tinjauan P08 butir 14: masukan tidak sah memakai pesan yang sama dengan D(); tanda diperiksa setelah pembulatan
   await harusDitolak("terbilang bukan angka", async () => terbilangRupiah("abc"), "Angka tidak valid: abc");
   await harusDitolak("terbilang string kosong", async () => terbilangRupiah(""), "Angka tidak valid: ");
   await harusDitolak("terbilang -0,005 (dibulatkan -0,01)", async () => terbilangRupiah("-0.005"), "tidak menerima nilai negatif");
@@ -398,11 +370,7 @@ async function main() {
   pastikan(kepalaDisposisi === kepalaDisposisiBerkas && kepalaDisposisi("attachment", "Invoice 071.pdf") === "attachment; filename=\"Invoice 071.pdf\"; filename*=UTF-8''Invoice%20071.pdf", "kepalaDisposisi cetak = fungsi berkas yang sama (F6)");
 
   console.log("=== 11. Aman untuk komponen klien ===");
-  // perbaikan tinjauan P08 butir 12: impor dibaca dari isi berkas utuh (termasuk impor bertingkat baris), lalu impor
-  // nilai ke @/lib/* ditelusuri rekursif supaya impor tidak langsung juga diperiksa
   const berkasKlien = ["src/lib/nilaiBaris.ts", "src/lib/cetak/tipe.ts", "src/lib/cetak/format.ts", "src/lib/cetak/terbilang.ts"];
-  // perbaikan tinjauan P10 butir 5: modul bawaan Node lain, impor relatif (dinormalkan ke alias @/), import() dinamis,
-  // dan require() ikut diperiksa
   const polaTerlarang = /^(?:@\/lib\/db|@\/prisma-klien\/client|@\/lib\/otentikasi|@\/lib\/berkas|@\/lib\/log|node:.*|fs|fs\/promises|path|crypto|os|child_process|stream|net|http|https|zlib|worker_threads)$/;
   const keAlias = (berkas: string, sumber: string) => (sumber.startsWith(".") ? `@/${posix.relative("src", posix.join(posix.dirname(berkas), sumber))}` : sumber);
   const imporBerkas = (isi: string, berkas = "src/lib/x.ts") => [
@@ -417,7 +385,6 @@ async function main() {
         readFileSync(calon);
         return calon;
       } catch {
-        // coba calon berikutnya
       }
     }
     return null;
@@ -435,7 +402,7 @@ async function main() {
       if (dikunjungi.has(berkas)) continue;
       dikunjungi.add(berkas);
       for (const { jenisTipe, sumber } of imporBerkas(readFileSync(berkas, "utf8"), berkas)) {
-        if (jenisTipe) continue; // impor tipe dihapus saat kompilasi
+        if (jenisTipe) continue;
         if (polaTerlarang.test(sumber) || sumber === "@/lib/uang") terlarang.push(`${berkas}: ${sumber}`);
         const lanjut = keBerkas(sumber);
         if (lanjut) antre.push(lanjut);

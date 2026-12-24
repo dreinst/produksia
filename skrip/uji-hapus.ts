@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -101,8 +100,6 @@ async function main() {
   await jalankan("KM 1.000", () => buatKasMasuk(formulir({ akunKasId: kas.id, akunLawanId: modal.id, jumlah: 1000, keterangan: "uji hapus" })));
   const km = await db.jurnal.findFirstOrThrow({ where: { sumber: "KAS_MASUK", keterangan: "uji hapus" } });
   await jalankan("hapus KM", () => hapusDokumen("jurnal", km.id));
-  // Penyusutan wajib berurutan per aset dan tidak melewati periode berjalan: aset uji ditaruh di perusahaan sendiri
-  // supaya aset seed perusahaan utama tidak menahan urutan, dan periodenya bulan berjalan.
   const ptAset = await db.perusahaan.create({ data: { kode: "HPSUJI", nama: "PT Uji Hapus Aset", urutan: 94 } });
   const periodeBerjalan = tanggalIso(new Date()).slice(0, 7);
   await jalankan("AT dibayar kas", () => buatAsetTetap(formulir({ kode: "AT-HPS", nama: "Aset Uji Hapus", hargaPerolehan: 120000, nilaiSisa: 0, umurBulan: 12, akunAsetId: asetAkun.id, akunBebanPenyusutanId: susut.id, akunAkumulasiPenyusutanId: akum.id, akunPembayaranId: kas.id, perusahaanId: ptAset.id })));

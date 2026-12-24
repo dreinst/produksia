@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -31,13 +30,6 @@ import HalamanLogAktivitas from "../src/app/(aplikasi)/pengaturan/log-aktivitas/
 import type { PeranPengguna, Prisma } from "../src/prisma-klien/client";
 import { pastikan } from "./bantuan";
 
-/*
- * Uji log aktivitas diperluas (P04, D7 §3.7): catatAktivitas (potong nomor dan keterangan, pengguna semu tanpa
- * penggunaId), catatMasuk (satu baris auth, galat tidak dilempar), syaratLogTerlihat per hak modul dan ruang berkas
- * (cabang modul null wajib), warna lencana, saringan halaman, dan halaman Log Aktivitas per peran dan lingkup.
- * Semua baris uji bernomor berawalan UJLOG- atau ujilog-, dihapus di awal dan di akhir.
- */
-
 const AWALAN = "UJLOG-";
 const AWALAN_MASUK = "ujilog-";
 const SYARAT_UJI: Prisma.LogAktivitasWhereInput = { OR: [{ nomor: { startsWith: AWALAN } }, { nomor: { startsWith: AWALAN_MASUK } }] };
@@ -67,7 +59,6 @@ async function denganEnv<T>(isian: Record<string, string | undefined>, fn: () =>
   }
 }
 
-/** Cari elemen bertipe tertentu di pohon tanpa menjalankan komponen anak. */
 function cariDangkal(node: ReactNode, tipe: unknown): ReactElement<Record<string, unknown>>[] {
   const hasil: ReactElement<Record<string, unknown>>[] = [];
   const jalan = (n: ReactNode) => {
@@ -81,7 +72,6 @@ function cariDangkal(node: ReactNode, tipe: unknown): ReactElement<Record<string
   return hasil;
 }
 
-/** Semua teks di pohon (tanpa menjalankan komponen anak). */
 function teksDangkal(node: ReactNode): string {
   const keluar: string[] = [];
   const jalan = (n: ReactNode) => {
@@ -95,7 +85,6 @@ function teksDangkal(node: ReactNode): string {
   return keluar.join(" ");
 }
 
-/** Render halaman Log Aktivitas sebagai peran dan lingkup tertentu; kembalikan total KontrolDaftar dan pohonnya. */
 async function bukaHalaman(peran: PeranPengguna, perusahaan: string, param: Record<string, string> = {}) {
   return denganEnv({ UJI_PERAN: peran, UJI_PERUSAHAAN: perusahaan, UJI_PENGGUNA: undefined }, async () => {
     const pohon = (await HalamanLogAktivitas({ searchParams: Promise.resolve(param) })) as ReactNode;
@@ -300,7 +289,6 @@ async function main() {
   const hUmumAdmin = await bukaHalaman("ADMIN", "semua", { q: AWALAN, modul: "umum" });
   pastikan(hUmumAdmin.total === (await db.logAktivitas.count({ where: { modul: null, nomor: { startsWith: AWALAN } } })) && hUmumAdmin.total < hPengguna2.total && hUmumAdmin.tambahan.modul === "umum", "modul umum tetap berlaku bagi ADMIN");
 
-  // baris lama (modul null) dirender sama: lencana rose, tanpa lencana modul, tanpa rincian meta
   const barisHalaman = (pohon: ReactNode, nomor: string) => {
     const tr = cariDangkal(pohon, "tr").filter((el) => teksDangkal(el).includes(nomor));
     pastikan(tr.length === 1, `baris ${nomor} ada tepat satu di halaman`);
@@ -316,7 +304,6 @@ async function main() {
   const lencanaModul = cariDangkal(selCrm[3], "span")[0];
   pastikan(lencanaModul.props.className === "lencana lencana-slate mr-1.5" && teksDangkal(lencanaModul) === labelModulLog("crm"), "baris bermodul: sel Dokumen memuat lencana-slate label modul");
 
-  // opsi Aksi (groupBy) tidak memuat aksi dari modul yang tidak boleh dilihat
   await db.logAktivitas.create({ data: { penggunaNama: "Skrip Uji", aksi: `${AWALAN}RAHASIA`, jenis: "Uji", nomor: `${AWALAN}RAHASIA`, modul: "pengguna" } });
   const opsiAksi = (pohon: ReactNode) => {
     const pilih = cariDangkal(pohon, "select").filter((el) => el.props.name === "aksi");

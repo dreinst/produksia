@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -11,13 +10,6 @@ import {
 import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { AWALAN, HARGA_RAHASIA, JENIS_UJI, bersihkanAcuanUji, formRancangan, isiAcuanUji } from "./data-uji-acuan";
 
-/*
- * Alur persetujuan rancangan acuan event:
- *  1. Ajukan, tarik, kembalikan: hak, kunci isi, catatan wajib, notifikasi dan log tanpa harga.
- *  2. Setujui: syarat grade dan harga, lima klik serentak, margin yang berganti di tengah jalan, potret permanen.
- *  3. Terapkan dari potret ke perusahaan yang sama, lalu batalkan sekaligus beserta grade proyeknya.
- *  4. Revisi: persetujuan gugur, potret lama tetap, persetujuan kedua memakai margin baru.
- */
 async function main() {
   await bersihkanAcuanUji();
   const marginAwal = (await db.gradeEvent.findUniqueOrThrow({ where: { kode: "A" } })).margin;
@@ -158,7 +150,6 @@ async function main() {
     await bersihkanAcuanUji();
   }
 }
-/** Hitungan pembanding dengan bilangan bulat, tidak memakai hargaResmi yang sedang diuji. */
 function hitungHarga(net: number, margin: number): number {
   const rupiah = Math.ceil((Math.round(net * 100) * (100 / (100 - margin))) / 100 - 1e-7);
   const langkah = 10 ** Math.max(0, String(rupiah).length - 2);

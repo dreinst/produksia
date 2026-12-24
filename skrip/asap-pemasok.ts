@@ -5,14 +5,7 @@ import { DAFTAR_PERAN } from "../src/lib/hakAkses";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { AWALAN, NET_RAHASIA, bersihkanPemasokUji, isiPemasokUji } from "./data-uji-pemasok";
 
-/*
- * Uji respons mentah halaman pemasok untuk semua peran. Butuh server hidup dengan basis data yang sama:
- *   ALAMAT=http://localhost:3000 npx tsx skrip/asap-pemasok.ts
- * Tiap halaman diambil sebagai HTML dan RSC. Yang dicari: NET karangan, semua NET di BarangPemasok (jadi bisa dijalankan
- * di salinan data asli), dan isi pesanan WhatsApp. Peran yang belum punya pengguna dibuatkan sementara.
- */
 const ALAMAT = process.env.ALAMAT ?? "http://localhost:3000";
-/** Kata kuncinya hanya potongan belakangnya, karena kotak cari memantulkan kata kunci ke respons. */
 const PESANAN = "pesananrahasiaujsp";
 const TINGGI: PeranPengguna[] = ["SUPERADMIN", "PEMILIK"], DATA_INDUK: PeranPengguna[] = [...TINGGI, "ADMIN", "KASIR"];
 let gagal = 0, lolos = 0;
@@ -30,7 +23,6 @@ async function main() {
       const n = Number(x ?? 0);
       if (n >= 100_000) for (const t of [String(n), n.toLocaleString("id-ID", { maximumFractionDigits: 2 }), n.toLocaleString("en-US")]) nilai.add(t);
     }
-    // angka utuh saja, supaya potongan nomor lain (mis. nama berkas aset) tidak dianggap NET
     const cariNet = (teks: string) => [...new Set(teks.match(/\d[\d.,]*\d/g) ?? [])].filter((a) => nilai.has(a.replace(/[.,]$/, "")));
     const HALAMAN: { jalur: string; boleh: PeranPengguna[]; net: boolean; penanda: string }[] = [
       { jalur: "/data-induk/pemasok?q=ujsp", boleh: DATA_INDUK, net: false, penanda: `${AWALAN} Delta` },
@@ -53,7 +45,6 @@ async function main() {
       for (const h of HALAMAN) for (const rsc of [false, true]) {
         const res = await fetch(`${ALAMAT}${h.jalur}`, { headers: { cookie: `sesi_ac=${token}`, ...(rsc ? { RSC: "1" } : {}) }, redirect: rsc ? "follow" : "manual" });
         const teks = await res.text();
-        // log memuat harga katalog dan faktur yang bisa kebetulan sama dengan NET, jadi di sana hanya NET karangan yang dicari
         const net = h.jalur.includes("log-aktivitas") ? cariNet(teks).filter((a) => NET_RAHASIA.includes(a)) : cariNet(teks);
         const tampil = teks.includes(h.penanda);
         const label = `${peran} ${h.jalur.replace(u.delta, "[id]")} ${rsc ? "RSC" : "HTML"} ${res.status}`;

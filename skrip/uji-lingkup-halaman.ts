@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
@@ -18,29 +17,9 @@ import HalamanRekonsiliasiKasBank from "../src/app/(aplikasi)/rekonsiliasi/kas-b
 import HalamanMataUang from "../src/app/(aplikasi)/pengaturan/mata-uang/page";
 import { pastikan } from "./bantuan";
 
-/*
- * Uji lingkup perusahaan di halaman P18 dan perbaikan P16 (tinjauan P18 S2, ditambah S1, R1, R2, R3):
- * - fungsi murni perusahaanFormulir dan lingkupArsip, juga lewat lingkupPerusahaan untuk perusahaan arsip;
- * - Persetujuan per lingkup (utama, perusahaan lain, gabungan): dokumen perusahaan lain tidak tampil di lingkup tunggal,
- *   kolom Perusahaan hanya di gabungan, jumlah dokumen menunggu di perusahaan lain mengikuti hak lihat per jenis, dan
- *   GUDANG dialihkan;
- * - DaftarDokumenKasDraf dengan perusahaanId string, null, dan tidak diisi;
- * - Proses Gaji: ?perusahaan= sah, palsu, dan perusahaan arsip di gabungan, diabaikan di lingkup tunggal, lingkup arsip,
- *   lingkup utama, karyawan dan akun kas milik satu perusahaan, dan KASIR dialihkan;
- * - Aset Tetap Baru di gabungan tidak menawarkan akun milik perusahaan arsip;
- * - Rekonsiliasi Kas/Bank di utama: catatan akun bersama hanya bila ada jurnal perusahaan lain, dan nomor jurnal di luar
- *   lingkup diberi akhiran kode perusahaan;
- * - Mata Uang di utama: petunjuk lingkup hanya bila ada faktur mata uang asing perusahaan lain;
- * - periksaKonsistensiTersimpan dengan waktu tiruan: hasil sukses disimpan 60 detik, hasil gagal 20 detik, dan
- *   permintaan bersamaan berbagi satu kueri.
- * Data uji berawalan UJILH dibuat langsung di basis data, lalu dihapus di awal dan akhir. Faktur seed yang dipinjam
- * untuk kasus Mata Uang dikembalikan di finally.
- */
-
 const AWALAN = "UJILH";
 const ID_ARSIP = "ujilh-arsip";
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN dan UJI_PERAN sementara. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -57,11 +36,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
 type Isian = { name: string; value: string; type: string };
 type HasilRender = { teks: string; kepala: string[]; isian: Isian[]; opsi: string[]; karyawan: { id: string }[] | null };
 
-/**
- * Menjalankan komponen server secara rekursif dan mengumpulkan teks, judul kolom (th), isian, nilai opsi, dan daftar
- * karyawan yang dikirim ke EditorBarisPenggajian. Komponen klien ber-hook (FormulirAksi, EditorBarisPenggajian) tidak
- * dipanggil: FormulirAksi hanya dirender anaknya, EditorBarisPenggajian dicatat props-nya.
- */
 async function render(node: ReactNode): Promise<HasilRender> {
   const hasil: HasilRender = { teks: "", kepala: [], isian: [], opsi: [], karyawan: null };
   const jalan = async (n: ReactNode | Promise<ReactNode>, teks: string[]): Promise<void> => {
@@ -107,7 +81,6 @@ async function render(node: ReactNode): Promise<HasilRender> {
   return hasil;
 }
 
-/** Halaman harus dialihkan (wajibHak, redirect); mengembalikan digest galat Next. */
 async function digestHalaman(fn: () => Promise<unknown>): Promise<string> {
   try {
     await fn();
@@ -118,7 +91,6 @@ async function digestHalaman(fn: () => Promise<unknown>): Promise<string> {
 }
 
 const sp = (isi: Record<string, string> = {}) => ({ searchParams: Promise.resolve(isi) });
-/** Angka "Ada {n} dokumen menunggu di perusahaan lain" (0 bila tidak tampil). */
 const menungguLain = (teks: string) => Number(/Ada (\d+) dokumen menunggu di perusahaan lain/.exec(teks)?.[1] ?? 0);
 
 async function bersihkanData() {
@@ -142,7 +114,6 @@ async function main() {
   const usd = await db.mataUang.findFirst({ where: { fungsional: false } });
 
   try {
-    // ---------- 1. perusahaanFormulir dan lingkupArsip (murni) ----------
     const ringkas = (id: string, aktif: boolean): RingkasPerusahaan => ({ id, kode: id.toUpperCase(), nama: `PT ${id}`, warna: null, aktif, urutan: 0 });
     const lingkupUtama: Lingkup = { perusahaanId: PERUSAHAAN_UTAMA, perusahaan: ringkas(PERUSAHAAN_UTAMA, true), bolehGabungan: true };
     const lingkupLain: Lingkup = { perusahaanId: "tapussa", perusahaan: ringkas("tapussa", true), bolehGabungan: false };
@@ -154,11 +125,9 @@ async function main() {
     pastikan(perusahaanFormulir(lingkupGabungan) === null, "perusahaanFormulir gabungan = null");
     pastikan(lingkupArsip(lingkupUtama) === null && lingkupArsip(lingkupLain) === null && lingkupArsip(lingkupGabungan) === null, "lingkupArsip null untuk perusahaan aktif dan gabungan");
     pastikan(lingkupArsip(lingkupMati)?.id === "lama", "lingkupArsip mengembalikan perusahaan arsip");
-    // lingkup tanpa data perusahaan (id tidak dikenal) tidak dianggap aktif
     pastikan(perusahaanFormulir({ perusahaanId: "x", perusahaan: null, bolehGabungan: false }) === null, "perusahaanFormulir tanpa data perusahaan = null");
     console.log("[ok] perusahaanFormulir dan lingkupArsip: utama, perusahaan lain, arsip, gabungan");
 
-    // data bersama: perusahaan arsip, akun, karyawan, dokumen
     await db.perusahaan.create({ data: { id: ID_ARSIP, kode: `${AWALAN}A`, nama: "PT Uji Lingkup Arsip", aktif: false, urutan: 990 } });
     const lingkupArsipNyata = await dengan({ perusahaan: ID_ARSIP }, () => lingkupPerusahaan());
     pastikan(lingkupArsipNyata.perusahaanId === ID_ARSIP, "lingkup perusahaan arsip tetap bisa dipilih");
@@ -173,7 +142,6 @@ async function main() {
     const akunArsip = await db.akun.create({ data: { kode: `${AWALAN}-ARSIP`, nama: "Akun Uji Perusahaan Arsip", jenis: "ASET", kelompok: false, perusahaanId: ID_ARSIP } });
     const akunKasTapussa = await db.akun.create({ data: { kode: `${AWALAN}-KAST`, nama: "Kas Uji TAPUSSA", jenis: "ASET", kelompok: false, perusahaanId: "tapussa", kasBank: true } });
 
-    // ---------- 2. Persetujuan per lingkup ----------
     const awal = {
       utama: menungguLain((await dengan({ perusahaan: PERUSAHAAN_UTAMA }, async () => render(await HalamanPersetujuan()))).teks),
       tapussa: menungguLain((await dengan({ perusahaan: "tapussa" }, async () => render(await HalamanPersetujuan()))).teks),
@@ -212,7 +180,6 @@ async function main() {
     pastikan(pGabungan.teks.includes("TAPUSSA") && menungguLain(pGabungan.teks) === 0, "Persetujuan gabungan memberi lencana perusahaan tanpa kalimat perusahaan lain");
     console.log("[ok] Persetujuan gabungan: semua dokumen dengan kolom Perusahaan");
 
-    // KASIR tidak punya aset.lihat: aset TAPUSSA tidak ikut dihitung, kas masuk TAPUSSA ikut
     const pKasir = await persetujuan(PERUSAHAAN_UTAMA, "KASIR");
     pastikan(!pKasir.teks.includes(`${AWALAN}-AT`) && !pKasir.teks.includes(`${AWALAN}-KM-T`), "KASIR utama tidak melihat dokumen TAPUSSA");
     pastikan(menungguLain(pKasir.teks) === awal.kasirUtama + 1, `KASIR utama hanya menghitung jenis yang boleh dilihat (kas masuk), dapat ${menungguLain(pKasir.teks)} dari ${awal.kasirUtama}`);
@@ -220,7 +187,6 @@ async function main() {
     pastikan(digestGudang.startsWith("NEXT_REDIRECT"), "GUDANG dialihkan dari Persetujuan");
     console.log("[ok] Persetujuan hak: KASIR hanya menghitung jenis yang boleh dilihat, GUDANG dialihkan");
 
-    // ---------- 3. DaftarDokumenKasDraf ----------
     const pengguna = await penggunaSaatIni();
     pastikan(pengguna, "pengguna uji PEMILIK ada");
     const draf = (jenis: "MASUK" | "KELUAR", perusahaanId?: string | null) =>
@@ -240,10 +206,8 @@ async function main() {
     pastikan((await draf("KELUAR", "tapussa")).teks.includes(`${AWALAN}-KK-T`), "draf kas keluar TAPUSSA memuat drafnya");
     console.log("[ok] DaftarDokumenKasDraf: string menyaring, null menambah kolom, tanpa prop sama dengan dulu");
 
-    // ---------- 4. Proses Gaji ----------
     const karyawanT = await db.karyawan.create({ data: { kode: `${AWALAN}-K1`, nama: "Karyawan Uji TAPUSSA", perusahaanId: "tapussa", gajiPokok: 1000 } });
     const karyawanU = await db.karyawan.create({ data: { kode: `${AWALAN}-K2`, nama: "Karyawan Uji Utama", perusahaanId: PERUSAHAAN_UTAMA, gajiPokok: 1000 } });
-    // Proses Gaji berincian hanya memuat karyawan dengan komponen gaji yang disetujui Owner
     for (const k of [karyawanT, karyawanU]) {
       await db.komponenGaji.create({ data: { karyawanId: k.id, berlakuMulai: "2000-01", gajiPokok: 1000, alasan: "uji lingkup", status: "DISETUJUI", diajukanOlehNama: "uji" } });
     }
@@ -290,7 +254,6 @@ async function main() {
     pastikan(digestKasir.startsWith("NEXT_REDIRECT"), "KASIR dialihkan dari Proses Gaji");
     console.log("[ok] Proses Gaji lingkup tunggal, utama, arsip, dan hak KASIR");
 
-    // ---------- 5. Aset Tetap Baru: akun perusahaan arsip tidak ditawarkan ----------
     const aGabungan = await dengan({ perusahaan: "semua" }, async () => render(await HalamanAsetTetapBaru()));
     pastikan(!aGabungan.opsi.includes(akunArsip.id), "Aset Tetap Baru gabungan tidak menawarkan akun perusahaan arsip");
     pastikan(aGabungan.opsi.includes(akunKasTapussa.id), "Aset Tetap Baru gabungan menawarkan akun perusahaan aktif");
@@ -300,7 +263,6 @@ async function main() {
     pastikan(aTapussa.opsi.includes(akunKasTapussa.id) && !aTapussa.opsi.includes(akunArsip.id), "Aset Tetap Baru TAPUSSA: akun TAPUSSA ditawarkan, akun arsip tidak");
     console.log("[ok] Aset Tetap Baru: akun milik perusahaan arsip tidak ditawarkan di gabungan dan lingkup arsip");
 
-    // ---------- 6. Rekonsiliasi Kas/Bank ----------
     const hari = new Date().toISOString().slice(0, 10);
     const paramRek = { akun: kas.id, dari: `${hari.slice(0, 4)}-01-01`, sampai: `${hari.slice(0, 4)}-12-31` };
     const rekon = (perusahaan: string) => dengan({ perusahaan }, async () => render(await HalamanRekonsiliasiKasBank(sp(paramRek))));
@@ -325,7 +287,6 @@ async function main() {
     pastikan(rGabungan.teks.includes(nomorJurnalT) && !rGabungan.teks.includes(`${nomorJurnalT} · `), "Rekonsiliasi gabungan: nomor jurnal tanpa akhiran");
     console.log("[ok] Rekonsiliasi Kas/Bank: catatan akun bersama di utama hanya bila ada jurnal perusahaan lain, akhiran kode jurnal di luar lingkup");
 
-    // ---------- 7. Mata Uang ----------
     const PETUNJUK = "Dijalankan untuk";
     const mu = (perusahaan: string) => dengan({ perusahaan }, async () => render(await HalamanMataUang()));
     pastikan(!(await mu(PERUSAHAAN_UTAMA)).teks.includes(PETUNJUK), "Mata Uang utama tanpa faktur valas perusahaan lain: tanpa petunjuk (tampilan lama)");
@@ -344,14 +305,12 @@ async function main() {
       console.log("[ok] Mata Uang: petunjuk lingkup per lingkup (kasus faktur valas dilewati, data seed tidak punya faktur atau mata uang asing)");
     }
 
-    // ---------- 8. periksaKonsistensiTersimpan dengan waktu tiruan ----------
     const klien = db as unknown as Record<string, unknown>;
     const queryRawAsli = db.$queryRaw;
     const nowAsli = Date.now;
     let kini = nowAsli();
     let kueri = 0;
     let gagal = false;
-    // dibaca lewat fungsi supaya TypeScript tidak mempersempit nilainya sesudah pastikan
     const jumlahKueri = () => kueri;
     Date.now = () => kini;
     klien.$queryRaw = (...a: unknown[]) => {

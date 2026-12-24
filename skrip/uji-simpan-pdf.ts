@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { deflateSync } from "node:zlib";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -23,20 +22,6 @@ import TombolCetakDokumen from "../src/komponen/penjualan/TombolCetakDokumen";
 import PanelCetak from "../src/komponen/cetak/PanelCetak";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji simpan PDF dokumen penjualan ke lampiran (P45, D2 §6.2 simpanPdfDokumen, D3 §9.1 butir 6):
- *  1. Faktur dan kwitansi: Berkas bertag DOKUMEN di jenis lampiran yang benar (faktur, penerimaan), isi %PDF, nama
- *     berkas aman dan sama dengan nama unduhan rute GET, simpan kedua menjadi riwayat, log UNGGAH.
- *  2. Penolakan: tanpa hak lihat dokumen (GUDANG lewat aksi, pengguna tanpa faktur.lihat), tanpa hak unggah, jenis
- *     tidak dikenal, dokumen tidak ada, ukuran tidak sah; versi Formulir mengembalikan galat. Tidak ada berkas tersimpan.
- *  3. TombolCetakDokumen: tidak tampil tanpa hak lihat, Simpan hanya bagi yang boleh mengunggah lampiran.
- *  5. Perbaikan tinjauan P45: T1 PDF lampiran tanpa tanda tangan walau formulir meminta (kop bergambar tanda tangan
- *     sebagai pembanding), T3 kwitansi, kwitansi DP, dan tagihan termin disaring hak minimum pembaca lampiran, R3 nilai
- *     panel dari kueri ringan sama dengan data cetak lengkap untuk kelima jenis.
- * Data uji berawalan SPD; berkas uji dihapus permanen, log dan notifikasi uji dibuang, periksaSinkron sama di awal dan
- * akhir. Tidak ada baris HakAksesPeran yang dibuat: pengguna tanpa hak tertentu dibentuk langsung sebagai PenggunaSesi.
- */
-
 const K = "SPD";
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 const NAMA_AMAN = /^[^\\/:*?"<>|\p{Cc}]+\.pdf$/u;
@@ -57,7 +42,6 @@ const teksRekam = (r: Perekam) => r.teks.map((t) => t.teks).join("\n");
 const SLOT_TTD = ["TANDA_TANGAN", "STEMPEL"];
 const gambarTtd = (r: Perekam) => r.gambar.filter((x) => SLOT_TTD.includes(x.slot ?? "")).length;
 
-/** PNG RGBA 8-bit buatan sendiri (pola uji-rute-cetak). */
 function png(lebar: number, tinggi: number): Uint8Array {
   const tabel = new Uint32Array(256).map((_, n) => {
     let c = n;
@@ -87,7 +71,6 @@ function png(lebar: number, tinggi: number): Uint8Array {
   return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), potong("IHDR", ihdr), potong("IDAT", deflateSync(piksel)), potong("IEND", Buffer.alloc(0))]));
 }
 
-/** POST unggah aset kop (badan multipart diserialisasi dulu supaya Content-Length terisi). */
 async function unggahAsetKop(kopId: string, jenis: string, isi: Uint8Array) {
   const fd = new FormData();
   fd.set("jenis", jenis);
@@ -103,7 +86,6 @@ async function unggahAsetKop(kopId: string, jenis: string, isi: Uint8Array) {
   return { status: jawab.status, isi: (await jawab.json()) as { ok: boolean; galat?: string } };
 }
 
-/** Cari elemen PanelCetak di pohon hasil TombolCetakDokumen (komponen async tidak bisa dirender renderToStaticMarkup). */
 function cariPanel(n: ReactNode): ReactElement<Parameters<typeof PanelCetak>[0]> | null {
   if (Array.isArray(n)) {
     for (const x of n) {
@@ -216,7 +198,6 @@ async function main() {
     pastikan(!!cariPanel(await tombol(pemilik, "kwitansi", trm.id)), "kwitansi: panel cetak tampil");
 
     console.log("=== 5. Perbaikan tinjauan P45 ===");
-    // T1: kop bergambar tanda tangan; unduhan bertanda tangan memuat gambarnya, lampiran tidak walau formulir meminta ttd
     await jalankan("kop uji bertanda tangan", () => buatKopSurat(formulir({ perusahaanId: fj.perusahaanId, nama: `${K} Kop TTD`, preset: "DPRO" })));
     const kopTtd = await db.kopSurat.findFirstOrThrow({ where: { nama: `${K} Kop TTD`, perusahaanId: fj.perusahaanId, dihapusPada: null } });
     const unggahTtd = await unggahAsetKop(kopTtd.id, "TANDA_TANGAN", png(32, 18));
@@ -230,7 +211,6 @@ async function main() {
     pastikan(rekamLampiran.teks.length > 0 && gambarTtd(rekamLampiran) === 0, `T1: lampiran yang disimpan dengan ttd=1 tanpa gambar tanda tangan dan stempel (${gambarTtd(rekamLampiran)} gambar)`);
     pastikan((await db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, aksi: "CETAK", entitasId: fj.id, meta: { path: ["disimpanKeBerkas"], equals: true } } })) === 0 && bTtd.jenisEntitas === "faktur", "T1: simpan tidak mencatat cetak bertanda tangan");
 
-    // T3: dokumen bertermin dengan uang muka DP dan tagihan Pelunasan yang sudah diterbitkan
     await jalankan("PNW termin 4.000.000", () => buatPenawaran(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: jasa.id, jumlah: 4, harga: 1_000_000 }] })));
     const pnw2 = await db.penawaranPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id, id: { not: pnw.id } } });
     await jalankan("konversi PSJ termin", () => konversiPenawaranKePesanan(pnw2.id));
@@ -241,8 +221,6 @@ async function main() {
     const um = await db.uangMukaPelanggan.findFirstOrThrow({ where: { pesananId: psj2.id } });
     await jalankan("terbitkan tagihan Pelunasan", () => terbitkanTagihanTermin(butirLunas.id, formulir({})));
 
-    // Tata letak kwitansi (KWITANSI_ENTITAS) tidak mencetak rincian baris, jadi untuk kwitansi dan kwitansi DP isi PDF
-    // lampiran dibandingkan dengan render data pembaca minimum; tagihan termin dibandingkan langsung dengan PDF lengkap.
     type JenisT3 = "kwitansi" | "kwitansi-dp" | "tagihan-termin";
     const rekamData = async (jenis: JenisT3, id: string, p: PenggunaSesi) => {
       const r = buatPerekam();
@@ -275,7 +253,6 @@ async function main() {
     const ttSimpan = await rekamSimpan("tagihan-termin", butirLunas.id);
     pastikan(ttTeksPenuh.includes("Sudah dibayar (termin sebelumnya)") && !ttSimpan.teks.includes("Sudah dibayar") && ttSimpan.meta.jenisEntitas === "rencana-termin" && ttSimpan.meta.entitasId === butirLunas.id, "T3 tagihan termin: PDF lengkap PEMILIK memuat Sudah dibayar, PDF lampiran yang disimpan PEMILIK tidak");
 
-    // R3: kueri ringan panel sama dengan nilai dari data cetak lengkap untuk kelima jenis
     const contohId: Record<(typeof JENIS_CETAK_PENJUALAN)[number], string> = { penawaran: pnw.id, faktur: fj.id, kwitansi: trm.id, "kwitansi-dp": um.id, "tagihan-termin": butirLunas.id };
     for (const jenis of JENIS_CETAK_PENJUALAN) {
       const lengkap = (await dataCetakPenjualan(jenis, contohId[jenis]))!;

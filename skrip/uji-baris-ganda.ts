@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import type { Prisma } from "../src/prisma-klien/client";
@@ -11,20 +10,6 @@ import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * P23: barang yang sama di beberapa baris dokumen penjualan (D2 §9.2 uji-baris-ganda, perbaikan pencocokan per id):
- *  1. pesanan EVENT dengan barang sama di dua seksi dan dua baris bebas; 2. SJ per baris; 3. faktur jalur ID hanya
- *  menyentuh baris pesanan dan baris SJ-nya; 4. kiriman rakitan ditolak; 5. faktur kedua menutup semua baris;
- *  6. retur jalur ID memakai harga baris faktur itu; jalur lama faktur dan retur pada pesanan STANDAR berbarang ganda
- *  membagi jumlah ke baris berbarang sama (tinjauan P23 S1); 7. hapus faktur jalur ID hanya membalik barisnya; 8. jalur
- *  lama pada pesanan bergaya lama tetap lolos dan hapusnya sama dengan cabang lama; 8b. tinjauan P23 R1-R5 (sisa
- *  kumulatif, faktur serentak, prorata retur, surat jalan rujukan, klaim konversi); 8c. perbaikan P25: konversi membaca
- *  baris penawaran di dalam transaksi sesudah klaim, jadi ubahPenawaran yang selesai tepat sebelumnya ikut tersalin;
- *  8d. perbaikan tinjauan P25: jalur lama barang ganda mendahulukan baris yang sudah dikirim sehingga HPP diakui dan
- *  transit habis (T1), SJ yatim dari data lama dikonsumsi lintas baris dan dibalik saat faktur dihapus, serta faktur
- *  jalur lama dibagi ulang di dalam transaksi (R6); 9. bersih-bersih dan sinkron.
- */
 
 const K = "GND";
 const sama = (x: unknown, harap: number | string) => D(x as Desimal).equals(D(harap));
@@ -68,7 +53,6 @@ async function bersihkan() {
   await db.pelanggan.deleteMany({ where: { kode: { startsWith: `PLG-${K}` } } });
 }
 
-/** Penahan memegang kunci di transaksi sendiri sampai `selagi` selesai (pola uji-kunci-persetujuan). */
 async function selagiTerkunci<T>(pegang: (tx: Prisma.TransactionClient) => Promise<unknown>, selagi: (pid: number) => Promise<T>): Promise<T> {
   let lepas!: () => void;
   let siap!: (pid: number) => void;
@@ -92,7 +76,6 @@ async function selagiTerkunci<T>(pegang: (tx: Prisma.TransactionClient) => Promi
   }
 }
 
-/** Menunggu sampai n sesi terhalang penahan, langsung atau lewat sesi lain yang juga menunggu. */
 async function tungguAntre(pidPenahan: number, n: number) {
   for (let t = 0; t < 400; t++) {
     const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`
@@ -108,7 +91,6 @@ async function tungguAntre(pidPenahan: number, n: number) {
   throw new Error(`antrean kunci tidak mencapai ${n}`);
 }
 
-/** Galat redirect atau revalidatePath di luar HTTP terjadi sesudah transaksi selesai, jadi dianggap sukses. */
 async function aksi(k: () => Promise<unknown>): Promise<string> {
   try {
     await k();
@@ -120,7 +102,6 @@ async function aksi(k: () => Promise<unknown>): Promise<string> {
   }
 }
 
-/** Kerja dijalankan berurutan masuk antrean di belakang penahan, lalu penahan dilepas. Hasil "ok" atau pesan galat. */
 async function berantre(pegang: (tx: Prisma.TransactionClient) => Promise<unknown>, kerja: (() => Promise<unknown>)[]): Promise<string[]> {
   const { janji } = await selagiTerkunci(pegang, async (pid) => {
     const janji: Promise<string>[] = [];
@@ -169,7 +150,6 @@ async function uji() {
   await jalankan("PS saldo awal 10 @ 50.000", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudang.id, akunLawanId: modal.id, baris: [{ barangId: barang.id, jumlahSesudah: 10, hargaSatuan: 50_000 }] })));
   const stok = async () => D((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId: barang.id, gudangId: gudang.id } } }))?.jumlah ?? 0);
 
-  // pesanan bergaya lama (STANDAR, barang tunggal) untuk bagian 4 dan 8
   await jalankan("PSJ lama STANDAR 4 @ 100.000", () => buatPesanan(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: barang.id, jumlah: 4, harga: 100_000 }] })));
   const psjLama = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id }, include: { baris: true } });
   await jalankan("PSJ EVENT: A 2 @ 100.000 (Hari 1), B 3 @ 200.000 (Hari 2), dua baris bebas", () =>
@@ -221,7 +201,6 @@ async function uji() {
   const fj2 = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psj.id, NOT: { id: fj1.id } }, include: { baris: { orderBy: { urutan: "asc" } } } });
   pastikan(sama(fj2.total, 1_400_000) && fj2.baris.map((b) => b.barisPesananId).join() === [bB.id, bC.id, bD.id].join() && fj2.baris[1].nama === "Sewa genset", "faktur 2 total 1.400.000, satu baris faktur per baris pesanan");
   const barisPsj = await db.barisPesananPenjualan.findMany({ where: { pesananId: psj.id } });
-  // ekspresi daftar pesanan (src/app/(aplikasi)/penjualan/pesanan/page.tsx): difaktur semua
   const difakturSemua = barisPsj.every((l) => Number(l.jumlahDifaktur) >= Number(l.jumlah));
   pastikan(difakturSemua, "daftar pesanan menganggap pesanan difaktur semua");
   pastikan(sama(fj2.baris[0].nilaiTransit, 150_000) && (await difakturSj(sjB.id)).equals(3) && (await difakturSj(sjA.id)).equals(2), "faktur 2 mengonsumsi baris SJ B saja (transit 150.000)");
@@ -236,8 +215,6 @@ async function uji() {
   const rj2 = await db.returPenjualan.findFirstOrThrow({ where: { fakturId: fj2.id, NOT: { id: rj1.id } }, include: { baris: true } });
   pastikan(sama(rj2.total, 200_000) && rj2.baris[0].barisFakturId === fbB.id, "retur jalur lama mengisi barisFakturId baris B dan memakai harganya");
   pastikan((await stok()).equals(7), "dua retur barang menambah stok 5 → 7");
-  // pesanan STANDAR berbarang ganda lewat komposer lama (tinjauan P23 S1): jalur lama membagi jumlah per barang ke
-  // baris berbarang sama urut urutan lalu id; sisa diperiksa per barang dan kumulatif
   await jalankan("PSJ STANDAR barang ganda 1 @ 100.000 + 1 @ 150.000", () => buatPesanan(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: barang.id, jumlah: 1, harga: 100_000 }, { barangId: barang.id, jumlah: 1, harga: 150_000 }] })));
   const psj3 = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id, mode: "STANDAR", total: 250_000 }, include: { baris: { orderBy: { urutan: "asc" } } } });
   const [bA3, bB3] = psj3.baris;
@@ -249,13 +226,11 @@ async function uji() {
   const fj3 = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psj3.id }, include: { baris: { orderBy: { urutan: "asc" } } } });
   pastikan(sama(fj3.total, 250_000) && fj3.baris.length === 2 && fj3.baris[0].barisPesananId === bA3.id && fj3.baris[1].barisPesananId === bB3.id && sama(fj3.baris[0].harga, 100_000) && sama(fj3.baris[1].harga, 150_000), "faktur 250.000, baris pertama ke baris pesanan pertama, baris kedua ke baris pesanan kedua");
   pastikan((await difakturBp(bA3.id)).equals(1) && (await difakturBp(bB3.id)).equals(1), "kedua baris pesanan berbarang sama difaktur 1");
-  // pesanan berbarang ganda lain: satu baris kiriman 2 unit dibagi ke dua baris pesanan
   await jalankan("PSJ STANDAR barang ganda kedua 1 @ 100.000 + 2 @ 100.000", () => buatPesanan(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: barang.id, jumlah: 1, harga: 100_000 }, { barangId: barang.id, jumlah: 2, harga: 100_000 }] })));
   const psj4 = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id, mode: "STANDAR", total: 300_000 }, include: { baris: { orderBy: { urutan: "asc" } } } });
   await jalankan("FJ4 jalur lama satu baris kiriman 2 unit", () => buatFaktur(formulir({ pesananId: psj4.id, ppnPersen: 0, baris: [{ barangId: barang.id, jumlah: 2, harga: 100_000 }] })));
   const fj4 = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psj4.id }, include: { baris: { orderBy: { urutan: "asc" } } } });
   pastikan(fj4.baris.map((b) => `${b.barisPesananId === psj4.baris[0].id ? "A" : "B"}:${D(b.jumlah)}`).join() === "A:1,B:1" && sama(fj4.total, 200_000), "kiriman 2 unit dibagi: 1 ke baris pertama (penuh), 1 ke baris kedua");
-  // retur jalur lama atas faktur berbarang ganda: dijumlahkan per barang lalu dibagi ke baris faktur urut urutan
   await harusDitolak("retur jalur lama 1 + 2 unit atas faktur gabungan (kumulatif 3, tinjauan P23 R2)", () => buatRetur(formulir({ fakturId: fj3.id, gudangId: gudang.id, baris: [{ barangId: barang.id, jumlah: 1 }, { barangId: barang.id, jumlah: 2 }] })), "melebihi yang bisa diretur (maks 2, diminta 3)");
   await jalankan("RJ3 jalur lama 1 unit atas faktur gabungan", () => buatRetur(formulir({ fakturId: fj3.id, gudangId: gudang.id, baris: [{ barangId: barang.id, jumlah: 1 }] })));
   const rj3 = await db.returPenjualan.findFirstOrThrow({ where: { fakturId: fj3.id }, include: { baris: true } });
@@ -284,7 +259,6 @@ async function uji() {
     const f = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psjLama.id }, include: { baris: true } });
     pastikan(f.baris[0].barisPesananId === bpLama.id && sama(f.baris[0].frekuensi, 1) && sama(f.baris[0].nilaiTransit, 150_000) && f.pengirimanId === sjLama.id, "jalur lama mengisi barisPesananId, frekuensi 1, transit 3 × 50.000, surat jalan rujukan tersimpan");
     const sesudahBuat = [await difakturBp(bpLama.id), await difakturSj(sjLama.baris[0].id)].map(String).join();
-    // baris faktur lama (sebelum migrasi) tidak punya barisPesananId: hapus memakai kode lama per barangId
     if (cabangLama) await db.barisFakturPenjualan.updateMany({ where: { fakturId: f.id }, data: { barisPesananId: null } });
     await jalankan(`hapus faktur lama (${cabangLama ? "cabang barangId" : "cabang id"})`, () => hapusDokumen("faktur", f.id));
     return { sesudahBuat, sesudahHapus: [await difakturBp(bpLama.id), await difakturSj(sjLama.baris[0].id)].map(String).join() };
@@ -313,12 +287,10 @@ async function uji() {
   pastikan(s.seimbang && s.persediaan.sinkron && s.piutang.sinkron && s.barangTerkirim.sinkron, "periksaSinkron sinkron sesudah dokumen uji dihapus");
 }
 
-/** Bagian 8b: tinjauan P23 R1 (faktur serentak jalur lama), R3 (prorata fee dan diskon retur), R5 (klaim konversi). */
 async function bagianTinjauan(d: { pelanggan: { id: string }; gudang: { id: string }; barang: { id: string } }) {
   console.log("=== 8b. Faktur serentak, prorata retur, klaim konversi ===");
   const jasa = await db.barang.create({ data: { kode: `BRG-${K}-JASA`, nama: "Jasa Uji Baris Ganda", jenis: "JASA", satuan: "paket", hargaBeli: 0, hargaJual: 100 } });
 
-  // R1: dua faktur jalur lama serentak atas sisa yang sama; yang kedua ditolak di dalam transaksi
   await jalankan("PSJ jasa 2 @ 100", () => buatPesanan(formulir({ pelangganId: d.pelanggan.id, baris: [{ barangId: jasa.id, jumlah: 2, harga: 100 }] })));
   const psjR = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: d.pelanggan.id, total: 200 }, include: { baris: true } });
   const kirimR = () => buatFaktur(formulir({ pesananId: psjR.id, ppnPersen: 0, baris: [{ barangId: jasa.id, jumlah: 2, harga: 100 }] }));
@@ -327,7 +299,6 @@ async function bagianTinjauan(d: { pelanggan: { id: string }; gudang: { id: stri
   pastikan((await db.fakturPenjualan.count({ where: { pesananId: psjR.id } })) === 1 && D((await db.barisPesananPenjualan.findUniqueOrThrow({ where: { id: psjR.baris[0].id } })).jumlahDifaktur).equals(2), "hanya satu faktur tersimpan; baris pesanan difaktur 2, tidak 4");
   const fjR = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psjR.id } });
 
-  // R3: faktur tiga baris @ 100 dengan fee dan diskon nominal 5; tiga retur satu baris tidak melebihi 5
   await jalankan("PSJ jasa tiga baris @ 100, diskon 5, fee nominal 5", () =>
     buatPesanan(formulir({ pelangganId: d.pelanggan.id, mode: "EVENT", ppnPersen: 0, nilaiDiskon: 5, jenisFee: "NOMINAL", nilaiFee: 5, baris: [1, 2, 3].map((n) => ({ barangId: jasa.id, jumlah: 1, harga: 100, bagian: `Hari ${n}` })) })),
   );
@@ -345,7 +316,6 @@ async function bagianTinjauan(d: { pelanggan: { id: string }; gudang: { id: stri
   pastikan(returF.reduce((t, r) => t.plus(r.total), D(0)).equals(D(fjF.total)) && (await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fjF.id } })).status === "LUNAS", "Σ total retur = total faktur; faktur LUNAS");
   for (const r of [...returF].reverse()) await jalankan("hapus retur prorata", () => hapusDokumen("returPenjualan", r.id));
 
-  // R5: penawaran ditolak tepat saat konversi menunggu kunci baris penawaran
   await jalankan("PNW jasa 1 @ 100", () => buatPenawaran(formulir({ pelangganId: d.pelanggan.id, baris: [{ barangId: jasa.id, jumlah: 1, harga: 100 }] })));
   const pnw = await db.penawaranPenjualan.findFirstOrThrow({ where: { pelangganId: d.pelanggan.id } });
   const hasilK = await berantre((tx) => tx.$executeRaw`UPDATE "PenawaranPenjualan" SET "statusKomersial" = 'DITOLAK' WHERE "id" = ${pnw.id}`, [() => konversiPenawaranKePesanan(pnw.id)]);
@@ -355,8 +325,6 @@ async function bagianTinjauan(d: { pelanggan: { id: string }; gudang: { id: stri
 
   await jalankan("hapus PNW", () => hapusDokumen("penawaran", pnw.id));
 
-  // 8c (perbaikan P25): ubahPenawaran dan konversi menunggu kunci baris penawaran yang sama. Konversi membaca penawaran
-  // sebelum ubah selesai, tetapi pesanan harus memuat isi sesudah ubah karena baris dibaca ulang sesudah klaim.
   console.log("=== 8c. Konversi sesudah ubah penawaran serentak ===");
   const kunciPnw = (id: string) => (tx: Prisma.TransactionClient) => tx.$queryRaw`SELECT 1 FROM "PenawaranPenjualan" WHERE "id" = ${id} FOR UPDATE`;
   await jalankan("PNW-U jasa 1 @ 100", () => buatPenawaran(formulir({ pelangganId: d.pelanggan.id, ppnPersen: 0, namaEvent: "Ubah Lalu Konversi", baris: [{ barangId: jasa.id, jumlah: 1, harga: 100 }] })));
@@ -383,7 +351,6 @@ async function bagianTinjauan(d: { pelanggan: { id: string }; gudang: { id: stri
   pastikan(sama(psjU.total, 670) && sama(psjU.fee, 20) && psjU.namaEvent === "Ubah Lalu Konversi (revisi)", `kepala pesanan dari isi sesudah ubah: total 650 + fee 20 = 670, nama event revisi (total ${D(psjU.total).toFixed(2)})`);
   pastikan(psjU.rencanaTermin.length === 2 && psjU.rencanaTermin.map((b) => b.label).join() === "DP,Pelunasan", "rencana termin sesudah ubah ikut tersalin ke pesanan");
 
-  // urutan sebaliknya: konversi menang, ubah yang menunggu ditolak, pesanan memuat baris asli
   await jalankan("PNW-K jasa 1 @ 100", () => buatPenawaran(formulir({ pelangganId: d.pelanggan.id, ppnPersen: 0, namaEvent: "Konversi Lalu Ubah", baris: [{ barangId: jasa.id, jumlah: 1, harga: 100 }] })));
   const pnwK = await db.penawaranPenjualan.findFirstOrThrow({ where: { pelangganId: d.pelanggan.id, namaEvent: "Konversi Lalu Ubah" } });
   const hasilK2 = await berantre(kunciPnw(pnwK.id), [() => konversiPenawaranKePesanan(pnwK.id), () => ubahPenawaran(pnwK.id, isianUbah)]);
@@ -400,11 +367,9 @@ async function bagianTinjauan(d: { pelanggan: { id: string }; gudang: { id: stri
   await jalankan("hapus PSJ serentak", () => hapusDokumen("pesanan", psjR.id));
 }
 
-/** Bagian 8d: perbaikan tinjauan P25 T1 (HPP jalur lama barang ganda, SJ yatim) dan R6 (bagi ulang di transaksi). */
 async function bagianTransit(d: { pelanggan: { id: string }; gudang: { id: string }; barang: { id: string } }) {
   console.log("=== 8d. Jalur lama barang ganda dengan surat jalan, SJ yatim, bagi ulang serentak ===");
   const transitAwal = (await periksaSinkron(db)).barangTerkirim.bukuBesar;
-  // tiga unit tambahan untuk tiga surat jalan bagian ini, dengan harga pokok yang sama (50.000)
   const modal = await db.akun.findUniqueOrThrow({ where: { kode: `UJI-${K}-MODAL` } });
   const stokKini = D((await db.stokBarang.findUniqueOrThrow({ where: { barangId_gudangId: { barangId: d.barang.id, gudangId: d.gudang.id } } })).jumlah);
   await jalankan("PS tambah 3 @ 50.000", () => buatPenyesuaianPersediaan(formulir({ gudangId: d.gudang.id, akunLawanId: modal.id, keterangan: `${K} 8d`, baris: [{ barangId: d.barang.id, jumlahSesudah: stokKini.plus(3).toNumber(), hargaSatuan: 50_000 }] })));
@@ -428,7 +393,6 @@ async function bagianTransit(d: { pelanggan: { id: string }; gudang: { id: strin
     return s.barangTerkirim.bukuBesar;
   };
 
-  // T1: SJ hanya untuk baris B. Faktur jalur lama 1 unit wajib jatuh ke B dan mengonsumsi SJ B (kode lama: per barang)
   const psjT = await pesananBaru("T1", [110_000, 120_000]);
   const [tA, tB] = psjT.baris;
   const sjTB = await kirim(psjT.id, tB.id, "baris B");
@@ -443,7 +407,6 @@ async function bagianTransit(d: { pelanggan: { id: string }; gudang: { id: strin
   pastikan((await belumDifaktur(psjT.id)).isZero(), "semua baris SJ pesanan T1 sudah difaktur, tidak ada transit tertahan");
   pastikan((await transitSinkron("sesudah T1")).equals(transitAwal), "saldo barang terkirim kembali ke saldo awal (transit pesanan T1 = 0)");
 
-  // SJ yatim: data lama menumpuk jumlahDifaktur di baris A tanpa mengonsumsi SJ A (kode lama mengonsumsi per barang)
   const psjO = await pesananBaru("SJ yatim", [130_000, 140_000]);
   const [oA, oB] = psjO.baris;
   const sjOA = await kirim(psjO.id, oA.id, "baris A");
@@ -463,7 +426,6 @@ async function bagianTransit(d: { pelanggan: { id: string }; gudang: { id: strin
   pastikan((await difakturSj(sjOA.baris[0].id)).isZero(), "hapus faktur jalur lama mengembalikan konsumsi SJ yatim");
   await db.barisPesananPenjualan.update({ where: { id: oA.id }, data: { jumlahDifaktur: 0 } });
 
-  // R6: faktur lain selesai selagi faktur jalur lama menunggu; pembagian diulang dari baris yang dibaca di transaksi
   const psjR = await pesananBaru("R6", [160_000, 170_000]);
   const [rA, rB] = psjR.baris;
   const hasilR = await berantre((tx) => tx.$executeRaw`UPDATE "BarisPesananPenjualan" SET "jumlahDifaktur" = 1 WHERE "id" = ${rA.id}`, [() => buatFaktur(formulir({ pesananId: psjR.id, ppnPersen: 0, baris: [{ barangId: d.barang.id, jumlah: 1, harga: 160_000 }] }))]);

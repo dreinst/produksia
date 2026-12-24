@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { bacaMutasi, bacaAngka, bacaTanggal, sidikMutasi, CONTOH_CSV } from "../src/lib/mutasiBank";
@@ -9,11 +8,6 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { laporanPiutang, laporanHutang } from "../src/lib/laporanRekanan";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Impor mutasi rekening (CSV format Indonesia, CSV Inggris satu kolom jumlah, HTML tabel) dan rekonsiliasi:
- * dedupe sidik, pencocokan otomatis (nominal+arah, tanggal ±3 hari), manual, lepas, hapus berkas;
- * plus laporan umur piutang/hutang.
- */
 const n = (v: { toString(): string } | null) => (v === null ? null : Number(v));
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -46,7 +40,6 @@ async function main() {
   pastikan(sidikMutasi("A", b0) === sidikMutasi("A", { ...b0, keterangan: b0.keterangan.toUpperCase() }) && sidikMutasi("A", b0) !== sidikMutasi("B", b0), "sidik stabil per akun (huruf besar/kecil diabaikan)");
 
   console.log("=== 2. Impor ke akun bank + dedupe ===");
-  // bersihkan sisa uji sebelumnya yang gagal di tengah jalan
   const sisaAkun = await db.akun.findUnique({ where: { kode: "REK-BANK" } });
   if (sisaAkun) {
     await db.mutasiBank.deleteMany({ where: { akunId: sisaAkun.id } });
@@ -59,7 +52,6 @@ async function main() {
   const bank = await db.akun.create({ data: { kode: "REK-BANK", nama: "Bank Uji Rekonsiliasi", jenis: "ASET", kasBank: true } });
   const modal = await db.akun.findFirstOrThrow({ where: { jenis: "MODAL", kelompok: false } });
   const bebanAdmin = await db.akun.findFirstOrThrow({ where: { jenis: "BEBAN", kelompok: false } });
-  // tanggal contoh digeser ke 10/8/6 hari lalu supaya selisih dengan buku (hari ini) selalu di dalam toleransi 31 hari
   const hariLalu = (h: number) => { const t = new Date(Date.now() - h * 86400000); return `${String(t.getDate()).padStart(2, "0")}/${String(t.getMonth() + 1).padStart(2, "0")}/${t.getFullYear()}`; };
   const contoh = CONTOH_CSV.replace("01/09/2026", hariLalu(10)).replace("03/09/2026", hariLalu(8)).replace("05/09/2026", hariLalu(6));
   await harusDitolak("impor ke akun bukan kas/bank", () => imporMutasi(formulir({ akunId: modal.id, namaBerkas: "x.csv", isi: contoh })), "kas/bank");
@@ -70,7 +62,6 @@ async function main() {
   pastikan((await db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, jenis: "Rekonsiliasi", aksi: "IMPOR" } })) === 2, "impor tercatat di log aktivitas");
 
   console.log("=== 3. Pencocokan otomatis, manual, lepas ===");
-  // buku: kas masuk 1.000.000 tgl hari ini (mutasi 10 hari lalu) → toleransi 0 tidak cocok, toleransi 31 cocok
   await jalankan("KM 1.000.000 (DP klien) ke bank uji", () => buatKasMasuk(formulir({ akunKasId: bank.id, akunLawanId: modal.id, jumlah: 1000000, keterangan: "uji rekonsiliasi dp" })));
   await jalankan("KK 6.500 admin bank", () => buatKasKeluar(formulir({ akunKasId: bank.id, akunLawanId: bebanAdmin.id, jumlah: 6500, keterangan: "uji rekonsiliasi admin" })));
   await jalankan("cocokkan otomatis toleransi 0 hari", () => cocokkanOtomatis(formulir({ akunId: bank.id, toleransiHari: 0 })));

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka dan aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, jumlahkan } from "../src/lib/uang";
@@ -12,23 +11,12 @@ import { bukaKembaliTahun, tutupTahun } from "../src/lib/aksi/tutupBuku";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji tutup buku serentak per perusahaan (P12, D1 §4.3, K4, §9.1 kasus 29 dan 30). Jurnal tahun lalu dibuat langsung
- * di utama dan tiga perusahaan uji: satu laba, satu rugi, satu laba nol dengan saldo. tutupTahun membuat satu JU-TUTUP
- * per perusahaan bersaldo (seimbang, milik perusahaan itu) dan satu baris TutupBukuPerusahaan per jurnal; perusahaan
- * tanpa saldo tidak mendapat jurnal; tahun tertutup menolak jurnal semua perusahaan; Laba Ditahan milik perusahaan
- * lain ditolak dengan pesan yang menyebut perusahaannya; bukaKembaliTahun menghapus semua jurnal penutup, termasuk
- * tutup buku lama tanpa rincian. Data uji berkode UJITB dihapus di awal dan di akhir; periksaSinkron(db) seimbang.
- */
-
 const KODE = "UJITB";
-/** Tahun tanpa data untuk menguji tutup buku lama (sebelum multi perusahaan) yang tidak punya baris rincian. */
 const TAHUN_LAMA = 2002;
 const tahunLalu = new Date().getFullYear() - 1;
 const sama = (a: { toString(): string } | null | undefined, b: { toString(): string } | number) => D(a?.toString() ?? 0).equals(D(b.toString()));
 const awalUji = new Date();
 
-/** Menjalankan fn dengan UJI_PERAN sementara. */
 async function sebagaiPeran<T>(peran: string, fn: () => Promise<T>): Promise<T> {
   const lama = process.env.UJI_PERAN;
   process.env.UJI_PERAN = peran;
@@ -48,7 +36,6 @@ async function hapusJurnalLangsung(jurnalIds: string[]) {
 
 async function bersihkanData() {
   const pt = (await db.perusahaan.findMany({ where: { kode: { startsWith: KODE } }, select: { id: true } })).map((p) => p.id);
-  // sisa uji yang gagal di tengah: tahun lalu yang ditutup bersama perusahaan uji dibuka lewat aksinya
   for (const t of await db.tutupBuku.findMany({ where: { OR: [{ tahun: TAHUN_LAMA }, { rincianPerusahaan: { some: { perusahaanId: { in: pt } } } }] }, select: { tahun: true } })) {
     await jalankan(`buka sisa tutup buku ${t.tahun}`, () => bukaKembaliTahun(formulir({ tahun: t.tahun })));
   }
@@ -100,7 +87,6 @@ async function main() {
         baris: { create: [{ akunId: debit, debit: nilai, kredit: 0 }, { akunId: kredit, debit: 0, kredit: nilai }] },
       },
     });
-  // D1 §9.1 kasus 29: U Dr Kas / Cr Pendapatan 1.000, utama 400
   const jurnalLamaU1 = await jurnalLama(u1.id, "03-10", kas1.id, pend.id, 1000);
   await jurnalLama(PERUSAHAAN_UTAMA, "03-11", kasUt.id, pend.id, 400);
   await jurnalLama(u2.id, "04-01", kas2.id, pend.id, 300);
@@ -133,7 +119,6 @@ async function main() {
 
   console.log("=== 3. Hak dan Laba Ditahan milik perusahaan lain ===");
   await sebagaiPeran("KASIR", () => harusDitolak("KASIR menutup tahun", () => tutupTahun(formulir({ tahun: tahunLalu })), "tidak punya hak"));
-  // Laba Ditahan milik utama: utama lolos, perusahaan uji pertama yang bersaldo ditolak dan seluruh tutup buku batal
   const ldUtama = await akunBaru("LD-UT", "Laba Ditahan Uji Utama", "MODAL", PERUSAHAAN_UTAMA);
   await db.pemetaanAkun.update({ where: { id: "default" }, data: { labaDitahanId: ldUtama.id } });
   try {
@@ -165,7 +150,6 @@ async function main() {
   pastikan(!!jUtama.keterangan?.startsWith(`Jurnal penutup tahun buku ${tahunLalu} (laba bersih `) && sama(rincian.get(PERUSAHAAN_UTAMA)!.labaBersih, utamaAwal.labaBersih), "keterangan dan laba JU-TUTUP utama sama dengan sebelum multi perusahaan");
   const log = await db.logAktivitas.findFirst({ where: { aksi: "TUTUP", nomor: `TAHUN ${tahunLalu}`, waktu: { gte: awalUji } }, orderBy: { waktu: "desc" } });
   pastikan(log?.keterangan?.endsWith(`; ${tutup.rincianPerusahaan.length} perusahaan`), `log tutup buku menyebut jumlah perusahaan: "${log?.keterangan}"`);
-  // Neraca perusahaan laba per 31 Desember: pendapatan dan beban nol, buku seimbang
   const saldo1 = await saldoAkunPeriode(db, awalTahun(tahunLalu), akhirTahun(tahunLalu), false, { perusahaanId: u1.id });
   const labaBerjalan1 = jumlahkan(saldo1.filter((a) => !a.kelompok && a.jenis === "PENDAPATAN").map((a) => a.saldo)).minus(jumlahkan(saldo1.filter((a) => !a.kelompok && a.jenis === "BEBAN").map((a) => a.saldo)));
   pastikan(labaBerjalan1.isZero() && saldo1.some((a) => a.id === labaDitahanId && sama(a.saldo, 1000)), "perusahaan laba sesudah tutup: laba berjalan 0, Laba Ditahan 1.000");
@@ -202,7 +186,6 @@ async function main() {
 
   console.log("=== 8. Kunci tahun: klik ganda dan balapan dengan jurnal baru (tinjauan P12 R3) ===");
   const jumlahPenutupTahun = () => db.jurnal.count({ where: { sumber: "PENUTUP", tanggal: { gte: awalTahun(tahunLalu), lte: akhirTahun(tahunLalu) } } });
-  // revalidatePath hanya berjalan di dalam permintaan HTTP; galat itu berarti aksi sudah selesai (pola jalankan di bantuan.ts)
   const hasil = (p: Promise<unknown>) => p.then(() => null, (e: unknown) => ((e as Error)?.message?.includes("static generation store missing") ? null : (e as Error)));
   const [tutupA, tutupB] = await Promise.all([hasil(tutupTahun(formulir({ tahun: tahunLalu }))), hasil(tutupTahun(formulir({ tahun: tahunLalu })))]);
   const galatTutup = [tutupA, tutupB].filter((g): g is Error => g !== null);
@@ -214,8 +197,6 @@ async function main() {
   pastikan(galatBuka.length === 1 && galatBuka[0].message === `Tahun buku ${tahunLalu} tidak dalam keadaan ditutup`, `klik ganda Buka kembali: satu berhasil, satu ditolak "tidak dalam keadaan ditutup" (${galatBuka.map((g) => g.message).join(" | ")})`);
   pastikan((await db.tutupBuku.count({ where: { tahun: tahunLalu } })) === 0 && (await jumlahPenutupTahun()) === 0, "klik ganda Buka kembali: tahun terbuka tanpa JU-TUTUP tersisa");
 
-  // Balapan: transaksi jurnal T1 sudah lolos pastikanTahunTerbuka tetapi belum commit saat tutup buku dimulai. Tutup buku
-  // harus menunggu T1 dan ikut menolkan jurnalnya. Jurnal T2 yang datang saat tutup buku menunggu harus ditolak sesudahnya.
   const tungguPenunggu = async (n: number) => {
     for (let i = 0; i < 200; i++) {
       const [{ jumlah }] = await db.$queryRaw<{ jumlah: number }[]>`SELECT count(*)::int AS jumlah FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND objid = ${tahunLalu}::int::oid AND objsubid = 2`;
@@ -252,7 +233,6 @@ async function main() {
   await jalankan(`buka kembali ${tahunLalu} sesudah uji balapan`, () => bukaKembaliTahun(formulir({ tahun: tahunLalu })));
 
   console.log("=== 8b. Batas tunggu kunci tahun dan kunci global tutup buku (tinjauan P14 R1, R2) ===");
-  // Pemegang kunci eksklusif tiruan: transaksi yang memegang kunci tutup buku tahun `tahun` sampai dilepas
   const pegangEksklusif = async (tahun: number) => {
     let lepas!: () => void;
     const gerbang = new Promise<void>((r) => (lepas = r));
@@ -274,7 +254,6 @@ async function main() {
   pastikan(gTunggu?.message === `Tutup buku tahun ${tahunLalu} sedang berjalan. Coba lagi sebentar lagi.`, `pencatat jurnal yang menunggu tutup buku lebih dari 3 detik mendapat pesan ramah (${gTunggu?.message ?? "lolos"})`);
   pastikan(lama >= 2_500 && lama < 5_000, `batas tunggu kunci sekitar 3 detik, di bawah batas transaksi Prisma 5 detik (${lama} ms)`);
   pastikan((await hasil(db.$transaction((tx) => pastikanTahunTerbuka(tx, new Date(`${tahunLalu}-09-03T10:00:00`))))) === null, "sesudah kunci dilepas, pencatat jurnal lolos tanpa menunggu");
-  // menunggu sebentar lalu dapat: lock_timeout kembali ke bawaan untuk sisa transaksi pencatat
   const pemegangSingkat = await pegangEksklusif(tahunLalu);
   const batasSesudah = db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, new Date(`${tahunLalu}-09-03T10:00:00`));
@@ -285,7 +264,6 @@ async function main() {
   await pemegangSingkat.lepas();
   const batas = await batasSesudah;
   pastikan(batas === "0", `pencatat yang menunggu kurang dari 3 detik lolos dan lock_timeout transaksinya kembali ke bawaan (${batas})`);
-  // R2: tutup atau buka tahun lain menunggu kunci global 0, jadi nomor JU-TUTUP tidak bentrok
   const pemegangLain = await pegangEksklusif(tahunLalu - 1);
   let tahunLainSelesai = false;
   const tahunLain = db.$transaction(async (tx) => { await kunciTahunBuku(tx, tahunLalu, true); tahunLainSelesai = true; }, { timeout: 30_000 });

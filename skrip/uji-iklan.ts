@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { HAK_BAWAAN, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
@@ -25,13 +24,6 @@ import {
 import { buangBerkas } from "../src/lib/aksi/berkas";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji pustaka dan aksi Perencana Iklan Meta (P41, D6 §9.4 I1 sampai I9, pola D6 §9.1), ditambah pemeriksaan konsistensi
- * kreatif iklan terhadap perusahaan kampanye (KONTRAK-TAMBAHAN P41). Data uji berawalan "UJI-D6" (kampanye, proyek),
- * pengguna sementara uji-d6-*, akun seed owner dan admin. Berkas uji PNG 8 byte lewat simpanBerkas. Tanpa jurnal,
- * tanpa notifikasi, tanpa baris HakAksesPeran.
- */
 
 const AWALAN = "UJI-D6";
 const PENGGUNA_UJI: [string, PeranPengguna][] = [
@@ -116,7 +108,6 @@ async function main() {
     pastikan(totalMetrik([m1, m2], ["PROSPEK", "TRAFFIC"]).cpr === null, "total lintas tujuan: CPR null");
     pastikan(urlTujuanSah("https://dpro.id/promo") && urlTujuanSah("http://x.id") && !urlTujuanSah("javascript:alert(1)") && !urlTujuanSah("ftp://x.id") && !urlTujuanSah("dpro.id"), "urlTujuanSah hanya http dan https");
 
-    // perbaikan tinjauan P41 R8: aturanHasil dan dasarHasil dari satu peta; INTERAKSI tanpa hitungan otomatis
     const dasarUji = { jangkauan: 1, klik: 2, leads: 3, konversi: 4 };
     pastikan(aturanHasil("INTERAKSI") === null && dasarHasil(dasarUji, "INTERAKSI") === 0, "R8: INTERAKSI tanpa aturan hasil otomatis, dasar 0");
     pastikan((["PROSPEK", "PENJUALAN", "PROMOSI_APLIKASI", "TRAFFIC", "KESADARAN"] as const).every((t) => dasarHasil(dasarUji, t) === dasarUji[aturanHasil(t) as keyof typeof dasarUji]), "R8: aturanHasil sejalan dengan dasarHasil untuk semua tujuan lain");
@@ -204,7 +195,6 @@ async function main() {
     pastikan(tk.ctr.equals("2.11") && tk.cpc.equals("982.46") && tk.cpm.equals("20740.74") && sama(tk.cpr, "51376.15") && tk.roas.equals("3.84") && tk.belanja.equals("5600000") && tk.jangkauan === 175000, "total kampanyeLengkap sama dengan I1");
     pastikan(lengkap!.laporan[1].turunan.ctr.equals("2.00") && !lengkap!.laporan[1].manual.ctr && lengkap!.laporan[1].dicatatOlehNama === iklanP.nama, "turunan per baris dan penanda manual");
     pastikan(lengkap!.setIklan.length === 2 && lengkap!.setIklan[0].id === setA.id && lengkap!.iklan.length === 1 && lengkap!.iklan[0].berkasKreatif?.namaBerkas === "uji-d6-kreatif.png" && lengkap!.iklan[0].setIklan.id === setB.id, "kampanyeLengkap memuat set iklan urut dibuat dan iklan dengan nama kreatif");
-    // perbaikan tinjauan P41 R4: nama kreatif hanya bila berkasnya terlihat bagi pembaca, tugas desain hanya bagi tugas-desain.lihat
     const tanpaLihatBerkas: PenggunaSesi = { ...sesi(ownerP), hak: HAK_BAWAAN.PEMILIK.filter((h) => !h.startsWith("kampanye.") && !h.startsWith("tugas-desain.")) };
     const lengkapTerbatas = (await kampanyeLengkap(db, k1.id, tanpaLihatBerkas))!;
     pastikan(lengkapTerbatas.iklan[0].berkasKreatif === null && lengkapTerbatas.iklan[0].kreatifTersembunyi && !lengkap!.iklan[0].kreatifTersembunyi && lengkapTerbatas.tugasDesain.length === 0, "R4: kreatif yang tidak terlihat tidak dikirim, tugas desain kosong tanpa hak");

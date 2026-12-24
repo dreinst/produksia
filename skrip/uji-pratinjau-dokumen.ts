@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { tujuanOtomatis, PERINGATAN_REKENING_KOSONG } from "../src/lib/tujuanDokumen";
@@ -12,21 +11,6 @@ import { GET as cetakGet } from "../src/app/cetak/[jenis]/[id]/route";
 import nextConfig from "../next.config";
 import { pastikan } from "./bantuan";
 
-/*
- * Uji pratinjau dan cetak dokumen penjualan (permintaan user Desember 2026):
- *  1. tujuanOtomatis: Kepada = nama event (mode event) atau pelanggan, U.p. = kontak atau pelanggan, tanpa nama ganda.
- *  2. Data cetak lima jenis: Kepada dan U.p. otomatis walau kolom kepada, kepadaUp, infoBank lama berisi catatan
- *     revisi; infoBank selalu null; nama pelanggan terbawa untuk nama berkas.
- *  3. PDF: rekening perusahaan tercetak; bila rekening perusahaan (dan kop) kosong, peringatan tercetak dan nomor
- *     rekening lama tidak muncul (dijalankan di transaksi yang dibatalkan).
- *  4. Rute: pratinjau ?ttd=0 tidak mencatat log CETAK, ?unduh=1 mencatat satu log dan menjawab attachment dengan nama
- *     berkas berisi nomor dan nama pelanggan.
- *  5. Header: rute /cetak/{jenis}/{id} SAMEORIGIN dan frame-ancestors 'self'; halaman lain dan /cetak/contoh tetap
- *     DENY dan 'none' (konfigurasi next.config, plus HTTP sungguhan bila UJI_ALAMAT diisi, mis. http://localhost:3494).
- *  6. Notifikasi "Persetujuan diminta" faktur menuju halaman faktur bagi pemegang faktur.lihat (transaksi dibatalkan).
- * Data asli diubah hanya di dalam transaksi yang dibatalkan; log uji dihapus di akhir.
- */
-
 const ASAL = "http://localhost";
 const BATAL = "batalkan-transaksi-uji";
 const teksSemua = (r: Perekam) => r.teks.map((t) => t.teks).join("\n");
@@ -34,7 +18,6 @@ const teksSemua = (r: Perekam) => r.teks.map((t) => t.teks).join("\n");
 async function main() {
   const mulai = new Date();
 
-  // 1. aturan murni
   pastikan(tujuanOtomatis({ mode: "EVENT", namaEvent: "Gala Dinner" }, { nama: "PT A", namaKontak: "Budi" }).kepada === "Gala Dinner", "mode event: Kepada = nama event");
   pastikan(tujuanOtomatis({ mode: "EVENT", namaEvent: "Gala Dinner" }, { nama: "PT A", namaKontak: "Budi" }).up === "Budi", "mode event: U.p. = kontak pelanggan");
   pastikan(tujuanOtomatis({ mode: "EVENT", namaEvent: "Gala Dinner" }, { nama: "PT A", namaKontak: null }).up === "PT A", "mode event tanpa kontak: U.p. = nama pelanggan");
@@ -42,7 +25,6 @@ async function main() {
   pastikan(tujuanOtomatis({ mode: "STANDAR", namaEvent: "Gala Dinner" }, { nama: "PT A", namaKontak: "Budi" }).kepada === "PT A", "mode standar: Kepada = pelanggan walau nama event terisi");
   pastikan(tujuanOtomatis({ mode: "STANDAR", namaEvent: null }, { nama: "PT A", namaKontak: null }).up === null, "mode standar tanpa kontak: U.p. kosong (tidak mengulang nama)");
 
-  // 2 dan 3. data cetak dan PDF lima jenis dokumen nyata
   const fj = await db.fakturPenjualan.findFirst({ where: { mode: "EVENT", namaEvent: { not: null } }, orderBy: { nomor: "asc" }, include: { pelanggan: true } });
   pastikan(fj, "ada faktur mode event di basis data uji");
   const dok: { jenis: JenisCetakPenjualan; id: string | undefined }[] = [
@@ -60,7 +42,6 @@ async function main() {
       console.log(`[lewat] tidak ada dokumen ${jenis}`);
       continue;
     }
-    // catatan revisi Admin yang dulu diketik di kolom manual tidak boleh tercetak lagi
     await db
       .$transaction(async (tx) => {
         if (jenis === "faktur") await tx.fakturPenjualan.update({ where: { id }, data: { kepada: "harusnya ikut atas aja", kepadaUp: "UP LAMA", infoBank: "dihapus aja" } });
@@ -81,7 +62,6 @@ async function main() {
         const tampilRekening = !!perusahaan.nomorRekening && teks.includes(perusahaan.nomorRekening);
         console.log(`[info] ${jenis}: tata letak ${tampilRekening ? "mencetak" : "tidak memuat"} blok rekening`);
 
-        // rekening perusahaan dan semua kopnya dikosongkan: peringatan menggantikan rekening
         await tx.perusahaan.update({ where: { id: data.perusahaanId }, data: { nomorRekening: null } });
         await tx.kopSurat.updateMany({ where: { perusahaanId: data.perusahaanId }, data: { nomorRekening: null } });
         const kosong = buatPerekam();
@@ -98,7 +78,6 @@ async function main() {
       });
   }
 
-  // 4. rute: pratinjau tanpa log, unduhan dengan log dan nama berkas rapi
   const panggil = (q: string) => cetakGet(new Request(`${ASAL}/cetak/faktur/${fj.id}${q}`), { params: Promise.resolve({ jenis: "faktur", id: fj.id }) });
   const hitungLog = () => db.logAktivitas.count({ where: { aksi: "CETAK", entitasId: fj.id, waktu: { gte: mulai } } });
   const log0 = await hitungLog();
@@ -113,7 +92,6 @@ async function main() {
   const nomorTampil = fj.nomorCetak || fj.nomor;
   pastikan(decodeURIComponent(disposisi.split("filename*=UTF-8''")[1] ?? "").includes(`${nomorTampil.replace(/[\\/:*?"<>|]/g, "-")} ${fj.pelanggan.nama}`), `nama berkas memuat nomor dan nama pelanggan (${disposisi.split(";")[1]?.trim()})`);
 
-  // 5. header
   const aturan = await nextConfig.headers!();
   const nilaiHeader = (jalur: string, kunci: string) => {
     let hasil: string | undefined;
@@ -152,7 +130,6 @@ async function main() {
     }
   } else console.log("[lewat] UJI_ALAMAT kosong, header HTTP sungguhan tidak diperiksa");
 
-  // 6. notifikasi persetujuan faktur
   const admin = await db.pengguna.findFirst({ where: { peran: "ADMIN", aktif: true }, select: { id: true, nama: true, namaPengguna: true, email: true, nomorTelepon: true, peran: true, peranTambahan: true } });
   if (admin) {
     await db

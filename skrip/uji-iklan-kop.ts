@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { deflateSync } from "node:zlib";
 import { db } from "../src/lib/db";
@@ -12,23 +11,9 @@ import { buatKopSurat, hapusAsetKop } from "../src/lib/aksi/kopSurat";
 import { POST as unggahPost } from "../src/app/api/cetak/kop/[kopId]/aset/route";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji kreatif iklan dari gambar kop di slot tanda tangan dan stempel (sisa P43, tinjauan P41 R3). Pelaku yang memegang
- * pengaturan.tulis dan kampanye.buat tetapi tidak memegang tanda-tangan-cetak.buat tidak boleh menautkan gambar tanda
- * tangan atau stempel sebagai kreatif iklan, dan pembaca kampanye tanpa hak itu tidak boleh melihat nama atau isinya.
- *  1. Positif: logo dan gambar kop yang sedang terpasang boleh menjadi kreatif bagi pelaku tanpa hak tanda tangan;
- *     pemegang tanda-tangan-cetak.buat (PEMILIK) boleh menautkan tanda tangan.
- *  2. Negatif: tanda tangan dan stempel (terpasang, diganti, atau dihapus ke Sampah) ditolak
- *     dengan satu pesan yang sama; ubah iklan ke gambar itu juga ditolak; gambar kop yang sudah dibuang ditolak.
- *  3. Pembaca: iklan berkreatif tanda tangan yang ditautkan PEMILIK tampil "tersembunyi" tanpa nama bagi pembaca tanpa
- *     hak tanda tangan, dan unduh lewat /api/berkas menghasilkan 404.
- * Data uji berawalan UJI-IKK; kop, berkas, kampanye, dan log uji dibuang; baris HakAksesPeran KASIR dipulihkan.
- */
-
 const K = "UJI-IKK";
 const PESAN = "Berkas kreatif tidak ditemukan";
 
-/** PNG RGBA 8-bit buatan sendiri (pola uji-rute-cetak). */
 function png(lebar: number, tinggi: number): Uint8Array {
   const tabel = new Uint32Array(256).map((_, n) => {
     let c = n;
@@ -58,7 +43,6 @@ function png(lebar: number, tinggi: number): Uint8Array {
   return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), potong("IHDR", ihdr), potong("IDAT", deflateSync(piksel)), potong("IEND", Buffer.alloc(0))]));
 }
 
-/** POST unggah aset kop (badan multipart diserialisasi dulu supaya Content-Length terisi). */
 async function unggahAsetKop(kopId: string, jenis: string, isi: Uint8Array) {
   const fd = new FormData();
   fd.set("jenis", jenis);

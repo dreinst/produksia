@@ -5,28 +5,10 @@ import { hargaTampil, hitungResmi } from "../src/lib/persetujuanAcuan";
 import { susunTabel, type IsiContohRab } from "../src/lib/tabelRab";
 import { D } from "../src/lib/uang";
 
-/*
- * Uji tebak balik: seberapa sering Admin bisa menebak margin dari harga resmi yang ia terima. Bukan uji lolos atau gagal,
- * hasilnya angka untuk dibaca manusia, jadi namanya tidak berawalan uji-. Berkas acuan (harga asli) ada di luar repo:
- *
- *   npx tsx skrip/tebak-balik-acuan.ts --acuan=<folder> [--rab=<folder RAB contoh>]
- *
- * Dengan --rab yang diuji adalah rancangan berbentuk tabel: tiap RAB contoh ber-NET menjadi satu bahan, semua barangnya
- * disimpan apa adanya. Serangan 4 tidak berlaku untuk barang contoh karena skala dan qty tidak mengubah harga satuannya.
- *
- * Penyerang hanya menerima keluaran hargaTampil, dengan semua kebutuhan dicentang (Admin memang bisa melakukannya).
- *  1. Kelipatan Rp500: margin yang membuat paling banyak harga kembali menjadi kelipatan Rp500 (audit S4).
- *  2. Tahu pembulatan: tiap harga berarti NET ada di satu interval. Versi hitung = interval yang memuat NET bulat
- *     terbanyak; versi peluang = kemungkinan terbesar menurut kebiasaan harga bulat.
- *  3. Ganti grade: harga bulat sebelum dan sesudah grade diganti, dicari pasangan margin yang cocok dengan semua butir.
- *  4. Pancing skala: peserta dan titik diubah berulang untuk mencari titik loncat pembulatan, yang memberi harga persis
- *     per satuan bagi butir yang mengikuti skala. Admin memang boleh mengubah skala selama rancangan masih draf.
- */
 const folder = process.argv.find((a) => a.startsWith("--acuan="))?.slice(8);
 if (!folder) throw new Error("Isi --acuan=<folder>");
 const ACUAN = readdirSync(folder).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(folder, f), "utf8")) as IsiAcuan).filter((a) => Array.isArray(a?.kebutuhan));
 const folderRab = process.argv.find((a) => a.startsWith("--rab="))?.slice(6);
-/** Bentuk tabel: harga satuan per barang, sudah tanpa barang yang belum ber-NET. */
 const TABEL = folderRab
   ? readdirSync(folderRab).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(folderRab, f), "utf8"))).map((o) => ({
       nama: o.kunci as string,
@@ -37,13 +19,11 @@ const DASAR: DasarHarga[] = ["terendah", "median", "tertinggi"];
 const MARGIN = [5, 10, 15, 20, 17.5, 22.35];
 const EMPAT = [5, 10, 15, 20];
 const SKALA: Skala = { peserta: 1500, hari: 2, titik: 30 };
-/** Semua margin yang mungkin menurut penyerang tanpa daftar grade: 0,01 sampai 59,99. */
 const GRID = Array.from({ length: 5999 }, (_, i) => (i + 1) / 100);
 
 const harga = (a: IsiAcuan, dasar: DasarHarga, margin: number, skala = SKALA) =>
   Object.values(hargaTampil(hitungResmi(susunButir(a, skala).map((b) => ({ ...b, pilih: true })), dasar, margin)).satuan).filter((h): h is number => !!h);
 
-/** Batas bawah interval harga persis: harga bulat sebelumnya. */
 const sebelum = (h: number) => { if (h <= 100) return h - 1; const l = 10 ** (Math.floor(Math.log10(h)) - 1); return h === l * 10 ? h - l / 10 : h - l; };
 
 function terbaik(calon: readonly number[], skor: (m: number) => number): number {
@@ -52,7 +32,6 @@ function terbaik(calon: readonly number[], skor: (m: number) => number): number 
   return m;
 }
 const kelipatan500 = (P: number[]) => (m: number) => P.filter((p) => { const n = p * (1 - m / 100); return n >= 500 && Math.abs(n - Math.round(n / 500) * 500) < 0.5; }).length;
-/** Jumlah interval yang memuat NET satu atau dua angka penting berakhiran 0 atau 5 di posisi kedua. */
 const hitungBulat = (P: number[]) => (m: number) => P.filter((h) => { const f = 1 - m / 100, atas = h * f, bawah = sebelum(h) * f, g = 10 ** Math.floor(Math.log10(atas)) / 2; return Math.floor(atas / g + 1e-9) * g > bawah + 1e-9; }).length;
 const BOBOT: [number, number][] = [[1, 0.2], [0.5, 0.2], [0.25, 0.1], [0.1, 0.25], [0.05, 0.1], [0.01, 0.1]];
 const peluang = (P: number[]) => (m: number) => P.reduce((t, h) => {
@@ -68,7 +47,6 @@ const catat = (h: Hitung, tebakan: number, asli: number) => { h.uji++; if (Math.
 const baru = (): Hitung => ({ benar: 0, dekat: 0, uji: 0 });
 
 const pas = (A: number[], B: number[], x: number, y: number) => A.every((h, i) => {
-  // NET yang sama harus ada di kedua interval; toleransi Rp1 untuk pembulatan ke rupiah sebelum dua angka penting
   const f = 1 - x / 100, g = 1 - y / 100;
   return Math.max(sebelum(h) * f, sebelum(B[i]) * g) < Math.min(h * f, B[i] * g) + 1e-6;
 });
@@ -129,7 +107,6 @@ for (const a of ACUAN) for (const d of DASAR) for (const x of EMPAT) for (const 
   const cocok = EMPAT.flatMap((p) => EMPAT.filter((q) => q !== p && pas(A, B, p, q)).map((q) => [p, q] as const));
   sisa += cocok.length;
   if (cocok.length === 1) tunggal++;
-  // peluang benar bila menebak acak di antara pasangan yang masih cocok
   tebak += 1 / cocok.length;
   let bawah = 0, atas = Infinity;
   A.forEach((h, i) => { bawah = Math.max(bawah, sebelum(B[i]) / h); atas = Math.min(atas, B[i] / sebelum(h)); });
@@ -138,7 +115,6 @@ for (const a of ACUAN) for (const d of DASAR) for (const x of EMPAT) for (const 
 lebar.sort((p, q) => p - q);
 console.log(`\n3 ganti grade, pasangan dari 5, 10, 15, 20 (12 pasangan, peluang acak 8,3%): ${persen(tunggal, kasus)} tersisa satu pasangan, rata-rata tersisa ${(sisa / kasus).toFixed(1)} pasangan, tebakan benar rata-rata ${((100 * tebak) / kasus).toFixed(1)}%. Median lebar rasio ${lebar[lebar.length >> 1].toFixed(2)}%`);
 
-// 4. pancing skala: tiap butir yang mengikuti peserta atau titik memberi harga persis per satuan lewat titik loncatnya
 const pancing4 = baru(), pancingBebas = baru(), pancingTahu4 = baru(), pancingTahuBebas = baru();
 let tanpaBahan = 0;
 for (const a of ACUAN) for (const d of DASAR) for (const m of MARGIN) {
@@ -148,7 +124,6 @@ for (const a of ACUAN) for (const d of DASAR) for (const m of MARGIN) {
     const ujung = di(maks), setengah = di(maks / 2);
     for (const k of Object.keys(ujung)) {
       if (!ujung[k] || ujung[k] === setengah[k]) continue;
-      // cari skala terbesar yang harganya masih di bawah harga di skala terbesar
       let lo = 1, hi: number = maks;
       while (hi - lo > 1) { const t = (lo + hi) >> 1; if (di(t)[k]! < ujung[k]!) lo = t; else hi = t; }
       const batas = sebelum(ujung[k]!);
@@ -156,7 +131,6 @@ for (const a of ACUAN) for (const d of DASAR) for (const m of MARGIN) {
     }
   }
   if (persis.length === 0) { tanpaBahan++; continue; }
-  // tahuSkala: Admin juga tahu peserta dan titik acara contoh, jadi biaya paket aslinya ikut dicoba
   const skor = (tahuSkala: boolean) => (c: number) => persis.reduce((t, { u, galat, p }) => {
     const kaliSkala = [1, ...(tahuSkala ? a.proyek.map((y) => y.skala[p]).filter((n): n is number => !!n) : [])];
     let s = 0;

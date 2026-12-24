@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { kunciDiLuar, petaDiLuar } from "../src/lib/stok";
@@ -12,15 +11,6 @@ import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/per
 import { hanyaPeminjamanSendiri, peminjamanMilik, saringPeminjamanSendiri } from "../src/lib/peminjaman";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Kru dan Guest hanya mengurus peminjaman yang dicatatnya sendiri: aksi "Ajukan", "Ubah data", dan "Ajukan kembali"
- * menolak dokumen orang lain dengan pesan yang sama seperti dokumen yang tidak ada, dan saringPeminjamanSendiri
- * memberi where Prisma yang sama untuk kartu "Menunggu persetujuan" dan "Sedang di luar". Pengaju (diajukanOlehId)
- * tidak dihitung sebagai pemilik, supaya menekan "Ajukan" pada draf orang lain tidak memindahkan kepemilikannya.
- * Gudang dan peran lain mengurus semuanya.
- * Pengguna uji dibuat sungguhan (ujipsd-*) karena yang dibandingkan adalah id pengguna di dokumen.
- * Data uji berkode PSD dan dibersihkan lewat hapusDokumen di akhir (stok ikut dibalik).
- */
 const KRU_A = "ujipsd-kru-a";
 const KRU_B = "ujipsd-kru-b";
 const GUEST = "ujipsd-guest";
@@ -36,7 +26,6 @@ function denganFoto(isian: Parameters<typeof formulir>[0]): FormData {
   return fd;
 }
 
-/** Tersedia di gudang: StokBarang dikurangi yang sedang dipinjam (peminjaman tidak mengurangi StokBarang). */
 const stok = async (barangId: string, gudangId: string) =>
   Number((await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } }))?.jumlah ?? 0) - Number((await petaDiLuar(db, { gudangId, barangIds: [barangId] })).get(kunciDiLuar(barangId, gudangId)) ?? 0);
 const keadaan = async (id: string) => {
@@ -44,7 +33,6 @@ const keadaan = async (id: string) => {
   return { diajukan: Number(d.baris[0].jumlahDiajukanKembali), kembali: Number(d.baris[0].jumlahKembali), fotoKembali: d.foto.filter((f) => f.tahap === "KEMBALI").length };
 };
 
-/** Membuang sisa dari putaran yang terputus: dokumen lewat aksi (stok dibalik), lalu data induk dan pengguna. */
 async function bersihkanSisa() {
   const daftar = await db.peminjamanBarang.findMany({ where: { gudang: { kode: "WH-PSD" } }, select: { id: true } });
   for (const d of daftar) await jalankan("hapus sisa peminjaman", () => hapusDokumen("peminjamanBarang", d.id));
@@ -188,7 +176,6 @@ async function main() {
   await pinjam(KRU_A, "Pengambil A Diajukan Gudang", 3);
   const dokQ = await ambil("Pengambil A Diajukan Gudang");
   await sebagai(GUDANG, () => jalankan("Gudang menekan Ajukan pada draf Kru A", () => ajukanDokumen("peminjaman", dokQ.id)));
-  // pengajunya Gudang, jadi sesama Gudang tidak boleh menyetujui; Pemilik (pengguna skrip bawaan) yang menyetujui
   await harusDitolak("Gudang menyetujui dokumen yang diajukannya sendiri", () => sebagai(GUDANG, () => setujuiDokumen("peminjaman", dokQ.id)), "pengguna lain");
   await jalankan("Pemilik setujui dokumen yang diajukan Gudang", () => setujuiDokumen("peminjaman", dokQ.id));
   segar = await db.peminjamanBarang.findUniqueOrThrow({ where: { id: dokQ.id } });
@@ -219,7 +206,6 @@ async function main() {
   for (const d of semua) await jalankan("hapus peminjaman uji", () => hapusDokumen("peminjamanBarang", d.id));
   pastikan((await stok(barang.id, gudang.id)) === 100, "stok kembali 100 setelah semua peminjaman dihapus");
   await bersihkanSisa();
-  // hanya log buatan skrip ini: pengguna uji di atas dan pengguna skrip bawaan
   await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji }, penggunaNama: { in: NAMA_PELAKU_UJI } } });
   const s = await periksaSinkron(db);
   pastikan(s.seimbang && s.persediaan.sinkron, "sinkron setelah bersih-bersih");

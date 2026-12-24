@@ -1,7 +1,3 @@
-/*
- * Kalimat tentang arah uang. Kunci grup = topik yang boleh dijawab langsung. Grup "tidak-jelas" tidak boleh dijawab
- * langsung dan harus menawarkan topik dari kedua arah. Jangan menghapus baris supaya uji lolos.
- */
 const GRUP: Record<string, string> = {
   "dp-vendor": `
 transfer dp ke supplier

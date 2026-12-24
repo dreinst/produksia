@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -17,23 +16,6 @@ import { buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { GET as laporanGet } from "../src/app/cetak/proyek/[id]/keuangan/route";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * Uji PDF laporan keuangan proyek (P38, D5 §6.4, §6.5, §9.1 B20):
- *  1. Data laporan sama dengan ringkasan halaman; B20: tanpa bagi-hasil.lihat bagian bagi hasil, pembayaran ke mitra,
- *     dan baris bagi laba tidak ada (jumlahnya hanya di keterangan), dengan hak itu ada; dokumen pendapatan disaring hak
- *     lihat per jenis.
- *  2. PDF diawali %PDF dan diakhiri %%EOF, isi teks lewat Perekam (judul bagian, angka, kaki halaman, penanda terpotong).
- *  3. Nama berkas.
- *  4. Rute GET /cetak/proyek/[id]/keuangan: PEMILIK 200 inline tanpa log, unduh attachment dengan satu log CETAK,
- *     KASIR dan GUDANG 403, proyek tidak ada 404.
- *  5. Simpan ke berkas: Berkas laporan-keuangan-proyek bertag DOKUMEN di folder KEUANGAN, isi %PDF, log UNGGAH dan
- *     CETAK; GUDANG, pengguna tanpa hak lihat, dan pengguna tanpa hak unggah ditolak; simpan kedua menjadi riwayat.
- *  5b. Versi lampiran (perbaikan tinjauan P45 T2): berkas yang disimpan PEMILIK tidak memuat bagi hasil, pembayaran ke
- *     mitra, baris bagi laba, maupun daftar dokumen pendapatan. Penanda terpotong menyebut baris tercetak (P45 R1).
- * Data uji berawalan LKP; berkas uji dihapus permanen, log dan notifikasi uji dibuang, periksaSinkron sama di awal dan
- * akhir. Tidak ada baris HakAksesPeran yang dibuat: pengguna tanpa hak tertentu dibentuk langsung sebagai PenggunaSesi.
- */
 
 const K = "LKP";
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
@@ -162,7 +144,6 @@ async function main() {
     pastikan(pdfSah(kosong.isi) && kosong.teks.includes("Belum ada penawaran, pesanan, atau faktur untuk proyek ini.") && kosong.teks.includes("Belum ada biaya yang dijurnal.") && kosong.teks.includes("Belum ada mitra untuk proyek ini."), "proyek kosong: PDF sah dengan teks kosong tiap bagian");
     const panjang = { ...penuh, biaya: { ...penuh.biaya, terpotong: true, batas: 500, baris: Array.from({ length: 120 }, (_, i) => ({ ...penuh.biaya.baris[0], uraian: `Baris uji ${i + 1}` })) } };
     const p3 = await teksPdf(panjang);
-    // perbaikan tinjauan P45 R1: penanda dan baris total menyebut jumlah baris yang benar-benar tercetak (120), bukan batas
     pastikan(pdfSah(p3.isi) && p3.halaman >= 3 && p3.teks.includes("Menampilkan 120 baris biaya terbaru") && p3.teks.includes("Total (120 baris terbaru)") && !p3.teks.includes("500 baris") && p3.teks.includes(`Halaman 1 dari ${p3.halaman}`), `biaya terpotong: penanda menyebut baris yang tercetak, tabel berlanjut ke ${p3.halaman} halaman`);
 
     console.log("=== 3. Nama berkas ===");
@@ -207,7 +188,6 @@ async function main() {
     pastikan(b2.id !== b1.id && (await db.berkas.count({ where: { jenisEntitas: "laporan-keuangan-proyek", entitasId: prj.id, dihapusPada: null } })) === 2, "simpan kedua menjadi berkas kedua (riwayat)");
 
     console.log("=== 5b. Versi lampiran (perbaikan tinjauan P45 T2) ===");
-    // berkas tersimpan dibaca setiap pemegang anggaran-proyek.lihat, jadi isinya versi hak minimum apa pun hak penyimpannya
     const lampiran = (await dataLaporanKeuanganLampiran(db, prj.id, pemilik))!;
     pastikan(lampiran.versiLampiran && !penuh.versiLampiran && lampiran.bagiHasil === null && lampiran.pembayaranMitra.length === 0 && lampiran.pendapatan.length === 0, "versi lampiran PEMILIK: tanpa bagi hasil, tanpa pembayaran ke mitra, tanpa daftar dokumen pendapatan");
     pastikan(!JSON.stringify(lampiran.biaya.baris).includes("Bagi laba") && lampiran.biaya.bagiLabaTersembunyi?.equals(500_000) === true && JSON.stringify(lampiran.ringkasan) === JSON.stringify(penuh.ringkasan) && lampiran.dibuatOleh === pemilik.nama, "versi lampiran: baris bagi laba menjadi keterangan, ringkasan sama, nama pembuat tetap penyimpan");

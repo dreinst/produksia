@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -12,11 +11,6 @@ import { labaRugiKas } from "../src/lib/basisKas";
 import { jalankan, formulir, pastikan, harusDitolak, buangPenggajianUji } from "./bantuan";
 import { tanggalIso } from "../src/lib/waktu";
 
-/*
- * Siklus SDM/Penggajian: proses gaji satu periode untuk beberapa karyawan (gaji pokok, tunjangan,
- * potongan), jurnal Dr Beban Gaji Pokok + Tunjangan / Cr Hutang Potongan / Cr Kas-Bank, dan terhubung
- * otomatis ke Laba Rugi (akrual & kas), Arus Kas, dan periksaSinkron tanpa kode tambahan di laporan itu.
- */
 const n = (v: { toString(): string }) => Number(v);
 const dekat = (a: number, b: number) => Math.abs(a - b) < 0.01;
 async function saldo(akunId: string) {
@@ -38,12 +32,12 @@ async function main() {
     db.akun.findFirstOrThrow({ where: { kasBank: true, kelompok: false }, orderBy: { kode: "asc" } }),
     db.departemen.create({ data: { nama: `Dept Uji ${tag}` } }),
   ]);
-  const upahHarian = await db.akun.findUniqueOrThrow({ where: { kode: "5-2200" } }); // Upah Harian
+  const upahHarian = await db.akun.findUniqueOrThrow({ where: { kode: "5-2200" } });
   const andi = await db.karyawan.create({ data: { kode: `KRY-UJI-A-${tag}`, nama: "Andi Uji", departemenId: dept.id, jabatan: "Kru Event", status: "AKTIF", gajiPokok: 4000000, tunjangan: 500000 } });
   const budi = await db.karyawan.create({ data: { kode: `KRY-UJI-B-${tag}`, nama: "Budi Uji", departemenId: dept.id, jabatan: "Kru Lepas", status: "AKTIF", gajiPokok: 300000, tunjangan: 0, akunBebanId: upahHarian.id } });
   const nonaktif = await db.karyawan.create({ data: { kode: `KRY-UJI-C-${tag}`, nama: "Cinta Nonaktif", status: "NONAKTIF", gajiPokok: 1000000 } });
 
-  const periodeUji = `2019-0${(tag % 8) + 1}`.slice(0, 7); // periode lampau unik & tidak dipakai suite lain
+  const periodeUji = `2019-0${(tag % 8) + 1}`.slice(0, 7);
   let penggajianId: string | null = null;
   let penggajianUlangId: string | null = null;
   try {
@@ -110,9 +104,6 @@ async function main() {
     pastikan(lr.bebanLain.some((b) => b.kode === "5-2100") || lr.bebanLain.some((b) => b.kode === "5-2000"), "Beban Gaji & Honor muncul di Laba Rugi (akrual)");
     const arus = await hitungArusKas(db, periodeLaporan);
     pastikan(arus.operasi.some((b) => b.kode === "5-2100" || b.kode === "5-2200" || b.kode === "5-2500"), "beban gaji muncul sebagai arus kas operasi keluar");
-    // periode 2019 dipakai khusus uji ini (kode unik per run), jadi kasReport bulan itu murni dari jurnal penggajian ini:
-    // Cr Kas 4.650.000 dipecah per akun lawan → Dr Beban (gross 4.800.000, "pengeluaran") dan Cr Hutang Potongan
-    // (150.000, belum jadi kas keluar bulan ini → "penerimaan lain"); bersih -4.650.000, sama dengan kas yang keluar.
     const kasReport = await labaRugiKas(db, periodeLaporan);
     const pengeluaranGaji = kasReport.pengeluaran.filter((b) => ["5-2100", "5-2200", "5-2500"].includes(b.kode)).reduce((s, b) => s + n(b.jumlah), 0);
     const penerimaanHutangPotongan = kasReport.penerimaanLain.filter((b) => b.kode === "2-1310").reduce((s, b) => s + n(b.jumlah), 0);

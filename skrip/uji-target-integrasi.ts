@@ -19,14 +19,12 @@ async function main(){
   const jurnal=await db.jurnal.create({data:{nomor:kode,tanggal:new Date("2199-01-31T18:00:00Z"),perusahaanId:perusahaan.id,baris:{create:[{akunId:akun.id,kredit:"100.25",proyekId:proyek.id},{akunId:kas.id,debit:"100.25",proyekId:proyek.id}]}}});
   const lama: string[]=[];
   try {
-    // Januari 2199: riwayatnya Oktober sampai Desember 2198, bukan nol
     for(const [i,nilai] of [[10,"10"],[11,"20"],[12,"60"]] as const){
       const j=await db.jurnal.create({data:{nomor:`${kode}-${i}`,tanggal:new Date(`2198-${i}-15T05:00:00Z`),perusahaanId:perusahaan.id,baris:{create:[{akunId:akun.id,kredit:nilai,proyekId:proyek.id},{akunId:kas.id,debit:nilai,proyekId:proyek.id}]}}});lama.push(j.id);
     }
     const januari=await muatTargetKeuangan(perusahaan.id,2199,"PROYEK",new Date("2199-01-15T12:00:00Z"));
     assert.equal(januari.proyeksi.bulan.length,6,"forecast Januari memakai riwayat tahun lalu");
     assert.equal(januari.proyeksi.rata.toString(),"30");
-    // Biaya tercatat melewati anggaran: potensi ikut turun
     const kategori=await db.kategoriAnggaran.upsert({where:{namaKunci:"uji target"},update:{},create:{nama:"Uji target",namaKunci:"uji target"}});
     await db.proyek.update({where:{id:proyek.id},data:{nilaiKontrak:1000}});
     await db.barisAnggaranProyek.create({data:{proyekId:proyek.id,kategoriId:kategori.id,deskripsi:"Uji",rencana:800}});

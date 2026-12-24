@@ -3,20 +3,9 @@ import { KERTAS, KanvasCetak, buatPerekam, type BarisTeksCetak, type OpsiTeks, t
 import { gambarTabel } from "../src/lib/cetak/mesin/tabel";
 import { pastikan } from "./bantuan";
 
-/*
- * Uji ukuran huruf per segmen di KanvasCetak dan sel tabel (sisa P30). Tanpa basis data.
- *  1. Positif: segmen berukuran lebih kecil diukur dan digambar dengan ukurannya sendiri (lebar lebih sempit, operator
- *     Tf di PDF), sejajar pada garis dasar yang sama, tinggi baris tetap dari ukuran dasar, dan tercatat di perekam.
- *  2. Tidak berubah: teks tanpa ukuran segmen, atau berukuran sama dengan ukuran dasar, menghasilkan PDF, perekam, dan
- *     ukuran yang sama persis dengan sebelumnya (tanpa kunci `potongan` di perekam).
- *  3. Sel tabel: segmen kecil di sel Segmen[] dan sel berbutir, kata yang dipotong per huruf, ukuran tidak sah jatuh
- *     ke ukuran dasar, baris tabel tidak lebih tinggi karena segmen kecil.
- */
-
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 const dekat = (a: number, b: number, t = 0.01) => Math.abs(a - b) <= t;
 
-/** Isi aliran halaman PDF (yang bisa di-inflate), tanpa tanggal pembuatan. */
 function isiAliran(b: Uint8Array): string {
   const teks = latin1(b);
   const hasil: string[] = [];
@@ -26,14 +15,12 @@ function isiAliran(b: Uint8Array): string {
     try {
       hasil.push(inflateSync(Buffer.from(b.subarray(awal, akhir))).toString("latin1"));
     } catch {
-      // gambar atau aliran tanpa kompresi
     }
   }
   return hasil.join("\n");
 }
 const tanpaTanggal = (b: Uint8Array) => latin1(b).replace(/\/(CreationDate|ModDate) \([^)]*\)/g, "").replace(/\/ID \[[^\]]*\]/g, "");
 
-/** Pasangan (ukuran Tf, y garis dasar dari Tm) per potongan teks (operator TJ) di aliran konten, berurutan; potongan beruntun berukuran sama digabung. */
 function operasiTeks(pdf: Uint8Array): { ukuran: number; y: number }[] {
   const hasil: { ukuran: number; y: number }[] = [];
   let ukuran = 0;
@@ -65,7 +52,6 @@ async function main() {
   const wDasar = k.ukur("Nama deskripsi kecil", OPSI);
   const wCampur = k.ukur(campur, OPSI);
   const wKecil = k.ukur("deskripsi kecil", { ...OPSI, ukuran: 6 });
-  // "Nama " dengan spasi: ukur membuang spasi penutup baris, jadi hitung dari "Nama d" dikurangi "d"
   const wNama = { lebar: k.ukur("Nama d", OPSI).lebar - k.ukur("d", OPSI).lebar };
   pastikan(wCampur.lebar < wDasar.lebar && dekat(wCampur.lebar, wNama.lebar + wKecil.lebar, 0.05), `lebar campuran = lebar "Nama " 10 pt + lebar deskripsi 6 pt (${wCampur.lebar.toFixed(2)} < ${wDasar.lebar.toFixed(2)})`);
   pastikan(wCampur.tinggi === wDasar.tinggi && wCampur.jumlahBaris === 1, "tinggi baris tetap dari ukuran dasar");

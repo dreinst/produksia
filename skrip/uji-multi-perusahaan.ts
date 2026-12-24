@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Prisma } from "../src/prisma-klien/client";
@@ -17,26 +16,8 @@ import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
 import CatatanGabungan from "../src/komponen/CatatanGabungan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji multi perusahaan (P24, D1 §9.1): kasus yang butuh aksi penjualan dan transaksi antar perusahaan.
- * - Kasus 5: siklus jual di perusahaan uji UJIMP (PNW, konversi, UM, SJ, FJ, TRM, RJ): dokumen dan jurnal milik
- *   perusahaan uji, jatuh tempo dari termin perusahaan uji (30 hari), jurnal FJ bertanda proyek perusahaan uji.
- * - Kasus 18 bagian penjualan: rujukan milik perusahaan lain ditolak (gudang SJ, kas TRM, barang dan proyek PSJ).
- * - Kasus 14 sampai 17: transaksi antar perusahaan TAGIH dan LUNAS (dua jurnal seimbang, masing-masing di bukunya),
- *   penolakan, hapus membalik kedua jurnal; hak KASIR (kasus 32).
- * - Kontrak P24 (tinjauan P11 butir 6): cabang akunAntarPerusahaan tanpa pemetaan dan tanpa akun standar (null, saldo
- *   nol) di transaksi yang dibatalkan, dan pesan aksi yang menunjuk "Terapkan ke sistem".
- * - CatatanGabungan memuat saldo sesudah transaksi uji dan kembali ke awal sesudah dibersihkan.
- * - Kasus 24 sampai 28 dengan data lengkap: neraca dan arus kas per perusahaan, gabungan = penjumlahan per akun,
- *   periksaSinkron perusahaan uji, utama tidak terpengaruh, periksaKonsistensiPerusahaan nol.
- * - Kasus 34: semua dokumen dihapus lewat hapusDokumen, master dan perusahaan uji dihapus; jumlah jurnal,
- *   periksaSinkron, dan HakAksesPeran sama dengan awal.
- * Data uji berkode UJIMP/UJIUT dan dihapus di awal dan di akhir.
- */
-
 const KODE = "UJIMP";
 const KODE_UT = "UJIUT";
-/** Kode sementara akun standar antar perusahaan saat menguji cabang "akun belum ada" (dipulihkan di finally dan bersihkan). */
 const GANTI_KODE: [string, string][] = [
   ["1-1750", `${KODE}-X1750`],
   ["2-1550", `${KODE}-X1550`],
@@ -44,7 +25,6 @@ const GANTI_KODE: [string, string][] = [
 const awalUji = new Date();
 const nomorLog: string[] = [];
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN (dan opsional UJI_PERAN) sementara; "semua" = gabungan. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -59,7 +39,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
 }
 
 class Batal extends Error {}
-/** Menjalankan fn di dalam transaksi lalu membatalkannya; mengembalikan hasil fn. */
 async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   let hasil: T | undefined;
   try {
@@ -81,7 +60,6 @@ async function hapus(jenis: JenisDokumen, id: string, label: string) {
   await jalankan(`hapus ${label}`, () => hapusDokumen(jenis, id));
 }
 
-/** Membersihkan sisa data uji (juga sisa putaran yang terhenti), selalu lewat hapusDokumen untuk dokumen berjurnal. */
 async function bersihkan() {
   for (const [asli, sementara] of GANTI_KODE) {
     if (await db.akun.findUnique({ where: { kode: sementara } })) await db.akun.update({ where: { kode: sementara }, data: { kode: asli } });
@@ -90,7 +68,6 @@ async function bersihkan() {
   const akunUji = (await db.akun.findMany({ where: { kode: { in: [`${KODE}-KAS`, `${KODE_UT}-KAS`] } }, select: { id: true } })).map((a) => a.id);
   const ap = await db.transaksiAntarPerusahaan.findMany({ where: { OR: [{ akunPemberiId: { in: akunUji } }, { akunPenerimaId: { in: akunUji } }, ...(pt ? [{ pemberiId: pt.id }, { penerimaId: pt.id }] : [])] }, select: { id: true, nomor: true } });
   for (const t of ap) await hapus("antarPerusahaan", t.id, `sisa ${t.nomor}`);
-  // log sisa putaran yang terhenti: CATAT lewat entitasId, HAPUS dari pembersihan ini lewat nomor
   await db.logAktivitas.deleteMany({ where: { OR: [{ entitasId: { in: ap.map((t) => t.id) } }, { aksi: "HAPUS", nomor: { in: ap.map((t) => t.nomor) }, waktu: { gte: awalUji } }] } });
   if (pt) {
     const p = pt.id;
@@ -117,7 +94,6 @@ async function bersihkan() {
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { in: [...nomorLog, KODE] } }, { modul: "antar-perusahaan" }], waktu: { gte: awalUji } } });
 }
 
-/** Enam perbandingan periksaSinkron (nilai buku besar dan dokumen). */
 const enamPerbandingan = (s: HasilSinkron) =>
   JSON.stringify([s.persediaan, s.piutang, s.hutang, s.barangBelumDitagih, s.barangTerkirim, s.uangMuka].map((x) => [x.bukuBesar.toString(), x.dokumen.toString()]));
 
@@ -129,7 +105,6 @@ async function main() {
   const sinkronUtama0 = await periksaSinkron(db, { perusahaanId: "utama" });
   const jumlahJurnal0 = await db.jurnal.count();
   const hakAwal = await db.hakAksesPeran.count();
-  // jurnal antar perusahaan bertanggal pukul 12.00 waktu lokal (pola prive), jadi saldo dihitung sampai akhir hari ini
   const akhirHari = new Date();
   akhirHari.setHours(23, 59, 59, 999);
   const saldoApAwal = await saldoAntarPerusahaan(db, akhirHari);
@@ -166,7 +141,6 @@ async function main() {
   const bpBrg = psj.baris.find((b) => b.barangId === brgU.id)!;
   const bpJsa = psj.baris.find((b) => b.barangId === jsa.id)!;
   await jalankan("UM 200.000 ke kas perusahaan uji", () => buatUangMuka(formulir({ pesananId: psj.id, akunId: kasU.id, jumlah: 200_000 })));
-  // kasus 18 (bagian penjualan): selagi pesanan masih punya sisa kirim
   await harusDitolak("SJ pesanan perusahaan uji dari gudang milik utama", () => buatPengiriman(formulir({ pesananId: psj.id, gudangId: gudangUt.id, baris: [{ barisPesananId: bpBrg.id, barangId: brgU.id, jumlah: 1 }] })), `Gudang WH-${KODE_UT}`);
   await jalankan("SJ semua baris dari gudang perusahaan uji", () =>
     buatPengiriman(formulir({ pesananId: psj.id, gudangId: gudangU.id, baris: [{ barisPesananId: bpBrg.id, barangId: brgU.id, jumlah: 10 }, { barisPesananId: bpJsa.id, barangId: jsa.id, jumlah: 1 }] })),
@@ -214,7 +188,6 @@ async function main() {
       "saldoAntarPerusahaan tanpa akun: semua nol, tanpa nama akun dan tanpa masalah",
     );
     pastikan((await db.akun.count({ where: { kode: { in: ["1-1750", "2-1550"] } } })) === 2, "transaksi dibatalkan: kode akun standar tetap");
-    // aksi memakai db, jadi kode diganti sementara di luar transaksi lalu dipulihkan di finally (dan di bersihkan)
     try {
       for (const [asli, sementara] of GANTI_KODE) await db.akun.update({ where: { kode: asli }, data: { kode: sementara } });
       await harusDitolak(

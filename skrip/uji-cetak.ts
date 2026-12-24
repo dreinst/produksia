@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -38,17 +37,6 @@ import { Prisma } from "../src/prisma-klien/client";
 import { dariDataPenjualan } from "../src/lib/cetak/dariDataPenjualan";
 import { pastikan } from "./bantuan";
 
-/*
- * Uji kop, penyaji, dan tata letak HKA (P30, D3 §9.1 bagian pemilihan kop dan template, tanda tangan, stempel, tata
- * letak): pemilihan kop (?kop, kop dokumen, kop bawaan, kop pertama, polos), identitas kop menimpa perusahaan,
- * template, ukuran, tampilan event, gaya angka, judul, tanda tangan dan stempel hanya untuk bukan draf dan pemegang
- * tanda-tangan-cetak.buat (ADMIN ttd=1 bertanda tangan, KASIR tidak), stempel DRAF yang tidak bisa dimatikan, semua
- * tata letak dan ukuran menghasilkan PDF sah di bawah 1 detik, aset kop dari Berkas (isi dihapus, berkas dibuang,
- * gambar rusak, berkas kop lain jatuh ke aset bawaan repo), batas unggahan aset kop sebelum periksaGambar,
- * konsistensi kop dokumen, dan penjaga impor data contoh. Perusahaan, kop, template, dan berkas uji (awalan CTK)
- * dibuat lewat db lalu dihapus. Aset tanda tangan uji adalah gambar buatan sendiri, bukan tanda tangan asli.
- */
-
 const AWALAN = "CTK-UJI";
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 const pdfSah = (b: Uint8Array) => latin1(b.subarray(0, 5)) === "%PDF-" && latin1(b.subarray(b.length - 8)).includes("%%EOF");
@@ -56,7 +44,6 @@ const halamanPdf = (b: Uint8Array) => (latin1(b).match(/\/Type \/Page\b(?!s)/g) 
 const teksAda = (r: Perekam, cari: string, halaman?: number) => r.teks.some((t) => t.teks.includes(cari) && (halaman === undefined || t.halaman === halaman));
 const slotAda = (r: Perekam, slot: string) => r.gambar.some((g) => g.slot === slot);
 
-/** PNG RGBA 8-bit buatan sendiri (D3 §9.1); `rusak` = IDAT bukan zlib, `lebarKepala` menimpa lebar di IHDR saja. */
 function pngPolos(lebar: number, tinggi: number, opsi: { rusak?: boolean; lebarKepala?: number } = {}): Uint8Array {
   const tabel = new Uint32Array(256).map((_, n) => {
     let c = n;
@@ -118,7 +105,6 @@ async function sebagaiPeran<T>(peran: string, fn: (p: PenggunaSesi) => Promise<T
   }
 }
 
-/** Data contoh D2 sebagai milik perusahaan uji, dengan perubahan opsional. */
 function data(nama: NamaContoh, perusahaanId: string, ubah: (d: DokumenCetakPenjualan) => void = () => {}): DokumenCetakPenjualan {
   const d = structuredClone(DATA_CONTOH[nama]) as DokumenCetakPenjualan;
   d.perusahaanId = perusahaanId;
@@ -135,7 +121,6 @@ async function buatKop(perusahaanId: string, nama: string, isian: Partial<Prisma
   return kop;
 }
 
-/** Aset kop lewat Berkas privat (jenisEntitas kop-surat, folder KOP), seperti hasil unggah P31. */
 async function unggahAset(kop: { id: string; perusahaanId: string }, jenis: JenisAsetKop, isi: Uint8Array, lain: { entitasId?: string; perusahaanId?: string } = {}) {
   const berkas = await db.berkas.create({
     data: {
@@ -179,8 +164,6 @@ async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>)
   return hasil as T;
 }
 
-/** Berkas sumber .ts/.tsx di bawah src. */
-/** Berkas diawali direktif "use client" sesudah komentar dan baris kosong (tinjauan P30 T9). */
 function direktifKlien(isi: string): boolean {
   const awal = isi.replace(/^(?:\s+|\/\/[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*/, "");
   return /^["']use client["']/.test(awal);
@@ -194,7 +177,6 @@ function semuaSumber(dir: string): string[] {
   });
 }
 
-/** Impor lokal (@/ dan relatif) satu berkas, diselesaikan ke jalur berkas. */
 function imporLokal(berkas: string): string[] {
   const isi = readFileSync(berkas, "utf8");
   const hasil: string[] = [];
@@ -242,11 +224,9 @@ async function main() {
       fd.set("ukuran", "A4");
       pastikan(bacaOpsiCetak(fd).ttd === true && bacaOpsiCetak(fd).ukuran === "A4", "opsi dari FormData aksi simpan PDF");
 
-      // batas aset kop sebelum periksaGambar
       harusGagal("aset kosong", () => periksaAsetKop(new Uint8Array()), PESAN_ASET_KOSONG);
       harusGagal("aset 2 MB + 1 byte", () => periksaAsetKop(new Uint8Array(2 * 1024 * 1024 + 1).fill(0x89)), PESAN_ASET_TERLALU_BESAR);
       harusGagal("aset GIF", () => periksaAsetKop(new Uint8Array(Buffer.from("GIF89a-xxxxxxxxxxxxxxxx"))), PESAN_ASET_FORMAT);
-      // IHDR menyatakan 7000 piksel: ditolak dari kepala tanpa mengurai piksel (IDAT sengaja tidak cocok)
       harusGagal("aset IHDR 7000 piksel", () => periksaAsetKop(pngPolos(16, 16, { lebarKepala: 7000 })), PESAN_ASET_DIMENSI);
       harusGagal("aset 8 x 8 piksel", () => periksaAsetKop(pngPolos(8, 8)), PESAN_ASET_DIMENSI);
       harusGagal("aset PNG rusak", () => periksaAsetKop(pngPolos(16, 16, { rusak: true })), PESAN_GAMBAR_TIDAK_SAH);
@@ -255,7 +235,6 @@ async function main() {
       const kop = asetBawaan("DPRO", "KOP")!;
       pastikan(periksaAsetKop(kop).lebarPx === 2480, "kop D'Pro bawaan 2480 piksel lolos batas 6000");
 
-      // template dan preset
       pastikan(galatTemplate("FAKTUR", "DPRO_PROPOSAL", "A4", null)?.includes("tidak bisa dipakai untuk") === true, "DPRO_PROPOSAL untuk faktur ditolak");
       pastikan(galatTemplate("KWITANSI", "KWITANSI_ENTITAS", "A5_LANDSCAPE", null) === "Kwitansi entitas butuh gaya entitas di kop ini", "kwitansi entitas tanpa gaya ditolak");
       pastikan(galatTemplate("PENAWARAN", "DPRO_PROPOSAL", "A5", "DPRO")?.includes("tidak tersedia") === true && galatTemplate("FAKTUR", "DPRO_INVOICE", "A5", "DPRO") === null, "ukuran A5 untuk proposal ditolak, untuk invoice sah");
@@ -264,7 +243,6 @@ async function main() {
         pastikan(salah.length === 0, `preset ${nama}: semua template sah (${salah.join("; ") || "-"})`);
       }
 
-      // identitas: kop menimpa perusahaan, kosong = perusahaan
       const polos = kopPolos(p1.id);
       const i1 = identitasCetak(polos, p1);
       pastikan(i1.nama === "Cetak Uji Satu" && i1.namaLegal === "Cetak Uji Satu" && i1.judulMerek === "Cetak Uji Satu" && i1.alamat === "Jl. Perusahaan 1 Malang" && i1.atasNamaRekening === "PT Cetak Uji Satu" && i1.teksSalam === "Hormat kami,", "kop polos: identitas dari perusahaan, namaLegal dan judulMerek = nama");
@@ -304,7 +282,6 @@ async function main() {
       pastikan(r.kopSuratId === beta.id && r.tataLetak === "HKA_BERMEREK", "penyaji memakai kop bawaan Beta dan tata letak bermerek");
     }
 
-    // identitas kop menimpa perusahaan di PDF
     await db.kopSurat.update({ where: { id: beta.id }, data: { alamat: "Jl. Kop Beta 7", judulMerek: "Merek Beta", warnaAksen: "#2A9DF4" } });
     {
       const perekam = buatPerekam();
@@ -312,7 +289,6 @@ async function main() {
       pastikan(teksAda(perekam, "Jl. Kop Beta 7") && !teksAda(perekam, "Jl. Perusahaan 1 Malang") && teksAda(perekam, "Merek Beta") && teksAda(perekam, "PT Cetak Uji Satu"), "PDF: alamat dan merek dari kop, rekening dari perusahaan");
     }
 
-    // template: tata letak, ukuran, gaya angka, judul
     await db.kopSurat.update({ where: { id: beta.id }, data: { gayaEntitas: "DPRO" } });
     await db.templateCetak.create({ data: { kopSuratId: beta.id, jenis: "FAKTUR", tataLetak: "DPRO_INVOICE", ukuran: "A5", tandaTanganBawaan: false } });
     await db.templateCetak.create({ data: { kopSuratId: beta.id, jenis: "KWITANSI", tataLetak: "KWITANSI_ENTITAS", ukuran: "A4", gayaAngka: "KOMA", judul: "TANDA TERIMA" } });
@@ -336,7 +312,6 @@ async function main() {
       await db.kopSurat.update({ where: { id: beta.id }, data: { gayaEntitas: "DPRO" } });
     }
 
-    // tampilan event
     {
       const ev = (opsi: Parameters<typeof pilihKopDanTemplate>[2] = {}) => pilihKopDanTemplate(db, dariDataPenjualan(data("hkaEvoked", p1.id)), opsi);
       pastikan((await ev()).tampilanEvent === null, "faktur event bertata letak DPRO_INVOICE: bukan tampilan event");
@@ -395,7 +370,6 @@ async function main() {
       const contohDraf = buatPerekam();
       await renderPdfDokumenPenjualan(faktur((d) => (d.draf = true)), pemilik, {}, { perekam: contohDraf, stempel: "CONTOH" });
       pastikan(teksAda(contohDraf, "DRAF") && !teksAda(contohDraf, "CONTOH"), "dokumen draf tetap berstempel DRAF walau diminta stempel lain");
-      // stempel null langsung di MasukanTataLetak tidak mematikan DRAF (catatan tinjauan P29)
       const m: MasukanTataLetak = {
         dok: dariDataPenjualan(data("proposalDpro", p1.id, (d) => (d.draf = true))),
         identitas: IDENTITAS_CONTOH.DPRO,
@@ -409,7 +383,6 @@ async function main() {
       await renderDokumen(m, { tataLetak: "DPRO_PROPOSAL", tampilanEvent: null, judulBerkas: "Proposal" });
       pastikan(m.perekam!.teks.filter((t) => t.teks === "DRAF").map((t) => t.halaman).join() === "1,2", "stempel null pada dokumen draf: DRAF tetap di setiap halaman");
     }
-    // stempel e-meterai di tampilan event rinci faktur
     await unggahAset(beta, "STEMPEL", pngPolos(40, 40));
     await db.templateCetak.deleteMany({ where: { kopSuratId: beta.id, jenis: "FAKTUR" } });
     {
@@ -487,7 +460,6 @@ async function main() {
         }
       }
       pastikan(jumlah >= 30, `${jumlah} kombinasi jenis, tata letak, dan ukuran menghasilkan PDF sah tanpa luapan, terlama ${Math.round(terlama)} ms (< 1 detik)`);
-      // tata letak HKA dengan angka uji HKA (spec/02 §4)
       for (const tl of ["HKA_STANDAR", "HKA_BERMEREK", "HKA_SURAT", "HKA_MINIMAL"] as const) {
         for (const [jenis, nama] of [["faktur", "hkaStandar"], ["penawaran", "hkaStandar"], ["kwitansi", "kwitansiDpro"]] as const) {
           const kop = { ...kopPolos(p1.id), tataLetakUmum: tl };
@@ -513,7 +485,6 @@ async function main() {
           );
         }
       }
-      // penawaran tagihan termin tanpa baris: baris dari konteks termin
       const r = buatPerekam();
       const tg = data("invoiceDpro", p1.id, (d) => {
         d.jenis = "tagihan-termin";
@@ -590,9 +561,6 @@ async function main() {
           d.baris = Array.from({ length: n }, (_, i) => ({ ...b0, no: i + 1, nama: `Item ${i}`, deskripsi: desk ? panjang(desk) : null }));
         });
 
-      // T1: font terdaftar memakai cache pdfkit, jadi waktu render tidak lagi sebanding jumlah potongan teks. Penjaga
-      // utamanya _fontCount di bawah; batas jam dinding 500 x 3.000 dilonggarkan ke 10 detik supaya mesin sibuk tidak
-      // memberi kegagalan palsu, sedangkan regresi besar (puluhan detik) tetap tertangkap (tinjauan P32 S2).
       const waktu: string[] = [];
       for (const [tl, nama, n, desk, batas] of [
         ["HKA_STANDAR", "hkaStandar", 100, 300, 1000],
@@ -615,12 +583,10 @@ async function main() {
         const awal = fontKe();
         for (let n = 0; n < 200; n++) k.ukur(n % 2 ? "Teks tebal" : "Teks biasa", { x: 0, lebar: 1e6, ukuran: 10, font: n % 2 ? "B" : "R" });
         pastikan(fontKe() === awal, `font R dan B tidak dibuka ulang di setiap pengukuran (${awal} lalu ${fontKe()})`);
-        // lebar kata disimpan per kanvas: ukuran ulang memberi hasil yang sama dengan ukuran pertama
         const lebar = (t: string, ukuran: number) => k.ukur(t, { x: 0, lebar: 1e6, ukuran, font: "R" }).lebar;
         pastikan(lebar("Kata sama", 10) === lebar("Kata sama", 10) && lebar("Kata sama", 12) > lebar("Kata sama", 10), "simpanan lebar kata dipisah per ukuran font");
       }
 
-      // T2: baris kosong di tengah yang melewati slot tidak menelan sisa teks diam-diam
       {
         const r = buatPerekam();
         const k = new KanvasCetak({ judul: "a", subjek: "b", penulis: "c", perekam: r });
@@ -636,7 +602,6 @@ async function main() {
         pastikan(JSON.stringify(akhir.baris) === JSON.stringify(["Baris satu", "Baris dua"]) && r2.peringatan.length === 0, "baris kosong di ujung teks tidak dianggap terpotong");
       }
 
-      // T3: baris rekening pindah halaman utuh, tidak turun ke ikon sosial atau kaki
       {
         const kop = kopPolos(p1.id);
         const id = { ...identitasCetak(kop, p1), alamatKaki: "Jl. Contoh 1\nMalang", instagram: "@hka", email: "a@b.id" };
@@ -646,7 +611,6 @@ async function main() {
         ] as [TataLetakCetak, number, RegExp][]) {
           let terburuk = -Infinity;
           let pindah = 0;
-          // R1 tinjauan P32: judul "BAYAR KE:" minimal selalu sehalaman dengan baris rekening pertamanya
           const yatim: number[] = [];
           let judulPindah = 0;
           for (let n = 1; n <= 40; n++) {
@@ -670,7 +634,6 @@ async function main() {
         }
       }
 
-      // T4: alamat dan terima dari berbaris banyak tidak meluap keluar kertas
       {
         const kop = kopPolos(p1.id);
         const luap = (r: Perekam) => r.teks.filter((t) => t.y + t.tinggi > T + 0.5).length;
@@ -693,7 +656,6 @@ async function main() {
         }
       }
 
-      // T5: awalan rupiah tabel surat seragam "Rp. "
       {
         const m = masukan(kopPolos(p1.id), data("hkaStandar", p1.id, (d) => (d.jenis = "faktur")));
         await renderDokumen(m, { tataLetak: "HKA_SURAT", tampilanEvent: null, judulBerkas: "Uji" });
@@ -701,7 +663,6 @@ async function main() {
         pastikan(teksAda(m.perekam!, "Rp. 1.898.100") && tanpaTitik.length === 0, `surat faktur: semua nominal tabel berawalan "Rp. " (${tanpaTitik.join(", ") || "tanpa Rp polos"})`);
       }
 
-      // T6: tinta minimal = warna aksen kop
       {
         const warna = new Map<string, string | undefined>();
         const asli = KanvasCetak.prototype.teks;
@@ -721,7 +682,6 @@ async function main() {
         pastikan(judul?.[1]?.toUpperCase() === "#CA1E1E" && pakaiTinta === 0, `minimal: judul dan teks memakai warna aksen kop, bukan warna tinta (${judul?.[1]}, ${pakaiTinta} teks bertinta)`);
       }
 
-      // T7: retur tanpa pembayaran tercetak di tampilan event
       for (const tampilan of ["RINCI", "RINGKAS"] as const) {
         const m = masukan(
           kopPolos(p1.id),

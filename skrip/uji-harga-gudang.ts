@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan halaman di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createHash, randomBytes } from "node:crypto";
 import { isValidElement, type ReactElement } from "react";
@@ -14,17 +13,6 @@ import HalamanPenyesuaianBaru from "../src/app/(aplikasi)/persediaan/penyesuaian
 import HalamanDataInduk from "../src/app/(aplikasi)/data-induk/[entitas]/page";
 import HalamanUbahDataInduk from "../src/app/(aplikasi)/data-induk/[entitas]/[id]/page";
 import { formulir, jalankan, sebagai } from "./bantuan";
-
-/*
- * Peran Gudang tidak menerima harga sama sekali (BRIEF tahap 1 butir 1, keputusan Andrew 16 Des 2026):
- *  1. Aksi server: harga yang dikirim Gudang lewat permintaan buatan ditolak (Barang dan Penyesuaian Stok), mengubah
- *     Barang tanpa isian harga tidak mengenolkan harga lama, dan nilai penyesuaian Gudang diisi server dari harga pokok.
- *  2. Halaman: pohon render halaman Gudang (teks dan SEMUA props, termasuk props komponen klien yang menjadi payload
- *     RSC) tidak memuat harga penanda. Admin sebagai pembanding wajib memuatnya, supaya pemeriksaannya terbukti jalan.
- *  3. Respons mentah HTTP (HTML berikut payload RSC di dalamnya, dan permintaan RSC: 1) sebagai Gudang. Butuh server
- *     hidup: ALAMAT=http://localhost:3000 npx tsx skrip/uji-harga-gudang.ts. Tanpa ALAMAT bagian ini dilewati.
- * Data uji (barang, gudang, stok, penyesuaian, jurnal) dibuang di akhir, juga saat gagal.
- */
 
 function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new Error(`[FAIL] ${pesan}`);
@@ -42,14 +30,12 @@ async function harusDitolak(label: string, fn: () => Promise<unknown>, potongan:
   pastikan(pesan !== null && pesan.includes(potongan), `${label} ditolak: "${pesan}"`);
 }
 
-// Harga penanda yang khas, dicari dalam bentuk mentah maupun berformat Indonesia dan Inggris
 const BELI = 7314159;
 const JUAL = 9265358;
 const MINIMUM = 8979323;
 const SATUAN_PS = 2384626;
 const PENANDA = [BELI, JUAL, MINIMUM, SATUAN_PS];
 const BENTUK = PENANDA.flatMap((n) => [String(n), n.toLocaleString("id-ID"), n.toLocaleString("en-US")]);
-// label kolom atau kartu yang selalu disertai angka rupiah (kalimat penjelas seperti "nilai persediaan tidak berubah" boleh)
 const LABEL_TERLARANG = ["Harga pokok", "Harga jual", "Harga Jual", "Harga Beli", "Harga Minimum", "Nilai persediaan (stok", "Saldo akun Persediaan", "Nilai penyesuaian", "Margin"];
 const temukan = (teks: string) => [...BENTUK.filter((b) => teks.includes(b)), ...LABEL_TERLARANG.filter((l) => teks.includes(l))];
 
@@ -57,7 +43,6 @@ const akhiran = randomBytes(3).toString("hex").toUpperCase();
 const KODE = `UJI-HRG-${akhiran}`;
 const KETERANGAN = `Uji harga gudang ${akhiran}`;
 
-/** Serialisasi props apa adanya: Decimal lewat toJSON, fungsi (aksi server) dilewati. */
 function propsJson(props: Record<string, unknown>): string {
   const { children: _anak, ...lain } = props;
   void _anak;
@@ -68,11 +53,6 @@ function propsJson(props: Record<string, unknown>): string {
   }
 }
 
-/**
- * Menguraikan pohon render seperti server: komponen server (fungsi tanpa hook) dipanggil, komponen klien (yang memakai
- * hook dan melempar di luar render) berhenti di props-nya. Semua props dan teks dikumpulkan, jadi yang diperiksa adalah
- * superset payload RSC yang sampai ke peramban.
- */
 async function urai(node: unknown, kumpul: string[], dalam = 0): Promise<void> {
   if (dalam > 200 || node === null || node === undefined || typeof node === "boolean") return;
   if (typeof node === "string" || typeof node === "number") return void kumpul.push(String(node));
@@ -91,7 +71,6 @@ async function urai(node: unknown, kumpul: string[], dalam = 0): Promise<void> {
     } catch (err) {
       const digest = (err as { digest?: string })?.digest ?? "";
       if (digest.startsWith("NEXT_REDIRECT")) throw err;
-      // komponen klien: props sudah dicatat, anak-anaknya tetap diperiksa
     }
   }
   await urai(el.props.children, kumpul, dalam + 1);
@@ -100,7 +79,6 @@ async function urai(node: unknown, kumpul: string[], dalam = 0): Promise<void> {
 async function renderHalaman(halaman: (args: never) => unknown, args: Record<string, unknown>): Promise<string> {
   const kumpul: string[] = [];
   const bungkus = Object.fromEntries(Object.entries(args).map(([k, v]) => [k, Promise.resolve(v)]));
-  // memanggil komponen klien di luar render memicu peringatan hook dari React; peringatan itu memang diharapkan
   const galatAsli = console.error;
   console.error = () => {};
   try {
@@ -120,11 +98,9 @@ async function siapkanData() {
     data: { kode: KODE, nama: `Barang uji harga ${akhiran}`, jenis: "BARANG", satuan: "pcs", hargaBeli: D(BELI), hargaJual: D(JUAL), hargaMinimum: D(MINIMUM) },
   });
   dibuat.barangId = barang.id;
-  // barang tanpa harga pokok, untuk pesan galat Gudang saat stok bertambah
   const polos = await db.barang.create({ data: { kode: `${KODE}-0`, nama: `Barang uji tanpa harga ${akhiran}`, jenis: "BARANG", satuan: "pcs" } });
   dibuat.barangPolosId = polos.id;
   await db.stokBarang.create({ data: { barangId: barang.id, gudangId: gudang.id, jumlah: D(1) } });
-  // penyesuaian lama bernilai 1 x SATUAN_PS, supaya kolom Nilai di daftar penyesuaian memuat penanda
   const akun = await db.akun.findFirstOrThrow({ where: { kelompok: false, jenis: "MODAL" } });
   const ps = await db.penyesuaianPersediaan.create({
     data: {
@@ -160,20 +136,17 @@ async function ujiAksi(akunId: string) {
   pastikan(!bolehLihatHarga({ peran: "GUDANG" }) && bolehLihatHarga({ peran: "ADMIN" }), "bolehLihatHarga: Gudang tidak, Admin ya");
 
   await sebagai("gudang", async () => {
-    // permintaan buatan: harga Barang dalam bentuk apa pun ditolak, termasuk nilai yang sama dengan nilai lama
     await harusDitolak("Gudang membuat barang dengan Harga Beli", () => buatDataInduk("barang", formulir({ kode: `${KODE}-B`, nama: "x", jenis: "BARANG", hargaBeli: 5000 })), PESAN_HARGA_DITOLAK);
     await harusDitolak("Gudang membuat barang dengan Harga Jual kosong", () => buatDataInduk("barang", formulir({ kode: `${KODE}-C`, nama: "x", jenis: "BARANG", hargaJual: "" })), PESAN_HARGA_DITOLAK);
     await harusDitolak("Gudang membuat barang dengan Jumlah Awal", () => buatDataInduk("barang", formulir({ kode: `${KODE}-D`, nama: "x", jenis: "BARANG", jumlahAwal: 3 })), "Jumlah Awal dinilai");
     for (const [kolom, nilai] of [["hargaBeli", BELI], ["hargaJual", JUAL], ["hargaMinimum", MINIMUM]] as const) {
       await harusDitolak(`Gudang mengubah ${kolom} ke nilai lamanya (bukan oracle)`, () => ubahDataInduk("barang", dibuat.barangId, formulir({ kode: KODE, nama: "Ganti nama", jenis: "BARANG", [kolom]: nilai })), PESAN_HARGA_DITOLAK);
     }
-    // Gudang hanya menambah barang (tahap 1 butir 2): mengubah tanpa isian harga pun ditolak, harga lama tetap
     await harusDitolak("Gudang mengubah nama barang tanpa isian harga", () => ubahDataInduk("barang", dibuat.barangId, formulir({ kode: KODE, nama: `Barang uji harga ${akhiran} diubah`, jenis: "BARANG", satuan: "pcs" })), PESAN_BARANG_HANYA_TAMBAH);
     const b = await db.barang.findUniqueOrThrow({ where: { id: dibuat.barangId } });
     pastikan(!b.nama.endsWith("diubah"), "nama barang tidak berubah");
     pastikan(D(b.hargaBeli).eq(BELI) && D(b.hargaJual).eq(JUAL) && D(b.hargaMinimum).eq(MINIMUM), "harga beli, jual, dan minimum tetap nilai lama");
 
-    // Penyesuaian Stok: harga satuan dari Gudang ditolak, nilai diisi server dari harga pokok
     const isian = (baris: object[]) => formulir({ gudangId: dibuat.gudangId, akunLawanId: akunId, keterangan: KETERANGAN, baris });
     await harusDitolak("Gudang mengirim harga satuan penyesuaian", () => buatPenyesuaianPersediaan(isian([{ barangId: dibuat.barangId, jumlahSesudah: 5, hargaSatuan: 1 }])), PESAN_HARGA_DITOLAK);
     await harusDitolak("Gudang menambah stok barang tanpa harga pokok", () => buatPenyesuaianPersediaan(isian([{ barangId: dibuat.barangPolosId, jumlahSesudah: 2, hargaSatuan: "" }])), "belum ditetapkan");
@@ -199,7 +172,7 @@ async function ujiHalaman() {
     pastikan(gudang.includes(KODE.slice(0, 8)) || h.label === "Penyesuaian Stok", `${h.label} (Gudang) benar-benar dirender`);
     const bocor = temukan(gudang);
     pastikan(bocor.length === 0, `${h.label} (Gudang) tanpa harga di teks maupun props${bocor.length ? `, bocor: ${bocor.join(", ")}` : ""}`);
-    if (h.label === "Penyesuaian Stok Baru") continue; // daftar 25 barang pertama belum tentu memuat barang uji
+    if (h.label === "Penyesuaian Stok Baru") continue;
     const admin = await sebagai("admin", () => renderHalaman(h.halaman as never, h.args));
     pastikan(BENTUK.some((b) => admin.includes(b)), `${h.label} (Admin, pembanding) tetap memuat harga`);
   }
@@ -243,7 +216,6 @@ async function ujiHttp() {
     ];
     for (const j of jalur) {
       for (const rsc of [false, true]) {
-        // Permintaan RSC (navigasi sisi klien) dialihkan Next sekali ke ?_rsc=<sidik header>, jadi pengalihannya diikuti
         const res = await fetch(`${alamat}${j}`, { headers: { cookie: kueGudang, ...(rsc ? HEADER_RSC : {}) }, redirect: rsc ? "follow" : "manual" });
         const teks = await res.text();
         const jenis = res.headers.get("content-type") ?? "";

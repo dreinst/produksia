@@ -5,11 +5,6 @@ import { hitungArusKas } from "../src/lib/arusKas";
 import { labaRugiKas, labaRugiKasBulanan } from "../src/lib/basisKas";
 import { pastikan } from "./bantuan";
 
-/*
- * Laba Rugi & Ringkasan Pendapatan basis kas: surplus kas operasi = arus kas operasi (metode langsung);
- * kas dari pelanggan (DP + pelunasan + kas masuk langsung) = pendapatan dialokasikan + PPN titipan;
- * kas masuk langsung ke pendapatan & kas keluar ke beban terbaca; prive/aset tetap tidak ikut; periode kosong nol.
- */
 const n = (v: { toString(): string }) => Number(v);
 const dekat = (a: number, b: number) => Math.abs(a - b) < 0.01;
 

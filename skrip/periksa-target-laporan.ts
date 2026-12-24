@@ -1,8 +1,3 @@
-/*
- * Mencocokkan angka Target & Forecast dengan laporan resmi di basis data yang sedang dipakai: laba bersih dengan Laba Rugi
- * akrual, laba proyek dengan Laba Rugi per proyek, saldo kas dengan Arus Kas dan jumlah langsung dari jurnal. Hanya
- * membaca. Pakai: npx tsx skrip/periksa-target-laporan.ts [tahun ...]
- */
 import { hitungArusKas } from "../src/lib/arusKas";
 import { db } from "../src/lib/db";
 import { muatTargetKeuangan } from "../src/lib/dataTargetKeuangan";
@@ -10,7 +5,6 @@ import { bacaPeriode, hitungLabaRugi } from "../src/lib/laporan";
 import { potensiProyek } from "../src/lib/targetKeuangan";
 import { D, jumlahkan } from "../src/lib/uang";
 
-/** Forecast dihitung ulang seluruhnya di SQL, tanpa memakai fungsi aplikasi. */
 async function cocokkanForecast(lingkup: (string | null)[], kini: Date, cocok: (nama: string, a: { toString(): string }, b: { toString(): string }) => void) {
   for (const p of lingkup) for (const dasar of ["BERSIH", "PROYEK"] as const) {
     const d = await muatTargetKeuangan(p, kini.getFullYear(), dasar, kini), nama = `${p ?? "semua"} ${dasar}`;

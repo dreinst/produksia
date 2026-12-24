@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan komponen server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { db } from "../src/lib/db";
@@ -16,18 +15,6 @@ import LampiranBerkas from "../src/komponen/berkas/LampiranBerkas";
 import PanelCetak from "../src/komponen/cetak/PanelCetak";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji tagihan termin tersimpan di halaman detail pesanan (sisa P45): komponen TagihanTerminTersimpan memasang
- * TombolCetakDokumen (panel Cetak dengan Simpan PDF ke Lampiran) dan LampiranBerkas jenis rencana-termin per butir.
- *  1. Positif: butir yang sudah ditagih mendapat tombol Cetak dan daftar lampiran; PDF yang disimpan lewat aksi masuk
- *     ke lampiran butir itu (tag DOKUMEN); butir yang belum ditagih tersembunyi sampai punya berkas.
- *  2. Negatif: tanpa hak lihat pesanan komponen tidak menampilkan apa pun; tanpa hak unggah panel tanpa Simpan;
- *     butir kosong atau butir yang tidak ada tidak menampilkan apa pun.
- *  3. Hak akses: GUDANG tidak dapat menyimpan PDF tagihan termin dan LampiranBerkas butir tidak tampil baginya.
- * Data uji berawalan LTM; berkas uji dihapus permanen, periksaSinkron sama di awal dan akhir. Tidak ada baris
- * HakAksesPeran yang dibuat: pengguna tanpa hak tertentu dibentuk langsung sebagai PenggunaSesi.
- */
-
 const K = "LTM";
 
 async function sebagaiPeran<T>(peran: string, fn: () => Promise<T>): Promise<T> {
@@ -43,7 +30,6 @@ async function sebagaiPeran<T>(peran: string, fn: () => Promise<T>): Promise<T> 
 
 const tanpaHak = (p: PenggunaSesi, ...buang: Hak[]): PenggunaSesi => ({ ...p, hak: p.hak.filter((h) => !buang.includes(h)) });
 
-/** Semua elemen bertipe tertentu di pohon hasil komponen async (renderToStaticMarkup tidak bisa merender komponen async). */
 function cariSemua(n: ReactNode, tipe: unknown, hasil: ReactElement<Record<string, unknown>>[] = []): ReactElement<Record<string, unknown>>[] {
   if (Array.isArray(n)) {
     for (const x of n) cariSemua(x, tipe, hasil);
@@ -107,7 +93,6 @@ async function main() {
     const panel = await TombolCetakDokumen({ jenis: "tagihan-termin", id: butirLunas.id, pengguna: pemilik });
     pastikan(!!panel && cariSemua(panel, PanelCetak).some((e) => typeof e.props.aksiSimpan === "function"), "panel tagihan termin memuat aksi Simpan PDF ke Lampiran bagi PEMILIK");
 
-    // butir yang belum ditagih muncul bila sudah punya berkas yang terlihat
     pastikan(!idLampiran(await rakit(pemilik)).includes(butirDp.id), "butir yang belum ditagih dan tanpa berkas tidak tampil");
     await db.berkas.updateMany({ where: { id: berkas[0].id }, data: { entitasId: butirDp.id } });
     p = await rakit(pemilik);

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan halaman server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { db } from "../src/lib/db";
@@ -8,16 +7,6 @@ import { simpanLaporanKeuanganKeBerkas } from "../src/lib/aksi/laporanKeuanganPr
 import HalamanDetailKeuanganProyek from "../src/app/(aplikasi)/proyek/[id]/keuangan/page";
 import LampiranBerkas, { NamaBerkas } from "../src/komponen/berkas/LampiranBerkas";
 import { jalankan, pastikan } from "./bantuan";
-
-/*
- * Uji daftar laporan keuangan proyek tersimpan di halaman keuangan proyek (sisa P38):
- *  1. Positif: sesudah Simpan PDF ke berkas, halaman memasang LampiranBerkas jenis laporan-keuangan-proyek untuk proyek
- *     itu (tanpa unggah manual) dan daftarnya memuat berkas yang baru disimpan; proyek lain tidak ikut.
- *  2. Hak akses: ADMIN (anggaran-proyek.lihat) melihat daftar; GUDANG ditolak halaman dan LampiranBerkas null.
- *  3. Negatif: folder KEUANGAN yang dibatasi ke peran lain menyembunyikan daftar dari ADMIN tanpa menyembunyikannya dari
- *     PEMILIK; berkas yang sudah dibuang ke Sampah tidak tampil.
- * Data uji berawalan LLK; berkas dan log uji dibuang, folder KEUANGAN dikembalikan, periksaSinkron sama di awal dan akhir.
- */
 
 const K = "LLK";
 
@@ -42,7 +31,6 @@ function cariSemua(n: ReactNode, tipe: unknown, hasil: ReactElement<Record<strin
   return cariSemua((n.props as { children?: ReactNode }).children, tipe, hasil);
 }
 
-/** Render halaman sebagai peran tertentu, lalu render LampiranBerkas yang dipasangnya; kembalikan id berkas yang terdaftar. */
 async function daftarDiHalaman(peran: string, proyekId: string): Promise<{ props: Record<string, unknown> | null; idBerkas: string[] | null }> {
   return sebagaiPeran(peran, async () => {
     const halaman = await HalamanDetailKeuanganProyek({ params: Promise.resolve({ id: proyekId }), searchParams: Promise.resolve({}) });

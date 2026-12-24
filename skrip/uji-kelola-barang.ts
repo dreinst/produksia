@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
@@ -7,16 +6,6 @@ import { D } from "../src/lib/uang";
 import { PESAN_AKUN_BARANG_DITOLAK, PESAN_BARANG_HANYA_TAMBAH, PESAN_JASA_DITOLAK, hanyaTambahBarang } from "../src/lib/hakAkses";
 import { buatDataInduk, hapusDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Hak kelola Barang & Jasa (BRIEF tahap 1 butir 2):
- *  1. Gudang hanya MENAMBAH barang fisik: jenis BARANG dipaksa server, jasa dan akun khusus ditolak apa pun nilainya,
- *     barang barunya bertanda harga belum ditetapkan. Mengubah dan menghapus barang ditolak. Kategori Barang tetap boleh.
- *  2. Tanda harga belum ditetapkan hilang saat Superadmin atau Pemilik mengisi harga, tidak saat kolom lain disimpan.
- *  3. Admin tetap bisa mengubah barang (alurnya tidak berubah).
- *  4. Jenis Barang/Jasa tidak bisa diganti bila item punya stok atau dipakai dokumen, untuk semua peran.
- * Data uji dibuang di akhir, juga saat gagal.
- */
 
 const akhiran = randomBytes(3).toString("hex").toUpperCase();
 const K = `UJI-KB-${akhiran}`;
@@ -47,7 +36,6 @@ async function ujiGudang(akunId: string) {
     await harusDitolak("Gudang menghapus barang", () => hapusDataInduk("barang", g1.id), PESAN_BARANG_HANYA_TAMBAH);
     pastikan(!!(await baca(g1.kode)), "barang masih ada");
 
-    // Kategori Barang tetap urusan Gudang juga
     await jalankan("Gudang menambah kategori barang", () => buatDataInduk("kelompok-barang", formulir({ nama: `${K} Kategori` })));
     const kel = await db.kelompokBarang.findFirstOrThrow({ where: { nama: `${K} Kategori` } });
     dibuat.kelompokId = kel.id;
@@ -104,7 +92,6 @@ async function ujiGantiJenis(akunId: string) {
   pastikan((await baca(polos.kode))?.jenis === "JASA" && (await baca(jasaPolos.kode))?.jenis === "BARANG", "item yang belum dipakai bisa ganti jenis");
 }
 
-// laci tambah barang tidak punya isian Kode: kode kosong diisi server (BRG-nnn untuk barang, JSA-nnn untuk jasa)
 async function ujiKodeOtomatis() {
   const angkaTerbesar = async (awalan: string) => {
     const semua = await db.barang.findMany({ where: { kode: { startsWith: awalan } }, select: { kode: true } });

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -8,17 +7,12 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 import { tanggalIso } from "../src/lib/waktu";
 
-/*
- * Pelepasan aset: dijual (laba/rugi vs nilai buku) atau dihapusbukukan; jurnal JU-LPS mengeluarkan aset &
- * akumulasi penyusutan; aset yang dilepas tidak ikut penyusutan; pembatalan memulihkan status & jurnal.
- */
 const n = (v: { toString(): string }) => Number(v);
 async function saldoDebit(akunId: string) {
   const agg = await db.barisJurnal.aggregate({ where: { akunId }, _sum: { debit: true, kredit: true } });
   return n(agg._sum.debit ?? 0) - n(agg._sum.kredit ?? 0);
 }
 
-/** Geser "YYYY-MM" sebanyak n bulan. */
 function geser(p: string, n: number): string {
   const [th, bl] = p.split("-").map(Number);
   const t = th * 12 + (bl - 1) + n;
@@ -28,8 +22,6 @@ function geser(p: string, n: number): string {
 async function main() {
   const mulaiUji = new Date();
   const jumlahJurnalAwal = await db.jurnal.count();
-  // Penyusutan wajib berurutan dan tidak boleh melewati periode berjalan, jadi uji ini memakai perusahaan sendiri
-  // (aset seed perusahaan utama tidak ikut menahan urutan) dan periode yang dihitung dari hari ini.
   const m1 = tanggalIso(new Date()).slice(0, 7);
   const m0 = geser(m1, -1);
   const sebelumPerolehan = tanggalIso(new Date(new Date(`${m0}-01T12:00:00`).getTime() - 24 * 60 * 60 * 1000));
@@ -68,7 +60,6 @@ async function main() {
   pastikan((await saldoDebit(akunAset.id)) === 0 && (await saldoDebit(akum.id)) === 0, "akun aset & akumulasi bersih (nol)");
   await harusDitolak("lepas dua kali", () => lepasAset(formulir({ asetId: aset.id, jenis: "DIHAPUS", akunLabaRugiId: labaLain.id })), "sudah dilepas");
   await harusDitolak("hapus aset yang sudah dilepas", () => hapusDokumen("aset", aset.id), "hapus pelepasannya dulu");
-  // satu-satunya aset perusahaan uji sudah dilepas, jadi tidak ada yang disusutkan di periode berikutnya
   await harusDitolak(`penyusutan ${m1} melewati aset yang dilepas`, () => jalankanPenyusutanBulanan(formulir({ periode: m1 })), "sudah punya jurnal");
   pastikan((await db.penyusutanAset.count({ where: { asetId: aset.id } })) === 1, "aset yang dilepas tidak disusutkan lagi");
   const jurnalSusut2: { jurnalId: string | null }[] = [];

@@ -12,10 +12,6 @@ import { PILIH_PEMASOK, muatDaftarPemasok, tandaPemasok } from "../src/lib/pemas
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { AWALAN, NET_RAHASIA, bersihkanPemasokUji, isiPemasokUji } from "./data-uji-pemasok";
 
-/*
- * Tambah, ubah, dan hapus pemasok lewat aksi server, lalu langkah --hanya di skrip/satukan-pemasok.ts, dengan data karangan:
- *  1. Tambah.  2. Ubah dan nama lain.  3. Dua orang bersamaan.  4. Hapus.  5. Hak tiap peran.  6. Daftar dikurangi dan dibatalkan.
- */
 const folder = mkdtempSync(join(tmpdir(), "uji-kelola-pemasok-"));
 const skrip = (nama: string, ...a: string[]) => {
   const h = spawnSync("npx", ["tsx", `skrip/${nama}.ts`, ...a, "--produksi"], { encoding: "utf8", env: process.env });
@@ -23,7 +19,6 @@ const skrip = (nama: string, ...a: string[]) => {
 };
 const berkas = (nama: string, isi: unknown) => { const f = join(folder, nama); writeFileSync(f, JSON.stringify(isi)); return f; };
 const muat = (id: string) => db.pemasok.findUniqueOrThrow({ where: { id }, select: PILIH_PEMASOK });
-/** Isian seperti yang dikirim halaman, dari data `p` yang sedang dilihat. */
 function isian(p: Awaited<ReturnType<typeof muat>>, ganti: Record<string, string> = {}, alias = p.alias.map((a) => a.nama)) {
   const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", kontak: p.kontak ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
   for (const a of alias) f.append("namaLain", a);
@@ -57,7 +52,6 @@ async function main() {
       ["kode terpakai", baru(`${AWALAN} X`, [], { kode: b.kode.toLowerCase() }), "sudah dipakai"], ["nama terlalu panjang", baru(AWALAN.repeat(60)), "paling panjang"],
     ] as const) await sebagai("admin", () => harusDitolak(label, () => buatDataInduk("pemasok", f), pesan));
 
-    // karakter tak terlihat, huruf lebar penuh, spasi khusus, dan aksen terurai tidak membuat pemasok kedua
     for (const nama of [`${AWALAN} De\u200Blta`, `\uFEFF${AWALAN}\u00A0Delta\u200D`, `${AWALAN} De\u00ADlta`, `${AWALAN} \uFF24elta`, `\u202A${AWALAN} Delta\u202C`]) await sebagai("admin", () => harusDitolak(`nama tersamar ${JSON.stringify(nama).replace(/[^ -~]/g, "?")}`, () => buatDataInduk("pemasok", baru(nama)), `${AWALAN}-4`));
     await sebagai("admin", () => harusDitolak("nama lain tersamar", () => buatDataInduk("pemasok", baru(`${AWALAN} X`, [`${AWALAN} de\u200Blta`])), `${AWALAN}-4`));
     await sebagai("admin", () => harusDitolak("nama hanya karakter tak terlihat", () => buatDataInduk("pemasok", baru("\u200B\u2060")), "Nama wajib diisi"));
@@ -114,7 +108,6 @@ async function main() {
 
     console.log("=== 6. Daftar dikurangi ===");
     await bersihkanPemasokUji();
-    // hanya pemasok dari impor (id berawalan cimprab) yang boleh dikeluarkan; pemasok seed di basis data uji harus tetap
     const imp = (k: string, nama: string, lain = {}) => db.pemasok.create({ data: { id: `cimprabujsp${k}`, kode: `${AWALAN}-I${k}`, nama: `${AWALAN} ${nama}`, ...lain } });
     const pilih = await imp("1", "Pilihan", { bidang: "lama" }), keluar = await imp("2", "Keluar"), berdok = await imp("3", "Berdokumen"), lengkap = await imp("4", "Lengkap", { telepon: "08" }), berkontak = await imp("5", "Berkontak", { kontak: "x" });
     await db.aliasPemasok.create({ data: { pemasokId: keluar.id, nama: `${AWALAN} Kluar`, kunci: `${AWALAN.toLowerCase()} kluar` } });

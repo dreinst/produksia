@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,22 +18,6 @@ import type { ButirProgres, ProgresTermin } from "../src/lib/rencanaTermin";
 import PanelTermin from "../src/komponen/penjualan/PanelTermin";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Perbaikan tinjauan perbaikan konsumsi SJ (TINJAU-PERBAIKAN P27, commit 9ccab13). Lanjutan uji-konsumsi-sj:
- *  sj.   S1: surat jalan yang menunggu kunci sementara faktur atas baris yang sama selesai lebih dulu menghitung porsi
- *        "sudah difaktur" dari data sesudah kunci, sehingga HPP unit itu diakui tepat sekali.
- *  sj2.  S1: dua surat jalan serentak tidak bisa mengirim melebihi pesanan.
- *  s2a.  S2a: hapus faktur lama yang berbarengan dengan faktur baru membaca ulang faktur pesanan sesudah kunci.
- *  s2b.  S2b: hapus faktur yang berbarengan dengan surat jalan baru membaca ulang surat jalan pesanan sesudah kunci.
- *  r1.   R1: hapus surat jalan yang berbarengan dengan faktur yang mengonsumsinya ditolak dengan pesan jelas.
- *  r2.   R2: ubah tampilan pesanan dan faktur atas baris yang sama tidak saling kunci (urutan kunci id).
- *  s3.   S3: cadangan faktur lama berhenti di nilaiTransit baris faktur bila pesanan punya faktur lain.
- *  r3.   R3: faktur ber-SJ lewat persetujuan, faktur jalur lama mencatat konsumsi, cadangan berbarisPesananId.
- *  r4.   R4: invarian periksaKonsumsiSj, CHECK jumlahDifaktur 0..jumlah, dan pembalik catatan bersyarat.
- *  r5.   R5: tanpa lihatBayar, tombol butir termin tidak membuka status bayar.
- * UJI_KONSUMSI_BAGIAN=<nama> menjalankan satu bagian saja.
- */
-
 const K = "UKL";
 const sama = (x: unknown, harap: number | string) => D(x as Desimal).equals(D(harap));
 const hanya = process.env.UJI_KONSUMSI_BAGIAN;
@@ -49,7 +32,6 @@ async function bersihkan() {
     const pesanan = await db.pesananPenjualan.findMany({ where: { pelangganId: { in: pel } }, select: { id: true } });
     const sj = await db.pengirimanPesanan.findMany({ where: { pesananId: { in: pesanan.map((p) => p.id) } }, select: { id: true, jurnalId: true } });
     for (const xs of [faktur, sj]) kumpul(xs);
-    // baris faktur dihapus lebih dulu: KonsumsiSuratJalan ikut terhapus (kaskade) sebelum baris SJ yang dirujuknya
     await db.pemakaianUangMuka.deleteMany({ where: { fakturId: { in: faktur.map((f) => f.id) } } });
     await db.barisFakturPenjualan.deleteMany({ where: { fakturId: { in: faktur.map((f) => f.id) } } });
     await db.fakturPenjualan.deleteMany({ where: { id: { in: faktur.map((f) => f.id) } } });
@@ -72,7 +54,6 @@ async function bersihkan() {
   await db.pelanggan.deleteMany({ where: { kode: { startsWith: `PLG-${K}` } } });
 }
 
-/** Galat redirect atau revalidatePath di luar HTTP terjadi sesudah transaksi selesai, jadi dianggap sukses. */
 async function aksi(k: () => Promise<unknown>): Promise<string> {
   try {
     await k();
@@ -84,7 +65,6 @@ async function aksi(k: () => Promise<unknown>): Promise<string> {
   }
 }
 
-/** Menunggu sampai n sesi terhalang penahan, langsung atau lewat sesi lain yang juga menunggu (pola uji-baris-ganda). */
 async function tungguAntre(pidPenahan: number, n: number) {
   for (let t = 0; t < 400; t++) {
     const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`
@@ -100,10 +80,6 @@ async function tungguAntre(pidPenahan: number, n: number) {
   throw new Error(`antrean kunci tidak mencapai ${n}`);
 }
 
-/**
- * Penahan memegang kunci lewat `pegang`, lalu `isi` menyusun urutan kerja (menjalankan aksi dan menunggu antrean). Kerja
- * yang dikembalikan `isi` ditunggu sesudah penahan melepas kuncinya.
- */
 async function denganPenahan(pegang: (tx: Prisma.TransactionClient) => Promise<unknown>, isi: (pid: number) => Promise<Promise<string>[]>): Promise<string[]> {
   let lepas!: () => void;
   let siap!: (pid: number) => void;
@@ -173,8 +149,6 @@ async function main() {
   console.log("=== DONE, all konsumsi-sj-lanjut checks passed ===");
 }
 
-// ---------- pembantu ----------
-
 const stokSesudah = async (k: Konteks, label: string, jumlahSesudah: number, hargaSatuan: number) => {
   await jalankan(`PS ${label}: stok jadi ${jumlahSesudah} @ ${hargaSatuan}`, () =>
     buatPenyesuaianPersediaan(formulir({ gudangId: k.gudang.id, akunLawanId: k.modal.id, keterangan: `${K} ${label}`, baris: [{ barangId: k.barang.id, jumlahSesudah, hargaSatuan }] })),
@@ -199,7 +173,6 @@ const fakturTerbaru = (pesananId: string) =>
   db.fakturPenjualan.findFirstOrThrow({ where: { pesananId }, orderBy: [{ tanggal: "desc" }, { nomor: "desc" }], include: { baris: { include: { konsumsiSj: true } } } });
 const difaktur = async (barisSjId: string) => D((await db.barisPengiriman.findUniqueOrThrow({ where: { id: barisSjId } })).jumlahDifaktur);
 const difakturBp = async (id: string) => D((await db.barisPesananPenjualan.findUniqueOrThrow({ where: { id } })).jumlahDifaktur);
-/** periksaSinkron seimbang, piutang dan barang terkirim sinkron; mengembalikan saldo buku besar barang terkirim. */
 const sinkron = async (label: string) => {
   const s = await periksaSinkron(db);
   pastikan(
@@ -212,17 +185,12 @@ const transitTepat = async (label: string, awal: Desimal, selisih: number) => {
   const kini = await sinkron(label);
   pastikan(kini.minus(awal).equals(D(selisih)), `${label}: saldo barang terkirim = awal + ${selisih} (selisih ${kini.minus(awal)})`);
 };
-/** Nomor SJ berikutnya dipesan dengan SJ pengganjal tanpa baris (nomor internal dihitung di luar transaksi). */
 const ganjalSj = async (k: Konteks, pesananId: string) => {
   const berikut = await nomorDokumenBerikutnya(db.pengirimanPesanan, "SJ");
   const awalan = berikut.slice(0, berikut.lastIndexOf("-") + 1);
   return db.pengirimanPesanan.create({ data: { nomor: `${awalan}${String(Number(berikut.slice(awalan.length)) + 1).padStart(4, "0")}`, pesananId, gudangId: k.gudang.id } });
 };
 
-/**
- * Faktur buatan kode lama (konsumsiSjTercatat = false, tanpa catatan): baris faktur dengan nilaiTransit dan jurnal HPP-nya,
- * jumlahDifaktur baris pesanan (`tagih`) dan baris SJ (`pakai`) dinaikkan langsung seperti yang dulu dilakukan buatFaktur.
- */
 async function fakturLama(
   k: Konteks,
   pesananId: string,
@@ -254,8 +222,6 @@ async function fakturLama(
   return f;
 }
 
-// ---------- sj: S1, surat jalan menunggu, faktur selesai lebih dulu ----------
-
 async function bagianSj(k: Konteks) {
   console.log("=== sj. Surat jalan yang menunggu kunci stok menghitung porsi sudah difaktur dari data sesudah kunci ===");
   const awal = await sinkron("awal sj");
@@ -267,7 +233,6 @@ async function bagianSj(k: Konteks) {
     async (pid) => {
       const sj = aksi(() => buatPengiriman(formSj(k, psj.id, bR.id, 1)));
       await tungguAntre(pid, 1);
-      // faktur atas baris yang sama selesai selagi surat jalan menunggu kunci stok
       const f = await aksi(() => buatFaktur(formFaktur(psj.id, bR.id, 1)));
       pastikan(f === "ok", `faktur R 1 selesai selagi surat jalan menunggu (${f})`);
       return [sj];
@@ -286,8 +251,6 @@ async function bagianSj(k: Konteks) {
   await jalankan("hapus PS sj", () => hapusDokumen("penyesuaian", ps.id));
   await transitTepat("sesudah sj dibersihkan", awal, 0);
 }
-
-// ---------- sj2: S1, dua surat jalan serentak ----------
 
 async function bagianSj2(k: Konteks) {
   console.log("=== sj2. Dua surat jalan serentak tidak mengirim melebihi pesanan ===");
@@ -320,8 +283,6 @@ async function bagianSj2(k: Konteks) {
   await jalankan("hapus PS sj2", () => hapusDokumen("penyesuaian", ps.id));
   await transitTepat("sesudah sj2 dibersihkan", awal, 0);
 }
-
-// ---------- s2a: hapus faktur lama berbarengan dengan faktur baru ----------
 
 async function bagianS2a(k: Konteks) {
   console.log("=== s2a. Hapus faktur lama berbarengan dengan faktur baru: faktur pesanan dibaca ulang sesudah kunci ===");
@@ -358,8 +319,6 @@ async function bagianS2a(k: Konteks) {
   await transitTepat("sesudah s2a dibersihkan", awal, 0);
 }
 
-// ---------- s2b: hapus faktur berbarengan dengan surat jalan baru ----------
-
 async function bagianS2b(k: Konteks) {
   console.log("=== s2b. Hapus faktur berbarengan dengan surat jalan baru: surat jalan pesanan dibaca ulang sesudah kunci ===");
   const awal = await sinkron("awal s2b");
@@ -390,8 +349,6 @@ async function bagianS2b(k: Konteks) {
   await transitTepat("sesudah s2b dibersihkan", awal, 0);
 }
 
-// ---------- r1: hapus SJ berbarengan dengan faktur yang mengonsumsinya ----------
-
 async function bagianR1(k: Konteks) {
   console.log("=== r1. Hapus surat jalan berbarengan dengan faktur yang mengonsumsinya ===");
   const awal = await sinkron("awal r1");
@@ -420,8 +377,6 @@ async function bagianR1(k: Konteks) {
   await transitTepat("sesudah r1 dibersihkan", awal, 0);
 }
 
-// ---------- r2: ubah tampilan pesanan berbarengan dengan faktur ----------
-
 async function bagianR2(k: Konteks) {
   console.log("=== r2. Ubah tampilan pesanan (urutan formulir B lalu A) berbarengan dengan faktur tidak saling kunci ===");
   const psj = await pesananBaru(k, "R2: jasa A, B @ 100", [0, 1].map(() => ({ barangId: k.jasa.id, jumlah: 1, harga: 100 })));
@@ -443,13 +398,10 @@ async function bagianR2(k: Konteks) {
   await jalankan("hapus PSJ r2", () => hapusDokumen("pesanan", psj.id));
 }
 
-// ---------- s3: cadangan faktur lama dibatasi nilaiTransit ----------
-
 async function bagianS3(k: Konteks) {
   console.log("=== s3. Cadangan faktur lama berhenti di nilaiTransit baris faktur ===");
   const awal = await sinkron("awal s3");
 
-  // s3a: F2 lama tanpa konsumsi (transit 0) tidak mengembalikan SJ milik F1 lama
   const psjA = await pesananBaru(k, "S3a: R 2 @ 100.000", [{ barangId: k.barang.id, jumlah: 2, harga: 100_000 }]);
   const [aR] = psjA.baris;
   const psA = await stokSesudah(k, "s3a stok 1 @ 50.000", 1, 50_000);
@@ -467,7 +419,6 @@ async function bagianS3(k: Konteks) {
   await jalankan("hapus PSJ s3a", () => hapusDokumen("pesanan", psjA.id));
   await jalankan("hapus PS s3a", () => hapusDokumen("penyesuaian", psA.id));
 
-  // s3b: F2 lama 2 unit yang hanya mengonsumsi SJ terbaru (60.000) berhenti di sana, SJ lebih lama milik F1 tetap
   const psjB = await pesananBaru(k, "S3b: R 3 @ 100.000", [{ barangId: k.barang.id, jumlah: 3, harga: 100_000 }]);
   const [bR] = psjB.baris;
   const psB1 = await stokSesudah(k, "s3b stok 1 @ 40.000", 1, 40_000);
@@ -492,8 +443,6 @@ async function bagianS3(k: Konteks) {
   await jalankan("hapus PS s3b 40.000", () => hapusDokumen("penyesuaian", psB1.id));
   await transitTepat("sesudah s3 dibersihkan", awal, 0);
 }
-
-// ---------- r3: persetujuan, jalur lama, cadangan berbarisPesananId ----------
 
 async function bagianR3(k: Konteks) {
   console.log("=== r3. Faktur ber-SJ lewat persetujuan, jalur lama mencatat konsumsi, cadangan berbarisPesananId ===");
@@ -530,7 +479,6 @@ async function bagianR3(k: Konteks) {
   pastikan((await db.konsumsiSuratJalan.count({ where: { barisPengirimanId: sj.baris.id } })) === 1, "tinggal catatan konsumsi F1");
   await transitTepat("sesudah F1 disetujui dan draf F2 dihapus", awal, 50_000);
 
-  // jalur lama ({ barangId, jumlah, harga }) juga mencatat konsumsi
   await jalankan("F3 jalur lama R 1", () => buatFaktur(formulir({ pesananId: psj.id, ppnPersen: 0, baris: [{ barangId: k.barang.id, jumlah: 1, harga: 100_000 }] })));
   const f3 = await fakturTerbaru(psj.id);
   const c3 = f3.baris[0].konsumsiSj;
@@ -541,7 +489,6 @@ async function bagianR3(k: Konteks) {
   pastikan((await difaktur(sj.baris.id)).isZero() && (await difakturBp(bR.id)).isZero(), "hapus F3 dan F1 mengembalikan SJ dan baris pesanan");
   await transitTepat("sesudah hapus F3 dan F1", awal, 100_000);
 
-  // cadangan faktur lama berbarisPesananId (isi ulang migrasi lebur): membalik SJ baris pesanannya
   const fLama = await fakturLama(
     k,
     psj.id,
@@ -561,10 +508,7 @@ async function bagianR3(k: Konteks) {
   await transitTepat("sesudah r3 dibersihkan", awal, 0);
 }
 
-// ---------- r4: invarian, CHECK, pembalik bersyarat ----------
-
 const temuan = async (kode: string) => (await periksaKonsumsiSj(db)).rincian.find((r) => r.kode === kode)?.jumlah ?? -1;
-/** Perintah SQL mentah harus ditolak basis data dengan pesan yang memuat `potongan`. */
 async function harusDitolakDb(label: string, fn: () => Promise<unknown>, potongan: string) {
   const hasil = await aksi(fn);
   pastikan(hasil !== "ok" && hasil.includes(potongan), `${label} ditolak basis data (${hasil.slice(0, 160)})`);
@@ -583,26 +527,21 @@ async function bagianR4(k: Konteks) {
   const f = await fakturTerbaru(psj.id);
   pastikan(f.baris[0].konsumsiSj.length === 1, "F punya satu catatan konsumsi");
 
-  // (1) nilaiTransit baris faktur tercatat berbeda dari jumlah catatannya
   await db.barisFakturPenjualan.update({ where: { id: f.baris[0].id }, data: { nilaiTransit: 50_001 } });
   pastikan((await temuan("TRANSIT_CATATAN")) === 1 && !(await periksaKonsumsiSj(db)).sinkron, "invarian menemukan nilaiTransit baris faktur yang beda dari catatannya");
   await db.barisFakturPenjualan.update({ where: { id: f.baris[0].id }, data: { nilaiTransit: 50_000 } });
-  // (2) catatan melebihi jumlahDifaktur baris SJ
   await db.barisPengiriman.update({ where: { id: sj.baris.id }, data: { jumlahDifaktur: 0 } });
   pastikan((await temuan("CATATAN_MELEBIHI_DIFAKTUR")) === 1, "invarian menemukan catatan konsumsi yang melebihi jumlahDifaktur baris SJ");
-  // pembalik catatan bersyarat: SJ yang jumlahDifaktur-nya lebih kecil dari catatan tidak diturunkan sampai negatif
   await harusDitolak("hapus F saat baris SJ lebih kecil dari catatannya", () => hapusDokumen("faktur", f.id), "tidak cocok dengan surat jalan");
   pastikan((await difaktur(sj.baris.id)).isZero() && (await db.fakturPenjualan.count({ where: { id: f.id } })) === 1, "hapus dibatalkan: baris SJ tetap 0, faktur tetap ada");
   await db.barisPengiriman.update({ where: { id: sj.baris.id }, data: { jumlahDifaktur: 1 } });
   pastikan((await periksaKonsumsiSj(db)).sinkron, "invarian kembali tanpa temuan sesudah data dipulihkan");
 
-  // (3) CHECK 0 <= jumlahDifaktur <= jumlah di baris SJ dan baris pesanan
   await harusDitolakDb("jumlahDifaktur baris SJ -1", () => db.$executeRaw`UPDATE "BarisPengiriman" SET "jumlahDifaktur" = -1 WHERE "id" = ${sj.baris.id}`, "BarisPengiriman_jumlahDifaktur_batas");
   await harusDitolakDb("jumlahDifaktur baris SJ melebihi jumlah", () => db.$executeRaw`UPDATE "BarisPengiriman" SET "jumlahDifaktur" = "jumlah" + 1 WHERE "id" = ${sj.baris.id}`, "BarisPengiriman_jumlahDifaktur_batas");
   await harusDitolakDb("jumlahDifaktur baris pesanan -1", () => db.$executeRaw`UPDATE "BarisPesananPenjualan" SET "jumlahDifaktur" = -1 WHERE "id" = ${bR.id}`, "BarisPesananPenjualan_jumlahDifaktur_batas");
   await harusDitolakDb("jumlahDifaktur baris pesanan melebihi jumlah", () => db.$executeRaw`UPDATE "BarisPesananPenjualan" SET "jumlahDifaktur" = "jumlah" + 1 WHERE "id" = ${bR.id}`, "BarisPesananPenjualan_jumlahDifaktur_batas");
   pastikan((await temuan("DIFAKTUR_DI_LUAR_BATAS")) === 0, "tidak ada baris SJ atau baris pesanan dengan jumlahDifaktur di luar 0..jumlah");
-  // pesan "melebihi sisa" tetap dari aplikasi (diperiksa sebelum CHECK), termasuk faktur kedua atas baris yang sudah penuh
   await harusDitolak("faktur kedua atas baris yang sudah penuh", () => buatFaktur(formFaktur(psj.id, bR.id, 1)), "melebihi sisa yang belum ditagih");
 
   await jalankan("hapus F r4", () => hapusDokumen("faktur", f.id));
@@ -612,8 +551,6 @@ async function bagianR4(k: Konteks) {
   await jalankan("hapus PS r4", () => hapusDokumen("penyesuaian", ps.id));
   await transitTepat("sesudah r4 dibersihkan", awal, 0);
 }
-
-// ---------- r5: tombol termin tanpa lihatBayar ----------
 
 function bagianR5() {
   console.log("=== r5. Tanpa lihatBayar, tombol butir termin tidak membuka status bayar ===");
@@ -643,7 +580,6 @@ function bagianR5() {
     totalDiterima: D(bayar1 + bayar2),
     belumDibayar: D(2_000 - bayar1 - bayar2),
   });
-  // FormulirAksi memakai useRouter, jadi panel dirender di dalam konteks router tiruan
   const router = { back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {} } as unknown as AppRouterInstance;
   const html = (p: ProgresTermin, lihatBayar: boolean) =>
     renderToStaticMarkup(

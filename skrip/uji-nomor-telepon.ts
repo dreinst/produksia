@@ -1,17 +1,10 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { db } from "../src/lib/db";
 import { bacaNomorTelepon } from "../src/lib/identitasPengguna";
 import { buatPengguna, ubahPengguna } from "../src/lib/aksi/pengguna";
 import { jalankan, pastikan } from "./bantuan";
-
-/*
- * Nomor WhatsApp disimpan sebagai 62... tanpa plus. Skrip ini memeriksa: normalisasi lima bentuk masukan (fungsi murni dan
- * lewat aksi Pengaturan > Pengguna), penolakan nomor tak valid, dan migrasi data 20261210090000 (hanya baris berawalan +62
- * yang berubah, aman diulang). Pengguna uji berawalan "ujinwa-" dan dibersihkan di awal dan akhir.
- */
 
 const PREFIKS = "ujinwa-";
 const TARGET = "6281234567890";

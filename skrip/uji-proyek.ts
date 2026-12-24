@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -12,10 +11,6 @@ import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Proyek/event sebagai dimensi: penawaran → pesanan mewarisi proyek, semua jurnal turunan (UM, FJ, TRM, TB, FB, BYR, KK)
- * bertanda proyek, Laba Rugi per event & per bulan konsisten, dan LPJ (ringkasanProyek) menjumlahkan dengan benar.
- */
 const n = (v: { toString(): string }) => Number(v);
 
 async function main() {

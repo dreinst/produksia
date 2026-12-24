@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import type { Prisma } from "../src/prisma-klien/client";
@@ -20,21 +19,11 @@ import { buatPenggajian } from "../src/lib/penggajianLama";
 import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji pewarisan perusahaan di aksi lama non-penjualan dan data induk (P13, D1 §3.3-§3.5, §9.1 kasus 4, 6, 7, 8, 9, 18,
- * 19, 23; D5 §3.1, §4.7, §9.1 B2): dokumen akar memakai perusahaan isian atau lingkup, dokumen anak mewarisi induknya,
- * dokumen persediaan memakai pemilik tunggal barang, jurnalnya ikut dokumen, rujukan gudang, akun, barang, dan proyek
- * milik perusahaan lain ditolak, pemilik data induk hanya bisa diganti bila aman, dan validasi isian perusahaan
- * (keputusan orkestrator). Data berkode UJIPW dibuat lewat db atau aksi dan dihapus di awal dan di akhir.
- */
-
 const KODE = "UJIPW";
-const PERIODE_GAJI = "2016-04"; // bulan lampau yang tidak dipakai suite lain
+const PERIODE_GAJI = "2016-04";
 const awalUji = new Date();
-/** Nomor dokumen yang dihapus selama uji; log HAPUS-nya dibersihkan di akhir. */
 const nomorLog: string[] = [];
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN (dan opsional UJI_PERAN) sementara; "semua" = gabungan. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -49,7 +38,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
 }
 
 class Batal extends Error {}
-/** Menjalankan fn di dalam transaksi lalu membatalkannya; mengembalikan hasil fn (data uji tidak tersimpan). */
 async function dalamTxBatal<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   let hasil: T | undefined;
   try {
@@ -74,7 +62,6 @@ const BUTIR = ["persediaan", "piutang", "hutang", "barangBelumDitagih", "barangT
 const semuaCocok = (s: HasilSinkron) => s.seimbang && BUTIR.every((b) => s[b].sinkron);
 const hariDari = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / (24 * 60 * 60 * 1000));
 
-/** Hapus dokumen uji lewat hapusDokumen (jalur hapus lama, jurnal dibalik dan stok dipulihkan). */
 async function hapusSemua(jenis: JenisDokumen, daftar: { id: string; nomor: string }[]) {
   for (const d of daftar) {
     nomorLog.push(d.nomor);
@@ -100,12 +87,10 @@ async function bersihkanData() {
   await hapusSemua("penyesuaian", await db.penyesuaianPersediaan.findMany({ where: berBarang, ...urut }));
   await hapusSemua("dokumenKas", await db.dokumenKas.findMany({ where: { OR: [{ akunKasId: { in: akunUji } }, { akunLawanId: { in: akunUji } }] }, ...urut }));
   await hapusSemua("prive", await db.prive.findMany({ where: { akunKasId: { in: akunUji } }, ...urut }));
-  // penggajian yang disetujui dibatalkan lewat jurnal pembalik oleh aplikasi; data uji dibuang fisik
   for (const g of await db.penggajian.findMany({ where: { baris: { some: { karyawan: { kode: { startsWith: `${KODE}-` } } } } }, ...urut })) {
     nomorLog.push(g.nomor);
     await buangPenggajianUji(g.id);
   }
-  // jurnal manual dan kas langsung yang memakai akun uji
   await hapusSemua("jurnal", await db.jurnal.findMany({ where: { sumber: { in: ["MANUAL", "KAS_MASUK", "KAS_KELUAR"] }, baris: { some: { akunId: { in: akunUji } } } }, ...urut }));
   await db.pemetaanAkunTambahan.deleteMany({ where: { akunId: { in: akunUji } } });
   await db.stokBarang.deleteMany({ where: { barangId: { in: barangUji } } });
@@ -134,7 +119,6 @@ async function main() {
   console.log("=== 1. Data uji ===");
   const pt = await db.perusahaan.create({ data: { kode: KODE, nama: "PT Uji Pewarisan", urutan: 96 } });
   const U = pt.id;
-  // termin 30 hari supaya faktur pembelian terbukti memakai pengaturan perusahaan pesanannya
   await db.pengaturanPerusahaan.create({ data: { id: U, perusahaanId: U, nama: pt.nama, terminHari: 30 } });
   const akunBaru = (kode: string, nama: string, jenis: "ASET" | "BEBAN" | "MODAL" | "PENDAPATAN", perusahaanId: string | null, kasBank = false) =>
     db.akun.create({ data: { kode: `${KODE}-${kode}`, nama, jenis, kasBank, perusahaanId } });
@@ -208,7 +192,6 @@ async function main() {
     return (await tx.penyesuaianPersediaan.findUniqueOrThrow({ where: { id: psDraf.id }, include: { jurnal: true } })).jurnal;
   });
   pastikan(posPs?.perusahaanId === U, "PS draf disetujui: jurnal milik perusahaan dokumen");
-  // draf yang dibuat sebelum perusahaannya diarsipkan tidak bisa disetujui (tinjauan P15 butir 10A)
   await db.perusahaan.update({ where: { id: U }, data: { aktif: false } });
   try {
     await harusDitolak("setujui PS draf milik perusahaan arsip", () => dalamTxBatal((tx) => BERKAS.penyesuaian.posting(tx, psDraf.id)), "PT Uji Pewarisan sudah diarsipkan; aktifkan dulu");
@@ -226,18 +209,15 @@ async function main() {
   await harusDitolak("PB ke gudang milik utama", () => buatPindahBarang(isiPb(gudangU.id, gudangUt.id, [{ barangId: barangU.id, jumlah: 1 }])), `Gudang ${KODE}-WH-UT`);
   await harusDitolak("PB barang dua pemilik", () => buatPindahBarang(isiPb(gudangB.id, gudangU.id, [{ barangId: barangU.id, jumlah: 1 }, { barangId: barangUt.id, jumlah: 1 }])), "Satu dokumen hanya untuk barang milik satu perusahaan");
   pastikan((await db.stokBarang.findUniqueOrThrow({ where: { barangId_gudangId: { barangId: barangUt.id, gudangId: gudangB.id } } })).jumlah.equals(D(10)), "pindah barang yang ditolak tidak mengubah stok");
-  // tinjauan P25 R1: barang yang tidak ada atau JASA ditolak dengan pesan lama, bukan galat FK; baris stok tujuan tidak disisipkan
   await harusDitolak("PB barang yang tidak ada", () => buatPindahBarang(isiPb(gudangU.id, gudangB.id, [{ barangId: `${KODE}-tidak-ada`, jumlah: 1 }])), "Barang tidak ditemukan");
   await harusDitolak("PB barang JASA", () => buatPindahBarang(isiPb(gudangB.id, gudangU.id, [{ barangId: jasaB.id, jumlah: 1 }])), "adalah JASA, tidak punya stok");
   pastikan((await db.stokBarang.count({ where: { barangId: jasaB.id } })) === 0, "PB JASA yang ditolak tidak meninggalkan baris stok");
-  // tinjauan P13 butir 8: isian perusahaan yang berbeda dari pemilik barang ditolak, bukan diabaikan
   await harusDitolak("PS dengan isian perusahaan selain pemilik barang", () => buatPenyesuaianPersediaan(formulir({ gudangId: gudangU.id, akunLawanId: modalB.id, perusahaanId: PERUSAHAAN_UTAMA, baris: [{ barangId: barangU.id, jumlahSesudah: 45, hargaSatuan: 10_000 }] })), "dokumen persediaan harus di perusahaan pemilik barang");
   await harusDitolak("PB dengan isian perusahaan selain pemilik barang", () => buatPindahBarang(formulir({ gudangAsalId: gudangB.id, gudangTujuanId: gudangU.id, perusahaanId: PERUSAHAAN_UTAMA, baris: [{ barangId: barangU.id, jumlah: 1 }] })), "dokumen persediaan harus di perusahaan pemilik barang");
   await harusDitolak("PJ dengan isian perusahaan selain pemilik barang", () => buatPeminjamanBarang(denganFoto({ gudangId: gudangU.id, namaPengambil: "Uji", nomorTelepon: "+6281234567890", perusahaanId: PERUSAHAAN_UTAMA, baris: [{ barangId: barangU.id, jumlah: 1 }] })), "dokumen persediaan harus di perusahaan pemilik barang");
   await jalankan("PB dengan isian perusahaan sama dengan pemilik barang", () => buatPindahBarang(formulir({ gudangAsalId: gudangB.id, gudangTujuanId: gudangU.id, perusahaanId: U, keterangan: `${KODE} PB isian`, baris: [{ barangId: barangU.id, jumlah: 1 }] })));
   pastikan((await db.pindahBarang.findFirstOrThrow({ where: { keterangan: `${KODE} PB isian` } })).perusahaanId === U, "isian perusahaan yang sama dengan pemilik barang diterima");
   pastikan((await db.stokBarang.findUniqueOrThrow({ where: { barangId_gudangId: { barangId: barangU.id, gudangId: gudangU.id } } })).jumlah.equals(D(41)), "stok sesudah PS dan PB yang ditolak hanya berubah oleh PB yang diterima");
-  // tinjauan P13 butir 4: barang milik perusahaan arsip tidak bisa dibukukan atau dipindah sampai perusahaannya diaktifkan
   await db.perusahaan.update({ where: { id: U }, data: { aktif: false } });
   try {
     await harusDitolak("PS barang perusahaan arsip", () => buatPenyesuaianPersediaan(isiPs(gudangU.id, [{ barangId: barangU.id, jumlahSesudah: 45, hargaSatuan: 10_000 }])), "PT Uji Pewarisan sudah diarsipkan; aktifkan dulu");
@@ -261,8 +241,6 @@ async function main() {
   );
   const pj = await db.peminjamanBarang.findFirstOrThrow({ where: { keterangan: `${KODE} PJ` } });
   pastikan(pj.perusahaanId === U && pj.proyekId === proyekUt.id, "peminjaman milik pemilik barang; proyek perusahaan lain boleh (catatan B)");
-  // tinjauan P17 butir 2: persetujuan PJ dan BR milik perusahaan arsip ditolak, sama seperti PS (posting dijalankan di
-  // transaksi yang dibatalkan, jadi stok dokumen yang sudah tercatat tidak berubah)
   const stokPjBr = async () => [
     (await db.stokBarang.findUniqueOrThrow({ where: { barangId_gudangId: { barangId: barangU.id, gudangId: gudangU.id } } })).jumlah,
     (await db.stokBarang.findUniqueOrThrow({ where: { barangId_gudangId: { barangId: barangU.id, gudangId: gudangB.id } } })).jumlah,
@@ -279,8 +257,6 @@ async function main() {
   }
   const stokSesudahArsip = await stokPjBr();
   pastikan(stokSesudahArsip.every((j, i) => j.equals(stokSebelumArsip[i])), "PJ dan BR perusahaan arsip yang ditolak tidak mengubah stok");
-  // BR dan PJ dihapus lagi sebelum siklus beli: harga rata-rata pembelian berikutnya tidak menimbang barang yang
-  // sedang rusak atau dipinjam (perilaku lama stok.ts), jadi sinkron persediaan di bagian 9 hanya bermakna tanpa keduanya
   nomorLog.push(br.nomor, pj.nomor);
   await jalankan("hapus BR uji", () => hapusDokumen("laporanKerusakan", br.id));
   await jalankan("hapus PJ uji", () => hapusDokumen("peminjamanBarang", pj.id));
@@ -296,14 +272,11 @@ async function main() {
   const isiTb = (gudangId: string, tambahan: Record<string, string> = {}) => formulir({ pesananId: psb.id, gudangId, baris: [{ barisPesananId: psb.baris[0].id, barangId: barangU.id, jumlah: 20 }], ...tambahan });
   await harusDitolak("TB ke gudang milik utama", () => buatPenerimaanBarang(isiTb(gudangUt.id)), `Gudang ${KODE}-WH-UT`);
   await harusDitolak("TB dengan isian perusahaan lain dari induk", () => buatPenerimaanBarang(isiTb(gudangU.id, { perusahaanId: PERUSAHAAN_UTAMA })), `Dokumen induk ${psb.nomor} milik perusahaan lain`);
-  // tinjauan P13 butir 2: barang baris formulir wajib sama dengan barang baris pesanan
   await harusDitolak("TB dengan barang yang beda dari baris pesanan", () => buatPenerimaanBarang(formulir({ pesananId: psb.id, gudangId: gudangU.id, baris: [{ barisPesananId: psb.baris[0].id, barangId: barangUt.id, jumlah: 1 }] })), "Barang tidak sesuai baris pesanan");
   pastikan((await db.stokBarang.count({ where: { barangId: barangUt.id, gudangId: gudangU.id } })) === 0, "TB yang ditolak tidak menambah stok barang utama");
-  // dokumen anak tidak membaca lingkup: dibuat di lingkup utama tetap mewarisi pesanan
   await jalankan("TB 20 ke gudang perusahaan uji", () => buatPenerimaanBarang(isiTb(gudangU.id)));
   const tb = await db.penerimaanBarang.findFirstOrThrow({ where: { pesananId: psb.id }, include: { jurnal: true } });
   pastikan(tb.perusahaanId === U && tb.jurnal?.perusahaanId === U && tb.jurnal.proyekId === proyekU.id, "TB dan jurnal JU-TB milik perusahaan pesanan, berproyek");
-  // tinjauan P13 butir 6: penerimaan yang ditaut faktur harus milik pesanan faktur itu
   await jalankan("PSB utama untuk penerimaan pesanan lain", () => buatPesananPembelian(formulir({ pemasokId: pemasok.id, keterangan: `${KODE} PSB lain`, baris: [{ barangId: barangUt.id, jumlah: 1, harga: 5_000 }] })));
   const psbLain = await db.pesananPembelian.findFirstOrThrow({ where: { pemasokId: pemasok.id, NOT: { id: psb.id } }, include: { baris: true } });
   await jalankan("TB pesanan utama", () => buatPenerimaanBarang(formulir({ pesananId: psbLain.id, gudangId: gudangB.id, baris: [{ barisPesananId: psbLain.baris[0].id, barangId: barangUt.id, jumlah: 1 }] })));
@@ -466,7 +439,6 @@ async function main() {
   const akunRuj = await akunBaru("RUJ", "Akun Uji Rujukan", "ASET", null);
   const ruj = { ...akunRuj, jenis: "ASET" };
   const bebanUt = await akunBaru("BEBAN-UT", "Beban Uji Pewarisan Utama", "BEBAN", PERUSAHAAN_UTAMA);
-  // pemetaan akun global: kolom opsional dipinjam sebentar lalu dipulihkan
   const peta = await db.pemetaanAkun.findFirstOrThrow({ select: { id: true, selisihKursId: true } });
   await db.pemetaanAkun.update({ where: { id: peta.id }, data: { selisihKursId: akunRuj.id } });
   try {
@@ -480,14 +452,12 @@ async function main() {
   } finally {
     await db.pemetaanAkunTambahan.deleteMany({ where: { kunci: `${KODE}-uji` } });
   }
-  // pengaturan pajak: milik perusahaan uji boleh, milik perusahaan lain ditolak
   await db.pengaturanPerusahaan.update({ where: { id: U }, data: { akunPpnMasukanId: akunRuj.id } });
   await harusDitolak("akun pajak perusahaan uji dijadikan milik utama", () => ubahAkun(ruj, PERUSAHAAN_UTAMA), `Akun ${KODE}-RUJ dipakai pengaturan pajak ${KODE}`);
   await jalankan("akun pajak yang hanya dipakai pengaturan perusahaan uji dijadikan miliknya", () => ubahAkun(ruj, U));
   pastikan((await db.akun.findUniqueOrThrow({ where: { id: akunRuj.id } })).perusahaanId === U, "akun pajak perusahaan itu sendiri boleh menjadi miliknya");
   await jalankan("akun uji rujukan kembali bersama", () => ubahAkun(ruj, ""));
   await db.pengaturanPerusahaan.update({ where: { id: U }, data: { akunPpnMasukanId: null } });
-  // baris "default" juga berlaku bagi perusahaan tanpa baris pengaturan sendiri
   const pajakDefault = await db.pengaturanPerusahaan.findUnique({ where: { id: "default" }, select: { akunPph23DipotongId: true } });
   const tanpaBaris = await db.perusahaan.count({ where: { id: { not: PERUSAHAAN_UTAMA }, pengaturan: { is: null } } });
   if (pajakDefault && tanpaBaris > 0) {
@@ -500,7 +470,6 @@ async function main() {
   } else {
     pastikan(true, "baris pengaturan default atau perusahaan tanpa pengaturan tidak ada, kasus default dilewati");
   }
-  // akun khusus barang dan karyawan perusahaan lain, serta dokumen kas draf perusahaan lain
   await db.barang.update({ where: { id: barangUt.id }, data: { akunPersediaanId: akunRuj.id } });
   await harusDitolak("akun khusus barang utama dijadikan milik perusahaan uji", () => ubahAkun(ruj, U), `Akun ${KODE}-RUJ dipakai akun khusus barang ${KODE}-BRG-UT milik DPRO`);
   await db.barang.update({ where: { id: barangUt.id }, data: { akunPersediaanId: null } });
@@ -514,7 +483,6 @@ async function main() {
   const kasDraf = await db.dokumenKas.create({ data: { nomor: `${KODE}-KK-DRAF`, jenis: "KELUAR", akunKasId: akunRuj.id, akunLawanId: bebanB.id, jumlah: 1_000, dibuatOleh: "Uji", perusahaanId: PERUSAHAAN_UTAMA } });
   await harusDitolak("akun dokumen kas draf utama dijadikan milik perusahaan uji", () => ubahAkun(ruj, U), `Akun ${KODE}-RUJ dipakai dokumen kas ${KODE}-KK-DRAF DPRO yang belum disetujui`);
   await db.dokumenKas.delete({ where: { id: kasDraf.id } });
-  // draf penyesuaian stok, draf penggajian, dan aset tetap aktif perusahaan lain (tinjauan P15 butir 1)
   const psRuj = await db.penyesuaianPersediaan.create({ data: { nomor: `${KODE}-PS-DRAF`, gudangId: gudangUt.id, akunLawanId: akunRuj.id, perusahaanId: PERUSAHAAN_UTAMA } });
   try {
     await harusDitolak("akun lawan draf penyesuaian utama dijadikan milik perusahaan uji", () => ubahAkun(ruj, U), `Akun ${KODE}-RUJ dipakai penyesuaian stok ${KODE}-PS-DRAF DPRO yang belum disetujui`);
@@ -527,7 +495,6 @@ async function main() {
   } finally {
     await db.penggajian.delete({ where: { id: gajiRuj.id } });
   }
-  // aset yang sudah disetujui tetapi belum disusutkan: akun bebannya belum ada di jurnal mana pun
   const asetRuj = await db.asetTetap.create({
     data: { kode: `${KODE}-AST-RUJ`, nama: "Aset Uji Rujukan", hargaPerolehan: 1_000_000, umurBulan: 12, akunAsetId: kasB.id, akunBebanPenyusutanId: akunRuj.id, akunAkumulasiPenyusutanId: kasB.id, statusPersetujuan: "DISETUJUI", perusahaanId: PERUSAHAAN_UTAMA },
   });
@@ -543,7 +510,6 @@ async function main() {
   }
   await jalankan("akun tanpa rujukan perusahaan lain diberi pemilik", () => ubahAkun(ruj, U));
   pastikan((await db.akun.findUniqueOrThrow({ where: { id: akunRuj.id } })).perusahaanId === U, "akun tanpa rujukan perusahaan lain boleh diberi pemilik");
-  // akun khusus data induk harus milik pemiliknya atau bersama
   await harusDitolak("barang perusahaan uji dengan akun persediaan khusus milik utama", () => buatDataInduk("barang", isiBarang("BRG-AKUN", { jenis: "BARANG", perusahaanId: U, akunPersediaanId: kasUt.id })), `Akun ${KODE}-KAS-UT Kas Uji Pewarisan Utama milik`);
   pastikan((await db.barang.count({ where: { kode: `${KODE}-BRG-AKUN` } })) === 0, "barang dengan akun khusus perusahaan lain tidak tersimpan");
   await jalankan("barang perusahaan uji dengan akun persediaan khusus miliknya", () => buatDataInduk("barang", isiBarang("BRG-AKUN", { jenis: "BARANG", perusahaanId: U, akunPersediaanId: akunRuj.id })));

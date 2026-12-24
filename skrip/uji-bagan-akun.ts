@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { daftarAkunKasBank, terapkanBaganAkunStandar } from "../src/lib/baganAkun";
@@ -18,7 +17,7 @@ async function main() {
   pastikan(ulang.dibuat === 0 && ulang.sudahAda === BAGAN_AKUN_STANDAR.length, "penerapan ulang tidak membuat akun baru");
 
   console.log("=== 2. Akun yang dihapus dibuat ulang lengkap dengan induk & tanda ===");
-  const cobaKode = "5-9300"; // Denda & Bunga Pajak: akun rinci daun, tidak dipakai data contoh
+  const cobaKode = "5-9300";
   const sebelum = await db.akun.findUniqueOrThrow({ where: { kode: cobaKode }, include: { barisJurnal: true } });
   pastikan(sebelum.barisJurnal.length === 0, `${cobaKode} tidak punya jurnal (aman dihapus untuk uji)`);
   await db.akun.delete({ where: { id: sebelum.id } });
@@ -28,10 +27,10 @@ async function main() {
   pastikan(dibuatUlang.induk?.kode === "5-9000" && dibuatUlang.kelompok === false, `${cobaKode} kembali dengan induk 5-9000 dan bukan kelompok`);
 
   console.log("=== 3. Akun kelompok tidak bisa dijurnal ===");
-  const bebanPokok = await db.akun.findUniqueOrThrow({ where: { kode: "5-1000" } }); // kelompok
+  const bebanPokok = await db.akun.findUniqueOrThrow({ where: { kode: "5-1000" } });
   const kas = await db.akun.findUniqueOrThrow({ where: { kode: "1-1100" } });
-  const bankKelompok = await db.akun.findUniqueOrThrow({ where: { kode: "1-1200" } }); // kelompok
-  const pendapatanKelompok = await db.akun.findUniqueOrThrow({ where: { kode: "4-1000" } }); // kelompok
+  const bankKelompok = await db.akun.findUniqueOrThrow({ where: { kode: "1-1200" } });
+  const pendapatanKelompok = await db.akun.findUniqueOrThrow({ where: { kode: "4-1000" } });
   pastikan(bebanPokok.kelompok && bankKelompok.kelompok && pendapatanKelompok.kelompok, "5-1000, 1-1200, 4-1000 bertanda kelompok");
 
   const fdJurnal = new FormData();

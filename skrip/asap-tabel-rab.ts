@@ -9,14 +9,6 @@ import { barisTabel, hitungKaki, type TabelRancangan } from "../src/lib/tabelRab
 import { jalankan, sebagai } from "./bantuan";
 import { AWALAN, HARGA_RAHASIA, JENIS_UJI, KUNCI_CONTOH, bersihkanAcuanUji, formTabel, isiAcuanUji, isiContohUji, tanpaId } from "./data-uji-acuan";
 
-/*
- * Uji respons mentah rancangan berbentuk tabel dan catatan anggaran. Butuh server hidup dengan basis data yang sama:
- *   ALAMAT=http://localhost:3000 npx tsx skrip/asap-tabel-rab.ts
- * Di tiap keadaan (tanpa grade, bergrade, diajukan, dikembalikan, disetujui, diterapkan, dibatalkan, revisi) HTML dan
- * muatan RSC halaman yang bisa dibuka Admin diperiksa: tanpa NET, harga jual lama, harga persis sebelum dibulatkan,
- * catatan pemeriksaan, tanda RAB contoh, kelengkapan NET, grade, dan margin. Pemilik dipakai sebagai pembanding supaya
- * pencarian yang tidak menemukan apa pun terbukti memang bisa menemukan.
- */
 const ALAMAT = process.env.ALAMAT ?? "http://localhost:3000";
 let gagal = 0;
 const cek = (ok: boolean, pesan: string) => { console.log(`${ok ? "[ok]" : "[GAGAL]"} ${pesan}`); if (!ok) gagal++; };
@@ -52,7 +44,6 @@ async function main() {
       const barang = barisTabel(x.butir).map((b) => ({ kunci: b.kunci, bagian: b.bagian, nama: b.nama, ukuran: b.ukuran, qty: b.qty, satuan: b.satuan, freq: b.freq, satuanFreq: b.satuanFreq, vendor: b.vendor, kategori: b.kategori, catatan: b.catatan, netIsi: b.kunci === "rab-4" ? 636363 : b.netIsi }));
       await sebagai("owner", () => jalankan(`Pemilik memilih grade ${gradeKode}`, () => simpanTabelRancangan(id, { versi: x.versi, nama: x.nama, peserta: x.peserta, hari: x.hari, titik: x.titik, tanggalAcara: "", dasarHarga: "median", gradeKode, feePersen: 10, ppnPersen: 11, bagian: (x.tabel as unknown as TabelRancangan).bagian, barang })));
     };
-    /** Harga resmi yang boleh tampil dan angka turunannya yang tidak boleh. */
     const hitung = async () => {
       const x = await ambil();
       if (!x.gradeKode) return { boleh: [] as string[], terlarang: [] as string[], grandTotal: null };
@@ -96,7 +87,6 @@ async function main() {
     await sebagai("owner", () => jalankan("diterapkan", async () => terapkanRancangan(id, await versi(), proyekId, true)));
     await periksa("diterapkan", [`${AWALAN}-01`]);
 
-    // catatan baris anggaran: hak anggaran-proyek.lihat saja tidak cukup untuk membaca harganya
     const baris = await db.barisAnggaranProyek.findFirstOrThrow({ where: { proyekId, kunciSumber: `acuan:${id}:rab-1` } });
     for (const jalur of [`/proyek/${proyekId}/keuangan?tab=anggaran`, `/proyek/${proyekId}/keuangan?tab=anggaran&ubahBaris=${baris.id}`]) for (const rsc of [false, true]) {
       const [a, o] = [await ambilTeks("admin", jalur, rsc), await ambilTeks("owner", jalur, rsc)];

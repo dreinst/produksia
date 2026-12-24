@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka dan merender komponen di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -17,18 +16,6 @@ import CatatanGabungan from "../src/komponen/CatatanGabungan";
 import Kanban, { type KartuKanban, type KolomKanban } from "../src/komponen/ui/Kanban";
 import { LencanaStatus, NomorDokumen, labelSumberJurnal, labelStatus } from "../src/komponen/ui/Lencana";
 import { pastikan } from "./bantuan";
-
-/*
- * Uji komponen UI bersama P15 (D1 §7.1, D4 §7.4, §7.6, D5 §3.1, §3.13, §7.3, D6 §7.10, DESAIN F10, F17, L10):
- * - bacaFilterProyek, whereFilterProyek, proyekBawaan, filterProyekSah, opsiFilterProyek untuk nilai kosong, "tanpa",
- *   id, dan status proyek; proyekBawaan hanya memilih proyek aktif di lingkup pengguna (KASIR tanpa hak gabungan
- *   tidak mendapat proyek perusahaan lain);
- * - saldoAntarPerusahaan (sumber CatatanGabungan) nol pada data seed, selisih terbaca bila jurnal hanya satu sisi;
- * - render KolomPerusahaan, CatatanGabungan, FilterProyek, LencanaProyek, Kanban, dan Lencana (kunci lama tidak berubah);
- * - komponen klien tidak mengimpor basis data atau perusahaan.ts selain import type.
- * Data berkode UJIFP (satu perusahaan arsip, satu perusahaan aktif, dan proyeknya) dibuat lewat db dan dihapus di awal
- * dan di akhir.
- */
 
 const KODE = "UJIFP";
 
@@ -95,7 +82,6 @@ async function main() {
     (await db.fakturPembelian.count({ where: { pesanan: whereFilterProyek("tanpa") } })) === (await db.fakturPembelian.count({ where: { pesanan: { proyekId: null } } })),
     "penyaring lewat relasi induk (faktur pembelian ke pesanan) sama dengan kueri langsung",
   );
-  // relasi induk opsional: faktur penjualan tanpa pesanan ikut "Tanpa proyek" (tinjauan P15 butir 10B)
   pastikan(JSON.stringify(whereFilterProyekLewat("pesanan", "pesananId", "")) === "{}", "whereFilterProyekLewat semua = penyaring kosong");
   pastikan(
     JSON.stringify(whereFilterProyekLewat("pesanan", "pesananId", "tanpa")) === JSON.stringify({ OR: [{ pesananId: null }, { pesanan: { proyekId: null } }] }) &&
@@ -161,8 +147,6 @@ async function main() {
   const jumlahPerusahaan = await db.perusahaan.count({ where: { OR: [{ aktif: true }, { jurnal: { some: {} } }] } });
   pastikan(catatan.includes(`Laporan gabungan = penjumlahan ${jumlahPerusahaan} perusahaan. Transaksi antar perusahaan belum dieliminasi.`), `CatatanGabungan menyebut ${jumlahPerusahaan} perusahaan (perusahaan arsip tanpa jurnal tidak dihitung)`);
   pastikan(catatan.includes("Piutang Antar Perusahaan Rp") && catatan.includes("selisih") && !catatan.includes("lencana-amber") && !catatan.includes("hanya dicatat di satu sisi"), "CatatanGabungan data seed: selisih nol tanpa peringatan");
-  // akun antar perusahaan bermasalah: tanpa kalimat satu sisi dan tanpa amber (tinjauan P15 butir 9)
-  // piutang antar perusahaan wajib akun Aset rinci tanpa pemilik; akun pendapatan pasti ditolak
   const akunBerpemilik = await db.akun.findFirst({ where: { jenis: "PENDAPATAN", kelompok: false }, select: { id: true } });
   const petaPiutang = await db.pemetaanAkunTambahan.findUnique({ where: { kunci: "piutang-antar-perusahaan" } });
   if (akunBerpemilik) {
@@ -175,7 +159,6 @@ async function main() {
         salah.masalah.length > 0 && catatanSalah.includes("selisih belum bisa dihitung karena akun antar perusahaan bermasalah.") && !catatanSalah.includes("lencana-amber") && !catatanSalah.includes("hanya dicatat di satu sisi"),
         "CatatanGabungan dengan akun antar perusahaan bermasalah: alasan tampil tanpa peringatan satu sisi",
       );
-      // tinjauan P17 butir 3: angka selisih tidak ditampilkan saat kalimatnya menyatakan belum bisa dihitung
       const jumlahAngka = (h: string) => h.split('class="angka ').length - 1;
       pastikan(jumlahAngka(catatan) === 3 && jumlahAngka(catatanSalah) === 2, "CatatanGabungan bermasalah: hanya angka piutang dan hutang, tanpa angka selisih");
     } finally {
@@ -200,7 +183,6 @@ async function main() {
   pastikan(lingkupArsip.includes("<select") && !lingkupArsip.includes(`value="${arsip.id}"`) && lingkupArsip.includes("PT Uji Filter Arsip sudah diarsipkan"), "lingkup perusahaan arsip: pilihan wajib, perusahaan arsip tidak dikirim diam-diam");
   const namaLain = html(createElement(KolomPerusahaan, { lingkup: lingkupSatu, daftar, nama: "perusahaanPemberiId", label: "Perusahaan pemberi" }));
   pastikan(namaLain.includes('name="perusahaanPemberiId"') && namaLain.includes("Perusahaan pemberi"), "nama dan label isian bisa diganti");
-  // selaluPilih (tinjauan P15 butir 3): pilihan wajib walau lingkup satu perusahaan, bawaan perusahaan lingkup
   const penerima = html(createElement(KolomPerusahaan, { lingkup: lingkupSatu, daftar, nama: "penerimaId", label: "Perusahaan penerima", selaluPilih: true }));
   pastikan(
     penerima.includes('<select id="penerimaId" name="penerimaId" required=""') && penerima.includes(`value="${pt.id}" selected=""`) && penerima.includes("Perusahaan penerima *") && !penerima.includes('type="hidden"'),

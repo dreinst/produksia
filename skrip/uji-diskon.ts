@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -10,12 +9,6 @@ import { periksaSinkron } from "../src/lib/sinkron";
 import { ringkasanPajak } from "../src/lib/pajak";
 import { formulir, jalankan, pastikan } from "./bantuan";
 
-/*
- * Diskon faktur penjualan (kontra-pendapatan) & omzet bruto:
- * faktur berdiskon → jurnal Dr Piutang (net) / Dr Diskon Penjualan / Cr Pendapatan (bruto); DPP = subtotal − diskon;
- * retur atas faktur berdiskon membalik diskon prorata; omzet Pajak & SPT tetap bruto (sebelum diskon);
- * diskon > subtotal ditolak; hapus dokumen membalik semuanya dan buku besar tetap sinkron.
- */
 const n = (v: { toString(): string }) => Number(v);
 const dekat = (a: number, b: number) => Math.abs(a - b) < 0.01;
 

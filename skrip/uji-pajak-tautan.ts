@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { existsSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -8,13 +7,6 @@ import { db } from "../src/lib/db";
 import FormulirAksi from "../src/komponen/FormulirAksi";
 import HalamanPajak from "../src/app/(aplikasi)/buku-besar/pajak/page";
 import { pastikan } from "./bantuan";
-
-/*
- * Bug lama B-36: halaman Pajak & SPT menaut ke /kas-bank/keluar/baru yang tidak ada (404). Tautan Kas Keluar kini ke
- * /kas-bank/keluar (halaman dengan formulir kas keluar) dan hanya tampil bagi pemegang kas-keluar.lihat dan
- * kas-keluar.buat. Diuji di lingkup satu perusahaan dan gabungan. Penyesuaian hak ADMIN sementara di HakAksesPeran
- * dikembalikan di finally.
- */
 
 const RUTE_KAS_KELUAR = "/kas-bank/keluar";
 
@@ -32,7 +24,6 @@ async function dengan<T>(isian: { perusahaan: string; peran: string }, fn: () =>
   }
 }
 
-/** Menjalankan komponen server secara rekursif dan mengumpulkan href semua Link serta tautan <a>. */
 async function kumpulkanTautan(node: ReactNode | Promise<ReactNode>): Promise<{ href: string; teks: string }[]> {
   const hasil: { href: string; teks: string }[] = [];
   const jalan = async (n: ReactNode | Promise<ReactNode>): Promise<string> => {
@@ -48,7 +39,6 @@ async function kumpulkanTautan(node: ReactNode | Promise<ReactNode>): Promise<{ 
       hasil.push({ href: String(el.props.href), teks });
       return teks;
     }
-    // komponen klien ber-hook tidak dijalankan: cukup anaknya
     if (el.type === FormulirAksi) return anak();
     if (typeof el.type === "function") return jalan((el.type as (p: unknown) => ReactNode | Promise<ReactNode>)(el.props));
     return anak();
@@ -57,7 +47,6 @@ async function kumpulkanTautan(node: ReactNode | Promise<ReactNode>): Promise<{ 
   return hasil;
 }
 
-/** Rute /kas-bank/keluar/baru dan sejenisnya harus punya berkas halaman; pemeriksaan sederhana untuk rute statis. */
 function adaHalaman(href: string): boolean {
   return existsSync(`src/app/(aplikasi)${href.split("?")[0]}/page.tsx`);
 }

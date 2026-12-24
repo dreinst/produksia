@@ -1,20 +1,9 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { MAKS_HALAMAN, UKURAN_HALAMAN, bacaParamDaftar } from "../src/lib/daftar";
 import { halanganPenawaranLead, pastikanBawaanCrm, rutePenawaranLead, tautanLeadTahap, whereLead } from "../src/lib/crm";
 import { pastikan } from "./bantuan";
-
-/*
- * Uji perbaikan tinjauan P32 untuk halaman CRM dan daftar:
- * - S1: tombol dan pengalihan "Buat penawaran" dari lead hanya bila formulir penawaran baru (P26) akan menerima lead
- *   itu (perusahaan lead = perusahaan lingkup aktif, atau gabungan/lingkup arsip, dan perusahaan lead aktif).
- * - R2: `?hal=` di luar 1..MAKS_HALAMAN atau bukan bilangan bulat aman dianggap halaman 1; input normal identik.
- * - R3: tautan "{n} lainnya" pipeline membawa saringan aktif, dan daftar yang dibuka berisi lead yang sama.
- * Data uji: perusahaan UJICRMHB (aktif) dan UJICRMHX (diarsipkan), pelanggan UJICRMH-P1, lead berawalan "UjiCRMH ".
- * Semuanya dihapus di akhir.
- */
 
 const AWALAN = "UjiCRMH ";
 const KODE_B = "UJICRMHB";
@@ -30,7 +19,6 @@ async function bersihkan() {
   await db.perusahaan.deleteMany({ where: { id: { in: pIds } } });
 }
 
-/** Salinan pencarian lead halaman penawaran baru (P26, `penjualan/penawaran/baru/page.tsx`) sebagai pembanding. */
 async function diterimaFormulirPenawaran(leadId: string, perusahaanFormulirId: string | null) {
   const lead = await db.lead.findFirst({
     where: { id: leadId, dihapusPada: null, pelangganId: { not: null }, perusahaan: { aktif: true }, ...(perusahaanFormulirId ? { perusahaanId: perusahaanFormulirId } : {}) },
@@ -60,7 +48,6 @@ async function main() {
       const hasil = await baca({ hal }, 50);
       pastikan(hasil.hal === 1 && hasil.lewati === 0, `hal=${JSON.stringify(hal)} dianggap halaman 1`);
     }
-    // hal terbesar yang diterima tetap aman untuk Prisma (skip muat 64 bit) dan memberi daftar kosong
     const maks = await baca({ hal: String(MAKS_HALAMAN) }, 50);
     const kosong = await db.lead.findMany({ skip: maks.lewati, take: maks.ambil, select: { id: true } });
     pastikan(kosong.length === 0, `findMany skip ${maks.lewati} tidak melempar dan kosong`);
@@ -109,7 +96,6 @@ async function main() {
     pastikan(tautanLeadTahap("t1", {}) === "/crm/lead?tahap=t1", "tanpa saringan: hanya tahap (sama dengan sebelumnya)");
     pastikan(tautanLeadTahap("t1", { q: "budi & co", sumber: "Meta Ads", pic: "saya" }) === "/crm/lead?tahap=t1&q=budi+%26+co&sumber=Meta+Ads&pic=saya", "q, sumber, dan pic ikut dan dikodekan");
     pastikan(tautanLeadTahap("t1", { q: undefined, sumber: "", pic: "x" }) === "/crm/lead?tahap=t1&pic=x", "saringan kosong tidak ikut");
-    // daftar lead yang dibuka tautan (q, sumber, pic, tahap dari URL) berisi lead yang sama dengan kolom pipeline
     const owner = await db.pengguna.findUniqueOrThrow({ where: { namaPengguna: "owner" }, select: { id: true } });
     await buat(B, "Cocok 1", "Instagram", owner.id);
     await buat(B, "Cocok 2", "Instagram", owner.id);

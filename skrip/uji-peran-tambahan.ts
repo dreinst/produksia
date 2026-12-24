@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
@@ -10,13 +9,6 @@ import { lingkupPerusahaan, simpanLingkupSesi, tentukanLingkup } from "../src/li
 import { hashKataSandi } from "../src/lib/kataSandi";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, sebagai } from "./bantuan";
-
-/*
- * Peran tambahan per pengguna lewat aksi Pengaturan › Pengguna (D7 §3.1.2, §6.6): nilai yang boleh, nilai yang sama
- * dengan peran utama dibuang, penanda peranTambahanDikirim, pencabutan sesi, aturan akun sendiri, aturan akun
- * Superadmin/Pemilik, hak efektif gabungan, dan hak lingkup gabungan yang hanya datang dari peran utama. Semua pengguna uji berawalan "ujipt-". Pemeriksa lokal melempar galat
- * (bukan process.exit) supaya blok finally selalu menghapus pengguna uji dan baris HakAksesPeran buatan suite ini.
- */
 
 function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new Error(`[FAIL] ${pesan}`);
@@ -47,7 +39,6 @@ const PESAN_DIRI = "Peran atau status akun sendiri tidak bisa diubah";
 
 type IsianPengguna = { nama: string; namaPengguna: string; peran: PeranPengguna; aktif?: boolean; tambahan?: string[]; penanda?: boolean };
 
-/** FormData formulir pengguna; peranTambahan bisa berulang (kotak centang), penanda hanya bila diminta. */
 function formulirPengguna(x: IsianPengguna): FormData {
   const fd = new FormData();
   fd.set("nama", x.nama);
@@ -72,19 +63,16 @@ const jumlahSesi = (penggunaId: string) => db.sesi.count({ where: { penggunaId }
 
 async function bersihkan() {
   await db.hakAksesPeran.deleteMany({ where: { peran: "ADMIN", hak: "pengguna.kelola" } });
-  await db.pengguna.deleteMany({ where: { namaPengguna: { startsWith: PREFIKS } } }); // sesi ikut terhapus (Cascade)
+  await db.pengguna.deleteMany({ where: { namaPengguna: { startsWith: PREFIKS } } });
 }
 
 async function main() {
-  // Di awal hanya sisa pengguna uji yang dibuang; baris HakAksesPeran yang tersisa berarti suite lain bocor.
   await db.pengguna.deleteMany({ where: { namaPengguna: { startsWith: PREFIKS } } });
   pastikan((await db.hakAksesPeran.count()) === 0, "HakAksesPeran kosong sebelum suite mulai");
   try {
-    // Pemilik uji nyata untuk aturan akun sendiri dan sasaran aturan Superadmin/Pemilik.
     const pemilikId = (await db.pengguna.create({ data: { nama: "Pemilik Uji PT", namaPengguna: `${PREFIKS}pemilik`, nomorTelepon: "6281200000098", kataSandiHash: await hashKataSandi("rahasia123"), peran: "PEMILIK" } })).id;
 
     console.log("=== 1. Buat pengguna dengan peran tambahan ===");
-    // peran Kasir tidak bisa diberikan lagi (keputusan user 2 Des 2026); pengguna KASIR lama ditiru lewat basis data
     await harusDitolak("buat pengguna berperan KASIR", () =>
       buatPengguna(formulirPengguna({ nama: "Kasir Uji PT", namaPengguna: `${PREFIKS}kasir`, peran: "KASIR", tambahan: ["SOSMED"], penanda: true })), "Peran Kasir sudah tidak dipakai");
     await jalankan("buat GUDANG + SOSMED + DESAINER (penanda)", () =>
@@ -113,7 +101,6 @@ async function main() {
     await harusDitolak("ubah ADMIN menjadi KASIR", () =>
       ubahPengguna(admin.id, formulirPengguna({ nama: "Admin Uji PT", namaPengguna: `${PREFIKS}admin`, peran: "KASIR" })), "Peran Kasir sudah tidak dipakai");
     pastikan((await ambil(`${PREFIKS}admin`)).peran === "ADMIN", "peran ADMIN tidak berubah");
-    // Sesi Pemilik uji menjadi pembanding: perubahan tambahan pengguna lain tidak boleh ikut mencabutnya.
     await buatSesi(admin.id);
     await buatSesi(pemilikId);
     await jalankan("ubah ADMIN, tambahan DESAINER (penanda)", () =>
@@ -155,7 +142,6 @@ async function main() {
     );
     pastikan((await ambil(`${PREFIKS}pemilik`)).peranTambahan.length === 0, "akun sendiri tanpa penanda: tambahan tetap");
 
-    // ADMIN yang dibuka hak pengguna.kelola tetap tidak boleh menyentuh akun Pemilik.
     await db.hakAksesPeran.create({ data: { peran: "ADMIN", hak: "pengguna.kelola", boleh: true } });
     await harusDitolak("ADMIN (pengguna.kelola) ubah tambahan Pemilik", () =>
       denganEnv({ UJI_PERAN: "ADMIN" }, () => ubahPengguna(pemilik.id, formulirPengguna({ nama: "Pemilik Uji PT", namaPengguna: `${PREFIKS}pemilik`, peran: "PEMILIK", tambahan: ["SOSMED"], penanda: true }))),

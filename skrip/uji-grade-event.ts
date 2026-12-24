@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { db } from "../src/lib/db";
@@ -16,8 +15,6 @@ import HalamanGradeEvent from "../src/app/(aplikasi)/pengaturan/grade-event/page
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { formulir, jalankan, sebagai } from "./bantuan";
 
-// Pemeriksa lokal melempar galat (bukan process.exit seperti bantuan.ts) supaya blok finally tetap mengembalikan margin
-// grade dan membuang data uji saat gagal.
 function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new Error(`[FAIL] ${pesan}`);
   console.log(`[ok] ${pesan}`);
@@ -34,26 +31,12 @@ async function harusDitolak(label: string, fn: () => Promise<unknown>, potongan:
   pastikan(pesan !== null && pesan.includes(potongan), `${label} ditolak: "${pesan}"`);
 }
 
-/*
- * Grade event (src/lib/gradeEvent.ts, src/lib/aksi/gradeEvent.ts, Pengaturan › Grade Event, panel Harga jual usulan):
- *  1. Rumus murni: margin dari harga jual, pembulatan rupiah, kasus 0%, 20%, 33,33%, biaya 0, margin tidak sah.
- *  2. Hak: grade-event.kelola hanya Superadmin dan Pemilik, terkunci di matriks Hak Akses, menu hanya untuk mereka.
- *  3. Aksi simpan margin: Admin dan Gudang ditolak di server, isian tidak sah ditolak tanpa mengubah data, perubahan
- *     tercatat dengan nilai lama dan baru, formulir usang dan simpan serentak tidak saling menimpa.
- *  4. Penetapan grade proyek: hanya Superadmin dan Pemilik, Proyek.diubahPada tidak bergeser, kosong = hapus grade.
- *  5. Mengubah margin tidak menyentuh data proyek; panel menghitung ulang saat dibuka.
- *  6. Panel: kosong bagi Admin, angka cocok dengan hitungan tangan, keterangan bila grade atau anggaran kosong.
- *  7. Log modul grade-event tidak terlihat bagi Admin; halaman pengaturan mengalihkan Admin ke /tanpa-akses.
- * Data uji berawalan UJGE dan dihapus di awal dan akhir; margin grade dikembalikan ke nilai semula.
- */
-
 const AWALAN = "UJGE";
 
 function sintetis(peran: PeranPengguna): PenggunaSesi {
   return { id: `sintetis-${peran}`, nama: `Sintetis ${peran}`, namaPengguna: `sintetis-${peran}`, email: null, nomorTelepon: null, peran, hak: hitungHak(peran) };
 }
 
-/** Semua teks di pohon (tanpa menjalankan komponen anak). */
 function teks(node: ReactNode): string {
   const keluar: string[] = [];
   const jalan = (n: ReactNode) => {
@@ -67,7 +50,6 @@ function teks(node: ReactNode): string {
   return keluar.join(" ").replace(/\s+/g, " ");
 }
 
-/** Teks elemen bertanda data-angka=nama di pohon panel. */
 function angkaPanel(node: ReactNode, nama: string): string | null {
   let hasil: string | null = null;
   const jalan = (n: ReactNode) => {
@@ -98,7 +80,6 @@ async function marginSekarang(): Promise<Record<string, string>> {
   return Object.fromEntries(g.map((x) => [x.kode, D(x.margin).toString()]));
 }
 
-/** Formulir margin seperti yang dikirim halaman: margin baru dan nilai lama saat dibuka. */
 function formMargin(baru: Record<string, string>, lama: Record<string, string>): FormData {
   const isian: Record<string, string> = {};
   for (const k of KODE_GRADE) {
@@ -219,7 +200,6 @@ async function main() {
     await sebagai("owner", () => harusDitolak("formulir usang (dibuka sebelum A diubah)", () => simpanMarginGrade(formMargin({ ...awal, A: "25" }, awal)), "sudah diubah pengguna lain"));
     await sebagai("owner", () => harusDitolak("simpan tanpa perubahan", () => simpanMarginGrade(formMargin(s1, s1)), "Belum ada margin yang diubah"));
     const serentak = await sebagai("owner", () => Promise.allSettled([simpanMarginGrade(formMargin({ ...s1, B: "16" }, s1)), simpanMarginGrade(formMargin({ ...s1, B: "17" }, s1))]));
-    // revalidatePath melempar galat di luar permintaan HTTP sesudah data tersimpan: itu dihitung berhasil (seperti jalankan)
     const ditolak = serentak
       .filter((x) => x.status === "rejected")
       .map((x) => String((x as PromiseRejectedResult).reason?.message ?? ""))
@@ -278,7 +258,6 @@ async function main() {
     const isiHalaman = teks(halaman as ReactNode);
     pastikan(isiHalaman.includes("Margin per grade") && isiHalaman.includes("Riwayat perubahan margin"), "halaman Grade Event terbuka untuk Pemilik");
   } finally {
-    // kembalikan margin semula (langsung ke basis data, tanpa log) dan buang data uji
     for (const b of barisAwal) await db.gradeEvent.update({ where: { kode: b.kode }, data: { margin: b.margin, diubahOlehId: b.diubahOlehId, diubahOlehNama: b.diubahOlehNama, diubahPada: b.diubahPada } });
     await db.logAktivitas.deleteMany({ where: { modul: "grade-event", id: { notIn: [...idLogAwal] } } });
     await bersihkan();

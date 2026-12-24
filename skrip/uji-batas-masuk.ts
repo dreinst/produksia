@@ -4,10 +4,6 @@ import { db } from "../src/lib/db";
 import { pastikanBolehCoba, catatKegagalanMasuk, resetPercobaanMasuk } from "../src/lib/batasMasuk";
 import { pastikan, harusDitolak, jalankan } from "./bantuan";
 
-/*
- * Pembatas laju masuk (anti brute-force): setelah 5 kegagalan per akun, percobaan berikutnya ditolak
- * (backoff); reset saat berhasil memulihkan akun; kunci IP terpisah dari kunci akun.
- */
 async function main() {
   const AKUN = "uji-brute-" + Math.floor(Date.now() / 1000);
   const IP = "203.0.113.77";
@@ -20,7 +16,6 @@ async function main() {
   await resetPercobaanMasuk(AKUN);
   await jalankan("berhasil masuk (reset) → kunci akun pulih", () => pastikanBolehCoba(AKUN, "198.51.100.9"));
 
-  // kunci IP terpisah: banyak kegagalan lintas akun dari satu IP tetap mengunci IP itu
   const IP2 = "203.0.113.88";
   await db.percobaanMasuk.deleteMany({ where: { ip: IP2 } });
   for (let i = 1; i <= 20; i++) await catatKegagalanMasuk(`akun-acak-${i}`, IP2);

@@ -10,14 +10,6 @@ import { tambahMataUang } from "../src/lib/aksi/mataUang";
 import { pulihkanHakBawaan } from "../src/lib/aksi/hakAkses";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji regresi pengaturan global dan tarif PPh 21 (keputusan user sesudah tahap 2 no. 3 dan 5). Pengaturan yang
- * berlaku untuk semua perusahaan (tahun buku, alur persetujuan, pemetaan akun, bagan akun, mata uang, hak akses,
- * tarif PPh 21) ditolak bagi pengguna yang aksesnya dibatasi ke sebagian perusahaan, walaupun perannya Owner.
- * Tarif PPh 21 berversi: versi baru dibaca untuk tanggal sesudah berlaku mulai, versi lama untuk sebelumnya, dan
- * versi yang berlaku mundur sebelum dokumen gaji yang sudah disetujui ditolak. Data uji berawalan UJIPG.
- */
-
 const AWALAN = "UJIPG";
 const TERBATAS = "ujipg-terbatas";
 const BERLAKU = new Date("2098-01-01T00:00:00Z");
@@ -41,7 +33,6 @@ async function main() {
     pastikan(!(await berAksesPenuh(terbatas)), "Owner berakses Bonanova saja bukan berakses penuh");
     pastikan(await berAksesPenuh(owner), "Owner tanpa batas akses berakses penuh");
 
-    // ---------- pengaturan global ditolak bagi akses terbatas ----------
     const pengaturanAwal = await db.pengaturanPerusahaan.findUnique({ where: { id: "default" }, select: { tahunBuku: true, wajibPersetujuan: true } });
     await sebagai(TERBATAS, async () => {
       await harusDitolak("ganti tahun buku", () => gantiTahunBuku(formulir({ tahunBuku: "2030" })), "semua perusahaan");
@@ -56,7 +47,6 @@ async function main() {
     pastikan(JSON.stringify(pengaturanAwal) === JSON.stringify(pengaturanAkhir), "pengaturan umum tidak berubah");
     pastikan((await db.mataUang.count({ where: { kode: "XUJ" } })) === 0, "mata uang uji tidak tersimpan");
 
-    // ---------- tarif PPh 21 berversi ----------
     await sebagai("admin", () => harusDitolak("Admin tidak boleh mengubah tarif", () => simpanParameterPph(formulir({ kunci: "PTKP_DIRI", nilai: "1", berlakuMulai: "2098-01-01" })), ""));
     const lama = await bacaTabelPph(new Date("2097-12-31T12:00:00Z"));
     await sebagai("owner", async () => {
@@ -74,7 +64,6 @@ async function main() {
     const log = await db.logAktivitas.findMany({ where: { jenis: "Tarif PPh 21", keterangan: { contains: "2098-01-01" } }, select: { keterangan: true } });
     pastikan(log.some((l) => l.keterangan?.includes("54000000 menjadi 60000000")) && log.some((l) => l.keterangan?.includes("TER_A")), "perubahan tercatat di log aktivitas");
 
-    // versi mundur sebelum dokumen gaji yang sudah disetujui ditolak
     const kas = await db.akun.findFirstOrThrow({ where: { kode: "1-1100" }, select: { id: true } });
     await db.penggajian.create({ data: { nomor: `${AWALAN}-GJ`, periode: `${AWALAN}-2098-06`, bulan: "2098-06", tanggal: new Date("2098-06-30T12:00:00Z"), akunKasId: kas.id, penggunaNama: "Skrip Uji", perusahaanId: "utama", statusPersetujuan: "DISETUJUI" } });
     await sebagai("owner", async () => {

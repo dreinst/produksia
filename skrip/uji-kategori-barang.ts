@@ -1,16 +1,9 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
 import { aturAktifKategoriBarang, gabungKategoriBarang, tambahKategoriBarang } from "../src/lib/aksi/kategoriBarang";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Kategori Barang & Jasa dalam satu daftar (BRIEF tahap 1 butir 4): tambah dengan status, aturan dua tingkat, nama
- * kembar, aktif dan nonaktif, gabung (barang, jasa, dan subkategori pindah lalu kategori asal hilang), dan Gudang
- * boleh menambah tetapi tidak boleh menggabung. Data uji dibuang di akhir, juga saat gagal.
- */
 
 const K = `UJI-KAT-${randomBytes(3).toString("hex").toUpperCase()}`;
 const kat = (nama: string) => db.kelompokBarang.findFirst({ where: { nama: `${K} ${nama}` } });

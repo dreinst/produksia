@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -9,12 +8,6 @@ import { catatPphFinal } from "../src/lib/aksi/pajak";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Ringkasan pajak per masa & PPh Final UMKM: omzet bruto usaha dari buku besar (akun pendapatan usaha, tanpa kelompok
- * Diskon Penjualan & Pendapatan Lain-lain) = bruto faktur − retur (+ pendapatan tanpa faktur), PPh Final = omzet × tarif,
- * jurnal Dr Beban PPh Final / Cr Hutang PPh Final, penolakan (ganda, periode depan/tak valid, tanpa omzet),
- * hapus membalik jurnal, catat ulang menghasilkan jumlah yang sama.
- */
 const n = (v: { toString(): string }) => Number(v);
 
 async function main() {
@@ -33,7 +26,6 @@ async function main() {
     db.returPenjualan.aggregate({ where: { tanggal: { gte: dari, lte: sampai } }, _sum: { dpp: true, diskon: true, ppn: true } }),
   ]);
   const omzetHarap = n(fj._sum.dpp ?? 0) + n(fj._sum.diskon ?? 0) - n(rj._sum.dpp ?? 0) - n(rj._sum.diskon ?? 0);
-  // omzet buku besar: akun pendapatan usaha (di luar kelompok 4-8xxx kontra dan 4-9xxx lain-lain pada bagan standar)
   const barisOmzet = await db.barisJurnal.findMany({
     where: { akun: { jenis: "PENDAPATAN", NOT: [{ kode: { startsWith: "4-8" } }, { kode: { startsWith: "4-9" } }] }, jurnal: { tanggal: { gte: dari, lte: sampai }, sumber: { not: "PENUTUP" } } },
     select: { debit: true, kredit: true },

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
@@ -8,22 +7,11 @@ import { wajibHakAksi } from "../src/lib/otentikasi";
 import { simpanPdfDokumen } from "../src/lib/aksi/pdfPenjualan";
 import { pastikan, sebagai } from "./bantuan";
 
-/*
- * Gudang yang diberi hak dokumen jual dan beli lewat HakAksesPeran (tahap 1 butir 7, keputusan "sembunyikan angka"):
- *  1. Aturan: hak buat dan ubah dokumen uang ditolak bagi peran tanpa harga, hak lihat tetap boleh.
- *  2. Aksi: wajibHakAksi menolak faktur.buat dan penawaran.ubah walau haknya diberikan.
- *  3. Respons mentah HTTP (HTML dan RSC) daftar, detail, pratinjau, cetak, dan pencarian dokumen tidak memuat satu pun
- *     angka uang dokumen itu (semua kolom numerik header dan baris, kecuali jumlah barang). Admin sebagai pembanding
- *     wajib memuatnya. Butuh server hidup: ALAMAT=http://localhost:3471 npx tsx skrip/uji-harga-dokumen-gudang.ts.
- * Baris HakAksesPeran yang ditambahkan dibuang lagi di akhir, juga saat gagal.
- */
-
 const HAK_LIHAT = DOKUMEN_UANG.map((k) => `${k}.lihat`);
 const HAK_UBAH = ["faktur.buat", "penawaran.ubah", "faktur.setujui", "penerimaan.hapus", "pengiriman.buat", "penerimaan-barang.buat"];
 const ditambahkan: string[] = [];
 const gagal: string[] = [];
 
-/** Seperti pastikan, tetapi tidak menghentikan proses supaya HakAksesPeran selalu dikembalikan di finally. */
 function cek(kondisi: unknown, pesan: string) {
   if (kondisi) console.log(`[ok] ${pesan}`);
   else {
@@ -32,8 +20,6 @@ function cek(kondisi: unknown, pesan: string) {
   }
 }
 
-// Hak dokumen uang tidak masuk hak efektif peran tanpa harga, jadi aksi ditolak dengan pesan "tidak punya hak" biasa.
-/** Aksi harus melempar galat berisi potongan pesan; versi harusDitolak yang tidak menghentikan proses. */
 async function cekDitolak(label: string, fn: () => Promise<unknown>, potongan: string) {
   try {
     await fn();
@@ -44,7 +30,6 @@ async function cekDitolak(label: string, fn: () => Promise<unknown>, potongan: s
   }
 }
 
-/** Angka uang dokumen: semua kolom numerik bernilai minimal 10.000, dalam tiga bentuk tulisan. */
 async function angkaUang(tabel: string, id: string, tabelBaris?: string, kolomInduk?: string): Promise<string[]> {
   const kolom = async (t: string, kecuali: string[]) =>
     (await db.$queryRawUnsafe<{ column_name: string }[]>(`select column_name from information_schema.columns where table_name = $1 and data_type = 'numeric'`, t))
@@ -105,7 +90,6 @@ async function main() {
   }
 }
 
-/** Dialihkan ke tanpa akses: 3xx dengan Location, atau 200 dengan meta refresh redirect Next (halaman yang sudah mulai mengalir). */
 async function dialihkanTanpaAkses(res: Response): Promise<{ ok: boolean; teks: string }> {
   const teks = await res.text();
   const lokasi = res.status >= 300 && res.status < 400 ? (res.headers.get("location") ?? "") : (teks.match(/__next-page-redirect"[^>]*url=([^"]+)"/)?.[1] ?? "");
@@ -177,7 +161,6 @@ async function ujiHttp() {
         cek(uang.some((u) => teks.includes(u)), `HTTP ${d.jalur}/${d.r.id} (Admin, pembanding) memuat angka uang`);
       }
     }
-    // dokumen fisik yang dibuka dari dokumen uang: surat jalan dan penerimaan barang tidak membawa harga pesanan
     const pj = dok[1].r;
     const pb = dok[6].r;
     const fisik: [string, string[]][] = [];

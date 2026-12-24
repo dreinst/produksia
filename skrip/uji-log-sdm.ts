@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -12,18 +11,6 @@ import { muatRingkasanSistem } from "../src/komponen/beranda/PanelSistem";
 import HalamanLogAktivitas from "../src/app/(aplikasi)/pengaturan/log-aktivitas/page";
 import type { PeranPengguna } from "../src/prisma-klien/client";
 import { pastikan } from "./bantuan";
-
-/*
- * Kebocoran nilai gaji lewat Log Aktivitas (temuan penyusunan panduan Admin). Catatan SDM lama ditulis tanpa modul,
- * sehingga terlihat bagi semua pemegang log-aktivitas.lihat, termasuk Admin yang tidak punya hak SDM. Uji ini:
- *  1. catatan tanpa modul berjenis SDM (JENIS_LOG_SDM) tidak terlihat Admin di syaratLogTerlihat, halaman Log
- *     Aktivitas (daftar dan pencarian), dan panel Sistem beranda; Pemilik tetap melihatnya;
- *  2. catatan bermodul sdm juga tertutup bagi Admin;
- *  3. tidak ada lagi catatan SDM tanpa modul di basis data selain baris uji (migrasi 20261208090000_log_sdm terpasang);
- *  4. tiap pencatat log langsung (logAktivitas.create) yang menulis jenis SDM juga menulis modul "sdm", dan dokumen
- *     persetujuan SDM (Penggajian, Setoran PPh 21) memakai modulLog "sdm".
- * Baris uji bernomor berawalan UJLSDM- dan dihapus di awal dan akhir.
- */
 
 const AWALAN = "UJLSDM-";
 
@@ -61,7 +48,6 @@ async function halamanSebagai(peran: PeranPengguna, param: Record<string, string
   }
 }
 
-/** Semua berkas .ts/.tsx di bawah folder (tanpa klien Prisma hasil generate). */
 function berkasSumber(folder: string): string[] {
   return readdirSync(folder).flatMap((nama) => {
     const jalur = join(folder, nama);
@@ -70,7 +56,6 @@ function berkasSumber(folder: string): string[] {
   });
 }
 
-/** Isi argumen panggilan logAktivitas.create( ... ) sampai kurung penutupnya. */
 function panggilanCreate(teks: string): string[] {
   const hasil: string[] = [];
   let i = teks.indexOf("logAktivitas.create(");

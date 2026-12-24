@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import {
@@ -12,15 +11,6 @@ import { simpanHakAkses, pulihkanHakBawaan } from "../src/lib/aksi/hakAkses";
 import { penggunaSaatIni, wajibHakAksi } from "../src/lib/otentikasi";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { jalankan, formulir, sebagai } from "./bantuan";
-
-/*
- * Kunci hak sesudah peleburan HKA (desain HAK.md): 179 kunci (171 ditambah katalog.kelola, perubahan-owner.lihat/setujui, katalog-biaya.kelola, grade-event.kelola, acuan-event.kelola, pemasok.hapus, dan target-keuangan.kelola), bawaan eksplisit sepuluh peran, bagian lama
- * ADMIN beku + HAK_ADMIN_BARU, matriks Pengaturan › Hak Akses yang merender dan memproses semua aksi, dan
- * peran tambahan per pengguna. Suite ini berjalan tepat sebelum uji-hak-akses.ts (urut abjad), jadi semua
- * baris HakAksesPeran dihapus di blok finally. Di awal suite tabel itu harus sudah kosong; sisa baris berarti suite
- * sebelumnya bocor dan suite ini gagal. Pemeriksa lokal melempar galat (bukan process.exit) supaya blok finally tetap
- * berjalan saat gagal.
- */
 
 function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new Error(`[FAIL] ${pesan}`);
@@ -51,7 +41,6 @@ const samaUrut = (a: readonly string[], b: readonly string[]) => a.length === b.
 const PERAN_LAMA = ["ADMIN", "KASIR", "GUDANG", "KRU", "GUEST"] as const;
 const PREFIKS_UJI = "ujih-";
 
-// Salinan tabel HAK.md §2.1 (kolom: ADMIN KASIR GUDANG KRU GUEST SOSMED IKLAN DESAINER; y = bawaan, - = bukan)
 const KOLOM_TABEL: readonly PeranPengguna[] = ["ADMIN", "KASIR", "GUDANG", "KRU", "GUEST", "SOSMED", "IKLAN", "DESAINER"];
 const TABEL_BAWAAN: Record<string, string> = {
   "perusahaan-gabungan.lihat": "y-y--yyy",
@@ -106,30 +95,24 @@ const TABEL_BAWAAN: Record<string, string> = {
   "berkas.ubah": "y----y--",
   "berkas.hapus": "--------",
   "berkas.bagikan": "y----yyy",
-  "berkas.akses-penuh": "--------", // HAK_TERTINGGI_SAJA
+  "berkas.akses-penuh": "--------",
   "beranda-keuangan.lihat": "yy------",
-  "katalog.kelola": "y-------", // katalog harga: Admin (Pemilik dan Superadmin selalu penuh)
-  // Pengajuan ke Pemilik (Harga Minimum, tutup/buka tahun buku): Admin melihat daftar pengajuan, menyetujui hanya Pemilik
+  "katalog.kelola": "y-------",
   "perubahan-owner.lihat": "y-------",
-  "perubahan-owner.setujui": "--------", // HAK_TERTINGGI_SAJA
-  // Katalog Biaya: Admin menambah item (menunggu verifikasi) dan mengajukan harga; Pemilik/Superadmin langsung
+  "perubahan-owner.setujui": "--------",
   "katalog-biaya.kelola": "y-------",
-  // Grade event: margin per grade dan grade proyek hanya untuk Superadmin dan Pemilik
-  "grade-event.kelola": "--------", // HAK_TERTINGGI_SAJA
-  "pemasok.hapus": "--------", // HAK_TERTINGGI_SAJA
-  "target-keuangan.kelola": "--------", // HAK_TERTINGGI_SAJA
-  // Acuan RAB event: Admin menyusun rancangan tanpa NET
+  "grade-event.kelola": "--------",
+  "pemasok.hapus": "--------",
+  "target-keuangan.kelola": "--------",
   "acuan-event.kelola": "y-------",
 };
 
-// Salinan daftar literal HAK.md §2.4
 const BAWAAN_PERAN_BARU: Record<"SOSMED" | "IKLAN" | "DESAINER", readonly string[]> = {
   SOSMED: ["perusahaan-gabungan.lihat", "proyek.lihat", "konten.lihat", "konten.buat", "konten.ubah", "konten.hapus", "tugas-desain.lihat", "tugas-desain.buat", "tugas-desain.ubah", "tugas-desain.setujui", "berkas.lihat", "berkas.buat", "berkas.ubah", "berkas.bagikan"],
   IKLAN: ["perusahaan-gabungan.lihat", "proyek.lihat", "konten.lihat", "tugas-desain.lihat", "tugas-desain.buat", "kampanye.lihat", "kampanye.buat", "kampanye.ubah", "kampanye.hapus", "berkas.lihat", "berkas.buat", "berkas.bagikan"],
   DESAINER: ["perusahaan-gabungan.lihat", "proyek.lihat", "konten.lihat", "tugas-desain.lihat", "tugas-desain.ubah", "berkas.lihat", "berkas.buat", "berkas.bagikan"],
 };
 
-/** Formulir seperti yang dikirim halaman: penanda untuk `peranBertanda` dan kotak tercentang untuk setiap hak efektif yang punya kotak. */
 async function formulirHalaman(peranBertanda: readonly PeranPengguna[], ubah: (isian: Map<string, boolean>) => void = () => {}): Promise<FormData> {
   const penyesuaian = await db.hakAksesPeran.findMany();
   const kotak = kotakMatriks();
@@ -145,7 +128,6 @@ async function formulirHalaman(peranBertanda: readonly PeranPengguna[], ubah: (i
   return fd;
 }
 
-// Dihitung sebagai selisih jumlah total, bukan saringan waktu: stempel waktu log bermikrodetik bisa jatuh di milidetik yang sama dengan penanda.
 const jumlahLogHakAkses = () => db.logAktivitas.count({ where: { jenis: "Hak Akses" } });
 
 async function main() {
@@ -218,7 +200,6 @@ async function main() {
   pastikan(punyaHak("PEMILIK", "berkas.akses-penuh") && punyaHak("SUPERADMIN", "berkas.akses-penuh"), "Pemilik dan Superadmin punya berkas.akses-penuh");
   await jalankan("simpan matriks dengan ADMIN|berkas.akses-penuh dicentang", async () => simpanHakAkses(await formulirHalaman(["ADMIN"], (m) => m.set("ADMIN|berkas.akses-penuh", true))));
   pastikan((await db.hakAksesPeran.count()) === 0, "berkas.akses-penuh tidak bisa diberikan ke ADMIN lewat formulir");
-  // harga.nego hanya ADMIN (keputusan user 2 Des 2026): penyesuaian peran lain diabaikan, centangnya tidak disimpan
   pastikan(PERAN_DAPAT_DIATUR.every((p) => (p === "ADMIN") === punyaHak(p, "harga.nego")), "bawaan harga.nego hanya ADMIN di antara peran yang bisa diatur");
   pastikan(!hitungHak("GUDANG", [{ hak: "harga.nego", boleh: true }]).includes("harga.nego") && !hitungHak("KASIR", [{ hak: "harga.nego", boleh: true }]).includes("harga.nego"), "penyesuaian harga.nego untuk GUDANG dan KASIR diabaikan");
   pastikan(!hitungHak("ADMIN", [{ hak: "harga.nego", boleh: false }]).includes("harga.nego"), "ADMIN tetap bisa dicabut harga.nego-nya");
@@ -292,13 +273,11 @@ async function main() {
   });
   await harusDitolak("DESAINER untuk faktur.lihat", () => denganEnv({ UJI_PERAN: "DESAINER" }, () => wajibHakAksi("faktur.lihat")), "tidak punya hak");
 
-  // Penyesuaian dari tabel dibaca untuk peran tambahan juga
   await db.hakAksesPeran.create({ data: { peran: "DESAINER", hak: "tugas-desain.ubah", boleh: false } });
   const kasirDicabut = await denganEnv({ UJI_PERAN: "KASIR", UJI_PERAN_TAMBAHAN: "DESAINER" }, () => penggunaSaatIni());
   pastikan(kasirDicabut !== null && !kasirDicabut.hak.includes("tugas-desain.ubah") && kasirDicabut.hak.includes("tugas-desain.lihat"), "penyesuaian peran tambahan di tabel ikut dibaca pintu uji");
   await db.hakAksesPeran.deleteMany();
 
-  // Pengguna sungguhan dengan peran tambahan
   await db.pengguna.create({ data: { namaPengguna: `${PREFIKS_UJI}admin-desainer`, nama: "Uji Admin Desainer", peran: "ADMIN", peranTambahan: ["DESAINER"], kataSandiHash: "-" } });
   await db.pengguna.create({ data: { namaPengguna: `${PREFIKS_UJI}kasir-desainer`, nama: "Uji Kasir Desainer", peran: "KASIR", peranTambahan: ["DESAINER"], kataSandiHash: "-" } });
   const nyataAdmin = await sebagai(`${PREFIKS_UJI}admin-desainer`, () => penggunaSaatIni());
@@ -309,7 +288,6 @@ async function main() {
   pastikan(Array.isArray(tanpaKolom.peranTambahan) && tanpaKolom.peranTambahan.length === 0, "pengguna lama berperan tambahan kosong");
 }
 
-/** Sisa pengguna uji ujih-* beserta sesinya (juga dari putaran yang terputus). */
 async function hapusPenggunaUji() {
   const uji = await db.pengguna.findMany({ where: { namaPengguna: { startsWith: PREFIKS_UJI } }, select: { id: true } });
   await db.sesi.deleteMany({ where: { penggunaId: { in: uji.map((u) => u.id) } } });
@@ -326,8 +304,6 @@ async function bersihkan(mulaiUji: Date) {
   const mulaiUji = new Date();
   let gagal: unknown = null;
   try {
-    // Di awal hanya sisa pengguna uji yang dihapus. HakAksesPeran sengaja tidak dihapus (HAK.md §6.2 no. 1): baris yang
-    // sudah ada berarti suite yang berjalan lebih dulu meninggalkan penyesuaian, dan itu harus terlihat sebagai kegagalan.
     await hapusPenggunaUji();
     const sisa = await db.hakAksesPeran.count();
     if (sisa !== 0) throw new Error(`[FAIL] suite sebelumnya bocor: ${sisa} baris HakAksesPeran tertinggal sebelum suite ini mulai`);
@@ -336,7 +312,6 @@ async function bersihkan(mulaiUji: Date) {
   } catch (err) {
     gagal = err;
   } finally {
-    // penghapusan penuh hanya di sini
     await bersihkan(mulaiUji);
   }
   if (gagal) {

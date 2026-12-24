@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil pustaka dan halaman di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import Link from "next/link";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -12,13 +11,6 @@ import FormulirAksi from "../src/komponen/FormulirAksi";
 import HalamanCari from "../src/app/(aplikasi)/cari/page";
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { pastikan } from "./bantuan";
-
-/*
- * Uji pencarian global "Pekerjaan & Berkas" (P46, D7 §3.6, HAK.md §7 no. 14, DESAIN G12 dan H5): batas minimal 2
- * karakter, kelompok per hak dengan PenggunaSesi sintetis, tautan Proyek per hak, Dokumen mitra, saringan berkas
- * (folder terbatas dan lampiran modul), lingkup utama lawan gabungan, batas 10 per kelompok, syaratNomorDokumen lewat
- * nomor cetak, dan halaman /cari. Semua data berawalan UJICG dibuat langsung lalu dibersihkan. Tanpa HakAksesPeran.
- */
 
 const AWALAN = "UJICG";
 
@@ -45,7 +37,6 @@ async function denganEnv<T>(isian: Record<string, string | undefined>, fn: () =>
   }
 }
 
-/** Menjalankan komponen server secara rekursif; Link dan FormulirAksi (klien) tidak dijalankan, anaknya tetap dibaca. */
 async function render(node: ReactNode): Promise<{ teks: string; href: string[] }> {
   const teks: string[] = [];
   const href: string[] = [];
@@ -89,7 +80,6 @@ async function main() {
   try {
     console.log("=== 0. Data uji ===");
     const [utama, smara] = await Promise.all([db.perusahaan.findUniqueOrThrow({ where: { id: "utama" } }), db.perusahaan.findUniqueOrThrow({ where: { id: "smara" } })]);
-    // tahap lead sementara per perusahaan (urutan besar supaya tidak bentrok dengan tahap yang ada), dihapus di akhir
     const tahap = async (perusahaanId: string) => (await db.tahapLead.create({ data: { perusahaanId, nama: `${AWALAN} Tahap`, urutan: 9999 } })).id;
     const prjU = await db.proyek.create({ data: { kode: `${AWALAN}-PRJ-U`, nama: `${AWALAN} Proyek utama`, perusahaanId: utama.id, namaKlien: "Klien Uji" } });
     const prjS = await db.proyek.create({ data: { kode: `${AWALAN}-PRJ-S`, nama: `${AWALAN} Proyek smara`, perusahaanId: smara.id } });

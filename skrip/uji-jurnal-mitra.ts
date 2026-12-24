@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { mitraIndukDariNama } from "../src/lib/mitra";
@@ -13,32 +12,10 @@ import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/per
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji jurnal dan persetujuan dokumen mitra proyek (P33, D5 §3.10, §3.11, §4.1 sampai §4.6):
- *  1. BERKAS talanganMitra dan pembayaranMitra; data seed: periksaSinkron memuat hutangMitra nol dan cocok.
- *  2. Talangan diposting lewat BERKAS.posting: jurnal JU-TLM bersumber MITRA_PROYEK, milik perusahaan proyek
- *     (bukan utama), bertanda proyek, Dr beban / Cr 2-1700; posting ulang, perusahaan dokumen beda dari proyek, mitra
- *     proyek lain, dan akun Bagi Hasil sebagai beban talangan ditolak.
- *  3. Alur persetujuan lewat aksi bersama: ajukan (notifikasi ke pemegang talangan-mitra.setujui, bukan pengaju),
- *     setujui (jurnal, notifikasi hasil bertautan halaman dokumen P37), tolak.
- *  4. Pembayaran MODAL sampai sisa modal, sisa yang dipesan draf, MODAL melebihi sisa ditolak saat disetujui (P-56),
- *     LABA ke 5-1700, hak setujui pembayaran (ADMIN ditolak).
- *  5. hutangMitra sinkron per perusahaan dan gabungan; jurnal manual ke akun hutang mitra membuat selisih (digulung
- *     balik); akun hutang mitra belum ada atau jenisnya salah memberi pesan yang menyebut cara memperbaikinya.
- *  6. hapusDokumen jenis mitra: talangan yang sudah dikembalikan sebagai modal ditolak, pembayaran lalu talangan
- *     dihapus dan jurnalnya dibalik, log HAPUS bermodul bagi-hasil, hak hapus (KASIR dan ADMIN ditolak).
- *  7. sisaModalMitra dengan kunci ditolak tsc dan runtime untuk klien db biasa (tinjauan P33 R2).
- *  8. Serentak (tinjauan P33 R3): setujui pengembalian modal berpapasan dengan hapus talangan dasarnya (dua urutan), dan
- *     dua pengembalian atas sisa yang sama disetujui bersamaan. Kunci baris mitra membuat tepat satu yang lolos.
- * Data uji berawalan UJM, dibersihkan di awal dan akhir. periksaSinkron(db) seimbang dan sama di awal dan akhir.
- */
-
 const K = "UJM";
 const sama = (a: unknown, b: number | string) => D(a as string).equals(D(b));
 const hariIni = () => new Date(new Date().setHours(12, 0, 0, 0));
 
-// Pembantu uji serentak (pola uji-kunci-persetujuan, tinjauan P33 R3): `selagiTerkunci` memegang kunci di transaksi
-// lain sampai `selagi` selesai, `tungguAntre` menunggu sampai n proses tertahan (langsung atau berantai) oleh pemegang.
 async function aksi(k: () => Promise<unknown>): Promise<string> {
   try {
     await k();
@@ -96,7 +73,6 @@ async function bersihkan() {
   await db.jurnal.deleteMany({ where: { OR: [{ id: { in: jurnal } }, { proyekId: { in: proyek } }] } });
   await db.mitraProyek.deleteMany({ where: { proyekId: { in: proyek } } });
   await db.proyek.deleteMany({ where: { id: { in: proyek } } });
-  // notifikasi dan log persetujuan atau hapus tetap ada sesudah dokumennya terhapus, jadi dicari lewat awalan nomor
   for (const awal of [`TLM-${K}-`, `BYM-${K}-`]) {
     await db.notifikasi.deleteMany({ where: { judul: { contains: awal } } });
     await db.logAktivitas.deleteMany({ where: { nomor: { startsWith: awal } } });
@@ -150,7 +126,6 @@ async function main() {
       "baris jurnal talangan: Dr beban (uraian dan vendor) / Cr 2-1700 Hutang ke mitra",
     );
     await harusDitolak("posting ulang talangan", () => db.$transaction((tx) => postingTalanganMitra(tx, t1.id)), "sudah dijurnal");
-    // dokumen yang statusnya belum disetujui tidak dihitung invarian, jadi t1 dijadikan DISETUJUI seperti sesudah setujui
     await db.talanganMitra.update({ where: { id: t1.id }, data: { statusPersetujuan: "DISETUJUI" } });
     const tBeda = await talangan(10_000, { perusahaanId: "utama", statusPersetujuan: "MENUNGGU" });
     await harusDitolak("talangan berperusahaan beda dari proyek", () => db.$transaction((tx) => postingTalanganMitra(tx, tBeda.id)), "berbeda dari proyek");
@@ -241,8 +216,6 @@ async function main() {
       await tx.pemetaanAkunTambahan.deleteMany({ where: { kunci: "hutang-mitra-proyek" } });
       await tx.akun.update({ where: { id: hutangMitra.id }, data: { kode: `2-1700-${K}` } });
       const s = await periksaSinkron(tx);
-      // tinjauan P33 R1: tanpa akun sah buku besar dianggap 0, jadi dokumen disetujui bersaldo 500.000 membuat selisih
-      // (sebelumnya kosong 0 = 0, sehingga kartu Integritas hijau tepat saat konfigurasi akun rusak)
       pastikan(!s.hutangMitra.sinkron && s.hutangMitra.bukuBesar.isZero() && sama(s.hutangMitra.dokumen, 500_000), `tanpa akun Hutang Mitra Proyek: buku besar 0 dibanding dokumen 500.000, selisih (${s.hutangMitra.bukuBesar} / ${s.hutangMitra.dokumen})`);
       const pesan = await postingTalanganMitra(tx as never, tAkun.id).then(() => "lolos", (e: Error) => e.message);
       pastikan(pesan.startsWith("Akun Hutang Mitra Proyek belum ada. Terapkan Bagan Akun Standar (akun 2-1700)"), `posting tanpa akun hutang mitra: ${pesan}`);
@@ -281,7 +254,7 @@ async function main() {
     });
 
     console.log("=== 7. sisaModalMitra dengan kunci hanya di dalam transaksi (tinjauan P33 R2) ===");
-    // @ts-expect-error kunci: true hanya menerima tx dari db.$transaction, bukan klien db biasa
+    // @ts-expect-error uji-tipe
     await harusDitolak("sisaModalMitra(db, ..., { kunci: true })", () => sisaModalMitra(db, mitra.id, { hanyaDisetujui: false, kunci: true }), "harus dipanggil di dalam db.$transaction");
     const sisaTx = await db.$transaction((tx) => sisaModalMitra(tx, mitra.id, { hanyaDisetujui: false, kunci: true }));
     pastikan(sisaTx.isZero(), `sisaModalMitra(tx, ..., { kunci: true }) berjalan di dalam transaksi (${sisaTx})`);
@@ -301,7 +274,6 @@ async function main() {
     const kunciMitra = (id: string) => (tx: Prisma.TransactionClient) => tx.$queryRaw`SELECT 1 FROM "MitraProyek" WHERE "id" = ${id} FOR NO KEY UPDATE`;
     let ke = 0;
     await sebagai("owner", async () => {
-      // A. setujui MODAL 1.200.000 dan hapus talangan 500.000 yang menjadi dasarnya mengantre di kunci mitra, dua urutan
       for (const setujuiDulu of [true, false]) {
         for (let i = 0; i < 2; i++) {
           const m = await mitraBaru(++ke);
@@ -315,7 +287,6 @@ async function main() {
             await tungguAntre(pid, 1);
             const j2 = aksi(setujuiDulu ? hapus : setujui);
             await tungguAntre(pid, 2);
-            // dibungkus objek supaya selagiTerkunci tidak menunggu janji sebelum kunci dilepas
             return { janji: [j1, j2] };
           }).then((x) => Promise.all(x.janji));
           const sisa = await sisaModalMitra(db, m.id, { hanyaDisetujui: true });
@@ -326,7 +297,6 @@ async function main() {
           }
         }
       }
-      // B. dua pengembalian 1.000.000 atas sisa 1.500.000 disetujui bersamaan: tepat satu lolos
       for (let i = 0; i < 2; i++) {
         const m = await mitraBaru(++ke);
         await talanganDisetujui(m.id, 1_500_000);

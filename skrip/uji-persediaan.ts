@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -120,14 +119,12 @@ async function main() {
   const bb = (id: string) => psb.baris.find((b) => b.barangId === id)!;
   await jalankan("TB 10 barang + jasa", () => buatPenerimaanBarang(formulir({ pesananId: psb.id, gudangId: gudang.id, baris: [{ barisPesananId: bb(barang.id).id, barangId: barang.id, jumlah: 10 }, { barisPesananId: bb(jasa.id).id, barangId: jasa.id, jumlah: 1 }] })));
   const barang3 = await db.barang.findUniqueOrThrow({ where: { id: barang.id } });
-  // rata-rata: (6 × 8.000 + 10 × 9.000) / 16 = 8.625
   pastikan(Number(barang3.hargaBeli) === 8625, `harga pokok rata-rata setelah TB = 8.625: ${Number(barang3.hargaBeli)}`);
   const tb = await db.penerimaanBarang.findFirstOrThrow({ where: { pesananId: psb.id }, include: { jurnal: { include: { baris: true } } } });
   pastikan(tb.jurnal?.nomor.startsWith("JU-TB") && tb.jurnal.baris.some((b) => b.akunId === pemetaan.barangBelumDitagihId && Number(b.kredit) === 90000), "JU-TB: Cr Barang Diterima Belum Ditagih 90.000 (jasa tidak ikut)");
   await pastikanSinkron("terima barang");
   await jalankan("FB: barang @10.000 (beda dari pesanan 9.000) + jasa 50.000", () => buatFakturPembelian(formulir({ pesananId: psb.id, baris: [{ barangId: barang.id, jumlah: 10, harga: 10000 }, { barangId: jasa.id, jumlah: 1, harga: 50000 }] })));
   const barang4 = await db.barang.findUniqueOrThrow({ where: { id: barang.id } });
-  // selisih 10 × 1.000 = 10.000 disebar ke 16 unit: 8.625 + 625 = 9.250
   pastikan(Number(barang4.hargaBeli) === 9250, `harga pokok setelah FB beda harga = 9.250: ${Number(barang4.hargaBeli)}`);
   const jurnalFb = await db.jurnal.findFirstOrThrow({ where: { nomor: { startsWith: "JU-FB" }, tanggal: { gte: mulaiUji } }, include: { baris: true }, orderBy: { tanggal: "desc" } });
   pastikan(jurnalFb.baris.some((b) => b.akunId === pemetaan.bebanJasaId && Number(b.debit) === 50000), "JU-FB: jasa didebit ke akun beban jasa 50.000");

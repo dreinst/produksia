@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { randomBytes } from "node:crypto";
 import { db } from "../src/lib/db";
@@ -20,16 +19,6 @@ import { tanggalIso } from "../src/lib/waktu";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { GET } from "../src/app/api/notifikasi/route";
 import { aturPersetujuan, formulir, jalankan, sebagai } from "./bantuan";
-
-/*
- * Uji notifikasi dan pengingat (D7 §9.4, D4 §9.1 bagian 10): kirimNotifikasi, penggunaDenganHak (termasuk peran
- * tambahan), notifikasi maker-checker beserta pembungkus SAVEPOINT (DESAIN G14), pengingat faktur dan tindak lanjut,
- * baca/buka/tandai, aturPerusahaanAktif, route GET /api/notifikasi, dan hapus pengguna. Data uji: pengguna ujin-*,
- * kode UJIN-*, perusahaan UJINA. Notifikasi dan log pengguna lain (mis. pemeriksa bawaan seed) dibuang menurut
- * penanda suite: nomor dokumen uji atau teks "UJIN", bukan rentang waktu, supaya data penulis lain tidak ikut terhapus.
- * periksaSinkron sebelum dan sesudah suite harus identik (DESAIN G15). Pemeriksa lokal melempar galat (bukan
- * process.exit) supaya blok finally selalu membersihkan data dan baris HakAksesPeran.
- */
 
 function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
   if (!kondisi) throw new Error(`[FAIL] ${pesan}`);
@@ -65,7 +54,6 @@ const sesiDari = async (namaPengguna: string) => {
   return s;
 };
 
-/** Pemicu sementara yang membuat sisipan Notifikasi gagal di basis data (uji G14 lewat aksi nyata). */
 const PEMICU_GAGAL = "ujin_notifikasi_gagal";
 async function buangPemicuGagal() {
   await db.$executeRawUnsafe(`DROP TRIGGER IF EXISTS ${PEMICU_GAGAL} ON "Notifikasi"`);
@@ -75,13 +63,11 @@ async function buangPemicuGagal() {
 async function bersihkan() {
   await buangPemicuGagal();
   await db.hakAksesPeran.deleteMany({ where: { OR: [{ peran: "ADMIN", hak: { in: ["faktur.setujui", "kas-masuk.setujui"] } }] } });
-  // dokumen uji: kas, faktur dan pesanan, peminjaman, beserta jurnalnya
   const kas = await db.dokumenKas.findMany({ where: { keterangan: { startsWith: KET_KAS } }, select: { id: true, jurnalId: true, nomor: true } });
   const faktur = await db.fakturPenjualan.findMany({ where: { pelanggan: { kode: "UJIN-CUST" } }, select: { id: true, jurnalId: true, nomor: true } });
   const pesanan = await db.pesananPenjualan.findMany({ where: { pelanggan: { kode: "UJIN-CUST" } }, select: { nomor: true } });
   const pinjam = await db.peminjamanBarang.findMany({ where: { gudang: { kode: "UJIN-WH" } }, select: { nomor: true } });
   const nomorUji = [...kas, ...faktur, ...pesanan, ...pinjam].map((d) => d.nomor);
-  // notifikasi dan log suite ini untuk pengguna di luar ujin-* (pemeriksa bawaan seed); milik ujin-* ikut terhapus Cascade
   await db.notifikasi.deleteMany({ where: { OR: [{ judul: { contains: "UJIN" } }, ...nomorUji.flatMap((n) => [{ judul: { endsWith: ` ${n}` } }, { judul: { contains: ` ${n} ` } }])] } });
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { startsWith: "UJIN" } }, { nomor: { in: nomorUji } }] } });
   const jurnalIds = [...kas, ...faktur].map((d) => d.jurnalId).filter((x): x is string => !!x);
@@ -95,11 +81,9 @@ async function bersihkan() {
   await db.foto.deleteMany({ where: { peminjaman: { gudang: { kode: "UJIN-WH" } } } });
   await db.barisPeminjamanBarang.deleteMany({ where: { peminjaman: { gudang: { kode: "UJIN-WH" } } } });
   await db.peminjamanBarang.deleteMany({ where: { gudang: { kode: "UJIN-WH" } } });
-  // CRM uji
   await db.tindakLanjut.deleteMany({ where: { judul: { startsWith: "UJIN " } } });
   await db.lead.deleteMany({ where: { nama: { startsWith: "UJIN " } } });
   await db.tahapLead.deleteMany({ where: { nama: "UJIN Tahap" } });
-  // data induk dan pengguna uji (notifikasi dan sesi pengguna uji ikut terhapus, Cascade)
   await db.barang.deleteMany({ where: { kode: { in: ["UJIN-BRG", "UJIN-JASA"] } } });
   await db.gudang.deleteMany({ where: { kode: "UJIN-WH" } });
   await db.pelanggan.deleteMany({ where: { kode: "UJIN-CUST" } });
@@ -230,8 +214,6 @@ async function main() {
     pastikan(penerimaPj.length > 0 && penerimaPj.every((n) => n.pengguna.peran === "PEMILIK"), "semua penerima peminjaman Gudang berperan utama Pemilik (Superadmin dibuang karena ada Pemilik)");
 
     console.log("=== 3a. Pemilik tunggal mengajukan lewat ajukanDokumen: Superadmin tetap menerima ===");
-    // Pemegang kas-masuk.setujui dibuat hanya pelaku (Pemilik uji) dan Superadmin: ADMIN dimatikan lewat HakAksesPeran,
-    // Pemilik lain (termasuk bawaan seed) dinonaktifkan sementara dan dipulihkan di finally.
     const pemilikLain = (await db.pengguna.findMany({ where: { peran: "PEMILIK", aktif: true, id: { not: pemilik.id } }, select: { id: true } })).map((p) => p.id);
     await db.hakAksesPeran.create({ data: { peran: "ADMIN", hak: "kas-masuk.setujui", boleh: false } });
     await db.pengguna.updateMany({ where: { id: { in: pemilikLain } }, data: { aktif: false } });
@@ -344,7 +326,6 @@ async function main() {
     const f7 = await fakturBaru("F7");
     await db.fakturPenjualan.update({ where: { id: f7.id }, data: { jatuhTempo: new Date(`${geserHari(-2)}T12:00:00+07:00`), status: "DIBATALKAN" } });
     pastikan((await periksaPengingat(sesiKasir, { paksa: true })) === 0 && (await kunciF(f7.id)).length === 0, "F7 DIBATALKAN: tidak diingatkan");
-    // batas 50 per pemeriksaan (DESAIN R-15): 51 faktur jatuh tempo dibuat langsung tanpa baris dan jurnal
     const contohF = await db.fakturPenjualan.findUniqueOrThrow({ where: { id: f6.id } });
     await db.fakturPenjualan.createMany({
       data: Array.from({ length: 51 }, (_, i) => ({
@@ -425,7 +406,6 @@ async function main() {
     pastikan((await db.notifikasi.findUniqueOrThrow({ where: { id: milikKasir } })).dibaca, "bukaNotifikasi menandai dibaca");
     const dibuka = await tandaiDibuka(db, kasir.id, nTolak.id);
     pastikan(dibuka?.tautan === "/kas-bank/keluar" && dibuka.perusahaanId === kk.perusahaanId && (await db.notifikasi.findUniqueOrThrow({ where: { id: nTolak.id } })).dibaca, "tandaiDibuka (inti bukaNotifikasi) mengembalikan tautan dan perusahaan, lalu menandai dibaca");
-    // notifikasi perusahaan lain dari lingkup utama: di luar HTTP tidak ada sesi peramban, jadi lingkup tidak diganti dan tidak gagal
     await kirimNotifikasi(db, { penggunaIds: [kasir.id], judul: "UJIN lingkup lain", jenis: "STATUS", tautan: "/penjualan/faktur", perusahaanId: "tapussa" });
     const [nLain] = await notif(kasir.id, "UJIN lingkup lain");
     await denganEnv({ UJI_PERUSAHAAN: "utama" }, () => sebagai(`${P}kasir`, () => jalankan("buka notifikasi perusahaan lain (tanpa sesi peramban)", () => bukaNotifikasi(nLain.id))));
@@ -442,7 +422,6 @@ async function main() {
     await harusDitolak("admin memilih perusahaan arsip", () => sebagai(`${P}admin`, () => aturPerusahaanAktif(arsip.id, { sesiId: sesiAdminId })), "sudah diarsipkan");
     await harusDitolak("simpanLingkupSesi perusahaan arsip (pembanding)", () => simpanLingkupSesi(db, sesiAdminId, arsip.id, sesiAdmin), "sudah diarsipkan");
     await harusDitolak("perusahaan tidak ada", () => sebagai(`${P}admin`, () => aturPerusahaanAktif("tidak-ada", { sesiId: sesiAdminId })), "Perusahaan tidak ditemukan");
-    // notifikasi yang merujuk perusahaan arsip tetap bisa dibuka; penggantian lingkup yang ditolak tidak menggagalkannya
     await kirimNotifikasi(db, { penggunaIds: [kasir.id], judul: "UJIN perusahaan arsip", jenis: "STATUS", tautan: "/penjualan/faktur", perusahaanId: arsip.id });
     const [nArsip] = await notif(kasir.id, "UJIN perusahaan arsip");
     await denganEnv({ UJI_PERUSAHAAN: "utama" }, () => sebagai(`${P}kasir`, () => jalankan("kasir membuka notifikasi milik perusahaan arsip", () => bukaNotifikasi(nArsip.id))));

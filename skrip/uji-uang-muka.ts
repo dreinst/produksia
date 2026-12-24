@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -8,11 +7,6 @@ import { buatPesanan, buatFaktur, buatPenerimaan, buatUangMuka } from "../src/li
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Uang muka pelanggan (DP pesanan): JU-UM (Dr Kas / Cr Uang Muka Pelanggan), dipakai FIFO saat faktur
- * (Dr Piutang − DP, Dr Uang Muka Pelanggan), status faktur & sisa tagihan memperhitungkannya,
- * penghapusan faktur mengembalikan DP, DP yang terpakai tidak bisa dihapus, buku besar selalu sinkron.
- */
 async function pastikanSinkron(label: string) {
   const s = await periksaSinkron(db);
   const ok = s.seimbang && s.persediaan.sinkron && s.piutang.sinkron && s.hutang.sinkron && s.barangBelumDitagih.sinkron && s.barangTerkirim.sinkron && s.uangMuka.sinkron;

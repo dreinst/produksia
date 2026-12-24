@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -7,11 +6,6 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { buatPenyesuaianPersediaan, buatPindahBarang } from "../src/lib/aksi/persediaan";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Pindah barang antar gudang: stok fisik berpindah, nilai persediaan & buku besar tidak berubah (tanpa jurnal),
- * penolakan (gudang sama, JASA, melebihi stok, baris kosong), penghapusan mengembalikan stok, dan ditolak bila
- * stok di gudang tujuan sudah terpakai.
- */
 async function pastikanSinkron(label: string) {
   const s = await periksaSinkron(db);
   pastikan(s.seimbang && s.persediaan.sinkron, `sinkron setelah ${label} (persediaan ${Number(s.persediaan.bukuBesar)}/${Number(s.persediaan.dokumen)})`);

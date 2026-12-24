@@ -9,19 +9,10 @@ import { GalatIsiTerlaluTinggi, KERTAS, KanvasCetak, SKALA_KERTAS, buatPerekam, 
 import { gambarTabel, type BarisTabel } from "../src/lib/cetak/mesin/tabel";
 import { harusDitolak, pastikan } from "./bantuan";
 
-/*
- * Uji mesin PDF dasar (P09, D3 §1.4, §1.5, §3.10, §6.4): aset bawaan dan larangan TTD/cap/KTP/NPWP, checksum font,
- * konfigurasi Next, validasi gambar sinkron (PNG rusak ditolak tanpa mematikan proses), KanvasCetak A4/A5/A5L,
- * teks Carlito tertanam, pemecah baris, gambar ditanam sekali, lapisan dan stempel, serta gambarTabel dengan kepala
- * berulang dan baris yang tidak terpotong. Tidak menyentuh basis data.
- */
-
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 const mediaBox = (pdf: Uint8Array) => [...latin1(pdf).matchAll(/\/MediaBox \[([^\]]+)\]/g)].map((m) => m[1].trim().split(/\s+/).map(Number));
 const jumlahGambar = (pdf: Uint8Array) => (latin1(pdf).match(/\/Subtype \/Image/g) ?? []).length;
 const dekat = (a: number, b: number, toleransi = 0.01) => Math.abs(a - b) <= toleransi;
-
-// ---------- Pembuat PNG/JPEG uji ----------
 
 let tabel: number[] | null = null;
 function crc(b: Buffer): number {
@@ -87,7 +78,6 @@ function tolakGambar(label: string, isi: Uint8Array, pesan = PESAN_GAMBAR_TIDAK_
   }
 }
 
-/** Kanvas satu halaman dengan area isi 15 mm di semua sisi. */
 function kanvasUji(kertas: Kertas = KERTAS.A4, perekam: Perekam = buatPerekam(), lapisan?: Parameters<KanvasCetak["halamanBaru"]>[1]) {
   const k = new KanvasCetak({ judul: "Uji mesin cetak", subjek: "Uji", penulis: "skrip", perekam });
   k.aturArea({ atas: k.mm(15), bawah: k.mm(15), kiri: k.mm(15), kanan: k.mm(15) });
@@ -155,7 +145,6 @@ async function main() {
   pastikan(["/cetak/**", "/api/cetak/**", "/penjualan/**", "/proyek/**"].every((k) => JSON.stringify(jejak[k]) === JSON.stringify(["./src/aset-cetak/**/*"])) && Object.keys(jejak).length === 4, "outputFileTracingIncludes empat prefiks ke ./src/aset-cetak/**/*");
   const kepala = await nextConfig.headers!();
   pastikan(kepala[0].source === "/:path*" && kepala[0].headers.some((h) => h.key === "X-Frame-Options" && h.value === "DENY"), "header keamanan global tetap (X-Frame-Options DENY)");
-  // satu-satunya pengecualian: PDF dokumen penjualan boleh disematkan asal yang sama (kartu pratinjau, skrip/uji-pratinjau-dokumen.ts)
   pastikan(
     kepala.length === 2 &&
       kepala[1].source === "/cetak/:jenis(penawaran|faktur|kwitansi|kwitansi-dp|tagihan-termin)/:id" &&
@@ -188,7 +177,6 @@ async function main() {
   pastikan(jpg.tipe === "image/jpeg" && jpg.lebarPx === 48 && jpg.tinggiPx === 32, "JPEG SOF0 48x32 lolos");
   tolakGambar("JPEG tanpa EOI", buatJpeg({ tanpaEoi: true }));
   tolakGambar("JPEG 10x10", buatJpeg({ lebar: 10, tinggi: 10 }));
-  // tinjauan P09 temuan 1: bentuk yang lolos struktur tetapi dirender salah oleh png-js/pdfkit
   tolakGambar("PNG palet 4 bit dengan tRNS", buatPng({ warna: 3, kedalaman: 4, lebar: 17, tinggi: 17, trns: Buffer.from([255, 0]) }), PESAN_GAMBAR_FORMAT);
   tolakGambar("PNG palet 2 bit Adam7", buatPng({ warna: 3, kedalaman: 2, lebar: 33, tinggi: 17, interlace: true }), PESAN_GAMBAR_FORMAT);
   tolakGambar("PNG abu-abu 1 bit Adam7", buatPng({ warna: 0, kedalaman: 1, lebar: 17, tinggi: 17, interlace: true }), PESAN_GAMBAR_FORMAT);
@@ -201,16 +189,13 @@ async function main() {
   tolakGambar("JPEG SOF3 (lossless)", buatJpeg({ sof: 0xc3 }), PESAN_GAMBAR_FORMAT);
   tolakGambar("JPEG SOF9 (aritmetika)", buatJpeg({ sof: 0xc9 }), PESAN_GAMBAR_FORMAT);
   pastikan(periksaGambar(buatJpeg({ sof: 0xc1 })).tipe === "image/jpeg" && periksaGambar(buatJpeg({ sof: 0xc2 })).tipe === "image/jpeg", "JPEG SOF1 dan SOF2 lolos");
-  // temuan 2: batas memori diperiksa sebelum inflate (IDAT kosong, jadi pesan ini hanya muncul bila batas lebih dulu)
   const kosong = zlib.deflateSync(Buffer.alloc(0));
   tolakGambar("PNG RGBA 16 bit 8000x8000", buatPng({ warna: 6, kedalaman: 16, lebar: 8000, tinggi: 8000, idat: kosong }), PESAN_GAMBAR_FORMAT);
   tolakGambar("PNG abu-abu 6000x4200 (> 25 juta piksel)", buatPng({ warna: 0, lebar: 6000, tinggi: 4200, idat: kosong }), PESAN_GAMBAR_TERLALU_BESAR);
   tolakGambar("PNG RGBA 4500x4000 (data mentah > 64 MB)", buatPng({ warna: 6, lebar: 4500, tinggi: 4000, idat: kosong }), PESAN_GAMBAR_TERLALU_BESAR);
   tolakGambar("PNG abu-abu 5000x5000 (25 juta piksel) dengan data kurang", buatPng({ warna: 0, lebar: 5000, tinggi: 5000, idat: kosong }));
-  // temuan 6: hasil validasi disimpan per objek
   const sekali = buatPng();
   pastikan(periksaGambar(sekali) === periksaGambar(sekali) && periksaGambar(kop!) === infoKop, "periksaGambar menyimpan hasil per objek (aset bawaan tidak diperiksa ulang)");
-  // PNG rusak yang diteruskan ke kanvas ditolak secara sinkron dan proses tetap hidup
   {
     const { k } = kanvasUji();
     await harusDitolak("kanvas.gambar dengan PNG IDAT rusak", async () => k.gambar(buatPng({ idat: Buffer.from("rusak") }), { x: 10, y: 10, w: 50 }), PESAN_GAMBAR_TIDAK_SAH);
@@ -408,7 +393,6 @@ async function main() {
     pastikan(yAkhir > terakhir.y && yAkhir <= batasBawah + 0.01, "kursor di bawah tabel setelah selesai");
   }
   {
-    // kepala tidak sendirian di dasar halaman
     const { k, perekam } = kanvasUji();
     k.y = k.tinggiKertas - k.mm(15) - 25;
     gambarTabel(k, { x: k.mm(15), kolom: [100, 200], kepala: { sel: [{ isi: "KEPALA", ukuran: 10 }, { isi: "B", ukuran: 10 }], tinggiMin: 20 }, baris: [{ sel: [{ isi: "isi-1", ukuran: 10 }, { isi: "x", ukuran: 10 }], tinggiMin: 20 }] });
@@ -427,7 +411,6 @@ async function main() {
   }
 
   {
-    // tinjauan P09 temuan 3: baris lebih tinggi dari satu halaman dipecah per baris teks
     const { k, perekam } = kanvasUji(KERTAS.A5_LANDSCAPE);
     const a = k.areaIsi;
     const batasBawah = k.tinggiKertas - k.mm(15);
@@ -465,7 +448,6 @@ async function main() {
     pastikan(akhir.halaman === halamanAkhir && yAkhir > akhir.y && yAkhir <= batasBawah + 0.01 && perekam.peringatan.some((p) => p.startsWith("Baris tabel lebih tinggi")), "baris sesudahnya mengikuti potongan terakhir dan peringatan pecah dicatat");
   }
   {
-    // satu baris teks yang lebih tinggi dari halaman kosong tidak bisa dipecah
     const { k } = kanvasUji(KERTAS.A5_LANDSCAPE);
     let galat: unknown = null;
     try {
@@ -477,8 +459,6 @@ async function main() {
     await k.selesai();
   }
   {
-    // tinjauan P11 butir 3: kepala yang diulang ditambah satu baris teks lebih tinggi dari area halaman tidak boleh
-    // membuat halaman baru tanpa henti; sesudah satu kali pindah halaman tanpa kemajuan, galat dilempar
     const { k } = kanvasUji(KERTAS.A5_LANDSCAPE);
     const tinggiKepala = k.tinggiArea - 30;
     let galat: unknown = null;

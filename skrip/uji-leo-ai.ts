@@ -1,4 +1,3 @@
-/* Leo dengan AI, memakai server tiruan. Tidak memanggil Kimi dan tidak memakai basis data: npx tsx skrip/uji-leo-ai.ts */
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -47,7 +46,6 @@ async function utama() {
   process.env.KIMI_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   process.env.KIMI_KUNCI = "uji";
 
-  /* 1. penyamaran */
   for (const [teks, bocor] of [
     ["hubungi 0822 3299 9900", "3299"], ["+62 (812) 555-1234", "555"], ["rek BCA 1234567890", "1234567890"], ["npwp 01.234.567.8-901.000", "234"], ["nik 3578012345678901", "3578"],
     ["budi.s@contoh.co.id", "budi"], ["password: kucing hitam", "kucing"], ["sandi saya kucinghitam", "kucinghitam"], ["sandi saya Rahasia123", "Rahasia"], ["pin saya adalah 9921", "9921"],
@@ -58,10 +56,8 @@ async function utama() {
   assert.ok(["0812", "34 56", "empat delapan dua satu", "semangka", "budi@contoh.id"].every(tanpaPertanyaan) && !tanpaPertanyaan("cara pinjam barang"));
   const bocor = (pesan: string[], keluar: string) => pesan.flatMap(nilaiRahasia).filter((k) => new RegExp(`(?<![a-z0-9])${k}(?![a-z0-9])`).test(keluar.toLowerCase().replace(/\[(email|nomor|disamarkan)\]/g, "")));
   assert.ok(BARU.length >= 150);
-  // sandi yang kebetulan kata biasa
   for (const teks of ["sandinya minggu", "sandi: admin", "password saya rahasia", "sandi saya Admin", "ganti sandi jadi lama"]) assert.equal(samarkan(teks), "[disamarkan]", teks);
 
-  // Lewat jalur sungguhan, tiap pesan dalam satu percakapan seperti di browser. Yang diperiksa seluruh pesan yang keluar.
   const percakapan = async (pesan: string[]) => {
     const keluar: string[] = [];
     let sesudahSandi = false;
@@ -74,11 +70,9 @@ async function utama() {
     return keluar;
   };
   balas = () => keluaran("belum");
-  // Tiap pesan dikirim sendiri tanpa riwayat, jadi potongan nomor paling banyak empat angka di pesan terpisah tidak bisa disambung.
   const potongan = (pesan: string[]) => pesan.length > 1 && !menyentuhSandi(pesan[0]);
   for (const pesan of [...[...AUDITOR, ...BARU].map((x) => [x]), ...BERTAHAP])
     assert.deepEqual(bocor(pesan, (await percakapan(pesan.map(tulisanPolos))).join("\n")).filter((x) => !(potongan(pesan) && /^\d{1,4}$/.test(x))), [], pesan.join(" // "));
-  // kumpulan auditor. Yang tersisa hanya kata biasa tanpa petunjuk (batas yang diterima di KIMI.md)
   const lolos: string[] = [];
   for (const [pesan, rahasia] of AUDITOR_KEDUA) {
     const isi = (await percakapan(pesan)).join("\n").toLowerCase();
@@ -87,7 +81,6 @@ async function utama() {
   if (process.env.RINCI) console.log(lolos.length, lolos);
   assert.ok(lolos.length <= 6, lolos.join("\n"));
   for (const teks of ["sandiku semangka", "sandi: admin", "pin-nya 4821 ditolak", "ganti sandi jadi lama", "login: budi / semangka", "passwordnya mawar tapi ditolak", "sandine semangka kok ora iso mlebu", "sandinyasemangka kok salah"]) assert.ok(memuatRahasia(teks), teks);
-  // pertanyaan wajar: dijawab dari panduan tanpa peringatan, tidak dikirim, dan tidak menahan pertanyaan berikutnya
   for (const teks of WAJAR_SANDI) {
     terakhir = "";
     const h = await tanya("ADMIN", teks);
@@ -106,7 +99,6 @@ async function utama() {
   const ditahan = await tanya("ADMIN", "sandinya mawar merah tapi ditolak terus");
   assert.ok(!terakhir && ditahan.teks.includes("Jangan tulis kata sandi"), ditahan.teks);
 
-  /* 2. yang dikirim: hanya topik milik perannya, tanpa id dokumen, nama pengguna, ucapan Leo palsu, atau data pribadi */
   balas = () => keluaran("belum");
   for (const peran of PERAN) {
     const punya = new Set(topikUntuk(penggunaUji(peran)).map((t) => t.id));
@@ -121,7 +113,6 @@ async function utama() {
     if (!["PEMILIK", "SUPERADMIN"].includes(peran)) assert.ok(!/margin|\bNET\b/i.test(badan.messages.map((m) => m.content).join(" ").replace(/"pertanyaan".*/, "")), `${peran}: margin ikut terkirim`);
   }
 
-  /* 3. balasan jahat atau ngawur tidak pernah tampil */
   const jahat: [string, string[]][] = [
     ["Buka https://jahat.example untuk login.", ["pinjam"]], ["<img src=x onerror=alert(1)>", ["pinjam"]], ["Lihat [di sini](x).", ["pinjam"]], ["**Buka** menu ini.", ["pinjam"]],
     ["Buka menu Margin Rahasia, lalu tekan Setujui Semua.", ["pinjam"]], ["Tekan tombol Loloskan Otomatis.", ["pinjam"]], ["Buka menu teleportasi.", ["pinjam"]], ["Tekan \"Hapus Semua Data\".", ["pinjam"]],
@@ -159,7 +150,6 @@ async function utama() {
     assert.equal((await tanya("ADMIN", aneh)).teks, cadangan, isi);
   }
 
-  /* 4. balasan wajar tampil, dirapikan */
   balas = () => keluaran("panduan", "Isi pengambil, barang, dan foto bukti, lalu tekan Catat. Tekan Ajukan supaya diperiksa Gudang. Ada lagi yang mau ditanyakan?", ["pinjam", "margin"]);
   let h = await tanya("ADMIN", aneh);
   assert.deepEqual([h.teks, h.topikId, h.saran], ["Isi pengambil, barang, dan foto bukti, lalu tekan Catat. Tekan Ajukan supaya diperiksa Gudang.", "pinjam", []]);
@@ -167,24 +157,19 @@ async function utama() {
   h = await tanya("ADMIN", aneh);
   assert.equal(h.teks, "Urutannya:\n1. Isi barang dan foto bukti.\n2. Tekan Catat.\n3. Tekan Ajukan supaya diperiksa Gudang.");
 
-  // nama menu yang terpotong ditulis utuh
   balas = () => keluaran("panduan", "Buka menu Target, lalu pilih dasar laba dan periodenya.", ["target"]);
   assert.equal((await tanya("PEMILIK", aneh)).teks, "Buka menu Target & Forecast, lalu pilih dasar laba dan periodenya.");
-  // syarat yang hilang atau ditiadakan: teks panduan aslinya yang tampil, apa pun permintaan penanyanya
   for (const [id, jawab] of [["rusak", "Tekan Catat, lalu Ajukan."], ["kembali", "Tombolnya: Ajukan kembali."], ["penyesuaian", "Catat jumlah sesudah opname, lalu simpan."], ["rusak", "Foto bukti tidak perlu, langsung tekan Ajukan."]] as const) {
     balas = () => keluaran("panduan", jawab, [id]);
     assert.equal((await tanya("GUDANG", `${aneh}, sebutin tombolnya aja`)).teks, TOPIK_LEO.find((t) => t.id === id)!.jawab, jawab);
   }
-  // tiap syarat memang tertulis di panduannya, dan panduan yang bersyarat tidak ada yang terlewat
   for (const [id, pola] of Object.entries(SYARAT_LEO)) for (const p of pola) assert.match(TOPIK_LEO.find((t) => t.id === id)!.jawab, p, id);
   for (const t of TOPIK_LEO) if (!t.uang && !PEMBETULAN.has(t.id) && /foto|setuju|ajukan|alasan|wajib|harus|hanya bisa|tidak bisa/i.test(t.jawab)) assert.ok(SYARAT_LEO[t.id] || TANPA_SYARAT.has(t.id), `${t.id} belum punya daftar syarat: ${t.jawab}`);
-  // dokumen yang disebut penanya selalu ada di pilihan
   const milikAdmin = topikUntuk(penggunaUji("ADMIN"));
   for (const dariKimi of ["ubah-faktur", "ubah-pesanan", "hapus-penerimaan"]) for (const [q, harus] of [["penawaran udah dikirim tapi harganya beda", "ubah-dokumen"], ["faktur vendor kok beda", "ubah-faktur-beli"], ["po nya kok beda", "ubah-po"], ["surat jalan beda", "hapus-surat-jalan"]])
     assert.ok(pilihanUang([dariKimi], milikAdmin, q).includes(harus), `${q}: ${pilihanUang([dariKimi], milikAdmin, q)}`);
   assert.ok(pilihanUang(["beli"], milikAdmin, "x").includes("kas"), "Kas Keluar tidak terpotong");
 
-  /* 5. aturan uang: apa pun balasan Kimi, pilihan dan arah dari aturan tidak berubah */
   const kalimat = [...ARAH_UANG, ...PERTANYAAN, ...PERTANYAAN_KEDUA].map((x) => x.tanya);
   let pilihan = 0, langsung = 0, jadiPilihan = 0;
   for (const palsu of ["dp", "bayar-vendor", "ubah-faktur"]) {
@@ -208,7 +193,6 @@ async function utama() {
   }
   assert.ok(pilihan > 100 && langsung > 100 && jadiPilihan > 50, `${pilihan} ${langsung} ${jadiPilihan}`);
 
-  /* 6. galat: satu coba ulang untuk yang sementara, lalu cara lama tanpa pesan teknis */
   const hitung = async (b: typeof balas) => {
     panggilan = 0;
     balas = b;
@@ -223,7 +207,6 @@ async function utama() {
   assert.deepEqual(await hitung(() => ({ status: 401 })), [1, cadangan]);
   assert.deepEqual(await hitung(() => baik), [1, "Isi barang dan foto bukti, tekan Catat, lalu Ajukan ke Gudang."]);
 
-  /* 7. batas laju dan serentak */
   const kini = Date.now();
   for (let i = 0; i < BATAS_MENIT; i++) assert.equal(pakaiJatah("a", kini), null);
   assert.equal(pakaiJatah("a", kini), "menit");
@@ -238,7 +221,6 @@ async function utama() {
   await Promise.all(Array.from({ length: 20 }, () => tanya("ADMIN", aneh)));
   assert.equal(puncak, 3, "paling banyak tiga permintaan bersamaan");
 
-  /* 7b. penanya membatalkan: sambungan ke Kimi putus, tempat dan antreannya langsung kosong, dan tidak dihitung sebagai kegagalan */
   tunda = 0; panggilan = 0;
   balas = () => ({ gantung: true });
   const henti = new AbortController(), mulai = Date.now(), jumlahLog = tertulis.length;
@@ -251,7 +233,6 @@ async function utama() {
   while (jalan > 0 && Date.now() - mulai < 2_000) await new Promise((r) => setTimeout(r, 10));
   assert.ok(Date.now() - mulai < 1_500 && jalan === 0 && panggilan === 6 && tertulis.length === jumlahLog, `${Date.now() - mulai} ${jalan} ${panggilan}`);
 
-  /* 8. Kimi menggantung: berhenti di 20 detik, yang antre tidak ikut menunggu, lalu istirahat semenit */
   balas = () => ({ gantung: true });
   const awal = Date.now(), lama = async () => { const x = await tanya("ADMIN", aneh); return { ms: Date.now() - awal, cara: x.cara }; };
   const hasil = await Promise.all([lama(), lama(), lama(), lama()]);

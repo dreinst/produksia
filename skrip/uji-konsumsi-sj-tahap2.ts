@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,22 +13,6 @@ import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { terbitkanTagihanTermin } from "../src/lib/aksi/dokumenPenjualan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * Perbaikan tinjauan perbaikan konsumsi SJ tahap 2 (TINJAU-PERBAIKAN-2 P27, commit 7ac77cb):
- *  t1.  Migrasi 20261112100000 membagi ulang data lama B-10 (A = 5, B = 0 menjadi A = 2, B = 3) sebelum CHECK dipasang,
- *       grup yang sudah dalam batas tidak disentuh, data yang tidak bisa dibagi ulang menghentikan migrasi tanpa
- *       mengubah apa pun, dan faktur lama atas data yang dibagi ulang tetap bisa dihapus (pembalik urut terbalik).
- *  t2.  Hapus pesanan yang berbarengan dengan faktur baru mengunci baris pesanan lebih dulu, jadi ditolak "sudah punya
- *       faktur", bukan menghapus pesanan dan meninggalkan faktur tanpa pesanan. Uang muka yang kedahuluan masuk sesudah
- *       bacaan hapus membuat hapus ditolak dengan pesan jelas (tinjauan P31 R3).
- *  t3.  Tanggal faktur diambil sesudah kunci baris pesanan.
- *  t4.  Tagihan termin untuk butir yang sudah lunas ditolak.
- *  t5.  Batas kuantitas cadangan faktur lama dibulatkan ke bawah, jadi nilai yang dibalik tidak melewati nilaiTransit.
- *  t6.  periksaKonsumsiSj membawa contoh nomor dokumen dan hitungan catatan pada faktur yang tidak tercatat.
- * Bagian t1 menjalankan berkas migrasi apa adanya lewat pg (protokol kueri sederhana, satu transaksi implisit) sesudah
- * kedua CHECK dilepas sementara; berkas itu sendiri memasangnya kembali. UJI_TAHAP2_BAGIAN=<nama> menjalankan satu bagian.
- */
 
 const K = "UK2";
 const sama = (x: unknown, harap: number | string) => D(x as Desimal).equals(D(harap));
@@ -72,7 +55,6 @@ async function bersihkan() {
   await db.pelanggan.deleteMany({ where: { kode: { startsWith: `PLG-${K}` } } });
 }
 
-/** Galat redirect atau revalidatePath di luar HTTP terjadi sesudah transaksi selesai, jadi dianggap sukses. */
 async function aksi(k: () => Promise<unknown>): Promise<string> {
   try {
     await k();
@@ -84,7 +66,6 @@ async function aksi(k: () => Promise<unknown>): Promise<string> {
   }
 }
 
-/** Menunggu sampai n sesi terhalang penahan, langsung atau lewat sesi lain yang juga menunggu (pola uji-baris-ganda). */
 async function tungguAntre(pidPenahan: number, n: number) {
   for (let t = 0; t < 400; t++) {
     const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`
@@ -100,7 +81,6 @@ async function tungguAntre(pidPenahan: number, n: number) {
   throw new Error(`antrean kunci tidak mencapai ${n}`);
 }
 
-/** Penahan memegang kunci lewat `pegang`; kerja yang dikembalikan `isi` ditunggu sesudah penahan melepas kuncinya. */
 async function denganPenahan(pegang: (tx: Prisma.TransactionClient) => Promise<unknown>, isi: (pid: number) => Promise<Promise<string>[]>): Promise<string[]> {
   let lepas!: () => void;
   let siap!: (pid: number) => void;
@@ -130,8 +110,6 @@ const kunciBp = (id: string) => (tx: Prisma.TransactionClient) => tx.$queryRaw`S
 
 type Konteks = { gudang: { id: string }; barang: { id: string }; jasa: { id: string }; pelanggan: { id: string }; modal: { id: string }; kas: { id: string } };
 
-// ---------- pembantu ----------
-
 const stokSesudah = async (k: Konteks, label: string, jumlahSesudah: number, hargaSatuan: number) => {
   await jalankan(`PS ${label}: stok jadi ${jumlahSesudah} @ ${hargaSatuan}`, () =>
     buatPenyesuaianPersediaan(formulir({ gudangId: k.gudang.id, akunLawanId: k.modal.id, keterangan: `${K} ${label}`, baris: [{ barangId: k.barang.id, jumlahSesudah, hargaSatuan }] })),
@@ -160,11 +138,6 @@ const transitTepat = async (label: string, awal: Desimal, selisih: number) => {
   pastikan(kini.minus(awal).equals(D(selisih)), `${label}: saldo barang terkirim = awal + ${selisih} (selisih ${kini.minus(awal)})`);
 };
 
-/**
- * Faktur buatan kode lama (konsumsiSjTercatat = false, tanpa catatan dan tanpa barisPesananId kecuali disebut): baris
- * faktur dengan nilaiTransit dan jurnal HPP-nya, jumlahDifaktur baris pesanan (`tagih`) dan baris SJ (`pakai`)
- * dinaikkan langsung seperti yang dulu dilakukan buatFaktur.
- */
 async function fakturLama(
   k: Konteks,
   pesananId: string,
@@ -196,15 +169,12 @@ async function fakturLama(
   return f;
 }
 
-// ---------- t1: migrasi membagi ulang data B-10 ----------
-
 const jumlahCheck = async () =>
   (await db.$queryRaw<{ n: number }[]>`SELECT COUNT(*)::int AS "n" FROM pg_constraint WHERE "conname" = ANY(${NAMA_CHECK}::text[])`)[0].n;
 const lepasCheck = async () => {
   await db.$executeRawUnsafe(`ALTER TABLE "BarisPesananPenjualan" DROP CONSTRAINT IF EXISTS "${NAMA_CHECK[0]}"`);
   await db.$executeRawUnsafe(`ALTER TABLE "BarisPengiriman" DROP CONSTRAINT IF EXISTS "${NAMA_CHECK[1]}"`);
 };
-/** Menjalankan berkas migrasi apa adanya; "ok" atau pesan galat PostgreSQL. */
 async function jalankanMigrasi(): Promise<string> {
   const klien = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await klien.connect();
@@ -217,7 +187,6 @@ async function jalankanMigrasi(): Promise<string> {
     await klien.end();
   }
 }
-/** Pengaman bila bagian t1 berhenti di tengah: data uji dirapikan ke dalam batas lalu CHECK dipasang ulang. */
 async function pulihkanCheck(pesananIds: string[]) {
   if ((await jumlahCheck()) === 2) return;
   await db.$executeRaw`UPDATE "BarisPesananPenjualan" SET "jumlahDifaktur" = LEAST(GREATEST("jumlahDifaktur", 0), "jumlah") WHERE "pesananId" = ANY(${pesananIds}::text[])`;
@@ -231,13 +200,11 @@ async function bagianT1(k: Konteks) {
   console.log("=== t1. Migrasi membagi ulang data lama B-10, faktur lamanya tetap bisa dihapus ===");
   const awal = await sinkron("awal t1");
   pastikan((await jumlahCheck()) === 2, "kedua CHECK jumlahDifaktur terpasang sebelum uji");
-  // P1: A (X, 2) dan B (X, 3), dikirim 5, difaktur 5 unit X oleh faktur lama yang menumpuk progres di A (A = 5, B = 0)
   const p1 = await pesananBaru(k, "T1 P1: A R 2, B R 3", [
     { barangId: k.barang.id, jumlah: 2, harga: 100_000 },
     { barangId: k.barang.id, jumlah: 3, harga: 100_000 },
   ]);
   const [a, b] = p1.baris;
-  // P2: C (X, 5) dan D (X, 3) dengan progres menumpuk tetapi masih dalam batas (C = 4, D = 0): tidak boleh disentuh
   const p2 = await pesananBaru(k, "T1 P2: C R 5, D R 3", [
     { barangId: k.barang.id, jumlah: 5, harga: 100_000 },
     { barangId: k.barang.id, jumlah: 3, harga: 100_000 },
@@ -262,7 +229,6 @@ async function bagianT1(k: Konteks) {
   let sjSesudahRusak = D(-1);
   let fLama: { id: string; nomor: string } | null = null;
   try {
-    // kode lama: CHECK belum ada, faktur menaikkan baris pesanan pertama dan mengonsumsi SJ per barang
     await lepasCheck();
     fLama = await fakturLama(k, p1.id, `${K}-FJL-T1`, [{ barangId: k.barang.id, jumlah: 5, harga: 100_000, nilaiTransit: 250_000 }], [{ id: a.id, jumlah: 5 }], [
       { id: sjA.id, jumlah: 2 },
@@ -271,7 +237,6 @@ async function bagianT1(k: Konteks) {
     await db.barisPesananPenjualan.update({ where: { id: c.id }, data: { jumlahDifaktur: 4 } });
     migrasi1 = await jalankanMigrasi();
 
-    // data rusak sungguhan: total difaktur per barang di atas total dipesan (C = 9 dari 8) menghentikan migrasi
     await lepasCheck();
     await db.barisPesananPenjualan.update({ where: { id: c.id }, data: { jumlahDifaktur: 9 } });
     rusakPesanan = await jalankanMigrasi();
@@ -280,7 +245,6 @@ async function bagianT1(k: Konteks) {
     await db.barisPesananPenjualan.update({ where: { id: c.id }, data: { jumlahDifaktur: 4 } });
     migrasi2 = await jalankanMigrasi();
 
-    // baris SJ di luar batas juga menghentikan migrasi
     await lepasCheck();
     await db.barisPengiriman.update({ where: { id: sjA.id }, data: { jumlahDifaktur: -1 } });
     rusakSj = await jalankanMigrasi();
@@ -302,13 +266,11 @@ async function bagianT1(k: Konteks) {
   pastikan((await periksaKonsumsiSj(db)).sinkron, "invarian konsumsi SJ tanpa temuan sesudah migrasi");
   await transitTepat("t1 sesudah migrasi", awal, 0);
 
-  // faktur lama atas data yang dibagi ulang tetap bisa dihapus: baris pesanan dikurangi urut terbalik (B lalu A)
   await jalankan("hapus faktur lama B-10", () => hapusDokumen("faktur", fLama!.id));
   pastikan((await difakturBp(a.id)).isZero() && (await difakturBp(b.id)).isZero(), "hapus faktur lama mengembalikan A dan B ke 0");
   pastikan((await difaktur(sjA.id)).isZero() && (await difaktur(sjB.id)).isZero(), "hapus faktur lama mengembalikan kedua baris SJ");
   await transitTepat("t1 sesudah hapus faktur lama", awal, 250_000);
 
-  // pembalik urut terbalik hanya ditolak bila total progres barang itu kurang dari jumlah baris faktur
   const fKurang = await fakturLama(k, p2.id, `${K}-FJL-T1K`, [{ barangId: k.barang.id, jumlah: 5, harga: 100_000, nilaiTransit: 0 }], [], []);
   await harusDitolak("hapus faktur lama 5 unit saat progres barang hanya 4", () => hapusDokumen("faktur", fKurang.id), "Progres faktur baris pesanan lebih kecil");
   pastikan((await difakturBp(c.id)).equals(4) && (await difakturBp(d.id)).isZero(), "hapus yang ditolak tidak mengubah progres");
@@ -322,8 +284,6 @@ async function bagianT1(k: Konteks) {
   await jalankan("hapus PS t1", () => hapusDokumen("penyesuaian", ps.id));
   await transitTepat("sesudah t1 dibersihkan", awal, 0);
 }
-
-// ---------- t2: hapus pesanan berbarengan dengan faktur ----------
 
 async function bagianT2(k: Konteks) {
   console.log("=== t2. Hapus pesanan mengunci baris pesanan lebih dulu ===");
@@ -344,9 +304,6 @@ async function bagianT2(k: Konteks) {
   await jalankan("hapus F t2", () => hapusDokumen("faktur", f.id));
   await jalankan("hapus PSJ t2", () => hapusDokumen("pesanan", psj.id));
 
-  // tinjauan P31 R3: buatUangMuka tidak mengunci baris pesanan, jadi uang muka yang selesai sesudah hapus membaca anak
-  // pesanan membuat DELETE gagal oleh FK; pesannya jelas dan hapus dibatalkan utuh. Penahan memegang butir termin
-  // supaya hapus berhenti tepat sesudah bacaan itu.
   const psjUm = await pesananBaru(k, "T2b: jasa 1 @ 100.000 bertermin", [{ barangId: k.jasa.id, jumlah: 1, harga: 100_000 }], { rencanaTermin: [{ label: "DP", nilai: 50 }, { label: "Pelunasan" }] });
   const butirUm = await db.rencanaTermin.findMany({ where: { pesananId: psjUm.id }, orderBy: { no: "asc" }, select: { id: true } });
   const [hapusUm] = await denganPenahan(
@@ -368,8 +325,6 @@ async function bagianT2(k: Konteks) {
   await transitTepat("sesudah t2", awal, 0);
 }
 
-// ---------- t3: tanggal faktur sesudah kunci ----------
-
 async function bagianT3(k: Konteks) {
   console.log("=== t3. Tanggal faktur diambil sesudah kunci baris pesanan ===");
   const psj = await pesananBaru(k, "T3: jasa 1 @ 100.000", [{ barangId: k.jasa.id, jumlah: 1, harga: 100_000 }]);
@@ -390,8 +345,6 @@ async function bagianT3(k: Konteks) {
   await jalankan("hapus PSJ t3", () => hapusDokumen("pesanan", psj.id));
 }
 
-// ---------- t4: tagihan termin untuk butir lunas ----------
-
 async function bagianT4(k: Konteks) {
   console.log("=== t4. Tagihan termin untuk butir yang sudah lunas ditolak ===");
   const psj = await pesananBaru(k, "T4: jasa 1 @ 1.000.000, DP 50% + Pelunasan", [{ barangId: k.jasa.id, jumlah: 1, harga: 1_000_000 }], {
@@ -410,8 +363,6 @@ async function bagianT4(k: Konteks) {
   await jalankan("hapus PSJ t4", () => hapusDokumen("pesanan", psj.id));
 }
 
-// ---------- t5: batas kuantitas cadangan dibulatkan ke bawah ----------
-
 async function bagianT5(k: Konteks) {
   console.log("=== t5. Batas kuantitas cadangan faktur lama dibulatkan ke bawah ===");
   const psj = await pesananBaru(k, "T5: R 2 @ 100", [{ barangId: k.barang.id, jumlah: 2, harga: 100 }]);
@@ -423,10 +374,8 @@ async function bagianT5(k: Konteks) {
   const [sj1, sj2] = await db.pengirimanPesanan.findMany({ where: { pesananId: psj.id }, orderBy: [{ tanggal: "asc" }, { id: "asc" }], include: { baris: true } });
   pastikan(sama(sj1.baris[0].hargaPokok, 3) && sama(sj2.baris[0].hargaPokok, 3), "kedua SJ berharga pokok 3");
   const f1 = await fakturLama(k, psj.id, `${K}-FJL-T5A`, [{ barangId: k.barang.id, jumlah: 1, harga: 100, nilaiTransit: 3 }], [{ id: bR.id, jumlah: 1 }], [{ id: sj1.baris[0].id, jumlah: 1 }]);
-  // F2 lama dulu hanya mengakui HPP 2 (data lama), tetapi SJ-2 tercatat penuh difaktur
   const f2 = await fakturLama(k, psj.id, `${K}-FJL-T5B`, [{ barangId: k.barang.id, jumlah: 1, harga: 100, nilaiTransit: 2 }], [{ id: bR.id, jumlah: 1 }], [{ id: sj2.baris[0].id, jumlah: 1 }]);
   await jalankan("hapus F2 lama (transit 2, harga pokok 3)", () => hapusDokumen("faktur", f2.id));
-  // 2/3 = 0,666...: dibulatkan ke bawah 0,66 (nilai 1,98 <= 2), bukan 0,67 (nilai 2,01 > 2)
   pastikan((await difaktur(sj2.baris[0].id)).equals(D("0.34")) && (await difaktur(sj1.baris[0].id)).equals(1), "hapus F2 membalik 0,66 unit SJ-2 (nilai 1,98, tidak melewati transit 2); SJ-1 milik F1 tetap");
   await jalankan("hapus F1 lama", () => hapusDokumen("faktur", f1.id));
   await jalankan("hapus SJ-2 t5", () => hapusDokumen("pengiriman", sj2.id));
@@ -435,8 +384,6 @@ async function bagianT5(k: Konteks) {
   await jalankan("hapus PS t5 kedua", () => hapusDokumen("penyesuaian", ps2.id));
   await jalankan("hapus PS t5 pertama", () => hapusDokumen("penyesuaian", ps1.id));
 }
-
-// ---------- t6: contoh nomor dan catatan pada faktur tidak tercatat ----------
 
 async function bagianT6(k: Konteks) {
   console.log("=== t6. periksaKonsumsiSj membawa contoh nomor dan hitungan keempat ===");

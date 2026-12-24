@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil halaman dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { existsSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -23,15 +22,6 @@ import PanelPenjualanDokumen, { muatPenjualanDokumen } from "../src/komponen/ber
 import AngkaBergerak from "../src/komponen/ui/AngkaBergerak";
 import type { PeranPengguna } from "../src/prisma-klien/client";
 import { pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji beranda per tab (paket DF3): pilihan tab menurut hak, jalur keuangan tanpa baris tab bagi Kasir,
- * fungsi baca CRM (statistikCrm D4 §3.12, tindakLanjutSaya), data panel Tugas Saya, Penjualan, dan Sistem
- * menurut lingkup perusahaan, penolakan panel tanpa hak, dan tautan panel hanya ke rute yang sudah ada.
- * Tambahan P01: tab tersedia:false lewat daftar definisi uji, jalur BerandaKosong lewat pengguna IKLAN nyata yang hak
- * lihat pemasarannya dicabut sementara, dan peminjaman ajuan GUDANG yang hanya dihitung bagi Pemilik/Superadmin.
- * Data uji memakai perusahaan UJB1/UJB2 dan pengguna ujiberanda-*; semuanya dibersihkan di akhir.
- */
 
 const PREFIKS = "ujiberanda-";
 
@@ -58,7 +48,6 @@ function penggunaSintetis(peran: PeranPengguna, hak: readonly Hak[] = hitungHak(
 
 const sama = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-/** Cari elemen bertipe tertentu di pohon tanpa menjalankan komponen (melihat apa yang dirender halaman langsung). */
 function cariDangkal(node: ReactNode, tipe: unknown): ReactElement<Record<string, unknown>>[] {
   const hasil: ReactElement<Record<string, unknown>>[] = [];
   const jalan = (n: ReactNode) => {
@@ -72,10 +61,6 @@ function cariDangkal(node: ReactNode, tipe: unknown): ReactElement<Record<string
   return hasil;
 }
 
-/**
- * Menjalankan komponen server (termasuk async) secara rekursif untuk mengumpulkan teks dan href.
- * Komponen klien (Link, AngkaBergerak) tidak dijalankan: href Link dicatat, nilai AngkaBergerak dicatat sebagai teks.
- */
 async function render(node: ReactNode): Promise<{ teks: string; href: string[] }> {
   const teks: string[] = [];
   const href: string[] = [];
@@ -101,7 +86,6 @@ async function render(node: ReactNode): Promise<{ teks: string; href: string[] }
   return { teks: teks.join(""), href };
 }
 
-/** Tautan internal harus menuju halaman yang ada di src/app/(aplikasi); segmen yang tidak ada boleh cocok dengan folder [param]. */
 function ruteAda(href: string): boolean {
   const jalur = href.split("?")[0].split("#")[0];
   if (jalur === "/" || jalur === "") return existsSync("src/app/(aplikasi)/page.tsx");
@@ -114,10 +98,8 @@ function ruteAda(href: string): boolean {
   return existsSync(`${dir}/page.tsx`);
 }
 
-/** Hak lihat modul pemasaran IKLAN yang dicabut sementara untuk menguji BerandaKosong (lewat HakAksesPeran). */
 const HAK_DICABUT_IKLAN = ["konten.lihat", "tugas-desain.lihat", "kampanye.lihat"] as const;
 
-/** Hapus data uji (juga sisa percobaan yang terputus). Urutan aman FK: dokumen, tindak lanjut, lead, perusahaan (tahap Cascade), pengguna. */
 async function bersihkanDataUji() {
   const ids = (await db.perusahaan.findMany({ where: { kode: { in: ["UJB1", "UJB2"] } }, select: { id: true } })).map((p) => p.id);
   await db.hakAksesPeran.deleteMany({ where: { peran: "IKLAN", hak: { in: [...HAK_DICABUT_IKLAN] } } });
@@ -170,7 +152,6 @@ async function main() {
   pastikan(pilihTab(tabAdmin, ["saya", "penjualan"]) === "saya", "pilihTab: ?tab ganda memakai nilai pertama");
   pastikan(pilihTab(["saya"], "keuangan") === "saya", "pilihTab: SOSMED meminta keuangan mendapat Tugas Saya");
   pastikan(pilihTab([], "keuangan") === null, "pilihTab: daftar kosong = null");
-  // tab yang belum tersedia tidak pernah muncul walau haknya ada, dan ?tab ke sana jatuh ke tab bawaan
   const definisiUji = TAB_BERANDA.map((t) => (t.kode === "pemasaran" ? { ...t, tersedia: false } : t));
   const tabUji = tabBeranda({ hak: HAK_BAWAAN.ADMIN }, definisiUji);
   pastikan(sama(tabUji, ["keuangan", "saya", "penjualan", "proyek"]), "tab tersedia:false tidak masuk daftar walau haknya dipegang (ADMIN tanpa Pemasaran)");
@@ -208,8 +189,6 @@ async function main() {
     dialihkan = String((e as { digest?: string }).digest ?? "");
   }
   pastikan(dialihkan.startsWith("NEXT_REDIRECT") && dialihkan.includes("/data-induk/barang"), "GUDANG: tetap dialihkan ke /data-induk/barang");
-  // Jalur BerandaKosong: pengguna IKLAN nyata yang hak lihat modul pemasarannya dicabut sementara. Penyesuaian
-  // dihapus sebelum pemeriksaan (pastikan menghentikan proses bila gagal), supaya HakAksesPeran tidak tertinggal.
   const uIklan = await db.pengguna.create({ data: { namaPengguna: `${PREFIKS}iklan`, nama: "Uji Beranda Iklan", peran: "IKLAN", kataSandiHash: "-" } });
   const hakIklanDicabut = HAK_DICABUT_IKLAN.filter((h) => (HAK_BAWAAN.IKLAN as readonly string[]).includes(h));
   let halIklanKosong: unknown, tabIklanKosong: KodeTab[] = [];
@@ -234,7 +213,7 @@ async function main() {
   pastikan(bacaWaktuLokal("2026-02-30T10:00") === null && bacaWaktuLokal("09-11-2026") === null, "bacaWaktuLokal: tanggal tidak ada atau format salah = null");
   pastikan(nilaiWaktuLokal(new Date("2026-11-09T07:30:00Z")) === "2026-11-09T14:30", "nilaiWaktuLokal: UTC ke jam dinding WIB");
   pastikan(ringkasRupiah(1_500_000_000) === "Rp 1,5 M" && ringkasRupiah(12_345_678) === "Rp 12,3 jt" && ringkasRupiah(950_000) === "Rp 950.000", "ringkasRupiah: M, jt, dan rupiah penuh");
-  const sekarang = new Date("2026-11-09T05:00:00Z"); // 9 Nov 2026 12.00 WIB
+  const sekarang = new Date("2026-11-09T05:00:00Z");
   pastikan(sama(bulanTerakhir(6, sekarang).map((b) => b.bulan), ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]), "bulanTerakhir 9 Nov 2026: Jun sampai Nov tanpa bulan hilang");
   pastikan(bulanTerakhir(6, sekarang)[0].label === "Jun 2026", "label bulan: Jun 2026");
   pastikan(sama(bulanTerakhir(6, new Date("2026-03-31T10:00:00Z")).map((b) => b.bulan), ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]), "bulanTerakhir 31 Mar 2026: Februari ada");
@@ -266,13 +245,13 @@ async function main() {
       },
     });
   const L1 = await lead(p1.id, t1.id, "1000000.50", "Instagram", uA.id, "2026-11-01T03:00:00Z");
-  const L2 = await lead(p1.id, t2.id, "2500000", "Instagram", uB.id, "2026-10-31T22:00:00Z"); // 1 Nov 05.00 WIB
-  await lead(p1.id, t3.id, "10000000", "Referensi", uA.id, "2026-08-15T03:00:00Z", { ditutup: "2026-10-31T18:00:00Z" }); // ditutup 1 Nov 01.00 WIB
+  const L2 = await lead(p1.id, t2.id, "2500000", "Instagram", uB.id, "2026-10-31T22:00:00Z");
+  await lead(p1.id, t3.id, "10000000", "Referensi", uA.id, "2026-08-15T03:00:00Z", { ditutup: "2026-10-31T18:00:00Z" });
   await lead(p1.id, t3.id, "5000000.25", "", null, "2026-05-20T03:00:00Z", { ditutup: "2026-09-10T03:00:00Z" });
   await lead(p1.id, t4.id, "3000000", "Referensi", uB.id, "2026-10-01T03:00:00Z", { ditutup: "2026-10-20T03:00:00Z" });
   const L6 = await lead(p1.id, t1.id, "99000000", "Instagram", uA.id, "2026-11-02T03:00:00Z", { arsip: true });
   await lead(p1.id, t2.id, "0", "Iklan", uA.id, "2026-06-01T00:00:00Z");
-  await lead(p1.id, t1.id, "500000", "Iklan", null, "2026-05-31T18:00:00Z"); // 1 Jun 01.00 WIB: masuk jendela 6 bulan
+  await lead(p1.id, t1.id, "500000", "Iklan", null, "2026-05-31T18:00:00Z");
   const M1 = await lead(p2.id, s1.id, "7000000", "Instagram", uB.id, "2026-11-03T03:00:00Z");
   await lead(p2.id, s2.id, "1000000", "Pameran", uB.id, "2026-07-03T03:00:00Z", { ditutup: "2026-11-04T03:00:00Z" });
   const jam = (h: number) => new Date(sekarang.getTime() + h * 3600_000);
@@ -350,7 +329,6 @@ async function main() {
   pastikan(sebagaiA && sebagaiA.id === uA.id, "pengguna nyata A terbaca lewat UJI_PENGGUNA");
   pastikan(jumlahKk(await menungguPersetujuanSaya(sebagaiA, p1.id)) === 1, "pemisahan tugas: ajuan A sendiri tidak dihitung untuk A");
   pastikan((await menungguPersetujuanSaya(penggunaSintetis("KASIR"), p1.id)).length === 0, "KASIR tanpa hak setujui: tidak ada yang menunggu");
-  // Peminjaman yang diajukan pengguna GUDANG hanya boleh disetujui Pemilik/Superadmin (pastikanBolehSetujui peminjaman)
   const uGudang = await db.pengguna.create({ data: { namaPengguna: `${PREFIKS}gudang`, nama: "Uji Beranda Gudang", peran: "GUDANG", kataSandiHash: "-" } });
   const uKru = await db.pengguna.create({ data: { namaPengguna: `${PREFIKS}kru`, nama: "Uji Beranda Kru", peran: "KRU", kataSandiHash: "-" } });
   const gudang = await db.gudang.findFirstOrThrow({ orderBy: { kode: "asc" }, select: { id: true } });
@@ -401,7 +379,6 @@ async function main() {
     const kartu = await render(PanelSistem({ pengguna: pemilik, perusahaanId: null }));
     pastikan(kartu.teks.includes("Belum dicatat") && kartu.teks.includes("Pencatatan masuk belum aktif"), "tanpa log auth: kartu Masuk 7 hari bertanda belum aktif, bukan angka 0");
   }
-  // basis data kerja boleh berisi log dari suite lain (dan perusahaan lain), jadi aktivitas dibandingkan lewat selisih
   const awalP1 = await muatRingkasanSistem(p1.id);
   await db.logAktivitas.createMany({
     data: [
@@ -419,11 +396,8 @@ async function main() {
   pastikan(sistemP1.teks.includes("termasuk catatan tanpa perusahaan") && sistemP1.teks.includes("Termasuk catatan tanpa perusahaan"), "lingkup satu perusahaan: subjudul menyebut catatan tanpa perusahaan");
   const sistemGab = await render(PanelSistem({ pengguna: pemilik, perusahaanId: null }));
   pastikan(!sistemGab.teks.includes("tanpa perusahaan"), "gabungan: tanpa keterangan catatan tanpa perusahaan");
-  // tiga log uji: tanpa perusahaan (MASUK), perusahaan p2, dan perusahaan p1. Gabungan menghitung ketiganya; lingkup p1
-  // menghitung log p1 ditambah catatan tanpa perusahaan, jadi log p2 tidak ikut.
   pastikan(sisGab.aktivitas7Hari - sebelumMasuk.aktivitas7Hari === 3, "gabungan menghitung ketiga log uji, tanpa terpengaruh log suite lain");
   pastikan(sisP1.aktivitas7Hari - awalP1.aktivitas7Hari === 2, "lingkup satu perusahaan tidak menghitung log perusahaan lain (hanya log p1 dan catatan tanpa perusahaan)");
-  // P04: daftar terbaru memakai syaratLogTerlihat (D7 §3.7.4); tanpa penglihat hanya catatan tanpa modul
   pastikan(!sisGab.terbaru.some((l) => l.nomor === "UJB-CRM") && sisGab.terbaru.length <= 8, "daftar terbaru tanpa penglihat: hanya catatan tanpa modul, maks 8");
   const terlihatPemilik = (await muatRingkasanSistem(null, new Date(), pemilik)).terbaru;
   pastikan(terlihatPemilik.some((l) => l.nomor === "UJB-CRM") && terlihatPemilik.some((l) => l.nomor === "UJB-MASUK") && terlihatPemilik.length <= 8, "daftar terbaru Pemilik memuat catatan modul crm dan auth (syarat terlihat), maks 8");
@@ -457,7 +431,6 @@ async function main() {
   pastikan(penjualanP1.teks.includes("Deal menang") && penjualanP1.teks.includes("Rp 4,0 jt") && penjualanP1.teks.includes("28,6%") && penjualanP1.teks.includes("Closing 66,7%"), "tab penjualan lingkup UJB1: KPI CRM dari statistikCrm");
   const tidakAda = [...new Set(semuaHref)].filter((h) => !ruteAda(h));
   pastikan(semuaHref.length > 0 && tidakAda.length === 0, `semua tautan panel menuju rute yang ada (${[...new Set(semuaHref)].join(", ")})${tidakAda.length ? `; tidak ada: ${tidakAda.join(", ")}` : ""}`);
-  // P46: tautan panel ke halaman baru (CRM dan detail faktur)
   pastikan(semuaHref.includes("/crm/dasbor"), "tab penjualan: tautan Buka dasbor CRM ke /crm/dasbor");
   const crmAndi = await render(PanelCrmBeranda({ pengguna: penggunaSintetis("ADMIN", hitungHak("ADMIN"), uA.id), perusahaanId: p1.id }));
   pastikan(crmAndi.href.includes(`/crm/lead/${L1.id}`) && crmAndi.href.includes("/crm/tindak-lanjut"), "tindak lanjut ber-lead menaut /crm/lead/{id}, tanpa lead ke /crm/tindak-lanjut");

@@ -2,14 +2,6 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { pastikan } from "./bantuan";
 
-/*
- * Panel Cetak di layar sempit (P45 Sisa, e.5). Tombol Cetak di kepala halaman berada di sisi kiri di bawah lg; panel
- * yang menempel ke tepi kanan tombol (absolute right-0, lebar 36rem) terpotong di kiri layar 390 px sehingga pilihan
- * kop, ukuran, dan tombol Pratinjau, Unduh, dan Simpan tidak terjangkau. Perbaikannya: di bawah lg panel mengalir
- * biasa di bawah tombol (details terbuka selebar baris), mulai lg tetap melayang rata kanan. Skrip ini menjaga
- * kontrak kelasnya pada sumber; pengukuran 390 px lewat peramban disimpan sebagai tangkapan layar di laporan paket.
- */
-
 const sumber = readFileSync("src/komponen/penjualan/TombolCetakDokumen.tsx", "utf8");
 const kelasDari = (baris: string | undefined) => new Set((/className="([^"]*)"/.exec(baris ?? "")?.[1] ?? "").split(/\s+/));
 const barisDetails = sumber.split("\n").find((b) => b.includes("<details"));

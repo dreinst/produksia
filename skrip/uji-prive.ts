@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
@@ -11,10 +10,6 @@ import { akunPemetaanTambahan } from "../src/lib/baganAkun";
 import { hitungLaporanPrive } from "../src/lib/laporanPrive";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 
-/*
- * Prive (PRV: Dr Prive / Cr Kas), laporan prive per pemilik, pemetaan akun tambahan (kunci "prive"),
- * dan aturan nego harga: di bawah harga jual perlu hak "harga.nego", di bawah harga minimum hanya Pemilik/Superadmin.
- */
 const hariIni = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -84,7 +79,6 @@ async function main() {
   await jalankan("Pemilik: harga 7.000 (di bawah minimum) boleh", () => penawaran(7000));
   pastikan((await jumlahPenawaran()) === 1, "penawaran Pemilik tersimpan");
 
-  // keputusan user 2 Des 2026: harga.nego hanya Admin (Pemilik/Superadmin selalu penuh)
   process.env.UJI_PERAN = "ADMIN";
   await jalankan("Admin: nego 9.000 (di atas minimum) boleh", () => penawaran(9000));
   pastikan((await jumlahPenawaran()) === 2, "penawaran Admin tersimpan");

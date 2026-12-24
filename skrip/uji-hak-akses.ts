@@ -1,18 +1,10 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { DOKUMEN_HAK, HAK_BAWAAN, HAK_TERTINGGI_SAJA, SEMUA_HAK, HAK_LAIN, hitungHak, labelHak, modulTerlihat, punyaHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { simpanHakAkses, pulihkanHakBawaan } from "../src/lib/aksi/hakAkses";
 import { jalankan, formulir, pastikan } from "./bantuan";
 
-/** Aksi server diakhiri revalidatePath() yang melempar di luar Next — efek DB-nya sudah tersimpan. */
-
-/*
- * Hak akses per dokumen: bawaan tiap peran masuk akal, penyesuaian dari Pengaturan › Hak Akses
- * menambah/mengurangi hak (kecuali Superadmin/Pemilik dan hak-akses.kelola), tersimpan sebagai selisih
- * terhadap bawaan, dan bisa dipulihkan.
- */
 const sesi = (peran: PenggunaSesi["peran"], hak: readonly Hak[]): PenggunaSesi => ({ id: "x", nama: "Uji", namaPengguna: "uji", email: null, nomorTelepon: null, peran, hak });
 
 async function main() {
@@ -61,8 +53,6 @@ async function main() {
   for (const peran of ["ADMIN", "KASIR", "GUDANG", "KRU", "GUEST"] as const) {
     for (const h of HAK_TERTINGGI_SAJA) pastikan(!HAK_BAWAAN[peran].includes(h), `${peran} tidak punya ${h} secara bawaan`);
   }
-  // Simulasikan formulir sungguhan: semua kotak bawaan tetap tercentang, PLUS mencoba menyalakan
-  // sdm.tulis/penggajian.lihat untuk Gudang (harus diabaikan, bukan cuma "tidak disentuh").
   const isianCobaSdm: Record<string, string> = {};
   for (const peran of ["ADMIN", "KASIR", "GUDANG", "KRU", "GUEST"] as const) for (const h of HAK_BAWAAN[peran]) isianCobaSdm[`${peran}|${h}`] = "on";
   isianCobaSdm["GUDANG|sdm.tulis"] = "on";
@@ -76,12 +66,11 @@ async function main() {
   console.log("=== 2. Penyesuaian: kurangi Kasir, tambah Gudang, coba beri hak-akses.kelola ===");
   pastikan(hitungHak("KASIR", [{ hak: "faktur.buat", boleh: false }, { hak: "faktur.hapus", boleh: true }]).includes("faktur.hapus") && !hitungHak("KASIR", [{ hak: "faktur.buat", boleh: false }]).includes("faktur.buat"), "hitungHak menerapkan penyesuaian");
   pastikan(!hitungHak("ADMIN", [{ hak: "hak-akses.kelola", boleh: true }]).includes("hak-akses.kelola") && hitungHak("PEMILIK", [{ hak: "faktur.buat", boleh: false }]).includes("faktur.buat"), "hak-akses.kelola tak bisa diberikan; Pemilik tak bisa dikurangi");
-  // formulir: semua kotak bawaan tercentang, kecuali KASIR|faktur.buat dimatikan dan GUDANG|faktur.lihat + GUDANG|kas-masuk.buat dinyalakan
   const isian: Record<string, string> = {};
   for (const peran of ["ADMIN", "KASIR", "GUDANG", "KRU", "GUEST"] as const) for (const h of HAK_BAWAAN[peran]) isian[`${peran}|${h}`] = "on";
   delete isian["KASIR|faktur.buat"];
   isian["GUDANG|kas-masuk.buat"] = "on";
-  isian["ADMIN|hak-akses.kelola"] = "on"; // harus diabaikan
+  isian["ADMIN|hak-akses.kelola"] = "on";
   await jalankan("simpan matriks", () => simpanHakAkses(formulir(isian)));
   const tersimpan = await db.hakAksesPeran.findMany({ orderBy: [{ peran: "asc" }, { hak: "asc" }] });
   pastikan(tersimpan.length === 2 && tersimpan.some((t) => t.peran === "KASIR" && t.hak === "faktur.buat" && !t.boleh) && tersimpan.some((t) => t.peran === "GUDANG" && t.hak === "kas-masuk.buat" && t.boleh), `hanya selisih yang tersimpan (${tersimpan.length} baris)`);
@@ -90,10 +79,8 @@ async function main() {
   pastikan(!kasir.includes("faktur.buat") && kasir.includes("penerimaan.buat"), "Kasir kehilangan faktur.buat saja");
   pastikan(gudang.includes("kas-masuk.buat") && modulTerlihat(sesi("GUDANG", gudang), "kas-bank") === false, "Gudang dapat kas-masuk.buat (modul kas tetap tersembunyi tanpa hak lihat)");
   pastikan((await db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, jenis: "Hak Akses" } })) === 1, "perubahan tercatat di log aktivitas");
-  // simpan ulang tanpa perubahan → tidak ada baris baru
   await jalankan("simpan ulang", () => simpanHakAkses(formulir(isian)));
   pastikan((await db.hakAksesPeran.count()) === 2, "simpan ulang tanpa perubahan tidak menambah penyesuaian");
-  // kembalikan satu hak ke bawaan lewat formulir → barisnya hilang
   isian["KASIR|faktur.buat"] = "on";
   await jalankan("kembalikan satu hak", () => simpanHakAkses(formulir(isian)));
   pastikan((await db.hakAksesPeran.count({ where: { peran: "KASIR" } })) === 0, "mengembalikan ke bawaan menghapus baris penyesuaian");

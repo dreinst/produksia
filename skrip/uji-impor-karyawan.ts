@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { bacaCsv, bacaLembarKerja, buatCsv, buatXlsx, buatZip, tanggalDariSerialExcel } from "../src/lib/lembarKerja";
@@ -7,7 +6,6 @@ import { KOLOM_IMPOR, lembarTemplat, periksaImporKaryawan } from "../src/lib/imp
 import { imporKaryawanFormulir } from "../src/lib/aksi/imporKaryawan";
 import { pastikan } from "./bantuan";
 
-/* Impor karyawan CSV dan XLSX: pembaca lembar kerja, templat, pratinjau galat per baris, simpan atomik. Kode UJIIMP. */
 const AW = "UJIIMP";
 
 const berkas = (nama: string, isi: Buffer | string) => {
@@ -35,7 +33,6 @@ async function main() {
     const xlsx = buatXlsx(contoh);
     pastikan(JSON.stringify(bacaLembarKerja(xlsx)) === JSON.stringify(contoh), "XLSX buatan sendiri terbaca sama persis (kutip, koma, huruf non ASCII)");
     pastikan(JSON.stringify(bacaLembarKerja(Buffer.from(buatCsv(contoh), "utf8"))) === JSON.stringify(contoh), "CSV dengan BOM dan kutip terbaca sama persis");
-    // zip bomb (temuan tinjau T1 no. 5): bagian lain tidak diurai, bagian yang dibaca dibatasi total ukuran terurai
     const lembarXml = Buffer.from('<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Kode</t></is></c></row></sheetData></worksheet>');
     const bomLain = buatZip([{ nama: "xl/worksheets/sheet1.xml", isi: lembarXml }, { nama: "xl/media/bom.bin", isi: Buffer.alloc(200 * 1024 * 1024) }]);
     pastikan(bomLain.length < 5 * 1024 * 1024 && bacaLembarKerja(bomLain)[0][0] === "Kode", "bagian zip yang tidak diperlukan (200 MB terurai) tidak dibuka");

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D, type Desimal } from "../src/lib/uang";
@@ -15,17 +14,6 @@ import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { FILTER_TANPA_PROYEK } from "../src/lib/filterProyek";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji dimensi proyek per baris jurnal (tahap 3, KEBIJAKAN-AKUNTANSI.md "Dimensi proyek").
- *  1. Satu Jurnal Umum dibagi ke dua proyek: tiap proyek hanya melihat barisnya di LPJ, laba rugi per proyek, basis
- *     kas, keuangan proyek, dan realisasi; jumlah kedua proyek sama dengan total jurnal (tidak ganda).
- *  2. Kas Keluar berincian: satu baris kas tanpa proyek, baris lawan per proyek, kas LPJ per proyek dari baris lawan.
- *  3. Proyek milik perusahaan lain ditolak lewat aksi Jurnal Umum, Kas Keluar, catatJurnal, insert mentah (trigger),
- *     dan proyek yang sudah dipakai jurnal tidak bisa dipindah perusahaannya.
- *  4. Alokasi Biaya Proyek: langsung dan lewat persetujuan, batas biaya tanpa proyek, pembatalan dengan pembalik.
- * Data uji berawalan DPB dan dibuang di akhir; periksaKonsistensiPerusahaan sama di awal dan akhir.
- */
 
 const K = "DPB";
 const P2 = "tapussa";
@@ -48,7 +36,6 @@ async function bersihkan() {
   await db.akun.deleteMany({ where: { id: { in: idAkun } } });
 }
 
-/** Beban akun uji per proyek menurut lima pembaca laporan proyek. */
 async function bebanMenurutLaporan(proyekId: string, akunId: string, kodeAkun: string) {
   const lpj = await ringkasanProyek(db, proyekId);
   const lr = await hitungLabaRugi(db, semua, { proyekId });

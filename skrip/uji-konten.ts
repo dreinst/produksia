@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { HAK_BAWAAN, labelHak, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
@@ -22,15 +21,6 @@ import { ajukanKonten, arsipkanKonten, buatKonten, kirimKeDesain, pindahStatusKo
 import { simpanPengaturanPemasaran } from "../src/lib/aksi/pengaturanPemasaran";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji pustaka dan aksi Perencana Konten (P39, D6 §9.2 K1 sampai K22, pola D6 §9.1). Data uji berawalan "UJI-D6"
- * (judul konten, kode proyek), pengguna sementara uji-d6-sosmed, uji-d6-iklan, uji-d6-desainer, uji-d6-desainer2,
- * ditambah akun seed owner, admin, kasir, superadmin sebagai pelaku nyata. Pelaku tanpa hak tertentu memakai
- * PenggunaSesi buatan, bukan baris HakAksesPeran. Baris PengaturanPemasaran utama dan smara disalin di awal dan
- * dipulihkan di akhir. Aksi tinjauan desain milik P40 tidak dipakai di sini: K11 memasang status tugas lewat basis
- * data, dan pewarisan perusahaan tugas manual (K17) diuji uji-desain.ts.
- */
-
 const AWALAN = "UJI-D6";
 const PENGGUNA_UJI: [string, PeranPengguna][] = [
   ["uji-d6-sosmed", "SOSMED"],
@@ -41,7 +31,6 @@ const PENGGUNA_UJI: [string, PeranPengguna][] = [
 const KODE_PROYEK = { A: "UJI-D6-PRJ-A", S: "UJI-D6-PRJ-S" } as const;
 const PERUSAHAAN_PENGATURAN = ["utama", "smara"];
 
-/** Menghapus data uji D6 (sisa putaran yang terhenti, dan di akhir). `mulai` = log dan notifikasi sejak uji mulai. */
 async function bersihkan(mulai: Date | null) {
   const konten = await db.konten.findMany({ where: { judul: { startsWith: AWALAN } }, select: { id: true } });
   const kampanye = await db.kampanye.findMany({ where: { nama: { startsWith: AWALAN } }, select: { id: true } });
@@ -94,7 +83,6 @@ async function main() {
   const jumlahNotif = (penggunaId: string, judul: string) => db.notifikasi.count({ where: { penggunaId, judul, dibuatPada: { gte: mulaiUji } } });
   const jumlahLog = (modul: string, aksi: string, entitasId?: string) => db.logAktivitas.count({ where: { waktu: { gte: mulaiUji }, modul, aksi, ...(entitasId ? { entitasId } : {}) } });
   const kontenBernama = (judul: string) => db.konten.findFirstOrThrow({ where: { judul } });
-  /** Formulir ubah: isi konten sekarang ditambah perubahan. */
   const formUbah = async (id: string, o: Record<string, string | null> = {}) => {
     const k = await db.konten.findUniqueOrThrow({ where: { id } });
     return formulir({
@@ -232,7 +220,6 @@ async function main() {
     pastikan((await db.konten.findUniqueOrThrow({ where: { id: k4.id } })).statusPersetujuan === "TIDAK_ADA", "konten tidak diajukan");
 
     console.log("=== K11. Desain disetujui lalu ajukan ===");
-    // aksi tinjauan desain milik P40 (uji-desain); di sini status tugas dipasang langsung
     await db.tugasDesain.update({ where: { id: tugas.id }, data: { status: "DISETUJUI" } });
     await sebagai(SOS, () => jalankan("SOSMED ajukan dengan catatan", () => ajukanKonten(k4.id, formulir({ catatan: "mohon dicek" }))));
     const k11 = await db.konten.findUniqueOrThrow({ where: { id: k4.id }, include: { riwayat: { orderBy: { dibuatPada: "desc" } } } });
@@ -291,30 +278,23 @@ async function main() {
     const kM = await kontenBernama(JUDUL_MUNDUR);
     const riwayatM = (aksi: "DISETUJUI" | "DITARIK") => db.riwayatPersetujuanKonten.count({ where: { kontenId: kM.id, aksi } });
     await sebagai("owner", () => jalankan("owner menyetujui langsung", () => pindahStatusKonten(kM.id, "DISETUJUI")));
-    // negatif: pindah maju tidak menyentuh persetujuan
     await sebagai(SOS, () => jalankan("ke TERJADWAL sesudah disetujui", () => pindahStatusKonten(kM.id, "TERJADWAL")));
     pastikan((await db.konten.findUniqueOrThrow({ where: { id: kM.id } })).statusPersetujuan === "DISETUJUI" && (await riwayatM("DITARIK")) === 0, "maju ke TERJADWAL: persetujuan tetap DISETUJUI, tanpa riwayat DITARIK");
-    // positif: mundur ke Draf
     await sebagai(SOS, () => jalankan("SOSMED memundurkan ke DRAF", () => pindahStatusKonten(kM.id, "DRAF")));
     const kM1 = await db.konten.findUniqueOrThrow({ where: { id: kM.id }, include: { riwayat: { orderBy: [{ dibuatPada: "desc" }, { id: "desc" }], take: 1 } } });
     pastikan(kM1.status === "DRAF" && kM1.statusPersetujuan === "TIDAK_ADA", "mundur ke DRAF: persetujuan menjadi TIDAK_ADA");
     pastikan(kM1.riwayat[0]?.aksi === "DITARIK" && kM1.riwayat[0].penggunaId === sosmed.id && /dicabut/.test(kM1.riwayat[0].masukan ?? "") && (await riwayatM("DISETUJUI")) === 1, "riwayat DITARIK paling baru oleh pelaku, riwayat DISETUJUI lama tetap sebagai jejak");
     pastikan((await jumlahLog("konten", "CABUT_SETUJU", kM.id)) === 1, "log CABUT_SETUJU 1");
-    // negatif: tanpa penyetuju tidak bisa menjadwalkan sebelum disetujui ulang
     await sebagai(SOS, () => harusDitolak("jadwalkan sesudah dimundurkan", () => pindahStatusKonten(kM.id, "TERJADWAL"), "harus disetujui"));
-    // mundur ke Draf berikutnya (persetujuan sudah TIDAK_ADA) tidak menambah riwayat DITARIK
     await sebagai(SOS, () => jalankan("DRAF ke IDE", () => pindahStatusKonten(kM.id, "IDE")));
     pastikan((await riwayatM("DITARIK")) === 1 && (await jumlahLog("konten", "CABUT_SETUJU", kM.id)) === 1, "mundur ke IDE tanpa persetujuan: tidak ada riwayat atau log pencabutan baru");
-    // diajukan dan disetujui ulang membuka jalan ke TERJADWAL
     await sebagai(SOS, () => jalankan("ajukan ulang", () => ajukanKonten(kM.id, formulir({}))));
     await sebagai("owner", () => jalankan("owner menyetujui ulang", () => tinjauKonten(kM.id, formulir({ keputusan: "SETUJUI" }))));
     await sebagai(SOS, () => jalankan("ke TERJADWAL sesudah disetujui ulang", () => pindahStatusKonten(kM.id, "TERJADWAL")));
     pastikan((await db.konten.findUniqueOrThrow({ where: { id: kM.id } })).status === "TERJADWAL" && (await riwayatM("DISETUJUI")) === 2, "dijadwalkan sesudah persetujuan ulang");
-    // mundur ke IDE juga mencabut, lewat formulir ubah
     await sebagai(SOS, () => jalankan("formulir ubah status ke IDE", async () => ubahKonten(kM.id, await formUbah(kM.id, { status: "IDE" }))));
     const kM2 = await db.konten.findUniqueOrThrow({ where: { id: kM.id } });
     pastikan(kM2.status === "IDE" && kM2.statusPersetujuan === "TIDAK_ADA" && (await riwayatM("DITARIK")) === 2, "mundur ke IDE lewat formulir ubah juga mencabut persetujuan");
-    // mundur ke DESAIN juga mencabut: visual bisa diganti di tahap itu, jadi tidak boleh langsung dijadwalkan lagi
     await sebagai("owner", () => jalankan("owner menyetujui langsung lagi", () => pindahStatusKonten(kM.id, "DISETUJUI")));
     await sebagai(SOS, () => jalankan("SOSMED memundurkan ke DESAIN", () => pindahStatusKonten(kM.id, "DESAIN")));
     const kM3 = await db.konten.findUniqueOrThrow({ where: { id: kM.id } });
@@ -373,7 +353,6 @@ async function main() {
     pastikan(!!detail && detail.riwayat.length >= 6 && detail.riwayat.every((r, i, a) => i === 0 || a[i - 1].dibuatPada >= r.dibuatPada) && detail.riwayat[0].aksi === "DISETUJUI", "detailKonten: riwayat urut terbaru dulu");
     pastikan(detail?.tugasAktif?.id === tugas.id && detail.tugasAktif.desainer?.id === desainer.id && detail.proyek?.kode === KODE_PROYEK.A && detail.smm?.id === owner.id, "detailKonten memuat tugas aktif, desainer, proyek, SMM");
     pastikan((await detailKonten(db, "tidak-ada", sesiPemilik)) === null, "detailKonten id tidak ada = null");
-    // perbaikan tinjauan P41 R4: tugas aktif (desainer, revisi) hanya bagi pemegang tugas-desain.lihat
     const tanpaLihatTugas: PenggunaSesi = { ...sesiPemilik, hak: HAK_BAWAAN.PEMILIK.filter((h) => !h.startsWith("tugas-desain.")) };
     const detailTanpaHak = await detailKonten(db, k4.id, tanpaLihatTugas);
     pastikan(!!detailTanpaHak && detailTanpaHak.tugasAktif === null && detailTanpaHak.adaTugasAktif && detail?.adaTugasAktif === true, "detailKonten tanpa tugas-desain.lihat: tugasAktif null, adaTugasAktif tetap benar (R4)");

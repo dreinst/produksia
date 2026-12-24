@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -25,7 +24,6 @@ import { gantiPerusahaanAktif } from "../src/lib/aksi/perusahaan";
 import { jalankanFormulir } from "../src/lib/statusFormulir";
 import { formulir, harusDitolak, pastikan, sebagai } from "./bantuan";
 
-/** Menjalankan fn dengan UJI_PERUSAHAAN (dan opsional UJI_PERAN) sementara; "semua" = gabungan. */
 async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () => Promise<T>): Promise<T> {
   const lama = { perusahaan: process.env.UJI_PERUSAHAAN, peran: process.env.UJI_PERAN };
   const atur = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
@@ -39,10 +37,6 @@ async function dengan<T>(isian: { perusahaan?: string; peran?: string }, fn: () 
   }
 }
 
-/*
- * Salinan PERSIS kueri beranda sebelum multi perusahaan (src/app/(aplikasi)/page.tsx versi dasar, baris 58-77).
- * Menjadi pembanding: lingkup gabungan dan lingkup utama harus menghasilkan data yang sama dengan ini.
- */
 async function kueriBerandaLama(now: Date) {
   const awalBulan = new Date(now.getFullYear(), now.getMonth(), 1);
   const [fakturJualBelumLunas, fakturBeliBelumLunas, daftarAkun, agregatAkun, daftarStok, jumlahBarang, daftarAset, penawaranDraf, pesananAktif, pengirimanBulanIni, penerimaanBulanIni, fakturTerbaru, pesananTerbaru, penerimaanTerbaru, pengirimanTerbaru, fakturBeliTerbaru, pembayaranTerbaru] = await Promise.all([
@@ -69,7 +63,6 @@ async function kueriBerandaLama(now: Date) {
 
 type DataBeranda = Record<string, unknown>;
 
-/** Bentuk kanonik untuk dibandingkan: larik tanpa urutan diurutkan, kolom tambahan `perusahaan` (lencana) dibuang. */
 function kanonik(data: DataBeranda): Record<string, string> {
   const tanpaUrutan = new Set(["fakturJualBelumLunas", "fakturBeliBelumLunas", "agregatAkun", "daftarStok", "daftarAset", "penawaranDraf", "pesananAktif", "penerimaanBulanIni"]);
   const hasil: Record<string, string> = {};
@@ -87,7 +80,6 @@ function kanonik(data: DataBeranda): Record<string, string> {
   return hasil;
 }
 
-/** Angka KPI beranda dari data mentah, rumus sama dengan halaman. */
 function angkaKpi(d: Awaited<ReturnType<typeof muatDataBerandaKeuangan>>, lingkupId: string | null) {
   const now = new Date();
   const ar = d.fakturJualBelumLunas.reduce((s, i) => s + Number(i.total) - Number(i.uangMuka) - i.penerimaan.reduce((t, r) => t + Number(r.jumlah) + Number(r.potonganPajak), 0) - i.retur.reduce((t, r) => t + Number(r.total), 0), 0);
@@ -120,7 +112,6 @@ async function main() {
   pastikan(tentukanLingkup({ pilihan: null, bolehGabungan: true, adaIds: ada }) === null, "belum memilih + boleh gabungan → gabungan");
   pastikan(tentukanLingkup({ pilihan: null, bolehGabungan: false, adaIds: ada }) === "utama", "belum memilih + tanpa hak gabungan → utama");
   pastikan(tentukanLingkup({ pilihan: null, bolehGabungan: false, adaIds: new Set(["smara", "sahara"]) }) === "smara", "utama tidak ada → perusahaan pertama");
-  // prisma/reset.ts memakai salinan lokal (impor perusahaan.ts akan memuat modul Next); isinya harus tetap sama
   const salinanReset = readFileSync("prisma/reset.ts", "utf8").match(/const ID_PERUSAHAAN_STANDAR = \[([^\]]*)\]/)?.[1];
   const idReset = (salinanReset ?? "").split(",").map((x) => x.trim().replace(/^"|"$/g, "")).filter(Boolean);
   pastikan(idReset.length > 0 && idReset.join(",") === ID_PERUSAHAAN_STANDAR.join(","), `ID_PERUSAHAAN_STANDAR di prisma/reset.ts sama dengan src/lib/perusahaan.ts (${idReset.join(", ")})`);
@@ -209,7 +200,6 @@ async function main() {
   await harusDitolak("dokumen baru untuk perusahaan tak dikenal", () => perusahaanDokumenBaru(formulir({ perusahaanId: "tidak-ada" })), "Perusahaan tidak ditemukan");
   const arsip = await db.perusahaan.create({ data: { kode: "UJILP", nama: "PT Uji Lingkup Arsip", aktif: false, urutan: 99 } });
   await harusDitolak("dokumen baru untuk perusahaan arsip", () => perusahaanDokumenBaru(formulir({ perusahaanId: arsip.id })), "sudah diarsipkan");
-  // D1 §3.2 butir 6: perusahaan arsip yang tersimpan di sesi tetap menjadi lingkup (melihat pembukuan arsip)
   const lArsip = await dengan({ perusahaan: arsip.id, peran: "KASIR" }, lingkupPerusahaan);
   pastikan(lArsip.perusahaanId === arsip.id && lArsip.perusahaan?.aktif === false && lArsip.perusahaan.kode === "UJILP", "lingkup tersimpan pada perusahaan arsip tetap dipakai (KASIR), perusahaan.aktif false");
   const lArsipPemilik = await dengan({ perusahaan: arsip.id }, lingkupPerusahaan);
@@ -249,7 +239,6 @@ async function main() {
   pastikan((await nilaiSesi(sesiPemilik)) === null, "penolakan tidak mengubah Sesi Pemilik");
   pastikan(tentukanLingkup({ pilihan: await nilaiSesi(sesiKasir), bolehGabungan: false, adaIds: ada }) === "smara", "pilihan Sesi Kasir menjadi lingkup");
 
-  // perusahaan pilihan dihapus → FK SetNull → kembali ke aturan bawaan
   await db.perusahaan.update({ where: { id: arsip.id }, data: { aktif: true } });
   await simpanLingkupSesi(db, sesiKasir, arsip.id, kasir!);
   await db.perusahaan.delete({ where: { id: arsip.id } });
@@ -261,7 +250,6 @@ async function main() {
   await harusDitolak("ganti lingkup gabungan oleh Kasir di luar peramban", () => dengan({ peran: "KASIR" }, () => gantiPerusahaanAktif(formulir({ perusahaanId: "semua" }))), "hanya bisa diganti dari peramban");
 
   console.log("=== 11. Pesan ramah galat basis data (statusFormulir) ===");
-  // jalankanFormulir mencatat galat asli lewat console.error; di bagian ini catatan itu memang diharapkan, jadi diredam
   const consoleErrorAsli = console.error;
   console.error = () => undefined;
   const galatCheck = await jalankanFormulir(async () => {
@@ -274,7 +262,6 @@ async function main() {
   pastikan(jasaTanpaPemilik.ok === true, "jasa tanpa perusahaan (bersama) tetap boleh");
   await db.barang.deleteMany({ where: { kode: "UJILP-JASA" } });
   const PESAN_DIPAKAI = "Data ini masih dipakai oleh data/transaksi lain, tidak bisa dihapus atau diubah.";
-  // dalam transaksi yang selalu dibatalkan: penghapusan utama pasti ditolak FK RESTRICT, tapi tetap aman bila tidak
   const BATAL = "batalkan transaksi uji";
   const hapusUtama = await jalankanFormulir(() =>
     db.$transaction(async (tx) => {

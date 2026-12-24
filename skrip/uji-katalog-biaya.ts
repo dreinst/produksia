@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { hashKataSandi } from "../src/lib/kataSandi";
@@ -17,29 +16,6 @@ import { hapusKategoriAnggaran } from "../src/lib/aksi/kategoriAnggaran";
 import { setujuiDokumen, tolakDokumen } from "../src/lib/aksi/persetujuan";
 import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Katalog Biaya (src/lib/katalogBiaya.ts) dan pemakaiannya di Baris Anggaran proyek:
- *  1. Hak: Admin bawaan memegang katalog-biaya.kelola tanpa menyetujui; Kasir tanpa keduanya.
- *  2. Item banyak kategori: Pemilik menambah item di dua kategori, langsung terverifikasi dan tercatat di riwayat.
- *  3. Item baru dari Admin menunggu verifikasi, tidak muncul di pilihan, dan tidak bisa dipakai di baris anggaran.
- *  4. Admin tidak bisa mengubah harga langsung (pengajuan dengan nilai lama dan baru), verifikasi, atau hapus.
- *  5. Satu pengajuan terbuka per item, berurutan dan serentak.
- *  6. Admin tidak bisa menyetujui; Pemilik menyetujui dan harga berlaku dengan riwayat berjejak pengajuan.
- *  7. Persetujuan ditolak bila harga sudah berubah; Tolak wajib alasan.
- *  8. Item baru disetujui (terverifikasi) dan ditolak (DITOLAK).
- *  9. Harga paten di baris: rencana = jumlah × harga katalog, isian rencana dari formulir diabaikan, salinan tidak ikut
- *     berubah saat harga katalog berubah, CHECK di basis data menolak rencana yang tidak cocok.
- * 10. Hapus item yang dipakai dan kategori yang dipakai item ditolak; nonaktif menyembunyikan dari pilihan.
- * 11. Impor idempoten: dijalankan dua kali tidak menggandakan, perluDicek menunggu, kategori baru hanya dengan opsi.
- * 12. Admin mengajukan nama, satuan, dan status aktif: satu pengajuan per jenis, nilai lama dan baru, formulir usang
- *     ditolak, Pemilik menyetujui dan menolak, persetujuan ditolak bila nilai sudah berubah, satuan menunggu harga.
- * 13. Harga 0: boleh, memicu notifikasi berkunci ke Pemilik/Superadmin (tambah, impor, pengajuan, ubah langsung),
- *     judul ikut nama, dan notifikasi hilang saat harga di atas 0, item ditolak, atau item dihapus.
- * 14. Peta kategori impor: nama usulan dipetakan ke kategori yang ada, yang belum terpetakan dilaporkan dan hanya
- *     dibuat dengan buatKategori; peta bawaan hanya menuju kategori bawaan.
- * Data uji berawalan UJKB dan dihapus di awal dan akhir.
- */
-
 const K = "UJKB";
 const ADMIN = "uji-kb-admin";
 const ADMIN2 = "uji-kb-admin2";
@@ -47,7 +23,6 @@ const PEMILIK = "uji-kb-pemilik";
 const KASIR = "uji-kb-kasir";
 const sama = (a: unknown, b: number) => D(a as number).equals(D(b));
 
-/** FormData dengan kategoriId berulang (kotak centang). */
 function isian(data: Record<string, string | number | undefined>, kategoriIds: string[] = []): FormData {
   const fd = new FormData();
   for (const [k, v] of Object.entries(data)) if (v !== undefined) fd.set(k, String(v));
@@ -221,7 +196,6 @@ async function main() {
     await db.$executeRaw`UPDATE "BarisAnggaranProyek" SET "rencana" = 1 WHERE "id" = ${baris.id}`;
     tembus = true;
   } catch {
-    // ditolak CHECK BarisAnggaranProyek_item_check
   }
   pastikan(!tembus, "CHECK basis data menolak rencana yang tidak sama dengan jumlah × harga");
 
@@ -305,14 +279,12 @@ async function main() {
   pastikan(pr.nama === `${K} Proyektor 5000 Lumen` && pr.namaKunci === `${K.toLowerCase()} proyektor 5000 lumen` && pr.satuan === "hari" && pr.aktif, "nama dan satuan berlaku, status aktif tetap karena ditolak");
   const ajuAktifS = await db.pengajuanPerubahan.findUniqueOrThrow({ where: { id: ajuAktif!.id } });
   pastikan(ajuAktifS.statusPersetujuan === "DITOLAK" && ajuAktifS.catatanPenolakan === "Masih dipakai event Desember", "penolakan menyimpan alasan");
-  // nilai berubah sejak diajukan
   await sebagai(ADMIN, () => jalankan("Admin mengajukan nama lagi", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor Laser`, satuan: "hari", aktif: "on" }, [katB.id]))));
   const ajuNama2 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "NAMA_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
   await sebagai(PEMILIK, () => jalankan("Pemilik mengganti nama langsung", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor LCD`, satuan: "hari", aktif: "on" }, [katB.id]))));
   await sebagai(PEMILIK, () => harusDitolak("Pemilik menyetujui nama yang sudah berubah", () => setujuiDokumen("pengajuanPerubahan", ajuNama2.id), "sudah berubah sejak diajukan"));
   pastikan((await db.itemBiaya.findUniqueOrThrow({ where: { id: pr.id } })).nama === `${K} Proyektor LCD`, "nama tidak tertimpa potret usang");
   await sebagai(PEMILIK, () => jalankan("Pemilik menolak pengajuan nama yang usang", () => tolakDokumen("pengajuanPerubahan", ajuNama2.id, "Nama sudah diganti")));
-  // satuan tidak boleh berganti selama pengajuan harga menunggu, termasuk saat menyetujui
   await sebagai(ADMIN, () => jalankan("Admin mengajukan satuan jam", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor LCD`, satuan: "jam", aktif: "on" }, [katB.id]))));
   const ajuSatuan2 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "SATUAN_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
   await db.pengajuanPerubahan.update({ where: { id: ajuSatuan2.id }, data: { statusPersetujuan: "DITOLAK", catatanPenolakan: "jeda uji" } });
@@ -322,7 +294,6 @@ async function main() {
   const ajuHargaPr = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "HARGA_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
   await sebagai(PEMILIK, () => jalankan("Pemilik menolak harga Proyektor", () => tolakDokumen("pengajuanPerubahan", ajuHargaPr.id, "Tetap")));
   await sebagai(PEMILIK, () => jalankan("Pemilik menolak satuan jam", () => tolakDokumen("pengajuanPerubahan", ajuSatuan2.id, "Tetap per hari")));
-  // menonaktifkan lewat pengajuan yang disetujui
   await sebagai(ADMIN, () => jalankan("Admin mengajukan nonaktif", () => ubahItemBiaya(pr.id, isian({ nama: `${K} Proyektor LCD`, satuan: "hari", aktif: "" }, [katB.id]))));
   const ajuAktif2 = await db.pengajuanPerubahan.findFirstOrThrow({ where: { itemBiayaId: pr.id, jenis: "AKTIF_ITEM_BIAYA", statusPersetujuan: "MENUNGGU" } });
   await sebagai(PEMILIK, () => jalankan("Pemilik menyetujui nonaktif", () => setujuiDokumen("pengajuanPerubahan", ajuAktif2.id)));
@@ -337,7 +308,6 @@ async function main() {
     await db.$executeRaw`UPDATE "PengajuanPerubahan" SET "teksBaru" = "teksLama" WHERE "id" = ${ajuNama!.id}`;
     tembusTeks = true;
   } catch {
-    // ditolak CHECK PengajuanPerubahan_isian_jenis_check
   }
   pastikan(!tembusTeks, "CHECK basis data menolak pengajuan teks dengan nilai lama sama dengan baru");
 

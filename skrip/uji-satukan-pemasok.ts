@@ -15,13 +15,7 @@ import { PILIH_PEMASOK, muatDaftarPemasok, tandaPemasok } from "../src/lib/pemas
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { AWALAN, NET_RAHASIA, bersihkanPemasokUji, isiPemasokUji } from "./data-uji-pemasok";
 
-/*
- * Penyatuan pemasok (skrip/satukan-pemasok.ts) dan pesanan WhatsApp (skrip/impor-pesanan-wa.ts) dengan data karangan:
- *  1. Fungsi murni.  2. Terapkan: rujukan dari semua tabel pindah, barang kembar digabung.  3. Pencarian dan nama kembar baru.
- *  4. Batal persis, dan ditolak bila data sudah berubah.  5. Berkas salah ditolak utuh.  6. Impor pesanan berulang.  7. Hak.
- */
 const folder = mkdtempSync(join(tmpdir(), "uji-pemasok-"));
-// --produksi: basis data uji lokal belum tentu ditandai replika, dan yang disentuh hanya nama berawalan UJSP
 const skrip = (nama: string, ...a: string[]) => {
   const h = spawnSync("npx", ["tsx", `skrip/${nama}.ts`, ...a, "--produksi"], { encoding: "utf8", env: process.env });
   return { kode: h.status, teks: h.stdout + h.stderr };
@@ -29,7 +23,6 @@ const skrip = (nama: string, ...a: string[]) => {
 const daftar = (vendor: unknown[]) => { const f = join(folder, "daftar.json"); writeFileSync(f, JSON.stringify({ tahunAcara: 2026, vendor })); return `--daftar=${f}`; };
 const DAFTAR = [{ nama: `${AWALAN} Omega`, bidang: "layarujsp, lampu", jumlahAcara: 5, gabung: [`${AWALAN} Omega`, `${AWALAN} OMEGA + Trans`, `${AWALAN} Panel  Omega`], alias: [`${AWALAN} Omegga`] }];
 
-/** Semua baris yang tersentuh, untuk membandingkan sebelum dan sesudah batal. */
 const potret = async () => JSON.stringify([
   await db.pemasok.findMany({ orderBy: { id: "asc" } }), await db.barangPemasok.findMany({ orderBy: { id: "asc" } }), await db.aliasPemasok.findMany({ orderBy: { id: "asc" } }),
   await db.pesananPembelian.findMany({ orderBy: { id: "asc" } }), await db.fakturPembelian.findMany({ orderBy: { id: "asc" } }), await db.pembayaranPembelian.findMany({ orderBy: { id: "asc" } }),
@@ -109,7 +102,6 @@ async function main() {
 
     console.log("=== 4b. Nama kembar lewat formulir dan ganti nama ===");
     const isian = (n: string, nama: string, lain: Record<string, string> = {}) => formulir({ kode: `${AWALAN}-${n}`, nama, ...lain });
-    /** Isian ubah seperti yang dikirim halaman: nilai sekarang, nama lain, dan tandanya. */
     const isianUbah = async (id: string, ganti: Record<string, string>) => {
       const p = await db.pemasok.findUniqueOrThrow({ where: { id }, select: PILIH_PEMASOK });
       const f = formulir({ kode: p.kode, nama: p.nama, usaha: p.usaha ?? "", kontak: p.kontak ?? "", bidang: p.bidang ?? "", telepon: p.telepon ?? "", alamat: p.alamat ?? "", mataUangId: p.mataUangId ?? "", tanda: tandaPemasok(p), ...ganti });
@@ -124,7 +116,6 @@ async function main() {
     await db.pemasok.deleteMany({ where: { nama: `${AWALAN} Serentak` } });
     pastikan((await potret()) === awal, "yang ditolak tidak meninggalkan tulisan");
 
-    // data lama yang terlanjur kembar tetap bisa diubah selain namanya
     const kembar = await db.pemasok.create({ data: { kode: `${AWALAN}-0`, nama: `${AWALAN} DELTA` } });
     await sebagai("admin", () => jalankan("telepon pemasok yang terlanjur kembar bisa diubah", async () => ubahDataInduk("pemasok", kembar.id, await isianUbah(kembar.id, { telepon: "0899" }))));
     await db.pemasok.delete({ where: { id: kembar.id } });
@@ -135,7 +126,6 @@ async function main() {
     await sebagai("admin", () => harusDitolak("nama lama tidak bisa dibuat lagi", () => buatDataInduk("pemasok", isian("8", `${AWALAN} OMEGA`)), `${AWALAN}-2`));
     const gantiNama = await potret(), ulangGanti = skrip("satukan-pemasok", daftar(DAFTAR), "--terapkan");
     pastikan(ulangGanti.kode === 0 && (await potret()) === gantiNama, "penyatuan ulang sesudah ganti nama tidak mengubah apa pun");
-    // nama kembar yang masuk lewat jalan lain (mis. impor lama): pemasok hasil penyatuan yang dipertahankan, atau vendornya dilewati
     await db.pemasok.create({ data: { kode: "UJSP-1", nama: `${AWALAN} omega` } });
     const terlewat = skrip("satukan-pemasok", daftar([...DAFTAR, { nama: `${AWALAN} Delta`, bidang: "tenda", gabung: [`${AWALAN} Delta`] }]), "--terapkan");
     pastikan(terlewat.kode === 0 && terlewat.teks.includes("PERIKSA") && (await db.pemasok.count({ where: { id: u.omega } })) === 1 && (await db.pemasok.findUniqueOrThrow({ where: { id: u.delta } })).bidang === "tenda", "vendor yang namanya meragukan dilewati dan disebut, vendor lain tetap jalan");

@@ -14,14 +14,6 @@ import type { DokumenCetak } from "../src/lib/cetak/tipe";
 import { Prisma } from "../src/prisma-klien/browser";
 import { harusDitolak, pastikan } from "./bantuan";
 
-/*
- * Uji tata letak D'Pro dan kwitansi per entitas (P29, D3 §3.6, §3.7, §9.1 bagian 2): setiap tata letak dirender
- * dari data contoh generator D'Pro (spec/10 §4.3) dengan aset bawaan repo, lalu diperiksa lewat perekam kanvas:
- * PDF sah, jumlah halaman, teks di dalam area isi, tanpa peringatan luapan, angka dan terbilang dengan gaya angka
- * yang benar, slot gambar, baris ringkasan tambahan, draf dan tanda tangan, isian kwitansi panjang (turun ukuran lalu
- * dipotong dengan peringatan), dan GalatIsiTerlaluTinggi untuk blok yang tidak bisa dipecah. Tanpa basis data.
- */
-
 const D = (v: number | string) => new Prisma.Decimal(v);
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 const pdfSah = (b: Uint8Array) => latin1(b.subarray(0, 5)) === "%PDF-" && latin1(b.subarray(b.length - 8)).includes("%%EOF");
@@ -53,7 +45,6 @@ const ada = (r: Perekam, cari: string, hal?: number) => teksHal(r, hal).some((t)
 const gabung = (r: Perekam, hal?: number) => teksHal(r, hal).join(" ");
 const slot = (r: Perekam, nama: string, hal?: number) => r.gambar.some((g) => g.slot === nama && (hal === undefined || g.halaman === hal));
 
-/** Semua teks (kecuali stempel) berakhir di atas margin bawah desain dan tidak melewati tepi kanan kertas. */
 function dalamArea(r: Perekam, ukuran: UkuranKertas, bawahPt: number): boolean {
   const kertas = KERTAS[ukuran];
   const tinggi = kertas.tinggiMm * PT_PER_MM;
@@ -61,7 +52,6 @@ function dalamArea(r: Perekam, ukuran: UkuranKertas, bawahPt: number): boolean {
   return r.teks.filter((t) => t.teks !== "DRAF").every((t) => t.y + t.tinggi <= tinggi - bawahPt + 0.5 && t.x + t.lebar <= lebar + 0.5 && t.y >= 0);
 }
 
-/** Pemeriksaan umum satu hasil render. */
 function periksaUmum(label: string, isi: Uint8Array, m: MasukanTataLetak, halaman: number, ukuran: UkuranKertas, bawahPt: number) {
   const r = m.perekam!;
   pastikan(pdfSah(isi), `${label}: PDF sah (%PDF- sampai %%EOF)`);
@@ -84,9 +74,8 @@ async function ditolakGalatTinggi(label: string, fn: () => Promise<unknown>) {
 }
 
 const TERBILANG_INVOICE = "DELAPAN PULUH JUTA EMPAT RATUS DELAPAN PULUH TIGA RIBU DUA RATUS ENAM PULUH RUPIAH";
-const ttdUji = () => new Uint8Array(asetBawaan("BONANOVA", "LOGO")!); // gambar sah pengganti tanda tangan (bukan TTD asli)
+const ttdUji = () => new Uint8Array(asetBawaan("BONANOVA", "LOGO")!);
 
-/** Isi semua aliran (stream) PDF yang bisa di-inflate, untuk memeriksa operator gambar seperti pola garis. */
 function isiAliran(b: Uint8Array): string {
   const teks = latin1(b);
   const hasil: string[] = [];
@@ -96,13 +85,11 @@ function isiAliran(b: Uint8Array): string {
     try {
       hasil.push(inflateSync(Buffer.from(b.subarray(awal, akhir))).toString("latin1"));
     } catch {
-      // aliran tanpa kompresi atau gambar
     }
   }
   return hasil.join("\n");
 }
 
-/** JPEG minimal 64 x 16 piksel ber-EXIF orientasi 6 (diputar 90 derajat): tergambar 16 x 64. */
 function jpegBerputar(): Uint8Array {
   const exif = Buffer.from([0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0]);
   const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif]);
@@ -154,7 +141,6 @@ async function main() {
     pastikan(lama < 1000, `invoice ${ukuran}: render ${lama} ms (< 1 detik)`);
   }
   {
-    // P-29: titik jadi bawaan semua tata letak, koma Figma tetap tersedia sebagai pilihan template
     const m = masukan("invoiceDpro", "DPRO", { gayaAngka: "KOMA" });
     await renderDproInvoice(m);
     pastikan(ada(m.perekam!, "80,483,260") && !ada(m.perekam!, "80.483.260") && gabung(m.perekam!).includes(TERBILANG_INVOICE), "invoice pilihan KOMA: 80,483,260, terbilang tetap");
@@ -253,7 +239,6 @@ async function main() {
       for (const t of h.teks) pastikan(ada(r, t, 1), `${label}: memuat "${t}"`);
       pastikan(h.slot.every((s) => slot(r, s, 1)) && !slot(r, "TANDA_TANGAN"), `${label}: slot ${h.slot.join(", ")}; tanpa tanda tangan`);
       pastikan(lama < 1000, `${label}: render ${lama} ms (< 1 detik)`);
-      // isian baris rata bawah: teks nilai TERIMA_DARI berakhir 1,25 × ukuran di atas y baris
       const rw = PARAMETER_KWITANSI[gaya].baris;
       const terima = r.teks.find((t) => t.x > pxKePt(rw.nilaiX) - 1 && Math.abs(t.y - (pxKePt(rw.daftar[0].y) - 1.25 * t.ukuran)) < 0.01);
       pastikan(!!terima, `${label}: nilai baris pertama di x ${rw.nilaiX} px, rata bawah y ${rw.daftar[0].y} px`);
@@ -396,7 +381,6 @@ async function main() {
 
   console.log("=== 13. Perbaikan tinjauan P29 ===");
   {
-    // T1: invoice tulisan 500 baris x 200 karakter tanpa perihal tidak boleh membuat render macet
     const nama200 = (i: number) => `Item ${i} ${"sewa perlengkapan panggung dan tata suara ".repeat(5)}`.slice(0, 200);
     const besar = masukan("invoiceTulisanDpro", "DPRO", {
       ukuran: "A5_LANDSCAPE",
@@ -425,7 +409,6 @@ async function main() {
     await renderKwitansiEntitas(kwPanjang, "DPRO");
     pastikan(performance.now() - t0 < 2000 && kwPanjang.perekam!.peringatan.some((p) => p.startsWith("teks terpotong")), "keperluan kwitansi 96.000 karakter: dipotong dengan peringatan di bawah 2 detik");
 
-    // T7: kolom lebih sempit dari satu huruf tetap selesai dan maju per titik kode
     const k = new KanvasCetak({ judul: "uji", subjek: "uji", penulis: "uji", perekam: buatPerekam() });
     k.halamanBaru(KERTAS.A4);
     const sempit = pecahBaris(k, "WW😀ab", { lebar: 1, ukuran: 10 });
@@ -434,7 +417,6 @@ async function main() {
     const slot = isiSlotBaris(k, "satu dua tiga empat lima enam tujuh delapan sembilan sepuluh", (u) => Math.floor(24 / u), { lebar: 40, ukuran: 12, ukuranMin: 6 });
     pastikan(slot.baris.length <= Math.floor(24 / slot.ukuran) && slot.ukuran >= 6, `isiSlotBaris dengan slot per ukuran huruf: ${slot.baris.length} baris di ${slot.ukuran} pt`);
 
-    // T2: gambar tanda tangan kwitansi di tengah kolom tanda tangan, kelima gaya
     for (const gaya of Object.keys(PARAMETER_KWITANSI) as GayaEntitas[]) {
       const m = masukan(KWITANSI_CONTOH[gaya], gaya, { ukuran: "A5_LANDSCAPE", judul: "KWITANSI", tandaTangan: true, aset: { ...petaAsetBawaan(gaya), TANDA_TANGAN: ttdUji() } });
       await renderKwitansiEntitas(m, gaya);
@@ -444,7 +426,6 @@ async function main() {
       pastikan(!!g && Math.abs(g.x + g.w / 2 - sumbu) < 0.05, `${gaya}: titik tengah tanda tangan di sumbu kolom (${g ? (g.x + g.w / 2).toFixed(2) : "-"} vs ${sumbu.toFixed(2)} pt)`);
     }
 
-    // T3: info bank 12 baris di DPRO A5L tidak tertutup kaki; tab Bonanova tidak hilang
     const info12 = masukan("kwitansiDpro", "DPRO", { ukuran: "A5_LANDSCAPE", judul: "KWITANSI", ubah: (d) => (d.surat.infoBank = Array.from({ length: 12 }, (_, i) => `Rekening ${i + 1} Bank Contoh 123-456-${i}`).join("\n")) });
     await renderKwitansiEntitas(info12, "DPRO");
     const ri = info12.perekam!;
@@ -457,17 +438,14 @@ async function main() {
     await renderKwitansiEntitas(tab, "BONANOVA");
     pastikan(ada(tab.perekam!, "Bank BCA Cabang Malang"), "info bank Bonanova dengan banyak tab: semua bagian tercetak (tab jadi spasi)");
 
-    // T4: pola garis isian sesuai D3 §3.7 (titik 0,5/1,5 pt, putus 3/1,5 pt)
     const titik = await renderKwitansiEntitas(masukan("kwitansiDpro", "DPRO", { ukuran: "A5_LANDSCAPE", judul: "KWITANSI" }), "DPRO");
     const putus = await renderKwitansiEntitas(masukan("kwitansiTapussa", "TAPUSSA", { ukuran: "A5_LANDSCAPE", judul: "KWITANSI" }), "TAPUSSA");
     pastikan(isiAliran(titik).includes("[0.5 1.5] 0 d") && isiAliran(putus).includes("[3 1.5] 0 d") && !isiAliran(putus).includes("[1.5 1] 0 d"), "pola garis isian: DPRO titik [0.5 1.5], Tapussa putus [3 1.5]");
 
-    // T5: kotak nominal selalu bergaya TITIK
     const koma = masukan("kwitansiDpro", "DPRO", { ukuran: "A5_LANDSCAPE", judul: "KWITANSI", gayaAngka: "KOMA" });
     await renderKwitansiEntitas(koma, "DPRO");
     pastikan(ada(koma.perekam!, "Rp 44.340.000") && !ada(koma.perekam!, "44,340,000"), "template KOMA: kotak nominal kwitansi tetap Rp 44.340.000");
 
-    // T6: kolom satu baris dirapikan
     const nl = "PT Contoh\n\n\n\nSejahtera";
     const inv = masukan("invoiceDpro", "DPRO", { gayaAngka: "TITIK", ubah: (d) => (d.kepada.nama = nl) });
     await renderDproInvoice(inv);
@@ -475,7 +453,6 @@ async function main() {
     await renderDproProposal(prop);
     pastikan(ada(inv.perekam!, "PT Contoh Sejahtera") && ada(prop.perekam!, "PT Contoh Sejahtera") && ada(prop.perekam!, ": Fest Raya") && ada(prop.perekam!, ": 1 2 Mei") && inv.perekam!.peringatan.length === 0, "nama pelanggan, event, dan tanggal event berbaris baru dicetak satu baris");
 
-    // T8: tinggi gambar label mengikuti orientasi EXIF, sama dengan yang digambar
     const jpeg = jpegBerputar();
     const ber = masukan("invoiceDpro", "DPRO", { gayaAngka: "TITIK", aset: { ...petaAsetBawaan("DPRO"), LABEL_SALAM: jpeg } });
     await renderDproInvoice(ber);

@@ -1,6 +1,5 @@
 import "dotenv/config";
 import { existsSync } from "node:fs";
-// Skrip ini memanggil halaman, aksi, dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
@@ -34,21 +33,6 @@ import GrafikTren from "../src/komponen/ui/GrafikTren";
 import type { PeranPengguna } from "../src/prisma-klien/client";
 import { formulir, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji perbaikan pratinjau beranda (paket DF5):
- * - labaRugiKasBulanan, labaRugiKas, saldoAkunPeriode, hitungLabaRugiBulanan, dan periksaSinkron per perusahaan:
- *   panggilan lama tanpa parameter baru = gabungan dengan hasil identik, satu perusahaan hanya datanya sendiri,
- *   gabungan = jumlah per perusahaan, dan ketidakcocokan per perusahaan terlihat walau gabungan tetap cocok;
- * - halaman beranda lingkup satu perusahaan menampilkan tren kas dan Integritas perusahaan itu (juga bagi KASIR walau
- *   perusahaan lain punya data) dan rincian Kas & Bank mendahulukan rekening perusahaan itu;
- * - tab Tugas Saya per hak (kartu tugas desain, Konten saya, menunggu persetujuan) dan lencana perusahaan pada tindak
- *   lanjut CRM di lingkup gabungan;
- * - warna lencana log, KartuKpi rata atas, persen margin satu desimal;
- * - (P01) kalimat Integritas lama di gabungan dan di instalasi satu perusahaan aktif, lencana Menunggu persetujuan di
- *   Konten saya, dan konten yang hanya menunggu penyetuju diurutkan sesudah ide/draf.
- * Data uji memakai perusahaan UJL1/UJL2, pengguna ujilingkup-*, dan kode UJL-*; semuanya dibersihkan di akhir.
- */
-
 const PREFIKS = "ujilingkup-";
 
 async function denganEnv<T>(isian: Record<string, string | undefined>, fn: () => Promise<T>): Promise<T> {
@@ -75,7 +59,6 @@ function penggunaSintetis(peran: PeranPengguna, hak: readonly Hak[] = hitungHak(
 const sama = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const json = (x: unknown) => JSON.stringify(x);
 
-/** Menjalankan komponen server (termasuk async) secara rekursif; mengumpulkan teks, href, dan props GrafikTren. */
 async function render(node: ReactNode): Promise<{ teks: string; href: string[]; grafik: { bulan: { pendapatan: unknown; bebanPokok: unknown }[] }[] }> {
   const teks: string[] = [];
   const href: string[] = [];
@@ -103,13 +86,8 @@ async function render(node: ReactNode): Promise<{ teks: string; href: string[]; 
   return { teks: teks.join(""), href, grafik };
 }
 
-/**
- * Penanda akhir panel "Integritas & Sinkronisasi": butir terakhirnya (DB constraint CHECK) selalu tampil dan tidak
- * bergantung pada keadaan buku besar. Dulu penandanya "PostgreSQL 18" di kaki panel, yang sudah dihapus dari beranda.
- */
 const PENANDA_AKHIR_INTEGRITAS = "PostgreSQL menolak stok negatif";
 
-/** Bagian teks antara dua penanda (penanda awal termasuk). */
 function potong(teks: string, dari: string, sampai: string): string {
   const i = teks.indexOf(dari);
   if (i < 0) return "";
@@ -117,29 +95,20 @@ function potong(teks: string, dari: string, sampai: string): string {
   return teks.slice(i, j < 0 ? undefined : j);
 }
 
-/** Jumlah per bulan dua hasil tren kas (Decimal). */
 function jumlahTren(a: LabaRugiKasBulanan, b: LabaRugiKasBulanan) {
   return a.bulan.map((m, i) => ({ diterima: m.diterima.plus(b.bulan[i].diterima).toFixed(2), dikeluarkan: m.dikeluarkan.plus(b.bulan[i].dikeluarkan).toFixed(2) }));
 }
 const ringkasTren = (t: LabaRugiKasBulanan) => t.bulan.map((m) => ({ diterima: m.diterima.toFixed(2), dikeluarkan: m.dikeluarkan.toFixed(2) }));
 
-/** Butir sinkron dalam bentuk teks untuk dibandingkan dan dijumlahkan. */
 const BUTIR = ["persediaan", "piutang", "hutang", "barangBelumDitagih", "barangTerkirim", "uangMuka"] as const;
 function semuaCocok(s: HasilSinkron) {
   return s.seimbang && BUTIR.every((b) => s[b].sinkron);
 }
 
-/** Hapus dokumen lewat aksi; kegagalan dicatat lalu dilewati supaya sisa data lain tetap dibersihkan. */
 async function hapusSisa(jenis: Parameters<typeof hapusDokumen>[0], id: string, nomor: string) {
-  // jalankan mengabaikan galat revalidatePath di luar permintaan HTTP (datanya sudah terhapus saat itu)
   await jalankan(`hapus sisa ${nomor}`, () => hapusDokumen(jenis, id)).catch((e: unknown) => console.warn(`[bersih] ${nomor} gagal dihapus: ${(e as Error).message}`));
 }
 
-/**
- * Membersihkan sisa data uji dari percobaan yang terputus (pastikan memanggil process.exit, jadi pembersihan akhir
- * bisa terlewat). Dokumen keuangan dikembalikan ke utama lalu dihapus lewat aksi supaya stok dan jurnal ikut dibalik,
- * baru data induk berkode UJL-* dan perusahaan uji dihapus. Aman dijalankan berulang di basis data yang sama.
- */
 async function bersihkanDataUji() {
   const ids = (await db.perusahaan.findMany({ where: { kode: { in: ["UJL1", "UJL2"] } }, select: { id: true } })).map((p) => p.id);
   await db.tugasDesain.deleteMany({ where: { perusahaanId: { in: ids } } });
@@ -186,8 +155,6 @@ async function bersihkanDataUji() {
 }
 
 async function main() {
-  // Bila putaran sebelumnya terhenti di tengah bagian 6, perusahaan standar bisa tertinggal nonaktif; aktifkan lagi
-  // lewat SQL (diubahPada tidak tersentuh). Keenamnya aktif sejak migrasi.
   await db.$executeRaw`UPDATE "Perusahaan" SET "aktif" = true WHERE "aktif" = false AND "id" IN (${Prisma.join([...ID_PERUSAHAAN_STANDAR])})`;
   await bersihkanDataUji();
   const tahun = (await ambilPengaturanPerusahaan(db)).tahunBuku;
@@ -230,7 +197,6 @@ async function main() {
   pastikan(LENCANA_ALASAN.LEWAT_TERBIT?.warna === "rose" && !!LENCANA_ALASAN.BELUM_DIJADWALKAN && !!LENCANA_ALASAN.DITOLAK, "lencana alasan lewat terbit (merah) dan perlu dijadwalkan tersedia");
   pastikan(menungguPenyetujuSaja({ statusPersetujuan: "MENUNGGU", alasan: ["AKAN_TERBIT"] }) && !menungguPenyetujuSaja({ statusPersetujuan: "DISETUJUI", alasan: ["AKAN_TERBIT"] }), "menunggu penyetuju saja: akan terbit dan persetujuan MENUNGGU; yang sudah disetujui tidak");
   pastikan(!menungguPenyetujuSaja({ statusPersetujuan: "MENUNGGU", alasan: ["AKAN_TERBIT", "REVISI_DESAIN"] }) && !menungguPenyetujuSaja({ statusPersetujuan: "MENUNGGU", alasan: [] }), "ada alasan lain (mis. revisi desain) atau tanpa alasan: bukan menunggu penyetuju saja");
-  // kalimat Integritas: lama di gabungan dan bila lingkup satu-satunya perusahaan aktif, selain itu menyebut nama perusahaan
   pastikan(kalimatIntegritas({ perusahaanId: null, nama: null }, ["utama", "tapussa"]) === KALIMAT_INTEGRITAS_LAMA, "kalimat Integritas gabungan: kalimat lama");
   pastikan(kalimatIntegritas({ perusahaanId: "utama", nama: "PT A" }, ["utama"]) === KALIMAT_INTEGRITAS_LAMA, "kalimat Integritas satu perusahaan aktif yang menjadi lingkup: kalimat lama");
   pastikan(kalimatIntegritas({ perusahaanId: "utama", nama: "PT A" }, ["utama", "tapussa"]).startsWith("Buku besar PT A dicocokkan"), "kalimat Integritas lebih dari satu perusahaan aktif: menyebut nama perusahaan");
@@ -288,7 +254,6 @@ async function main() {
   await jalankan("KK beban 50.000 dari kas bersama", () => buatKasKeluar(formulir({ akunKasId: kasBersama.id, akunLawanId: beban.id, jumlah: 50000, keterangan: "UJL beban bersama" })));
   const ps = await db.penyesuaianPersediaan.findFirstOrThrow({ where: { baris: { some: { barangId: barang.id } } } });
   const trm = await db.penerimaanPenjualan.findFirstOrThrow({ where: { fakturId: fj.id } });
-  // tanpa alur persetujuan (bawaan skrip uji) kas masuk/keluar langsung menjadi jurnal; dokumen kas hanya ada bila alurnya menyala
   const dokKas = await db.dokumenKas.findMany({ where: { akunKasId: { in: [kas1.id, kasBersama.id] }, akunLawanId: { in: [modal.id, beban.id] } } });
   const jurnalBaru = (await db.jurnal.findMany({ select: { id: true, nomor: true, sumber: true } })).filter((j) => !idJurnalAwal.has(j.id));
   const jurnalKas = jurnalBaru.filter((j) => j.sumber === "KAS_MASUK" || j.sumber === "KAS_KELUAR");
@@ -296,7 +261,6 @@ async function main() {
   const fjAwal = await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fj.id } });
   const sisaPiutang = D(fjAwal.total).minus(fjAwal.uangMuka).minus(400000);
 
-  // pindahkan seluruh data uji ke perusahaan satu (aksi lama belum mengisi perusahaan, sama seperti isi-demo)
   const pindah = async (ke: string) =>
     db.$transaction(async (tx) => {
       await tx.penyesuaianPersediaan.update({ where: { id: ps.id }, data: { perusahaanId: ke } });
@@ -323,7 +287,6 @@ async function main() {
   pastikan(semuaCocok(sG) && sG.totalDebit.equals(sU.totalDebit.plus(s1.totalDebit)), "gabungan cocok dan Σ debit = utama + perusahaan satu");
   pastikan(BUTIR.every((b) => sG[b].bukuBesar.equals(sU[b].bukuBesar.plus(s1[b].bukuBesar)) && sG[b].dokumen.equals(sU[b].dokumen.plus(s1[b].dokumen))), "setiap butir gabungan = utama + perusahaan satu");
 
-  // ketidakcocokan per perusahaan: faktur pindah ke utama tetapi jurnalnya tetap di perusahaan satu
   await db.fakturPenjualan.update({ where: { id: fj.id }, data: { perusahaanId: "utama" } });
   const s1Salah = await periksaSinkron(db, { perusahaanId: p1.id });
   const sUSalah = await periksaSinkron(db, { perusahaanId: "utama" });
@@ -361,7 +324,6 @@ async function main() {
   const hal1 = await muat("PEMILIK", p1.id);
   pastikan(hal1.teks.includes("Tren Kas Masuk & Keluar") && !hal1.teks.includes("belum tersedia"), "lingkup perusahaan satu: tren kas tampil walau perusahaan lain punya data");
   pastikan(hal1.grafik.length === 1 && json(hal1.grafik[0].bulan.map((m) => [String(m.pendapatan), String(m.bebanPokok)])) === json(t1.bulan.map((m) => [String(m.diterima), String(m.dikeluarkan)])), "grafik tren lingkup satu = labaRugiKasBulanan perusahaan satu");
-  // Tahap 1 butir 6: kartu Integritas & Sinkronisasi tidak lagi di Dashboard; pemeriksaannya di /pengaturan/perusahaan/integritas
   pastikan(!hal1.teks.includes("Integritas & Sinkronisasi") && !hal1.teks.includes(PENANDA_AKHIR_INTEGRITAS), "lingkup satu: kartu Integritas tidak tampil di Dashboard");
   pastikan(hal1.teks.includes("Dashboard"), "lingkup satu: judul Dashboard");
   const kartuKas1 = potong(hal1.teks, "Kas & Bank Tersedia", "Nilai Persediaan");
@@ -376,11 +338,8 @@ async function main() {
   pastikan(!halG.teks.includes("Integritas & Sinkronisasi"), "gabungan: kartu Integritas tidak tampil di Dashboard");
   const halKasir = await muat("KASIR", undefined);
   pastikan(halKasir.teks.includes("Dashboard") && !halKasir.teks.includes("Integritas & Sinkronisasi") && !halKasir.teks.includes("belum tersedia"), "KASIR (lingkup utama, perusahaan lain punya data): Dashboard tanpa kartu Integritas");
-  // KASIR di instalasi satu perusahaan: perusahaan aktif lain dinonaktifkan sementara lewat SQL (diubahPada tidak tersentuh),
-  // lalu dipulihkan di finally sebelum pemeriksaan (pastikan menghentikan proses bila gagal)
   const aktifLain = (await db.perusahaan.findMany({ where: { aktif: true, id: { not: "utama" } }, select: { id: true } })).map((p) => p.id);
   let halKasirSatu: Awaited<ReturnType<typeof muat>> | null = null;
-  // Prisma.join menolak daftar kosong; tanpa perusahaan aktif lain, instalasi sudah satu perusahaan sehingga UPDATE dilewati
   if (aktifLain.length > 0) await db.$executeRaw`UPDATE "Perusahaan" SET "aktif" = false WHERE "id" IN (${Prisma.join(aktifLain)})`;
   try {
     halKasirSatu = await muat("KASIR", undefined);
@@ -389,7 +348,6 @@ async function main() {
   }
   pastikan((await db.perusahaan.count({ where: { id: { in: aktifLain }, aktif: true } })) === aktifLain.length, `perusahaan yang dinonaktifkan sementara sudah aktif lagi (${aktifLain.length})`);
   pastikan(!halKasirSatu!.teks.includes("Integritas & Sinkronisasi") && halKasirSatu!.teks.includes("Dashboard"), "KASIR dengan satu perusahaan aktif: Dashboard tanpa kartu Integritas");
-  // Tren kas sejak sebelum multi perusahaan dijaga buku-besar.lihat; KASIR bawaan tidak memegangnya, jadi tetap tanpa tren
   const kasirBukuBesar = hitungHak("KASIR").includes("buku-besar.lihat");
   pastikan(halKasir.teks.includes("Tren Kas Masuk & Keluar") === kasirBukuBesar, `KASIR: tren kas mengikuti hak buku-besar.lihat (${kasirBukuBesar ? "punya" : "tidak punya"}), bukan data perusahaan lain`);
   const halAdmin = await muat("ADMIN", "utama");
@@ -403,8 +361,6 @@ async function main() {
   console.log("=== 6b. Butir Integritas lain per perusahaan: hutang, barang belum ditagih, barang terkirim, uang muka ===");
   const pemasok = await db.pemasok.create({ data: { kode: "UJL-SUP", nama: "Pemasok Uji Lingkup" } });
   const idJurnalSebelumLain = new Set((await db.jurnal.findMany({ select: { id: true } })).map((j) => j.id));
-  // Sejak P13 pesanan pembelian adalah dokumen akar berperusahaan dan barangnya harus milik perusahaan itu, jadi PSB
-  // dibuat langsung untuk perusahaan satu (pemilik barang); TB dan FB mewarisinya.
   await jalankan("PSB barang 10 @ 6.000", () => buatPesananPembelian(formulir({ pemasokId: pemasok.id, perusahaanId: p1.id, baris: [{ barangId: barang.id, jumlah: 10, harga: 6000 }] })));
   const psb = await db.pesananPembelian.findFirstOrThrow({ where: { pemasokId: pemasok.id }, include: { baris: true } });
   await jalankan("TB sebagian 4 dari 10", () => buatPenerimaanBarang(formulir({ pesananId: psb.id, gudangId: gudang.id, baris: [{ barisPesananId: psb.baris[0].id, barangId: barang.id, jumlah: 4 }] })));
@@ -419,8 +375,6 @@ async function main() {
   const um = await db.uangMukaPelanggan.findFirstOrThrow({ where: { pesananId: psj2.id } });
   const jurnalLain = (await db.jurnal.findMany({ select: { id: true, nomor: true, perusahaanId: true } })).filter((j) => !idJurnalSebelumLain.has(j.id));
   pastikan(jurnalLain.length === 4, `TB, FB, SJ, dan UM masing-masing satu jurnal (${jurnalLain.length})`);
-  // Sejak P23 pesanan dibuat untuk perusahaan satu, SJ dan UM mewarisinya, dan UM memakai kas1 milik perusahaan satu
-  // langsung; dokumen dan jurnalnya sudah milik perusahaan satu sebelum pindahLain (yang di sini tidak mengubah apa pun).
   const jurnalUm = jurnalLain.find((j) => j.id === um.jurnalId);
   pastikan(um.perusahaanId === p1.id && jurnalUm?.perusahaanId === p1.id && um.akunId === kas1.id, `UM langsung ke kas perusahaan satu: UM ${um.perusahaanId} dan jurnalnya ${jurnalUm?.perusahaanId} milik perusahaan satu`);
   pastikan(sj.perusahaanId === p1.id && jurnalLain.every((j) => j.perusahaanId === p1.id), `SJ dan keempat jurnal (TB, FB, SJ, UM) milik perusahaan satu tanpa dipindah (${jurnalLain.map((j) => j.perusahaanId).join(", ")})`);
@@ -447,7 +401,6 @@ async function main() {
   const sGb = await periksaSinkron(db);
   pastikan(semuaCocok(sGb) && BUTIR.every((b) => sGb[b].bukuBesar.equals(sUb[b].bukuBesar.plus(s1b[b].bukuBesar)) && sGb[b].dokumen.equals(sUb[b].dokumen.plus(s1b[b].dokumen))), "gabungan cocok dan setiap butir = utama + perusahaan satu");
   pastikan(semuaCocok(await periksaSinkron(db, { perusahaanId: p2.id })), "perusahaan dua tetap kosong dan cocok");
-  // pesanan pembelian di perusahaan lain dengan penerimaan tetap di perusahaan satu: barang belum ditagih tiap perusahaan tidak cocok
   await db.pesananPembelian.update({ where: { id: psb.id }, data: { perusahaanId: "utama" } });
   const s1bSalah = await periksaSinkron(db, { perusahaanId: p1.id });
   pastikan(!s1bSalah.barangBelumDitagih.sinkron && s1bSalah.persediaan.sinkron && s1bSalah.hutang.sinkron, "PSB pindah perusahaan: barang belum ditagih perusahaan satu tidak cocok, butir lain tetap cocok");
@@ -513,8 +466,6 @@ async function main() {
   pastikan(json(hanyaKonten) === json([{ kode: "konten", label: "Konten media sosial", jumlah: 1 }]), "pemegang konten.setujui saja: baris menunggu konten (kartu dan penghitung memakai daftar hak yang sama)");
   pastikan((await menungguPersetujuanSaya(penggunaSintetis("IKLAN", ["konten.lihat", "konten.ubah"]), p1.id)).length === 0, "tanpa hak setujui: tidak ada baris menunggu");
   pastikan(!sayaS.teks.includes("Tugas desain saya") && sayaS.teks.includes("Menunggu persetujuan Anda"), "SOSMED tanpa tugas yang ditugaskan: tanpa kartu tugas desain kosong, dengan kartu menunggu persetujuan");
-  // Sejak P46 halaman Pemasaran sudah ada dan kartu Tugas Saya menaut ke sana; asersi semula (tanpa tautan sama sekali)
-  // diganti pemeriksaan bahwa setiap tautan menuju halaman Pemasaran yang memang ada.
   pastikan(
     sayaS.href.length > 0 &&
       sayaS.href.every((h) => ["/pemasaran/konten", "/pemasaran/desain"].includes(h.split("?")[0]) && existsSync(`src/app/(aplikasi)${h.split("?")[0]}/page.tsx`)),
@@ -527,7 +478,6 @@ async function main() {
   const sayaI = await render(PanelSaya({ pengguna: penggunaSintetis("IKLAN"), perusahaanId: null }));
   pastikan(sayaI.teks.includes("Tidak ada tugas untuk Anda saat ini.") && !sayaI.teks.includes("Menunggu persetujuan Anda"), "tanpa satu pun kartu relevan: pesan kosong");
 
-  // SMM dengan 10 konten menunggu penyetuju bertanggal dekat dan satu ide tanpa tanggal: idenya tetap di 10 baris pertama
   const uS2 = await db.pengguna.create({ data: { namaPengguna: `${PREFIKS}s2`, nama: "Uji Lingkup Sosmed Dua", peran: "SOSMED", kataSandiHash: "-" } });
   for (let i = 1; i <= 10; i++) await konten(p1.id, `UJL Tinjau ${String(i).padStart(2, "0")}`, "DITINJAU", i, { persetujuan: "MENUNGGU", smm: uS2.id });
   const kIdeS2 = await konten(p1.id, "UJL Ide tanpa tanggal", "IDE", null, { smm: uS2.id });

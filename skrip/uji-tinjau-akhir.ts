@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -14,21 +13,6 @@ import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { aturAktifItemKatalog, simpanItemKatalog } from "../src/lib/aksi/katalog";
 import { buatDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Uji regresi temuan tinjauan akhir (TEMUAN-TINJAU-AKHIR.md, HEAD 0eb4aff). Tiap bagian memakai skenario gagal yang
- * ditemukan peninjau dan memastikan skenario itu kini ditolak.
- *  1. Alokasi bertanggal mundur tidak boleh memakai biaya yang sudah dialokasikan dokumen bertanggal lebih akhir.
- *  2. Jurnal biaya asal yang sudah dialokasikan tidak bisa dihapus (jurnal umum, dokumen kas); kartu Integritas
- *     menangkap beban tanpa proyek yang negatif.
- *  3. Barang titipan klien atau nonaktif ditolak server di baris BARU penawaran dan pesanan (permintaan langsung);
- *     baris lama di penawaran yang diubah tetap boleh.
- *  4. Paket aktif tidak boleh memuat komponen titipan atau nonaktif, dari dua arah: mengisi komponen paket aktif, dan
- *     menandai titipan atau menonaktifkan item yang jadi komponen paket aktif; mengaktifkan paket berkomponen kotor.
- *  5. Harga jual dan harga minimum Barang lewat data induk wajib `katalog.kelola`; Gudang tetap bisa mengubah kolom lain.
- *  6. Jurnal berproyek X yang ditandai proyek Y tidak mengosongkan baris X (tandaiProyek dan trigger jurnal_proyek_ke_baris).
- * Data uji berawalan TTA dan dibuang di awal dan akhir.
- */
 
 const K = "TTA";
 const TH = new Date().getFullYear();
@@ -58,7 +42,6 @@ async function bersihkan() {
   const brg = (await db.barang.findMany({ where: { kode: { startsWith: K } }, select: { id: true } })).map((x) => x.id);
   await db.komponenPaketBarang.deleteMany({ where: { OR: [{ paketId: { in: brg } }, { komponenId: { in: brg } }] } });
   await db.riwayatHargaBarang.deleteMany({ where: { barangId: { in: brg } } });
-  // pengajuan Harga Minimum dari Admin (src/lib/pengajuanPerubahan.ts) beserta log dan notifikasinya
   const aju = await db.pengajuanPerubahan.findMany({ where: { sasaran: { startsWith: K } }, select: { nomor: true } });
   await db.notifikasi.deleteMany({ where: { judul: { in: aju.map((a) => `Persetujuan diminta: Pengajuan ke Pemilik ${a.nomor}`) } } });
   await db.logAktivitas.deleteMany({ where: { nomor: { in: aju.map((a) => a.nomor) } } });
@@ -125,7 +108,6 @@ async function main() {
     aturPersetujuan(false);
 
     console.log("=== 2. Jurnal biaya asal yang sudah dialokasikan ===");
-    // jurnal umum dan kas keluar selalu bertanggal hari ini, jadi alokasinya juga hari ini
     const hariIni = new Date().toISOString().slice(0, 10);
     const b2 = await db.akun.create({ data: { kode: `${K}-B2`, nama: "Beban Uji Tinjau 2", jenis: "BEBAN" } });
     await jalankan("jurnal umum 50 rb tanpa proyek", () =>
@@ -136,7 +118,6 @@ async function main() {
     await harusDitolak("hapus jurnal umum asal", () => hapusDokumen("jurnal", asalJu.id), "sudah dialokasikan ke proyek");
     pastikan(!!(await db.jurnal.findUnique({ where: { id: asalJu.id } })), "jurnal asal tetap ada");
 
-    // dokumen kas hanya ada saat alur persetujuan hidup (mode langsung hanya membuat jurnal KK)
     aturPersetujuan(true);
     await sebagai("owner", () => jalankan("kas keluar 30 rb ke B2 tanpa proyek (draf)", () =>
       buatKasKeluar(formulir({ akunKasId: kas.id, akunLawanId: b2.id, jumlah: 30_000, keterangan: `${K} asal KK` })),
@@ -167,7 +148,6 @@ async function main() {
 
     console.log("=== 2b. Kartu Integritas: beban tanpa proyek negatif ===");
     pastikan(!(await periksaTanpaProyekNegatif(db, ["utama"])).some((t) => t.akunId === b2.id), "sebelum kerusakan: B2 tidak muncul");
-    // tiru data lama yang rusak: kredit beban tanpa proyek langsung lewat catatJurnal (bukan jalur aksi)
     await biaya(kas.id, b2.id, 60_000, hariIni, "kredit beban mentah");
     const temuan = await periksaTanpaProyekNegatif(db, ["utama"]);
     const t2 = temuan.find((t) => t.akunId === b2.id);
@@ -224,11 +204,8 @@ async function main() {
 
     console.log("=== 5. Harga Barang lewat data induk wajib katalog.kelola ===");
     const gdg = await db.barang.create({ data: { kode: `${K}-GDG`, nama: `${K} Kabel Roll`, satuan: "pcs", jenis: "BARANG", hargaJual: 100_000, hargaMinimum: 80_000, perusahaanId: "utama" } });
-    // isian formulir ubah lengkap (bidang kosong = dihapus), harga hanya ikut bila disebut
     const isiBarang = (ubah: Record<string, string | number>) =>
       formulir({ kode: gdg.kode, nama: gdg.nama, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs", warna: "", hargaBeli: 0, stokMinimum: 0, ...ubah });
-    // Gudang tidak menerima harga sama sekali (tahap 1 butir 1): formulirnya tanpa isian harga, dan harga apa pun yang
-    // terkirim ditolak, termasuk nilai yang sama dengan nilai lama (kalau diterima, Gudang bisa menebak harga lewat galat)
     const isiBarangGudang = (ubah: Record<string, string | number>) =>
       formulir({ kode: gdg.kode, nama: gdg.nama, jenis: "BARANG", perusahaanId: "utama", satuan: "pcs", warna: "", stokMinimum: 0, ...ubah });
     const DITOLAK_GUDANG = "tidak mengisi harga";
@@ -238,7 +215,6 @@ async function main() {
     await denganPeran("GUDANG", () => harusDitolak("Gudang mengosongkan harga jual (jadi 0)", () => ubahDataInduk("barang", gdg.id, isiBarang({ hargaJual: "", hargaMinimum: 80_000 })), DITOLAK_GUDANG));
     let g = await bacaGdg();
     pastikan(sama(g.hargaJual, 100_000) && sama(g.hargaMinimum, 80_000), "harga tetap 100 rb dan minimum 80 rb");
-    // Gudang hanya menambah barang (tahap 1 butir 2): mengubah tanpa isian harga pun ditolak
     await denganPeran("GUDANG", () => harusDitolak("Gudang mengubah warna tanpa isian harga (formulir tanpa harga)", () => ubahDataInduk("barang", gdg.id, isiBarangGudang({ warna: "Hitam", stokMinimum: 5 })), "hanya bisa menambah barang"));
     g = await bacaGdg();
     pastikan(g.warna === null && sama(g.stokMinimum, 0) && sama(g.hargaJual, 100_000) && sama(g.hargaMinimum, 80_000), "warna, stok minimum, dan harga tidak berubah");
@@ -253,7 +229,6 @@ async function main() {
     pastikan(!!g3 && sama(g3.hargaJual, 0) && !(await db.barang.findUnique({ where: { kode: `${K}-GDG2` } })), "barang tanpa harga tersimpan berharga 0, barang berharga tidak tersimpan");
     await denganPeran("ADMIN", () => jalankan("Admin (katalog.kelola) mengubah harga", () => ubahDataInduk("barang", gdg.id, isiBarang({ satuan: "roll", hargaJual: 125_000, hargaMinimum: 90_000 }))));
     g = await bacaGdg();
-    // Harga Minimum dari selain Pemilik menjadi pengajuan (keputusan pemilik sesudah panduan Admin); harga jual langsung
     const ajuGdg = await db.pengajuanPerubahan.findFirst({ where: { barangId: gdg.id, statusPersetujuan: "MENUNGGU" } });
     pastikan(sama(g.hargaJual, 125_000) && sama(g.hargaMinimum, 80_000) && !!ajuGdg && sama(ajuGdg.nilaiBaru!, 90_000), "Admin mengubah harga jual langsung, Harga Minimum 90 rb menjadi pengajuan ke Pemilik");
 
@@ -275,7 +250,6 @@ async function main() {
     let h = await prosesBaris(j6a.id);
     pastikan(h.kepala === prA.id && h.baris.every((x) => x === prA.id), "kepala A dan semua baris A tetap A sesudah ditandai B");
     const j6b = (await jurnalUji("A dan kosong", [{ proyekId: prA.id }, { proyekId: null }]))!;
-    // tiru data lama: kepala A padahal satu baris kosong
     await db.$executeRaw`UPDATE "Jurnal" SET "proyekId" = ${prA.id} WHERE "id" = ${j6b.id}`;
     await db.$executeRaw`UPDATE "BarisJurnal" SET "proyekId" = NULL WHERE "jurnalId" = ${j6b.id} AND "kredit" > 0`;
     await db.$transaction((tx) => tandaiProyek(tx, j6b, prB.id));

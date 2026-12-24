@@ -1,9 +1,3 @@
-/*
- * Pertanyaan gaya Admin sehari-hari untuk mengukur pencarian Leo, ditulis sebelum pencariannya diubah.
- * Bentuk: "pertanyaan | topik yang benar" (boleh beberapa, dipisah koma). "-" berarti Leo harus mengaku belum ada panduannya.
- * "?topik" berarti jenis dokumen atau pihaknya tidak disebut, jadi topik itu harus ditawarkan dan tidak boleh dijawab langsung.
- * Tiap baris ketiga adalah uji akhir: tidak dipakai menyetel kata kunci. Jangan menambah kata kunci demi baris itu.
- */
 const MENTAH = `
 jika aku ingin cek preview di daerah mana? | pdf
 cara print invoice gimana | pdf-faktur
@@ -221,10 +215,6 @@ tambah user baru | -
 tolong bikinin caption | -
 resep nasi goreng | -
 `;
-/**
- * Uji akhir kedua, ditulis sesudah kegagalan uji akhir pertama dibaca dan sebelum perbaikannya, jadi tetap bersih.
- * Tidak dipakai menyetel.
- */
 const MENTAH_KEDUA = `
 mau ngeprint invoice buat dikasih ke klien | pdf-faktur
 liat hasil cetakan penawaran dulu bisa ga | pdf

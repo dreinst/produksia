@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { hashKataSandi } from "../src/lib/kataSandi";
@@ -11,14 +10,6 @@ import { buatPesanan, buatPengiriman } from "../src/lib/aksi/penjualan";
 import { BATAS_PESANAN_MENUNGGU, pesananMenungguDiterima, pesananMenungguDikirim, type AntreanPesanan } from "../src/lib/pesananTerbuka";
 import { formulir, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Antrean kerja Gudang (src/lib/pesananTerbuka.ts): pesanan yang masih punya BARANG dengan sisa untuk diterima atau
- * dikirim. Yang diperiksa: baris JASA tidak ikut dan tidak menahan pesanan di daftar, pesanan hanya jasa dan pesanan
- * DIBATALKAN tidak muncul, saringan perusahaan, urutan tanggal lama dulu, kunci hasil tanpa harga atau total, nama dan
- * satuan tampil baris penjualan, dan Gudang sungguhan bisa menyelesaikan alurnya sendiri.
- * Data uji ada di perusahaan UJAG (daftar tersaring ke UJAG berisi data skrip ini saja, jadi bisa dibandingkan persis);
- * lingkup gabungan memuat data lain di basis data, jadi hanya diperiksa lewat id pesanan uji. Kode data uji PAG.
- */
 const GUDANG_PENGGUNA = "ujiag-gudang";
 const KUNCI_PESANAN = ["baris", "id", "mitra", "nomor", "perusahaan", "tanggal"];
 const KUNCI_BARIS = ["id", "kode", "nama", "satuan", "sisa"];
@@ -28,10 +19,8 @@ const kunci = (o: object) => Object.keys(o).sort();
 const sama = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const nomorDaftar = (a: AntreanPesanan) => a.daftar.map((p) => p.nomor);
 
-/** Membuang sisa putaran terputus: dokumen turunan lewat aksi (stok dan jurnal dibalik), lalu data induk. */
 async function bersihkanSisa() {
   const ids = (await db.perusahaan.findMany({ where: { kode: { in: ["UJAG", "UJAH"] } }, select: { id: true } })).map((p) => p.id);
-  // revalidatePath melempar galat di luar permintaan HTTP padahal datanya sudah terhapus; hanya galat lain yang dicatat
   const abaikan = (label: string) => (e: unknown) => {
     const pesan = (e as Error).message ?? "";
     if (!pesan.includes("static generation store missing")) console.warn(`[bersih] ${label}: ${pesan}`);
@@ -110,8 +99,6 @@ async function main() {
   console.log("=== A2. Saringan perusahaan ===");
   a = await pesananMenungguDiterima(ujah.id);
   pastikan(a.total === 0 && a.daftar.length === 0, "perusahaan lain: pesanan UJAG tidak muncul");
-  // Gabungan dibuktikan lewat hitungan: totalnya sama dengan jumlah total tiap perusahaan (UJAG menyumbang 1). Daftar
-  // gabungan dipotong di batas tampil, jadi keanggotaan lewat nomor hanya diperiksa bila daftarnya tidak terpotong.
   const semuaPerusahaan = await db.perusahaan.findMany({ select: { id: true } });
   const jumlahPerPerusahaan = async (ambil: (id: string) => Promise<{ total: number }>) => {
     let jumlah = 0;
@@ -192,7 +179,6 @@ async function main() {
   console.log("=== Bersih-bersih ===");
   await bersihkanSisa();
   pastikan((await db.perusahaan.count({ where: { kode: { in: ["UJAG", "UJAH"] } } })) === 0 && (await db.pesananPembelian.count({ where: { pemasok: { kode: "PAG-SUP" } } })) === 0, "data uji terhapus");
-  // hanya log buatan skrip ini: pengguna Gudang uji dan pengguna skrip bawaan
   await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji }, penggunaNama: { in: ["Skrip Uji", "Gudang Antrean Uji"] } } });
   const s = await periksaSinkron(db);
   pastikan(s.seimbang && s.persediaan.sinkron && s.barangBelumDitagih.sinkron && s.barangTerkirim.sinkron, "sinkron setelah bersih-bersih");

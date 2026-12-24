@@ -1,17 +1,10 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { penggunaDenganHak } from "../src/lib/notifikasi";
 import { mintaAturUlang, mintaAturUlangFormulir } from "../src/lib/aksi/otentikasi";
 import { buatTautanAturUlang, tolakPermintaanAturUlang } from "../src/lib/aksi/pengguna";
 import { jalankan, formulir, pastikan } from "./bantuan";
-
-/*
- * Notifikasi lonceng untuk permintaan lupa kata sandi: permintaan baru memberi tahu semua pengguna aktif pemegang
- * pengguna.kelola. Nama pengguna tidak dikenal, akun nonaktif, dan permintaan yang tidak digandakan tidak memicu
- * notifikasi, respons ke peminta selalu sama, dan galat notifikasi tidak menggagalkan permintaan.
- */
 
 const AWALAN = "uji-lksn-";
 const JUDUL = "Permintaan atur ulang kata sandi";
@@ -63,7 +56,6 @@ async function main() {
     for (const nama of ["superadmin", "owner", "owner2"]) pastikan(penerima.has(seed[nama].id), `${nama} menerima notifikasi`);
     pastikan(!penerima.has(seed.kasir.id), "KASIR seed tidak menerima notifikasi");
     pastikan(!penerima.has(peminta.id), "peminta (KASIR) tidak menerima notifikasi");
-    // ADMIN tidak memegang pengguna.kelola secara bawaan; di basis data yang memberinya lewat Hak Akses, ADMIN ikut menerima
     const adminBerhak = harapan.has(adminUji.id);
     pastikan(penerima.has(seed.admin.id) === adminBerhak && penerima.has(adminUji.id) === adminBerhak, `ADMIN menerima hanya bila memegang pengguna.kelola (berhak: ${adminBerhak})`);
     const n0 = notif[0];

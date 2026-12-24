@@ -6,24 +6,6 @@ import { aktifDi, DOKUMEN_PERSETUJUAN, GRUP_DATA_INDUK, GRUP_OPERASIONAL, GRUP_P
 import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { pastikan } from "./bantuan";
 
-/*
- * Menu bilah samping (src/lib/menu.ts, DESAIN.md G19). Tanpa basis data.
- * 1. Menu tiap peran sama dengan salinan beku menu HEAD 84c3670 (BilahSamping.tsx sebelum dipindah) yang disaring
- *    hak bawaan, ditambah entri yang dipasang paket sesudahnya (TAMBAHAN_PER_PAKET).
- * 2. Setiap href di seluruh data menu punya page.tsx atau route.ts di src/app (tidak ada tautan mati).
- * 3. aktifDi untuk semua href lama sama dengan fungsi lama pada sampel path.
- * 4. Grup tanpa tautan terlihat dibuang, dan data menu tidak lagi ditulis di BilahSamping.tsx.
- * 5. Bilah samping merender menuBagian: tiga bagian (Operasional, Keuangan, Administrasi) dan grup Pengaturan.
- *    menuBagian hanya menyusun ulang hasil menuTerlihat, jadi butir 1 tetap menjaga href, hak, label, dan urutan
- *    tautan di dalam grup (bagian 7 di bawah memeriksa penyusunan ulangnya).
- *
- * Paket yang memasang menu baru menambah entrinya di src/lib/menu.ts DAN di TAMBAHAN_PER_PAKET di bawah.
- * Salinan beku (BEKU_*) tidak pernah diubah.
- */
-
-// ---------------------------------------------------------------------------------------------------------------
-// Salinan beku menu HEAD 84c3670 (src/komponen/BilahSamping.tsx baris 15-152), hanya nama konstanta yang diganti.
-// ---------------------------------------------------------------------------------------------------------------
 const BEKU_DOKUMEN_PERSETUJUAN = ["faktur", "faktur-pembelian", "kas-masuk", "kas-keluar", "penyesuaian", "peminjaman", "kerusakan", "aset", "penggajian"] as const;
 
 type TautanBeku = { href: string; label: string; kode?: string; hak: Hak };
@@ -113,7 +95,6 @@ const BEKU_OPERASIONAL: GrupBeku[] = [
       { href: "/data-induk/departemen", label: "Departemen", hak: "sdm.lihat" },
       { href: "/sdm/penggajian", label: "Penggajian", kode: "GJ", hak: "penggajian.lihat" },
       { href: "/sdm/komponen-gaji", label: "Komponen Gaji", hak: "penggajian.lihat" },
-      // Paket A (keputusan user sesudah tahap 2 no. 4)
       { href: "/sdm/setoran-pph21", label: "Setoran PPh 21", kode: "SPP", hak: "penggajian.lihat" },
     ],
   },
@@ -150,7 +131,6 @@ const BEKU_PENGATURAN: (TautanBeku & { ikon: string })[] = [
   { href: "/pengaturan/pemetaan-akun", label: "Pemetaan Akun", ikon: "tune", hak: "pemetaan.tulis" },
   { href: "/pengaturan/mata-uang", label: "Mata Uang & Kurs", ikon: "payments", hak: "pengaturan.tulis" },
   { href: "/pengaturan/bagan-akun", label: "Bagan Akun Standar", ikon: "account_tree", hak: "pengaturan.tulis" },
-  // Paket A (keputusan user sesudah tahap 2 no. 3)
   { href: "/pengaturan/tarif-pph21", label: "Tarif PPh 21", ikon: "calculate", hak: "pengaturan.tulis" },
   { href: "/pengaturan/pengguna", label: "Pengguna", ikon: "group", hak: "pengguna.kelola" },
   { href: "/pengaturan/hak-akses", label: "Hak Akses", ikon: "shield", hak: "hak-akses.kelola" },
@@ -171,10 +151,6 @@ function bekuAktifDi(pathname: string, href: string) {
 
 const BEKU_PERAN_TANPA_BERANDA = new Set<PeranPengguna>(["GUDANG", "KRU", "GUEST"]);
 
-// ---------------------------------------------------------------------------------------------------------------
-// Entri menu yang dipasang paket sesudah P03. Urutan larik = urutan pemasangan. `setelah` menunjuk href (tautan)
-// atau judul (grup) yang sudah ada di menu harapan pada saat entri itu dipasang.
-// ---------------------------------------------------------------------------------------------------------------
 type TautanAtasBaru = { href: string; label: string; ikon: string; hak: Hak };
 type Tambahan =
   | { paket: string; letak: "atas"; setelah: string; tautan: TautanAtasBaru }
@@ -185,7 +161,6 @@ type Tambahan =
 
 const TAMBAHAN_PER_PAKET: Tambahan[] = [
   { paket: "TARGET-FORECAST", letak: "grup-baru", bagian: "operasional", setelah: "SDM", grup: { judul: "Target & Forecast", ikon: "trending_up", tautan: [{ href: "/target-forecast", label: "Target & Forecast", hak: "target-keuangan.kelola" }] } },
-  // P03 tidak menambah entri.
   { paket: "P07", letak: "atas", setelah: "/persetujuan", tautan: { href: "/berkas", label: "Berkas", ikon: "folder", hak: "berkas.lihat" } },
   { paket: "P07", letak: "pengaturan", setelah: "/pengaturan/log-aktivitas", tautan: { href: "/pengaturan/berkas", label: "Akses Berkas", ikon: "lock", hak: "berkas.akses-penuh" } },
   {
@@ -236,9 +211,6 @@ const TAMBAHAN_PER_PAKET: Tambahan[] = [
   { paket: "ACUAN-EVENT", letak: "grup", grup: "Data Induk", setelah: "/data-induk/katalog-biaya", tautan: { href: "/proyek/acuan-event", label: "Acuan RAB Event", hak: "acuan-event.kelola" } },
 ];
 
-// ---------------------------------------------------------------------------------------------------------------
-// Menu harapan = salinan beku + tambahan, lalu disaring dengan aturan lama.
-// ---------------------------------------------------------------------------------------------------------------
 type AtasHarapan = { href: string; label: string; ikon: string; boleh: (p: PenggunaSesi) => boolean };
 
 function sisipkanSetelah<T>(daftar: T[], cocok: (x: T) => boolean, baru: T, keterangan: string) {
@@ -285,7 +257,6 @@ function menuHarapan(p: PenggunaSesi): MenuTerlihat {
   return {
     atas: HARAPAN.atas.filter((t) => t.boleh(p)),
     operasional: bekuSaringGrup(HARAPAN.operasional, p),
-    // tahap 1 butir 3: peran tanpa harga (Gudang) hanya melihat barang fisik, jadi labelnya "Barang"
     administrasi: bekuSaringGrup(HARAPAN.administrasi, p).map((g) => ({
       ...g,
       tautan: g.tautan.map((l) => (l.href === "/data-induk/barang" && !bolehLihatHarga(p) ? { ...l, label: "Barang" } : l)),
@@ -294,7 +265,6 @@ function menuHarapan(p: PenggunaSesi): MenuTerlihat {
   };
 }
 
-/** Bentuk menu yang dirender (tanpa fungsi syarat), untuk dibandingkan. */
 function bentuk(m: MenuTerlihat) {
   const tautan = (l: { href: string; label: string; kode?: string; hak?: string; ikon?: string }) => [l.href, l.label, l.kode ?? "", l.hak ?? "", l.ikon ?? ""].join("|");
   return {
@@ -313,10 +283,6 @@ function penggunaSintetis(peran: PeranPengguna, hak: readonly Hak[], peranTambah
   return { id: `uji-menu-${peran}`, nama: `Uji ${peran}`, namaPengguna: `uji-menu-${peran.toLowerCase()}`, email: null, nomorTelepon: null, peran, peranTambahan, hak };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Rute: href punya page.tsx (atau route.ts) di src/app. Grup rute "(x)" transparan, segmen dinamis "[x]" cocok
-// dengan segmen apa pun, "[...x]" dan "[[...x]]" menelan sisa segmen.
-// ---------------------------------------------------------------------------------------------------------------
 const AKAR_APP = "src/app";
 
 function adaHalaman(dir: string): boolean {
@@ -369,12 +335,10 @@ async function main() {
     const harap = bentuk(menuHarapan(p));
     pastikan(JSON.stringify(nyata) === JSON.stringify(harap), `${peran}: menu sama dengan harapan (${hrefTerlihat(menuTerlihat(p)).length} tautan)`);
   }
-  // Pengguna berperan tambahan: hak gabungan menentukan tautan, peran utama menentukan Beranda/Persetujuan.
   for (const [peran, tambahan] of [["KASIR", ["SOSMED"]], ["GUDANG", ["DESAINER"]], ["ADMIN", ["IKLAN", "DESAINER"]], ["KRU", ["SOSMED", "IKLAN"]]] as [PeranPengguna, PeranPengguna[]][]) {
     const p = penggunaSintetis(peran, hitungHakPengguna(peran, tambahan), tambahan);
     pastikan(JSON.stringify(bentuk(menuTerlihat(p))) === JSON.stringify(bentuk(menuHarapan(p))), `${peran} + ${tambahan.join(" + ")}: menu sama dengan harapan`);
   }
-  // Hak yang diubah lewat Pengaturan › Hak Akses ikut menentukan menu (penyesuaian tanpa basis data).
   const kasirTanpaPersetujuan = penggunaSintetis("KASIR", hitungHak("KASIR", DOKUMEN_PERSETUJUAN.flatMap((k) => [{ hak: `${k}.buat`, boleh: false }, { hak: `${k}.setujui`, boleh: false }])));
   const mKasir = menuTerlihat(kasirTanpaPersetujuan);
   pastikan(!mKasir.atas.some((t) => t.href === "/persetujuan") && mKasir.atas.some((t) => t.href === "/"), "KASIR tanpa hak buat/setujui dokumen persetujuan: Persetujuan hilang, Beranda tetap");
@@ -400,19 +364,16 @@ async function main() {
     const h = mPeran(peran);
     pastikan(h.includes("/") && !h.includes("/persetujuan") && !h.some((x) => x.startsWith("/buku-besar") || x.startsWith("/pengaturan/")), `${peran}: Beranda tampil, tanpa Persetujuan, Buku Besar, dan pengaturan`);
   }
-  // P07 (D7 §7.8): Berkas untuk pemegang berkas.lihat, Akses Berkas hanya untuk berkas.akses-penuh
   for (const peran of ["ADMIN", "SOSMED", "IKLAN", "DESAINER"] as const) {
     const h = mPeran(peran);
     pastikan(h.includes("/berkas") && !h.includes("/pengaturan/berkas"), `${peran}: Berkas tampil, Akses Berkas tidak`);
   }
   for (const peran of ["KASIR", "GUDANG", "KRU", "GUEST"] as const) pastikan(!mPeran(peran).some((h) => h === "/berkas" || h === "/pengaturan/berkas"), `${peran}: tanpa Berkas dan Akses Berkas`);
-  // P24 (D1 §7.3): Transaksi Antar Perusahaan di grup Buku Besar sesudah Jurnal Umum, hanya untuk antar-perusahaan.lihat
   for (const peran of ["SUPERADMIN", "PEMILIK", "ADMIN"] as const) {
     const h = mPeran(peran);
     pastikan(h.indexOf("/buku-besar/antar-perusahaan") === h.indexOf("/buku-besar/jurnal") + 1, `${peran}: Transaksi Antar Perusahaan tepat sesudah Jurnal Umum`);
   }
   for (const peran of ["KASIR", "GUDANG", "KRU", "GUEST", "SOSMED", "IKLAN", "DESAINER"] as const) pastikan(!mPeran(peran).includes("/buku-besar/antar-perusahaan"), `${peran}: tanpa Transaksi Antar Perusahaan`);
-  // P32 (D4 §7.1, D7 §7.8, HAK.md §2.6): grup CRM sesudah Penjualan untuk lead.lihat, Pengaturan CRM hanya pengaturan-crm.ubah
   for (const peran of ["SUPERADMIN", "PEMILIK", "ADMIN"] as const) {
     const m = menuTerlihat(penggunaSintetis(peran, hitungHak(peran)));
     const judul = m.operasional.map((g) => g.judul);
@@ -433,13 +394,9 @@ async function main() {
     const m = menuTerlihat(penggunaSintetis(peran, hitungHak(peran)));
     const atas = m.atas.map((t) => t.href);
     const atur = m.pengaturan.map((l) => l.href);
-    // Akses Berkas cukup sesudah Log Aktivitas (tidak harus tepat sesudahnya): HAK.md §2.6 menaruh Pengaturan CRM dan
-    // Daftar Pilihan di antara keduanya, dan paket pemiliknya menyisip dengan setelah: "/pengaturan/log-aktivitas".
     pastikan(atas.indexOf("/berkas") === atas.indexOf("/persetujuan") + 1 && atur.indexOf("/pengaturan/log-aktivitas") >= 0 && atur.indexOf("/pengaturan/berkas") > atur.indexOf("/pengaturan/log-aktivitas"), `${peran}: Berkas sesudah Persetujuan, Akses Berkas sesudah Log Aktivitas`);
   }
 
-  // P36 (D5 §7.6, HAK.md §2.6, DESAIN R12/R13): Proyek & Event sesudah Berkas untuk proyek.lihat (KASIR ikut, P-61),
-  // Kategori Anggaran Proyek sesudah Pemetaan Akun untuk kategori-anggaran.ubah
   for (const peran of ["SUPERADMIN", "PEMILIK", "ADMIN", "KASIR", "SOSMED", "IKLAN", "DESAINER"] as const) {
     const m = menuTerlihat(penggunaSintetis(peran, hitungHak(peran)));
     const atas = m.atas.map((t) => t.href);
@@ -461,8 +418,6 @@ async function main() {
   }
   pastikan(aktifDi("/data-induk/proyek", "/data-induk/proyek/abc") && !aktifDi("/data-induk/proyek", "/proyek/abc"), "Data Induk Proyek tetap menyala hanya di bawah /data-induk/proyek");
 
-  // P37 (D5 §7.6, HAK.md §2.6): Keuangan Proyek di grup Rekonsiliasi sesudah LPJ untuk anggaran-proyek.lihat; KASIR tidak.
-  // Dokumen mitra ikut alur persetujuan; peran yang membuat atau menyetujuinya sudah melihat Persetujuan sebelumnya.
   for (const peran of DAFTAR_PERAN) {
     const m = menuTerlihat(penggunaSintetis(peran, hitungHak(peran)));
     const rek = m.operasional.find((g) => g.judul === "Rekonsiliasi")?.tautan ?? [];
@@ -480,7 +435,6 @@ async function main() {
     pastikan(aktifDi("/proyek/keuangan", path) === nyala, `aktifDi("/proyek/keuangan", "${path}") = ${nyala}`);
   }
   pastikan(aktifDi("/rekonsiliasi", "/rekonsiliasi") && !aktifDi("/rekonsiliasi", "/proyek/keuangan"), "Rekonsiliasi Event (LPJ) tidak menyala di Keuangan Proyek");
-  // P42 (D6 §7.1, D7 §7.8): grup Pemasaran sesudah CRM; Konten untuk konten.lihat, Desain untuk tugas-desain.lihat
   for (const peran of ["SUPERADMIN", "PEMILIK", "ADMIN", "SOSMED", "IKLAN", "DESAINER"] as const) {
     const m = menuTerlihat(penggunaSintetis(peran, hitungHak(peran)));
     const judul = m.operasional.map((g) => g.judul);
@@ -495,7 +449,6 @@ async function main() {
     const m = menuTerlihat(penggunaSintetis(peran, hitungHak(peran)));
     pastikan(!m.operasional.some((g) => g.judul === "Pemasaran") && !hrefTerlihat(m).some((h) => h.startsWith("/pemasaran")), `${peran}: tanpa grup Pemasaran`);
   }
-  // P43 (D6 §7.1, D7 §7.8): Iklan sesudah Desain hanya untuk kampanye.lihat (SOSMED dan DESAINER tanpa Iklan)
   for (const peran of ["SUPERADMIN", "PEMILIK", "ADMIN", "IKLAN"] as const) {
     const g = menuTerlihat(penggunaSintetis(peran, hitungHak(peran))).operasional.find((x) => x.judul === "Pemasaran");
     pastikan(g?.tautan.map((l) => l.href).join(",") === "/pemasaran/konten,/pemasaran/desain,/pemasaran/iklan", `${peran}: Pemasaran berisi Konten, Desain, Iklan`);
@@ -512,7 +465,6 @@ async function main() {
     const nyala = ["/pemasaran/konten", "/pemasaran/desain", "/pemasaran/iklan"].filter((h) => aktifDi(h, path));
     pastikan(nyala.join() === href, `${path} hanya menyalakan ${href}`);
   }
-  // P44 (D7 §7.7, §7.8): Daftar Pilihan tepat sesudah Pengaturan CRM dan sebelum Akses Berkas, hanya untuk pengaturan.tulis
   for (const peran of DAFTAR_PERAN) {
     const atur = menuTerlihat(penggunaSintetis(peran, hitungHak(peran))).pengaturan;
     const i = atur.findIndex((l) => l.href === "/pengaturan/daftar-pilihan");
@@ -597,7 +549,6 @@ async function main() {
   );
 
   const barisTautan = (l: { href: string; label: string; kode?: string; hak?: string; ikon?: string }) => [l.href, l.label, l.kode ?? "", l.hak ?? "", l.ikon ?? ""].join("|");
-  /** menuBagian(p) harus berisi grup dan tautan yang sama persis dengan menuTerlihat(p), hanya letak grupnya yang diatur ulang. */
   function periksaBagian(p: PenggunaSesi, nama: string) {
     const lama = menuTerlihat(p);
     const baru = menuBagian(p);
@@ -646,7 +597,6 @@ async function main() {
   const gudangPengguna = menuBagian(gudangDiberiFaktur).bagian.find((b) => b.kunci === "administrasi")?.grup.find((g) => g.judul === "Pengaturan");
   pastikan(gudangPengguna?.tautan.map((l) => l.href).join() === "/pengaturan/pengguna", "GUDANG yang diberi pengguna.kelola: grup Pengaturan hanya berisi Pengguna");
 
-  // Bilah samping: panel terlipat tetap di DOM (hidden), kaki tanpa "PostgreSQL", kredit pembuat satu sumber dengan KakiHalaman.
   const sumberKaki = readFileSync("src/komponen/ui/KakiHalaman.tsx", "utf8");
   pastikan(/hidden=\{!open\}/.test(sumberBilah) && /hidden=\{!buka\}/.test(sumberBilah) && !/\{open && \(/.test(sumberBilah), "panel grup dan bagian yang terlipat memakai atribut hidden, tautannya tetap ada di HTML");
   pastikan((sumberBilah.match(/aria-expanded=/g) ?? []).length === 2 && (sumberBilah.match(/aria-controls=/g) ?? []).length === 2, "tombol grup dan tombol bagian punya aria-expanded dan aria-controls");

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 
 import { db } from "../src/lib/db";
@@ -19,28 +18,13 @@ import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/per
 import { periksaSinkron } from "../src/lib/sinkron";
 import { laporanPiutang } from "../src/lib/laporanRekanan";
 
-/*
- * Uji alur persetujuan maker-checker untuk 6 jenis dokumen yang sudah tersambung:
- * Faktur Penjualan, Faktur Pembelian, Kas Keluar, Penyesuaian Stok, Aset Tetap, Penggajian.
- *
- * Yang diperiksa untuk setiap jenis:
- *   1. dibuat  → DRAFT dan TIDAK ada jurnal (buku besar belum tersentuh)
- *   2. diajukan → MENUNGGU, masih tanpa jurnal
- *   3. pengaju menyetujui sendiri → DITOLAK sistem (pemisahan tugas)
- *   4. pemeriksa menyetujui → DISETUJUI, jurnalnya muncul dan seimbang
- * Plus: penolakan dengan alasan, pengajuan ulang setelah ditolak, dan peran tanpa hak "setujui".
- */
-
 const PENGAJU = "uji-pengaju";
 const PEMERIKSA = "uji-pemeriksa";
-// SDM (Karyawan, Departemen, Penggajian) sekarang dikunci hanya Superadmin/Pemilik (Admin pun tidak
-// punya lagi), jadi Penggajian butuh pengaju berperan SUPERADMIN, beda dari PENGAJU (berperan ADMIN).
 const PENGAJU_SDM = "uji-pengaju-sdm";
 const GUDANG_A = "uji-gudang-a";
 const GUDANG_B = "uji-gudang-b";
 const JPEG_PALSU = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
 
-/** FormData isian + lampiran foto (dipakai Laporan Kerusakan Barang, satu-satunya dokumen di sini yang wajib foto). */
 function denganFoto(isian: Parameters<typeof formulir>[0]): FormData {
   const fd = formulir(isian);
   fd.append("foto", new File([new Uint8Array(JPEG_PALSU)], "bukti-0.bin", { type: "application/octet-stream" }));
@@ -62,10 +46,6 @@ async function jurnalSeimbang(jurnalId: string) {
   return { debit, kredit, seimbang: Math.abs(debit - kredit) < 0.005, jumlahBaris: baris.length };
 }
 
-/**
- * Membuang sisa data uji dari jalannya skrip ini sebelumnya (mis. karena gagal di tengah),
- * supaya skrip selalu bisa dijalankan ulang tanpa bentrok kode unik.
- */
 async function bersihkanSisaUji() {
   const kodeBarang = ["JASA-PST", "BRG-PST"];
   const jurnalUji = await db.jurnal.findMany({
@@ -154,8 +134,6 @@ async function main() {
     create: { namaPengguna: PENGAJU_SDM, nama: "Pengaju SDM Uji", peran: "SUPERADMIN", kataSandiHash: await hashKataSandi("uji-pengaju-sdm-123") },
     update: { peran: "SUPERADMIN", aktif: true },
   });
-  // Dua akun Gudang: menguji Gudang TIDAK boleh menyetujui peminjaman yang diajukan sesama Gudang
-  // (pastikanBolehSetujui di src/lib/persetujuan.ts) - beda dari pemisahan tugas biasa (beda ORANG saja).
   await db.pengguna.upsert({
     where: { namaPengguna: GUDANG_A },
     create: { namaPengguna: GUDANG_A, nama: "Gudang A Uji", peran: "GUDANG", kataSandiHash: await hashKataSandi("uji-gudang-a-123") },
@@ -174,7 +152,6 @@ async function main() {
   const barang = await db.barang.create({ data: { kode: "BRG-PST", nama: "Barang Uji Persetujuan", jenis: "BARANG", hargaJual: 50_000, hargaBeli: 20_000 } });
   const karyawan = await db.karyawan.create({ data: { kode: "KRY-PST", nama: "Karyawan Uji Persetujuan", gajiPokok: 3_000_000, tunjangan: 500_000 } });
 
-  // ---------------------------------------------------------------- Faktur Penjualan
   console.log("\n=== 1. Faktur Penjualan ===");
   await sebagai(PENGAJU, () =>
     jalankan("buat pesanan penjualan", () => buatPesanan(formulir({ pelangganId: pelanggan.id, baris: [{ barangId: jasa.id, jumlah: 2, harga: 1_000_000 }] }))),
@@ -190,8 +167,6 @@ async function main() {
   pastikan(s.jurnalId === null, "faktur DRAFT belum punya jurnal (buku besar belum tersentuh)");
   pastikan(faktur.diajukanOlehId === null, "faktur DRAFT belum punya pengaju");
 
-  // Laporan yang membaca tabel dokumen (bukan Jurnal) harus MENGECUALIKAN faktur yang belum disetujui,
-  // kalau tidak piutang dokumen akan berbeda dari saldo buku besar selama dokumen menunggu.
   const sinkronDraf = await periksaSinkron(db);
   pastikan(sinkronDraf.piutang.sinkron, `pemeriksaan sinkron tetap cocok walau ada faktur DRAFT (BB ${sinkronDraf.piutang.bukuBesar} vs dokumen ${sinkronDraf.piutang.dokumen})`);
   const piutangDraf = await laporanPiutang(db, new Date());
@@ -240,7 +215,6 @@ async function main() {
     `log aktivitas faktur mencatat AJUKAN lalu SETUJUI (${logFaktur.map((l) => l.aksi).join(",")})`,
   );
 
-  // ---------------------------------------------------------------- Faktur Pembelian + penolakan
   console.log("\n=== 2. Faktur Pembelian (termasuk penolakan & pengajuan ulang) ===");
   await sebagai(PENGAJU, () =>
     jalankan("buat pesanan pembelian", () => buatPesananPembelian(formulir({ pemasokId: pemasok.id, baris: [{ barangId: barang.id, jumlah: 10, harga: 20_000 }] }))),
@@ -277,7 +251,6 @@ async function main() {
   const jBeli = await jurnalSeimbang(s.jurnalId!);
   pastikan(jBeli.seimbang, `jurnal faktur pembelian seimbang (${jBeli.debit} = ${jBeli.kredit})`);
 
-  // ---------------------------------------------------------------- Kas Keluar
   console.log("\n=== 3. Kas Keluar ===");
   await sebagai(PENGAJU, () =>
     jalankan("buat kas keluar (draf)", () =>
@@ -295,7 +268,6 @@ async function main() {
   );
   await sebagai(PEMERIKSA, () => jalankan("setujui kas keluar", () => setujuiDokumen("dokumenKas", dokKas.id)));
 
-  // T2 no. 10: pembuat draf tidak boleh menyetujui walau yang mengajukan pengguna lain
   await sebagai(PEMERIKSA, () =>
     jalankan("pemeriksa membuat draf kas keluar", () =>
       buatKasKeluar(formulir({ akunKasId: akunKas.id, akunLawanId: akunBebanLain.id, jumlah: 125_000, keterangan: "Uji pembuat draf" })),
@@ -316,7 +288,6 @@ async function main() {
   const jurnalKk = await db.jurnal.findUniqueOrThrow({ where: { id: dokKasSetelah.jurnalId! } });
   pastikan(jurnalKk.sumber === "KAS_KELUAR", `jurnal kas keluar bersumber KAS_KELUAR (${jurnalKk.sumber})`);
 
-  // ---------------------------------------------------------------- Penyesuaian Stok
   console.log("\n=== 4. Penyesuaian Stok (stok fisik juga menunggu persetujuan) ===");
   await sebagai(PENGAJU, () =>
     jalankan("buat penyesuaian stok (draf)", () =>
@@ -339,7 +310,6 @@ async function main() {
   const jPs = await jurnalSeimbang(penyesuaianSetelah.jurnalId!);
   pastikan(jPs.seimbang && jPs.debit === 500_000, `jurnal penyesuaian seimbang 25 × 20.000 = 500.000 (${jPs.debit})`);
 
-  // ---------------------------------------------------------------- Laporan Kerusakan Barang
   console.log("\n=== 4b. Laporan Kerusakan Barang (stok fisik juga menunggu persetujuan, TANPA jurnal) ===");
   await sebagai(PENGAJU, () =>
     jalankan("lapor barang rusak (draf)", () =>
@@ -361,7 +331,6 @@ async function main() {
   const kerusakanSetelah = await db.laporanKerusakanBarang.findUniqueOrThrow({ where: { id: kerusakan.id } });
   pastikan(kerusakanSetelah.statusPersetujuan === "DISETUJUI", "laporan kerusakan disetujui");
 
-  // ---------------------------------------------------------------- Peminjaman Barang: Gudang tidak boleh menyetujui sesama Gudang
   console.log("\n=== 4c. Peminjaman Barang (Gudang mengajukan -> sesama Gudang DITOLAK, hanya Pemilik/Superadmin boleh) ===");
   await sebagai(GUDANG_A, () =>
     jalankan("Gudang A ajukan pinjam (draf)", () =>
@@ -387,7 +356,6 @@ async function main() {
   const peminjamanSetelah = await db.peminjamanBarang.findUniqueOrThrow({ where: { id: peminjaman.id } });
   pastikan(peminjamanSetelah.statusPersetujuan === "DISETUJUI", "peminjaman disetujui Pemilik");
 
-  // ---------------------------------------------------------------- Aset Tetap
   console.log("\n=== 5. Aset Tetap (perolehan) ===");
   await sebagai(PENGAJU, () =>
     jalankan("buat aset tetap (draf)", () =>
@@ -416,11 +384,7 @@ async function main() {
   const jAt = await jurnalSeimbang(asetSetelah.jurnalPerolehanId!);
   pastikan(jAt.seimbang && jAt.debit === 6_000_000, `jurnal perolehan aset seimbang 6.000.000 (${jAt.debit})`);
 
-  // ---------------------------------------------------------------- Penggajian
   console.log("\n=== 6. Penggajian ===");
-  // Bulan berikutnya, bukan bulan berjalan: seed.ts juga memproses gaji "bulan berjalan"
-  // (periode saat ini), jadi memakai periode yang sama di sini akan selalu bentrok
-  // ("Penggajian periode ... sudah diproses") setiap kali uji dijalankan setelah seed.
   const bulanUji = new Date(mulaiUji.getFullYear(), mulaiUji.getMonth() + 1, 1);
   const periode = `${bulanUji.getFullYear()}-${String(bulanUji.getMonth() + 1).padStart(2, "0")}`;
   await sebagai(PENGAJU_SDM, () =>
@@ -452,7 +416,6 @@ async function main() {
   const jGaji = await jurnalSeimbang(gajiSetelah.jurnalId!);
   pastikan(jGaji.seimbang && jGaji.debit === 3_500_000, `jurnal penggajian seimbang (beban 3.500.000 = potongan + kas) (${jGaji.debit})`);
 
-  // ---------------------------------------------------------------- Semua jurnal uji seimbang
   console.log("\n=== 7. Seluruh jurnal yang dibuat uji ini seimbang ===");
   const jurnalUji = await db.jurnal.findMany({ where: { tanggal: { gte: mulaiUji } }, include: { baris: true } });
   const totalDebit = jurnalUji.reduce((s, j) => s + j.baris.reduce((x, b) => x + Number(b.debit), 0), 0);
@@ -460,7 +423,6 @@ async function main() {
   pastikan(Math.abs(totalDebit - totalKredit) < 0.005, `total debit = total kredit atas ${jurnalUji.length} jurnal (${totalDebit} = ${totalKredit})`);
   pastikan(jurnalUji.every((j) => j.statusPersetujuan === "DISETUJUI"), "setiap baris Jurnal berstatus DISETUJUI (ada di buku besar = sudah disetujui)");
 
-  // ---------------------------------------------------------------- Bersih-bersih
   console.log("\n=== Bersih-bersih ===");
   await db.barisPenggajian.deleteMany({ where: { penggajianId: gaji.id } });
   await db.penggajian.deleteMany({ where: { id: gaji.id } });

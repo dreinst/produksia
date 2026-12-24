@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { D } from "../src/lib/uang";
@@ -15,17 +14,7 @@ import { ubahBarisAnggaran } from "../src/lib/aksi/anggaranProyek";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { AWALAN, HARGA_RAHASIA, JENIS_UJI, KUNCI_CONTOH, bersihkanAcuanUji, formRancangan, formTabel, isiAcuanUji, isiContohUji } from "./data-uji-acuan";
 
-/*
- * Rancangan berbentuk tabel RAB:
- *  1. Hitungan murni: Management Fee, PPN, huruf bagian, qty x freq, usulan qty.
- *  2. Membuat dari RAB contoh dan dari tabel kosong, dan yang boleh diterima Admin.
- *  3. Menyimpan: tambah, gandakan, pindah, hapus; kiriman harga dari Admin diabaikan di tiap status.
- *  4. Dua pengguna menyimpan atau menyetujui bersamaan.
- *  5. Potret, penerapan, pembatalan, revisi. Fee dan PPN tidak menjadi baris biaya dan nilai kontrak tidak berubah.
- *  6. Catatan anggaran tanpa harga untuk peran tanpa grade-event.kelola.
- */
 async function main() {
-  // 1. hitungan murni
   const k1 = hitungKaki(1_000_000, 10, 11);
   pastikan(k1.fee === 100_000 && k1.subTotal === 1_100_000 && k1.ppn === 121_000 && k1.grandTotal === 1_221_000, "Fee 10% dan PPN 11% dari Rp 1.000.000 menjadi Rp 1.221.000");
   let beda = 0;
@@ -46,7 +35,6 @@ async function main() {
     await isiContohUji();
     const terbaru = () => db.rancanganEvent.findFirstOrThrow({ where: { jenis: JENIS_UJI }, orderBy: { dibuatPada: "desc" } });
 
-    // 2. membuat
     await sebagai("gudang", () => harusDitolak("Gudang tidak bisa membuat rancangan", () => buatRancangan(formTabel(KUNCI_CONTOH)), ""));
     await sebagai("admin", () => harusDitolak("RAB contoh yang tidak ada ditolak", () => buatRancangan(formTabel("tidak-ada")), "Pilih RAB contoh"));
     await sebagai("admin", () => jalankan("Admin mulai dari tabel kosong", () => buatRancangan(formTabel(""))));
@@ -71,7 +59,6 @@ async function main() {
     const saran = JSON.stringify(await saranBarang(db, JENIS_UJI));
     pastikan(saran.includes("Marshal rute uji") && !HARGA_RAHASIA.some((a) => saran.includes(a)), "Saran nama barang tidak memuat harga");
 
-    // 3. menyimpan
     const kirim = async (ubah: (b: KirimanTabelRancangan["barang"], k: KirimanTabelRancangan) => KirimanTabelRancangan["barang"] = (x) => x, lain: Partial<KirimanTabelRancangan> = {}): Promise<KirimanTabelRancangan> => {
       const x = await ambil();
       const k: KirimanTabelRancangan = {
@@ -107,7 +94,6 @@ async function main() {
     await tolak("Fee di atas 100% ditolak", "Management Fee", (x) => x, { feePersen: 101 }, "owner");
     await sebagai("gudang", async () => harusDitolak("Gudang tidak bisa menyimpan", async () => simpanTabelRancangan(id, await kirim()), ""));
 
-    // 4. bersamaan
     const kembar = await kirim();
     const hasil = await sebagai("admin", () => Promise.allSettled(Array.from({ length: 10 }, (_, i) => simpanTabelRancangan(id, { ...kembar, nama: `${AWALAN} Tabel ${i}` }))));
     const usang = hasil.filter((h) => h.status === "rejected" && /sudah diubah pengguna lain/.test(String(h.reason?.message))).length;
@@ -127,7 +113,6 @@ async function main() {
       await sebagai("owner", () => jalankan("Pemilik menyetujui", () => setujuiRancangan(id, r.versi, dilihat.totalHarga.toNumber())));
     }
 
-    // 5. potret, penerapan, pembatalan, revisi
     const potret = await db.persetujuanRancangan.findFirstOrThrow({ where: { rancanganId: id }, orderBy: { versi: "desc" } });
     const butir = potret.butir as unknown as ButirPotret[];
     const total = butir.reduce((t, x) => t.plus(D(x.hargaSatuan).times(x.qty!).times(x.freq!)), D(0));
@@ -157,14 +142,12 @@ async function main() {
     await simpan("admin", "Admin menyimpan sesudah dikembalikan", (x) => x, { feePersen: 0, ppnPersen: 0, gradeKode: "" });
     r = await ambil();
     pastikan(Number(r.feePersen) === 10 && Number(r.ppnPersen) === 11 && r.gradeKode === "A" && barisTabel(r.butir).find((x) => x.kunci === "tambahan-baru")!.netIsi === 626262, "Fee, PPN, grade, dan NET isian Pemilik tetap sesudah Admin menyimpan");
-    // aplikasi yang dimundurkan ke bentuk lama menyimpan `jumlah` saja; hitungan tetap memakai jumlah itu
     const mundur = barisTabel(barisTabel(r.butir).map((x, i) => (i ? x : { ...x, jumlah: 7 })))[0];
     pastikan(mundur.qty === 7 && mundur.freq === 1 && mundur.jumlah === 7, "Jumlah yang diganti aplikasi lama tetap terbaca");
     await sebagai("admin", () => jalankan("Rancangan bentuk lama tetap bisa dibuat dan disimpan", () => buatRancangan(formRancangan())));
     const lama = await terbaru();
     pastikan(lama.tabel === null && (lama.butir as unknown[]).length > 0, "Bentuk lama tidak punya kolom tabel");
     await sebagai("admin", async () => harusDitolak("Simpan tabel ditolak untuk bentuk lama", async () => simpanTabelRancangan(lama.id, { ...(await kirim()), versi: lama.versi }), "bukan berbentuk tabel"));
-    // id acak (cuid) dan waktu tidak ikut diperiksa: "rp" atau deretan angka bisa muncul di sana secara kebetulan
     const kabar = JSON.stringify([
       (await db.logAktivitas.findMany({ where: { nomor: { startsWith: AWALAN }, modul: "acuan-event" } })).map((x) => [x.penggunaNama, x.aksi, x.jenis, x.nomor, x.keterangan, x.meta]),
       (await db.notifikasi.findMany({ where: { judul: { contains: AWALAN } } })).map((n) => [n.judul, n.isi]),
@@ -172,7 +155,6 @@ async function main() {
     const temuan = [...(kabar.match(/.{0,30}(margin|grade|\bNET\b|Rp).{0,20}/gi) ?? []), ...HARGA_RAHASIA.filter((h) => kabar.includes(h))];
     pastikan(kabar.length > 500 && temuan.length === 0, `Log dan notifikasi tidak memuat harga, NET, grade, atau margin${temuan.length ? `: ${temuan.join(" | ")}` : ""}`);
 
-    // 6. catatan anggaran
     const penuh = "Ukuran: 3*3 M | Volume 1.500 Unit, jual satuan Rp 9.100.000, NET satuan Rp 7.600.000";
     pastikan(catatanTanpaHarga(penuh) === "Ukuran: 3*3 M | Volume 1.500 Unit", "Harga jual dan NET dibuang dari catatan impor");
     for (const c of ["NET satuan Rp 5.000", "nilai 100.000.000 dikurangi laba", "harga satuan 85000", "modal 85rb", "=(3*4*250)+1000"]) pastikan(catatanTanpaHarga(c) === null, `Catatan "${c}" tidak dikirim`);

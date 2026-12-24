@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil fungsi laporan di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { writeFileSync } from "node:fs";
 import { db } from "../src/lib/db";
@@ -10,23 +9,12 @@ import { hitungLabaRugi, hitungLabaRugiBulanan, hitungNeraca, saldoAkunPeriode, 
 import { labaRugiKas, labaRugiKasBulanan } from "../src/lib/basisKas";
 import { dataLaporanKeuanganProyek } from "../src/lib/pdf/laporanKeuanganProyek";
 
-/*
- * Potret angka semua laporan proyek dan neraca ke satu berkas JSON, untuk dibandingkan sebelum dan sesudah migrasi
- * dimensi proyek per baris jurnal (tahap 3). Hanya memanggil fungsi laporan yang tanda tangannya sama di kedua versi
- * kode, jadi skrip yang sama dijalankan di kode lama (membaca Jurnal.proyekId) dan kode baru (membaca
- * BarisJurnal.proyekId), lalu kedua berkas dibandingkan dengan diff.
- *
- * Pakai: npx tsx skrip/banding-laporan-proyek.ts <berkas-keluaran.json>
- * Hanya membaca basis data dari DATABASE_URL.
- */
-
 const keluaran = process.argv[2];
 if (!keluaran) {
   console.error("Pakai: npx tsx skrip/banding-laporan-proyek.ts <berkas-keluaran.json>");
   process.exit(1);
 }
 
-/** Desimal jadi teks dua angka, tanggal jadi ISO, kunci objek diurutkan, supaya diff stabil. */
 function rapikan(x: unknown): unknown {
   if (x === null || x === undefined) return x ?? null;
   if (x instanceof Date) return x.toISOString();
@@ -37,7 +25,6 @@ function rapikan(x: unknown): unknown {
   if (x instanceof Set) return [...x].map(rapikan);
   if (Array.isArray(x)) {
     const isi = x.map(rapikan);
-    // daftar dokumen/jurnal diurutkan menurut nomor supaya perbedaan urutan kueri tidak terbaca sebagai perbedaan angka
     const bernomor = isi.every((e) => e && typeof e === "object" && !Array.isArray(e) && typeof (e as Record<string, unknown>).nomor === "string");
     return bernomor && isi.length > 1 ? [...isi].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : isi;
   }

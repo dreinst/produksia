@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi, halaman, dan rute di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import Link from "next/link";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -35,22 +34,11 @@ import HalamanUbahDataInduk from "../src/app/(aplikasi)/data-induk/[entitas]/[id
 import { GET as cetakDokumen } from "../src/app/cetak/[jenis]/[id]/route";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * Uji regresi pembatasan akses perusahaan (temuan tinjau T1 no. 1). Pengguna sungguhan "ujiap-bonanova" hanya punya
- * AksesPerusahaan bonanova. Ia tidak boleh membaca dokumen DPRO (perusahaan utama) lewat halaman detail, rute cetak,
- * atau pencarian, dan tidak boleh mengubahnya lewat aksi (setujui, tolak, hapus, konversi, ubah status, dokumen turunan,
- * ubah data induk). Penolakan harus tampil sama dengan data yang tidak ada: notFound di halaman, 404 di rute, dan pesan
- * "tidak ditemukan" di aksi. Untuk dokumen Bonanova semuanya tetap bisa. Sebagai kontrol, pengguna skrip (akses semua)
- * tetap bisa membuka dokumen DPRO yang sama, jadi penolakan di atas memang karena akses, bukan karena data rusak.
- * Data uji berawalan UJIAP dibuat langsung di basis data, lalu dihapus di awal dan akhir.
- */
-
 const AWALAN = "UJIAP";
 const NAMA_PENGGUNA = "ujiap-bonanova";
 
 type Halaman = (props: { params: Promise<Record<string, string>>; searchParams: Promise<Record<string, string>> }) => Promise<unknown>;
 
-/** Halaman harus memanggil notFound() (digest NEXT_HTTP_ERROR_FALLBACK;404). */
 async function harus404(label: string, fn: () => Promise<unknown>) {
   try {
     await fn();
@@ -63,7 +51,6 @@ async function harus404(label: string, fn: () => Promise<unknown>) {
   process.exit(1);
 }
 
-/** Halaman harus tampil tanpa notFound, redirect, atau galat lain. */
 async function harusTampil(label: string, fn: () => Promise<unknown>) {
   try {
     await fn();
@@ -77,7 +64,6 @@ async function harusTampil(label: string, fn: () => Promise<unknown>) {
 
 const buka = (Halaman: Halaman, params: Record<string, string>) => () => Halaman({ params: Promise.resolve(params), searchParams: Promise.resolve({}) });
 
-/** Teks dan tautan halaman /cari: komponen server dijalankan rekursif; Link dan FormulirAksi (klien) hanya dibaca anaknya. */
 async function cari(q: string): Promise<{ teks: string; href: string[] }> {
   const teks: string[] = [];
   const href: string[] = [];
@@ -100,7 +86,6 @@ async function cari(q: string): Promise<{ teks: string; href: string[] }> {
   return { teks: teks.join(" "), href };
 }
 
-/** Semua teks di pohon elemen hasil halaman, termasuk props komponen klien, tanpa menjalankan komponen anak. */
 function teksPohon(node: unknown, lihat = new Set<unknown>()): string {
   if (node === null || node === undefined || typeof node === "function" || typeof node === "symbol") return "";
   if (typeof node !== "object") return String(node);
@@ -131,7 +116,6 @@ async function main() {
   await bersihkan();
   const sebelumnya = { UJI_PERUSAHAAN: process.env.UJI_PERUSAHAAN };
   try {
-    // ---------- data ----------
     const pengguna = await db.pengguna.create({
       data: {
         namaPengguna: NAMA_PENGGUNA,
@@ -149,7 +133,6 @@ async function main() {
       db.akun.findFirstOrThrow({ where: { kode: "1-1100" }, select: { id: true } }),
       db.akun.findFirstOrThrow({ where: { kode: "4-1100" }, select: { id: true } }),
     ]);
-    // dokumen DPRO dari seed (semua data seed milik utama)
     const [fakturDpro, pesananDpro, penawaranDpro, proyekDpro] = await Promise.all([
       db.fakturPenjualan.findFirstOrThrow({ where: { perusahaanId: "utama" }, select: { id: true, nomor: true } }),
       db.pesananPenjualan.findFirstOrThrow({ where: { perusahaanId: "utama" }, select: { id: true, nomor: true } }),
@@ -167,12 +150,10 @@ async function main() {
     const berkasBaru = (perusahaanId: string) =>
       db.berkas.create({ data: { namaBerkas: `${AWALAN}-${perusahaanId}.pdf`, tipeMime: "application/pdf", ukuran: 10, sha256: "0".repeat(64), diunggahOlehNama: "Skrip Uji", perusahaanId }, select: { id: true } });
     const [berkasDpro, berkasBonanova] = [await berkasBaru("utama"), await berkasBaru("bonanova")];
-    // jurnal DPRO di akun kas/bank bersama (dari seed), untuk uji penyamaran rekonsiliasi
     const barisKasDpro = await db.barisJurnal.findFirstOrThrow({ where: { akun: { kasBank: true, perusahaanId: null }, jurnal: { perusahaanId: "utama" } }, select: { akunId: true, jurnal: { select: { nomor: true, tanggal: true } } }, orderBy: { jurnal: { tanggal: "desc" } } });
     const tanggalKasDpro = barisKasDpro.jurnal.tanggal.toISOString().slice(0, 10);
     const proyekBonanova = await db.proyek.create({ data: { kode: `${AWALAN}-PRJ-BNV`, nama: "Proyek Uji Bonanova", perusahaanId: "bonanova" }, select: { id: true, kode: true, nama: true } });
 
-    // ---------- helper pusat ----------
     pastikan(await bolehAksesPerusahaan("bonanova", { id: pengguna.id }), "helper: bonanova boleh");
     pastikan(!(await bolehAksesPerusahaan("utama", { id: pengguna.id })), "helper: utama ditolak");
     pastikan(await bolehAksesPerusahaan(null, { id: pengguna.id }), "helper: data bersama (tanpa pemilik) boleh");
@@ -182,7 +163,6 @@ async function main() {
 
     process.env.UJI_PERUSAHAAN = "bonanova";
 
-    // ---------- membaca lewat URL ----------
     await sebagai(NAMA_PENGGUNA, async () => {
       await harus404("detail faktur DPRO", buka(HalamanDetailFaktur as unknown as Halaman, { id: fakturDpro.id }));
       await harus404("detail pesanan DPRO", buka(HalamanDetailPesanan as unknown as Halaman, { id: pesananDpro.id }));
@@ -204,7 +184,6 @@ async function main() {
       pastikan(unduh.status === 404, `unduh berkas DPRO lewat API: 404 (${unduh.status})`);
       await harus404("halaman pengguna berakses semua (owner)", buka(HalamanUbahPengguna as unknown as Halaman, { id: owner.id }));
 
-      // ---------- kebocoran tahap 2 (keputusan user no. 5, temuan tinjau T2 no. 2, 7, 11) ----------
       pastikan((await daftarPerusahaanTerakses()).map((x) => x.id).join() === "bonanova", "pilihan perusahaan halaman baru hanya Bonanova");
       const rekon = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: tanggalKasDpro, sampai: tanggalKasDpro }) }));
       pastikan(rekon.includes("Jurnal perusahaan lain") && !rekon.includes(barisKasDpro.jurnal.nomor), `rekonsiliasi akun bersama: jurnal DPRO ${barisKasDpro.jurnal.nomor} disamarkan`);
@@ -216,7 +195,6 @@ async function main() {
     pastikan(rekonSemua.includes(barisKasDpro.jurnal.nomor), "kontrol: skrip (akses semua) melihat nomor jurnal DPRO di rekonsiliasi");
     const tutupSemua = teksPohon(await HalamanTutupBuku({ searchParams: Promise.resolve({ tahun: tanggalKasDpro.slice(0, 4) }) }));
     pastikan(tutupSemua.includes("D'Production Event Organizer"), "kontrol: skrip (akses semua) melihat DPRO di tutup buku");
-    // notifikasi disaring per akses penerima
     await kirimNotifikasi(db, { penggunaIds: [pengguna.id, owner.id], judul: `${AWALAN} notif DPRO`, jenis: "PERSETUJUAN", perusahaanId: "utama" });
     await kirimNotifikasi(db, { penggunaIds: [pengguna.id, owner.id], judul: `${AWALAN} notif Bonanova`, jenis: "PERSETUJUAN", perusahaanId: "bonanova" });
     const notif = await db.notifikasi.findMany({ where: { judul: { startsWith: AWALAN } }, select: { penggunaId: true, judul: true } });
@@ -228,7 +206,6 @@ async function main() {
     pastikan((await statusCetak("faktur", fakturDpro.id)) !== 404, "kontrol: skrip (akses semua) mencetak faktur DPRO");
     process.env.UJI_PERUSAHAAN = "bonanova";
 
-    // ---------- pencarian ----------
     await sebagai(NAMA_PENGGUNA, async () => {
       pastikan(!(await cari(fakturDpro.nomor)).href.includes(`/penjualan/faktur/${fakturDpro.id}`), `cari: faktur DPRO ${fakturDpro.nomor} tidak tampil`);
       pastikan(!(await cari(penawaranDpro.nomor)).href.includes(`/penjualan/penawaran/${penawaranDpro.id}`), `cari: penawaran DPRO ${penawaranDpro.nomor} tidak tampil`);
@@ -243,7 +220,6 @@ async function main() {
     pastikan((await cari("Production Event")).teks.includes("D'Production Event Organizer"), "kontrol: skrip (akses semua) mendapat DPRO di kelompok Perusahaan");
     process.env.UJI_PERUSAHAAN = "bonanova";
 
-    // ---------- menulis lewat aksi ----------
     await sebagai(NAMA_PENGGUNA, async () => {
       await harusDitolak("setujui kas DPRO", () => setujuiDokumen("dokumenKas", kasDpro.id), "tidak ditemukan");
       await harusDitolak("tolak kas DPRO", () => tolakDokumen("dokumenKas", kasDpro.id, "uji akses"), "tidak ditemukan");
@@ -272,7 +248,6 @@ async function main() {
         "tidak ditemukan",
       );
     });
-    // tidak ada yang berubah di data DPRO
     const [kasDproSesudah, penawaranDproSesudah, fakturDproAda, proyekDproSesudah] = await Promise.all([
       db.dokumenKas.findUniqueOrThrow({ where: { id: kasDpro.id }, select: { statusPersetujuan: true } }),
       db.penawaranPenjualan.findUnique({ where: { id: penawaranDpro.id }, select: { status: true, statusKomersial: true } }),
@@ -286,7 +261,6 @@ async function main() {
     const perusahaanDpro = await db.perusahaan.findUniqueOrThrow({ where: { id: "utama" }, select: { nama: true } });
     pastikan(perusahaanDpro.nama === "D'Production Event Organizer", "identitas DPRO tidak berubah");
 
-    // dokumen Bonanova tetap bisa diubah pengguna yang sama
     await sebagai(NAMA_PENGGUNA, async () => {
       await jalankan("tolak kas Bonanova", () => tolakDokumen("dokumenKas", kasBonanova.id, "uji akses"));
       await jalankan("ubah status penawaran Bonanova", () => ubahStatusPenawaran(penawaranBonanova.id, formulir({ statusKomersial: "TERKIRIM" })));

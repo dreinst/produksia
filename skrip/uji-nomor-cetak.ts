@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import type { Prisma } from "../src/prisma-klien/client";
@@ -11,15 +10,6 @@ import { simpanFormatNomor, hapusFormatNomor } from "../src/lib/aksi/dokumenPenj
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * P25: nomor cetak dokumen penjualan (D2 §9.2 uji-nomor-cetak): tanpa format, simpan format dan validasinya, nomor
- * terakhir, deret bersama penawaran dan faktur, faktur lewat persetujuan, nomor manual dan lompat bentrok, alokasi
- * serentak, reset bulanan dan tidak pernah, format nonaktif, kuitansi, per perusahaan, pencarian nomor cetak, dan
- * pembersihan FormatNomor serta PenghitungNomor uji. Perbaikan tinjauan P25 R2: simpan format memakai kunci penasihat
- * per (perusahaan, kunci deret), jadi tidak menunggu sisipan dokumen perusahaan (FOR KEY SHARE) dan dua simpan serentak
- * berkunci deret sama tetap berurutan.
- */
 
 const K = "UJINC";
 const DERET = "surat-uji";
@@ -45,7 +35,6 @@ async function denganEnv<T>(isian: Record<string, string | undefined>, fn: () =>
 }
 const sebagaiPeran = <T>(peran: string, fn: () => Promise<T>) => denganEnv({ UJI_PERAN: peran, UJI_PENGGUNA: undefined }, fn);
 
-/** Menjalankan `selagi` sementara transaksi lain memegang kunci dari `pegang`; transaksi itu commit sesudahnya. */
 async function selagiTerkunci<T>(pegang: (tx: Prisma.TransactionClient) => Promise<unknown>, selagi: (pid: number) => Promise<T>): Promise<T> {
   let lepas!: () => void;
   let siap!: (pid: number) => void;
@@ -69,7 +58,6 @@ async function selagiTerkunci<T>(pegang: (tx: Prisma.TransactionClient) => Promi
   }
 }
 
-/** Menunggu sampai n sesi terhalang penahan, langsung atau berantai. */
 async function tungguAntre(pidPenahan: number, n: number) {
   for (let t = 0; t < 400; t++) {
     const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`
@@ -85,7 +73,6 @@ async function tungguAntre(pidPenahan: number, n: number) {
   throw new Error(`antrean kunci tidak mencapai ${n}`);
 }
 
-/** revalidatePath di luar HTTP gagal sesudah transaksi selesai, jadi dianggap sukses (pola uji-baris-ganda). */
 const hasilAksi = (k: Promise<unknown>) =>
   k.then(
     () => "ok",
@@ -130,7 +117,6 @@ async function main() {
   const mulaiUji = new Date();
   const sinkronAwal = await periksaSinkron(db);
   const jurnalAwal = await db.jurnal.count();
-  // format milik pengguna untuk utama disimpan lalu dipulihkan persis
   const formatAwal = await db.formatNomor.findMany({ where: { perusahaanId: "utama", jenis: { in: [...JENIS_UJI] } } });
   const penghitungAwal = await db.penghitungNomor.findMany({ where: { perusahaanId: "utama" } });
   try {
@@ -194,13 +180,11 @@ async function uji(mulaiUji: Date) {
   await harusDitolak("perusahaan tidak ada", () => simpanFormatNomor(formulir({ perusahaanId: "tidak-ada", jenis: "penawaran", pola: POLA_P })), "Perusahaan tidak ditemukan");
 
   console.log("=== 2b. Kunci simpan format (tinjauan P25 R2) ===");
-  // sisipan dokumen perusahaan yang sedang berjalan memegang FOR KEY SHARE pada Perusahaan; simpan format tidak menunggunya
   const hasilKeyShare = await selagiTerkunci(
     (tx) => tx.$queryRaw`SELECT 1 FROM "Perusahaan" WHERE "id" = 'utama' FOR KEY SHARE`,
     () => Promise.race([hasilAksi(fmt({ jenis: "penawaran", pola: POLA_P })), new Promise<string>((r) => setTimeout(() => r("menunggu"), 5000))]),
   );
   pastikan(hasilKeyShare === "ok", `simpan format selesai selagi Perusahaan dipegang FOR KEY SHARE (${hasilKeyShare})`);
-  // dua simpan serentak berkunci deret sama dengan reset berbeda: berurutan, jadi yang kedua ditolak aturan deret bersama
   const deretR2 = `${DERET}-r2`;
   const [hBulanan, hTahunan] = await selagiTerkunci(
     (tx) => tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('format-nomor'), hashtext(${"utama/" + deretR2}))`,
@@ -242,7 +226,6 @@ async function uji(mulaiUji: Date) {
   await sebagai(PENGAJU, () => jalankan("ajukan FJ2", () => ajukanDokumen("faktur", fj2.id)));
   await sebagai(PEMERIKSA, () => jalankan("setujui FJ2", () => setujuiDokumen("faktur", fj2.id)));
   aturPersetujuan(false);
-  // notifikasi persetujuan faktur uji dibuang supaya suite lain tidak terpengaruh
   await db.notifikasi.deleteMany({ where: { OR: [{ judul: { contains: fj2.nomor } }, { judul: { contains: fj3.nomor } }] } });
   pastikan((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fj2.id } })).nomorCetak === pola(POLA_F, 73), `faktur disetujui mendapat ${pola(POLA_F, 73)}; draf yang dihapus tidak memakan nomor`);
 

@@ -1,7 +1,3 @@
-/*
- * Kalimat umum yang harus dijawab wajar. Kunci grup = maksud yang benar (boleh beberapa, dipisah koma).
- * Kumpulan pertama dipakai menyetel. Kumpulan kedua ditulis sebelum hasilnya dilihat, untuk mengukur kalimat baru.
- */
 const SETEL: Record<string, string> = {
   kemampuan: "kamu bisa apa saja?|kamu bisa apa aja|bisa apa aja sih kamu|bantuin dong|help|tolong bantu aku|fitur apa aja|fiturnya apa aja|menu apa aja yang ada|apa yang bisa kamu bantu|leo bisa ngapain|aku boleh tanya apa aja|bs bantu ap aja|mau nanya dong|butuh bantuan nih",
   produksia: "ini apa|ini aplikasi apa|produksia itu apa|aplikasi ini buat apa",
@@ -30,7 +26,6 @@ const KEDUA: Record<string, string> = {
   data: "bulan ini untung berapa|klien terbesar kita siapa|sisa stok kabel tray berapa|berapa uang di bca|target tahun ini udah tercapai belum|penawaran yang keluar bulan ini berapa",
   luar: "lagu yang enak apa|terjemahin ke bahasa inggris|makan siang apa ya|12 x 7", panduan: "hai leo mau bikin surat jalan|oke sekarang cara cetak kwitansi",
 };
-/** Ditulis sesudah dua kumpulan di atas lolos, termasuk kalimat kerja yang mirip obrolan. */
 const KETIGA: Record<string, string> = {
   kemampuan: "leo ngapain aja sih|bisa bantu apa?|kamu kerjanya apa|gimana cara pakai leo", sapaan: "woy|malem leo", "terima-kasih": "makasi bnyk", oke: "sipp", maaf: "gajadi|batal",
   bingung: "hah?|apaan sih|kurang ngerti nih bahasanya", ulangi: "tolong diulang", lanjut: "terus abis itu gimana", "keluhan-galat": "errornya kenapa ya|tombolnya ga bisa dipencet",

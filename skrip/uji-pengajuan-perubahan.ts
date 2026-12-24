@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { hashKataSandi } from "../src/lib/kataSandi";
@@ -9,18 +8,6 @@ import { bukaKembaliTahun, tutupTahun } from "../src/lib/aksi/tutupBuku";
 import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/persetujuan";
 import { hitungHak, HAK_TERTINGGI_SAJA } from "../src/lib/hakAkses";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
-
-/*
- * Pengajuan ke Pemilik (keputusan pemilik sesudah panduan Admin): Harga Minimum barang dan tutup/buka kembali tahun
- * buku oleh selain Pemilik/Superadmin menjadi pengajuan yang baru berlaku setelah Pemilik menyetujui.
- *  1. Admin mengubah Harga Minimum: kolom lain tersimpan, Harga Minimum tetap, pengajuan MENUNGGU + log + notifikasi.
- *  2. Pengajuan ganda ditolak (berurutan dan serentak); simpan ulang tanpa mengubah Harga Minimum tetap boleh.
- *  3. Admin dan Kasir tidak bisa menyetujui; Pemilik menyetujui dan nilainya berlaku.
- *  4. Pemilik mengubah langsung (berjejak di log); pengajuan yang nilai lamanya sudah berubah ditolak saat disetujui.
- *  5. Barang baru dari Admin dengan Harga Minimum: tersimpan 0, Harga Minimum diajukan.
- *  6. Tutup dan buka kembali tahun buku dari Admin lewat pengajuan; ditolak tetap, disetujui berlaku.
- * Data uji berawalan UJAJU dan dihapus di awal dan akhir.
- */
 
 const K = "UJAJU";
 const ADMIN = "uji-aju-admin";
@@ -51,7 +38,6 @@ async function main() {
   pastikan(!hitungHak("ADMIN").includes("perubahan-owner.setujui") && hitungHak("ADMIN").includes("perubahan-owner.lihat"), "Admin bawaan bisa melihat pengajuan tapi tidak menyetujui");
   pastikan(hitungHak("PEMILIK").includes("perubahan-owner.setujui") && hitungHak("SUPERADMIN").includes("perubahan-owner.setujui"), "Pemilik dan Superadmin bisa menyetujui");
 
-  // tahun uji: tahun lampau yang belum ditutup dan tanpa pengajuan menunggu
   const ditutup = new Set((await db.tutupBuku.findMany({ select: { tahun: true } })).map((t) => t.tahun));
   const sibuk = new Set((await db.pengajuanPerubahan.findMany({ where: { statusPersetujuan: "MENUNGGU", tahun: { not: null } }, select: { tahun: true } })).map((t) => t.tahun));
   const tahunUji = [2001, 2002, 2003, 2004, 2005].find((t) => !ditutup.has(t) && !sibuk.has(t));
@@ -90,7 +76,6 @@ async function main() {
   const serentak = await sebagai(ADMIN, () =>
     Promise.allSettled([20_000, 30_000, 40_000].map((v) => ubahDataInduk("barang", b2.id, isiBarang(b2, { hargaMinimum: v })))),
   );
-  // revalidatePath di luar permintaan HTTP melempar galat sesudah transaksi selesai; itu dihitung berhasil (lihat jalankan)
   const gagal = serentak
     .filter((h) => h.status === "rejected")
     .map((h) => String((h as PromiseRejectedResult).reason?.message ?? ""))

@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,21 +11,8 @@ import { buatKopSurat, hapusAsetKop } from "../src/lib/aksi/kopSurat";
 import { POST as unggahPost } from "../src/app/api/cetak/kop/[kopId]/aset/route";
 import { formulir, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji berkas kop di Sampah (sisa P31 dan P33): slot gambar kop dicatat di Berkas.slotKop saat diunggah, sehingga
- * berkas yang sudah dilepas dari slotnya tetap bisa dinilai.
- *  1. Positif: pemegang pengaturan.tulis tanpa tanda-tangan-cetak.buat (KASIR sementara) melihat logo lama di Sampah
- *     (diganti dan dihapus) lewat ambilBerkasTerlihat dan daftar Sampah; PEMILIK melihat semuanya.
- *  2. Negatif: tanda tangan dan stempel di Sampah (diganti maupun dihapus) tetap tertutup bagi KASIR itu; berkas kop
- *     dengan slot tidak diketahui (null) tertutup; PEMILIK tetap melihatnya.
- *  3. Migrasi: pernyataan pemulihan di 20261115090000_berkas_slot_kop mengembalikan slot dari log kop dan dari
- *     pemasangan saat ini, lalu hasilnya sama dengan aturan di atas.
- * Data uji berawalan KSM; berkas dan kop uji dibuang permanen, log uji dibuang, baris HakAksesPeran KASIR dipulihkan.
- */
-
 const K = "KSM";
 
-/** PNG RGBA 8-bit buatan sendiri (pola uji-rute-cetak). */
 function png(lebar: number, tinggi: number): Uint8Array {
   const tabel = new Uint32Array(256).map((_, n) => {
     let c = n;
@@ -56,7 +42,6 @@ function png(lebar: number, tinggi: number): Uint8Array {
   return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), potong("IHDR", ihdr), potong("IDAT", deflateSync(piksel)), potong("IEND", Buffer.alloc(0))]));
 }
 
-/** POST unggah aset kop (badan multipart diserialisasi dulu supaya Content-Length terisi). */
 async function unggahAsetKop(kopId: string, jenis: string, isi: Uint8Array) {
   const fd = new FormData();
   fd.set("jenis", jenis);
@@ -89,7 +74,6 @@ async function bersihkan() {
   await db.kopSurat.deleteMany({ where: { id: { in: kop } } });
 }
 
-/** Pernyataan UPDATE dari migrasi (tanpa ALTER TABLE), dipisah di titik koma akhir pernyataan. */
 function pernyataanPemulihan(): string[] {
   const sql = readFileSync(join(process.cwd(), "prisma/migrations/20261115090000_berkas_slot_kop/migration.sql"), "utf8");
   const tanpaKomentar = sql.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");

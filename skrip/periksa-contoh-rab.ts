@@ -4,12 +4,6 @@ import { join } from "node:path";
 import { db } from "../src/lib/db";
 import type { IsiContohRab } from "../src/lib/tabelRab";
 
-/*
- * Mencocokkan RAB contoh yang sudah tersimpan di basis data dengan berkas anggaran sumbernya (di luar repo, harga asli).
- * Hanya membaca. Jumlah dihitung ulang dari barang di basis data, tidak memakai total yang tercatat.
- *
- *   npx tsx skrip/periksa-contoh-rab.ts --data=<folder anggaran-*.json>
- */
 async function utama() {
   const folder = process.argv.find((a) => a.startsWith("--data="))?.slice(7);
   if (!folder) throw new Error("Isi --data=<folder>");

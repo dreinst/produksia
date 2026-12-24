@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import type { Prisma } from "../src/prisma-klien/client";
 import { db } from "../src/lib/db";
@@ -24,33 +23,10 @@ import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/persetujuan";
 import { harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
-/*
- * P21: akuntansi dokumen penjualan (D2 §4).
- * 1. jurnal faktur dan retur tanpa fee dan frekuensi sama dengan rumus lama (baris, urutan, keterangan);
- * 2. fee > 0 menambah satu baris akun fee (pemetaan tambahan atau akun pendapatan bawaan); contoh D2 §4.1;
- * 3. akun fee yang bukan akun rinci Pendapatan atau berada di kelompok bukan omzet ditolak;
- * 4. frekuensi 3 menghasilkan nilai pendapatan tiga kali lipat (faktur dan retur);
- * 5. nomor cetak faktur dialokasikan saat posting persetujuan bila format aktif, tidak bila nonaktif atau manual,
- *    juga lewat setujuiDokumen sungguhan; P2002 nomor cetak diterjemahkan;
- * 6. basis kas membagi kas uang muka dan pelunasan ke akun fee secara proporsional;
- * 7. hapus faktur jalur id memulihkan sisa per baris pesanan dan baris SJ; hapus pesanan dan penawaran membuang
- *    rencana termin; hak hapus dan setujui;
- * 8. persetujuan bersamaan (tinjauan P21 butir 1): dua setujui atas faktur atau kas masuk yang sama menghasilkan satu
- *    jurnal dan satu nomor cetak, setujui dan tolak bersamaan berakhir konsisten, ajukan ganda tercatat sekali;
- * 9. basis kas memakai akun Pendapatan Penjualan untuk bagian fee bila pemetaan fee ditolak aturan jurnal faktur
- *    (bukan akun rinci Pendapatan, atau di kelompok Diskon Penjualan dan Pendapatan Lain-lain), lewat satu fungsi
- *    alasanAkunFeeTidakSah yang sama dengan akunFeeManajemen (tinjauan P21 butir 3 dan tinjauan perbaikan P21 butir 3);
- * 10. hapus dan setujui serentak atas faktur dan kas masuk yang sama (temuan sampingan perbaikan P21): hasilnya selalu
- *    konsisten, tidak ada jurnal tanpa dokumen.
- * Bagian 1-6 dan 9 berjalan di transaksi yang selalu dibatalkan. Data bagian 5 (alur sungguhan), 7, 8, dan 10 dihapus di akhir,
- * pemetaan tambahan fee uji dipulihkan, dan periksaSinkron(db) sama dengan sebelum uji.
- */
-
 type Tx = Prisma.TransactionClient;
 const AWALAN = "UJIJP";
 
 class Batal extends Error {}
-/** Menjalankan fn di transaksi yang selalu dibatalkan, lalu mengembalikan hasilnya. */
 async function dalamTransaksiBatal<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   let hasil: T | undefined;
   try {
@@ -67,7 +43,6 @@ async function dalamTransaksiBatal<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return hasil as T;
 }
 
-/** Baris jurnal sebagai teks "kode|debit|kredit|keterangan" menurut urutan sisip. */
 async function barisJurnal(tx: Tx, jurnalId: string | null | undefined): Promise<string[]> {
   if (!jurnalId) return [];
   const baris = await tx.barisJurnal.findMany({ where: { jurnalId }, orderBy: { id: "asc" }, select: { debit: true, kredit: true, keterangan: true, akun: { select: { kode: true } } } });
@@ -101,7 +76,6 @@ async function bersihkan() {
       await db.jurnal.delete({ where: { id: d.jurnalId } });
     }
   }
-  // jurnal tanpa dokumen (mis. jurnal kedua dari persetujuan ganda bila bagian 8 gagal) tetap dibersihkan
   await db.barisJurnal.deleteMany({ where: { jurnal: { keterangan: { contains: `${AWALAN}-` } } } });
   await db.jurnal.deleteMany({ where: { keterangan: { contains: `${AWALAN}-` } } });
   await db.barisPengiriman.deleteMany({ where: { pengiriman: { nomor: { startsWith: AWALAN } } } });
@@ -126,7 +100,6 @@ async function main() {
   const sinkronAwal = await periksaSinkron(db);
   const hakAwal = await db.hakAksesPeran.count();
   const jurnalAwal = await db.jurnal.count();
-  // pemetaan tambahan fee yang mungkin sudah ada (mis. dibuat pemilik): disimpan lalu dipulihkan
   const feeAwal = await db.pemetaanAkunTambahan.findUnique({ where: { kunci: KUNCI_AKUN_FEE } });
   if (feeAwal) await db.pemetaanAkunTambahan.delete({ where: { id: feeAwal.id } });
 
@@ -168,7 +141,6 @@ async function main() {
     pastikan(JSON.stringify(tanpaFee) === JSON.stringify(harapan), `faktur tanpa fee: baris, urutan, dan keterangan sama dengan rumus lama ${JSON.stringify(tanpaFee)}`);
     const feeNol = await dalamTransaksiBatal(async (tx) => barisJurnal(tx, (await catatJurnalFakturPenjualan(tx, { ...pakaiPpn, fee: D(0) }, barisLama.map((b) => ({ ...b, frekuensi: D(1) })), kPpnK))?.id));
     pastikan(JSON.stringify(feeNol) === JSON.stringify(harapan), "faktur fee 0 dan frekuensi 1 identik dengan tanpa kolom baru");
-    // fee 0 tidak membaca pemetaan fee sama sekali: pemetaan rusak pun tidak menggagalkan faktur lama
     const feeNolPetaRusak = await dalamTransaksiBatal(async (tx) => {
       await tx.pemetaanAkunTambahan.create({ data: { kunci: KUNCI_AKUN_FEE, label: "Pendapatan Fee Manajemen", dibuatOleh: "uji", akunId: k4000 } });
       return barisJurnal(tx, (await catatJurnalFakturPenjualan(tx, { ...pakaiPpn, fee: 0 }, barisLama, kPpnK))?.id);
@@ -290,12 +262,10 @@ async function main() {
       const baca = (id: string) => tx.fakturPenjualan.findUniqueOrThrow({ where: { id }, select: { nomorCetak: true, jurnalId: true } });
       const [b1, b2, b3] = [await baca(f1.id), await baca(f2.id), await baca(f3.id)];
       const jurnal1 = await barisJurnal(tx, b1.jurnalId);
-      // format nonaktif: tidak ada nomor
       await tx.formatNomor.update({ where: { perusahaanId_jenis: { perusahaanId: "utama", jenis: "faktur" } }, data: { aktif: false } });
       const f4 = await buatDraf(tx, `${AWALAN}-FJ8`);
       await BERKAS.faktur.posting(tx, f4.id);
       const b4 = await baca(f4.id);
-      // perusahaan lain tanpa format
       const lain = await tx.perusahaan.findFirst({ where: { id: { not: "utama" }, aktif: true }, select: { id: true } });
       let b5: { nomorCetak: string | null; jurnalId: string | null } | null = null;
       if (lain) {
@@ -318,7 +288,6 @@ async function main() {
     );
     pastikan((await db.formatNomor.count({ where: { kunciDeret: "ujijp-faktur" } })) === 0 && (await db.fakturPenjualan.count({ where: { nomor: { startsWith: AWALAN } } })) === 0, "transaksi uji posting dibatalkan tanpa sisa");
 
-    // P2002 nomor cetak: dua faktur dengan nomor cetak sama di perusahaan sama
     const p2002 = await galat(() =>
       dalamTransaksiBatal(async (tx) => {
         await buatDraf(tx, `${AWALAN}-FJ10`, { nomorCetak: "UJIJP-GANDA" });
@@ -330,7 +299,6 @@ async function main() {
     const bukanNomor = await galat(() => simpanNomorCetak("X", async () => Promise.reject(Object.assign(new Error("unik lain"), { code: "P2002", meta: { target: ["nomor"] } }))));
     pastikan(bukanNomor === "unik lain" && !bentrokNomorCetak({ code: "P2003", meta: { x: "nomorCetak" } }), "P2002 indeks lain dan galat lain diteruskan apa adanya");
 
-    // alur sungguhan: faktur MENUNGGU diajukan kasir, disetujui pemilik lewat setujuiDokumen
     const kasir = await db.pengguna.findUniqueOrThrow({ where: { namaPengguna: "kasir" } });
     await db.formatNomor.create({ data: { perusahaanId: "utama", jenis: "faktur", pola: "UJIJP-{SEQ3}/{YYYY}", kunciDeret: "ujijp-faktur", reset: "TAHUNAN" } });
     const fSetuju = await buatDraf(db, `${AWALAN}-FJ12`, { diajukanOlehId: kasir.id });
@@ -395,10 +363,8 @@ async function main() {
       const selisih = (kode: string) => (b.get(kode) ?? D(0)).minus(a.get(kode) ?? D(0)).toFixed(2);
       return { fee: selisih(akunFee.kode), k4200: selisih("4-1200"), bawaan: selisih(kodePendapatan), total: sesudah.totalPendapatan.minus(sebelum.totalPendapatan).toFixed(2) };
     });
-    // UM 20.083.800 = 30%: fee 1.825.800; pelunasan 46.862.200 = 70%: fee 4.260.200; total fee 6.086.000 (1/11 kas)
     pastikan(kas.fee === "6086000.00", `basis kas: bagian fee = 6.086.000 (${kas.fee})`);
     pastikan(kas.total === "66946000.00" && D(kas.fee).plus(kas.k4200).plus(kas.bawaan).toFixed(2) === "66946000.00", `basis kas: seluruh kas pelanggan teralokasi (${kas.total}, kamar ${kas.k4200}, bawaan ${kas.bawaan})`);
-    // bobot kamar = 48.750.000 (25 × 3 malam × 650.000) × (61.750.000 − 890.000) / 61.750.000; dibulatkan per dokumen
     const bobotKamar = D(48_750_000).mul(60_860_000).div(61_750_000);
     const harapanKamar = D(20_083_800).mul(bobotKamar).div(66_946_000).toDecimalPlaces(2).plus(D(46_862_200).mul(bobotKamar).div(66_946_000).toDecimalPlaces(2));
     pastikan(kas.k4200 === harapanKamar.toFixed(2), `basis kas: kamar mendapat bobot nilai baris berfrekuensi dikurangi diskon prorata (${kas.k4200} = ${harapanKamar.toFixed(2)})`);
@@ -425,13 +391,11 @@ async function main() {
     const bacaSj = async (id: string) => D((await db.barisPengiriman.findUniqueOrThrow({ where: { id } })).jumlahDifaktur).toFixed(2);
     pastikan((await bacaBp(r2.id)) === "0.00" && (await bacaBp(r1.id)) === "2.00", "jalur id: jumlah difaktur baris pesanan kedua kembali, baris pertama (barang sama) utuh");
     pastikan((await bacaSj(s2.id)) === "0.00" && (await bacaSj(s1.id)) === "2.00", "jalur id: konsumsi SJ baris kedua kembali, baris SJ pertama utuh");
-    // jalur lama (barisPesananId kosong): kode lama per barangId tetap berjalan
     await db.barisPesananPenjualan.update({ where: { id: r2.id }, data: { jumlahDifaktur: 2 } });
     await db.barisPengiriman.update({ where: { id: s2.id }, data: { jumlahDifaktur: 2 } });
     const fLama = await db.fakturPenjualan.create({ data: { nomor: `${AWALAN}-FJ15`, pelangganId: pelanggan.id, pesananId: psn.id, total: 100, dpp: 100, baris: { create: [{ barangId: sound.id, jumlah: 1, harga: 100, subtotal: 100 }] } } });
     await jalankan("hapus faktur jalur lama", () => hapusDokumen("faktur", fLama.id));
     pastikan(D(await bacaBp(r1.id)).plus(await bacaBp(r2.id)).toFixed(2) === "3.00" && D(await bacaSj(s1.id)).plus(await bacaSj(s2.id)).toFixed(2) === "3.00", "jalur lama: satu baris pesanan dan SJ berbarang sama dikurangi 1 (perilaku lama)");
-    // rencana termin ikut terhapus bersama pesanan dan penawaran
     await db.barisPengiriman.deleteMany({ where: { pengirimanId: sj.id } });
     await db.pengirimanPesanan.delete({ where: { id: sj.id } });
     await db.rencanaTermin.create({ data: { pesananId: psn.id, no: 1, label: "DP", jumlah: 120, persen: 30 } });
@@ -445,13 +409,10 @@ async function main() {
     pastikan((await db.logAktivitas.count({ where: { aksi: "HAPUS", nomor: { startsWith: AWALAN } } })) === 5, "lima penghapusan tercatat di log (faktur ber-fee, dua faktur, pesanan, penawaran)");
 
     console.log("=== 8. Persetujuan bersamaan: satu jurnal dan satu nomor cetak (tinjauan P21 butir 1) ===");
-    // kunci baris tiap jenis dokumen persetujuan berjalan (nama tabel benar); id fiktif tidak mengunci apa pun
     for (const jenis of Object.keys(BERKAS) as JenisPersetujuan[]) {
       const pesan = await galat(() => dalamTransaksiBatal((tx) => BERKAS[jenis].kunci(tx, "tidak-ada")));
       pastikan(pesan === "", `kunci baris ${jenis} berjalan ${pesan}`);
     }
-    // dua aksi dijalankan serentak oleh pengguna yang sama (UJI_PENGGUNA berlaku untuk keduanya); galat revalidatePath
-    // di luar HTTP terjadi sesudah transaksi selesai, jadi dianggap sukses seperti di jalankan()
     const sesudahCommit = async (k: () => Promise<unknown>) => {
       try {
         await k();
@@ -478,7 +439,6 @@ async function main() {
     pastikan(penghitungAkhir.length === 1 && penghitungAkhir[0].nilai === PUTARAN, `penghitung nomor faktur naik sekali per faktur (${penghitungAkhir[0]?.nilai})`);
     pastikan((await periksaSinkron(db)).seimbang, "periksaSinkron seimbang sesudah persetujuan serentak");
 
-    // setujui dan tolak serentak: hasil akhirnya selalu konsisten (disetujui berjurnal, atau ditolak tanpa jurnal dan nomor)
     for (let i = 1; i <= 3; i++) {
       const f = await buatDraf(db, `${AWALAN}-FJ3${i}`, { diajukanOlehId: kasir.id });
       const h = await serentak("owner", () => setujuiDokumen("faktur", f.id), () => tolakDokumen("faktur", f.id, "Uji serentak"));
@@ -491,7 +451,6 @@ async function main() {
     await db.formatNomor.deleteMany({ where: { kunciDeret: "ujijp-faktur" } });
     await db.penghitungNomor.deleteMany({ where: { kunciDeret: "ujijp-faktur" } });
 
-    // Kas Masuk: ajukan ganda tercatat sekali, setujui ganda satu jurnal KM
     for (let i = 1; i <= 3; i++) {
       const nomor = `${AWALAN}-KM${i}`;
       const km = await db.dokumenKas.create({ data: { nomor, jenis: "MASUK", akunKasId: kKas, akunLawanId: m.pendapatanPenjualanId!, jumlah: 1_000 * i, keterangan: `Kas masuk uji ${nomor}`, dibuatOleh: "kasir" } });
@@ -505,7 +464,6 @@ async function main() {
       );
     }
 
-    // P2002 nomor cetak lewat updateMany bersyarat (cara posting faktur menulis nomor) tetap diterjemahkan
     const p2002Bersyarat = await galat(() =>
       dalamTransaksiBatal(async (tx) => {
         await buatDraf(tx, `${AWALAN}-FJ40`, { nomorCetak: "UJIJP-GANDA" });
@@ -516,7 +474,6 @@ async function main() {
     pastikan(p2002Bersyarat === "Nomor cetak UJIJP-GANDA sudah dipakai dokumen lain.", `P2002 nomor cetak dari updateMany diterjemahkan: ${p2002Bersyarat}`);
 
     console.log("=== 9. Basis kas: pemetaan fee yang bukan akun rinci Pendapatan memakai akun Pendapatan Penjualan ===");
-    // satu aturan: alasanAkunFeeTidakSah memberi hasil yang sama dengan akunFeeManajemen untuk setiap calon akun
     const semuaAkun = await db.akun.findMany({ select: { id: true, kode: true, nama: true, jenis: true, kelompok: true, indukId: true } });
     const bukanOmzet = idBukanOmzetDari(semuaAkun, m);
     for (const calon of [k4000, kKas, kPpnK, akunLain.id, akunPotongan.id, m.diskonPenjualanId!, akunFee.id, k4200]) {
@@ -535,7 +492,6 @@ async function main() {
         const periode = { dari: new Date(kini.getFullYear(), 0, 1), sampai: new Date(kini.getFullYear(), 11, 31, 23, 59, 59, 999), dariTeks: `${kini.getFullYear()}-01-01`, sampaiTeks: `${kini.getFullYear()}-12-31` };
         const klien = tx as unknown as typeof db;
         const sebelum = await labaRugiKas(klien, periode);
-        // uang muka pesanan ber-fee tetap bisa dicatat walau pemetaan fee salah (jurnal UM tidak membaca akun fee)
         const pesanan = await tx.pesananPenjualan.create({
           data: {
             nomor: `${AWALAN}-PSN3`,
@@ -555,17 +511,10 @@ async function main() {
         const selisih = (kode: string) => (b.get(kode) ?? D(0)).minus(a.get(kode) ?? D(0)).toFixed(2);
         return { total: sesudah.totalPendapatan.minus(sebelum.totalPendapatan).toFixed(2), k4200: selisih("4-1200"), bawaan: selisih(kodePendapatan) };
       });
-      // UM 30% dari total: seluruh 20.083.800 tetap pendapatan kas, termasuk bagian fee 1.825.800 di akun bawaan
       pastikan(hasil.total === "20083800.00" && D(hasil.k4200).plus(hasil.bawaan).toFixed(2) === "20083800.00", `pemetaan fee ${label}: kas uang muka utuh di pendapatan (${hasil.total}, kamar ${hasil.k4200}, bawaan ${hasil.bawaan})`);
     }
 
     console.log("=== 10. Hapus dan setujui serentak: tidak ada jurnal tanpa dokumen ===");
-    // Urutan dibuat pasti: transaksi penahan mengunci baris dokumen, aksi pertama dijalankan dan ditunggu sampai masuk
-    // antrean kunci, baru aksi kedua, lalu penahan dilepas. Setujui lebih dulu: hapus menunggu, lalu membuang jurnal
-    // hasil persetujuan bersama dokumennya. Hapus lebih dulu: setujui ditolak "tidak ditemukan". Tanpa kunci baris di
-    // hapusDokumen, hapus membaca jurnalId lama (null) sebelum persetujuan selesai, sehingga jurnalnya tertinggal.
-    // hanya sesi yang terhalang penahan (langsung atau berantai) yang dihitung, bukan kunci proses lain (tinjauan
-    // perbaikan P22 butir 5)
     const tungguAntre = async (pidPenahan: number, n: number) => {
       for (let t = 0; t < 400; t++) {
         const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`

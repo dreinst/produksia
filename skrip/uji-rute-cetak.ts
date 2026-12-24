@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan route handler di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { deflateSync } from "node:zlib";
 import { createElement } from "react";
@@ -29,35 +28,12 @@ import PanelCetak from "../src/komponen/cetak/PanelCetak";
 import HalamanUbahKopSurat from "../src/app/(aplikasi)/pengaturan/perusahaan/kop/[id]/page";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
-/*
- * Uji rute cetak, unggah aset kop, dan aksi Kop & Template (P31, D3 §9.1 bagian rute dan aksi):
- *  1. Aksi kop: validasi buat (nama, preset, perusahaan), buat dari preset DPRO dengan lima template, nama unik tanpa
- *     beda huruf besar per perusahaan, kop bawaan pertama, jadikan bawaan, hapus lunak dengan promosi bawaan, ubah
- *     daftar putih (warna HEX, email, tata letak umum, perusahaanId diabaikan, log UBAH), template per jenis, hak.
- *  2. Unggah aset (POST /api/cetak/kop/[kopId]/aset): PNG sah lolos dan menggantikan unggahan lama, PNG rusak, GIF, dan
- *     gambar lebih dari 2 MB ditolak tanpa mematikan proses, Content-Length lebih dari 3 MB 413, asal beda 403, hak,
- *     jenis tidak dikenal, kop tidak ada; hapus unggahan. Slot tanda tangan dan stempel butuh tanda-tangan-cetak.buat
- *     untuk unggah, hapus, pratinjau, dan /api/berkas (tinjauan P31 R4), juga daftar /berkas, hitungan folder, dan /cari
- *     (tinjauan P33 R4); hapus dan unggah berpapasan (R5).
- *  3. GET /cetak/[jenis]/[id]: lima jenis dokumen nyata 200 PDF inline, unduh attachment, jenis tidak dikenal dan id
- *     acak 404, GUDANG 403, ukuran tidak sah 400, ?ukuran=A5, ?kop milik perusahaan lain 400, log CETAK hanya untuk
- *     unduhan dan cetakan bertanda tangan (ADMIN ttd=1 bertanda tangan, KASIR tidak), kop dokumen yang dihapus jatuh
- *     ke kop bawaan.
- *  4. Pratinjau contoh (semua preset × lima jenis PDF sah, ADMIN 403, jenis tidak dikenal 400) dan aset bawaan.
- *  5. Data kuitansi tanpa faktur.lihat atau pesanan.lihat dikosongkan (KONTRAK-TAMBAHAN P31); tagihan termin dan
- *     progres termin kwitansi DP tanpa uang-muka.lihat dan penerimaan.lihat tanpa angka bayar (tinjauan P31 R1).
- *  6. PanelCetak: alasan tanpa tanda tangan (draf, peran, kop tanpa gambar), ukuran sah per kop.
- * Data uji berawalan RCT, dibersihkan di awal dan akhir; kop bawaan utama sebelum uji dikembalikan.
- */
-
 const K = "RCT";
 const latin1 = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 const pdfSah = (b: Uint8Array) => latin1(b.subarray(0, 5)) === "%PDF-" && latin1(b.subarray(b.length - 8)).includes("%%EOF");
 const ASAL = "http://localhost";
-/** Halaman A5 tegak (148 × 210 mm = 419,53 × 595,28 pt). */
 const kertasA5 = (b: Uint8Array) => /\/MediaBox \[0 0 419\.5\d* 595\.2\d*\]/.test(latin1(b));
 
-/** PNG RGBA 8-bit buatan sendiri; `rusak` = IDAT bukan zlib. */
 function png(lebar: number, tinggi: number, opsi: { rusak?: boolean; isiTambahan?: number } = {}): Uint8Array {
   const tabel = new Uint32Array(256).map((_, n) => {
     let c = n;
@@ -112,7 +88,6 @@ const cetak = async (jenis: string, id: string, query = "") =>
 const contoh = async (kopId: string, query: string) => baca(await contohGet(new Request(`${ASAL}/cetak/contoh/${kopId}${query}`), { params: Promise.resolve({ kopId }) }));
 const asetBawaan = async (gaya: string, slot: string) => baca(await asetBawaanGet(new Request(`${ASAL}/cetak/aset-bawaan/x/y`), { params: Promise.resolve({ gaya, slot }) }));
 
-/** POST unggah aset: badan multipart diserialisasi dulu supaya Content-Length terisi seperti dari peramban. */
 async function unggah(kopId: string, jenis: string, isi: Uint8Array | null, opsi: { asal?: string; panjang?: string; nama?: string; tipe?: string } = {}) {
   const fd = new FormData();
   fd.set("jenis", jenis);
@@ -130,7 +105,6 @@ async function unggah(kopId: string, jenis: string, isi: Uint8Array | null, opsi
 
 const idUji = { berkas: [] as string[] };
 
-/** Menunggu sampai n sesi terhalang penahan, langsung atau berantai (pola uji-kunci-persetujuan). */
 async function tungguAntre(pidPenahan: number, n: number) {
   for (let t = 0; t < 400; t++) {
     const [{ antre }] = await db.$queryRaw<{ antre: number }[]>`
@@ -146,7 +120,6 @@ async function tungguAntre(pidPenahan: number, n: number) {
   throw new Error(`antrean kunci tidak mencapai ${n}`);
 }
 
-/** Penahan memegang kunci lewat `pegang`; kerja dari `isi` ditunggu sesudah penahan melepas kuncinya. */
 async function denganPenahan<T>(pegang: (tx: Prisma.TransactionClient) => Promise<unknown>, isi: (pid: number) => Promise<Promise<T>[]>): Promise<T[]> {
   let lepas!: () => void;
   let siap!: (pid: number) => void;
@@ -171,7 +144,6 @@ async function denganPenahan<T>(pegang: (tx: Prisma.TransactionClient) => Promis
   }
   return Promise.all(janji);
 }
-/** Galat redirect atau revalidatePath di luar HTTP terjadi sesudah transaksi selesai, jadi dianggap sukses. */
 const hasilAksi = async (k: () => Promise<unknown>): Promise<string> => {
   try {
     await k();
@@ -214,7 +186,6 @@ async function bersihkan() {
   await db.pelanggan.deleteMany({ where: { kode: { startsWith: `PLG-${K}` } } });
 }
 
-/** Tambah nilai kedua untuk kunci yang sama (pola isian tersembunyi lalu kotak centang). */
 const isianDua = (fd: FormData, kunci: string, nilai: string) => {
   fd.append(kunci, nilai);
   return fd;
@@ -228,11 +199,9 @@ async function main() {
   const mulaiUji = new Date();
   const sinkronAwal = await periksaSinkron(db);
   const jurnalAwal = await db.jurnal.count();
-  // kop bawaan utama sebelum uji (dikembalikan di akhir); kop lain utama di luar uji tidak disentuh
   const bawaanAwal = await db.kopSurat.findMany({ where: { perusahaanId: "utama", dihapusPada: null, bawaan: true }, select: { id: true } });
   const adaKopUtama = (await db.kopSurat.count({ where: { perusahaanId: "utama", dihapusPada: null } })) > 0;
   try {
-    // ---------- 1. Aksi kop ----------
     console.log("=== 1. Aksi kop dan template ===");
     await harusDitolak("nama kop kosong", () => buatKopSurat(formulir({ perusahaanId: "utama", nama: " ", preset: "DPRO" })), "Nama kop wajib diisi");
     await harusDitolak("nama kop 81 karakter", () => buatKopSurat(formulir({ perusahaanId: "utama", nama: "x".repeat(81) })), "Nama kop maksimal 80 karakter");
@@ -312,7 +281,6 @@ async function main() {
     const f2 = await db.templateCetak.findUniqueOrThrow({ where: { kopSuratId_jenis: { kopSuratId: dpro.id, jenis: "FAKTUR" } } });
     pastikan(f2.ukuran === "A4" && f2.gayaAngka === null && f2.judul === null && f2.tandaTanganBawaan, "ttd memakai nilai terakhir (isian tersembunyi 0 lalu kotak 1)");
 
-    // ---------- 2. Unggah aset ----------
     console.log("=== 2. Unggah aset kop ===");
     const ttd1 = await unggah(dpro.id, "TANDA_TANGAN", png(32, 18));
     pastikan(ttd1.status === 200 && ttd1.isi.ok, `PNG 32 × 18 slot TANDA_TANGAN lolos (${ttd1.status} ${ttd1.isi.galat ?? ""})`);
@@ -360,8 +328,6 @@ async function main() {
     await harusDitolak("hapus unggahan yang tidak ada", () => hapusAsetKop(dpro.id, "LOGO"), "belum diunggah");
     await harusDitolak("hapus unggahan jenis tidak dikenal", () => hapusAsetKop(dpro.id, "XYZ"), "Jenis gambar tidak dikenal");
 
-    // tinjauan P31 R4: slot tanda tangan dan stempel butuh pengaturan.tulis DAN tanda-tangan-cetak.buat. KASIR diberi
-    // pengaturan.tulis sementara (baris lama HakAksesPeran disimpan lalu dipulihkan persis).
     console.log("=== 2b. Slot tanda tangan tanpa tanda-tangan-cetak.buat ===");
     const kunciKasir = { peran_hak: { peran: "KASIR" as const, hak: "pengaturan.tulis" } };
     const hakKasirLama = await db.hakAksesPeran.findUnique({ where: kunciKasir });
@@ -382,7 +348,6 @@ async function main() {
       pastikan((await ambilBerkasTerlihat(db, kasirTulis, aset2.berkasId)) === null && (await bacaUntukDikirim(db, kasirTulis, aset2.berkasId, { unduh: false, ifNoneMatch: null })).status === 404, "/api/berkas: gambar tanda tangan 404 untuk KASIR");
       pastikan((await ambilBerkasTerlihat(db, kasirTulis, aset1.berkasId, { sampah: true })) === null, "tanda tangan lama di Sampah juga tertutup untuk KASIR");
       pastikan((await ambilBerkasTerlihat(db, kasirTulis, logoK.berkasId)) !== null, "gambar logo tetap terlihat untuk KASIR");
-      // tinjauan P33 R4: daftar /berkas, hitungan folder, dan /cari memakai syarat yang sama dengan ambilBerkasTerlihat
       const [bTtd, bLogo] = await Promise.all([aset2.berkasId, logoK.berkasId].map((id) => db.berkas.findUniqueOrThrow({ where: { id }, select: { namaBerkas: true, folderKode: true } })));
       const adaDiDaftar = async (p: PenggunaSesi, id: string, sampah = false) => (await daftarBerkasTerlihat(db, p, { id, sampah })).total === 1;
       pastikan(!(await adaDiDaftar(kasirTulis, aset2.berkasId)) && !(await adaDiDaftar(kasirTulis, aset1.berkasId, true)) && (await adaDiDaftar(kasirTulis, logoK.berkasId)), "daftar /berkas KASIR: tanda tangan aktif dan di Sampah tidak tampil, logo tampil");
@@ -407,7 +372,6 @@ async function main() {
       else await db.hakAksesPeran.deleteMany({ where: { peran: "KASIR", hak: "pengaturan.tulis" } });
     }
 
-    // tinjauan P31 R5: hapus gambar mengunci baris kop seperti unggah, jadi keduanya bergiliran tanpa galat P2025
     console.log("=== 2c. Hapus dan unggah gambar slot yang sama berpapasan ===");
     const [hUnggah, hHapus] = await denganPenahan(
       (tx) => tx.$queryRaw`SELECT 1 FROM "KopSurat" WHERE "id" = ${dpro.id} FOR NO KEY UPDATE`,
@@ -424,7 +388,6 @@ async function main() {
     const ttd3 = await unggah(dpro.id, "TANDA_TANGAN", png(40, 20));
     pastikan(ttd3.status === 200, "tanda tangan diunggah lagi untuk bagian berikutnya");
 
-    // ---------- 3. Dokumen nyata ----------
     console.log("=== 3. GET /cetak/[jenis]/[id] ===");
     const jasa = await db.barang.create({ data: { kode: `BRG-${K}-JASA`, nama: "Jasa Uji Rute Cetak", jenis: "JASA", satuan: "paket", hargaBeli: 0, hargaJual: 1_000_000 } });
     const pelanggan = await db.pelanggan.create({ data: { kode: `PLG-${K}`, nama: "Klien Uji Rute Cetak" } });
@@ -472,7 +435,6 @@ async function main() {
     pastikan(a5.status === 200 && kertasA5(a5.isi), "?ukuran=A5 untuk kop DPRO menjadi kertas A5");
     const kopLain = await cetak("faktur", fj.id, `?kop=${kopTapussa.id}`);
     pastikan(kopLain.status === 400 && kopLain.teks === PESAN_KOP_BUKAN_MILIK, "?kop milik perusahaan lain 400");
-    // pratinjau A5 di atas (PEMILIK, kop DPRO bergambar tanda tangan, template faktur ber-ttd) bertanda tangan, jadi dicatat
     const logSebelum = await logCetak(fj.id);
     pastikan(logSebelum === 2, `pratinjau bertanda tangan PEMILIK ikut dicatat (${logSebelum})`);
     const kasirTtd = await sebagaiPeran("KASIR", () => cetak("faktur", fj.id, `?kop=${dpro.id}&ttd=1`));
@@ -483,7 +445,6 @@ async function main() {
     pastikan(adminTtd.status === 200 && logTtd.length === logSebelum + 1 && metaTtd.tandaTangan === true && metaTtd.unduh === false && (logTtd[0].keterangan ?? "").includes("bertanda tangan"), "ADMIN ttd=1 dengan gambar tanda tangan: pratinjau bertanda tangan dicatat");
     const adminTanpa = await sebagaiPeran("ADMIN", () => cetak("faktur", fj.id, `?kop=${dpro.id}&ttd=0`));
     pastikan(adminTanpa.status === 200 && (await logCetak(fj.id)) === logSebelum + 1, "ADMIN ttd=0: tanpa log");
-    // kop dokumen: penawaran memakai kop generik kedua; sesudah kop itu dihapus, kop bawaan dipakai
     await db.penawaranPenjualan.update({ where: { id: pnw.id }, data: { kopSuratId: generik2.id } });
     const pakaiKop = await dataCetakPenjualan("penawaran", pnw.id);
     pastikan(pakaiKop?.kopSuratId === generik2.id, "penawaran merujuk kop RCT Generik");
@@ -491,7 +452,6 @@ async function main() {
     const sesudahHapus = await cetak("penawaran", pnw.id);
     pastikan(sesudahHapus.status === 200 && pdfSah(sesudahHapus.isi), "kop dokumen terhapus: PDF tetap jadi dengan kop bawaan");
 
-    // ---------- 4. Contoh dan aset bawaan ----------
     console.log("=== 4. Pratinjau contoh dan aset bawaan ===");
     const presetKop: string[] = [];
     for (const preset of ["TAPUSSA", "BONANOVA", "SAHARA", "SMARA", "NAWASENA", "GENERIK"]) {
@@ -522,7 +482,6 @@ async function main() {
     pastikan((await asetBawaan("dpro", "TANDA_TANGAN")).status === 404, "tanda tangan tidak punya aset bawaan");
     pastikan((await sebagaiPeran("KASIR", () => asetBawaan("dpro", "KOP"))).status === 403, "aset bawaan KASIR 403");
 
-    // ---------- 5. Data kuitansi tanpa hak lihat dokumen asal ----------
     console.log("=== 5. Data kuitansi tanpa faktur.lihat atau pesanan.lihat ===");
     const kasir = await sebagaiPeran("KASIR", () => penggunaSaatIni());
     const tanpa = (hak: Hak): PenggunaSesi => ({ ...kasir!, hak: kasir!.hak.filter((h) => h !== hak) });
@@ -542,7 +501,6 @@ async function main() {
     const fkt = (await dataCetakPenjualan("faktur", fj.id))!;
     pastikan(dataCetakUntukPengguna(fkt, tanpa("pesanan.lihat")) === fkt, "jenis selain kuitansi tidak disaring");
 
-    // tinjauan P31 R1: tagihan termin dan progres termin kwitansi DP tanpa uang-muka.lihat dan penerimaan.lihat
     const t2 = psj.rencanaTermin[1];
     const tt1 = (await dataCetakPenjualan("tagihan-termin", t1.id))!;
     const tt2 = (await dataCetakPenjualan("tagihan-termin", t2.id))!;
@@ -564,7 +522,6 @@ async function main() {
     const kwdpBayar = dataCetakUntukPengguna(kwdp, tanpa("penerimaan.lihat"));
     pastikan(kwdp.termin[0].status === "Lunas" && kwdpBayar.termin.map((t) => t.status).join() === "Ditagih,Belum ditagih" && kwdpBayar.baris.length === 1, "kwitansi DP tanpa penerimaan.lihat: baris tetap, status termin tanpa informasi bayar");
 
-    // ---------- 6. PanelCetak ----------
     console.log("=== 6. PanelCetak ===");
     const panel = async (peran: string, draf: boolean) =>
       renderToStaticMarkup(
@@ -581,7 +538,6 @@ async function main() {
     );
     pastikan(hTanpaGambar.includes("Kop ini belum punya gambar tanda tangan") && hTanpaGambar.includes("Unduh PDF") && hTanpaGambar.includes("Pratinjau PDF"), "kop terpilih tanpa gambar tanda tangan: alasan kop");
 
-    // ---------- bersih ----------
     await jalankan("hapus TRM", () => hapusDokumen("penerimaan", trm.id));
     await jalankan("hapus FJ", () => hapusDokumen("faktur", fj.id));
     await jalankan("hapus UM", () => hapusDokumen("uangMuka", um.id));

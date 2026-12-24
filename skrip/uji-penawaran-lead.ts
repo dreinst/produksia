@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
@@ -11,15 +10,6 @@ import { pastikanBawaanCrm } from "../src/lib/crm";
 import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-
-/*
- * P23: penawaran dari lead CRM (D4 §3.8, §8 no. 15, §9.1 bagian 12):
- * - leadId terisi: hak lead.lihat diperiksa sesudah proyek (urutan pesan lama tetap), lead dikunci dan diperiksa di
- *   transaksi penawaran (ada, tidak terarsip, perusahaan sama), leadId tersimpan, aktivitas PENAWARAN_DIBUAT tercatat;
- * - leadId kosong: perilaku lama (leadId null, tanpa aktivitas);
- * - konversi menyalin leadId ke pesanan tanpa memindah tahap lead; hapus penawaran tidak menyentuh lead.
- * Data uji (lead, pelanggan, jasa, dokumen) dihapus; tahap dan sumber bawaan hanya dihapus bila dibuat suite ini.
- */
 
 const K = "PNL";
 const PERUSAHAAN = ["utama", "tapussa"] as const;
@@ -46,10 +36,6 @@ const sebagaiPeran = <T>(peran: string, fn: () => Promise<T>) => denganEnv({ UJI
 type TautanHalaman = { href: string; target: string | undefined; rel: string | undefined; teks: string };
 type HasilHalaman = { teks: string; tautan: TautanHalaman[] };
 
-/**
- * Menelusuri keluaran halaman penawaran baru: komponen server FormulirDokumenPenjualan dijalankan, FormulirAksi dan
- * elemen HTML ditelusuri anaknya, komponen klien lain dianggap daun. Mengumpulkan teks dan tautan (Link).
- */
 async function telusuriHalaman(node: ReactNode | Promise<ReactNode>): Promise<HasilHalaman> {
   const hasil: HasilHalaman = { teks: "", tautan: [] };
   const jalan = async (n: ReactNode | Promise<ReactNode>): Promise<string> => {
@@ -91,7 +77,6 @@ async function main() {
   await bersihkan();
   const mulaiUji = new Date();
   const jurnalAwal = await db.jurnal.count();
-  // tahap dan sumber bawaan dibuat bila belum ada; dihapus lagi di akhir hanya bila suite ini yang membuatnya
   const tahapAwal = new Map<string, number>();
   for (const p of PERUSAHAAN) tahapAwal.set(p, (await db.tahapLead.count({ where: { perusahaanId: p } })) + (await db.sumberLead.count({ where: { perusahaanId: p } })));
   try {

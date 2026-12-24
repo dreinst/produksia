@@ -1,5 +1,4 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server dan pustaka di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -68,13 +67,6 @@ import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { NextRequest } from "next/server";
 import { config as configProxy, proxy } from "../src/proxy";
 
-/*
- * Uji pustaka berkas, aksi berkas, dan jalur publik (P06, D7 §9.2): deteksi tipe, nama, unggah, hak per berkas,
- * pembatasan folder dan proyek, pratinjau/unduh, ubah, buang/pulihkan/hapus permanen, tautan bagi, folder buatan,
- * lampiran yatim, pembantu domain, pencarian, dan log berkas. Semua data berawalan UJIB- (pengguna uji-berkas-),
- * dibersihkan di awal dan di akhir; FolderBerkas dikembalikan ke potret awal.
- */
-
 const P = "UJIB-";
 const PENGGUNA_UJI = "uji-berkas-";
 const mulaiUji = new Date();
@@ -92,7 +84,6 @@ const SOSMED = sesi("SOSMED");
 const IKLAN = sesi("IKLAN");
 const DESAINER = sesi("DESAINER");
 
-/** Menjalankan aksi sebagai peran tiruan (UJI_PERAN). PEMILIK = tanpa UJI_PERAN. */
 async function sebagaiPeran<T>(peran: PeranPengguna, fn: () => Promise<T>): Promise<T> {
   const lama = process.env.UJI_PERAN;
   if (peran === "PEMILIK") delete process.env.UJI_PERAN;
@@ -105,7 +96,6 @@ async function sebagaiPeran<T>(peran: PeranPengguna, fn: () => Promise<T>): Prom
   }
 }
 
-/** FormData dengan nilai ganda (getAll). */
 function fdGanda(isian: [string, string][]): FormData {
   const fd = new FormData();
   for (const [k, v] of isian) fd.append(k, v);
@@ -183,7 +173,6 @@ async function bersihkanData() {
   await db.pelanggan.deleteMany({ where: { kode: { startsWith: P } } });
   await db.barang.deleteMany({ where: { kode: { startsWith: P } } });
   await db.pengguna.deleteMany({ where: { namaPengguna: { startsWith: PENGGUNA_UJI } } });
-  // sisa log putaran yang terhenti di tengah (pastikan langsung keluar tanpa melewati bersih-bersih akhir)
   await db.logAktivitas.deleteMany({ where: { OR: [{ nomor: { startsWith: P } }, { modul: "berkas", nomor: { contains: "UJIB" } }] } });
 }
 
@@ -196,11 +185,6 @@ async function pulihkanFolder() {
   }
 }
 
-/**
- * Pencocok matcher proxy memakai fungsi Next yang sama dengan unstable_doesMiddlewareMatch (getMiddlewareMatchers dan
- * getMiddlewareRouteMatcher). Dijalankan di proses node terpisah karena modul analisis Next tidak bisa dimuat sesudah
- * next/headers di proses skrip ini (AsyncLocalStorage tiruan).
- */
 function cocokMatcherProxy(matcher: readonly string[]): (jalur: string) => boolean {
   const kode = `
     const { getMiddlewareMatchers } = require("next/dist/build/analysis/get-page-static-info");
@@ -226,10 +210,8 @@ async function main() {
   console.log("=== 0. Struktur ===");
   const exp = nextConfig.experimental as { proxyClientMaxBodySize?: string; serverActions?: { bodySizeLimit?: string } };
   pastikan(exp.proxyClientMaxBodySize === undefined && exp.serverActions?.bodySizeLimit === "3mb", "next.config: tanpa proxyClientMaxBodySize (batas bawaan 10 MB), serverActions tetap 3mb");
-  // perbaikan tinjauan P06 butir 1: /api/berkas tidak melewati proxy, rute lain tetap
   const lewatProxy = cocokMatcherProxy(configProxy.matcher);
   pastikan(!lewatProxy("/api/berkas") && !lewatProxy("/api/berkas/abc") && !lewatProxy("/api/berkas/abc?unduh=1"), "matcher proxy: /api/berkas dan /api/berkas/[id] dilewati");
-  // tinjauan P31 S1: unggah gambar kop juga tidak disangga proxy; rute cetak GET (/cetak/...) tetap lewat proxy
   pastikan(!lewatProxy("/api/cetak/kop/x/aset") && !lewatProxy("/api/cetak") && lewatProxy("/api/cetakx") && lewatProxy("/cetak/faktur/x") && lewatProxy("/cetak/contoh/x"), "matcher proxy: /api/cetak/kop/[kopId]/aset dilewati, /cetak/... tetap lewat proxy");
   pastikan(["/", "/buku-besar", "/berkas", "/api/berkasx", "/api/notifikasi", "/api/sehat", "/b/token", "/masuk", "/pengaturan/berkas"].every(lewatProxy), "matcher proxy: rute lain (termasuk /api/berkasx dan /berkas) tetap lewat proxy");
   pastikan(!lewatProxy("/_next/static/x.js") && !lewatProxy("/logo.png"), "matcher proxy: aset statis tetap dilewati");
@@ -253,8 +235,6 @@ async function main() {
   pastikan(JENIS_LAMPIRAN.proyek.hakLihat === "proyek.lihat" && JENIS_LAMPIRAN.proyek.hakUnggah.join() === "data-induk.tulis", "jenis proyek: lihat proyek.lihat, ubah data-induk.tulis (HAK.md §7 no. 13)");
   pastikan(JSON.stringify(JENIS_CETAK_KE_LAMPIRAN) === JSON.stringify({ penawaran: "penawaran", faktur: "faktur", kwitansi: "penerimaan", "kwitansi-dp": "uang-muka", "tagihan-termin": "rencana-termin" }), "pemetaan jenis cetak ke jenis lampiran");
   for (const k of DAFTAR_JENIS) pastikan((await JENIS_LAMPIRAN[k].baca(db, "ujib-tidak-ada")) === null, `pembaca ${k}: entitas tidak ada = null`);
-  // perbaikan tinjauan P07 butir 1 dan 5 (diperiksa dari sumber karena tidak ada uji peramban): dialog pratinjau lewat
-  // portal ke document.body, dan keempat teks sukses D7 §7.10 dipasang sebagai pesan tingkat halaman
   const sumber = (f: string) => readFileSync(`src/${f}`, "utf8");
   pastikan(/createPortal\(\s*<div className="fixed inset-0/.test(sumber("komponen/berkas/DialogPratinjauGambar.tsx")) && sumber("komponen/berkas/DialogPratinjauGambar.tsx").includes("document.body"), "DialogPratinjauGambar: lapisan dialog dipasang lewat createPortal ke document.body");
   const halamanBerkas = sumber("app/(aplikasi)/berkas/page.tsx");
@@ -316,7 +296,6 @@ async function main() {
   const disp = kepalaDisposisi("attachment", "Laporan Mei ç.pdf");
   pastikan(disp.startsWith("attachment;") && disp.includes('filename="Laporan Mei _.pdf"') && disp.includes("filename*=UTF-8''Laporan%20Mei%20%C3%A7.pdf"), `kepala disposisi RFC 5987: ${disp}`);
   pastikan(kepalaDisposisi("inline", 'a"b.pdf').includes('filename="a_b.pdf"'), "tanda kutip di nama ASCII diganti _");
-  // perbaikan tinjauan P06 butir 4: pemotongan tidak membelah pasangan surrogate
   const emoji = bersihkanNamaBerkas(`${"a".repeat(195)}\u{1F600}\u{1F600}.pdf`, "pdf");
   pastikan(emoji.isWellFormed() && emoji.length <= 200 && emoji === `${"a".repeat(195)}.pdf`, `emoji di batas 200 dibuang utuh: panjang ${emoji.length}`);
   pastikan(bersihkanNamaBerkas(`${"a".repeat(194)}\u{1F600}.pdf`, "pdf") === `${"a".repeat(194)}\u{1F600}.pdf`, "emoji yang muat tetap utuh");
@@ -328,7 +307,6 @@ async function main() {
   }
   pastikan(dispSurrogate.includes("filename*=UTF-8''a%EF%BF%BD.pdf"), `kepalaDisposisi surrogate tunggal tidak melempar: ${dispSurrogate}`);
   pastikan(potongAman(`${"a".repeat(119)}\u{1F600}`, 120) === "a".repeat(119) && potongAman("abc", 2) === "ab", "potongAman (dipakai potong log) tidak membelah emoji");
-  // butir 5: karakter arah teks, lebar nol, BOM, C1, pemisah baris dibuang
   pastikan(bersihkanNamaBerkas("faktur\u202Efdp.zip", "zip") === "fakturfdp.zip", "U+202E (RLO) dibuang");
   const tersamar = bersihkanNamaBerkas("a\u0085b\u200Bc\u2066d\u2069e\uFEFFf\u2028g\u2029h\u200Ei\u00ADj.pdf", "pdf");
   pastikan(tersamar === "abcdefghij.pdf", `C1, lebar nol, isolasi arah, BOM, U+2028/2029, LRM, soft hyphen dibuang: ${tersamar}`);
@@ -364,10 +342,8 @@ async function main() {
   await pastikanGagal("SVG", unggah(PEMILIK, `${P}a.svg`, teksByte("<svg/>")), 415, "Jenis berkas .svg tidak didukung");
   await pastikanGagal("isi tidak cocok", unggah(PEMILIK, `${P}a.jpg`, CONTOH.pdf), 415, "tidak cocok");
   pastikan((await db.berkas.count({ where: { namaBerkas: { startsWith: P } } })) === 0, "setelah semua penolakan: tidak ada Berkas UJIB- baru");
-  // perbaikan tinjauan P06 butir 6: rute menolak 403 sebelum badan dibaca bila tidak ada tujuan unggah sama sekali
   pastikan([PEMILIK, ADMIN, KASIR, SOSMED, IKLAN, DESAINER].every(bolehUnggahSesuatu) && !bolehUnggahSesuatu(sesi("KRU")) && !bolehUnggahSesuatu(sesi("GUEST")), "bolehUnggahSesuatu: KRU dan GUEST tidak, peran lain ya");
   pastikan(bolehUnggahSesuatu(sesi("KASIR", ["penawaran.lihat", "penawaran.buat"])) && !bolehUnggahSesuatu(sesi("KASIR", ["penawaran.buat"])), "bolehUnggahSesuatu: hak unggah jenis hanya berlaku bersama hak lihatnya");
-  // butir 1: aliran badan dipotong di batas
   const fdKecil = new FormData();
   fdKecil.set("folderKode", "LAINNYA");
   fdKecil.set("berkas", berkasUji(`${P}kecil.pdf`, CONTOH.pdf));
@@ -378,7 +354,6 @@ async function main() {
   pastikan((await bacaFormulirTerbatas(new Request("http://127.0.0.1/api/berkas", { method: "POST", body: fdBesar }), 16 * 1024)) === 413, "bacaFormulirTerbatas: badan melewati batas dipotong, 413");
   pastikan((await bacaFormulirTerbatas(new Request("http://127.0.0.1/api/berkas", { method: "POST", body: "bukan multipart", headers: { "content-type": "multipart/form-data; boundary=x" } }), 1024)) === 400, "bacaFormulirTerbatas: badan rusak 400");
   pastikan((await bacaFormulirTerbatas(new Request("http://127.0.0.1/api/berkas", { method: "POST" }), 1024)) === 400, "bacaFormulirTerbatas: tanpa badan 400");
-  // galat Prisma dari pembacaan perusahaan dilempar (jadi 500 di rute), bukan diteruskan ke klien sebagai 400
   const klienPutus = new Proxy(db, {
     get(target, kunci, penerima) {
       if (kunci === "perusahaan") return { findUnique: () => Promise.reject(new Prisma.PrismaClientKnownRequestError("koneksi rahasia putus", { code: "P1001", clientVersion: "uji" })) };
@@ -451,7 +426,6 @@ async function main() {
   const folderAdmin = await daftarFolderTerlihat(db, ADMIN);
   pastikan((await idTerlihat(ADMIN)).has(pdfFaktur.id) && folderAdmin.find((f) => f.kode === "FAKTUR")?.terbatas === true && (folderAdmin.find((f) => f.kode === "FAKTUR")?.jumlah ?? 0) >= 1, "ADMIN melihat PDF di FAKTUR, folder bertanda terbatas dengan jumlah");
   pastikan(folderAdmin.find((f) => f.kode === "LAINNYA")?.terbatas === false, "folder terbuka tidak bertanda terbatas");
-  // peranBoleh kosong: hanya akses penuh
   await sebagaiPeran("PEMILIK", () => jalankan("FAKTUR peranBoleh kosong", () => simpanAksesFolder(fdGanda([["folderDirender", "FAKTUR"], ["terbatas|FAKTUR", "on"]]))));
   pastikan(!(await idTerlihat(ADMIN)).has(pdfFaktur.id) && (await idTerlihat(PEMILIK)).has(pdfFaktur.id), "peranBoleh kosong: ADMIN tidak melihat, PEMILIK tetap");
   const logAkses = await db.logAktivitas.findFirst({ where: { modul: "berkas", jenis: "Akses Folder Berkas", nomor: "FAKTUR", waktu: { gte: mulaiUji } }, orderBy: { waktu: "desc" } });
@@ -512,7 +486,6 @@ async function main() {
   const unduh = await bacaUntukDikirim(db, PEMILIK, jpg.id, { unduh: true, ifNoneMatch: null });
   pastikan(unduh.status === 200 && unduh.kepala["Content-Disposition"].startsWith("attachment;") && unduh.kepala["Content-Type"] === "application/octet-stream", "unduh=1: attachment + application/octet-stream");
   pastikan((await jumlahLog(jpg.id, "UNDUH")) === 1, "unduh: tepat satu log UNDUH");
-  // perbaikan tinjauan P06 butir 7: unduhan tidak pernah 304 dan tidak disimpan cache peramban
   pastikan(unduh.kepala["Cache-Control"] === "private, no-store" && unduh.kepala.ETag === undefined, "unduh: private, no-store tanpa ETag");
   const unduhUlang = await bacaUntukDikirim(db, PEMILIK, jpg.id, { unduh: true, ifNoneMatch: `"${jpg.sha256}"` });
   pastikan(unduhUlang.status === 200 && unduhUlang.isi !== undefined && (await jumlahLog(jpg.id, "UNDUH")) === 2, "unduh dengan If-None-Match cocok tetap 200 dan dicatat UNDUH");
@@ -542,7 +515,6 @@ async function main() {
   pastikan(docxPindah.folderKode === "DOKUMEN" && docxPindah.proyekId === p2.id, "pindah folder dan proyek berkas umum");
   await sebagaiPeran("SOSMED", () => jalankan("lepas proyek", () => ubahBerkas(docx.id, formulir({ proyekId: "" }))));
   pastikan((await db.berkas.findUniqueOrThrow({ where: { id: docx.id } })).proyekId === null, "proyek kosong = tanpa proyek");
-  // perbaikan tinjauan P07 butir 3: nama yang tidak diubah di panel Ubah tetap persis, walau dibangun ulang akan berbeda
   const ganda = await unggahSukses(PEMILIK, `${P}laporan.pdf.pdf`, CONTOH.pdf);
   pastikan(ganda.namaBerkas === `${P}laporan.pdf.pdf`, `unggah ekstensi ganda tersimpan apa adanya: ${ganda.namaBerkas}`);
   await sebagaiPeran("PEMILIK", () => jalankan("pindah folder berkas ekstensi ganda (nama tidak diubah)", () => ubahBerkas(ganda.id, formulir({ namaBerkas: `${P}laporan.pdf`, folderKode: "DOKUMEN" }))));
@@ -581,14 +553,12 @@ async function main() {
   pastikan(permanen.isiDihapusPada !== null && (await db.isiBerkas.count({ where: { berkasId: lamPnw.id } })) === 0 && (await db.tautanBagiBerkas.count({ where: { berkasId: lamPnw.id } })) === 0, "hapus permanen: isi dan tautan hilang, metadata tetap");
   pastikan((await bacaUntukDikirim(db, PEMILIK, lamPnw.id, { unduh: true, ifNoneMatch: null })).status === 404 && !(await idTerlihat(PEMILIK, { sampah: true })).has(lamPnw.id), "unduh 404 dan tidak tampil di Sampah");
   pastikan((await jumlahLog(lamPnw.id, "HAPUS_PERMANEN")) === 1, "log HAPUS_PERMANEN");
-  // perbaikan tinjauan P07 butir 2: sorot di Sampah (saring id + sampah) hanya menemukan berkas yang dibuang
   pastikan((await idTerlihat(PEMILIK, { id: jpg.id, sampah: true })).size === 0 && (await idTerlihat(PEMILIK, { id: jpg.id })).has(jpg.id), "sorot berkas aktif di Sampah: kosong; di daftar biasa: ada");
   await sebagaiPeran("PEMILIK", () => harusDitolak("hapus permanen dua kali", () => hapusPermanenBerkas(lamPnw.id), "Berkas tidak ditemukan"));
 
   console.log("=== 12. Tautan bagi ===");
   const lamPnw2 = await unggahSukses(PEMILIK, `${P}penawaran-2.pdf`, CONTOH.pdf, { jenisEntitas: "penawaran", entitasId: pnw.id });
   await sebagaiPeran("KASIR", () => harusDitolak("KASIR bagikan lampiran penawaran", () => buatTautanBagi(lamPnw2.id, formulir({ masaBerlaku: "7" })), "tidak punya hak membagikan"));
-  // perbaikan tinjauan P07 butir 6: pemegang hak hapus tanpa berkas.bagikan tetap melihat dan boleh mencabut tautan aktif
   const lamProyekKasir = await unggahSukses(PEMILIK, `${P}lampiran-proyek.pdf`, CONTOH.pdf, { jenisEntitas: "proyek", entitasId: p2.id });
   pastikan(bolehAksesBerkas(KASIR, lamProyekKasir, "lihat") && bolehAksesBerkas(KASIR, lamProyekKasir, "hapus") && !bolehAksesBerkas(KASIR, lamProyekKasir, "bagikan"), "KASIR: lampiran proyek boleh dilihat dan dihapus, tidak boleh dibagikan");
   const bagiKasir = await buatTautanBagiBerkas(db, PEMILIK, lamProyekKasir.id, "7");
@@ -611,7 +581,6 @@ async function main() {
   pastikan(publik.status === 200 && publik.kepala["Content-Disposition"].startsWith("attachment;") && publik.kepala["Content-Type"] === "application/octet-stream" && publik.kepala["Cache-Control"] === "private, no-store" && publik.kepala["X-Robots-Tag"] === "noindex, nofollow" && publik.kepala["Referrer-Policy"] === "no-referrer", "tautan publik: 200 attachment, no-store, noindex, no-referrer");
   pastikan(Buffer.from(publik.isi!).equals(Buffer.from(CONTOH.zip)) && (await db.tautanBagiBerkas.findUniqueOrThrow({ where: { id: bagi.tautanId } })).jumlahUnduh === 1, "isi benar, jumlahUnduh = 1");
   pastikan((await bacaTautanPublik(db, `${bagi.token}x`)).status === 404 && (await bacaTautanPublik(db, "")).status === 404, "token salah: 404");
-  // perbaikan tinjauan P06 butir 8: HEAD tanpa isi dan tanpa menaikkan penghitung
   const kepalaPublik = await periksaTautanPublik(db, bagi.token);
   pastikan(kepalaPublik.status === 200 && kepalaPublik.isi === undefined && kepalaPublik.kepala["Content-Disposition"] === publik.kepala["Content-Disposition"] && kepalaPublik.kepala["Content-Length"] === String(CONTOH.zip.length), "periksaTautanPublik (HEAD): 200, kepala sama, tanpa isi");
   pastikan((await db.tautanBagiBerkas.findUniqueOrThrow({ where: { id: bagi.tautanId } })).jumlahUnduh === 1 && (await periksaTautanPublik(db, `${bagi.token}x`)).status === 404, "HEAD tidak menaikkan jumlahUnduh; token salah 404");
@@ -621,7 +590,6 @@ async function main() {
   await sebagaiPeran("DESAINER", () => harusDitolak("DESAINER cabut tautan orang lain", () => cabutTautanBagi(bagi.tautanId), "tidak punya hak mencabut"));
   await sebagaiPeran("PEMILIK", () => jalankan("PEMILIK cabut tautan", () => cabutTautanBagi(bagi.tautanId)));
   pastikan((await bacaTautanPublik(db, bagi.token)).status === 404 && (await db.logAktivitas.count({ where: { modul: "berkas", entitasId: docx.id, aksi: "CABUT" } })) === 1, "dicabut: 404, log CABUT");
-  // pembuat tautan boleh mencabut tautannya sendiri tanpa hak hapus berkas
   const bagiIklan = await sebagai(`${PENGGUNA_UJI}iklan`, async () => buatTautanBagiBerkas(db, (await penggunaSaatIni())!, docx.id, "30"));
   await sebagai(`${PENGGUNA_UJI}iklan`, () => jalankan("pembuat (IKLAN) mencabut tautannya", () => cabutTautanBagi(bagiIklan.tautanId)));
   pastikan((await db.tautanBagiBerkas.findUniqueOrThrow({ where: { id: bagiIklan.tautanId } })).dicabutPada !== null, "tautan IKLAN tercabut oleh pembuatnya");
@@ -629,7 +597,6 @@ async function main() {
   await harusDitolak("masa berlaku bukan angka", () => buatTautanBagiBerkas(db, PEMILIK, docx.id, "7 hari"), "Masa berlaku tidak dikenal");
   const aktifSekarang = await db.tautanBagiBerkas.count({ where: { berkasId: docx.id, dicabutPada: null, kedaluwarsa: { gt: new Date() } } });
   for (let i = aktifSekarang; i < 7; i++) await buatTautanBagiBerkas(db, PEMILIK, docx.id, "");
-  // perbaikan tinjauan P06 butir 9: enam permintaan serentak saat 7 aktif, hanya tiga yang lolos
   const serentak = await Promise.allSettled(Array.from({ length: 6 }, () => buatTautanBagiBerkas(db, PEMILIK, docx.id, "")));
   const lolosSerentak = serentak.filter((h) => h.status === "fulfilled").length;
   pastikan(lolosSerentak === 3 && serentak.every((h) => h.status === "fulfilled" || String(h.reason).includes("sudah punya 10 tautan aktif")), `pembuatan serentak: ${lolosSerentak} lolos, sisanya ditolak batas 10`);
@@ -639,8 +606,6 @@ async function main() {
   await db.tautanBagiBerkas.update({ where: { id: bagiAkhir.id }, data: { dicabutPada: new Date() } });
   const tokenAkhir = (await buatTautanBagiBerkas(db, PEMILIK, docx.id, "7")).token;
   pastikan((await bacaTautanPublik(db, tokenAkhir)).status === 200, "setelah satu dicabut, tautan baru bisa dibuat");
-  // perbaikan tinjauan P08 butir 4: buang dikomit selagi pembuatan tautan menunggu kunci baris; tautan tidak boleh
-  // terbuat, karena tautan itu akan hidup lagi saat berkas dipulihkan
   let balapan: Promise<string> | undefined;
   let sudahMenunggu = false;
   await db.$transaction(async (tx) => {
@@ -649,8 +614,6 @@ async function main() {
       () => "lolos",
       (e: unknown) => String(e),
     );
-    // perbaikan tinjauan P10 butir 10: tunggu sampai sesi lain benar-benar menunggu kunci baris ini (bukan jeda tetap),
-    // supaya jalur "dibuang selagi menunggu kunci" yang teruji, bukan pemeriksaan awal
     for (let i = 0; i < 500 && !sudahMenunggu; i++) {
       const [{ n }] = await tx.$queryRaw<{ n: number }[]>`
         SELECT count(*)::int AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid = l.pid
@@ -692,7 +655,6 @@ async function main() {
   await sebagaiPeran("PEMILIK", () => harusDitolak("hapus folder sistem", () => hapusFolderBerkas("LAINNYA"), "Folder sistem tidak bisa dihapus"));
   pastikan((await db.logAktivitas.count({ where: { modul: "berkas", jenis: "Folder Berkas", waktu: { gte: mulaiUji } } })) >= 4, "log BUAT/UBAH/HAPUS folder buatan");
   await sebagaiPeran("PEMILIK", () => jalankan("pindahkan berkas keluar folder buatan", () => ubahBerkas(diKontrak.id, formulir({ folderKode: "LAINNYA" }))));
-  // perbaikan tinjauan P07 butir 4: berkas di Sampah menahan folder, berkas yang sudah dihapus permanen tidak
   const diKontrak2 = await unggahSukses(PEMILIK, `${P}kontrak-2.pdf`, CONTOH.pdf, { folderKode: "KONTRAK_UJIB" });
   await sebagaiPeran("PEMILIK", () => jalankan("buang berkas di folder buatan", () => buangBerkas(diKontrak2.id)));
   await sebagaiPeran("PEMILIK", () => harusDitolak("hapus folder yang berkasnya di Sampah", () => hapusFolderBerkas("KONTRAK_UJIB"), "Folder masih berisi 1 berkas (1 di Sampah)"));
@@ -728,14 +690,12 @@ async function main() {
   pastikan((await db.logAktivitas.count({ where: { modul: "berkas", aksi: "BUANG" } })) === logSebelumBuang + 1 && (await db.berkas.count({ where: { id: { in: [k1.id, k2.id] }, dihapusPada: null } })) === 0, "buangLampiranEntitas: satu log BUANG, semua aktif dibuang");
   const logBuangEntitas = await db.logAktivitas.findFirstOrThrow({ where: { modul: "berkas", aksi: "BUANG", entitasId: konten.id } });
   pastikan(logBuangEntitas.keterangan === "2 lampiran Konten Media Sosial dibuang bersama data induknya" && (logBuangEntitas.meta as Record<string, unknown>).folder === "SOSMED" && "proyekId" in (logBuangEntitas.meta as Record<string, unknown>), "keterangan dan meta folder/proyek log buang entitas");
-  // daftarBerkasAktifEntitas tidak bergantung hak pembaca; tag REFERENSI ikut membaca tag null
   const refTugas = await unggahSukses(PEMILIK, `${P}ref.jpg`, CONTOH.jpeg, { jenisEntitas: "tugas-desain", entitasId: tugas.id });
   await db.berkas.update({ where: { id: refTugas.id }, data: { tag: null } });
   const hasilTugas = await daftarBerkasAktifEntitas(db, "hasil-desain", tugas.id, { tag: "HASIL" });
   pastikan(hasilTugas.length === 1 && hasilTugas[0].id === hasilDesain.id && !(await idTerlihat(KASIR)).has(hasilDesain.id), "daftarBerkasAktifEntitas memuat hasil desain walau KASIR (pembaca tanpa hak) tidak melihatnya");
   pastikan((await daftarBerkasAktifEntitas(db, "tugas-desain", tugas.id, { tag: "REFERENSI" })).some((b) => b.id === refTugas.id), "tag REFERENSI memuat berkas bertag null");
   pastikan((await daftarBerkasTerlihat(db, PEMILIK, { jenisEntitas: "tugas-desain", entitasId: tugas.id, tag: "REFERENSI" })).total === 1, "daftarBerkasTerlihat dengan saringan entitas dan tag");
-  // pembaca registri jenis domain baru
   await db.konten.update({ where: { id: konten.id }, data: { diarsipkanPada: new Date() } });
   pastikan((await JENIS_LAMPIRAN.konten.baca(db, konten.id)) === null, "konten terarsip: pembaca null");
   await pastikanGagal("unggah ke konten terarsip", unggah(PEMILIK, `${P}x.jpg`, CONTOH.jpeg, { jenisEntitas: "konten", entitasId: konten.id }), 404, "Data tujuan lampiran tidak ditemukan");
@@ -785,7 +745,6 @@ async function main() {
   pastikan((await nomorLog(PEMILIK, null)).has(`${P}LOG-FAKTUR`), "PEMILIK melihat semua log berkas");
   const logUnggahFaktur = await db.logAktivitas.count({ where: { AND: [syaratLogTerlihat(ADMIN, ruangAdmin), { modul: "berkas", entitasId: pdfFaktur.id }] } });
   pastikan(logUnggahFaktur === 0 && (await db.logAktivitas.count({ where: { modul: "berkas", entitasId: pdfFaktur.id } })) >= 1, "log UNGGAH nyata di FAKTUR tersembunyi bagi ADMIN");
-  // perbaikan tinjauan P06 butir 2 dan 3: folder kunci dan hak lihat jenis lampiran ikut menyaring log
   const tiruan = (nomor: string, folderKode: string, jenisEntitas: string | null) => ({ id: `ujib-${nomor}`, namaBerkas: `${P}LOG-${nomor}`, folderKode, proyekId: null, perusahaanId: "utama", jenisEntitas });
   await catatLogBerkas(db, PEMILIK, tiruan("KUNCI", "LAINNYA", "faktur"), "UNGGAH", { keterangan: "Lampiran Faktur Penjualan uji" });
   await catatLogBerkas(db, PEMILIK, tiruan("KOP", "KOP", "kop-surat"), "UNGGAH");

@@ -9,12 +9,6 @@ import type { PeranPengguna } from "../src/prisma-klien/enums";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 import { AWALAN, bersihkanPemasokUji } from "./data-uji-pemasok";
 
-/*
- * Hapus pemasok hanya untuk Superadmin dan Pemilik, dengan baris HakAksesPeran yang ada di basis data (jadi bisa dijalankan
- * di salinan produksi) dan dengan baris izin nyasar. Tidak bergantung pada nama pengguna seed.
- *  1. Kunci hak.  2. Aksi hapus langsung oleh 10 peran.  3. Admin dan Kasir tetap bisa menambah dan mengubah, dan mengubah
- *     tidak bisa dipakai untuk menghapus pemasok atau barangnya.
- */
 const HAK = "pemasok.hapus";
 const muat = (id: string) => db.pemasok.findUniqueOrThrow({ where: { id }, select: { ...PILIH_PEMASOK, barang: { select: { id: true }, orderBy: { id: "asc" } } } });
 const buat = async (nama: string) => {
@@ -66,7 +60,6 @@ async function main() {
       const id = await buat(`Ubah${peran}`), awal = await muat(id);
       const isian = (p: typeof awal, ganti: Record<string, string> = {}) => formulir({ kode: p.kode, nama: p.nama, usaha: "", bidang: "", kontak: "", telepon: "", alamat: "", mataUangId: "", tanda: tandaPemasok(p), ...ganti });
       await harusDitolak(`${peran} mengosongkan nama`, () => ubahDataInduk("pemasok", id, isian(awal, { nama: " " })), "Nama wajib diisi");
-      // semua nama lain dilepas, nama diganti, dan isian hapus diselundupkan ke aksi ubah
       await jalankan(`${peran} mengubah dan melepas semua nama lain`, () => ubahDataInduk("pemasok", id, isian(awal, { nama: `${AWALAN} ganti ${peran}`, id: "x", jumlahBarang: "2", hapus: "1", barang: "" })));
       const p = await muat(id);
       pastikan(p.nama === `${AWALAN} ganti ${peran}` && p.alias.map((a) => a.nama).join() === awal.nama && JSON.stringify(p.barang) === JSON.stringify(awal.barang), `${peran}: pemasok dan 2 barangnya tetap ada, nama lama tercatat sebagai nama lain`);

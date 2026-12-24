@@ -3,19 +3,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/prisma-klien/client";
 
-/*
- * Uji beban sederhana untuk build produksi (jalankan `npm run build && npx next start -p 3100` dulu):
- * membuat satu sesi Pemilik langsung di tabel Sesi, lalu menembak N permintaan serentak ke halaman-halaman
- * berat dan mencetak p50/p95/maks serta jumlah yang sukses. Sesi uji dihapus di akhir.
- *   BEBAN_URL=http://localhost:3100 BEBAN_SERENTAK=30 npx tsx skrip/beban.ts
- */
 const base = process.env.BEBAN_URL ?? "http://localhost:3100";
 const serentak = Number(process.env.BEBAN_SERENTAK ?? 30);
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
 
 async function main() {
-  // pakai akun "owner" (seed) bila ada; kalau basis data kosong (produksi baru), buat pengguna uji sementara
   let pengguna = await db.pengguna.findUnique({ where: { namaPengguna: "owner" } });
   let penggunaSementara = false;
   if (!pengguna) {
@@ -33,7 +26,6 @@ async function main() {
         const t0 = performance.now();
         const r = await fetch(base + jalur, { headers: { cookie }, redirect: "manual" });
         const html = await r.text();
-        // sukses = 200 DAN benar-benar halaman aplikasi (ada navigasi utama), bukan pengalihan ke /masuk
         return { ms: performance.now() - t0, ok: r.status === 200 && html.includes('aria-label="Navigasi utama"') };
       }),
     );
@@ -42,7 +34,7 @@ async function main() {
     return { jalur, n, ok: hasil.filter((h) => h.ok).length, p50: p(0.5), p95: p(0.95), maks: Math.round(ms[ms.length - 1]), total: Math.round(performance.now() - mulai) };
   }
   try {
-    for (const j of halaman) await ukur(j, 2); // pemanasan
+    for (const j of halaman) await ukur(j, 2);
     console.log(`| Halaman | Serentak | Sukses | p50 ms | p95 ms | Maks ms | Total ms |`);
     console.log(`|---|---|---|---|---|---|---|`);
     for (const j of halaman) {

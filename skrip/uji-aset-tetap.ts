@@ -1,16 +1,8 @@
 import "dotenv/config";
-// Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { buatAsetTetap, jalankanPenyusutanBulanan } from "../src/lib/aksi/asetTetap";
 import { tanggalIso } from "../src/lib/waktu";
-
-/*
- * Regresi penyusutan bulanan. Berjalan di perusahaan uji sendiri (UJI_PERUSAHAAN) supaya aset seed di perusahaan utama
- * tidak ikut menahan urutan periode. Periode dihitung dari hari ini, jadi uji tetap berlaku kapan pun dijalankan.
- * Yang diuji: tanggal jurnal = hari terakhir periode, periode berurutan per aset, tolak periode sebelum perolehan,
- * tolak periode sesudah periode berjalan, dan kunci tahun buku memakai tanggal periode (bukan hari ini).
- */
 
 async function jalankanAbaikanRedirect(label: string, fn: () => Promise<void>) {
   try {
@@ -49,7 +41,6 @@ function pastikan(kondisi: unknown, pesan: string) {
   console.log(`[ok] ${pesan}`);
 }
 
-/** Geser "YYYY-MM" sebanyak n bulan. */
 function geser(p: string, n: number): string {
   const [th, bl] = p.split("-").map(Number);
   const t = th * 12 + (bl - 1) + n;
@@ -69,8 +60,8 @@ const periode = (p: string) => {
 
 async function main() {
   const berjalan = tanggalIso(new Date()).slice(0, 7);
-  const m0 = geser(berjalan, -2); // bulan perolehan aset uji
-  const tahunTutup = Number(m0.slice(0, 4)) - 1; // tahun buku yang ditutup sementara untuk uji kunci tahun
+  const m0 = geser(berjalan, -2);
+  const tahunTutup = Number(m0.slice(0, 4)) - 1;
 
   console.log("=== Siapkan perusahaan, akun, dan aset uji ===");
   const pt = await db.perusahaan.create({ data: { kode: "ATUJI", nama: "PT Uji Aset Tetap", urutan: 96 } });
@@ -97,13 +88,11 @@ async function main() {
 
   try {
     console.log("=== 1. Kunci tahun buku memakai tanggal periode ===");
-    // Aset lama diperoleh Desember tahun yang ditutup. Kode lama memeriksa tahun hari ini, jadi jurnal ini lolos.
     await jalankanAbaikanRedirect("aset lama", () => buatAsetTetap(formAset("AT-TEST-LAMA", `${tahunTutup}-12-10`)));
     tutupId = (await db.tutupBuku.create({ data: { tahun: tahunTutup, penggunaNama: "Uji", statusPersetujuan: "DISETUJUI" } })).id;
     await harapGagal(`penyusutan ${tahunTutup}-12 di tahun yang ditutup`, () => jalankanPenyusutanBulanan(periode(`${tahunTutup}-12`)), `Tahun buku ${tahunTutup} sudah ditutup`);
     await db.tutupBuku.delete({ where: { id: tutupId } });
     tutupId = null;
-    // aset lama tidak dipakai lagi (akan menahan urutan periode aset baru)
     await db.asetTetap.deleteMany({ where: { kode: "AT-TEST-LAMA" } });
 
     console.log(`=== 2. Aset baru diperoleh ${m0}-15 ===`);
@@ -147,7 +136,6 @@ async function main() {
     const lambat = await db.asetTetap.findUniqueOrThrow({ where: { kode: "AT-TEST-LAMBAT" }, include: { penyusutan: true } });
     const bulan3 = await db.penyusutanAset.count({ where: { asetId: aset.id } });
     pastikan(bulan3 === 3 && lambat.penyusutan.length === 0, "aset tepat waktu disusutkan, aset yang tertinggal dilewati");
-    // di luar permintaan HTTP revalidatePath melempar lebih dulu, jadi yang diperiksa: proses tidak ditolak karena aset lambat
     pastikan(!alamat.includes("belum disusutkan"), "satu aset tertinggal tidak menahan proses penyusutan");
 
     console.log("=== DONE, all fixed aset checks passed ===");
