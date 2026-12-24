@@ -146,7 +146,7 @@ export default async function HalamanDetailKeuanganProyek({
           judul="Piutang"
           ikon="payments"
           nilai={piutangNegatif ? "Rp 0" : rp(r.piutang)}
-          sub={piutangNegatif ? `Uang muka diterima lebih dulu ${rp(r.piutang.neg())}` : r.belumDitagih.gt(0) ? `Belum ditagih ${rp(r.belumDitagih)}` : "Semua sudah ditagih"}
+          sub={piutangNegatif ? `Uang muka diterima lebih dulu ${rp(r.piutang.neg())}` : r.belumDitagih.gt(0) ? `Belum ditagih ${rp(r.belumDitagih)}` : r.ditagih.gt(0) ? "Semua sudah ditagih" : "Belum ada kontrak yang disepakati"}
         />
       </div>
 

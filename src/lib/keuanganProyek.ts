@@ -104,7 +104,6 @@ export function hitungRingkasanKeuangan(m: MasukanKeuangan): RingkasanKeuangan {
     ),
   );
   const piutang = uang(ditagih.minus(diterima));
-  const belumDitagih = kontrak.gt(0) ? terbesar(uang(kontrak.minus(ditagih)), NOL) : NOL;
   let pendapatanRencana: Desimal;
   let sumberPendapatan: SumberPendapatan;
   if (!kontrak.isZero()) [pendapatanRencana, sumberPendapatan] = [kontrak, "KONTRAK"];
@@ -112,6 +111,8 @@ export function hitungRingkasanKeuangan(m: MasukanKeuangan): RingkasanKeuangan {
   else if (!dikutip.isZero()) [pendapatanRencana, sumberPendapatan] = [dikutip, "PENAWARAN"];
   else if (m.nilaiKontrakManual && !m.nilaiKontrakManual.isZero()) [pendapatanRencana, sumberPendapatan] = [uang(m.nilaiKontrakManual), "MANUAL"];
   else [pendapatanRencana, sumberPendapatan] = [NOL, "TIDAK_ADA"];
+  const nilaiDisepakati = sumberPendapatan === "KONTRAK" || sumberPendapatan === "MANUAL" ? pendapatanRencana : NOL;
+  const belumDitagih = terbesar(uang(nilaiDisepakati.minus(ditagih)), NOL);
 
   const rencanaPer = new Map<string, Desimal>();
   for (const r of m.rencana) rencanaPer.set(r.kategoriId, (rencanaPer.get(r.kategoriId) ?? NOL).plus(r.rencana));

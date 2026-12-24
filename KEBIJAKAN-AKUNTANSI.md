@@ -211,6 +211,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - `periksaSinkron` menandai piutang atau utang tidak sinkron bila ada faktur yang dibayar atau diretur melebihi totalnya, atau faktur belum sah yang punya pembayaran atau retur, walaupun jumlah keseluruhannya cocok dengan buku besar. Nomor fakturnya tampil di halaman Integritas.
 - Retur atas faktur yang sudah lunas tetap boleh dan membuat sisa faktur itu negatif: nilainya kelebihan bayar milik pelanggan atau tagihan kita ke pemasok. Itu tidak dianggap salah catat, jadi tidak menandai tidak sinkron.
 - Hari ini, tahun di nomor dokumen, isian tanggal awal di formulir, dan larangan tanggal di masa depan dihitung menurut WIB (`hariIniWib` di `src/lib/waktu.ts`), apa pun zona waktu servernya. Tanggal besok ditolak sejak pukul 00.00 WIB hari ini, termasuk untuk setoran PPh 21 dan alokasi biaya yang dulu longgar satu hari.
+- "Belum ditagih" di halaman keuangan proyek = nilai kontrak dikurangi yang sudah ditagih, paling kecil nol. Nilai kontraknya dari pesanan dan penawaran yang diterima, atau dari isian manual proyek bila belum ada keduanya. Penawaran yang belum disepakati tidak dihitung.
 
 ## 9. Yang sengaja belum dibuat
 
