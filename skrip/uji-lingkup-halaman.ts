@@ -15,6 +15,7 @@ import HalamanPenggajianBaru from "../src/app/(aplikasi)/sdm/penggajian/baru/pag
 import HalamanAsetTetapBaru from "../src/app/(aplikasi)/aset-tetap/baru/page";
 import HalamanRekonsiliasiKasBank from "../src/app/(aplikasi)/rekonsiliasi/kas-bank/page";
 import HalamanMataUang from "../src/app/(aplikasi)/pengaturan/mata-uang/page";
+import { hariIniWib } from "../src/lib/waktu";
 import { pastikan } from "./bantuan";
 
 const AWALAN = "UJILH";
@@ -263,7 +264,7 @@ async function main() {
     pastikan(aTapussa.opsi.includes(akunKasTapussa.id) && !aTapussa.opsi.includes(akunArsip.id), "Aset Tetap Baru TAPUSSA: akun TAPUSSA ditawarkan, akun arsip tidak");
     console.log("[ok] Aset Tetap Baru: akun milik perusahaan arsip tidak ditawarkan di gabungan dan lingkup arsip");
 
-    const hari = new Date().toISOString().slice(0, 10);
+    const hari = hariIniWib();
     const paramRek = { akun: kas.id, dari: `${hari.slice(0, 4)}-01-01`, sampai: `${hari.slice(0, 4)}-12-31` };
     const rekon = (perusahaan: string) => dengan({ perusahaan }, async () => render(await HalamanRekonsiliasiKasBank(sp(paramRek))));
     const CATATAN = "Akun dipakai bersama";

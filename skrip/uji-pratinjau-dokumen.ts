@@ -9,13 +9,36 @@ import { beritahuPersetujuan } from "../src/lib/notifikasiPersetujuan";
 import type { JenisCetakPenjualan } from "../src/lib/cetak/tipe";
 import { GET as cetakGet } from "../src/app/cetak/[jenis]/[id]/route";
 import nextConfig from "../next.config";
-import { pastikan } from "./bantuan";
+import { buatFaktur, buatPesanan } from "../src/lib/aksi/penjualan";
+import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import { formulir, jalankan, pastikan } from "./bantuan";
 
 const ASAL = "http://localhost";
 const BATAL = "batalkan-transaksi-uji";
+const PELANGGAN = "UJIPRT Pelanggan Event";
+
+async function bersihkan() {
+  const milik = { pelanggan: { nama: PELANGGAN } };
+  for (const f of await db.fakturPenjualan.findMany({ where: milik, select: { id: true } })) await jalankan("hapus faktur uji", () => hapusDokumen("faktur", f.id));
+  for (const p of await db.pesananPenjualan.findMany({ where: milik, select: { id: true } })) await jalankan("hapus pesanan uji", () => hapusDokumen("pesanan", p.id));
+  await db.barang.deleteMany({ where: { kode: "UJIPRT-JASA" } });
+  await db.pelanggan.deleteMany({ where: { nama: PELANGGAN } });
+}
+
+async function buatFakturEvent() {
+  const pelanggan = await db.pelanggan.create({ data: { kode: "UJIPRT", nama: PELANGGAN, namaKontak: "Kontak Uji" } });
+  const jasa = await db.barang.create({ data: { kode: "UJIPRT-JASA", nama: "Jasa Uji Pratinjau", satuan: "paket", jenis: "JASA" } });
+  await jalankan("pesanan mode event", () => buatPesanan(formulir({ pelangganId: pelanggan.id, mode: "EVENT", namaEvent: "Malam Penghargaan Uji", ppnPersen: 0, baris: [{ barangId: jasa.id, jumlah: 1, harga: 1_500_000 }] })));
+  const psj = await db.pesananPenjualan.findFirstOrThrow({ where: { pelangganId: pelanggan.id }, include: { baris: true } });
+  await jalankan("faktur dari pesanan event", () => buatFaktur(formulir({ pesananId: psj.id, baris: [{ barisPesananId: psj.baris[0].id, jumlah: 1 }] })));
+  const fj = await db.fakturPenjualan.findFirstOrThrow({ where: { pesananId: psj.id }, include: { pelanggan: true } });
+  pastikan(fj.mode === "EVENT" && fj.namaEvent === "Malam Penghargaan Uji", "faktur uji bermode event dan membawa nama event");
+  return fj;
+}
+
 const teksSemua = (r: Perekam) => r.teks.map((t) => t.teks).join("\n");
 
-async function main() {
+async function periksa() {
   const mulai = new Date();
 
   pastikan(tujuanOtomatis({ mode: "EVENT", namaEvent: "Gala Dinner" }, { nama: "PT A", namaKontak: "Budi" }).kepada === "Gala Dinner", "mode event: Kepada = nama event");
@@ -25,8 +48,7 @@ async function main() {
   pastikan(tujuanOtomatis({ mode: "STANDAR", namaEvent: "Gala Dinner" }, { nama: "PT A", namaKontak: "Budi" }).kepada === "PT A", "mode standar: Kepada = pelanggan walau nama event terisi");
   pastikan(tujuanOtomatis({ mode: "STANDAR", namaEvent: null }, { nama: "PT A", namaKontak: null }).up === null, "mode standar tanpa kontak: U.p. kosong (tidak mengulang nama)");
 
-  const fj = await db.fakturPenjualan.findFirst({ where: { mode: "EVENT", namaEvent: { not: null } }, orderBy: { nomor: "asc" }, include: { pelanggan: true } });
-  pastikan(fj, "ada faktur mode event di basis data uji");
+  const fj = await buatFakturEvent();
   const dok: { jenis: JenisCetakPenjualan; id: string | undefined }[] = [
     { jenis: "faktur", id: fj.id },
     { jenis: "penawaran", id: (await db.penawaranPenjualan.findFirst({ orderBy: { nomor: "asc" } }))?.id },
@@ -152,6 +174,15 @@ async function main() {
 
   await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulai }, penggunaNama: "Skrip Uji" } });
   console.log("Semua uji pratinjau dokumen lolos.");
+}
+
+async function main() {
+  await bersihkan();
+  try {
+    await periksa();
+  } finally {
+    await bersihkan();
+  }
 }
 
 main()

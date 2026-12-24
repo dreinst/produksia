@@ -18,11 +18,16 @@ export function formulir(isian: Record<string, string | number | boolean | objec
   return fd;
 }
 
+export class PemeriksaanGagal extends Error {}
+
+export function gagal(pesan: string): never {
+  console.error(`[FAIL] ${pesan}`);
+  process.exitCode = 1;
+  throw new PemeriksaanGagal(pesan);
+}
+
 export function pastikan(kondisi: unknown, pesan: string): asserts kondisi {
-  if (!kondisi) {
-    console.error(`[FAIL] ${pesan}`);
-    process.exit(1);
-  }
+  if (!kondisi) gagal(pesan);
   console.log(`[ok] ${pesan}`);
 }
 
@@ -48,15 +53,12 @@ export async function harusDitolak(label: string, fn: () => Promise<unknown>, po
   } catch (err) {
     const digest = (err as { digest?: string })?.digest ?? "";
     const pesan = (err as { message?: string })?.message ?? String(err);
-    if (digest.startsWith("NEXT_REDIRECT") || pesan.includes("static generation store missing")) {
-      console.error(`[FAIL] ${label} TIDAK ditolak`);
-      process.exit(1);
-    }
+    if (err instanceof PemeriksaanGagal) throw err;
+    if (digest.startsWith("NEXT_REDIRECT") || pesan.includes("static generation store missing")) gagal(`${label} TIDAK ditolak`);
     pastikan(pesan.includes(potongan), `${label} ditolak: "${pesan}"`);
     return;
   }
-  console.error(`[FAIL] ${label} TIDAK ditolak`);
-  process.exit(1);
+  gagal(`${label} TIDAK ditolak`);
 }
 
 export async function buangPenggajianUji(id: string) {

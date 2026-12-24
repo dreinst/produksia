@@ -12,6 +12,7 @@ import { buatPenawaran, buatPesanan } from "../src/lib/aksi/penjualan";
 import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { aturAktifItemKatalog, simpanItemKatalog } from "../src/lib/aksi/katalog";
 import { buatDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
+import { hariIniWib } from "../src/lib/waktu";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
 const K = "TTA";
@@ -108,7 +109,7 @@ async function main() {
     aturPersetujuan(false);
 
     console.log("=== 2. Jurnal biaya asal yang sudah dialokasikan ===");
-    const hariIni = new Date().toISOString().slice(0, 10);
+    const hariIni = hariIniWib();
     const b2 = await db.akun.create({ data: { kode: `${K}-B2`, nama: "Beban Uji Tinjau 2", jenis: "BEBAN" } });
     await jalankan("jurnal umum 50 rb tanpa proyek", () =>
       buatJurnalManual(formulir({ keterangan: `${K} asal JU`, baris: [{ akunId: b2.id, debit: 50_000, kredit: 0 }, { akunId: kas.id, debit: 0, kredit: 50_000 }] })),

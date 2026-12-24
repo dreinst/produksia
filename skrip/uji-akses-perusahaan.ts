@@ -32,7 +32,8 @@ import HalamanDetailFaktur from "../src/app/(aplikasi)/penjualan/faktur/[id]/pag
 import HalamanRingkasanProyek from "../src/app/(aplikasi)/proyek/[id]/page";
 import HalamanUbahDataInduk from "../src/app/(aplikasi)/data-induk/[entitas]/[id]/page";
 import { GET as cetakDokumen } from "../src/app/cetak/[jenis]/[id]/route";
-import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
+import { tanggalIso } from "../src/lib/waktu";
+import { formulir, harusDitolak, jalankan, pastikan, sebagai, gagal } from "./bantuan";
 
 const AWALAN = "UJIAP";
 const NAMA_PENGGUNA = "ujiap-bonanova";
@@ -47,8 +48,7 @@ async function harus404(label: string, fn: () => Promise<unknown>) {
     pastikan(digest === "NEXT_HTTP_ERROR_FALLBACK;404", `${label}: notFound (${digest || (err as Error)?.message})`);
     return;
   }
-  console.error(`[FAIL] ${label}: halaman tampil, seharusnya notFound`);
-  process.exit(1);
+  gagal(`${label}: halaman tampil, seharusnya notFound`);
 }
 
 async function harusTampil(label: string, fn: () => Promise<unknown>) {
@@ -56,8 +56,7 @@ async function harusTampil(label: string, fn: () => Promise<unknown>) {
     await fn();
   } catch (err) {
     const digest = String((err as { digest?: string })?.digest ?? "");
-    console.error(`[FAIL] ${label}: ${digest || (err as Error)?.message}`);
-    process.exit(1);
+    gagal(`${label}: ${digest || (err as Error)?.message}`);
   }
   console.log(`[ok] ${label}: tampil`);
 }
@@ -151,7 +150,9 @@ async function main() {
       db.berkas.create({ data: { namaBerkas: `${AWALAN}-${perusahaanId}.pdf`, tipeMime: "application/pdf", ukuran: 10, sha256: "0".repeat(64), diunggahOlehNama: "Skrip Uji", perusahaanId }, select: { id: true } });
     const [berkasDpro, berkasBonanova] = [await berkasBaru("utama"), await berkasBaru("bonanova")];
     const barisKasDpro = await db.barisJurnal.findFirstOrThrow({ where: { akun: { kasBank: true, perusahaanId: null }, jurnal: { perusahaanId: "utama" } }, select: { akunId: true, jurnal: { select: { nomor: true, tanggal: true } } }, orderBy: { jurnal: { tanggal: "desc" } } });
-    const tanggalKasDpro = barisKasDpro.jurnal.tanggal.toISOString().slice(0, 10);
+    const waktuKasDpro = barisKasDpro.jurnal.tanggal;
+    const [tanggalKasDpro, besokKasDpro] = [waktuKasDpro, new Date(waktuKasDpro.getTime() + 86_400_000)].map((d) => tanggalIso(d));
+    const kemarinKasDpro = tanggalIso(new Date(waktuKasDpro.getTime() - 86_400_000));
     const proyekBonanova = await db.proyek.create({ data: { kode: `${AWALAN}-PRJ-BNV`, nama: "Proyek Uji Bonanova", perusahaanId: "bonanova" }, select: { id: true, kode: true, nama: true } });
 
     pastikan(await bolehAksesPerusahaan("bonanova", { id: pengguna.id }), "helper: bonanova boleh");
@@ -185,13 +186,13 @@ async function main() {
       await harus404("halaman pengguna berakses semua (owner)", buka(HalamanUbahPengguna as unknown as Halaman, { id: owner.id }));
 
       pastikan((await daftarPerusahaanTerakses()).map((x) => x.id).join() === "bonanova", "pilihan perusahaan halaman baru hanya Bonanova");
-      const rekon = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: tanggalKasDpro, sampai: tanggalKasDpro }) }));
+      const rekon = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: kemarinKasDpro, sampai: besokKasDpro }) }));
       pastikan(rekon.includes("Jurnal perusahaan lain") && !rekon.includes(barisKasDpro.jurnal.nomor), `rekonsiliasi akun bersama: jurnal DPRO ${barisKasDpro.jurnal.nomor} disamarkan`);
       const tutup = teksPohon(await HalamanTutupBuku({ searchParams: Promise.resolve({ tahun: tanggalKasDpro.slice(0, 4) }) }));
       pastikan(!tutup.includes("D'Production Event Organizer"), "tutup buku tidak memuat laba DPRO");
     });
     process.env.UJI_PERUSAHAAN = "utama";
-    const rekonSemua = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: tanggalKasDpro, sampai: tanggalKasDpro }) }));
+    const rekonSemua = teksPohon(await HalamanRekonsiliasiKasBank({ searchParams: Promise.resolve({ akun: barisKasDpro.akunId, dari: kemarinKasDpro, sampai: besokKasDpro }) }));
     pastikan(rekonSemua.includes(barisKasDpro.jurnal.nomor), "kontrol: skrip (akses semua) melihat nomor jurnal DPRO di rekonsiliasi");
     const tutupSemua = teksPohon(await HalamanTutupBuku({ searchParams: Promise.resolve({ tahun: tanggalKasDpro.slice(0, 4) }) }));
     pastikan(tutupSemua.includes("D'Production Event Organizer"), "kontrol: skrip (akses semua) melihat DPRO di tutup buku");
