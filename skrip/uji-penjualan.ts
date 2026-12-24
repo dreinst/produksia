@@ -44,7 +44,7 @@ async function main() {
     },
   });
   const pelanggan = await db.pelanggan.create({ data: { kode: "CUST-TEST", nama: "Pelanggan Test" } });
-  const akunKas = await db.akun.create({ data: { kode: "TEST-KAS", nama: "Kas Test E2E", jenis: "ASET" } });
+  const akunKas = await db.akun.create({ data: { kode: "TEST-KAS", nama: "Kas Test E2E", jenis: "ASET", kasBank: true } });
 
   let pemetaan = await db.pemetaanAkun.findUnique({ where: { id: "default" } });
   let pemetaanDibuat = false;

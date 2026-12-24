@@ -207,6 +207,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
 - Nomor dokumen pembayaran dan nomor jurnal otomatis diambil sesudah mengunci awalannya, jadi dua pembayaran sah yang bersamaan tidak lagi gagal karena bentrok nomor.
 - Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
+- Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
 
 ## 9. Yang sengaja belum dibuat
 

@@ -39,8 +39,8 @@ async function harapGagal(label: string, fn: () => Promise<void>) {
 async function main() {
   const mulaiUji = new Date();
   console.log("=== Seed akun test ===");
-  const kas = await db.akun.create({ data: { kode: "1-TEST-KAS", nama: "Kas Test", jenis: "ASET" } });
-  const bank = await db.akun.create({ data: { kode: "1-TEST-BANK", nama: "Bank Test", jenis: "ASET" } });
+  const kas = await db.akun.create({ data: { kode: "1-TEST-KAS", nama: "Kas Test", jenis: "ASET", kasBank: true } });
+  const bank = await db.akun.create({ data: { kode: "1-TEST-BANK", nama: "Bank Test", jenis: "ASET", kasBank: true } });
   const modal = await db.akun.create({ data: { kode: "3-TEST-MODAL", nama: "Modal Test", jenis: "MODAL" } });
   const beban = await db.akun.create({ data: { kode: "5-TEST-BEBAN", nama: "Beban Test", jenis: "BEBAN" } });
 

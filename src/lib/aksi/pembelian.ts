@@ -16,6 +16,7 @@ import {
   catatJurnalReturPembelian,
 } from "@/lib/akuntansi";
 import { tandaiProyek } from "@/lib/akuntansi";
+import { pastikanAkunKasBank } from "@/lib/baganAkun";
 import { bacaProyekId } from "@/lib/proyek";
 import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
@@ -23,7 +24,6 @@ import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
 import {
   PERUSAHAAN_UTAMA,
-  pastikanAkunMilik,
   pastikanBarangMilik,
   pastikanGudangMilik,
   pastikanTerakses,
@@ -296,7 +296,7 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
 
   const induk = await db.fakturPembelian.findUniqueOrThrow({ where: { id: fakturId }, select: { perusahaanId: true, nomor: true } });
   const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
-  await pastikanAkunMilik(db, [akunId], perusahaanId);
+  await pastikanAkunKasBank(db, akunId, perusahaanId);
   const bayarBruto = jumlah.plus(potonganPajak);
 
   await db.$transaction(async (tx) => {

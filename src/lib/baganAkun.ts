@@ -121,6 +121,14 @@ export async function daftarAkunKasBank(klien: Klien = db, perusahaanId?: string
   return klien.akun.findMany({ where: { jenis: "ASET", kelompok: false, ...milik }, orderBy: { kode: "asc" } });
 }
 
+export async function pastikanAkunKasBank(klien: Klien, akunId: string, perusahaanId: string): Promise<void> {
+  await pastikanAkunRinci(klien, [akunId]);
+  await pastikanAkunMilik(klien, [akunId], perusahaanId);
+  if ((await daftarAkunKasBank(klien, perusahaanId)).some((a) => a.id === akunId)) return;
+  const akun = await klien.akun.findUnique({ where: { id: akunId }, select: { kode: true, nama: true } });
+  throw new Error(akun ? `Akun ${akun.kode} ${akun.nama} bukan akun kas atau bank. Pilih akun kas/bank dari daftar` : "Akun kas/bank tidak ditemukan");
+}
+
 export async function akunPemetaanTambahan(klien: Klien, kunci: string) {
   const p = await klien.pemetaanAkunTambahan.findUnique({ where: { kunci }, include: { akun: true } });
   return p?.akun ?? null;

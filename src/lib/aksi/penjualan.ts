@@ -11,12 +11,13 @@ import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, kali, bacaUang, jumlahkan, terkecil, terbesar, type Desimal } from "@/lib/uang";
 import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, jenisBarang } from "@/lib/stok";
 import { catatJurnalPengiriman, catatJurnalFakturPenjualan, catatJurnalPenerimaanPenjualan, catatJurnalReturPenjualan, catatJurnalUangMuka, tandaiProyek } from "@/lib/akuntansi";
+import { pastikanAkunKasBank } from "@/lib/baganAkun";
 import { bacaProyekId } from "@/lib/proyek";
 import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
-import { PERUSAHAAN_UTAMA, PESAN_DATA_TIDAK_ADA, pastikanAkunMilik, pastikanBarangMilik, pastikanGudangMilik, pastikanTerakses, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { PERUSAHAAN_UTAMA, PESAN_DATA_TIDAK_ADA, pastikanBarangMilik, pastikanGudangMilik, pastikanTerakses, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import {
   KOLOM_SALIN_BARIS,
   KOLOM_SALIN_PENAWARAN_KE_PESANAN,
@@ -638,7 +639,7 @@ export async function buatPenerimaan(dataFormulir: FormData) {
 
   const induk = await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fakturId }, select: { perusahaanId: true, nomor: true } });
   const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
-  await pastikanAkunMilik(db, [akunId], perusahaanId);
+  await pastikanAkunKasBank(db, akunId, perusahaanId);
   const bayarBruto = jumlah.plus(potonganPajak);
   const teks = bacaTeksDokumen(dataFormulir, KOLOM_TEKS_PENERIMAAN);
   const kopSuratIdIsian = kopIsian(dataFormulir);
@@ -767,7 +768,7 @@ export async function buatUangMuka(dataFormulir: FormData) {
 
   const induk = await pastikanTerakses(await db.pesananPenjualan.findUnique({ where: { id: pesananId }, select: { perusahaanId: true, nomor: true } }), PESAN_DATA_TIDAK_ADA, pengguna);
   const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
-  await pastikanAkunMilik(db, [akunId], perusahaanId);
+  await pastikanAkunKasBank(db, akunId, perusahaanId);
   const pengaturan = await ambilPengaturanPerusahaan(db, perusahaanId);
   const teks = bacaTeksDokumen(dataFormulir, KOLOM_TEKS_UANG_MUKA);
   const kopSuratIdIsian = kopIsian(dataFormulir);

@@ -26,7 +26,7 @@ async function main() {
   const wh = await db.gudang.create({ data: { kode: "WH-GUARD", nama: "Gudang Guard Test" } });
   const barang = await db.barang.create({ data: { kode: "ITM-GUARD", nama: "Barang Guard Test", satuan: "pcs", hargaBeli: 1000, hargaJual: 2000 } });
   const cust = await db.pelanggan.create({ data: { kode: "CUST-GUARD", nama: "Pelanggan Guard" } });
-  const kas = await db.akun.create({ data: { kode: "GUARD-KAS", nama: "Kas Guard", jenis: "ASET" } });
+  const kas = await db.akun.create({ data: { kode: "GUARD-KAS", nama: "Kas Guard", jenis: "ASET", kasBank: true } });
   await db.stokBarang.create({ data: { barangId: barang.id, gudangId: wh.id, jumlah: 5 } });
 
   console.log("=== Pesanan 10 pcs, stok cuma 5 ===");

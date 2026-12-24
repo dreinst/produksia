@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, bacaUang, jumlahkan, type Desimal } from "@/lib/uang";
-import { pastikanAkunRinci } from "@/lib/baganAkun";
+import { pastikanAkunKasBank, pastikanAkunRinci } from "@/lib/baganAkun";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
 import type { SumberJurnal } from "@/prisma-klien/enums";
 import { bacaProyekId } from "@/lib/proyek";
@@ -169,6 +169,7 @@ async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData)
   const { akunKasId, akunLawanId, keterangan, jumlah, karyawanId } = bacaFormulirKas(dataFormulir);
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
+  await pastikanAkunKasBank(db, akunKasId, perusahaanId);
   await periksaKasbon(akunLawanId, karyawanId, perusahaanId);
   const rincianProyek = await bacaRincianProyek(dataFormulir, { jenis, jumlah, proyekId, karyawanId, perusahaanId });
   const zero = D(0);
