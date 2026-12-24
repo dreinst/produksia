@@ -3,10 +3,6 @@ import { db } from "@/lib/db";
 import { saringAksesPerusahaan } from "@/lib/perusahaan";
 import { D, format } from "@/lib/uang";
 
-/**
- * Penanda pengajuan Harga Minimum yang masih menunggu Pemilik (src/lib/pengajuanPerubahan.ts), di daftar Barang & Jasa
- * dan di formulir ubah satu barang. Selama menunggu, Harga Minimum barang masih nilai lama.
- */
 export default async function PengajuanHargaMinimumMenunggu({ barangId }: { barangId?: string }) {
   const daftar = await db.pengajuanPerubahan.findMany({
     where: { AND: [await saringAksesPerusahaan(), { jenis: "HARGA_MINIMUM", statusPersetujuan: "MENUNGGU" }, barangId ? { barangId } : {}] },

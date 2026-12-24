@@ -4,7 +4,6 @@ import { formatWaktu } from "@/lib/waktu";
 
 const rp = (v: { toString(): string }) => `Rp ${Number(v.toString()).toLocaleString("id-ID", { maximumFractionDigits: 2 })}`;
 
-/** Semua potret persetujuan satu rancangan, terbaru dulu. Memuat NET dan margin: hanya untuk grade-event.kelola. */
 export default function RiwayatPersetujuan({ riwayat, berlakuId }: { riwayat: PersetujuanRancangan[]; berlakuId: string | null }) {
   return (
     <section className="kartu space-y-4" aria-labelledby="judul-riwayat" data-panel="riwayat-persetujuan">

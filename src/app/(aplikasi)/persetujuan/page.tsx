@@ -13,12 +13,6 @@ import { idPerusahaanTerakses, lingkupPerusahaan, saringPerusahaan } from "@/lib
 import KartuPengajuanPemilik from "@/komponen/persetujuan/KartuPengajuanPemilik";
 import KartuRancanganMenunggu from "@/komponen/persetujuan/KartuRancanganMenunggu";
 
-/*
- * Kotak masuk persetujuan: semua dokumen yang masih DRAFT / MENUNGGU / DITOLAK dari jenis dokumen
- * yang sudah tersambung ke alur maker-checker. Dokumen DISETUJUI tidak muncul di sini; jejaknya
- * ada di daftar modulnya masing-masing dan di Pengaturan › Log Aktivitas.
- */
-
 type Baris = {
   jenis: JenisPersetujuan;
   kode: string;
@@ -33,7 +27,6 @@ type Baris = {
   diajukanOleh: string | null;
   catatanPenolakan: string | null;
   perusahaan: { kode: string; nama: string; warna: string | null };
-  /** halaman dokumen bila ada (dokumen mitra proyek, D5 §7.1) */
   href?: string;
 };
 
@@ -41,12 +34,7 @@ const BELUM_SELESAI = { statusPersetujuan: { in: ["DRAFT", "MENUNGGU", "DITOLAK"
 const nama = (p: { nama: string } | null | undefined) => p?.nama ?? null;
 const PERUSAHAAN = { perusahaan: { select: { kode: true, nama: true, warna: true } } } as const;
 
-/**
- * Jumlah dokumen MENUNGGU milik perusahaan di luar lingkup tunggal yang jenisnya boleh dilihat pengguna (tinjauan P18
- * R1). Hanya angka, jadi tidak membocorkan isi dokumen; hak lihat tetap per jenis seperti daftar di halaman ini.
- */
 async function hitungMenungguLain(lp: string, bolehLihat: (kode: string) => boolean): Promise<number> {
-  // hanya perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1)
   const terakses = await idPerusahaanTerakses();
   const where = { statusPersetujuan: "MENUNGGU" as const, perusahaanId: terakses ? { not: lp, in: terakses } : { not: lp } };
   const nol = Promise.resolve(0);
@@ -61,7 +49,6 @@ async function hitungMenungguLain(lp: string, bolehLihat: (kode: string) => bool
     bolehLihat("aset") ? db.asetTetap.count({ where }) : nol,
     bolehLihat("penggajian") ? db.penggajian.count({ where }) : nol,
   ]);
-  // dokumen mitra proyek (D5 §8 no. 15, P37): hitungan kedua supaya tuple lama tidak berubah
   const mitra = await Promise.all([
     bolehLihat("talangan-mitra") ? db.talanganMitra.count({ where }) : nol,
     bolehLihat("pembayaran-mitra") ? db.pembayaranMitra.count({ where }) : nol,
@@ -74,13 +61,10 @@ async function hitungMenungguLain(lp: string, bolehLihat: (kode: string) => bool
 
 export default async function HalamanPersetujuan() {
   const pengguna: PenggunaSesi = await wajibMasuk();
-  // Gudang murni input/output stok; kotak masuk Persetujuan di luar fokusnya (permintaan pemilik).
-  // Persetujuan Peminjaman Barang & Laporan Kerusakan Barangnya sendiri ada langsung di halaman masing-masing.
   if (pengguna.peran === "GUDANG" || pengguna.peran === "KRU" || pengguna.peran === "GUEST") {
     redirect(pengguna.peran === "GUDANG" ? "/data-induk/barang" : "/persediaan/peminjaman");
   }
   const bolehLihat = (kode: string) => punyaHak(pengguna, `${kode}.lihat` as Hak) || punyaHak(pengguna, `${kode}.setujui` as Hak);
-  // Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = dokumennya saja; gabungan = semua dengan kolom Perusahaan
   const { perusahaanId: lp } = await lingkupPerusahaan();
   const where = { ...BELUM_SELESAI, ...saringPerusahaan(lp) };
 
@@ -95,7 +79,6 @@ export default async function HalamanPersetujuan() {
     db.asetTetap.findMany({ where, include: { ...PERUSAHAAN, diajukanOleh: true }, orderBy: { tanggalPerolehan: "desc" } }),
     db.penggajian.findMany({ where, include: { ...PERUSAHAAN, baris: true, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
   ]);
-  // Promise.all kedua untuk dokumen mitra proyek (D5 §8 no. 15), supaya tuple sembilan elemen lama tidak berubah
   const [talangan, bayarMitra, setoran, alokasi] = await Promise.all([
     db.talanganMitra.findMany({ where, include: { ...PERUSAHAAN, mitra: { select: { nama: true } }, proyek: { select: { kode: true } }, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
     db.pembayaranMitra.findMany({ where, include: { ...PERUSAHAAN, mitra: { select: { nama: true } }, proyek: { select: { kode: true } }, diajukanOleh: true }, orderBy: { tanggal: "desc" } }),
@@ -108,7 +91,6 @@ export default async function HalamanPersetujuan() {
       jenis: "faktur" as const, kode: "faktur", label: "Faktur Penjualan", id: f.id, nomor: f.nomor, tanggal: f.tanggal,
       keterangan: f.pelanggan.nama, nilai: Number(f.total), status: f.statusPersetujuan,
       diajukanOlehId: f.diajukanOlehId, diajukanOleh: nama(f.diajukanOleh), catatanPenolakan: f.catatanPenolakan, perusahaan: f.perusahaan,
-      // halaman faktur memuat pratinjau PDF dan kontrol setujui/tolak; tautan hanya bagi pemegang hak lihat
       href: punyaHak(pengguna, "faktur.lihat") ? `/penjualan/faktur/${f.id}` : undefined,
     })),
     ...fakturBeli.map((f) => ({
@@ -152,7 +134,6 @@ export default async function HalamanPersetujuan() {
       jenis: "talanganMitra" as const, kode: "talangan-mitra", label: "Talangan Mitra", id: t.id, nomor: t.nomor, tanggal: t.tanggal,
       keterangan: `${t.mitra.nama} · ${t.proyek.kode} · ${t.deskripsi}`, nilai: Number(t.jumlah), status: t.statusPersetujuan,
       diajukanOlehId: t.diajukanOlehId, diajukanOleh: nama(t.diajukanOleh), catatanPenolakan: t.catatanPenolakan, perusahaan: t.perusahaan,
-      // tinjauan P37 R1: tautan hanya bagi pemegang hak lihat, karena baris juga tampil bagi pemegang setujui saja
       href: punyaHak(pengguna, "talangan-mitra.lihat") ? `/proyek/${t.proyekId}/keuangan/talangan/${t.id}` : undefined,
     })),
     ...bayarMitra.map((b) => ({
@@ -193,7 +174,6 @@ export default async function HalamanPersetujuan() {
         </div>
       )}
 
-      {/* Pengajuan ke Pemilik tidak mengikuti saklar di atas: selalu menunggu Pemilik (src/lib/pengajuanPerubahan.ts) */}
       <KartuPengajuanPemilik pengguna={pengguna} />
       <KartuRancanganMenunggu pengguna={pengguna} />
 

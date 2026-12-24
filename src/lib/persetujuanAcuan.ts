@@ -4,15 +4,6 @@ import { pastikanMarginSah } from "@/lib/gradeEvent";
 import type { Barang } from "@/lib/tabelRab";
 import { D, jumlahkan, kali, uang, type Desimal } from "@/lib/uang";
 
-/*
- * Harga resmi rancangan acuan event dan potret persetujuannya. Berkas ini untuk server (memakai Prisma.Decimal).
- *
- * Harga resmi satuan = NET satuan / (1 - margin), dibulatkan KE ATAS menjadi dua angka penting; totalnya jumlah dari
- * jumlah x harga resmi satuan. Pembulatan ini yang menyamarkan NET dan margin dari Admin, jadi harga sebelum
- * dibulatkan tidak boleh dikirim ke peramban untuk peran tanpa grade-event.kelola.
- */
-
-/** Harga resmi satuan. Di bawah Rp100 dibulatkan ke atas ke rupiah bulat. */
 export function hargaResmi(net: Desimal | string | number, marginPersen: Desimal | string | number): Desimal {
   const n = uang(net);
   if (n.isNegative()) throw new Error("NET tidak boleh negatif");
@@ -22,20 +13,16 @@ export function hargaResmi(net: Desimal | string | number, marginPersen: Desimal
   return rupiah.lt(100) ? rupiah : rupiah.toSignificantDigits(2, Prisma.Decimal.ROUND_UP);
 }
 
-/** Satu butir di potret persetujuan. Memuat NET, jadi hanya hargaTampilPotret yang boleh dikirim ke peran tanpa NET. */
 export type ButirPotret = {
   kunci: string; nama: string; kategori: string; satuan: string; jumlah: number; vendor: string; catatan: string;
   netSatuan: number;
-  /** Asal NET untuk catatan baris anggaran, misalnya "median dari 4 data". */
   asalNet: string;
   hargaSatuan: number;
   hargaJumlah: number;
-  /** Hanya ada di potret rancangan berbentuk tabel. */
   bagian?: string; ukuran?: string; qty?: number; freq?: number; satuanFreq?: string;
 };
 export type HitunganResmi = { butir: ButirPotret[]; tanpaHarga: { kunci: string; nama: string }[]; totalNet: Desimal; totalHarga: Desimal };
 
-/** Menghitung butir terpilih saja. Butir tanpa NET dikembalikan di tanpaHarga dan tidak dihitung nol diam-diam. */
 export function hitungResmi(butir: readonly Butir[], dasar: DasarHarga, marginPersen: Desimal | string | number): HitunganResmi {
   const hasil: ButirPotret[] = [];
   const tanpaHarga: { kunci: string; nama: string }[] = [];
@@ -54,7 +41,6 @@ export function hitungResmi(butir: readonly Butir[], dasar: DasarHarga, marginPe
   return { butir: hasil, tanpaHarga, totalNet: jumlahkan(hasil.map((b) => kali(b.jumlah, b.netSatuan))), totalHarga: jumlahkan(hasil.map((b) => b.hargaJumlah)) };
 }
 
-/** Yang boleh dilihat Admin: harga resmi butir terpilih dan totalnya. NET, dasar harga, grade, dan margin tidak ikut. */
 export function hargaTampil(h: Pick<HitunganResmi, "butir" | "tanpaHarga" | "totalHarga">): HargaResmiTampil {
   return {
     satuan: Object.fromEntries([...h.butir.map((b) => [b.kunci, b.hargaSatuan] as const), ...h.tanpaHarga.map((b) => [b.kunci, null] as const)]),

@@ -2,7 +2,6 @@ import type { AksiRiwayatKonten } from "@/prisma-klien/enums";
 import { formatWaktu } from "@/lib/waktu";
 import { LencanaAksiRiwayat } from "@/komponen/pemasaran/LencanaPemasaran";
 
-/** Riwayat persetujuan konten (D6 §7.3 no. 5), terbaru dulu: lencana aksi, nama, waktu, dan masukan. */
 export default function RiwayatPersetujuanKonten({
   riwayat,
 }: {

@@ -5,10 +5,6 @@ import Ikon from "@/komponen/ui/Ikon";
 
 export type RingkasanVerifikasi = { judul: string; baris: { label: string; nilai: string }[]; peringatan: string[] };
 
-/**
- * Dialog verifikasi singkat sebelum simpan: ringkasan isian + peringatan (mis. tanpa event).
- * Escape / klik latar = kembali memeriksa; tombol utama = lanjut simpan.
- */
 export default function DialogVerifikasi({ ringkasan, onBatal, onLanjut }: { ringkasan: RingkasanVerifikasi; onBatal: () => void; onLanjut: () => void }) {
   useEffect(() => {
     const tutup = (e: KeyboardEvent) => {

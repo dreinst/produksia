@@ -5,11 +5,6 @@ import { saringAksesPerusahaan } from "@/lib/perusahaan";
 import { LencanaPersetujuan } from "@/komponen/ui/Lencana";
 import { formatTanggal } from "@/lib/waktu";
 
-/**
- * Rancangan RAB acuan event yang menunggu Pemilik, di halaman Persetujuan. Tampil bagi pemegang acuan-event.kelola di
- * perusahaan yang boleh diaksesnya, tanpa harga. Menyetujui dan mengembalikan dilakukan di halaman rancangannya, karena
- * Pemilik perlu memeriksa butir dan harganya dulu.
- */
 export default async function KartuRancanganMenunggu({ pengguna }: { pengguna: PenggunaSesi }) {
   if (!punyaHak(pengguna, "acuan-event.kelola")) return null;
   const daftar = await db.rancanganEvent.findMany({

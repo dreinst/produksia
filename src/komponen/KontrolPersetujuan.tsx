@@ -6,24 +6,16 @@ import { ajukanDokumenFormulir, setujuiDokumenFormulir, tolakDokumenFormulir } f
 
 type Props = {
   jenis: JenisPersetujuan;
-  /** Kode dokumen untuk hak akses, mis. "faktur" → hak "faktur.buat" & "faktur.setujui" */
   kode: string;
   id: string;
   nomor: string;
   status: string;
   diajukanOlehId: string | null;
   pengguna: PenggunaSesi;
-  /** Catatan penolakan terakhir, ditampilkan agar pembuat tahu apa yang harus diperbaiki */
   catatanPenolakan?: string | null;
-  /** Teks konfirmasi tombol Setujui; bawaan menyebut jurnal yang langsung dicatat */
   konfirmasiSetujui?: string;
 };
 
-/**
- * Tombol alur persetujuan satu dokumen: "Ajukan" untuk pembuatnya, "Setujui"/"Tolak" untuk pemeriksa.
- * Tombolnya disembunyikan bila pengguna tidak berhak, TAPI pemeriksaan sungguhannya tetap di aksi
- * server (src/lib/aksi/persetujuan.ts) — termasuk aturan pembuat tidak boleh menyetujui dokumennya sendiri.
- */
 export default function KontrolPersetujuan({ jenis, kode, id, nomor, status, diajukanOlehId, pengguna, catatanPenolakan, konfirmasiSetujui }: Props) {
   const bolehAjukan = punyaHak(pengguna, `${kode}.buat` as Hak);
   const bolehSetujui = punyaHak(pengguna, `${kode}.setujui` as Hak);
@@ -77,7 +69,6 @@ export default function KontrolPersetujuan({ jenis, kode, id, nomor, status, dia
   );
 }
 
-/** Lencana status + tombol dalam satu sel tabel. */
 export function SelPersetujuan(props: Props) {
   return (
     <div className="flex flex-col gap-1">

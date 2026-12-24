@@ -20,16 +20,6 @@ import {
   type JenisPersetujuan,
 } from "@/lib/persetujuan";
 
-/*
- * Aksi server alur persetujuan, satu berkas untuk semua jenis dokumen (pola yang sama dengan
- * src/lib/aksi/hapusDokumen.ts). Perbedaan tiap jenis dokumen ada di BERKAS di src/lib/persetujuan.ts,
- * jadi logika transisi, pemisahan tugas, dan log aktivitas hanya ditulis sekali.
- * Notifikasi (D7 §3.4.4) dikirim di transaksi yang sama setelah log; galatnya tidak menggagalkan persetujuan.
- * Setiap transisi mengunci baris dokumen (berkas.kunci) sebelum membaca statusnya, jadi transisi serentak atas dokumen
- * yang sama berjalan berurutan dan yang kalah ditolak pastikanTransisi (tidak ada jurnal ganda).
- */
-
-/** Batas waktu transaksi persetujuan (bawaan Prisma 5 detik); notifikasi menambah beberapa kueri ke posting yang berat. */
 const BATAS_WAKTU_PERSETUJUAN = 15_000;
 
 async function segarkan(jenis: JenisPersetujuan) {
@@ -38,14 +28,12 @@ async function segarkan(jenis: JenisPersetujuan) {
   revalidatePath("/");
 }
 
-/** Mengajukan dokumen draf ke pemeriksa: DRAFT/DITOLAK → MENUNGGU. Belum ada jurnal pada tahap ini. */
 export async function ajukanDokumen(jenis: JenisPersetujuan, id: string) {
   const berkas = BERKAS[jenis];
   const pengguna = await wajibHakAksi(await hakAjukan(jenis, db, id));
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan dokumen yang tidak ada
     const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
     if (berkas.pastikanBolehAjukan) await berkas.pastikanBolehAjukan(tx, id, pengguna);
     pastikanTransisi(dok, "MENUNGGU", berkas.label);
@@ -58,22 +46,16 @@ export async function ajukanDokumen(jenis: JenisPersetujuan, id: string) {
   await segarkan(jenis);
 }
 
-/**
- * Menyetujui dokumen: MENUNGGU → DISETUJUI, dan jurnalnya dicatat SEKARANG, di dalam transaksi yang sama.
- * Dua penjaga sebelum posting: pemisahan tugas (bukan pengaju sendiri) dan tahun buku dokumen masih terbuka.
- */
 export async function setujuiDokumen(jenis: JenisPersetujuan, id: string) {
   const berkas = BERKAS[jenis];
   const pengguna = await wajibHakAksi(await hakSetujui(jenis, db, id));
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan dokumen yang tidak ada
     const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
     pastikanTransisi(dok, "DISETUJUI", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     if (berkas.pastikanBolehSetujui) await berkas.pastikanBolehSetujui(tx, id, pengguna);
-    // Dokumen bertanggal tahun yang sudah ditutup tidak boleh dibukukan; menolaknya tetap boleh (pembersihan)
     if (berkas.periksaTahunBuku !== false) await pastikanTahunTerbuka(tx, dok.tanggal);
     await berkas.posting(tx, id, pengguna);
     await berkas.simpan(tx, id, dataSetujui(pengguna));
@@ -85,7 +67,6 @@ export async function setujuiDokumen(jenis: JenisPersetujuan, id: string) {
   await segarkan(jenis);
 }
 
-/** Menolak dokumen dengan alasan: DRAFT/MENUNGGU → DITOLAK. Tidak ada jurnal yang dibuat maupun dibalik. */
 export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan: string) {
   const berkas = BERKAS[jenis];
   const pengguna = await wajibHakAksi(await hakSetujui(jenis, db, id));
@@ -95,7 +76,6 @@ export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan:
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    // dokumen perusahaan yang tidak boleh diakses diperlakukan sama dengan dokumen yang tidak ada
     const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
     pastikanTransisi(dok, "DITOLAK", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
@@ -107,9 +87,6 @@ export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan:
 
   await segarkan(jenis);
 }
-
-// ---------- Varian untuk <FormulirAksi> (mengembalikan pesan galat, bukan throw) ----------
-// Dipakai lewat .bind(null, jenis, id); argumen (statusSebelumnya, dataFormulir) dari useActionState diabaikan
 
 export async function ajukanDokumenFormulir(jenis: JenisPersetujuan, id: string): Promise<StatusFormulir> {
   return jalankanFormulir(() => ajukanDokumen(jenis, id));

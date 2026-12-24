@@ -7,15 +7,9 @@ import {
 } from "@/lib/aksi/acuanEvent";
 import { PANJANG_CATATAN_KEMBALI } from "@/lib/acuanEvent";
 
-/*
- * Status dan tombol persetujuan satu rancangan acuan event. Hak sebenarnya diperiksa di src/lib/aksi/acuanEvent.ts.
- * `terap` hanya dikirim server ke pemegang grade-event.kelola, karena memuat total anggaran proyek dan grade.
- */
-
 export type ProyekTujuan = { id: string; kode: string; nama: string; baris: number; total: number; nilaiKontrak: number | null };
 export type Persetujuan = {
   status: "DRAFT" | "MENUNGGU" | "DISETUJUI" | "DITOLAK";
-  /** "Nama, 23 Des 2026 14.05"; null = belum pernah */
   diajukan: string | null;
   disetujui: string | null;
   dikembalikan: string | null;
@@ -62,7 +56,7 @@ function Terapkan({ id, versi, terap, terpilih, grandTotal }: { id: string; vers
   );
 }
 
-export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, pemeriksa, total, grandTotal, sebutan = "kebutuhan" }: { id: string; versi: number; data: Persetujuan; berubah: boolean; terpilih: number; pemeriksa: boolean; total: number | null; /** Hanya untuk rancangan berbentuk tabel. */ grandTotal?: number; sebutan?: string }) {
+export default function PanelPersetujuan({ id, versi, data, berubah, terpilih, pemeriksa, total, grandTotal, sebutan = "kebutuhan" }: { id: string; versi: number; data: Persetujuan; berubah: boolean; terpilih: number; pemeriksa: boolean; total: number | null; grandTotal?: number; sebutan?: string }) {
   const { status, diterapkan, terap } = data;
   const lama = !!diterapkan && status !== "DISETUJUI";
   const [judul, teks] = diterapkan
