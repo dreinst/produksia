@@ -96,9 +96,9 @@ Harus selalu benar:
 - Mutasi hanya dicocokkan dengan baris buku yang akun dan nominalnya sama.
 - Transaksi antar perusahaan selalu menghasilkan dua jurnal.
 
-Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/baganAkun.ts` (`pastikanAkunKasBank`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/mataUang.ts` (`wajibRupiah`, `wajibDokumenRupiah`).
-Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-multi-perusahaan`, dan `uji-rupiah` (semua jalur masuk menolak mata uang selain IDR dan kurs selain 1).
-Jalankan: `for u in rekonsiliasi prive basis-kas rupiah multi-perusahaan pendapatan akun-kas; do npx tsx skrip/uji-$u.ts || break; done`
+Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/komponen/kas-bank/HalamanKas.tsx` (`JENIS_KAS`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/baganAkun.ts` (`pastikanAkunKasBank`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/mataUang.ts` (`wajibRupiah`, `wajibDokumenRupiah`).
+Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-multi-perusahaan`, dan `uji-rupiah` (semua jalur masuk menolak mata uang selain IDR dan kurs selain 1); `uji-halaman-kas` menjaga kolom dan sisi debit kredit di halaman kas masuk dan kas keluar.
+Jalankan: `for u in halaman-kas rekonsiliasi prive basis-kas rupiah multi-perusahaan pendapatan akun-kas; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum dijaga:
 - Akun tidak punya kolom aktif, jadi akun kas yang sudah tidak dipakai tetap bisa dipilih selama ditandai kas atau bank.

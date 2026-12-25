@@ -37,7 +37,6 @@ Berkas yang dibahas:
 - `src/app/(aplikasi)/data-induk/pemasok/[id]/page.tsx`
 - `src/app/(aplikasi)/data-induk/pemasok/barang/page.tsx`
 - `src/app/(aplikasi)/data-induk/pemasok/pesanan-wa/page.tsx`
-- `src/app/(aplikasi)/kas-bank/keluar/page.tsx`
 - `src/app/(aplikasi)/kas-bank/prive/page.tsx`
 - `src/app/(aplikasi)/laporan/hutang/page.tsx`
 - `src/app/(aplikasi)/laporan/pendapatan/page.tsx`
@@ -144,6 +143,7 @@ Berkas yang dibahas:
 - `src/komponen/buku-besar/TabelLaporan.tsx`
 - `src/komponen/iklan/FormulirLaporanIklan.tsx`
 - `src/komponen/iklan/TabelLaporanIklan.tsx`
+- `src/komponen/kas-bank/HalamanKas.tsx`
 - `src/komponen/kas-bank/RincianProyekKas.tsx`
 - `src/komponen/laporan/TabelUmur.tsx`
 - `src/komponen/notifikasi/LoncengNotifikasi.tsx`
@@ -368,12 +368,6 @@ Berkas yang dibahas:
 ## src/app/(aplikasi)/data-induk/pemasok/pesanan-wa/page.tsx
 
 - `HalamanPesananWa`: Pesanan ke vendor yang dibaca bot dari WhatsApp (skrip/impor-pesanan-wa.ts). Sumbernya chat pribadi, jadi hanya untuk Superadmin dan Pemilik lewat hak grade-event.kelola yang terkunci. Hash chat tidak dibaca dari basis data.
-
-## src/app/(aplikasi)/kas-bank/keluar/page.tsx
-
-- `HalamanKasKeluar > lingkup`: Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = jurnal miliknya, akun milik perusahaan itu atau bersama, dan proyeknya; gabungan = kueri lama ditambah kolom Perusahaan, pilihan berpemilik diberi akhiran kode perusahaan.
-- `HalamanKasKeluar > pf`: pilihan formulir: lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4); daftar tetap memakai p
-- `HalamanKasKeluar`: utama: hanya isian tersembunyi supaya formulir peran lama tetap sama (penyimpangan P17); lingkup lain dan gabungan: KolomPerusahaan (pilihan wajib di gabungan, supaya Pemilik bisa mencatat lagi)
 
 ## src/app/(aplikasi)/kas-bank/prive/page.tsx
 
@@ -988,6 +982,12 @@ Berkas yang dibahas:
 
 - `duaDesimal`: Angka desimal dua digit gaya Indonesia (CTR, ROAS), mis. "2,11".
 - `SALURAN_LAPORAN`: Tabel laporan hasil harian kampanye (D6 §7.8 no. 5): satu baris per tanggal (terbaru dulu) dengan nilai turunan, tanda "manual" untuk CTR, CPC, CPM, dan hasil yang diketik, baris kaki Total dari jumlah angka dasar, serta aksi Ubah (formulir dalam \<details>, id isian berawalan unik) dan Hapus menurut hak. Pesan "Laporan dihapus." memakai saluran sendiri yang ditampilkan di atas tabel, bukan di kartu Berkas kampanye (perbaikan tinjauan P43 R3).
+
+## src/komponen/kas-bank/HalamanKas.tsx
+
+- `HalamanKas > lingkup`: Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = jurnal miliknya, akun milik perusahaan itu atau bersama, dan proyeknya; gabungan = kueri lama ditambah kolom Perusahaan, pilihan berpemilik diberi akhiran kode perusahaan.
+- `HalamanKas > pf`: pilihan formulir: lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4); daftar tetap memakai p
+- `HalamanKas`: utama: hanya isian tersembunyi supaya formulir peran lama tetap sama (penyimpangan P17); lingkup lain dan gabungan: KolomPerusahaan (pilihan wajib di gabungan, supaya Pemilik bisa mencatat lagi)
 
 ## src/komponen/kas-bank/RincianProyekKas.tsx
 

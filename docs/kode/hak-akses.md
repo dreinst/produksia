@@ -4,7 +4,6 @@ Masuk, sesi, peran, hak per dokumen, dan pemulihan kata sandi. Isinya siapa bole
 
 Berkas yang dibahas:
 
-- `src/app/(aplikasi)/kas-bank/masuk/page.tsx`
 - `src/app/(aplikasi)/pengaturan/hak-akses/page.tsx`
 - `src/app/(aplikasi)/pengaturan/pengguna/[id]/page.tsx`
 - `src/app/(aplikasi)/pengaturan/pengguna/page.tsx`
@@ -19,12 +18,6 @@ Berkas yang dibahas:
 - `src/lib/matriksHakAkses.ts`
 - `src/lib/otentikasi.ts`
 - `src/proxy.ts`
-
-## src/app/(aplikasi)/kas-bank/masuk/page.tsx
-
-- `HalamanKasMasuk > lingkup`: Lingkup perusahaan (D1 §7.4, §8.4): satu perusahaan = jurnal miliknya, akun milik perusahaan itu atau bersama, dan proyeknya; gabungan = kueri lama ditambah kolom Perusahaan, pilihan berpemilik diberi akhiran kode perusahaan.
-- `HalamanKasMasuk > pf`: pilihan formulir: lingkup perusahaan arsip diperlakukan seperti gabungan (tinjauan P17 butir 4); daftar tetap memakai p
-- `HalamanKasMasuk`: utama: hanya isian tersembunyi supaya formulir peran lama tetap sama (penyimpangan P17); lingkup lain dan gabungan: KolomPerusahaan (pilihan wajib di gabungan, supaya Pemilik bisa mencatat lagi)
 
 ## src/app/(aplikasi)/pengaturan/hak-akses/page.tsx
 
