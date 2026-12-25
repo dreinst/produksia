@@ -8,7 +8,8 @@ import { buatFakturPembelian, buatPenerimaanBarang, buatPesananPembelian, buatRe
 import { buatPenyesuaianPersediaan, buatPindahBarang } from "../src/lib/aksi/persediaan";
 import { buatPeminjamanBarang } from "../src/lib/aksi/peminjaman";
 import { buatLaporanKerusakan } from "../src/lib/aksi/kerusakan";
-import { ubahDataInduk, ubahStokBarang } from "../src/lib/aksi/dataInduk";
+import { ubahDataInduk } from "../src/lib/aksi/dataInduk";
+import { ubahStokBarang } from "../src/lib/aksi/barang";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import type { JenisDokumen } from "../src/lib/hapus/bersama";

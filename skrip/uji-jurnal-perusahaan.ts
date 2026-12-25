@@ -19,7 +19,7 @@ import { BERKAS } from "../src/lib/persetujuan";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { buatAsetTetap, jalankanPenyusutanBulanan, lepasAset } from "../src/lib/aksi/asetTetap";
 import { buatPenggajian } from "../src/lib/penggajianLama";
-import { ubahStokBarang } from "../src/lib/aksi/dataInduk";
+import { ubahStokBarang } from "../src/lib/aksi/barang";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 

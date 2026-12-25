@@ -14,6 +14,7 @@ Berkas yang dibahas:
 - `src/komponen/data-induk/kategori/HalamanKategori.tsx`
 - `src/komponen/ui/LencanaPerusahaan.tsx`
 - `src/lib/aksi/antarPerusahaan.ts`
+- `src/lib/aksi/barang.ts`
 - `src/lib/aksi/dataInduk.ts`
 - `src/lib/aksi/perusahaan.ts`
 - `src/lib/dataInduk.ts`
@@ -21,6 +22,7 @@ Berkas yang dibahas:
 - `src/lib/integrasi/layanan.ts`
 - `src/lib/integrasi/tanda.ts`
 - `src/lib/konfigurasiDataInduk.ts`
+- `src/lib/pemilikDataInduk.ts`
 - `src/lib/pengaturanPerusahaan.ts`
 - `src/lib/perusahaan.ts`
 
@@ -88,6 +90,16 @@ Berkas yang dibahas:
 - `buatTransaksiAntarPerusahaan > barisPemberi`: TAGIH: pemberi Dr Piutang AP / Cr akun pemberi; penerima Dr akun penerima / Cr Hutang AP. LUNAS: kebalikannya.
 - `buatTransaksiAntarPerusahaan`: milik dua perusahaan, jadi tanpa perusahaanId (catatan tingkat sistem terlihat di kedua lingkup); keduanya di meta
 
+## src/lib/aksi/barang.ts
+
+- `revalidasiFotoBarang`: ---------- Foto barang (galeri di halaman ubah Barang & Jasa) ----------
+- `ubahStokBarang`: ---------- Stok barang (kartu "Stok Barang" di halaman Ubah Barang & Jasa) ----------
+- `ubahStokBarang`: Ubah "Stok saat ini" langsung dari halaman Barang & Jasa: di belakang layar ini membuat satu Penyesuaian Stok berjurnal (jumlahSebelum = stok saat ini di gudang terpilih, jumlahSesudah = nilai yang diisi), pola yang sama dengan Jumlah Awal saat barang baru dibuat (lihat buatBarangDenganJumlahAwal di atas), supaya koreksi stok cepat TANPA memutus jejak audit.
+- `ubahStokBarang > perusahaanId`: dokumen koreksi stok milik pemilik barang (D1 §3.3): gudang dan akun lawan harus milik perusahaan itu atau bersama
+- `ubahStokBarang > jurnal`: jurnal koreksi stok milik pemilik barang (P11)
+- `hapusFotoBarangFormulir`: Dipakai lewat .bind(null, fotoId); argumen useActionState diabaikan seperti hapusDataIndukFormulir
+- `hapusFotoBarangFormulir`: Foto bukti peminjaman (barangId null) punya aksi hapus sendiri dengan hak berbeda
+
 ## src/lib/aksi/dataInduk.ts
 
 - `BATAS_NILAI`: Batas atas kolom uang/kuantitas Decimal(18,2) di skema (16 digit sebelum koma). Semua bidang "number" data induk adalah harga/kuantitas yang tidak boleh negatif.
@@ -96,21 +108,6 @@ Berkas yang dibahas:
 - `bacaData`: ditangani terpisah oleh aksi server, bukan kolom Prisma sungguhan
 - `bacaData`: D1 §3.5: isian yang tidak terkirim dilewati (pemanggil lama), "Bersama" = null, id diperiksa periksaPemilik bersama nilai lamanya (pemilik arsip yang tidak diganti tetap boleh)
 - `bacaData`: Bidang select relasi (mis. akunPendapatanId, kelompokId): filter opsi.where hanya membatasi pilihan di UI. Di server, pastikan id benar-benar ada dan memenuhi opsi.where (jenis/kelompok/model) supaya akun berjenis salah tidak lolos ke penjurnalan.
-- `ENTITAS_BERPEMILIK`: ---------- Pemilik perusahaan data induk (D1 §3.5) ----------
-- `pemilikBawaan`: Pemilik bawaan skema bila isian perusahaan tidak terkirim saat membuat data baru: akun dan gudang bersama, lainnya utama.
-- `daftarKodePerusahaan`: Kode perusahaan (urut) untuk pesan galat.
-- `pastikanAkunTanpaRujukanLain`: Selain jurnal, akun juga dirujuk pengaturan yang berlaku untuk perusahaan lain (tinjauan P13 butir 1). Akun yang dirujuk pemetaan akun atau pemetaan tambahan (global), pengaturan pajak perusahaan lain (perusahaan tanpa baris pengaturan memakai akun baris "default" milik utama), akun khusus barang atau karyawan yang bukan milik `baru` (termasuk jasa bersama), atau dokumen kas perusahaan lain yang belum disetujui tidak bisa diberi pemilik. Tanpa pemeriksaan ini galatnya baru muncul saat perusahaan lain mencatat transaksi. Hal yang sama berlaku untuk draf penyesuaian stok dan penggajian perusahaan lain, serta aset tetap aktif (draf maupun sudah disetujui) perusahaan lain, karena akun penyusutannya baru masuk jurnal saat penyusutan berjalan (tinjauan P15 butir 1).
-- `pastikanAkunTanpaRujukanLain`: baris "default" juga dipakai perusahaan lain yang belum punya baris pengaturan sendiri
-- `pemakaianBarang`: Tempat sebuah barang sudah dipakai: stok yang tidak nol dan baris dokumen penjualan, pembelian, dan persediaan. Kosong = belum pernah dipakai. Dipakai untuk menolak ganti pemilik dan ganti jenis Barang/Jasa.
-- `pastikanGantiPemilikAman`: Ganti pemilik hanya bila aman (D1 §3.5 butir 2, D5 §4.7). `baru` null = dijadikan bersama. Melempar galat yang menyebut perusahaan yang sudah memakai data ini.
-- `pastikanGantiPemilikAman`: menjadi akun bersama selalu boleh
-- `pastikanGantiPemilikAman`: gudang bersama boleh menyimpan barang dan dokumen perusahaan mana pun
-- `pastikanGantiPemilikAman > lain`: dokumen akar berproyek, jurnal, dokumen mitra, dan data pemasaran ikut perusahaan proyek; PJ dan BR boleh lintas perusahaan (D1 §3.3 catatan B) sehingga tidak dihitung
-- `pastikanGantiPemilikAman`: kepala jurnal dan dimensi proyek per baris (tahap 3)
-- `pastikanGantiPemilikAman > sumberLain`: baris anggaran yang diimpor dari dokumen yang kemudian pindah proyek tetap menunjuk dokumen itu (tinjauan P34 R1)
-- `periksaPemilik`: Aturan pemilik perusahaan untuk lima entitas berpemilik (D1 §3.5). `lama` null = data baru. Isian pemilik harus perusahaan yang ada; perusahaan arsip hanya boleh bila pemiliknya tidak diganti. Barang jenis BARANG wajib punya pemilik (diperiksa sebelum CHECK basis data). Ganti pemilik diperiksa pastikanGantiPemilikAman.
-- `periksaPemilik > pemilikTujuan`: pemilik akhir harus perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1); pemilik lama diperiksa pemanggil
-- `periksaAkunKhusus`: Akun khusus barang dan karyawan harus milik pemilik data induknya atau bersama, supaya jurnal otomatis yang memakainya tidak ditolak catatJurnal (tinjauan P13 butir 3). Jasa bersama hanya boleh memakai akun bersama. Nilai akhir = isian formulir bila terkirim, selain itu nilai lama.
 - `validasiKhusus`: Validasi khusus per entitas yang tidak bisa dinyatakan lewat konfigurasi bidang.
 - `pastikanKolomAbsenTetap`: Crew yang tertaut dproabsent (absenUserId): nama, nomor HP, dan rekening milik dproabsent (satu penulis per kolom), jadi tidak boleh diubah dari formulir Produksia. Kolom lain (jenis, jabatan, gaji, PTKP, NIK) tetap boleh.
 - `rapikanDataKaryawan`: Isian identitas karyawan dirapikan dan diperiksa (src/lib/karyawan.ts); kolom yang tidak dikirim tidak disentuh.
@@ -138,20 +135,12 @@ Berkas yang dibahas:
 - `galatProyekDipakai`: Galat basis data yang berarti proyek sedang atau masih dipakai transaksi lain (P2034 deadlock/konflik, P2003 FK, dan P2028 batas waktu transaksi interaktif habis karena menunggu kunci jalur lain, tinjauan P37 R3). Galat dari kueri mentah datang sebagai P2010 dengan SQLSTATE di meta adapter pg, jadi SQLSTATE dibaca lewat kodeSqlState (tinjauan P44 S1).
 - `BATAS_WAKTU_HAPUS_PROYEK`: Hapus proyek tetap berbatas lima detik, sedangkan transaksi lain 30 detik. Penghapusan yang menunggu dokumen yang sedang disimpan lebih baik ditolak cepat dan diulang pengguna.
 - `hapusProyek`: Hapus proyek. Perilaku main dipertahankan: jurnal dan dokumen lama yang menautkan proyek dikosongkan proyeknya oleh basis data (SET NULL), sedangkan mitra, baris anggaran, dan pembatasan berkas ikut terhapus (CASCADE di skema). Penolakan hanya untuk anak yang FK-nya RESTRICT: talangan mitra, pembayaran ke mitra, dan berkas (D7 §3.3.7 no. 5).
-
   Urutan kunci (catatan orkestrator sesudah P35 dan P36, tinjauan P36 R1): pesanan lalu penawaran penjualan yang menaut proyek dikunci urut id lebih dulu, karena SET NULL akan menulis baris itu. Kuncinya FOR UPDATE, sehingga hapus juga menunggu FOR KEY SHARE yang diambil sisipan anak pesanan (surat jalan, faktur, uang muka, termin) sampai jalur itu selesai. FOR NO KEY UPDATE (tinjauan P37 R3) sempat dipakai, tetapi membentuk kebuntuan dengan buatPengiriman: SJ memegang KEY SHARE pesanan dan Proyek lalu mengubah status pesanan, sementara hapus memegang pesanan dan menunggu Proyek (tinjauan P44 S1). Bila menunggu melewati batas waktu transaksi, P2028 menjadi "Proyek masih dipakai". Sinkron anggaran memegang dokumen sumber (FOR SHARE) sebelum Proyek, jadi hapus harus memakai urutan yang sama: dokumen, lalu Proyek. Pesanan dikunci sebelum penawaran seperti hapus pesanan (kepala pesanan lalu penawaran asal). Sesudah itu baris Proyek FOR UPDATE, lalu anak RESTRICT dihitung di dalam transaksi. Baris mitra lalu dikunci FOR UPDATE SKIP LOCKED. Mitra yang sedang dipegang jalur dokumen mitra (kunci mitra lalu sisipan ber-proyekId) tidak ditunggu, karena menunggunya lewat cascade membentuk siklus kunci (P33 S1). Hapus langsung ditolak "Proyek masih dipakai" dan jalur itu tetap selesai.
 - `hapusProyek > anak`: berurutan: transaksi interaktif tidak boleh menjalankan kueri bersamaan
 - `hapusDataInduk`: Admin dan Kasir boleh menambah dan mengubah, tidak menghapus
 - `hapusDataInduk > jejakAkun`: Ambil identitas akun sebelum dihapus agar jejak audit tetap bermakna
 - `buatDataIndukFormulir`: ---------- Varian untuk \<FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
 - `hapusDataIndukFormulir`: Dipakai lewat .bind(null, slug, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
-- `revalidasiFotoBarang`: ---------- Foto barang (galeri di halaman ubah Barang & Jasa) ----------
-- `ubahStokBarang`: ---------- Stok barang (kartu "Stok Barang" di halaman Ubah Barang & Jasa) ----------
-- `ubahStokBarang`: Ubah "Stok saat ini" langsung dari halaman Barang & Jasa: di belakang layar ini membuat satu Penyesuaian Stok berjurnal (jumlahSebelum = stok saat ini di gudang terpilih, jumlahSesudah = nilai yang diisi), pola yang sama dengan Jumlah Awal saat barang baru dibuat (lihat buatBarangDenganJumlahAwal di atas), supaya koreksi stok cepat TANPA memutus jejak audit.
-- `ubahStokBarang > perusahaanId`: dokumen koreksi stok milik pemilik barang (D1 §3.3): gudang dan akun lawan harus milik perusahaan itu atau bersama
-- `ubahStokBarang > jurnal`: jurnal koreksi stok milik pemilik barang (P11)
-- `hapusFotoBarangFormulir`: Dipakai lewat .bind(null, fotoId); argumen useActionState diabaikan seperti hapusDataIndukFormulir
-- `hapusFotoBarangFormulir`: Foto bukti peminjaman (barangId null) punya aksi hapus sendiri dengan hak berbeda
 
 ## src/lib/aksi/perusahaan.ts
 
@@ -250,6 +239,24 @@ Berkas yang dibahas:
 - `BIDANG_JUMLAH_AWAL`: Jumlah Awal dinilai dengan Harga Beli, jadi ikut tersembunyi bagi peran tanpa harga.
 - `konfigurasiTanpaHarga`: Konfigurasi yang boleh dikirim ke peramban peran tanpa harga: bidang dan kolom harga Barang dibuang. Entitas lain tidak punya harga, jadi dikembalikan apa adanya.
 - `rekamanUntukFormulir`: Rekaman untuk props formulir peran tanpa harga: hanya kolom yang ada di konfigurasi (sudah tanpa harga), jadi kolom lain di model Barang tidak ikut terkirim ke peramban.
+
+## src/lib/pemilikDataInduk.ts
+
+- `ENTITAS_BERPEMILIK`: ---------- Pemilik perusahaan data induk (D1 §3.5) ----------
+- `pemilikBawaan`: Pemilik bawaan skema bila isian perusahaan tidak terkirim saat membuat data baru: akun dan gudang bersama, lainnya utama.
+- `daftarKodePerusahaan`: Kode perusahaan (urut) untuk pesan galat.
+- `pastikanAkunTanpaRujukanLain`: Selain jurnal, akun juga dirujuk pengaturan yang berlaku untuk perusahaan lain (tinjauan P13 butir 1). Akun yang dirujuk pemetaan akun atau pemetaan tambahan (global), pengaturan pajak perusahaan lain (perusahaan tanpa baris pengaturan memakai akun baris "default" milik utama), akun khusus barang atau karyawan yang bukan milik `baru` (termasuk jasa bersama), atau dokumen kas perusahaan lain yang belum disetujui tidak bisa diberi pemilik. Tanpa pemeriksaan ini galatnya baru muncul saat perusahaan lain mencatat transaksi. Hal yang sama berlaku untuk draf penyesuaian stok dan penggajian perusahaan lain, serta aset tetap aktif (draf maupun sudah disetujui) perusahaan lain, karena akun penyusutannya baru masuk jurnal saat penyusutan berjalan (tinjauan P15 butir 1).
+- `pastikanAkunTanpaRujukanLain`: baris "default" juga dipakai perusahaan lain yang belum punya baris pengaturan sendiri
+- `pemakaianBarang`: Tempat sebuah barang sudah dipakai: stok yang tidak nol dan baris dokumen penjualan, pembelian, dan persediaan. Kosong = belum pernah dipakai. Dipakai untuk menolak ganti pemilik dan ganti jenis Barang/Jasa.
+- `pastikanGantiPemilikAman`: Ganti pemilik hanya bila aman (D1 §3.5 butir 2, D5 §4.7). `baru` null = dijadikan bersama. Melempar galat yang menyebut perusahaan yang sudah memakai data ini.
+- `pastikanGantiPemilikAman`: menjadi akun bersama selalu boleh
+- `pastikanGantiPemilikAman`: gudang bersama boleh menyimpan barang dan dokumen perusahaan mana pun
+- `pastikanGantiPemilikAman > lain`: dokumen akar berproyek, jurnal, dokumen mitra, dan data pemasaran ikut perusahaan proyek; PJ dan BR boleh lintas perusahaan (D1 §3.3 catatan B) sehingga tidak dihitung
+- `pastikanGantiPemilikAman`: kepala jurnal dan dimensi proyek per baris (tahap 3)
+- `pastikanGantiPemilikAman > sumberLain`: baris anggaran yang diimpor dari dokumen yang kemudian pindah proyek tetap menunjuk dokumen itu (tinjauan P34 R1)
+- `periksaPemilik`: Aturan pemilik perusahaan untuk lima entitas berpemilik (D1 §3.5). `lama` null = data baru. Isian pemilik harus perusahaan yang ada; perusahaan arsip hanya boleh bila pemiliknya tidak diganti. Barang jenis BARANG wajib punya pemilik (diperiksa sebelum CHECK basis data). Ganti pemilik diperiksa pastikanGantiPemilikAman.
+- `periksaPemilik > pemilikTujuan`: pemilik akhir harus perusahaan yang boleh diakses pengguna (temuan tinjau T1 no. 1); pemilik lama diperiksa pemanggil
+- `periksaAkunKhusus`: Akun khusus barang dan karyawan harus milik pemilik data induknya atau bersama, supaya jurnal otomatis yang memakainya tidak ditolak catatJurnal (tinjauan P13 butir 3). Jasa bersama hanya boleh memakai akun bersama. Nilai akhir = isian formulir bila terkirim, selain itu nilai lama.
 
 ## src/lib/pengaturanPerusahaan.ts
 
