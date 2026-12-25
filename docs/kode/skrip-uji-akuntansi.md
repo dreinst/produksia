@@ -252,7 +252,7 @@ Berkas yang dibahas:
 
   - angka contoh D'Pro (proposal 12 baris, invoice ber-fee) dan HKA (Nawasena, Evoked, standar) lewat bacaBarisDokumen, ringkasanDokumen, dan ringkasanFaktur; penolakan diskon dan fee; prorata fee dan diskon nominal antar faktur; rencana termin; uraiTeksBerbutir;
   - pembantu lain P20: baca baris (baris bebas, mode STANDAR dan EVENT, batas), teks dokumen dan warisan, enum, tanggal, jalur ID dan jalur lama faktur dan retur, nilai retur ber-fee, daftar putih tampilan, kolom konversi, seksi;
-  - pratinjau klien (hitungDokumenKlien) sama dengan server; berkas klien tanpa impor; akuntansi.ts tidak mengimpor dokumenPenjualan.ts (L1);
+  - pratinjau klien (hitungDokumenKlien) sama dengan server; berkas klien tanpa impor; akuntansi.ts tidak mengimpor src/lib/penjualan (L1);
   - fungsi berbasis data (Barang JASA-LAIN, kop surat, batas dan progres termin, log penjualan) di transaksi yang selalu dibatalkan, jadi suite ini tidak meninggalkan data.
 - `Batal`: Penanda pembatalan transaksi uji.
 - `diTransaksiBatal`: Menjalankan fn di transaksi yang selalu dibatalkan di akhir.

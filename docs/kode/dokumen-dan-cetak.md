@@ -285,7 +285,7 @@ Berkas yang dibahas:
 
 ## src/komponen/penjualan/IsianTeksDokumen.tsx
 
-- `KopPilihan`: Isian teks surat dokumen penjualan (D2 §7.2): judul dan nomor cetak, alamat dan kontak tujuan surat, paragraf, catatan, syarat pembayaran, dan kop. Tanpa hook dan tanpa impor server, jadi boleh dipakai komponen server maupun klien (PenyusunFaktur). Nama isian sama dengan kolom yang dibaca server (KOLOM_TEKS_\* di dokumenPenjualan.ts); batas panjang di sini hanya bantuan, server tetap memeriksa.
+- `KopPilihan`: Isian teks surat dokumen penjualan (D2 §7.2): judul dan nomor cetak, alamat dan kontak tujuan surat, paragraf, catatan, syarat pembayaran, dan kop. Tanpa hook dan tanpa impor server, jadi boleh dipakai komponen server maupun klien (PenyusunFaktur). Nama isian sama dengan kolom yang dibaca server (KOLOM_TEKS_\* di src/lib/penjualan); batas panjang di sini hanya bantuan, server tetap memeriksa.
 - `TUJUAN`: Kepada, U.p., dan info rekening tidak lagi diisi manual (src/lib/tujuanDokumen.ts): Kepada = nama event atau pelanggan, U.p. = kontak pelanggan, rekening = rekening perusahaan penerbit. Kolom lamanya tidak dikirim formulir, jadi nilai lama di basis data tidak tertimpa dan tidak dipakai lagi.
 - `Isian`: email memakai type="text" + inputMode: validasi email peramban lebih ketat dari POLA_EMAIL server, dan isian di dalam \<details> tertutup yang ditolak peramban memblokir kirim tanpa pesan. Server tetap memvalidasi.
 - `PilihKopSurat`: Pilihan kop surat milik perusahaan dokumen. Tidak dirender bila perusahaan belum punya kop (kunci tidak dikirim).
@@ -364,7 +364,7 @@ Berkas yang dibahas:
 
 ## src/lib/aksi/dokumenPenjualan.ts
 
-- `LABEL_STATUS_KOMERSIAL`: Aksi dokumen penjualan sesudah simpan (D2 §6.2, P25): ubah penawaran draf, status komersial, tampilan cetak semua dokumen, rencana termin, tagihan termin, pengaturan dokumen, dan format nomor cetak. Pembantu murni ada di dokumenPenjualan.ts, rencanaTermin.ts, dan nomorCetak.ts. Tidak ada aksi di sini yang membuat atau mengubah jurnal. Log memakai catatLogPenjualan (modul "penjualan"). Simpan PDF (simpanPdfDokumen) milik P31/P45.
+- `LABEL_STATUS_KOMERSIAL`: Aksi dokumen penjualan sesudah simpan (D2 §6.2, P25): ubah penawaran draf, status komersial, tampilan cetak semua dokumen, rencana termin, tagihan termin, pengaturan dokumen, dan format nomor cetak. Pembantu murni ada di src/lib/penjualan, rencanaTermin.ts, dan nomorCetak.ts. Tidak ada aksi di sini yang membuat atau mengubah jurnal. Log memakai catatLogPenjualan (modul "penjualan"). Simpan PDF (simpanPdfDokumen) milik P31/P45.
 - `HAK_UBAH`: Hak ubah per jenis dokumen (D2 §3.12). Jenis yang tidak dikenal ditolak sebelum hak diperiksa.
 - `JENIS_NOMOR`: Jenis nomor cetak untuk kolom nomorCetak dokumen (pesanan tidak punya nomor cetak).
 - `wajibHakJenisAksi`: Sesi diperiksa lebih dulu, baru jenis dan hak (tinjauan P25 R3), supaya pemanggil tanpa sesi selalu mendapat penolakan sesi, bukan pesan validasi jenis.
@@ -1004,7 +1004,7 @@ Berkas yang dibahas:
 
 ## src/lib/hitungDokumenKlien.ts
 
-- `AngkaKlien`: Pratinjau angka dokumen penjualan di peramban (D2 §3.2, §3.4, §3.8): editor baris, ringkasan diskon, fee, PPN, dan rencana termin. Tanpa Prisma dan tanpa impor apa pun, jadi aman untuk komponen klien (L10). Server tetap sumber kebenaran (dokumenPenjualan.ts, rencanaTermin.ts); fungsi di sini meniru rumusnya untuk tampilan dan mengembalikan pesan galat yang sama sebagai `galat` alih-alih melempar.
+- `AngkaKlien`: Pratinjau angka dokumen penjualan di peramban (D2 §3.2, §3.4, §3.8): editor baris, ringkasan diskon, fee, PPN, dan rencana termin. Tanpa Prisma dan tanpa impor apa pun, jadi aman untuk komponen klien (L10). Server tetap sumber kebenaran (src/lib/penjualan, rencanaTermin.ts); fungsi di sini meniru rumusnya untuk tampilan dan mengembalikan pesan galat yang sama sebagai `galat` alih-alih melempar.
 
   Semua hitungan memakai sen bulat (BigInt) dengan pembulatan half-up menjauhi nol (sama dengan ROUND_HALF_UP Decimal), bukan float, sehingga hasilnya sama persis dengan server untuk harga bersen dan frekuensi pecahan. Isian dibaca seperti uang() di server: dibulatkan ke 2 desimal lebih dulu. Hasil dikembalikan sebagai number untuk tampilan.
 - `MAKS_NOMINAL_SEN`: Batas nilai termin dan fee nominal server (100.000.000.000.000), dalam sen.
