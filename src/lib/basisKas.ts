@@ -28,6 +28,8 @@ export type KasBulan = { bulan: number; diterima: Desimal; dikeluarkan: Desimal;
 export type LabaRugiKasBulanan = { tahun: number; bulan: KasBulan[]; total: { diterima: Desimal; dikeluarkan: Desimal; surplus: Desimal } };
 
 export const TANPA_PELANGGAN_KAS = "Tanpa pelanggan (kas masuk langsung, jurnal umum)";
+const PPN_DIKEMBALIKAN = { id: "ppn-dikembalikan", kode: "", nama: "PPN dalam uang retur yang dikembalikan" };
+const PILIH_FAKTUR = { dpp: true, ppn: true, diskon: true, fee: true, pelanggan: { select: { id: true, kode: true, nama: true } }, baris: { select: { subtotal: true, barang: { select: { akunPendapatanId: true } } } } } as const;
 const PPN_TITIPAN = { id: "ppn-titipan", kode: "", nama: "PPN dalam penerimaan (titipan, bukan pendapatan)" };
 
 type CatatanKas = {
@@ -68,9 +70,10 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
       penerimaanPenjualan: {
         select: {
           pelanggan: { select: { id: true, kode: true, nama: true } },
-          faktur: { select: { dpp: true, ppn: true, diskon: true, fee: true, baris: { select: { subtotal: true, barang: { select: { akunPendapatanId: true } } } } } },
+          faktur: { select: PILIH_FAKTUR },
         },
       },
+      pengembalianReturPenjualan: { select: { faktur: { select: PILIH_FAKTUR } } },
       uangMukaPelanggan: {
         select: {
           pelanggan: { select: { id: true, kode: true, nama: true } },
@@ -92,6 +95,7 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
   const nol = D(0);
   const catatan: CatatanKas[] = [];
   for (const j of daftarJurnal) {
+    const pelunasan = j.penerimaanPenjualan ?? (j.pengembalianReturPenjualan ? { faktur: j.pengembalianReturPenjualan.faktur, pelanggan: j.pengembalianReturPenjualan.faktur.pelanggan } : null);
     const c: CatatanKas = { bulan: j.tanggal.getMonth() + 1, pendapatan: new Map(), ppn: nol, lain: new Map(), pelanggan: null, jenis: "LAINNYA", dariPelanggan: nol };
     const barisPendapatanLangsung: { akunId: string; nilai: Desimal }[] = [];
     for (const b of j.baris) {
@@ -104,7 +108,7 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
         barisPendapatanLangsung.push({ akunId: b.akunId, nilai: masuk });
       } else if (milikPelanggan.has(b.akunId)) {
         c.dariPelanggan = c.dariPelanggan.plus(masuk);
-        if (!j.penerimaanPenjualan && !j.uangMukaPelanggan) tambah(c.lain, b.akunId, masuk);
+        if (!pelunasan && !j.uangMukaPelanggan) tambah(c.lain, b.akunId, masuk);
       } else {
         tambah(c.lain, b.akunId, masuk);
       }
@@ -122,13 +126,13 @@ async function kumpulkanKas(klien: PrismaClient, dari: Date, sampai: Date, opsi:
         tambah(c.pendapatan, akunId, bagian);
       });
     };
-    if (j.penerimaanPenjualan) {
-      const f = j.penerimaanPenjualan.faktur;
+    if (pelunasan) {
+      const f = pelunasan.faktur;
       const totalFaktur = D(f.dpp).plus(f.ppn);
       const bagianPpn = totalFaktur.gt(0) && D(f.ppn).gt(0) ? c.dariPelanggan.mul(f.ppn).div(totalFaktur).toDecimalPlaces(2) : nol;
       c.ppn = bagianPpn;
       alokasi(bobotDokumen(f.baris.map((b) => ({ akunId: b.barang.akunPendapatanId, nilai: D(b.subtotal) })), D(f.diskon), D(f.fee)), c.dariPelanggan.minus(bagianPpn));
-      c.pelanggan = j.penerimaanPenjualan.pelanggan;
+      c.pelanggan = pelunasan.pelanggan;
       c.jenis = "PELUNASAN";
     } else if (j.uangMukaPelanggan) {
       const pesanan = j.uangMukaPelanggan.pesanan;
@@ -173,7 +177,7 @@ export async function labaRugiKas(klien: PrismaClient = db, periode: Periode, op
     else if (c.jenis === "PELUNASAN") p.pelunasan = p.pelunasan.plus(c.dariPelanggan);
     else p.lainnya = p.lainnya.plus(c.dariPelanggan);
     p.total = p.total.plus(c.dariPelanggan);
-    if (c.jenis !== "LAINNYA") {
+    if (c.jenis !== "LAINNYA" && c.dariPelanggan.gt(0)) {
       p.jumlahDokumen++;
       jumlahDokumen++;
     }
@@ -188,6 +192,7 @@ export async function labaRugiKas(klien: PrismaClient = db, periode: Periode, op
   const penerimaanLain = barisLain.filter((b) => b.jumlah.gt(0));
   if (ppnTitipan.gt(0)) penerimaanLain.unshift({ ...PPN_TITIPAN, jumlah: ppnTitipan });
   const pengeluaran = barisLain.filter((b) => b.jumlah.lt(0)).map((b) => ({ ...b, jumlah: b.jumlah.neg() }));
+  if (ppnTitipan.lt(0)) pengeluaran.unshift({ ...PPN_DIKEMBALIKAN, jumlah: ppnTitipan.neg() });
   const totalPenerimaanLain = jumlahkan(penerimaanLain.map((b) => b.jumlah));
   const totalPengeluaran = jumlahkan(pengeluaran.map((b) => b.jumlah));
   const daftarPelanggan = [...perPelanggan.values()].sort((a, b) => (a.id === null ? 1 : b.id === null ? -1 : b.total.comparedTo(a.total)));

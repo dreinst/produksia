@@ -414,6 +414,22 @@ export async function catatJurnalPembayaranPembelian(
   ], { perusahaanId: pembayaran.perusahaanId });
 }
 
+export async function catatJurnalPengembalianRetur(tx: Tx, sisi: "jual" | "beli", pengembalian: { nomor: string; akunId: string; jumlah: Desimal | number | string; tanggal: Date } & Berperusahaan, nomorRetur: string) {
+  const m = await ambilPemetaanAkun(tx);
+  const jumlah = D(pengembalian.jumlah);
+  const { nomor, akunId, tanggal, perusahaanId } = pengembalian;
+  if (sisi === "jual") {
+    return catatJurnal(tx, "JU-KRJ", `Pengembalian uang ${nomor} untuk ${nomorRetur}`, "PENJUALAN", [
+      { akunId: m.piutangUsahaId, debit: jumlah, kredit: NOL, keterangan: `Kelebihan bayar dikembalikan ${nomorRetur}` },
+      { akunId, debit: NOL, kredit: jumlah, keterangan: `Kembalikan uang ${nomor}` },
+    ], { perusahaanId, tanggal });
+  }
+  return catatJurnal(tx, "JU-KRB", `Pengembalian uang ${nomor} untuk ${nomorRetur}`, "PEMBELIAN", [
+    { akunId, debit: jumlah, kredit: NOL, keterangan: `Terima pengembalian ${nomor}` },
+    { akunId: m.utangUsahaId, debit: NOL, kredit: jumlah, keterangan: `Kelebihan bayar diterima kembali ${nomorRetur}` },
+  ], { perusahaanId, tanggal });
+}
+
 export async function catatJurnalReturPembelian(
   tx: Tx,
   retur: { nomor: string; total: Desimal; ppn?: Desimal; perusahaanId?: string },

@@ -1,4 +1,6 @@
-import { punyaHak } from "@/lib/hakAkses";
+import { bolehLihatHarga, punyaHak } from "@/lib/hakAkses";
+import { SelSisaRetur, TautanPengembalian } from "@/komponen/pengembalian/SisaRetur";
+import { sisaReturFaktur } from "@/lib/pengembalianRetur";
 import TombolHapusDokumen from "@/komponen/TombolHapusDokumen";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { bacaParamDaftar, cocokTeks } from "@/lib/daftar";
@@ -20,6 +22,10 @@ export default async function HalamanReturPembelian({ searchParams }: { searchPa
     db.returPembelian.findMany({ where, include: { perusahaan: { select: { kode: true, nama: true, warna: true } }, faktur: { include: { pemasok: true } }, gudang: true }, orderBy: { tanggal: "desc" }, skip: param.lewati, take: param.ambil }),
   ]);
 
+  const lihatHarga = bolehLihatHarga(pengguna);
+  const bolehKembalikan = punyaHak(pengguna, "pengembalian-retur-pembelian.buat");
+  const hitung = await sisaReturFaktur(db, "beli", daftarRetur.map((r) => r.fakturId));
+
   return (
     <div className="space-y-6">
       <h1 className="judul-halaman">Retur Pembelian</h1>
@@ -30,7 +36,7 @@ export default async function HalamanReturPembelian({ searchParams }: { searchPa
       <div className="kartu kartu-tabel">
         <KontrolDaftar param={param} total={total} placeholder="Cari nomor / faktur / pemasok…" />
         <div className="bungkus-tabel">
-        <table className="tabel tabel-kartu min-w-[36rem]">
+        <table className="tabel tabel-kartu min-w-[44rem]">
         <thead>
           <tr>
             <th>No</th>
@@ -40,25 +46,32 @@ export default async function HalamanReturPembelian({ searchParams }: { searchPa
             <th>Pemasok</th>
             <th>Gudang</th>
             <th>Alasan</th>
+            {lihatHarga && <th className="text-right">Belum dikembalikan</th>}
             <th />
           </tr>
         </thead>
         <tbody>
           {daftarRetur.map((r) => (
             <tr key={r.id}>
-              <td><NomorDokumen nomor={r.nomor} /></td>
+              <td className="whitespace-nowrap"><NomorDokumen nomor={r.nomor} /></td>
               {!perusahaanId && <td><LencanaPerusahaan kode={r.perusahaan.kode} warna={r.perusahaan.warna} nama={r.perusahaan.nama} /></td>}
               <td className="text-slate-500 whitespace-nowrap">{r.tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</td>
               <td>{r.faktur.nomor}</td>
               <td>{r.faktur.pemasok.nama}</td>
               <td>{r.gudang.nama}</td>
               <td>{r.alasan ?? "-"}</td>
-              <td className="text-right"><TombolHapusDokumen jenis="returPembelian" id={r.id} nomor={r.nomor} boleh={bolehHapus} /></td>
+              {lihatHarga && <td className="text-right angka"><SelSisaRetur hitung={hitung.get(r.id)} /></td>}
+              <td className="text-right">
+                <span className="inline-flex items-center gap-3">
+                  <TautanPengembalian sisi="beli" returId={r.id} hitung={hitung.get(r.id)} boleh={bolehKembalikan} />
+                  <TombolHapusDokumen jenis="returPembelian" id={r.id} nomor={r.nomor} boleh={bolehHapus} />
+                </span>
+              </td>
             </tr>
           ))}
           {daftarRetur.length === 0 && (
             <tr>
-              <td colSpan={perusahaanId ? 7 : 8} className="kosong">
+              <td colSpan={7 + (perusahaanId ? 0 : 1) + (lihatHarga ? 1 : 0)} className="kosong">
                 {param.q ? "Tidak ada yang cocok dengan pencarian." : "Belum ada retur pembelian."}
               </td>
             </tr>

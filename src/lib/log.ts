@@ -13,6 +13,7 @@ export type ModulLog =
   | "perusahaan"
   | "antar-perusahaan"
   | "penjualan"
+  | "pembelian"
   | "dokumen"
   | "crm"
   | "konten"
@@ -38,6 +39,7 @@ export const MODUL_LOG: Record<ModulLog, { label: string; hakLihat: Hak | null }
   perusahaan: { label: "Perusahaan", hakLihat: null },
   "antar-perusahaan": { label: "Transaksi antar perusahaan", hakLihat: "antar-perusahaan.lihat" },
   penjualan: { label: "Dokumen penjualan", hakLihat: null },
+  pembelian: { label: "Dokumen pembelian", hakLihat: null },
   dokumen: { label: "Cetak & PDF dokumen", hakLihat: null },
   crm: { label: "CRM", hakLihat: "lead.lihat" },
   konten: { label: "Konten media sosial", hakLihat: "konten.lihat" },

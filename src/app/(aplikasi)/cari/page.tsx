@@ -21,7 +21,7 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
   const [akses, aksesBersama] = await Promise.all([saringAksesPerusahaan(pengguna), saringAksesAtauBersama(pengguna)]);
   const dan = <W,>(where: W) => ({ AND: [akses, where] });
 
-  const [sq, so, dov, inv, rcp, ret, po, gr, pinv, pp, pret, ju, daftarPelanggan, daftarPemasok, daftarBarang, daftarAkun] = term
+  const [sq, so, dov, inv, rcp, ret, po, gr, pinv, pp, pret, krj, krb, ju, daftarPelanggan, daftarPemasok, daftarBarang, daftarAkun] = term
     ? await Promise.all([
         boleh("penawaran.lihat") ? db.penawaranPenjualan.findMany({ where: dan(syaratNomorDokumen(term)), include: { pelanggan: true }, take: 10 }) : [],
         boleh("pesanan.lihat") ? db.pesananPenjualan.findMany({ where: dan({ nomor: ci }), include: { pelanggan: true }, take: 10 }) : [],
@@ -34,13 +34,15 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
         boleh("faktur-pembelian.lihat") ? db.fakturPembelian.findMany({ where: dan({ nomor: ci }), include: { pemasok: true }, take: 10 }) : [],
         boleh("pembayaran.lihat") ? db.pembayaranPembelian.findMany({ where: dan({ nomor: ci }), include: { pemasok: true }, take: 10 }) : [],
         boleh("retur-pembelian.lihat") ? db.returPembelian.findMany({ where: dan({ nomor: ci }), include: { faktur: { include: { pemasok: true } } }, take: 10 }) : [],
+        boleh("pengembalian-retur-penjualan.lihat") ? db.pengembalianReturPenjualan.findMany({ where: dan({ nomor: ci }), include: { faktur: { include: { pelanggan: true } } }, take: 10 }) : [],
+        boleh("pengembalian-retur-pembelian.lihat") ? db.pengembalianReturPembelian.findMany({ where: dan({ nomor: ci }), include: { faktur: { include: { pemasok: true } } }, take: 10 }) : [],
         boleh("jurnal.lihat") ? db.jurnal.findMany({ where: dan({ OR: [{ nomor: ci }, { keterangan: ci }] }), take: 10 }) : [],
         boleh("data-induk.lihat") ? db.pelanggan.findMany({ where: { OR: [{ kode: ci }, { nama: ci }] }, take: 10 }) : [],
         boleh("data-induk.lihat") ? db.pemasok.findMany({ where: { OR: [{ kode: ci }, { nama: ci }, { bidang: ci }, { usaha: ci }, { kontak: ci }, { alias: { some: { nama: ci } } }] }, take: 10 }) : [],
         boleh("stok-induk.lihat") ? db.barang.findMany({ where: { AND: [aksesBersama, { OR: [{ kode: ci }, { nama: ci }] }] }, take: 10 }) : [],
         boleh("data-induk.lihat") ? db.akun.findMany({ where: { AND: [aksesBersama, { OR: [{ kode: ci }, { nama: ci }] }] }, take: 10 }) : [],
       ])
-    : [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
+    : [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []];
 
   const docs: Hit[] = [
     ...sq.map((d) => ({ nomor: d.nomor, nomorCetak: d.nomorCetak, tanggal: d.tanggal, status: d.status, siapa: d.pelanggan.nama, href: `/penjualan/penawaran/${d.id}`, jenis: "Penawaran" })),
@@ -54,6 +56,8 @@ export default async function HalamanCari({ searchParams }: { searchParams: Prom
     ...pinv.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal, status: d.status, siapa: d.pemasok.nama, href: "/pembelian/faktur", jenis: "Faktur Pembelian" })),
     ...pp.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal, siapa: d.pemasok.nama, href: "/pembelian/pembayaran", jenis: "Pembayaran" })),
     ...pret.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal, siapa: d.faktur.pemasok.nama, href: "/pembelian/retur", jenis: "Retur Pembelian" })),
+    ...krj.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal, siapa: d.faktur.pelanggan.nama, href: "/penjualan/pengembalian", jenis: "Pengembalian Retur Penjualan" })),
+    ...krb.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal, siapa: d.faktur.pemasok.nama, href: "/pembelian/pengembalian", jenis: "Pengembalian Retur Pembelian" })),
     ...ju.map((d) => ({ nomor: d.nomor, tanggal: d.tanggal, siapa: d.keterangan ?? "", href: "/buku-besar/jurnal", jenis: "Jurnal" })),
   ].sort((a, b) => (b.tanggal?.getTime() ?? 0) - (a.tanggal?.getTime() ?? 0));
 

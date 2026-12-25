@@ -5,6 +5,7 @@ import { db } from "../src/lib/db";
 import { formulir, jalankan, pastikan } from "./bantuan";
 import { buatFaktur, buatPenawaran, buatPenerimaan, buatPengiriman, buatPesanan, buatRetur, buatUangMuka, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
 import { buatFakturPembelian, buatPembayaranPembelian, buatPenerimaanBarang, buatPesananPembelian, buatReturPembelian } from "../src/lib/aksi/pembelian";
+import { buatPengembalianReturPembelian, buatPengembalianReturPenjualan } from "../src/lib/aksi/pengembalianRetur";
 import { buatPenyesuaianPersediaan, buatPindahBarang } from "../src/lib/aksi/persediaan";
 import { buatPeminjamanBarang } from "../src/lib/aksi/peminjaman";
 import { buatLaporanKerusakan } from "../src/lib/aksi/kerusakan";
@@ -49,6 +50,8 @@ const diam = async <T>(kerja: () => Promise<T>): Promise<T> => {
 };
 const model = (nama: string) => (db as unknown as Record<string, Model>)[nama];
 const DOKUMEN: [string, JenisDokumen][] = [
+  ["pengembalianReturPenjualan", "pengembalianReturPenjualan"],
+  ["pengembalianReturPembelian", "pengembalianReturPembelian"],
   ["returPenjualan", "returPenjualan"],
   ["returPembelian", "returPembelian"],
   ["penerimaanPenjualan", "penerimaan"],
@@ -71,6 +74,7 @@ const DOKUMEN: [string, JenisDokumen][] = [
 ];
 const LAIN = ["alokasiBiayaProyek", "jurnal", "penggajian", "setoranPph21", "pengajuanPerubahan"];
 const awal = new Map<string, Set<string>>();
+const mulaiUji = new Date();
 const baruSejak = async (nama: string) => (await model(nama).findMany({ select: { id: true, nomor: true }, orderBy: { nomor: "desc" } })).filter((d) => !awal.get(nama)!.has(d.id));
 
 function semuaBerkas(folder: string): string[] {
@@ -151,13 +155,15 @@ async function main() {
     SJ: { model: "pengirimanPesanan", kiriman: siap.jual.map((p) => () => buatPengiriman(formulir({ pesananId: p.id, gudangId: g1, baris: [{ barisPesananId: p.baris[0].id, barangId: barang.id, jumlah: 4 }] }))) },
     FJ: { model: "fakturPenjualan", kiriman: siap.jualFaktur.map((p) => () => buatFaktur(formulir({ pesananId: p.id, ppnPersen: 0, baris: baris(4) }))) },
     UM: { model: "uangMukaPelanggan", kiriman: siap.jual.map((p) => () => buatUangMuka(formulir({ pesananId: p.id, akunId: kas.id, jumlah: 1_000 }))) },
-    TRM: { model: "penerimaanPenjualan", kiriman: siap.fj.map((f) => () => buatPenerimaan(formulir({ fakturId: f.id, akunId: kas.id, jumlah: 50_000 }))) },
+    TRM: { model: "penerimaanPenjualan", kiriman: siap.fj.map((f) => () => buatPenerimaan(formulir({ fakturId: f.id, akunId: kas.id, jumlah: 200_000 }))) },
     RJ: { model: "returPenjualan", kiriman: siap.fj.map((f) => () => buatRetur(formulir({ fakturId: f.id, gudangId: g1, baris: [{ barisFakturId: f.baris[0].id, barangId: barang.id, jumlah: 1 }] }))) },
     PSB: { model: "pesananPembelian", kiriman: ulang(() => () => buatPesananPembelian(formulir({ pemasokId: pemasok.id, baris: [{ barangId: barang.id, jumlah: 1, harga: 10_000 }] }))) },
     TB: { model: "penerimaanBarang", kiriman: siap.beli.map((p) => () => buatPenerimaanBarang(formulir({ pesananId: p.id, gudangId: g1, baris: [{ barisPesananId: p.baris[0].id, barangId: barang.id, jumlah: 4 }] }))) },
     FB: { model: "fakturPembelian", kiriman: siap.beliFaktur.map((p) => () => buatFakturPembelian(formulir({ pesananId: p.id, ppnPersen: 0, baris: [{ barangId: barang.id, jumlah: 4, harga: 10_000 }] }))) },
-    BYR: { model: "pembayaranPembelian", kiriman: siap.fb.map((f) => () => buatPembayaranPembelian(formulir({ fakturId: f.id, akunId: kas.id, jumlah: 1_000 }))) },
+    BYR: { model: "pembayaranPembelian", kiriman: siap.fb.map((f) => () => buatPembayaranPembelian(formulir({ fakturId: f.id, akunId: kas.id, jumlah: 40_000 }))) },
     RB: { model: "returPembelian", kiriman: siap.fb.map((f) => () => buatReturPembelian(formulir({ fakturId: f.id, gudangId: g1, baris: [{ barangId: barang.id, jumlah: 1 }] }))) },
+    KRJ: { model: "pengembalianReturPenjualan", kiriman: siap.fj.map((f) => async () => buatPengembalianReturPenjualan(formulir({ returId: (await db.returPenjualan.findFirstOrThrow({ where: { fakturId: f.id } })).id, akunId: kas.id, tanggal: hari, jumlah: 1_000 }))) },
+    KRB: { model: "pengembalianReturPembelian", kiriman: siap.fb.map((f) => async () => buatPengembalianReturPembelian(formulir({ returId: (await db.returPembelian.findFirstOrThrow({ where: { fakturId: f.id } })).id, akunId: kas.id, tanggal: hari, jumlah: 1_000 }))) },
     PS: {
       model: "penyesuaianPersediaan",
       kiriman: [
@@ -245,6 +251,7 @@ async function bersihkan() {
   await db.proyek.deleteMany({ where: { kode: `${CAP}-P` } });
   await db.gudang.deleteMany({ where: { kode: { startsWith: `${CAP}-G` } } });
   await db.akun.deleteMany({ where: { kode: { startsWith: `${CAP}-` } } });
+  await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji } } });
 }
 
 main()

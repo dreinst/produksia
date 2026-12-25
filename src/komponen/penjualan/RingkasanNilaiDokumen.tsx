@@ -20,6 +20,7 @@ type Props =
       uangMuka: { label: string; jumlah: Angka; href?: string }[];
       terbayar: Angka;
       retur: Angka;
+      dikembalikan: Angka;
     };
 
 type Baris = { label: string; nilai: Desimal; kunci: string; tebal?: boolean; kurang?: boolean; href?: string };
@@ -47,8 +48,9 @@ export default function RingkasanNilaiDokumen(p: Props) {
     if (tanpaRincian.gt(0)) baris.push({ kunci: "um-lama", label: "Uang muka dipakai", nilai: tanpaRincian, kurang: true });
     if (D(p.terbayar).gt(0)) baris.push({ kunci: "terbayar", label: "Terbayar", nilai: D(p.terbayar), kurang: true });
     if (D(p.retur).gt(0)) baris.push({ kunci: "retur", label: "Retur", nilai: D(p.retur), kurang: true });
-    const sisa = D(f.total).minus(D(f.uangMuka)).minus(D(p.terbayar)).minus(D(p.retur));
-    baris.push({ kunci: "sisa", label: "Sisa tagihan", nilai: sisa, tebal: true });
+    if (D(p.dikembalikan).gt(0)) baris.push({ kunci: "dikembalikan", label: "Uang retur dikembalikan", nilai: D(p.dikembalikan) });
+    const sisa = D(f.total).minus(D(f.uangMuka)).minus(D(p.terbayar)).minus(D(p.retur)).plus(D(p.dikembalikan));
+    baris.push(sisa.lt(0) ? { kunci: "sisa", label: "Belum dikembalikan ke pelanggan", nilai: sisa.neg(), tebal: true } : { kunci: "sisa", label: "Sisa tagihan", nilai: sisa, tebal: true });
   } else {
     const total = D(d.total);
     const ppn = hitungPpn(total, ppnPersen);

@@ -60,9 +60,9 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
     klien.pesananPenjualan.findMany({
       where: { proyekId },
       orderBy: { tanggal: "asc" },
-      include: { uangMuka: true, faktur: { include: { penerimaan: true, retur: { select: { total: true } } } } },
+      include: { uangMuka: true, faktur: { include: { penerimaan: true, retur: { select: { total: true } }, pengembalian: { select: { jumlah: true } } } } },
     }),
-    klien.pesananPembelian.findMany({ where: { proyekId }, orderBy: { tanggal: "asc" }, include: { pemasok: { select: { nama: true } }, faktur: { include: { pembayaran: true, retur: { select: { total: true } } } } } }),
+    klien.pesananPembelian.findMany({ where: { proyekId }, orderBy: { tanggal: "asc" }, include: { pemasok: { select: { nama: true } }, faktur: { include: { pembayaran: true, retur: { select: { total: true } }, pengembalian: { select: { jumlah: true } } } } } }),
     klien.jurnal.findMany({
       where: { sumber: { not: "PENUTUP" }, baris: { some: { proyekId } } },
       orderBy: [{ tanggal: "asc" }, { nomor: "asc" }],
@@ -74,7 +74,7 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
     ps.faktur.map((f) => {
       const diterima = jumlahkan(f.penerimaan.map((t) => D(t.jumlah).plus(t.potonganPajak)));
       const retur = jumlahkan(f.retur.map((r) => r.total));
-      const sisa = D(f.total).minus(f.uangMuka).minus(diterima).minus(retur);
+      const sisa = D(f.total).minus(f.uangMuka).minus(diterima).minus(retur).plus(jumlahkan(f.pengembalian.map((x) => x.jumlah)));
       return { id: f.id, nomor: f.nomor, tanggal: f.tanggal, jatuhTempo: f.jatuhTempo, total: D(f.total), uangMuka: D(f.uangMuka), diterima, retur, sisa, status: f.status, lewatTempo: sisa.gt(0) && !!f.jatuhTempo && f.jatuhTempo < sekarang };
     }),
   );
@@ -87,7 +87,7 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
     const fb = jumlahkan(b.faktur.map((f) => f.total));
     const dibayar = jumlahkan(b.faktur.flatMap((f) => f.pembayaran.map((x) => D(x.jumlah).plus(x.potonganPajak))));
     const retur = jumlahkan(b.faktur.flatMap((f) => f.retur.map((r) => r.total)));
-    return { id: b.id, nomor: b.nomor, tanggal: b.tanggal, pemasok: b.pemasok.nama, total: D(b.total), status: b.status, faktur: fb, dibayar, sisaHutang: fb.minus(dibayar).minus(retur) };
+    return { id: b.id, nomor: b.nomor, tanggal: b.tanggal, pemasok: b.pemasok.nama, total: D(b.total), status: b.status, faktur: fb, dibayar, sisaHutang: fb.minus(dibayar).minus(retur).plus(jumlahkan(b.faktur.flatMap((f) => f.pengembalian.map((x) => x.jumlah)))) };
   });
   const kumpul = new Map<string, { kode: string; nama: string; jenis: string; jumlah: Desimal }>();
   let kasMasuk = nol, kasKeluar = nol;

@@ -13,6 +13,7 @@ import { ambilPemetaanAkun } from "../src/lib/akuntansi";
 import { D, jumlahkan } from "../src/lib/uang";
 
 const PUTARAN = Number(process.env.UJI_PUTARAN ?? 3);
+const mulaiUji = new Date();
 const CAP = `SRT${Date.now().toString(36)}`;
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
 const STOK_HABIS = "tidak cukup di gudang ini";
@@ -275,6 +276,7 @@ async function bersihkan() {
   await db.barang.deleteMany({ where: { id: { in: barang } } });
   await db.gudang.deleteMany({ where: { kode: { startsWith: `${CAP}-G` } } });
   await db.akun.deleteMany({ where: { kode: { startsWith: `${CAP}-` } } });
+  await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji } } });
 }
 
 main()

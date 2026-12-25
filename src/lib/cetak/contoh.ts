@@ -61,6 +61,7 @@ function ringkasan(r: IsianRingkasan): DokumenCetakPenjualan["ringkasan"] {
     uangMuka: s2(r.uangMuka ?? 0),
     terbayar: s2(r.terbayar ?? 0),
     retur: s2(r.retur ?? 0),
+    dikembalikan: s2(0),
     sisa: total.minus(D(r.terbayar)).minus(D(r.retur)).toFixed(2),
     addOn: r.addOn ? { nilai: s2(r.addOn.nilai), keterangan: r.addOn.keterangan } : null,
   };

@@ -5,6 +5,7 @@ Skrip uji regresi untuk area penjualan. Isinya skenario yang dijaga, angka harap
 Berkas yang dibahas:
 
 - `skrip/uji-penawaran-lead.ts`
+- `skrip/uji-pengembalian-retur.ts`
 - `skrip/uji-penjualan.ts`
 - `skrip/uji-termin.ts`
 
@@ -20,6 +21,10 @@ Berkas yang dibahas:
   Data uji (lead, pelanggan, jasa, dokumen) dihapus; tahap dan sumber bawaan hanya dihapus bila dibuat suite ini.
 - `telusuriHalaman`: Menelusuri keluaran halaman penawaran baru: komponen server FormulirDokumenPenjualan dijalankan, FormulirAksi dan elemen HTML ditelusuri anaknya, komponen klien lain dianggap daun. Mengumpulkan teks dan tautan (Link).
 - `main > tahapAwal`: tahap dan sumber bawaan dibuat bila belum ada; dihapus lagi di akhir hanya bila suite ini yang membuatnya
+
+## skrip/uji-pengembalian-retur.ts
+
+Menguji dua sisi: cicilan, jumlah berlebih, tanggal, akun, hak peran, tahun buku tertutup, urutan hapus, jurnal, laporan, dan delapan kiriman serentak atas sisa yang sama. Juga melombakan pengembalian dengan penghapusan retur dan pembayaran: tepat satu yang boleh jadi.
 
 ## skrip/uji-penjualan.ts
 

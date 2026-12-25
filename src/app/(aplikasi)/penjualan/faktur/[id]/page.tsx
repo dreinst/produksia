@@ -39,6 +39,7 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
         orderBy: [{ tanggal: "asc" }, { nomor: "asc" }],
         select: { id: true, nomor: true, nomorCetak: true, tanggal: true, jumlah: true, potonganPajak: true, metodeBayar: true, statusPersetujuan: true },
       },
+      pengembalian: { orderBy: [{ tanggal: "asc" }, { nomor: "asc" }], select: { id: true, nomor: true, tanggal: true, jumlah: true } },
       retur: { orderBy: [{ tanggal: "asc" }, { nomor: "asc" }], select: { id: true, nomor: true, tanggal: true, total: true, statusPersetujuan: true } },
       pemakaianUangMuka: { select: { id: true, jumlah: true, uangMuka: { select: { id: true, nomor: true, nomorCetak: true, tanggal: true, rencanaTermin: { select: { label: true } } } } } },
     },
@@ -52,6 +53,7 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
   const disetujui = f.statusPersetujuan === "DISETUJUI";
   const terbayar = jumlahkan(f.penerimaan.map((r) => D(r.jumlah).plus(D(r.potonganPajak))));
   const retur = jumlahkan(f.retur.map((r) => r.total));
+  const dikembalikan = jumlahkan(f.pengembalian.map((r) => r.jumlah));
   const pemakaian = [...f.pemakaianUangMuka].sort((a, b) => a.uangMuka.tanggal.getTime() - b.uangMuka.tanggal.getTime() || a.uangMuka.nomor.localeCompare(b.uangMuka.nomor));
 
   return (
@@ -158,6 +160,7 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
             }))}
             terbayar={terbayar}
             retur={retur}
+            dikembalikan={dikembalikan}
           />
         </Kartu>
       </div>
@@ -204,6 +207,11 @@ export default async function HalamanDetailFaktur({ params }: { params: Promise<
                     <BarisTurunan key={r.id} jenis="Retur" nomor={r.nomor} tanggal={r.tanggal}>
                       <Rp nilai={D(r.total)} />
                       <LencanaPersetujuan status={r.statusPersetujuan} />
+                    </BarisTurunan>
+                  ))}
+                  {f.pengembalian.map((r) => (
+                    <BarisTurunan key={r.id} jenis="Pengembalian uang" nomor={r.nomor} tanggal={r.tanggal}>
+                      <Rp nilai={D(r.jumlah)} />
                     </BarisTurunan>
                   ))}
                 </ul>

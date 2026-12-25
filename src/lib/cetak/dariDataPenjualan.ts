@@ -68,6 +68,7 @@ export function dariDataPenjualan(data: DokumenCetakPenjualan): DokumenCetak {
       uangMuka: D(r.uangMuka),
       terbayar: D(r.terbayar),
       retur: D(r.retur),
+      dikembalikan: D(r.dikembalikan),
       sisa: D(r.sisa),
       addOn: r.addOn ? { nilai: D(r.addOn.nilai), keterangan: r.addOn.keterangan } : null,
     },

@@ -61,6 +61,7 @@ function nilaiUang(d: DokumenCetak): NilaiAngka[] {
     r.uangMuka,
     r.terbayar,
     r.retur,
+    r.dikembalikan,
     r.sisa,
     ...(r.addOn ? [r.addOn.nilai] : []),
     ...d.skemaTermin.map((t) => t.jumlahBruto),

@@ -64,6 +64,7 @@ async function main() {
   await db.pelepasanAset.deleteMany();
   await db.penyusutanAset.deleteMany();
   await db.asetTetap.deleteMany();
+  await db.pengembalianReturPembelian.deleteMany();
   await db.barisReturPembelian.deleteMany();
   await db.returPembelian.deleteMany();
   await db.pembayaranPembelian.deleteMany();
@@ -74,6 +75,7 @@ async function main() {
   await db.barisPesananPembelian.deleteMany();
   await db.pesananPembelian.deleteMany();
   await db.pemakaianUangMuka.deleteMany();
+  await db.pengembalianReturPenjualan.deleteMany();
   await db.barisReturPenjualan.deleteMany();
   await db.returPenjualan.deleteMany();
   await db.penerimaanPenjualan.deleteMany();

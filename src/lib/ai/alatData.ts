@@ -157,6 +157,7 @@ function rekanan(arah: "piutang" | "utang") {
     };
     const saring = SARING[k.p.fokus];
     const nama = k.p.cari && pilih.length === 1 ? `${judul} ${bersihNama(pilih[0].nama)}` : k.p.cari ? `${judul} ${siapa} yang cocok` : judul;
+    const lebih = jumlahkan(l.kelebihan.filter((x) => cocok(x.nama, k.p.cari, k.p.tepat)).map((x) => x.jumlah));
     const saringannya = (x: (typeof pilih)[number]) => jumlahkan(x.faktur.filter(saring[2]).map((f) => f.sisa));
     return {
       fakta: {
@@ -170,6 +171,7 @@ function rekanan(arah: "piutang" | "utang") {
       pendamping: nanti ? [] : saring ? ["total"] : k.p.fokus === "jumlah_telat" ? ["jatuh_tempo"] : ["jatuh_tempo", "jumlah_faktur"],
       daftar: { judul: saring ? `${judul} ${saring[0]}` : judul, kepala: [siapa === "klien" ? "Klien" : "Vendor", saring ? saring[1] : "Sisa"], baris: baris(saring ? pilih.filter((x) => saringannya(x).gt(0)) : pilih, (x) => x.nama, saring ? saringannya : (x) => x.sisa) },
       waktu: nanti ? `jatuh tempo ${k.periode.label}` : undefined,
+      catatan: lebih.gt(0) && !nanti ? `Di luar angka itu ada kelebihan bayar ${rp(lebih)} yang belum dikembalikan ${arah === "piutang" ? "ke klien" : "oleh vendor"}.` : undefined,
       kosong: faktur.length ? undefined : k.p.cari ? `Tidak ada ${arah} yang cocok dengan nama itu` : `Tidak ada ${arah} yang tercatat`,
     };
   };
@@ -328,6 +330,10 @@ async function pembayaran(k: KonteksAlat): Promise<IsiAlat> {
   const { dari, sampai } = tanggalPeriode(k.periode), keluar = k.p.fokus === "ke_vendor", where = { ...saringPerusahaan(k.perusahaanId), jurnalId: { not: null }, tanggal: { gte: dari, lte: sampai } };
   type B = { pihak: string; jumlah: Desimal };
   let xs: B[], muka: B[] = [];
+  const kembali = (keluar
+    ? (await k.klien.pengembalianReturPembelian.findMany({ where, select: { jumlah: true, faktur: { select: { pemasok: { select: { nama: true } } } } } })).map((x) => ({ pihak: x.faktur.pemasok.nama, jumlah: D(x.jumlah) }))
+    : (await k.klien.pengembalianReturPenjualan.findMany({ where, select: { jumlah: true, faktur: { select: { pelanggan: { select: { nama: true } } } } } })).map((x) => ({ pihak: x.faktur.pelanggan.nama, jumlah: D(x.jumlah) }))
+  ).filter((x) => cocok(x.pihak, k.p.cari, k.p.tepat));
   if (keluar) xs = (await k.klien.pembayaranPembelian.findMany({ where, select: { jumlah: true, pemasok: { select: { nama: true } } } })).map((x) => ({ pihak: x.pemasok.nama, jumlah: D(x.jumlah) }));
   else {
     xs = (await k.klien.penerimaanPenjualan.findMany({ where, select: { jumlah: true, pelanggan: { select: { nama: true } } } })).map((x) => ({ pihak: x.pelanggan.nama, jumlah: D(x.jumlah) }));
@@ -342,6 +348,7 @@ async function pembayaran(k: KonteksAlat): Promise<IsiAlat> {
     fakta: { ke_vendor: f, dari_klien: f, jumlah: banyak("Pembayaran", xs.length, "pembayaran"), muka: uangnya("Uang muka klien yang diterima terpisah", jumlahkan(muka.map((x) => x.jumlah))) },
     pendamping: muka.length ? ["jumlah", "muka"] : ["jumlah"],
     daftar: { judul: keluar ? "Pembayaran ke vendor" : "Penerimaan dari klien", kepala: [keluar ? "Vendor" : "Klien", keluar ? "Dibayar" : "Diterima"], baris: baris([...pihak], (x) => x[0], (x) => x[1]) },
+    catatan: kembali.length ? `Belum dikurangi uang retur yang ${keluar ? "sudah dikembalikan vendor" : "sudah dikembalikan ke klien"}, ${rp(jumlahkan(kembali.map((x) => x.jumlah)))}.` : undefined,
     sumber: keluar ? { label: "Pembayaran Pembelian", href: `/pembelian/pembayaran${q({ q: k.p.cari })}` } : { label: "Penerimaan", href: `/penjualan/penerimaan${q({ q: k.p.cari })}` },
     kosong: xs.length || muka.length ? undefined : keluar ? `Belum ada pembayaran ke ${k.p.cari ? "vendor yang cocok" : "vendor"} yang tercatat` : `Belum ada penerimaan dari ${k.p.cari ? "klien yang cocok" : "klien"} yang tercatat`,
   };

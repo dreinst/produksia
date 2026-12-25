@@ -208,6 +208,7 @@ export function ringkasanHka(m: MasukanTataLetak): { rinci: BarisTotalHka[]; tot
     if (bukanNol(r.uangMuka)) tambahan.push({ label: "Uang muka", nilai: r.uangMuka });
     if (diterima.greaterThan(0)) tambahan.push({ label: "Pembayaran diterima", nilai: diterima });
     if (r.retur.greaterThan(0)) tambahan.push({ label: "Retur", nilai: r.retur });
+    if (r.dikembalikan.greaterThan(0)) tambahan.push({ label: "Uang retur dikembalikan", nilai: r.dikembalikan });
     if (tambahan.length) tambahan.push({ label: "Sisa tagihan", nilai: r.sisa });
   }
   if (m.dok.jenis === "penawaran" && r.addOn && bukanNol(r.addOn.nilai)) tambahan.push({ label: `Add on${r.addOn.keterangan ? ` (${satuBaris(r.addOn.keterangan)})` : ""}`, nilai: r.addOn.nilai });

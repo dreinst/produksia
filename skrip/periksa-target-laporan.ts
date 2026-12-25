@@ -25,7 +25,7 @@ async function cocokkanForecast(lingkup: (string | null)[], kini: Date, cocok: (
     if (dasar === "PROYEK") continue;
     const hutang = await db.$queryRaw<{ minggu: number; n: string }[]>`
       SELECT GREATEST(-1, FLOOR(EXTRACT(EPOCH FROM (f."jatuhTempo" AT TIME ZONE 'UTC') - (date_trunc('day', ${kini.toISOString()}::timestamptz AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'Asia/Jakarta')) / 604800))::int AS minggu,
-        SUM(f."total" - COALESCE((SELECT SUM(b."jumlah" + b."potonganPajak") FROM "PembayaranPembelian" b WHERE b."fakturId" = f.id), 0) - COALESCE((SELECT SUM(t."total") FROM "ReturPembelian" t WHERE t."fakturId" = f.id), 0))::text AS n
+        SUM(f."total" - COALESCE((SELECT SUM(b."jumlah" + b."potonganPajak") FROM "PembayaranPembelian" b WHERE b."fakturId" = f.id), 0) - COALESCE((SELECT SUM(t."total") FROM "ReturPembelian" t WHERE t."fakturId" = f.id), 0) + COALESCE((SELECT SUM(k."jumlah") FROM "PengembalianReturPembelian" k WHERE k."fakturId" = f.id), 0))::text AS n
       FROM "FakturPembelian" f WHERE f."statusPersetujuan"::text = 'DISETUJUI' AND f."jatuhTempo" IS NOT NULL AND (${p}::text IS NULL OR f."perusahaanId" = ${p}) GROUP BY 1`;
     const di = (m: number) => hutang.find((h) => h.minggu === m)?.n ?? "0";
     cocok(`utang lewat tempo ${nama}`, d.utangLewatTempo, di(-1));

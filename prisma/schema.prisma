@@ -158,6 +158,9 @@ model Pengguna {
   ajukanReturPenjualan         ReturPenjualan[]         @relation("AjukanReturPenjualan")
   setujuiReturPenjualan        ReturPenjualan[]         @relation("SetujuiReturPenjualan")
   tolakReturPenjualan          ReturPenjualan[]         @relation("TolakReturPenjualan")
+  ajukanPengembalianReturPenjualan PengembalianReturPenjualan[] @relation("AjukanPengembalianReturPenjualan")
+  setujuiPengembalianReturPenjualan PengembalianReturPenjualan[] @relation("SetujuiPengembalianReturPenjualan")
+  tolakPengembalianReturPenjualan PengembalianReturPenjualan[] @relation("TolakPengembalianReturPenjualan")
   ajukanPesananPembelian       PesananPembelian[]       @relation("AjukanPesananPembelian")
   setujuiPesananPembelian      PesananPembelian[]       @relation("SetujuiPesananPembelian")
   tolakPesananPembelian        PesananPembelian[]       @relation("TolakPesananPembelian")
@@ -173,6 +176,9 @@ model Pengguna {
   ajukanReturPembelian         ReturPembelian[]         @relation("AjukanReturPembelian")
   setujuiReturPembelian        ReturPembelian[]         @relation("SetujuiReturPembelian")
   tolakReturPembelian          ReturPembelian[]         @relation("TolakReturPembelian")
+  ajukanPengembalianReturPembelian PengembalianReturPembelian[] @relation("AjukanPengembalianReturPembelian")
+  setujuiPengembalianReturPembelian PengembalianReturPembelian[] @relation("SetujuiPengembalianReturPembelian")
+  tolakPengembalianReturPembelian PengembalianReturPembelian[] @relation("TolakPengembalianReturPembelian")
   ajukanJurnal                 Jurnal[]                 @relation("AjukanJurnal")
   setujuiJurnal                Jurnal[]                 @relation("SetujuiJurnal")
   tolakJurnal                  Jurnal[]                 @relation("TolakJurnal")
@@ -328,11 +334,13 @@ model Perusahaan {
   uangMukaPelanggan      UangMukaPelanggan[]
   penerimaanPenjualan    PenerimaanPenjualan[]
   returPenjualan         ReturPenjualan[]
+  pengembalianReturPenjualan PengembalianReturPenjualan[]
   pesananPembelian       PesananPembelian[]
   penerimaanBarang       PenerimaanBarang[]
   fakturPembelian        FakturPembelian[]
   pembayaranPembelian    PembayaranPembelian[]
   returPembelian         ReturPembelian[]
+  pengembalianReturPembelian PengembalianReturPembelian[]
   dokumenKas             DokumenKas[]
   asetTetap              AsetTetap[]
   pindahBarang           PindahBarang[]
@@ -1165,6 +1173,7 @@ model FakturPenjualan {
   baris             BarisFakturPenjualan[]
   penerimaan        PenerimaanPenjualan[]
   retur             ReturPenjualan[]
+  pengembalian PengembalianReturPenjualan[]
   statusPersetujuan StatusPersetujuan      @default(DRAFT)
   dibuatOlehId      String?
   diajukanOlehId    String?
@@ -1385,6 +1394,7 @@ model ReturPenjualan {
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisReturPenjualan[]
+  pengembalian PengembalianReturPenjualan[]
   statusPersetujuan StatusPersetujuan     @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?             @relation("AjukanReturPenjualan", fields: [diajukanOlehId], references: [id])
@@ -1418,6 +1428,43 @@ model BarisReturPenjualan {
   @@index([returId])
   @@index([barangId])
   @@index([barisFakturId])
+}
+
+model PengembalianReturPenjualan {
+  id                String            @id @default(cuid())
+  nomor             String            @unique
+  tanggal           DateTime          @default(now())
+  returId           String
+  retur             ReturPenjualan @relation(fields: [returId], references: [id])
+  fakturId          String
+  faktur            FakturPenjualan   @relation(fields: [fakturId], references: [id])
+  akunId            String
+  akun              Akun              @relation("AkunPengembalianReturPenjualan", fields: [akunId], references: [id])
+  jumlah            Decimal           @db.Decimal(18, 2)
+  catatan           String?
+  jurnalId          String?           @unique
+  jurnal            Jurnal?           @relation("JurnalPengembalianReturPenjualan", fields: [jurnalId], references: [id])
+  statusPersetujuan StatusPersetujuan @default(DRAFT)
+  diajukanOlehId    String?
+  diajukanOleh      Pengguna?         @relation("AjukanPengembalianReturPenjualan", fields: [diajukanOlehId], references: [id])
+  diajukanPada      DateTime?
+  disetujuiOlehId   String?
+  disetujuiOleh     Pengguna?         @relation("SetujuiPengembalianReturPenjualan", fields: [disetujuiOlehId], references: [id])
+  disetujuiPada     DateTime?
+  ditolakOlehId     String?
+  ditolakOleh       Pengguna?         @relation("TolakPengembalianReturPenjualan", fields: [ditolakOlehId], references: [id])
+  ditolakPada       DateTime?
+  catatanPenolakan  String?
+
+  perusahaanId String     @default("utama")
+  perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
+
+  @@index([returId])
+  @@index([fakturId])
+  @@index([akunId])
+  @@index([tanggal])
+  @@index([statusPersetujuan])
+  @@index([perusahaanId])
 }
 
 model PesananPembelian {
@@ -1557,6 +1604,7 @@ model FakturPembelian {
   baris             BarisFakturPembelian[]
   pembayaran        PembayaranPembelian[]
   retur             ReturPembelian[]
+  pengembalian PengembalianReturPembelian[]
   statusPersetujuan StatusPersetujuan      @default(DRAFT)
   dibuatOlehId      String?
   diajukanOlehId    String?
@@ -1654,6 +1702,7 @@ model ReturPembelian {
   perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
 
   baris             BarisReturPembelian[]
+  pengembalian PengembalianReturPembelian[]
   statusPersetujuan StatusPersetujuan     @default(DRAFT)
   diajukanOlehId    String?
   diajukanOleh      Pengguna?             @relation("AjukanReturPembelian", fields: [diajukanOlehId], references: [id])
@@ -1685,6 +1734,43 @@ model BarisReturPembelian {
   @@index([barangId])
 }
 
+model PengembalianReturPembelian {
+  id                String            @id @default(cuid())
+  nomor             String            @unique
+  tanggal           DateTime          @default(now())
+  returId           String
+  retur             ReturPembelian @relation(fields: [returId], references: [id])
+  fakturId          String
+  faktur            FakturPembelian   @relation(fields: [fakturId], references: [id])
+  akunId            String
+  akun              Akun              @relation("AkunPengembalianReturPembelian", fields: [akunId], references: [id])
+  jumlah            Decimal           @db.Decimal(18, 2)
+  catatan           String?
+  jurnalId          String?           @unique
+  jurnal            Jurnal?           @relation("JurnalPengembalianReturPembelian", fields: [jurnalId], references: [id])
+  statusPersetujuan StatusPersetujuan @default(DRAFT)
+  diajukanOlehId    String?
+  diajukanOleh      Pengguna?         @relation("AjukanPengembalianReturPembelian", fields: [diajukanOlehId], references: [id])
+  diajukanPada      DateTime?
+  disetujuiOlehId   String?
+  disetujuiOleh     Pengguna?         @relation("SetujuiPengembalianReturPembelian", fields: [disetujuiOlehId], references: [id])
+  disetujuiPada     DateTime?
+  ditolakOlehId     String?
+  ditolakOleh       Pengguna?         @relation("TolakPengembalianReturPembelian", fields: [ditolakOlehId], references: [id])
+  ditolakPada       DateTime?
+  catatanPenolakan  String?
+
+  perusahaanId String     @default("utama")
+  perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
+
+  @@index([returId])
+  @@index([fakturId])
+  @@index([akunId])
+  @@index([tanggal])
+  @@index([statusPersetujuan])
+  @@index([perusahaanId])
+}
+
 model Akun {
   id         String    @id @default(cuid())
   kode       String    @unique
@@ -1702,8 +1788,10 @@ model Akun {
 
   barisJurnal         BarisJurnal[]
   penerimaanPenjualan PenerimaanPenjualan[] @relation("AkunPenerimaanPenjualan")
+  pengembalianReturPenjualan PengembalianReturPenjualan[] @relation("AkunPengembalianReturPenjualan")
   uangMukaPelanggan   UangMukaPelanggan[]   @relation("AkunUangMuka")
   pembayaranPembelian PembayaranPembelian[] @relation("AkunPembayaranPembelian")
+  pengembalianReturPembelian PengembalianReturPembelian[] @relation("AkunPengembalianReturPembelian")
 
   pemetaanPiutang    PemetaanAkun? @relation("PetaPiutang")
   pemetaanPersediaan PemetaanAkun? @relation("PetaPersediaan")
@@ -1826,9 +1914,11 @@ model Jurnal {
   pelepasanAset         PelepasanAset?         @relation("JurnalPelepasanAset")
   prive                 Prive?                 @relation("JurnalPrive")
   returPenjualan        ReturPenjualan?        @relation("JurnalReturPenjualan")
+  pengembalianReturPenjualan PengembalianReturPenjualan? @relation("JurnalPengembalianReturPenjualan")
   fakturPembelian       FakturPembelian?       @relation("JurnalFakturPembelian")
   pembayaranPembelian   PembayaranPembelian?   @relation("JurnalPembayaranPembelian")
   returPembelian        ReturPembelian?        @relation("JurnalReturPembelian")
+  pengembalianReturPembelian PengembalianReturPembelian? @relation("JurnalPengembalianReturPembelian")
   penggajian            Penggajian?            @relation("JurnalPenggajian")
   dokumenKas            DokumenKas?            @relation("JurnalDokumenKas")
   statusPersetujuan     StatusPersetujuan      @default(DISETUJUI)

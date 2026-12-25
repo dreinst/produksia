@@ -17,6 +17,7 @@ import { jagaTanpaProyek } from "@/lib/alokasiBiaya";
 import { BERKAS, type JenisPersetujuan } from "@/lib/persetujuan";
 import { catatAktivitas } from "@/lib/log";
 import { PESAN_DATA_TIDAK_ADA, pastikanTerakses } from "@/lib/perusahaan";
+import { SISI_RETUR, pastikanPengembalianTertutup } from "@/lib/pengembalianRetur";
 import { kunciBarisPesananPembelian, kunciFakturPembelian, kunciFakturPenjualan, kunciUangMukaPesanan } from "@/lib/kunciDokumen";
 import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/dokumenPenjualan";
 
@@ -34,6 +35,8 @@ export type JenisDokumen =
   | "fakturPembelian"
   | "pembayaran"
   | "returPembelian"
+  | "pengembalianReturPenjualan"
+  | "pengembalianReturPembelian"
   | "jurnal"
   | "dokumenKas"
   | "penyesuaian"
@@ -65,6 +68,8 @@ const LABEL: Record<JenisDokumen, string> = {
   fakturPembelian: "Faktur Pembelian",
   pembayaran: "Pembayaran Pembelian",
   returPembelian: "Retur Pembelian",
+  pengembalianReturPenjualan: SISI_RETUR.jual.label,
+  pengembalianReturPembelian: SISI_RETUR.beli.label,
   jurnal: "Jurnal",
   dokumenKas: "Kas Masuk / Kas Keluar",
   penyesuaian: "Penyesuaian Stok",
@@ -97,6 +102,8 @@ const JALUR: Record<JenisDokumen, string[]> = {
   fakturPembelian: ["/pembelian/faktur", "/pembelian/pesanan"],
   pembayaran: ["/pembelian/pembayaran", "/pembelian/faktur"],
   returPembelian: ["/pembelian/retur", "/pembelian/faktur", "/persediaan"],
+  pengembalianReturPenjualan: ["/penjualan/pengembalian", "/penjualan/retur", "/penjualan/faktur"],
+  pengembalianReturPembelian: ["/pembelian/pengembalian", "/pembelian/retur", "/pembelian/faktur"],
   jurnal: ["/buku-besar/jurnal", "/kas-bank/masuk", "/kas-bank/keluar", "/persetujuan"],
   dokumenKas: ["/kas-bank/masuk", "/kas-bank/keluar", "/buku-besar/jurnal", "/persetujuan"],
   penyesuaian: ["/persediaan/penyesuaian", "/persediaan"],
@@ -154,11 +161,13 @@ async function segarkanStatusFakturPenjualan(tx: Tx, fakturId: string) {
   const f = await tx.fakturPenjualan.findUniqueOrThrow({ where: { id: fakturId }, include: { penerimaan: true, retur: true } });
   const status = statusFaktur(D(f.total), D(f.uangMuka).plus(jumlahkan(f.penerimaan.map((p) => D(p.jumlah).plus(p.potonganPajak)))), jumlahkan(f.retur.map((r) => r.total)));
   await tx.fakturPenjualan.update({ where: { id: fakturId }, data: { status } });
+  await pastikanPengembalianTertutup(tx, "jual", fakturId);
 }
 async function segarkanStatusFakturPembelian(tx: Tx, fakturId: string) {
   const f = await tx.fakturPembelian.findUniqueOrThrow({ where: { id: fakturId }, include: { pembayaran: true, retur: true } });
   const status = statusFaktur(D(f.total), jumlahkan(f.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak))), jumlahkan(f.retur.map((r) => r.total)));
   await tx.fakturPembelian.update({ where: { id: fakturId }, data: { status } });
+  await pastikanPengembalianTertutup(tx, "beli", fakturId);
 }
 async function segarkanStatusPesananPenjualan(tx: Tx, pesananId: string) {
   const baris = await tx.barisPesananPenjualan.findMany({ where: { pesananId } });
@@ -185,6 +194,8 @@ const HAK_HAPUS: Record<Exclude<JenisDokumen, "jurnal" | "dokumenKas">, Hak> = {
   fakturPembelian: "faktur-pembelian.hapus",
   pembayaran: "pembayaran.hapus",
   returPembelian: "retur-pembelian.hapus",
+  pengembalianReturPenjualan: "pengembalian-retur-penjualan.hapus",
+  pengembalianReturPembelian: "pengembalian-retur-pembelian.hapus",
   penyesuaian: "penyesuaian.hapus",
   pindahBarang: "pindah-barang.hapus",
   peminjamanBarang: "peminjaman.hapus",
@@ -240,6 +251,8 @@ async function pemilikDokumen(jenis: JenisDokumen, id: string): Promise<string[]
     case "fakturPembelian": return satu(await db.fakturPembelian.findUnique(pilih));
     case "pembayaran": return satu(await db.pembayaranPembelian.findUnique(pilih));
     case "returPembelian": return satu(await db.returPembelian.findUnique(pilih));
+    case "pengembalianReturPenjualan": return satu(await db.pengembalianReturPenjualan.findUnique(pilih));
+    case "pengembalianReturPembelian": return satu(await db.pengembalianReturPembelian.findUnique(pilih));
     case "jurnal":
     case "penyusutan": return satu(await db.jurnal.findUnique(pilih));
     case "dokumenKas": return satu(await db.dokumenKas.findUnique(pilih));
@@ -444,6 +457,8 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       case "returPenjualan": {
         const d = await tx.returPenjualan.findUniqueOrThrow({ where: { id }, include: { baris: { include: { barang: { select: { jenis: true } } } } } });
         await kunciFakturPenjualan(tx, d.fakturId);
+        const pengembalian = await tx.pengembalianReturPenjualan.findMany({ where: { returId: id }, select: { nomor: true }, orderBy: { nomor: "asc" } });
+        if (pengembalian.length) throw new Error(`${d.nomor} sudah punya pengembalian uang ${daftarNomor(pengembalian)}; hapus itu dulu`);
         const label = await labelBarang(tx, d.baris.map((b) => b.barangId));
         await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId);
         for (const b of urutBarang(d.baris)) {
@@ -524,6 +539,8 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
       case "returPembelian": {
         const d = await tx.returPembelian.findUniqueOrThrow({ where: { id }, include: { baris: { include: { barang: { select: { jenis: true } } } } } });
         await kunciFakturPembelian(tx, d.fakturId);
+        const pengembalian = await tx.pengembalianReturPembelian.findMany({ where: { returId: id }, select: { nomor: true }, orderBy: { nomor: "asc" } });
+        if (pengembalian.length) throw new Error(`${d.nomor} sudah punya pengembalian uang ${daftarNomor(pengembalian)}; hapus itu dulu`);
         await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId, true);
         for (const b of urutBarang(d.baris)) {
           if (b.barang.jenis === "BARANG") {
@@ -536,6 +553,22 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         await hapusJurnal(tx, d.jurnalId);
         await segarkanStatusFakturPembelian(tx, d.fakturId);
         await catatLog(tx, pengguna, jenis, d.nomor, "Barang retur dikembalikan ke gudang, jurnal retur dihapus, status faktur dihitung ulang");
+        return;
+      }
+      case "pengembalianReturPenjualan": {
+        const { fakturId } = await tx.pengembalianReturPenjualan.findUniqueOrThrow({ where: { id }, select: { fakturId: true } });
+        await kunciFakturPenjualan(tx, fakturId);
+        const d = await tx.pengembalianReturPenjualan.delete({ where: { id } });
+        await hapusJurnal(tx, d.jurnalId);
+        await catatLog(tx, pengguna, jenis, d.nomor, "Kas/bank dan piutang dibalik; uang retur kembali tercatat belum dikembalikan");
+        return;
+      }
+      case "pengembalianReturPembelian": {
+        const { fakturId } = await tx.pengembalianReturPembelian.findUniqueOrThrow({ where: { id }, select: { fakturId: true } });
+        await kunciFakturPembelian(tx, fakturId);
+        const d = await tx.pengembalianReturPembelian.delete({ where: { id } });
+        await hapusJurnal(tx, d.jurnalId);
+        await catatLog(tx, pengguna, jenis, d.nomor, "Kas/bank dan hutang dibalik; uang retur kembali tercatat belum diterima");
         return;
       }
       case "antarPerusahaan": {

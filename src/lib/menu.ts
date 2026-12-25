@@ -20,6 +20,7 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/penjualan/faktur", label: "Faktur Penjualan", kode: "FJ", hak: "faktur.lihat" },
       { href: "/penjualan/penerimaan", label: "Penerimaan", kode: "TRM", hak: "penerimaan.lihat" },
       { href: "/penjualan/retur", label: "Retur Penjualan", kode: "RJ", hak: "retur-penjualan.lihat" },
+      { href: "/penjualan/pengembalian", label: "Uang Retur Keluar", kode: "KRJ", hak: "pengembalian-retur-penjualan.lihat" },
       { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" },
     ],
   },
@@ -51,6 +52,7 @@ export const GRUP_OPERASIONAL: Grup[] = [
       { href: "/pembelian/faktur", label: "Faktur Pembelian", kode: "FB", hak: "faktur-pembelian.lihat" },
       { href: "/pembelian/pembayaran", label: "Pembayaran", kode: "BYR", hak: "pembayaran.lihat" },
       { href: "/pembelian/retur", label: "Retur Pembelian", kode: "RB", hak: "retur-pembelian.lihat" },
+      { href: "/pembelian/pengembalian", label: "Uang Retur Masuk", kode: "KRB", hak: "pengembalian-retur-pembelian.lihat" },
     ],
   },
   {

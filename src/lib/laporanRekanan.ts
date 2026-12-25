@@ -17,7 +17,8 @@ export type BarisUmur = {
   perusahaanId?: string;
 };
 export type KelompokRekanan = { id: string; kode: string; nama: string; faktur: BarisUmur[]; sisa: Desimal; perKeranjang: Desimal[] };
-export type LaporanUmur = { sampai: Date; kelompok: KelompokRekanan[]; total: Desimal; perKeranjang: Desimal[]; jumlahFaktur: number };
+export type KelebihanBayar = { rekananId: string; nama: string; fakturId: string; nomor: string; jumlah: Desimal };
+export type LaporanUmur = { sampai: Date; kelompok: KelompokRekanan[]; total: Desimal; perKeranjang: Desimal[]; jumlahFaktur: number; kelebihan: KelebihanBayar[]; totalKelebihan: Desimal };
 
 function keranjangDari(umurHari: number): number {
   if (umurHari <= 0) return 0;
@@ -30,7 +31,9 @@ const hari = 24 * 60 * 60 * 1000;
 
 function susun(sampai: Date, daftar: { rekanan: { id: string; kode: string; nama: string }; faktur: BarisUmur }[]): LaporanUmur {
   const peta = new Map<string, KelompokRekanan>();
+  const kelebihan: KelebihanBayar[] = [];
   for (const { rekanan, faktur } of daftar) {
+    if (faktur.sisa.lt(0)) kelebihan.push({ rekananId: rekanan.id, nama: rekanan.nama, fakturId: faktur.id, nomor: faktur.nomor, jumlah: faktur.sisa.neg() });
     if (faktur.sisa.lte(0)) continue;
     const k = peta.get(rekanan.id) ?? { id: rekanan.id, kode: rekanan.kode, nama: rekanan.nama, faktur: [], sisa: D(0), perKeranjang: KERANJANG_UMUR.map(() => D(0)) };
     k.faktur.push(faktur);
@@ -46,18 +49,20 @@ function susun(sampai: Date, daftar: { rekanan: { id: string; kode: string; nama
     total: jumlahkan(kelompok.map((k) => k.sisa)),
     perKeranjang: KERANJANG_UMUR.map((_, i) => jumlahkan(kelompok.map((k) => k.perKeranjang[i]))),
     jumlahFaktur: kelompok.reduce((s, k) => s + k.faktur.length, 0),
+    kelebihan: kelebihan.sort((a, b) => a.nama.localeCompare(b.nama) || a.nomor.localeCompare(b.nomor)),
+    totalKelebihan: jumlahkan(kelebihan.map((k) => k.jumlah)),
   };
 }
 
 export async function laporanPiutang(klien: PrismaClient = db, sampai: Date, perusahaanId?: string | null): Promise<LaporanUmur> {
   const faktur = await klien.fakturPenjualan.findMany({
     where: { tanggal: { lte: sampai }, statusPersetujuan: "DISETUJUI", ...(perusahaanId ? { perusahaanId } : {}) },
-    include: { pelanggan: { select: { id: true, kode: true, nama: true } }, penerimaan: { where: { tanggal: { lte: sampai } }, select: { jumlah: true, potonganPajak: true } }, retur: { where: { tanggal: { lte: sampai } }, select: { total: true } } },
+    include: { pelanggan: { select: { id: true, kode: true, nama: true } }, penerimaan: { where: { tanggal: { lte: sampai } }, select: { jumlah: true, potonganPajak: true } }, retur: { where: { tanggal: { lte: sampai } }, select: { total: true } }, pengembalian: { where: { tanggal: { lte: sampai } }, select: { jumlah: true } } },
   });
   return susun(
     sampai,
     faktur.map((f) => {
-      const terbayar = D(f.uangMuka).plus(jumlahkan(f.penerimaan.map((p) => D(p.jumlah).plus(p.potonganPajak)))).plus(jumlahkan(f.retur.map((r) => r.total)));
+      const terbayar = D(f.uangMuka).plus(jumlahkan(f.penerimaan.map((p) => D(p.jumlah).plus(p.potonganPajak)))).plus(jumlahkan(f.retur.map((r) => r.total))).minus(jumlahkan(f.pengembalian.map((p) => p.jumlah)));
       const umurHari = f.jatuhTempo ? Math.floor((sampai.getTime() - f.jatuhTempo.getTime()) / hari) : 0;
       return { rekanan: f.pelanggan, faktur: { id: f.id, nomor: f.nomor, tanggal: f.tanggal, jatuhTempo: f.jatuhTempo, total: D(f.total), terbayar, sisa: D(f.total).minus(terbayar), umurHari, keranjang: keranjangDari(umurHari), perusahaanId: f.perusahaanId } };
     }),
@@ -67,12 +72,12 @@ export async function laporanPiutang(klien: PrismaClient = db, sampai: Date, per
 export async function laporanHutang(klien: PrismaClient = db, sampai: Date, perusahaanId?: string | null): Promise<LaporanUmur> {
   const faktur = await klien.fakturPembelian.findMany({
     where: { tanggal: { lte: sampai }, statusPersetujuan: "DISETUJUI", ...(perusahaanId ? { perusahaanId } : {}) },
-    include: { pemasok: { select: { id: true, kode: true, nama: true } }, pembayaran: { where: { tanggal: { lte: sampai } }, select: { jumlah: true, potonganPajak: true } }, retur: { where: { tanggal: { lte: sampai } }, select: { total: true } } },
+    include: { pemasok: { select: { id: true, kode: true, nama: true } }, pembayaran: { where: { tanggal: { lte: sampai } }, select: { jumlah: true, potonganPajak: true } }, retur: { where: { tanggal: { lte: sampai } }, select: { total: true } }, pengembalian: { where: { tanggal: { lte: sampai } }, select: { jumlah: true } } },
   });
   return susun(
     sampai,
     faktur.map((f) => {
-      const terbayar = jumlahkan(f.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak))).plus(jumlahkan(f.retur.map((r) => r.total)));
+      const terbayar = jumlahkan(f.pembayaran.map((p) => D(p.jumlah).plus(p.potonganPajak))).plus(jumlahkan(f.retur.map((r) => r.total))).minus(jumlahkan(f.pengembalian.map((p) => p.jumlah)));
       const umurHari = f.jatuhTempo ? Math.floor((sampai.getTime() - f.jatuhTempo.getTime()) / hari) : 0;
       return { rekanan: f.pemasok, faktur: { id: f.id, nomor: f.nomor, tanggal: f.tanggal, jatuhTempo: f.jatuhTempo, total: D(f.total), terbayar, sisa: D(f.total).minus(terbayar), umurHari, keranjang: keranjangDari(umurHari), perusahaanId: f.perusahaanId } };
     }),

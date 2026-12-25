@@ -18,7 +18,9 @@ Berkas yang dibahas:
 - `src/komponen/penjualan/PemilihBarisRetur.tsx`
 - `src/komponen/penjualan/TagihanTerminTersimpan.tsx`
 - `src/komponen/penjualan/TeksBerbutir.tsx`
+- `src/lib/aksi/pengembalianRetur.ts`
 - `src/lib/aksi/penjualan.ts`
+- `src/lib/pengembalianRetur.ts`
 - `src/lib/rencanaTermin.ts`
 
 ## src/komponen/PenyusunFaktur.tsx
@@ -133,6 +135,12 @@ Berkas yang dibahas:
 - `Isi`: Teks berbutir (deskripsi baris, catatan, syarat) sebagai paragraf dan daftar (D2 §6.3, §7.2). Isinya dirender sebagai teks React biasa, tanpa dangerouslySetInnerHTML, jadi markup di teks pengguna tidak pernah dijalankan.
 - `kelompokkan`: Butir berurutan menjadi satu daftar; sub-butir menempel ke butir sebelumnya (atau butir kosong bila tidak ada).
 
+## src/lib/aksi/pengembalianRetur.ts
+
+- `buatPengembalianReturPenjualan`: Uang keluar ke pelanggan (KRJ). Langsung disetujui seperti penerimaan dan pembayaran, karena returnya sudah melewati persetujuan.
+- `buatPengembalianReturPembelian`: Uang masuk dari pemasok (KRB), dengan pemeriksaan yang sama.
+- Jumlah uang disimpan di `meta` log. Keterangan log tidak memuat angka karena bisa dibaca peran tanpa hak harga.
+
 ## src/lib/aksi/penjualan.ts
 
 - `NOL`: Aksi dokumen penjualan. Perusahaan (D1 §3.3): penawaran dan pesanan adalah dokumen akar (isian perusahaanId, kalau kosong lingkup), dokumen lain mewarisi induknya, dan jurnal selalu mengikuti dokumennya. Pengaturan pajak dan termin dibaca dari perusahaan dokumen. Perluasan D2 §6.1: mode event, baris bebas, diskon dan management fee, rencana termin, teks surat, kop, nomor cetak; faktur dan retur memakai baris per id (jalur lama dipertahankan untuk pemanggil lama). Penawaran dari lead CRM (D4 §3.8). Pembantu murni ada di dokumenPenjualan.ts, rencanaTermin.ts, nomorCetak.ts, dan barangLainLain.ts supaya tidak menjadi endpoint publik.
@@ -203,6 +211,13 @@ Berkas yang dibahas:
 - `buatUangMuka`: pembayaran termin: butir milik pesanan ini, dikunci, dan Σ uang muka butir ≤ nilai butir termasuk PPN (D2 §3.8)
 - `buatPenawaranFormulir`: ---------- Varian untuk \<FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
 - `konversiPenawaranKePesananFormulir`: Dipakai lewat .bind(null, penawaranId); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
+
+## src/lib/pengembalianRetur.ts
+
+- `kelebihanFaktur`: Uang muka terpakai, pembayaran, potongan PPh 23, dan retur yang disetujui, dikurangi total faktur. Nilai di bawah nol dianggap nol.
+- `sisaPerRetur`: Kelebihan faktur dibagi mulai dari retur terbaru. Retur lama yang hanya mengurangi tagihan tidak ikut mendapat sisa.
+- `sisaReturFaktur`: Dibaca di dalam transaksi sesudah baris faktur dikunci, supaya dua kiriman serentak tidak memakai sisa yang sama.
+- `pastikanPengembalianTertutup`: Dipanggil sesudah pembayaran, uang muka, atau retur dihapus. Melempar galat bila uang yang sudah dikembalikan melebihi kelebihan yang tersisa.
 
 ## src/lib/rencanaTermin.ts
 

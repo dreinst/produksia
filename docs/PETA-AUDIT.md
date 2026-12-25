@@ -59,13 +59,14 @@ Harus selalu benar:
 - Penerimaan ditambah potongan pajak tidak melebihi sisa faktur.
 - Uang muka yang dipakai tidak melebihi uang muka yang tersedia.
 - Retur tidak melebihi jumlah yang difaktur, dan membalik diskon menurut bagiannya.
+- Uang retur yang dikembalikan tidak melebihi kelebihan bayar fakturnya, juga saat dikirim serentak (KEBIJAKAN-AKUNTANSI.md bagian 8m).
 - Pembayaran dan retur hanya untuk faktur yang disetujui dan tidak dibatalkan, dan sisanya dihitung sesudah induknya dikunci (KEBIJAKAN-AKUNTANSI.md bagian 8m).
 - Faktur mengambil harga pokok dari surat jalan yang belum difaktur, dan satu surat jalan tidak dihitung dua kali.
 
-Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
+Kode: `src/lib/pengembalianRetur.ts` (`sisaReturFaktur`, `pastikanPengembalianTertutup`), `src/lib/aksi/pengembalianRetur.ts` (`buatPengembalianReturPenjualan`), `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
 Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`.
 Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8); `uji-serentak-nomor` mengirim bersamaan 27 jenis nomor di semua bagian dan melewati nomor 9999.
-Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran serentak-nomor; do npx tsx skrip/uji-$u.ts || break; done`
+Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran serentak-nomor pengembalian-retur; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji:
 - `uji-penjualan` hanya mencetak nilai yang diharapkan tanpa membandingkannya. Lulusnya skrip itu berarti alurnya tidak melempar galat, belum berarti angkanya benar.
@@ -75,11 +76,12 @@ Belum diuji:
 Harus selalu benar:
 - Jumlah diterima dan jumlah difaktur tidak melebihi jumlah dipesan.
 - Pembayaran ditambah potongan tidak melebihi sisa faktur pembelian.
+- Uang yang diterima kembali dari pemasok tidak melebihi kelebihan bayar fakturnya.
 - Barang yang diterima tetapi belum ditagih tercatat di akunnya sampai faktur pemasok masuk.
 
-Kode: `src/lib/aksi/pembelian.ts` (`buatPenerimaanBarang`, `buatFakturPembelian`, `buatPembayaranPembelian`, `buatReturPembelian`), `src/lib/akuntansi.ts` (`catatJurnalPenerimaanBarang`, `catatJurnalFakturPembelian`, `catatJurnalPembayaranPembelian`).
+Kode: `src/lib/aksi/pengembalianRetur.ts` (`buatPengembalianReturPembelian`), `src/lib/aksi/pembelian.ts` (`buatPenerimaanBarang`, `buatFakturPembelian`, `buatPembayaranPembelian`, `buatReturPembelian`), `src/lib/akuntansi.ts` (`catatJurnalPenerimaanBarang`, `catatJurnalFakturPembelian`, `catatJurnalPembayaranPembelian`).
 Penjaga database: tidak ada. Berbeda dengan sisi penjualan, jumlah diterima dan jumlah difaktur di BarisPesananPembelian tidak punya CHECK.
-Bukti: `uji-bayar-dokumen-sah` dan `uji-serentak-pembayaran` di bagian 3 juga mencakup pembelian; `uji-persediaan` memeriksa selisih harga pesanan dan faktur; `uji-pajak` memeriksa PPN masukan dan PPh 23; `uji-satukan-pemasok` memeriksa penggabungan pemasok.
+Bukti: `uji-bayar-dokumen-sah`, `uji-serentak-pembayaran`, dan `uji-pengembalian-retur` di bagian 3 juga mencakup pembelian; `uji-persediaan` memeriksa selisih harga pesanan dan faktur; `uji-pajak` memeriksa PPN masukan dan PPh 23; `uji-satukan-pemasok` memeriksa penggabungan pemasok.
 Jalankan: `for u in pembelian persediaan pajak satukan-pemasok hapus; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji: pesanan dengan barang yang sama di dua baris (Perlu diperiksa nomor 1). `uji-pembelian` juga hanya mencetak nilai harapan.
@@ -236,14 +238,14 @@ Nomor 1 sampai 4 berasal dari membaca kode dan belum diulang.
 1. `buatFakturPembelian` mencari baris pesanan menurut barang, sehingga barang yang muncul di dua baris menumpuk di baris pertama.
 2. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
 3. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
-4. Retur atas faktur yang sudah lunas membuat sisa faktur itu negatif, artinya kelebihan milik pelanggan atau pemasok. Aplikasi belum punya dokumen pengembaliannya, dan `periksaSinkron` tidak menganggapnya salah.
+4. Uang muka yang diterima lalu pesanannya batal belum punya dokumen pengembalian. Pengembalian Uang Retur hanya berlaku untuk faktur yang diretur.
 5. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Env TZ server harus Asia/Jakarta; docker-compose.yml dan DEPLOY.md menyetelnya. Di proses UTC, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya.
 6. Harga Beli barang yang diubah tangan saat stoknya masih ada mengubah nilai stok tanpa jurnal, sehingga nilai persediaan berbeda dari buku besar sampai dibuatkan penyesuaian.
 
 Dokumen lama yang bertentangan dengan kode:
 
 - KEBIJAKAN-AKUNTANSI.md bagian 8c menulis peminjaman tidak lewat persetujuan. Kode punya jenis peminjaman di `BERKAS`, dan `src/lib/aksi/peminjaman.ts` menolak pengembalian sebelum dokumennya disetujui.
-- ARCHITECTURE.md bagian 6.4 menyebut 22 jenis dokumen berhak, sedangkan `uji-hak-akses` menghitung 37.
+- ARCHITECTURE.md bagian 6.4 menyebut 22 jenis dokumen berhak, sedangkan `uji-hak-akses` menghitung 39.
 
 ## Tidak perlu dibaca
 

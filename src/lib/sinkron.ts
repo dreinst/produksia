@@ -34,30 +34,32 @@ type Jumlah = { nilai: Desimal | number | null }[];
 const satu = (r: Jumlah) => D(r[0]?.nilai ?? 0);
 
 const TAGIHAN = {
-  jual: { faktur: "FakturPenjualan", bayar: "PenerimaanPenjualan", retur: "ReturPenjualan", uangMuka: Prisma.sql`f."uangMuka"` },
-  beli: { faktur: "FakturPembelian", bayar: "PembayaranPembelian", retur: "ReturPembelian", uangMuka: Prisma.sql`0` },
+  jual: { faktur: "FakturPenjualan", bayar: "PenerimaanPenjualan", retur: "ReturPenjualan", pengembalian: "PengembalianReturPenjualan", uangMuka: Prisma.sql`f."uangMuka"` },
+  beli: { faktur: "FakturPembelian", bayar: "PembayaranPembelian", retur: "ReturPembelian", pengembalian: "PengembalianReturPembelian", uangMuka: Prisma.sql`0` },
 } as const;
 
 export async function periksaTagihanPerDokumen(klien: PrismaClient | Prisma.TransactionClient, sisi: keyof typeof TAGIHAN, perusahaanId?: string): Promise<string[]> {
   const t = TAGIHAN[sisi];
-  const baris = await klien.$queryRaw<{ nomor: string; sah: boolean; lebih: Desimal; bayar: Desimal; retur: Desimal }[]>`
+  const baris = await klien.$queryRaw<{ nomor: string; sah: boolean; lebih: Desimal; bayar: Desimal; retur: Desimal; kembali: Desimal; lebihKembali: Desimal }[]>`
     WITH d AS (
       SELECT f."nomor", f."total", ${t.uangMuka} AS "uangMuka",
              (f."statusPersetujuan" = 'DISETUJUI' AND f."status" <> 'DIBATALKAN') AS sah,
-             COALESCE(b.jumlah, 0) AS bayar, COALESCE(r.jumlah, 0) AS retur, COALESCE(r2.jumlah, 0) AS "returSebelumBayar"
+             COALESCE(b.jumlah, 0) AS bayar, COALESCE(r.jumlah, 0) AS retur, COALESCE(r2.jumlah, 0) AS "returSebelumBayar", COALESCE(k.jumlah, 0) AS kembali
         FROM ${nm(t.faktur)} f
         LEFT JOIN (SELECT "fakturId", SUM("jumlah" + "potonganPajak") AS jumlah, MAX("tanggal") AS akhir FROM ${nm(t.bayar)} GROUP BY 1) b ON b."fakturId" = f."id"
         LEFT JOIN (SELECT "fakturId", SUM("total") AS jumlah FROM ${nm(t.retur)} GROUP BY 1) r ON r."fakturId" = f."id"
+        LEFT JOIN (SELECT "fakturId", SUM("jumlah") AS jumlah FROM ${nm(t.pengembalian)} GROUP BY 1) k ON k."fakturId" = f."id"
         LEFT JOIN LATERAL (SELECT SUM(x."total") AS jumlah FROM ${nm(t.retur)} x WHERE x."fakturId" = f."id" AND x."tanggal" <= b.akhir) r2 ON TRUE
        ${perusahaanId ? Prisma.sql`WHERE f."perusahaanId" = ${perusahaanId}` : Prisma.empty}
     ), h AS (
-      SELECT *, GREATEST("uangMuka" + bayar + "returSebelumBayar" - "total", "uangMuka" - "total", retur - "total") AS lebih FROM d
+      SELECT *, GREATEST("uangMuka" + bayar + "returSebelumBayar" - "total", "uangMuka" - "total", retur - "total") AS lebih,
+             kembali - GREATEST("uangMuka" + bayar + retur - "total", 0) AS "lebihKembali" FROM d
     )
-    SELECT "nomor", sah, lebih, bayar, retur FROM h
-     WHERE lebih > 0 OR (NOT sah AND (bayar > 0 OR retur > 0))
+    SELECT "nomor", sah, lebih, bayar, retur, kembali, "lebihKembali" FROM h
+     WHERE lebih > 0 OR "lebihKembali" > 0 OR (NOT sah AND (bayar > 0 OR retur > 0))
      ORDER BY "nomor" LIMIT 20`;
   return baris.map((b) =>
-    b.sah ? `${b.nomor} dibayar atau diretur melebihi totalnya sebesar ${format(b.lebih)}` : `${b.nomor} belum sah tetapi punya ${D(b.bayar).gt(0) ? `pembayaran ${format(b.bayar)}` : `retur ${format(b.retur)}`}`,
+    b.sah && D(b.lebihKembali).gt(0) ? `${b.nomor} mengembalikan uang retur ${format(b.kembali)}, melebihi kelebihan bayarnya sebesar ${format(b.lebihKembali)}` : b.sah ? `${b.nomor} dibayar atau diretur melebihi totalnya sebesar ${format(b.lebih)}` : `${b.nomor} belum sah tetapi punya ${D(b.bayar).gt(0) ? `pembayaran ${format(b.bayar)}` : `retur ${format(b.retur)}`}`,
   );
 }
 
@@ -67,7 +69,7 @@ export async function periksaSinkron(klien: PrismaClient = db, opsi: { perusahaa
   const saringDok = p ? { perusahaanId: p } : {};
   const milikBarang = p ? Prisma.sql` AND b."perusahaanId" = ${p}` : Prisma.empty;
   const [masalahPiutang, masalahHutang] = await Promise.all([periksaTagihanPerDokumen(klien, "jual", p), periksaTagihanPerDokumen(klien, "beli", p)]);
-  const [pemetaan, total, akunPersediaanBarang, nilaiStokRaw, nilaiRusakRaw, fakturJual, terimaJual, returJual, fakturBeli, bayarBeli, returBeli, belumDitagihRaw, terkirimRaw, uangMukaAgg, akunMitra, talanganAgg, modalMitraAgg] = await Promise.all([
+  const [pemetaan, total, akunPersediaanBarang, nilaiStokRaw, nilaiRusakRaw, fakturJual, terimaJual, returJual, kembaliJual, fakturBeli, bayarBeli, returBeli, kembaliBeli, belumDitagihRaw, terkirimRaw, uangMukaAgg, akunMitra, talanganAgg, modalMitraAgg] = await Promise.all([
     klien.pemetaanAkun.findUnique({ where: { id: "default" } }),
     p ? klien.barisJurnal.aggregate({ where: saringJurnal, _sum: { debit: true, kredit: true } }) : klien.barisJurnal.aggregate({ _sum: { debit: true, kredit: true } }),
     klien.barang.findMany({ where: { akunPersediaanId: { not: null } }, select: { akunPersediaanId: true }, distinct: ["akunPersediaanId"] }),
@@ -81,9 +83,11 @@ export async function periksaSinkron(klien: PrismaClient = db, opsi: { perusahaa
     klien.fakturPenjualan.aggregate({ where: { statusPersetujuan: "DISETUJUI", ...saringDok }, _sum: { total: true, uangMuka: true } }),
     p ? klien.penerimaanPenjualan.aggregate({ where: saringDok, _sum: { jumlah: true, potonganPajak: true } }) : klien.penerimaanPenjualan.aggregate({ _sum: { jumlah: true, potonganPajak: true } }),
     p ? klien.returPenjualan.aggregate({ where: saringDok, _sum: { total: true } }) : klien.returPenjualan.aggregate({ _sum: { total: true } }),
+    klien.pengembalianReturPenjualan.aggregate({ where: saringDok, _sum: { jumlah: true } }),
     klien.fakturPembelian.aggregate({ where: { statusPersetujuan: "DISETUJUI", ...saringDok }, _sum: { total: true } }),
     p ? klien.pembayaranPembelian.aggregate({ where: saringDok, _sum: { jumlah: true, potonganPajak: true } }) : klien.pembayaranPembelian.aggregate({ _sum: { jumlah: true, potonganPajak: true } }),
     p ? klien.returPembelian.aggregate({ where: saringDok, _sum: { total: true } }) : klien.returPembelian.aggregate({ _sum: { total: true } }),
+    klien.pengembalianReturPembelian.aggregate({ where: saringDok, _sum: { jumlah: true } }),
     klien.$queryRaw<Jumlah>`
       SELECT COALESCE(SUM((t."diterima" - bp."jumlahDifaktur") * bp."harga"), 0) AS nilai
       FROM (
@@ -127,9 +131,9 @@ export async function periksaSinkron(klien: PrismaClient = db, opsi: { perusahaa
   };
 
   const persediaan = banding(saldo(akunPersediaan, true), satu(nilaiStokRaw).plus(satu(nilaiRusakRaw)));
-  const sisaPiutang = D(fakturJual._sum.total ?? 0).minus(fakturJual._sum.uangMuka ?? 0).minus(terimaJual._sum.jumlah ?? 0).minus(terimaJual._sum.potonganPajak ?? 0).minus(returJual._sum.total ?? 0);
+  const sisaPiutang = D(fakturJual._sum.total ?? 0).minus(fakturJual._sum.uangMuka ?? 0).minus(terimaJual._sum.jumlah ?? 0).minus(terimaJual._sum.potonganPajak ?? 0).minus(returJual._sum.total ?? 0).plus(kembaliJual._sum.jumlah ?? 0);
   const piutang = denganMasalah(banding(saldo([pemetaan.piutangUsahaId], true), sisaPiutang), masalahPiutang);
-  const sisaHutang = D(fakturBeli._sum.total ?? 0).minus(bayarBeli._sum.jumlah ?? 0).minus(bayarBeli._sum.potonganPajak ?? 0).minus(returBeli._sum.total ?? 0);
+  const sisaHutang = D(fakturBeli._sum.total ?? 0).minus(bayarBeli._sum.jumlah ?? 0).minus(bayarBeli._sum.potonganPajak ?? 0).minus(returBeli._sum.total ?? 0).plus(kembaliBeli._sum.jumlah ?? 0);
   const hutang = denganMasalah(banding(saldo([pemetaan.utangUsahaId], false), sisaHutang), masalahHutang);
   const barangBelumDitagih = pemetaan.barangBelumDitagihId ? banding(saldo([pemetaan.barangBelumDitagihId], false), satu(belumDitagihRaw)) : kosong;
   const barangTerkirim = pemetaan.barangTerkirimId ? banding(saldo([pemetaan.barangTerkirimId], true), satu(terkirimRaw)) : kosong;
@@ -213,7 +217,7 @@ const bedaInduk = (t: string, fk: string, ti: string, kp = "perusahaanId", kpAna
 
 const DOKUMEN_BERJURNAL = [
   "PengirimanPesanan", "FakturPenjualan", "UangMukaPelanggan", "PenerimaanPenjualan", "ReturPenjualan", "PenerimaanBarang", "FakturPembelian",
-  "PembayaranPembelian", "ReturPembelian", "DokumenKas", "PenyesuaianPersediaan", "Prive", "Penggajian", "PphFinalBulanan", "TutupBukuPerusahaan",
+  "PembayaranPembelian", "ReturPembelian", "PengembalianReturPenjualan", "PengembalianReturPembelian", "DokumenKas", "PenyesuaianPersediaan", "Prive", "Penggajian", "PphFinalBulanan", "TutupBukuPerusahaan",
   "TalanganMitra", "PembayaranMitra", "AlokasiBiayaProyek",
 ];
 
@@ -226,11 +230,15 @@ const ANAK_INDUK: [string, string, string][] = [
   ["UangMukaPelanggan", "rencanaTerminId", "RencanaTermin"],
   ["PenerimaanPenjualan", "fakturId", "FakturPenjualan"],
   ["ReturPenjualan", "fakturId", "FakturPenjualan"],
+  ["PengembalianReturPenjualan", "returId", "ReturPenjualan"],
+  ["PengembalianReturPenjualan", "fakturId", "FakturPenjualan"],
   ["PenerimaanBarang", "pesananId", "PesananPembelian"],
   ["FakturPembelian", "pesananId", "PesananPembelian"],
   ["FakturPembelian", "penerimaanId", "PenerimaanBarang"],
   ["PembayaranPembelian", "fakturId", "FakturPembelian"],
   ["ReturPembelian", "fakturId", "FakturPembelian"],
+  ["PengembalianReturPembelian", "returId", "ReturPembelian"],
+  ["PengembalianReturPembelian", "fakturId", "FakturPembelian"],
   ["PeminjamanBarang", "penyesuaianId", "PenyesuaianPersediaan"],
   ["LaporanKerusakanBarang", "penyesuaianId", "PenyesuaianPersediaan"],
   ["RencanaTermin", "penawaranId", "PenawaranPenjualan"],
@@ -245,7 +253,7 @@ const ANAK_INDUK: [string, string, string][] = [
 
 const AKUN_KEPALA: [string, string][] = [
   ["DokumenKas", "akunKasId"], ["DokumenKas", "akunLawanId"], ["Prive", "akunKasId"], ["Prive", "akunPriveId"], ["UangMukaPelanggan", "akunId"],
-  ["PenerimaanPenjualan", "akunId"], ["PembayaranPembelian", "akunId"], ["Penggajian", "akunKasId"], ["PenyesuaianPersediaan", "akunLawanId"],
+  ["PenerimaanPenjualan", "akunId"], ["PembayaranPembelian", "akunId"], ["PengembalianReturPenjualan", "akunId"], ["PengembalianReturPembelian", "akunId"], ["Penggajian", "akunKasId"], ["PenyesuaianPersediaan", "akunLawanId"],
   ["TalanganMitra", "akunBebanId"], ["PembayaranMitra", "akunKasId"], ["AsetTetap", "akunAsetId"], ["AsetTetap", "akunBebanPenyusutanId"],
   ["AsetTetap", "akunAkumulasiPenyusutanId"], ["AsetTetap", "akunPembayaranId"],
 ];

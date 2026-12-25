@@ -77,6 +77,7 @@ Berkas yang dibahas:
 - `src/lib/hitungDokumenKlien.ts`
 - `src/lib/lembarKerja.ts`
 - `src/lib/nomorCetak.ts`
+- `src/lib/pdf/buktiPengembalian.ts`
 - `src/lib/pdf/dokumenPenjualan.ts`
 - `src/lib/pdf/laporanKeuanganProyek.ts`
 - `src/lib/penomoran.ts`
@@ -1260,6 +1261,10 @@ Berkas yang dibahas:
 - `alokasiNomorCetak`: blok pertama hanya nomor hasil penghitung (jalur biasa satu kueri), blok berikutnya UKURAN_BLOK_LOMPAT nomor
 - `bentrokNomorCetak`: Benar bila galat adalah P2002 dari indeks unik [perusahaanId, nomorCetak] (nama indeks ada di meta adaptor).
 - `simpanNomorCetak`: Menjalankan penulisan nomor cetak; P2002 pada unik nomor cetak (dua transaksi bersamaan memakai nomor sama) diterjemahkan menjadi pesan ramah (KONTRAK-TAMBAHAN P21/P23/P25). Galat lain diteruskan apa adanya.
+
+## src/lib/pdf/buktiPengembalian.ts
+
+Bukti Pengembalian Uang satu halaman untuk dua sisi. Pihak yang menyerahkan dan menerima bertukar menurut sisinya. Rute cetaknya memeriksa hak lihat, hak harga, dan perusahaan.
 
 ## src/lib/pdf/dokumenPenjualan.ts
 

@@ -67,6 +67,7 @@ function totalEvent(h: Hka, denganBayar: boolean): void {
   if (denganBayar && m.dok.jenis === "faktur" && (bukanNol(r.terbayar) || bukanNol(r.retur))) {
     tambah("Total Terbayar", rpHka(m, r.terbayar), { tebal: true });
     if (bukanNol(r.retur)) tambah("Retur", rpHka(m, r.retur), { tebal: true });
+    if (bukanNol(r.dikembalikan)) tambah("Retur Dikembalikan", rpHka(m, r.dikembalikan), { tebal: true });
     tambah("Sisa Tagihan", rpHka(m, r.sisa), { tebal: true });
   }
   const lebar = mm(80);
@@ -254,6 +255,7 @@ function ringkas(h: Hka): void {
     if (bukanNol(r.terbayar) || bukanNol(r.retur)) {
       tambah("Total Terbayar", rpHka(m, r.terbayar));
       if (bukanNol(r.retur)) tambah("Retur", rpHka(m, r.retur));
+      if (bukanNol(r.dikembalikan)) tambah("Retur Dikembalikan", rpHka(m, r.dikembalikan));
       tambah("Sisa Tagihan", rpHka(m, r.sisa));
     }
     gambarTabel(k, { x: x0 + W - mm(74), kolom: [mm(38), mm(36)], baris, garisBawaan: HITAM, ulangKepala: false });

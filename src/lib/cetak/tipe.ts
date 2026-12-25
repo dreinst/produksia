@@ -68,6 +68,7 @@ export type DokumenCetakPenjualan = {
     uangMuka: string;
     terbayar: string;
     retur: string;
+    dikembalikan: string;
     sisa: string;
     addOn: { nilai: string; keterangan: string | null } | null;
   };
@@ -122,6 +123,7 @@ export type RingkasanNilai = {
   uangMuka: Desimal;
   terbayar: Desimal;
   retur: Desimal;
+  dikembalikan: Desimal;
   sisa: Desimal;
   addOn: { nilai: Desimal; keterangan: string | null } | null;
 };

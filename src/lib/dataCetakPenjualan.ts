@@ -92,6 +92,7 @@ function ringkasanDokumen(d: { total: Uang; diskon: Uang; fee: Uang; jenisDiskon
     uangMuka: s2(NOL),
     terbayar: s2(NOL),
     retur: s2(NOL),
+    dikembalikan: s2(NOL),
     sisa: s2(total),
     addOn,
   };
@@ -101,9 +102,11 @@ function ringkasanFaktur(f: {
   dpp: Uang; diskon: Uang; fee: Uang; jenisDiskon: "NOMINAL" | "PERSEN"; nilaiDiskon: Uang; jenisFee: "NOMINAL" | "PERSEN"; nilaiFee: Uang; ppnPersen: Uang; ppn: Uang; total: Uang; uangMuka: Uang;
   penerimaan: readonly { jumlah: Uang; potonganPajak: Uang }[];
   retur: readonly { total: Uang }[];
+  pengembalian: readonly { jumlah: Uang }[];
 }): Ringkasan {
   const terbayar = D(f.uangMuka).plus(jumlahkan(f.penerimaan.map((p) => D(p.jumlah).plus(D(p.potonganPajak)))));
   const retur = jumlahkan(f.retur.map((r) => r.total));
+  const dikembalikan = jumlahkan(f.pengembalian.map((p) => p.jumlah));
   return {
     subtotal: s2(subtotalFaktur({ dpp: f.dpp, diskon: f.diskon, fee: f.fee })),
     jenisDiskon: f.jenisDiskon,
@@ -119,7 +122,8 @@ function ringkasanFaktur(f: {
     uangMuka: s2(f.uangMuka),
     terbayar: s2(terbayar),
     retur: s2(retur),
-    sisa: s2(D(f.total).minus(terbayar).minus(retur)),
+    dikembalikan: s2(dikembalikan),
+    sisa: s2(D(f.total).minus(terbayar).minus(retur).plus(dikembalikan)),
     addOn: null,
   };
 }
@@ -224,6 +228,7 @@ const INCLUDE_FAKTUR = {
   baris: BARIS,
   penerimaan: { select: { jumlah: true, potonganPajak: true } },
   retur: { select: { total: true } },
+  pengembalian: { select: { jumlah: true } },
   pemakaianUangMuka: { orderBy: { id: "asc" }, include: { uangMuka: { select: { nomor: true, nomorCetak: true, tanggal: true, rencanaTermin: { select: { label: true } } } } } },
   pesanan: { select: { nomor: true, proyek: PROYEK, penawaran: { select: { nomor: true, nomorCetak: true } } } },
 } as const;
@@ -414,6 +419,7 @@ async function cetakTagihanTermin(klien: Klien, id: string): Promise<DokumenCeta
       uangMuka: s2(NOL),
       terbayar: s2(b.dibayar),
       retur: s2(NOL),
+      dikembalikan: s2(NOL),
       sisa: s2(terbesar(b.bruto.minus(b.dibayar), NOL)),
       addOn: null,
     },
@@ -475,6 +481,7 @@ export function dataCetakUntukPengguna(data: DokumenCetakPenjualan, pengguna: Pe
       uangMuka: nol,
       terbayar: nol,
       retur: nol,
+      dikembalikan: nol,
       sisa: nol,
       addOn: null,
     },

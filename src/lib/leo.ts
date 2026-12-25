@@ -146,7 +146,7 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Cari pesanannya di Menunggu dikirim, lalu tekan Kirim. Kalau kosong, tidak ada barang yang menunggu dikirim.", rute: "/penjualan/pengiriman", penanda: "main table" },
     { teks: "Periksa isian surat jalannya, lalu simpan.", rute: "/penjualan/pengiriman", pola: "/penjualan/pengiriman/baru" },
   ]),
-  panduan("retur-jual", "Mencatat retur penjualan", "retur penjualan pelanggan kembali barang beli faktur tambah", "Retur dibuat dari fakturnya. Buka Faktur Penjualan, lalu tekan Retur di baris faktur itu.", ["faktur.lihat", "retur-penjualan.buat"], [
+  panduan("retur-jual", "Mencatat retur penjualan", "retur penjualan pelanggan kembali barang beli faktur tambah", "Retur dibuat dari fakturnya. Buka Faktur Penjualan, lalu tekan Retur di baris faktur itu. Kalau fakturnya sudah dibayar, kelebihan uangnya dikembalikan lewat tombol Kembalikan Uang di halaman Retur Penjualan.", ["faktur.lihat", "retur-penjualan.buat"], [
     { teks: "Cari fakturnya, lalu tekan Retur di baris itu.", rute: FAKTUR, penanda: "main table a[href^='/penjualan/retur/baru']", semua: true },
     { teks: "Isi barang dan jumlah yang dikembalikan, lalu simpan.", rute: FAKTUR, pola: "/penjualan/retur/baru" },
   ]),
@@ -182,10 +182,10 @@ export const TOPIK_LEO: TopikBerhak[] = [
     { teks: "Cari faktur vendornya. Kalau ada, tekan Bayar di baris itu. Kalau belum ada, berhenti dulu dan tanyakan ke Owner cara mencatat uang mukanya.", rute: "/pembelian/faktur", penanda: "main table a[href^='/pembelian/pembayaran/baru'], main table" },
     { teks: "Pilih rekening, isi jumlah yang benar-benar dibayar, lalu simpan. Jumlahnya boleh kurang dari sisa.", rute: "/pembelian/faktur", pola: "/pembelian/pembayaran/baru", penanda: "#jumlah" },
   ]),
-  panduan("refund-dp", "Mengembalikan uang atau DP ke pelanggan", "refund kembali dp uang pelanggan transfer lebih kelebihan bayar", "Produksia belum punya tombol untuk mengembalikan uang pelanggan. Jangan dicatat sebagai Uang Muka baru, karena itu menambah uang masuk. Lihat dulu sisa uang mukanya di daftar Uang Muka, lalu tanyakan ke Owner cara mencatat pengembaliannya.", ["uang-muka.lihat"], [
+  panduan("refund-dp", "Mengembalikan uang atau DP ke pelanggan", "refund kembali dp uang pelanggan transfer lebih kelebihan bayar", "Kalau uangnya lebih karena retur, buka Retur Penjualan, lalu tekan Kembalikan Uang di baris returnya. Untuk DP yang belum dipakai faktur, Produksia belum punya tombol pengembalian. Jangan dicatat sebagai Uang Muka baru, karena itu menambah uang masuk. Lihat dulu sisa uang mukanya di daftar Uang Muka, lalu tanyakan ke Owner cara mencatat pengembaliannya.", ["uang-muka.lihat"], [
     { teks: "Cari uang muka pelanggannya dan catat nomor serta kolom Sisa. Tanyakan ke Owner sebelum mengubah apa pun.", rute: UANG_MUKA, penanda: "main table" },
   ]),
-  panduan("retur-beli", "Mencatat retur pembelian ke vendor", "retur beli pemasok kembali barang faktur pembelian tambah", "Retur pembelian dibuat dari faktur vendornya. Buka Faktur Pembelian, lalu tekan Retur di baris itu.", ["faktur-pembelian.lihat", "retur-pembelian.buat"], [
+  panduan("retur-beli", "Mencatat retur pembelian ke vendor", "retur beli pemasok kembali barang faktur pembelian tambah", "Retur pembelian dibuat dari faktur vendornya. Buka Faktur Pembelian, lalu tekan Retur di baris itu. Kalau fakturnya sudah dibayar, uang yang kembali dari vendor dicatat lewat tombol Terima Uang di halaman Retur Pembelian.", ["faktur-pembelian.lihat", "retur-pembelian.buat"], [
     { teks: "Cari faktur vendornya, lalu tekan Retur di baris itu.", rute: "/pembelian/faktur", penanda: "main table a[href^='/pembelian/retur/baru']", semua: true },
     { teks: "Isi barang dan jumlah yang dikembalikan, lalu simpan.", rute: "/pembelian/faktur", pola: "/pembelian/retur/baru" },
   ]),
@@ -278,7 +278,7 @@ const ARAH: Record<string, ArahUang> = {
   dp: DARI_PELANGGAN, penerimaan: DARI_PELANGGAN, piutang: DARI_PELANGGAN, faktur: DARI_PELANGGAN, "pdf-kwitansi": DARI_PELANGGAN,
   "menu:/penjualan/uang-muka": DARI_PELANGGAN, "menu:/penjualan/penerimaan": DARI_PELANGGAN,
   "dp-vendor": KE_PEMASOK, "bayar-vendor": KE_PEMASOK, "faktur-beli": KE_PEMASOK, hutang: KE_PEMASOK, beli: KE_PEMASOK, "menu:/pembelian/pembayaran": KE_PEMASOK,
-  "refund-dp": { arah: "keluar", pihak: "pelanggan" },
+  "refund-dp": { arah: "keluar", pihak: "pelanggan" }, "menu:/penjualan/pengembalian": { arah: "keluar", pihak: "pelanggan" }, "menu:/pembelian/pengembalian": { arah: "masuk", pihak: "pemasok" },
   gaji: { arah: "keluar", pihak: "kru" }, "gaji-tertutup": { arah: "keluar", pihak: "kru" },
   kas: { arah: "keluar" }, prive: { arah: "keluar" }, "kas-masuk": { arah: "masuk" },
 };

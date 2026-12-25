@@ -172,6 +172,7 @@ export async function renderDproInvoice(m: MasukanTataLetak): Promise<Uint8Array
       ...(bukanNol(r.uangMuka) ? [ringkas("Uang Muka", r.uangMuka, gayaLembut)] : []),
       ...(bukanNol(diterima) ? [ringkas("Pembayaran Diterima", diterima, gayaLembut)] : []),
       ...(bukanNol(r.retur) ? [ringkas("Retur", r.retur, gayaLembut)] : []),
+      ...(bukanNol(r.dikembalikan) ? [ringkas("Retur Dikembalikan", r.dikembalikan, gayaLembut)] : []),
       ...(potongan ? [ringkas("Sisa Tagihan", r.sisa, gayaUtama)] : []),
     ];
     gambarTabel(k, { x: x0, kolom, kepala, baris: [...rincian, ...daftarRingkas], garisBawaan: { warna: utama, tebal: 0.75 } });

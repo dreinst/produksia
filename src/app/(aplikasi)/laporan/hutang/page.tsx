@@ -5,6 +5,7 @@ import { bacaPeriode } from "@/lib/laporan";
 import { laporanHutang, KERANJANG_UMUR } from "@/lib/laporanRekanan";
 import FilterPeriode from "@/komponen/ui/FilterPeriode";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
+import KelebihanBayar from "@/komponen/laporan/KelebihanBayar";
 import TabelUmur from "@/komponen/laporan/TabelUmur";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
 
@@ -37,6 +38,7 @@ export default async function HalamanPemasokUmur({ searchParams }: { searchParam
         ))}
       </div>
       <TabelUmur laporan={laporan} labelRekanan="Pemasok" perusahaan={p === null ? await daftarPerusahaan(true) : undefined} tautanFaktur="/pembelian/faktur" />
+      <KelebihanBayar laporan={laporan} keterangan="oleh pemasok" tautanFaktur="/pembelian/faktur" tautanRetur="/pembelian/retur" />
     </div>
   );
 }

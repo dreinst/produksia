@@ -19,11 +19,13 @@ export const DOKUMEN_HAK = [
   { kode: "faktur", label: "Faktur Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "ubah", "setujui", "hapus"] },
   { kode: "penerimaan", label: "Penerimaan Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "ubah", "setujui", "hapus"] },
   { kode: "retur-penjualan", label: "Retur Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "setujui", "hapus"] },
+  { kode: "pengembalian-retur-penjualan", label: "Pengembalian Uang Retur Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "pesanan-pembelian", label: "Pesanan Pembelian", modul: "pembelian", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "penerimaan-barang", label: "Terima Barang", modul: "pembelian", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "faktur-pembelian", label: "Faktur Pembelian", modul: "pembelian", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "pembayaran", label: "Pembayaran Pembelian", modul: "pembelian", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "retur-pembelian", label: "Retur Pembelian", modul: "pembelian", aksi: ["lihat", "buat", "setujui", "hapus"] },
+  { kode: "pengembalian-retur-pembelian", label: "Pengembalian Uang Retur Pembelian", modul: "pembelian", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "kas-masuk", label: "Kas Masuk", modul: "kas-bank", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "kas-keluar", label: "Kas Keluar", modul: "kas-bank", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "prive", label: "Prive (pengambilan pemilik)", modul: "kas-bank", aksi: ["lihat", "buat", "setujui", "hapus"] },
@@ -182,6 +184,8 @@ const PENGECUALIAN_ADMIN_LAMA: readonly Hak[] = ["pengaturan.tulis", "pengguna.k
 export const HAK_ADMIN_BARU: readonly Hak[] = [
   "perusahaan-gabungan.lihat",
   ...hakDok("antar-perusahaan", "lihat", "buat", "hapus"),
+  ...hakDok("pengembalian-retur-penjualan", "lihat", "buat", "setujui", "hapus"),
+  ...hakDok("pengembalian-retur-pembelian", "lihat", "buat", "setujui", "hapus"),
   ...hakDok("penawaran", "ubah"), ...hakDok("pesanan", "ubah"), ...hakDok("uang-muka", "ubah"), ...hakDok("faktur", "ubah"), ...hakDok("penerimaan", "ubah"),
   "tanda-tangan-cetak.buat",
   ...hakDok("lead", "lihat", "buat", "ubah", "hapus"),
@@ -210,10 +214,12 @@ export const HAK_BAWAAN: Record<PeranPengguna, readonly Hak[]> = {
     ...hakDok("faktur", "buat"),
     ...hakDok("penerimaan", "buat"),
     ...hakDok("retur-penjualan", "buat"),
+    ...hakDok("pengembalian-retur-penjualan", "buat"),
     ...hakDok("pesanan-pembelian", "buat"),
     ...hakDok("faktur-pembelian", "buat"),
     ...hakDok("pembayaran", "buat"),
     ...hakDok("retur-pembelian", "buat"),
+    ...hakDok("pengembalian-retur-pembelian", "buat"),
     ...hakDok("kas-masuk", "buat"),
     ...hakDok("kas-keluar", "buat"),
     "data-induk.lihat",
@@ -356,10 +362,10 @@ export function pesanHargaPokokBelumAda(label: string): string {
   return `Harga pokok ${label} belum ditetapkan, jadi stok yang bertambah belum bisa dinilai. Minta Admin atau Pemilik menetapkannya lebih dulu.`;
 }
 
-export const DOKUMEN_UANG = ["penawaran", "pesanan", "uang-muka", "faktur", "penerimaan", "retur-penjualan", "pesanan-pembelian", "faktur-pembelian", "pembayaran", "retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
+export const DOKUMEN_UANG = ["penawaran", "pesanan", "uang-muka", "faktur", "penerimaan", "retur-penjualan", "pesanan-pembelian", "faktur-pembelian", "pembayaran", "retur-pembelian", "pengembalian-retur-penjualan", "pengembalian-retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
 export const PESAN_UANG_DOKUMEN_DITOLAK = "Peran ini hanya melihat sisi fisik dokumen. Angka uang diisi dan diubah Admin, Pemilik, atau Superadmin.";
 
-export const DOKUMEN_UANG_MURNI = ["kas-masuk", "kas-keluar", "prive"] as const;
+export const DOKUMEN_UANG_MURNI = ["pengembalian-retur-penjualan", "pengembalian-retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
 
 export function hakUangDitolak(pengguna: Pick<PenggunaSesi, "peran">, hak: string): boolean {
   if (bolehLihatHarga(pengguna)) return false;

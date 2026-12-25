@@ -221,6 +221,7 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
         pesanan: { select: { proyekId: true } },
         penerimaan: { select: { jumlah: true, potonganPajak: true } },
         retur: { select: { dpp: true } },
+        pengembalian: { select: { jumlah: true } },
       },
     }),
     klien.uangMukaPelanggan.findMany({
@@ -272,7 +273,7 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
       dpp: D(f.dpp),
       total: D(f.total),
       uangMuka: D(f.uangMuka),
-      dibayar: jumlah(f.penerimaan.map((t) => D(t.jumlah).plus(D(t.potonganPajak)))),
+      dibayar: jumlah(f.penerimaan.map((t) => D(t.jumlah).plus(D(t.potonganPajak)))).minus(jumlah(f.pengembalian.map((x) => D(x.jumlah)))),
       returDpp: jumlah(f.retur.map((r) => D(r.dpp))),
     });
   }

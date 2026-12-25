@@ -212,7 +212,10 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
 - Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
 - `periksaSinkron` menandai piutang atau utang tidak sinkron bila ada faktur yang dibayar atau diretur melebihi totalnya, atau faktur belum sah yang punya pembayaran atau retur, walaupun jumlah keseluruhannya cocok dengan buku besar. Nomor fakturnya tampil di halaman Integritas.
-- Retur atas faktur yang sudah lunas tetap boleh dan membuat sisa faktur itu negatif: nilainya kelebihan bayar milik pelanggan atau tagihan kita ke pemasok. Itu tidak dianggap salah catat, jadi tidak menandai tidak sinkron.
+- Retur atas faktur yang sudah lunas tetap boleh. Kelebihannya (uang muka terpakai, pembayaran, potongan PPh 23, dan retur, dikurangi total faktur) dikembalikan lewat dokumen Pengembalian Uang Retur: KRJ untuk uang keluar ke pelanggan, KRB untuk uang masuk dari pemasok. Jurnalnya menutup saldo yang dibuat jurnal retur, tanpa akun baru: KRJ Dr Piutang Usaha, Cr Kas/Bank; KRB Dr Kas/Bank, Cr Utang Usaha.
+- Pengembalian boleh dicicil dan tidak pernah melebihi sisa. Sisa dihitung sesudah baris fakturnya dikunci. Bila satu faktur punya beberapa retur, kelebihannya dibagi mulai dari retur terbaru, paling banyak sebesar nilai retur masing-masing. Tanggalnya tidak boleh sebelum tanggal retur atau sesudah hari ini.
+- Retur yang punya pengembalian tidak bisa dihapus sebelum pengembaliannya dihapus. Pembayaran yang membuat pengembalian melebihi kelebihan juga ditolak saat dihapus.
+- Kelebihan yang belum dikembalikan tidak masuk umur piutang atau utang. Laporan menampilkannya di bagian tersendiri, dan total sisa dikurangi kelebihan sama dengan saldo buku besar.
 - Hari ini, tahun di nomor dokumen, isian tanggal awal di formulir, dan larangan tanggal di masa depan dihitung menurut WIB (`hariIniWib` di `src/lib/waktu.ts`), apa pun zona waktu servernya. Tanggal besok ditolak sejak pukul 00.00 WIB hari ini, termasuk untuk setoran PPh 21 dan alokasi biaya yang dulu longgar satu hari.
 - "Belum ditagih" di halaman keuangan proyek = nilai kontrak dikurangi yang sudah ditagih, paling kecil nol. Nilai kontraknya dari pesanan dan penawaran yang diterima, atau dari isian manual proyek bila belum ada keduanya. Penawaran yang belum disepakati tidak dihitung.
 
@@ -235,6 +238,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 ## Riwayat
 
+- 25 Des 2026: pengembalian uang retur untuk faktur yang sudah lunas, dokumen KRJ dan KRB (bagian 8m).
 - 25 Des 2026: stok, harga pokok, dan nomor dokumen dijaga saat menyimpan bersamaan (bagian 8m).
 - 25 Des 2026: semua transaksi memakai rupiah, multi mata uang dilepas (bagian 8b).
 - 25 Des 2026: penjagaan pembayaran, retur, dan uang muka (bagian 8m).
