@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibRupiah } from "@/lib/mataUang";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, bacaUang, format } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
@@ -38,8 +38,8 @@ export async function buatPrive(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.prive, "PRV");
-    const nomorJurnal = await nomorDokumenBerikutnya(tx.jurnal, "PRV");
+    const nomor = await nomorDokumenTerkunci(tx, tx.prive, "PRV");
+    const nomorJurnal = await nomorDokumenTerkunci(tx, tx.jurnal, "PRV");
     const jurnal = await tx.jurnal.create({
       data: {
         nomor: nomorJurnal,

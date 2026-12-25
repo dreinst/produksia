@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
@@ -116,7 +116,6 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
     throw new Error(`Penggajian periode ${bulan} sudah diproses. Batalkan dulu bila ingin mengoreksi`);
   }
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.penggajian, "GJ");
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
@@ -126,6 +125,7 @@ export async function buatGajiBulananBerincian(dataFormulir: FormData) {
     const dataBaris = baris.map(dataBarisGaji);
     const tot = totalDari(dataBaris);
     const totalDibayar = jumlahkan(dataBaris.map((b) => b.diterima));
+    const nomor = await nomorDokumenTerkunci(tx, tx.penggajian, "GJ");
     const g = await tx.penggajian.create({
       data: {
         nomor,
@@ -226,7 +226,6 @@ export async function buatHonorEvent(dataFormulir: FormData) {
   const akunKasId = String(dataFormulir.get("akunKasId") ?? "");
   await bacaAkunKas(akunKasId, PERUSAHAAN_UTAMA);
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.penggajian, "GJ");
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
@@ -258,6 +257,7 @@ export async function buatHonorEvent(dataFormulir: FormData) {
       jenisKaryawan: b.karyawan!.jenis,
     }));
     const tot = totalDari(dataBaris);
+    const nomor = await nomorDokumenTerkunci(tx, tx.penggajian, "GJ");
     const g = await tx.penggajian.create({
       data: {
         nomor,

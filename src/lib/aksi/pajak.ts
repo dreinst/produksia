@@ -3,7 +3,7 @@
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format } from "@/lib/uang";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
@@ -41,7 +41,7 @@ export async function catatPphFinal(dataFormulir: FormData) {
     if (data.pphFinal.lte(0)) throw new Error(`PPh Final periode ${periode} nol (tarif ${format(pengaturan.pphFinalPersen)}%)`);
     const tanggal = sampai < new Date() ? sampai : new Date();
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.jurnal, "JU-PPHF");
+    const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, "JU-PPHF");
     const jurnal = await tx.jurnal.create({
       data: {
         nomor,

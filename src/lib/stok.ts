@@ -54,6 +54,13 @@ export function bandingId(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+export async function kunciBarangUrut(tx: Tx, barangIds: readonly string[]): Promise<Map<string, "BARANG" | "JASA">> {
+  const ids = [...new Set(barangIds)];
+  if (ids.length === 0) return new Map();
+  const baris = await tx.$queryRaw<{ id: string; jenis: "BARANG" | "JASA" }[]>`SELECT "id", "jenis"::text AS "jenis" FROM "Barang" WHERE "id" = ANY(${ids}::text[]) ORDER BY "id" FOR NO KEY UPDATE`;
+  return new Map(baris.map((b) => [b.id, b.jenis]));
+}
+
 export async function kunciStokUrut(tx: Tx, pasangan: { barangId: string; gudangId: string; buatKosong?: boolean }[]) {
   const unik = new Map<string, { barangId: string; gudangId: string; buatKosong: boolean }>();
   for (const p of pasangan) {
@@ -61,8 +68,9 @@ export async function kunciStokUrut(tx: Tx, pasangan: { barangId: string; gudang
     unik.set(k, { barangId: p.barangId, gudangId: p.gudangId, buatKosong: !!p.buatKosong || !!unik.get(k)?.buatKosong });
   }
   const urut = [...unik.values()].sort((x, y) => bandingId(x.barangId, y.barangId) || bandingId(x.gudangId, y.gudangId));
+  const jenis = await kunciBarangUrut(tx, urut.map((p) => p.barangId));
   for (const p of urut) {
-    if (p.buatKosong) {
+    if (p.buatKosong && jenis.get(p.barangId) === "BARANG") {
       await tx.$executeRaw`INSERT INTO "StokBarang" ("barangId", "gudangId", "jumlah") VALUES (${p.barangId}, ${p.gudangId}, 0) ON CONFLICT ("barangId", "gudangId") DO NOTHING`;
     }
     await tx.$queryRaw`SELECT 1 FROM "StokBarang" WHERE "barangId" = ${p.barangId} AND "gudangId" = ${p.gudangId} FOR UPDATE`;

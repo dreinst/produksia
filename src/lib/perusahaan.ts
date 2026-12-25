@@ -32,11 +32,13 @@ export async function daftarPerusahaanTerakses(termasukNonaktif = false): Promis
   return ids ? semua.filter((x) => ids.includes(x.id)) : semua;
 }
 
-export const aksesPerusahaan = cache(async (penggunaId: string): Promise<ReadonlySet<string> | null> => {
+async function bacaAksesPerusahaan(klien: Klien, penggunaId: string): Promise<ReadonlySet<string> | null> {
   if (penggunaId === "skrip-uji") return null;
-  const baris = await db.aksesPerusahaan.findMany({ where: { penggunaId }, select: { perusahaanId: true } });
+  const baris = await klien.aksesPerusahaan.findMany({ where: { penggunaId }, select: { perusahaanId: true } });
   return baris.length ? new Set(baris.map((b) => b.perusahaanId)) : null;
-});
+}
+
+export const aksesPerusahaan = cache((penggunaId: string) => bacaAksesPerusahaan(db, penggunaId));
 
 export function aksesSemuaPerusahaan(akses: ReadonlySet<string> | null, semua: readonly { id: string }[]): boolean {
   return !akses || semua.every((p) => akses.has(p.id));
@@ -64,16 +66,16 @@ export async function pastikanAksesPerusahaan(pengguna: { id: string } | null, p
 
 export const PESAN_DATA_TIDAK_ADA = "Data tidak ditemukan (mungkin sudah dihapus).";
 
-export async function bolehAksesPerusahaan(perusahaanId: string | null | undefined, pengguna?: { id: string } | null): Promise<boolean> {
+export async function bolehAksesPerusahaan(perusahaanId: string | null | undefined, pengguna?: { id: string } | null, klien?: Klien): Promise<boolean> {
   if (!perusahaanId) return true;
   const p = pengguna === undefined ? await penggunaSaatIni() : pengguna;
   if (!p) return true;
-  const akses = await aksesPerusahaan(p.id);
+  const akses = klien ? await bacaAksesPerusahaan(klien, p.id) : await aksesPerusahaan(p.id);
   return !akses || akses.has(perusahaanId);
 }
 
-export async function pastikanTerakses<T extends { perusahaanId: string | null }>(baris: T | null | undefined, pesan: string, pengguna?: { id: string } | null): Promise<T> {
-  if (!baris || !(await bolehAksesPerusahaan(baris.perusahaanId, pengguna))) throw new Error(pesan);
+export async function pastikanTerakses<T extends { perusahaanId: string | null }>(baris: T | null | undefined, pesan: string, pengguna?: { id: string } | null, klien?: Klien): Promise<T> {
+  if (!baris || !(await bolehAksesPerusahaan(baris.perusahaanId, pengguna, klien))) throw new Error(pesan);
   return baris;
 }
 
@@ -230,9 +232,9 @@ export async function pemilikTunggalBarang(klien: Klien, barangIds: string[]): P
   return pemilik[0] ?? PERUSAHAAN_UTAMA;
 }
 
-export async function perusahaanDokumenPersediaan(klien: Klien, barangIds: string[], dataFormulir?: FormData): Promise<string> {
+export async function perusahaanDokumenPersediaan(klien: Klien, barangIds: string[], dataFormulir: FormData | undefined, pengguna: { id: string }): Promise<string> {
   const perusahaanId = await pemilikTunggalBarang(klien, barangIds);
-  await pastikanTerakses({ perusahaanId }, "Barang tidak ditemukan");
+  await pastikanTerakses({ perusahaanId }, "Barang tidak ditemukan", pengguna, klien);
   const isian = String(dataFormulir?.get("perusahaanId") ?? "").trim();
   if (isian && isian !== perusahaanId) {
     throw new Error(`Barang di dokumen ini milik ${await namaPerusahaan(klien, perusahaanId)}; dokumen persediaan harus di perusahaan pemilik barang`);

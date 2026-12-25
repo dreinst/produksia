@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
 import { lingkupPerusahaan, pastikanTerakses, PESAN_DATA_TIDAK_ADA, perusahaanDokumenBaru, PERUSAHAAN_UTAMA, saringPerusahaan } from "@/lib/perusahaan";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, uang, bacaUang, jumlahkan, format, type Desimal } from "@/lib/uang";
 import { catatJurnalPerolehanAset } from "@/lib/akuntansi";
@@ -152,7 +152,7 @@ export async function jalankanPenyusutanBulanan(dataFormulir: FormData) {
     await pastikanAkunRinci(tx, berisi.flatMap(([, k]) => k.daftarBaris.map((b) => b.akunId)));
     await pastikanTahunTerbuka(tx, tanggalJurnal);
     for (const [perusahaanId, k] of berisi) {
-      const nomor = await nomorDokumenBerikutnya(tx.jurnal, "JU-PNY");
+      const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, "JU-PNY");
       await pastikanAkunMilik(tx, k.daftarBaris.map((b) => b.akunId), perusahaanId);
       const jurnal = await tx.jurnal.create({
         data: {
@@ -219,7 +219,7 @@ export async function lepasAset(dataFormulir: FormData) {
 
   await db.$transaction(async (tx) => {
     const aset = await tx.asetTetap.findUniqueOrThrow({ where: { id: asetId }, include: { penyusutan: true, pelepasan: true } });
-    await pastikanTerakses(aset, PESAN_DATA_TIDAK_ADA);
+    await pastikanTerakses(aset, PESAN_DATA_TIDAK_ADA, pengguna, tx);
     if (aset.status !== "AKTIF" || aset.pelepasan) throw new Error(`${aset.kode} sudah dilepas (${aset.status})`);
     if (aset.statusPersetujuan !== "DISETUJUI") throw new Error(`${aset.kode} belum disetujui, jadi belum masuk buku besar dan belum bisa dilepas`);
     if (tanggal < aset.tanggalPerolehan) throw new Error("Tanggal pelepasan tidak boleh sebelum tanggal perolehan");
@@ -237,7 +237,7 @@ export async function lepasAset(dataFormulir: FormData) {
     ];
     await pastikanAkunRinci(tx, baris.map((b) => b.akunId));
     await pastikanAkunMilik(tx, baris.map((b) => b.akunId), aset.perusahaanId);
-    const nomor = await nomorDokumenBerikutnya(tx.jurnal, "JU-LPS");
+    const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, "JU-LPS");
     const jurnal = await tx.jurnal.create({
       data: { nomor, tanggal, perusahaanId: aset.perusahaanId, keterangan: `${jenis === "DIJUAL" ? "Penjualan" : "Penghapusbukuan"} aset ${aset.kode} ${aset.nama} (nilai buku ${format(nilaiBuku)}, ${labaRugi.gte(0) ? "laba" : "rugi"} ${format(labaRugi.abs())})`, sumber: "ASET_TETAP", baris: { create: baris } },
     });

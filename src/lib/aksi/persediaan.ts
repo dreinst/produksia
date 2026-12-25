@@ -5,7 +5,7 @@ import { PESAN_HARGA_DITOLAK, bolehLihatHarga, pesanHargaPokokBelumAda } from "@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { D, uang, type Desimal } from "@/lib/uang";
@@ -53,19 +53,15 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
   await pastikanAkunRinci(db, [akunLawanId]);
 
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.penyesuaianPersediaan, "PS");
 
   await db.$transaction(async (tx) => {
+    if (!perluPersetujuan) await kunciStokUrut(tx, daftarBaris.map((b) => ({ barangId: b.barangId, gudangId, buatKosong: !b.jumlahSesudah.isZero() })));
     const daftarBarang = await tx.barang.findMany({
       where: { id: { in: daftarBaris.map((b) => b.barangId) } },
       select: { id: true, kode: true, nama: true, jenis: true, hargaBeli: true },
     });
     const petaBarang = new Map(daftarBarang.map((b) => [b.id, b]));
     const barisTersimpan: { barangId: string; jumlahSebelum: Desimal; jumlahSesudah: Desimal; hargaSatuan: Desimal }[] = [];
-    if (!perluPersetujuan) {
-      const sah = daftarBaris.filter((b) => petaBarang.get(b.barangId)?.jenis === "BARANG");
-      await kunciStokUrut(tx, sah.map((b) => ({ barangId: b.barangId, gudangId, buatKosong: !b.jumlahSesudah.isZero() })));
-    }
 
     for (const b of daftarBaris) {
       const barang = petaBarang.get(b.barangId);
@@ -92,10 +88,11 @@ export async function buatPenyesuaianPersediaan(dataFormulir: FormData) {
     }
     if (barisTersimpan.length === 0) throw new Error("Tidak ada perubahan jumlah. Semua baris sama dengan stok saat ini");
 
-    const perusahaanId = await perusahaanDokumenPersediaan(tx, daftarBaris.map((b) => b.barangId), dataFormulir);
+    const perusahaanId = await perusahaanDokumenPersediaan(tx, daftarBaris.map((b) => b.barangId), dataFormulir, pengguna);
     await pastikanGudangMilik(tx, [gudangId], perusahaanId);
     await pastikanAkunMilik(tx, [akunLawanId], perusahaanId);
 
+    const nomor = await nomorDokumenTerkunci(tx, tx.penyesuaianPersediaan, "PS");
     const penyesuaian = await tx.penyesuaianPersediaan.create({
       data: {
         nomor,
@@ -161,13 +158,11 @@ export async function buatPindahBarang(dataFormulir: FormData) {
   const jumlahGudang = await db.gudang.count({ where: { id: { in: [gudangAsalId, gudangTujuanId] } } });
   if (jumlahGudang !== 2) throw new Error("Gudang tidak ditemukan");
 
-  const nomor = await nomorDokumenBerikutnya(db.pindahBarang, "PB");
 
   await db.$transaction(async (tx) => {
     const daftarBarang = await tx.barang.findMany({ where: { id: { in: daftarBaris.map((b) => b.barangId) } }, select: { id: true, kode: true, nama: true, jenis: true } });
     const petaBarang = new Map(daftarBarang.map((b) => [b.id, b]));
-    const sahStok = (id: string) => petaBarang.get(id)?.jenis === "BARANG";
-    await kunciStokUrut(tx, daftarBaris.flatMap((b) => [{ barangId: b.barangId, gudangId: gudangAsalId }, ...(sahStok(b.barangId) ? [{ barangId: b.barangId, gudangId: gudangTujuanId, buatKosong: true }] : [])]));
+    await kunciStokUrut(tx, daftarBaris.flatMap((b) => [{ barangId: b.barangId, gudangId: gudangAsalId }, { barangId: b.barangId, gudangId: gudangTujuanId, buatKosong: true }]));
     for (const b of daftarBaris) {
       const barang = petaBarang.get(b.barangId);
       if (!barang) throw new Error("Barang tidak ditemukan");
@@ -175,8 +170,9 @@ export async function buatPindahBarang(dataFormulir: FormData) {
       await kurangiStok(tx, b.barangId, gudangAsalId, b.jumlah, `${barang.kode} - ${barang.nama}`);
       await tambahStok(tx, b.barangId, gudangTujuanId, b.jumlah);
     }
-    const perusahaanId = await perusahaanDokumenPersediaan(tx, daftarBaris.map((b) => b.barangId), dataFormulir);
+    const perusahaanId = await perusahaanDokumenPersediaan(tx, daftarBaris.map((b) => b.barangId), dataFormulir, pengguna);
     await pastikanGudangMilik(tx, [gudangAsalId, gudangTujuanId], perusahaanId);
+    const nomor = await nomorDokumenTerkunci(tx, tx.pindahBarang, "PB");
     await tx.pindahBarang.create({
       data: { nomor, perusahaanId, gudangAsalId, gudangTujuanId, keterangan: keterangan || null, ...dataLangsungDisetujui(pengguna), baris: { create: daftarBaris.map((b) => ({ barangId: b.barangId, jumlah: b.jumlah })) } },
     });

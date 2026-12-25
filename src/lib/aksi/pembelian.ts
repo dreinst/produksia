@@ -4,11 +4,11 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya, nomorDokumenTerkunci } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { kunciBarisPesananPembelian, kunciFakturPembelian } from "@/lib/kunciDokumen";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, kali, bacaUang, jumlahkan, type Desimal } from "@/lib/uang";
-import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, jenisBarang, perbaruiHargaRata, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
+import { kunciBarangUrut, kunciStokUrut, kurangiStok, tambahStok, labelBarang, jenisBarang, perbaruiHargaRata, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
 import {
   catatJurnalPenerimaanBarang,
   catatJurnalFakturPembelian,
@@ -91,18 +91,20 @@ export async function buatPesananPembelian(dataFormulir: FormData) {
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   await pastikanBarangMilik(db, daftarBaris.map((l) => l.barangId), perusahaanId);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);
-  const nomor = await nomorDokumenBerikutnya(db.pesananPembelian, "PSB");
 
-  await db.pesananPembelian.create({
-    data: {
-      nomor,
-      perusahaanId,
-      pemasokId,
-      proyekId,
-      total,
-      ...dataLangsungDisetujui(pengguna),
-      baris: { create: daftarBaris.map((l) => ({ barangId: l.barangId, jumlah: l.jumlah, harga: l.harga })) },
-    },
+  await db.$transaction(async (tx) => {
+    const nomor = await nomorDokumenTerkunci(tx, tx.pesananPembelian, "PSB");
+    await tx.pesananPembelian.create({
+      data: {
+        nomor,
+        perusahaanId,
+        pemasokId,
+        proyekId,
+        total,
+        ...dataLangsungDisetujui(pengguna),
+        baris: { create: daftarBaris.map((l) => ({ barangId: l.barangId, jumlah: l.jumlah, harga: l.harga })) },
+      },
+    });
   });
 
   revalidatePath("/pembelian/pesanan");
@@ -139,8 +141,9 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
         throw new Error(`Kuantitas terima melebihi sisa pesanan (sisa ${format(sisa)}, diminta ${format(diminta)})`);
       }
     }
-    const nomor = await nomorDokumenTerkunci(tx, tx.penerimaanBarang, "TB");
     const daftarJenis = await jenisBarang(tx, daftarBaris.map((l) => l.barangId));
+    await kunciStokUrut(tx, daftarBaris.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId, buatKosong: true })));
+    const nomor = await nomorDokumenTerkunci(tx, tx.penerimaanBarang, "TB");
     const barisNilai = daftarBaris.map((l) => ({
       barangId: l.barangId,
       jumlah: l.jumlah,
@@ -166,7 +169,6 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
       },
     });
 
-    await kunciStokUrut(tx, barisNilai.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId, buatKosong: true })));
     for (const baris of urutBarang(barisNilai)) {
       if (daftarJenis.get(baris.barangId) === "BARANG") {
         await tambahStok(tx, baris.barangId, gudangId, baris.jumlah);
@@ -230,8 +232,8 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
         throw new Error(`Kuantitas faktur melebihi sisa yang belum ditagih (sisa ${format(sisa)}, diminta ${format(diminta)})`);
       }
     }
+    const daftarJenis = await kunciBarangUrut(tx, daftarBaris.map((l) => l.barangId));
     const nomor = await nomorDokumenTerkunci(tx, tx.fakturPembelian, "FB");
-    const daftarJenis = await jenisBarang(tx, daftarBaris.map((l) => l.barangId));
     const faktur = await tx.fakturPembelian.create({
       data: {
         nomor,
@@ -264,8 +266,7 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
 
     if (perluPersetujuan) return;
 
-    const jurnal = await catatJurnalFakturPembelian(tx, faktur, daftarBaris, hargaPesanan, pengaturan.akunPpnMasukanId, {
-    });
+    const jurnal = await catatJurnalFakturPembelian(tx, faktur, daftarBaris, hargaPesanan, pengaturan.akunPpnMasukanId);
     if (jurnal) await tx.fakturPembelian.update({ where: { id: faktur.id }, data: { jurnalId: jurnal.id } });
     await tandaiProyek(tx, jurnal, pesanan.proyekId);
   });
@@ -368,11 +369,9 @@ export async function buatReturPembelian(dataFormulir: FormData) {
     const sudahDiretur = jumlahkan(faktur.retur.map((r) => r.total));
     const status = statusFaktur(D(faktur.total), sudahDibayar, sudahDiretur.plus(total));
 
-    const [daftarLabel, daftarJenis, daftarBarangRetur] = await Promise.all([
-      labelBarang(tx, daftarBaris.map((l) => l.barangId)),
-      jenisBarang(tx, daftarBaris.map((l) => l.barangId)),
-      tx.barang.findMany({ where: { id: { in: daftarBaris.map((l) => l.barangId) } }, select: { id: true, hargaBeli: true } }),
-    ]);
+    const [daftarLabel, daftarJenis] = await Promise.all([labelBarang(tx, daftarBaris.map((l) => l.barangId)), jenisBarang(tx, daftarBaris.map((l) => l.barangId))]);
+    await kunciStokUrut(tx, daftarBaris.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId })));
+    const daftarBarangRetur = await tx.barang.findMany({ where: { id: { in: daftarBaris.map((l) => l.barangId) } }, select: { id: true, hargaBeli: true } });
     const hargaPokokBarang = new Map(daftarBarangRetur.map((b) => [b.id, D(b.hargaBeli)]));
 
     const nomor = await nomorDokumenTerkunci(tx, tx.returPembelian, "RB");
@@ -397,7 +396,6 @@ export async function buatReturPembelian(dataFormulir: FormData) {
       },
     });
 
-    await kunciStokUrut(tx, daftarBaris.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId })));
     for (const l of daftarBaris) {
       if (daftarJenis.get(l.barangId) === "BARANG") {
         await kurangiStok(tx, l.barangId, gudangId, l.jumlah, daftarLabel.get(l.barangId) ?? l.barangId);

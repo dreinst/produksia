@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, kali, jumlahkan, terkecil, type Desimal } from "@/lib/uang";
 import { pastikanTalanganBolehDihapus } from "@/lib/jurnalMitra";
-import { kunciStokUrut, kurangiStok, tambahStok, labelBarang, ubahNilaiStok, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
+import { kunciBarangUrut, kunciStokUrut, kurangiStok, tambahStok, labelBarang, ubahNilaiStok, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
 import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
 import { Prisma } from "@/prisma-klien/client";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
@@ -220,7 +220,7 @@ const HAPUS_BERPERSETUJUAN: Record<Exclude<JenisPersetujuan, "pengajuanPerubahan
 };
 const PERSETUJUAN_DARI_HAPUS = new Map(Object.entries(HAPUS_BERPERSETUJUAN).map(([p, h]) => [h, p as JenisPersetujuan]));
 
-const BATAS_WAKTU_HAPUS = 15_000;
+const BATAS_WAKTU_HAPUS = 30_000;
 
 const kunciStokBaris = (tx: Tx, baris: { barangId: string }[], gudangId: string, buatKosong = false) => kunciStokUrut(tx, baris.map((b) => ({ barangId: b.barangId, gudangId, buatKosong })));
 
@@ -307,8 +307,8 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
           where: { id },
           include: { baris: { include: { barang: { select: { jenis: true, kode: true, nama: true } } } }, pesanan: { select: { nomor: true } }, faktur: true },
         });
-        await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId, true);
         await kunciBarisPesananPenjualan(tx, d.pesananId, d.baris.map((b) => b.barisPesananId));
+        await kunciStokBaris(tx, d.baris.filter((b) => b.barang.jenis === "BARANG"), d.gudangId, true);
         const fakturPesanan = await tx.fakturPenjualan.findMany({ where: { pesananId: d.pesananId }, select: { nomor: true, tanggal: true } });
         const fakturSetelah = fakturPesanan.filter((f) => f.tanggal >= d.tanggal);
         if (fakturSetelah.length) {
@@ -496,6 +496,7 @@ export async function hapusDokumen(jenis: JenisDokumen, id: string) {
         if (d.pembayaran.length) throw new Error(`${d.nomor} sudah punya pembayaran ${daftarNomor(d.pembayaran)}; hapus itu dulu`);
         if (d.retur.length) throw new Error(`${d.nomor} sudah punya retur ${daftarNomor(d.retur)}; hapus itu dulu`);
         if (d.pesananId) await kunciBarisPesananPembelian(tx, d.pesananId);
+        await kunciBarangUrut(tx, d.baris.map((b) => b.barangId));
         for (const b of urutBarang(d.baris)) {
           if (d.pesananId) {
             const bp = d.pesanan?.baris.find((ol) => ol.barangId === b.barangId);

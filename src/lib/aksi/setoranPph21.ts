@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
 import { wajibRupiah } from "@/lib/mataUang";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format } from "@/lib/uang";
 import { pastikanAkunMilik } from "@/lib/baganAkun";
@@ -39,7 +39,6 @@ export async function buatSetoranPph21(dataFormulir: FormData) {
   if (!akunKas?.kasBank) throw new Error("Akun kas/bank wajib dipilih");
   await pastikanAkunMilik(db, [akunKasId], perusahaanId);
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.setoranPph21, "SPP");
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
@@ -49,6 +48,7 @@ export async function buatSetoranPph21(dataFormulir: FormData) {
     if (jumlah.plus(sudah).gt(terutang)) {
       throw new Error(`Setoran ${format(jumlah)} melebihi sisa PPh 21 masa ${masa}: terutang ${format(terutang)}, sudah tercatat setoran ${format(sudah)}`);
     }
+    const nomor = await nomorDokumenTerkunci(tx, tx.setoranPph21, "SPP");
     const d = await tx.setoranPph21.create({
       data: {
         nomor,

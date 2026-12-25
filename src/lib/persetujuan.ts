@@ -4,7 +4,7 @@ import { postingAlokasiBiayaProyek } from "@/lib/alokasiBiaya";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import { peranTertinggi, type Hak, type KodeDokumen, type PenggunaSesi } from "@/lib/hakAkses";
-import { D, format } from "@/lib/uang";
+import { D, format, type Desimal } from "@/lib/uang";
 import { pastikanPeminjamanSendiri } from "@/lib/peminjaman";
 import { bandingId, kunciStokUrut, kurangiStok, labelBarang, pastikanStokTersedia, perbaruiHargaRata } from "@/lib/stok";
 import { catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
@@ -309,6 +309,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
       });
       if (!p.perusahaan.aktif) throw new Error(`Perusahaan ${p.perusahaan.nama} sudah diarsipkan; aktifkan dulu`);
       await kunciStokUrut(tx, p.baris.map((b) => ({ barangId: b.barangId, gudangId: p.gudangId, buatKosong: !D(b.jumlahSesudah).equals(D(b.jumlahSebelum)) })));
+      const barisJurnal: { barangId: string; selisih: Desimal; hargaSatuan: Desimal }[] = [];
       for (const b of [...p.baris].sort((x, y) => bandingId(x.barangId, y.barangId))) {
         const stok = await tx.stokBarang.findUnique({ where: { barangId_gudangId: { barangId: b.barangId, gudangId: p.gudangId } } });
         const sekarang = D(stok?.jumlah ?? 0);
@@ -324,12 +325,19 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
           create: { barangId: b.barangId, gudangId: p.gudangId, jumlah: D(b.jumlahSesudah) },
           update: { jumlah: D(b.jumlahSesudah) },
         });
-        if (selisih.gt(0)) await perbaruiHargaRata(tx, b.barangId, selisih, D(b.hargaSatuan), true);
+        let hargaSatuan = D(b.hargaSatuan);
+        if (selisih.gt(0)) {
+          await perbaruiHargaRata(tx, b.barangId, selisih, hargaSatuan, true);
+        } else {
+          hargaSatuan = D((await tx.barang.findUniqueOrThrow({ where: { id: b.barangId }, select: { hargaBeli: true } })).hargaBeli);
+          if (!hargaSatuan.equals(D(b.hargaSatuan))) await tx.barisPenyesuaianPersediaan.update({ where: { id: b.id }, data: { hargaSatuan } });
+        }
+        barisJurnal.push({ barangId: b.barangId, selisih, hargaSatuan });
       }
       const jurnal = await catatJurnalPenyesuaianPersediaan(
         tx,
         p,
-        p.baris.map((b) => ({ barangId: b.barangId, selisih: D(b.jumlahSesudah).minus(b.jumlahSebelum), hargaSatuan: D(b.hargaSatuan) })),
+        barisJurnal,
         { tanggal: p.tanggal },
       );
       if (jurnal) await tx.penyesuaianPersediaan.update({ where: { id }, data: { jurnalId: jurnal.id } });

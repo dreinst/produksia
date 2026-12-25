@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from "@/prisma-klien/client";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { format, jumlahkan, D, type Desimal } from "@/lib/uang";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
 import { PERUSAHAAN_UTAMA } from "@/lib/perusahaan";
@@ -57,7 +57,7 @@ export async function tutupTahunDalamTransaksi(tx: Tx, tahun: number, labaDitaha
     if (!jumlahkan(baris.map((b) => b.debit)).equals(jumlahkan(baris.map((b) => b.kredit)))) {
       throw new Error(`Jurnal penutup ${p.kode} tidak seimbang. Laporkan ke pengembang`);
     }
-    const nomor = await nomorDokumenBerikutnya(tx.jurnal, "JU-TUTUP");
+    const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, "JU-TUTUP");
     const jurnal = await tx.jurnal.create({
       data: {
         nomor,

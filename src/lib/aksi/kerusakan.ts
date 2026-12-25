@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { uang, type Desimal } from "@/lib/uang";
 import { bacaFotoDariFormulir } from "@/lib/foto";
@@ -92,9 +92,10 @@ export async function buatLaporanKerusakan(dataFormulir: FormData) {
       if (!barang) throw new Error("Barang tidak ditemukan");
       if (barang.jenis !== "BARANG") throw new Error(`${barang.kode} - ${barang.nama} adalah JASA, tidak punya stok`);
     }
-    const perusahaanId = await perusahaanDokumenPersediaan(tx, idBarang, dataFormulir);
+    const perusahaanId = await perusahaanDokumenPersediaan(tx, idBarang, dataFormulir, pengguna);
     await pastikanGudangMilik(tx, [gudangId], perusahaanId);
-    const nomor = await nomorDokumenBerikutnya(tx.laporanKerusakanBarang, "BR");
+    if (!perluPersetujuan) await kunciStokUrut(tx, daftarBaris.map((b) => ({ barangId: b.barangId, gudangId })));
+    const nomor = await nomorDokumenTerkunci(tx, tx.laporanKerusakanBarang, "BR");
     const dokumen = await tx.laporanKerusakanBarang.create({
       data: {
         nomor,
@@ -112,7 +113,6 @@ export async function buatLaporanKerusakan(dataFormulir: FormData) {
     await simpanFotoBukti(tx, dokumen.id, daftarFoto);
     if (!perluPersetujuan) {
       const label = await labelBarang(tx, idBarang);
-      await kunciStokUrut(tx, daftarBaris.map((b) => ({ barangId: b.barangId, gudangId })));
       for (const b of daftarBaris) await kurangiStok(tx, b.barangId, gudangId, b.jumlah, label.get(b.barangId) ?? b.barangId);
     }
   });

@@ -7,7 +7,10 @@ type DelegasiBernomor = {
     orderBy: { nomor: "desc" };
     select: { nomor: true };
   }) => Promise<{ nomor: string } | null>;
+  findMany: (args: { where: { nomor: { startsWith: string } }; select: { nomor: true } }) => Promise<{ nomor: string }[]>;
 };
+
+const URUT_TERAKHIR_EMPAT_DIGIT = 9999;
 
 export async function nomorDokumenBerikutnya(delegasi: DelegasiBernomor, prefix: string) {
   const base = `${prefix}-${tahunIniWib()}-`;
@@ -16,8 +19,16 @@ export async function nomorDokumenBerikutnya(delegasi: DelegasiBernomor, prefix:
     orderBy: { nomor: "desc" },
     select: { nomor: true },
   });
-  const lastSeq = terakhir ? parseInt(terakhir.nomor.slice(base.length), 10) : 0;
-  const seq = Number.isFinite(lastSeq) ? lastSeq + 1 : 1;
+  const urutan = (nomor: string) => {
+    const n = parseInt(nomor.slice(base.length), 10);
+    return Number.isFinite(n) ? n : 0;
+  };
+  let lastSeq = terakhir ? urutan(terakhir.nomor) : 0;
+  if (lastSeq >= URUT_TERAKHIR_EMPAT_DIGIT) {
+    const semua = await delegasi.findMany({ where: { nomor: { startsWith: base } }, select: { nomor: true } });
+    lastSeq = semua.reduce((maks, d) => Math.max(maks, urutan(d.nomor)), lastSeq);
+  }
+  const seq = lastSeq + 1;
   return `${base}${String(seq).padStart(4, "0")}`;
 }
 

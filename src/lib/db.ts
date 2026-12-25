@@ -12,6 +12,6 @@ const adapter = new PrismaPg({
   ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
 });
 
-export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter, transactionOptions: { maxWait: 15_000, timeout: 30_000 } });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;

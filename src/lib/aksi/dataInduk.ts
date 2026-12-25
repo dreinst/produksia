@@ -26,8 +26,8 @@ import {
 import { D, bacaUang, format, uang, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
 import { catatJurnalPenyesuaianPersediaan } from "@/lib/akuntansi";
-import { perbaruiHargaRata } from "@/lib/stok";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { kunciBarangUrut, kunciStokUrut, perbaruiHargaRata } from "@/lib/stok";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
 import { bacaFotoDariFormulir } from "@/lib/foto";
 import { NILAI_BERSAMA, PERUSAHAAN_UTAMA, namaPerusahaan, pastikanAkunMilik, pastikanGudangMilik, pastikanPerusahaanAktif, pastikanTerakses, PESAN_DATA_TIDAK_ADA } from "@/lib/perusahaan";
@@ -350,7 +350,6 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
   if (hargaSatuan.lte(0)) throw new Error("Isi Harga Beli lebih dulu untuk menghitung nilai Jumlah Awal");
 
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.penyesuaianPersediaan, "PS");
 
   await db.$transaction(async (tx) => {
     await isiKodeOtomatis(tx, data);
@@ -367,6 +366,7 @@ async function buatBarangDenganJumlahAwal(pengguna: PenggunaSesi, data: Record<s
       });
       await perbaruiHargaRata(tx, barang.id, jumlahAwal, hargaSatuan, true);
     }
+    const nomor = await nomorDokumenTerkunci(tx, tx.penyesuaianPersediaan, "PS");
     const keterangan = `Jumlah awal saat barang ${barang.kode} dibuat`;
     const penyesuaian = await tx.penyesuaianPersediaan.create({
       data: {
@@ -543,6 +543,8 @@ export async function ubahDataInduk(slug: string, id: string, dataFormulir: Form
       await tx.karyawan.update({ where: { id }, data: { ...(data as Prisma.KaryawanUncheckedUpdateInput), ...tanda } });
     });
   } else if (slug === "barang") {
+    const terbaca = dataFormulir.get("hargaBeliTerbaca");
+    if (typeof terbaca === "string" && terbaca.trim() !== "" && data.hargaBeli !== undefined && D(data.hargaBeli as Desimal).eq(uang(terbaca))) delete data.hargaBeli;
     await ubahBarangDenganRiwayatHarga(pengguna, id, data);
   } else {
     await delegasi(config.model).update({ where: { id }, data });
@@ -556,6 +558,7 @@ async function ubahBarangDenganRiwayatHarga(pengguna: PenggunaSesi, id: string, 
   let diajukan = false;
   await db.$transaction(async (tx) => {
     await kunciKatalog(tx);
+    await kunciBarangUrut(tx, [id]);
     const sebelum = await tx.barang.findUnique({
       where: { id },
       select: { hargaJual: true, hargaBeli: true, hargaMinimum: true, hargaBelumDitetapkan: true, _count: { select: { komponenPaket: true } } },
@@ -669,32 +672,34 @@ export async function ubahStokBarang(barangId: string, dataFormulir: FormData) {
   if (!gudangId) throw new Error("Gudang wajib dipilih");
   const stokBaru = bacaUang(String(dataFormulir.get("stok") ?? ""), "Stok", { allowZero: true });
 
-  const barang = await pastikanTerakses(await db.barang.findUnique({ where: { id: barangId }, select: { kode: true, jenis: true, hargaBeli: true, perusahaanId: true } }), "Barang tidak ditemukan");
+  const barang = await pastikanTerakses(await db.barang.findUnique({ where: { id: barangId }, select: { kode: true, jenis: true, perusahaanId: true } }), "Barang tidak ditemukan");
   if (barang.jenis !== "BARANG") throw new Error("Jasa tidak punya stok");
-
-  const existing = await db.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } });
-  const jumlahSebelum = D(existing?.jumlah ?? 0);
-  const selisih = stokBaru.minus(jumlahSebelum);
-  if (selisih.isZero()) throw new Error(`Stok ${barang.kode} di gudang ini sudah ${jumlahSebelum}, tidak ada perubahan`);
 
   const akunLawanId = String(dataFormulir.get("akunLawanId") ?? "");
   if (!akunLawanId) throw new Error("Akun Lawan Penyesuaian wajib dipilih (mis. Selisih Persediaan)");
   await pastikanAkunRinci(db, [akunLawanId]);
 
-  const hargaSatuan = D(barang.hargaBeli);
-  if (selisih.gt(0) && hargaSatuan.lte(0)) {
-    throw new Error(bolehLihatHarga(pengguna) ? "Isi Harga Beli barang ini lebih dulu untuk menghitung nilai penyesuaian stok" : pesanHargaPokokBelumAda(barang.kode));
-  }
   const perusahaanId = barang.perusahaanId ?? PERUSAHAAN_UTAMA;
   await pastikanPerusahaanAktif(db, perusahaanId);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
   await pastikanAkunMilik(db, [akunLawanId], perusahaanId);
 
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.penyesuaianPersediaan, "PS");
   const keterangan = `Koreksi stok ${barang.kode} dari halaman Barang & Jasa`;
 
   await db.$transaction(async (tx) => {
+    if (!perluPersetujuan) await kunciStokUrut(tx, [{ barangId, gudangId, buatKosong: true }]);
+    const [ada, { hargaBeli }] = await Promise.all([
+      tx.stokBarang.findUnique({ where: { barangId_gudangId: { barangId, gudangId } } }),
+      tx.barang.findUniqueOrThrow({ where: { id: barangId }, select: { hargaBeli: true } }),
+    ]);
+    const jumlahSebelum = D(ada?.jumlah ?? 0);
+    const selisih = stokBaru.minus(jumlahSebelum);
+    if (selisih.isZero()) throw new Error(`Stok ${barang.kode} di gudang ini sudah ${jumlahSebelum}, tidak ada perubahan`);
+    const hargaSatuan = D(hargaBeli);
+    if (selisih.gt(0) && hargaSatuan.lte(0)) {
+      throw new Error(bolehLihatHarga(pengguna) ? "Isi Harga Beli barang ini lebih dulu untuk menghitung nilai penyesuaian stok" : pesanHargaPokokBelumAda(barang.kode));
+    }
     if (!perluPersetujuan) {
       await tx.stokBarang.upsert({
         where: { barangId_gudangId: { barangId, gudangId } },
@@ -703,6 +708,7 @@ export async function ubahStokBarang(barangId: string, dataFormulir: FormData) {
       });
       if (selisih.gt(0)) await perbaruiHargaRata(tx, barangId, selisih, hargaSatuan, true);
     }
+    const nomor = await nomorDokumenTerkunci(tx, tx.penyesuaianPersediaan, "PS");
     const penyesuaian = await tx.penyesuaianPersediaan.create({
       data: {
         nomor,

@@ -1,6 +1,6 @@
 import { Prisma } from "@/prisma-klien/client";
 import type { PenggunaSesi } from "@/lib/hakAkses";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { catatLogPersetujuan, idPenggunaTersimpan } from "@/lib/persetujuan";
 import { beritahuPersetujuan } from "@/lib/notifikasiPersetujuan";
 import type { JenisPengajuanPerubahan } from "@/prisma-klien/enums";
@@ -57,7 +57,7 @@ export async function buatPengajuanPerubahan(tx: Tx, pengguna: PenggunaSesi, isi
             ? { jenis: isi.jenis, itemBiayaId: isi.item.id, sasaran: sasaranItem(isi.item), nilaiLama: null, nilaiBaru: isi.nilaiBaru, ...kosongTeks, tahun: null, perusahaanId: PERUSAHAAN_UTAMA }
             : { jenis: isi.jenis, tahun: isi.tahun, sasaran: `Tahun buku ${isi.tahun}`, nilaiLama: null, nilaiBaru: null, ...kosongTeks, perusahaanId: PERUSAHAAN_UTAMA };
   const id = idPenggunaTersimpan(pengguna);
-  const nomor = await nomorDokumenBerikutnya(tx.pengajuanPerubahan, "AJU");
+  const nomor = await nomorDokumenTerkunci(tx, tx.pengajuanPerubahan, "AJU");
   await tx.$executeRawUnsafe("SAVEPOINT pengajuan_perubahan");
   let p: { id: string; nomor: string };
   try {

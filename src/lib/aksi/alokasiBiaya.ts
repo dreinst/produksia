@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, jumlahkan, uang } from "@/lib/uang";
 import { pastikanAkunMilik, pastikanAkunRinci } from "@/lib/baganAkun";
@@ -64,12 +64,12 @@ export async function buatAlokasiBiayaProyek(dataFormulir: FormData) {
   await pastikanProyekMilik(db, baris.map((b) => b.proyekId), perusahaanId);
   const jumlah = jumlahkan(baris.map((b) => b.jumlah));
   const perluPersetujuan = await persetujuanWajib(db);
-  const nomor = await nomorDokumenBerikutnya(db.alokasiBiayaProyek, "ALB");
 
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
     await kunciAlokasi(tx, perusahaanId, akunBebanId);
     await pastikanSaldoCukup(tx, { perusahaanId, akunBebanId, tanggal, jumlah: D(jumlah) }, akun.kode);
+    const nomor = await nomorDokumenTerkunci(tx, tx.alokasiBiayaProyek, "ALB");
     const d = await tx.alokasiBiayaProyek.create({
       data: {
         nomor,

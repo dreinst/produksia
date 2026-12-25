@@ -16,6 +16,7 @@ Berkas yang dibahas:
 - `skrip/uji-peminjaman.ts`
 - `skrip/uji-persediaan.ts`
 - `skrip/uji-pindah-barang.ts`
+- `skrip/uji-serentak-stok.ts`
 
 ## skrip/uji-antrean-gudang.ts
 
@@ -234,3 +235,8 @@ Berkas yang dibahas:
 
 - Pada `process.env.UJI_TANPA_SESI = "1";`: Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
 - `pastikanSinkron`: Pindah barang antar gudang: stok fisik berpindah, nilai persediaan & buku besar tidak berubah (tanpa jurnal), penolakan (gudang sama, JASA, melebihi stok, baris kosong), penghapusan mengembalikan stok, dan ditolak bila stok di gudang tujuan sudah terpakai.
+
+## skrip/uji-serentak-stok.ts
+
+- `jalur`: Lima campuran kiriman serentak: semua jenis transaksi pada satu barang, penerimaan beda harga disusul hapus, dua barang dengan urutan baris terbalik, stok terakhir yang diperebutkan, dan penyesuaian yang disetujui bersama penerimaan. `UJI_PUTARAN` mengatur jumlah putaran, `UJI_JALUR` memilih jalurnya.
+- `BATAS_PEMBULATAN`: Harga pokok disimpan dua desimal, sehingga nilai stok bergeser beberapa rupiah walau dikerjakan satu per satu. Batasnya Rp30 per barang.

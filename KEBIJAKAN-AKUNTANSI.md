@@ -204,8 +204,11 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Uang muka dan faktur tidak bisa dibuat atas pesanan yang dibatalkan. Pesanan penjualan tidak melewati persetujuan, jadi hanya status batalnya yang diperiksa.
 - Honor event yang dibatalkan atau belum disetujui tidak bisa dilunasi, termasuk bila pembatalannya terjadi saat pelunasan sedang dikirim.
 - Sisa faktur, sisa retur, batas uang muka, sisa terima barang, dan sisa faktur pembelian dihitung di dalam transaksi sesudah barisnya dikunci. Dua kiriman bersamaan mengantre, dan yang kedua melihat hasil yang pertama.
-- Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
-- Nomor dokumen pembayaran dan nomor jurnal otomatis diambil sesudah mengunci awalannya, jadi dua pembayaran sah yang bersamaan tidak lagi gagal karena bentrok nomor.
+- Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, barang, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
+- Semua nomor dokumen, nomor jurnal, dan kode pelanggan otomatis diambil di dalam transaksi sesudah mengunci awalannya, jadi kiriman sah yang bersamaan tidak gagal karena bentrok nomor. Nomor sesudah 9999 berlanjut ke 10000.
+- Setiap transaksi yang mengubah stok atau harga pokok mengunci baris barangnya dulu, baru membaca stok dan harga pokok. Hasil transaksi bersamaan sama dengan hasil satu per satu. Selisih yang tersisa hanya pembulatan harga pokok ke dua desimal.
+- Penyesuaian yang mengurangi stok dan baru disetujui kemudian memakai harga pokok saat disetujui. Harga di baris dokumennya ikut diperbarui, sehingga jurnalnya mengeluarkan nilai yang sama dengan nilai stoknya.
+- Formulir barang yang dibuka sebelum harga pokok berubah tidak mengembalikan harga pokok lama. Harga Beli hanya disimpan bila angkanya diubah di formulir.
 - Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
 - Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
 - `periksaSinkron` menandai piutang atau utang tidak sinkron bila ada faktur yang dibayar atau diretur melebihi totalnya, atau faktur belum sah yang punya pembayaran atau retur, walaupun jumlah keseluruhannya cocok dengan buku besar. Nomor fakturnya tampil di halaman Integritas.
@@ -232,6 +235,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 ## Riwayat
 
+- 25 Des 2026: stok, harga pokok, dan nomor dokumen dijaga saat menyimpan bersamaan (bagian 8m).
 - 25 Des 2026: semua transaksi memakai rupiah, multi mata uang dilepas (bagian 8b).
 - 25 Des 2026: penjagaan pembayaran, retur, dan uang muka (bagian 8m).
 - 2 Des 2026: proyek menjadi dimensi baris jurnal, Kas Keluar bisa dibagi ke beberapa proyek, dan dokumen Alokasi Biaya Proyek (bagian 8l).

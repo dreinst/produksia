@@ -1338,6 +1338,8 @@ Berkas yang dibahas:
 ## src/lib/penomoran.ts
 
 - `nomorDokumenBerikutnya`: Nomor dokumen berurutan per prefix per tahun, mis. PSJ-2026-0007. Mengambil nomor terakhir yang ada (bukan count), jadi aman walau ada data yang pernah dihapus. Catatan: masih ada celah race condition kalau dua user submit di milidetik yang sama - unique constraint di kolom `nomor` akan menolak yang kedua, bukan diam-diam duplikat.
+- `nomorDokumenTerkunci`: Satu-satunya cara aksi mengambil nomor. Kuncinya dipegang sampai transaksi selesai, jadi dipanggil sesudah semua kunci dokumen dan stok, tepat sebelum dokumennya dibuat. `nomorDokumenBerikutnya` tanpa kunci hanya untuk pratinjau di halaman faktur baru.
+- `URUT_TERAKHIR_EMPAT_DIGIT`: Pencarian nomor terakhir mengurutkan teks, dan teks 9999 lebih besar daripada 10000. Mulai 9999 nomor terbesar dihitung sebagai angka dari semua nomor berawalan sama.
 
 ## src/lib/tipeBerkas.ts
 

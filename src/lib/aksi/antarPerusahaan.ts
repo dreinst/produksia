@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, bacaUang, format, type Desimal } from "@/lib/uang";
 import { pastikanAkunRinci } from "@/lib/baganAkun";
@@ -90,7 +90,7 @@ export async function buatTransaksiAntarPerusahaan(dataFormulir: FormData) {
   const NOL = D(0);
   await db.$transaction(async (tx) => {
     await pastikanTahunTerbuka(tx, tanggal);
-    const nomor = await nomorDokumenBerikutnya(tx.transaksiAntarPerusahaan, "AP");
+    const nomor = await nomorDokumenTerkunci(tx, tx.transaksiAntarPerusahaan, "AP");
     const ket = `Antar perusahaan ${nomor}: ${keterangan}`;
     const baris = (akunId: string, debit: boolean, lawan: string): BarisJurnalAp => ({
       akunId,

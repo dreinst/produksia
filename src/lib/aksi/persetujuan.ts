@@ -20,7 +20,7 @@ import {
   type JenisPersetujuan,
 } from "@/lib/persetujuan";
 
-const BATAS_WAKTU_PERSETUJUAN = 15_000;
+const BATAS_WAKTU_PERSETUJUAN = 30_000;
 
 async function segarkan(jenis: JenisPersetujuan) {
   for (const jalur of BERKAS[jenis].jalur) revalidatePath(jalur);
@@ -34,7 +34,7 @@ export async function ajukanDokumen(jenis: JenisPersetujuan, id: string) {
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
+    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna, tx);
     if (berkas.pastikanBolehAjukan) await berkas.pastikanBolehAjukan(tx, id, pengguna);
     pastikanTransisi(dok, "MENUNGGU", berkas.label);
     await berkas.simpan(tx, id, dataAjukan(pengguna));
@@ -52,7 +52,7 @@ export async function setujuiDokumen(jenis: JenisPersetujuan, id: string) {
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
+    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna, tx);
     pastikanTransisi(dok, "DISETUJUI", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     if (berkas.pastikanBolehSetujui) await berkas.pastikanBolehSetujui(tx, id, pengguna);
@@ -76,7 +76,7 @@ export async function tolakDokumen(jenis: JenisPersetujuan, id: string, catatan:
 
   await db.$transaction(async (tx) => {
     await berkas.kunci(tx, id);
-    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna);
+    const dok = await pastikanTerakses(await berkas.baca(tx, id), `${berkas.label} tidak ditemukan (mungkin sudah dihapus)`, pengguna, tx);
     pastikanTransisi(dok, "DITOLAK", berkas.label);
     pastikanBukanPengaju(dok, pengguna, berkas.label);
     await berkas.simpan(tx, id, dataTolak(pengguna, alasan));

@@ -17,6 +17,7 @@ Berkas yang dibahas:
 - `skrip/uji-pengaturan-global.ts`
 - `skrip/uji-peran-tambahan.ts`
 - `skrip/uji-pustaka-bersama.ts`
+- `skrip/uji-serentak-nomor.ts`
 - `skrip/uji-tinjau-akhir.ts`
 - `skrip/uji-ukuran-segmen.ts`
 
@@ -187,6 +188,11 @@ Berkas yang dibahas:
 - `main > polaTerlarang`: perbaikan tinjauan P10 butir 5: modul bawaan Node lain, impor relatif (dinormalkan ke alias @/), import() dinamis, dan require() ikut diperiksa
 - `main > keBerkas`: coba calon berikutnya
 - `main`: impor tipe dihapus saat kompilasi
+
+## skrip/uji-serentak-nomor.ts
+
+- `jalur`: Delapan kiriman bersamaan per jenis nomor, lewat aksi aslinya. Penggajian dan setoran PPh 21 hanya diuji di tingkat kunci nomor karena aksinya memang membatasi satu gaji per bulan dan setoran sebesar yang terutang.
+- `tanpaKunci`: Memastikan tidak ada berkas di src yang kembali memakai `nomorDokumenBerikutnya` untuk menyimpan dokumen.
 
 ## skrip/uji-tinjau-akhir.ts
 

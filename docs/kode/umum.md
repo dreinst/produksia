@@ -178,6 +178,7 @@ Berkas yang dibahas:
 ## src/lib/db.ts
 
 - `ca`: Pool koneksi pg: bawaan 10; naikkan lewat DB_POOL_MAX bila satu proses melayani banyak pengguna serentak (batas atas PostgreSQL max_connections dikurangi cadangan; tiap proses Next punya pool sendiri). DB_SSL_CA: isi PEM sertifikat server (PgBouncer) supaya TLS diverifikasi ketat (pinned), bukan sekadar terenkripsi.
+- `transactionOptions`: Kiriman yang bersamaan mengantre di kunci barang dan nomor. Batas bawaan Prisma (menunggu 2 detik, berjalan 5 detik) menggagalkan kiriman sah saat antrean panjang, jadi dinaikkan ke 15 dan 30 detik.
 
 ## src/lib/flagshipStandar.ts
 

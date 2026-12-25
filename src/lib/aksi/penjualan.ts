@@ -5,7 +5,7 @@ import type { PenggunaSesi } from "@/lib/hakAkses";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { nomorDokumenBerikutnya, nomorDokumenTerkunci } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { kunciFakturPenjualan, kunciUangMukaPesanan } from "@/lib/kunciDokumen";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, kali, bacaUang, jumlahkan, terkecil, terbesar, type Desimal } from "@/lib/uang";
@@ -207,11 +207,11 @@ export async function buatPenawaran(dataFormulir: FormData) {
   const tanggal = new Date();
 
   await db.$transaction(async (tx) => {
-    const nomor = await nomorDokumenBerikutnya(tx.penawaranPenjualan, "PNW");
     if (leadId) await pastikanLeadUntukPenawaran(tx, leadId, akar.perusahaanId);
     const kopSuratId = await pastikanKopSuratDokumen(tx, akar.kopSuratId, akar.perusahaanId);
     const baris = await selesaikanBaris(tx, akar.daftarBaris);
     const nomorCetak = await nomorCetakDokumen(tx, nomorCetakManual, { perusahaanId: akar.perusahaanId, jenis: "penawaran", tanggal });
+    const nomor = await nomorDokumenTerkunci(tx, tx.penawaranPenjualan, "PNW");
     const penawaran = await tulisBernomor(nomorCetak, () =>
       tx.penawaranPenjualan.create({
         data: {
@@ -252,7 +252,6 @@ export async function konversiPenawaranKePesanan(penawaranId: string) {
     throw new Error(`Penawaran ${penawaran.nomor} berstatus ${LABEL_STATUS_KOMERSIAL[penawaran.statusKomersial]}; ubah statusnya dulu bila klien jadi setuju`);
   }
 
-  const nomor = await nomorDokumenBerikutnya(db.pesananPenjualan, "PSJ");
 
   await db.$transaction(async (tx) => {
     const { count } = await tx.penawaranPenjualan.updateMany({
@@ -270,6 +269,7 @@ export async function konversiPenawaranKePesanan(penawaranId: string) {
       where: { id: penawaran.id },
       include: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }] }, rencanaTermin: true },
     });
+    const nomor = await nomorDokumenTerkunci(tx, tx.pesananPenjualan, "PSJ");
     await tx.pesananPenjualan.create({
       data: {
         nomor,
@@ -292,11 +292,11 @@ export async function buatPesanan(dataFormulir: FormData) {
   await wajibRupiah(db, dataFormulir);
   const akar = await bacaDokumenAkar(pengguna, dataFormulir, "pesanan");
   const teks = bacaTeksDokumen(dataFormulir, KOLOM_TEKS_PESANAN);
-  const nomor = await nomorDokumenBerikutnya(db.pesananPenjualan, "PSJ");
 
   const pesanan = await db.$transaction(async (tx) => {
     const kopSuratId = await pastikanKopSuratDokumen(tx, akar.kopSuratId, akar.perusahaanId);
     const baris = await selesaikanBaris(tx, akar.daftarBaris);
+    const nomor = await nomorDokumenTerkunci(tx, tx.pesananPenjualan, "PSJ");
     return tx.pesananPenjualan.create({
       data: {
         nomor,
@@ -343,13 +343,12 @@ export async function buatPengiriman(dataFormulir: FormData) {
   const perusahaanId = perusahaanDariInduk(pesanan, dataFormulir);
   await pastikanGudangMilik(db, [gudangId], perusahaanId);
 
-  const nomor = await nomorDokumenBerikutnya(db.pengirimanPesanan, "SJ");
 
   await db.$transaction(async (tx) => {
     const [daftarLabel, daftarJenis] = await Promise.all([labelBarang(tx, daftarBaris.map((l) => l.barangId)), jenisBarang(tx, daftarBaris.map((l) => l.barangId))]);
 
-    await kunciStokUrut(tx, daftarBaris.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId })));
     await kunciBarisPesananPenjualan(tx, pesananId, daftarBaris.map((l) => l.barisPesananId));
+    await kunciStokUrut(tx, daftarBaris.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId })));
     const [segar, daftarBarang] = await Promise.all([
       tx.barisPesananPenjualan.findMany({ where: { pesananId, id: { in: daftarBaris.map((l) => l.barisPesananId) } }, select: { id: true, jumlah: true, jumlahTerkirim: true, jumlahDifaktur: true } }),
       tx.barang.findMany({ where: { id: { in: daftarBaris.map((l) => l.barangId) } }, select: { id: true, hargaBeli: true } }),
@@ -370,6 +369,7 @@ export async function buatPengiriman(dataFormulir: FormData) {
       return { ...l, hargaPokok: adalahBarang ? (hargaPokokBarang.get(l.barangId) ?? NOL) : NOL, sudahDifaktur };
     });
 
+    const nomor = await nomorDokumenTerkunci(tx, tx.pengirimanPesanan, "SJ");
     const pengiriman = await tx.pengirimanPesanan.create({
       data: {
         nomor,
@@ -708,10 +708,9 @@ export async function buatRetur(dataFormulir: FormData) {
     const status = statusFaktur(D(faktur.total), D(faktur.uangMuka).plus(sudahDibayar), sudahDiretur.plus(total));
 
     const idBarang = barisRetur.map((l) => l.barangId);
-    const [daftarJenis, daftarBarangRetur] = await Promise.all([
-      jenisBarang(tx, idBarang),
-      tx.barang.findMany({ where: { id: { in: idBarang } }, select: { id: true, hargaBeli: true } }),
-    ]);
+    const daftarJenis = await jenisBarang(tx, idBarang);
+    await kunciStokUrut(tx, barisRetur.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId, buatKosong: true })));
+    const daftarBarangRetur = await tx.barang.findMany({ where: { id: { in: idBarang } }, select: { id: true, hargaBeli: true } });
     const hargaPokokBarang = new Map(daftarBarangRetur.map((b) => [b.id, D(b.hargaBeli)]));
     const nomor = await nomorDokumenTerkunci(tx, tx.returPenjualan, "RJ");
     const retur = await tx.returPenjualan.create({
@@ -738,7 +737,6 @@ export async function buatRetur(dataFormulir: FormData) {
       },
     });
 
-    await kunciStokUrut(tx, barisRetur.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId, buatKosong: true })));
     for (const l of barisRetur) {
       if (daftarJenis.get(l.barangId) === "BARANG") await tambahStok(tx, l.barangId, gudangId, l.jumlah);
     }

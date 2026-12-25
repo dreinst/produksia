@@ -727,6 +727,7 @@ export const MAKS_NOMOR_PELANGGAN_OTOMATIS = 999_999_999;
 export async function kodePelangganBerikutnya(tx: KlienDb, sekarang: Date = new Date()): Promise<string> {
   const awalan = `PLG-${tanggalIso(sekarang).slice(0, 4)}-`;
   const mulai = awalan.length + 1;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('nomor-dokumen:PLG'))`;
   const [baris] = await tx.$queryRaw<{ maks: number | null }[]>`
     SELECT MAX(CAST(substring("kode" FROM ${mulai}::int) AS INTEGER)) AS "maks"
     FROM "Pelanggan" WHERE "kode" LIKE ${`${awalan}%`} AND substring("kode" FROM ${mulai}::int) ~ '^[0-9]{1,9}$'`;

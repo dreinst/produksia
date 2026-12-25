@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHakAksi } from "@/lib/otentikasi";
-import { nomorDokumenBerikutnya } from "@/lib/penomoran";
+import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, type Desimal } from "@/lib/uang";
 import { bacaFotoDariFormulir } from "@/lib/foto";
@@ -118,9 +118,10 @@ export async function buatPeminjamanBarang(dataFormulir: FormData) {
       if (!barang) throw new Error("Barang tidak ditemukan");
       if (barang.jenis !== "BARANG") throw new Error(`${barang.kode} - ${barang.nama} adalah JASA, tidak punya stok`);
     }
-    const perusahaanId = await perusahaanDokumenPersediaan(tx, idBarang, dataFormulir);
+    const perusahaanId = await perusahaanDokumenPersediaan(tx, idBarang, dataFormulir, pengguna);
     await pastikanGudangMilik(tx, [gudangId], perusahaanId);
-    const nomor = await nomorDokumenBerikutnya(tx.peminjamanBarang, "PJ");
+    if (!perluPersetujuan) await kunciStokUrut(tx, daftarBaris.map((b) => ({ barangId: b.barangId, gudangId })));
+    const nomor = await nomorDokumenTerkunci(tx, tx.peminjamanBarang, "PJ");
     const dokumen = await tx.peminjamanBarang.create({
       data: {
         nomor,
@@ -140,7 +141,6 @@ export async function buatPeminjamanBarang(dataFormulir: FormData) {
     await simpanFotoBukti(tx, dokumen.id, "KELUAR", daftarFoto);
     if (!perluPersetujuan) {
       const label = await labelBarang(tx, idBarang);
-      await kunciStokUrut(tx, daftarBaris.map((b) => ({ barangId: b.barangId, gudangId })));
       for (const b of daftarBaris) await pastikanStokTersedia(tx, b.barangId, gudangId, b.jumlah, label.get(b.barangId) ?? b.barangId, dokumen.id);
     }
   });
@@ -275,13 +275,14 @@ export async function tautkanPenyesuaianPeminjaman(peminjamanId: string, dataFor
   if (!penyesuaianId) throw new Error("Penyesuaian Stok wajib dipilih");
   await pastikanPeminjamanTerakses(peminjamanId);
   await db.$transaction(async (tx) => {
+    await BERKAS.peminjaman.kunci(tx, peminjamanId);
     const dokumen = await tx.peminjamanBarang.findUnique({ where: { id: peminjamanId }, include: { baris: true } });
     if (!dokumen) throw new Error("Dokumen peminjaman tidak ditemukan");
     if (!dokumen.ditutupPada) throw new Error(`${dokumen.nomor} masih terbuka; tutup dulu dengan selisih`);
     if (dokumen.penyesuaianId) throw new Error(`${dokumen.nomor} sudah ditautkan ke Penyesuaian Stok`);
     if (!dokumen.baris.some((b) => sisaBaris(b) > 0)) throw new Error(`${dokumen.nomor} tidak punya selisih; semua barang sudah kembali`);
     const penyesuaianMentah = await tx.penyesuaianPersediaan.findUnique({ where: { id: penyesuaianId }, select: { nomor: true, statusPersetujuan: true, gudangId: true, perusahaanId: true, baris: { select: { barangId: true, jumlahSebelum: true, jumlahSesudah: true } } } });
-    const penyesuaian = await pastikanTerakses(penyesuaianMentah, "Penyesuaian Stok tidak ditemukan", pengguna);
+    const penyesuaian = await pastikanTerakses(penyesuaianMentah, "Penyesuaian Stok tidak ditemukan", pengguna, tx);
     if (penyesuaian.statusPersetujuan !== "DISETUJUI") throw new Error(`${penyesuaian.nomor} belum disetujui`);
     if (penyesuaian.gudangId !== dokumen.gudangId) throw new Error(`${penyesuaian.nomor} untuk gudang lain, bukan gudang dokumen ${dokumen.nomor}`);
     if (penyesuaian.perusahaanId !== dokumen.perusahaanId) throw new Error(`Penyesuaian ${penyesuaian.nomor} milik perusahaan lain`);

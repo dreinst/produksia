@@ -64,8 +64,8 @@ Harus selalu benar:
 
 Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
 Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`.
-Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8).
-Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8); `uji-serentak-nomor` mengirim bersamaan 27 jenis nomor di semua bagian dan melewati nomor 9999.
+Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran serentak-nomor; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji:
 - `uji-penjualan` hanya mencetak nilai yang diharapkan tanpa membandingkannya. Lulusnya skrip itu berarti alurnya tidak melempar galat, belum berarti angkanya benar.
@@ -107,16 +107,16 @@ Belum dijaga:
 Harus selalu benar:
 - Stok per gudang tidak pernah negatif.
 - Barang yang sedang dipinjam tidak bisa dijual atau dipinjam lagi.
-- Harga pokok memakai rata-rata bergerak, dan nilai persediaan di buku sama dengan stok dikali harga pokok.
+- Harga pokok memakai rata-rata bergerak, dan nilai persediaan di buku sama dengan stok dikali harga pokok, dengan selisih pembulatan harga pokok ke dua desimal.
+- Hasil beberapa transaksi stok yang bersamaan sama dengan mengerjakannya satu per satu.
 - Penyesuaian yang disetujui ditolak bila stoknya sudah berubah sejak diajukan.
 - Peminjaman dan laporan kerusakan tidak membuat jurnal.
 
-Kode: `src/lib/stok.ts` (`kurangiStok`, `tambahStok`, `kunciStokUrut`, `pastikanStokTersedia`, `perbaruiHargaRata`, `ubahNilaiStok`), `src/lib/aksi/persediaan.ts`, `src/lib/aksi/peminjaman.ts` (`buatPeminjamanBarang`), `src/lib/aksi/kerusakan.ts` (`buatLaporanKerusakan`).
+Kode: `src/lib/stok.ts` (`kurangiStok`, `tambahStok`, `kunciBarangUrut`, `kunciStokUrut`, `pastikanStokTersedia`, `perbaruiHargaRata`, `ubahNilaiStok`), `src/lib/aksi/persediaan.ts`, `src/lib/aksi/peminjaman.ts` (`buatPeminjamanBarang`), `src/lib/aksi/kerusakan.ts` (`buatLaporanKerusakan`).
 Penjaga database: `StokBarang_jumlah_tidak_negatif`, `BarisPeminjamanBarang_kembali_tidak_melebihi`, `BarisPeminjamanBarang_diajukan_kembali_tidak_melebihi`, `Barang_barang_wajib_milik_perusahaan`.
-Bukti: `uji-persediaan`, `uji-peminjaman`, `uji-peminjaman-sendiri`, `uji-kerusakan`, `uji-antrean-gudang`, dan `uji-kunci-persetujuan`.
-Jalankan: `for u in persediaan peminjaman peminjaman-sendiri kerusakan antrean-gudang kunci-persetujuan; do npx tsx skrip/uji-$u.ts || break; done`
+Bukti: `uji-persediaan`, `uji-peminjaman`, `uji-peminjaman-sendiri`, `uji-kerusakan`, `uji-antrean-gudang`, dan `uji-kunci-persetujuan`; `uji-serentak-stok` mengirim lima campuran transaksi stok bersamaan lalu membandingkan stok dan nilainya dengan buku besar.
+Jalankan: `for u in persediaan peminjaman peminjaman-sendiri kerusakan antrean-gudang kunci-persetujuan serentak-stok; do npx tsx skrip/uji-$u.ts || break; done`
 
-Belum diuji: nilai persediaan sesudah banyak penerimaan dan pengeluaran serentak di barang yang sama.
 
 ## 7. Penggajian dan pajak
 
@@ -195,7 +195,7 @@ Kode: `src/lib/aksi/otentikasi.ts` (`masuk`, `buatPemilikPertama`, `gantiKataSan
 Bukti: `uji-batas-masuk`, `uji-batas-atur-ulang`, `uji-lupa-kata-sandi`, dan `uji-lupa-kata-sandi-notifikasi`.
 Jalankan: `for u in batas-masuk batas-atur-ulang lupa-kata-sandi lupa-kata-sandi-notifikasi; do npx tsx skrip/uji-$u.ts || break; done`
 
-Belum diuji: `masuk` dan `buatPemilikPertama` lewat HTTP, dan tujuan sesudah login (Perlu diperiksa nomor 3 dan 4).
+Belum diuji: `masuk` dan `buatPemilikPertama` lewat HTTP, dan tujuan sesudah login (Perlu diperiksa nomor 2 dan 3).
 
 ## 12. Berkas dan cetak
 
@@ -231,16 +231,14 @@ Belum diuji: jatah 10 pertanyaan per menit dan 150 per hari disimpan di memori p
 
 ## Perlu diperiksa
 
-Nomor 1 sampai 5 berasal dari membaca kode dan belum diulang.
+Nomor 1 sampai 4 berasal dari membaca kode dan belum diulang.
 
 1. `buatFakturPembelian` mencari baris pesanan menurut barang, sehingga barang yang muncul di dua baris menumpuk di baris pertama.
-2. `nomorDokumenBerikutnya` di `src/lib/penomoran.ts` mengurutkan nomor sebagai teks empat digit. Sesudah 9999 dokumen per awalan per tahun, nomor berikutnya bentrok.
-3. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
-4. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
-5. Retur atas faktur yang sudah lunas membuat sisa faktur itu negatif, artinya kelebihan milik pelanggan atau pemasok. Aplikasi belum punya dokumen pengembaliannya, dan `periksaSinkron` tidak menganggapnya salah.
-6. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Env TZ server harus Asia/Jakarta; docker-compose.yml dan DEPLOY.md menyetelnya. Di proses UTC, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya.
-7. Nilai persediaan bisa bergeser dari buku besar saat beberapa operasi stok barang yang sama berjalan bersamaan, karena harga pokok rata-rata dibaca sebelum barisnya dikunci. Stok per gudang tetap benar. Sudah diulang di database lokal, belum diperbaiki.
-8. Nomor pesanan penjualan, pesanan pembelian, dan surat jalan belum memakai `nomorDokumenTerkunci`. Dua kiriman bersamaan bisa ditolak karena nomor bentrok; tidak ada nomor ganda.
+2. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
+3. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
+4. Retur atas faktur yang sudah lunas membuat sisa faktur itu negatif, artinya kelebihan milik pelanggan atau pemasok. Aplikasi belum punya dokumen pengembaliannya, dan `periksaSinkron` tidak menganggapnya salah.
+5. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Env TZ server harus Asia/Jakarta; docker-compose.yml dan DEPLOY.md menyetelnya. Di proses UTC, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya.
+6. Harga Beli barang yang diubah tangan saat stoknya masih ada mengubah nilai stok tanpa jurnal, sehingga nilai persediaan berbeda dari buku besar sampai dibuatkan penyesuaian.
 
 Dokumen lama yang bertentangan dengan kode:
 
