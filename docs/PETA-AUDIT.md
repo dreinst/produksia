@@ -1,6 +1,6 @@
 # Peta audit
 
-Titik mulai untuk memeriksa repo ini. Bagian 1 sampai 13 diurutkan menurut risiko: uang dan buku besar dulu, tampilan terakhir. Dibaca terhadap kode per 25 Des 2026, sesudah perbaikan pembayaran dan Leo data digabung. Nama berkas, fungsi, penjaga database, dan skrip uji di sini diperiksa `skrip/cek-peta-audit.mjs`; kebenaran kalimatnya tetap harus kamu cocokkan ke kode.
+Titik mulai untuk memeriksa repo ini. Bagian 1 sampai 14 diurutkan menurut risiko: uang dan buku besar dulu, tampilan terakhir. Dibaca terhadap kode per 25 Des 2026, sesudah perbaikan pembayaran dan Leo data digabung. Nama berkas, fungsi, penjaga database, dan skrip uji di sini diperiksa `skrip/cek-peta-audit.mjs`; kebenaran kalimatnya tetap harus kamu cocokkan ke kode.
 
 ## Cara memakai
 
@@ -231,6 +231,21 @@ Bukti: `uji-leo-ai` memakai layanan tiruan; `uji-leo-target` memeriksa panduan d
 Jalankan: `for u in leo-ai leo-target target-integrasi; do npx tsx skrip/uji-$u.ts || break; done`, lalu `npm run siapkan-leo` dan `npm run uji-leo` di database kosong yang namanya memuat leo_data.
 
 Belum diuji: jatah 10 pertanyaan per menit dan 150 per hari disimpan di memori proses, jadi kembali nol saat aplikasi dimulai ulang dan tidak dibagi bila prosesnya lebih dari satu.
+
+## 14. CRM
+
+Harus selalu benar:
+- Lead baru memakai tahap dan sumber milik perusahaannya, dan PIC-nya pengguna yang berhak membuka CRM.
+- Pipeline tiap perusahaan diawali tahap Berjalan dan selalu punya tahap Menang dan Kalah. Lead yang dipindah ke Kalah wajib beralasan.
+- Satu lead menjadi paling banyak satu pelanggan, juga saat tombolnya ditekan bersamaan.
+- Lead diarsipkan, tidak dihapus. Lead terarsip tidak bisa diubah, dikonversi, atau dibuatkan penawaran.
+- Penawaran dari lead memakai perusahaan lead itu.
+- CRM tidak menulis jurnal.
+
+Kode: `src/lib/aksi/crm.ts` (`buatLead`, `pindahTahapLead`, `konversiLeadKePelanggan`, `tautkanLeadKePelanggan`, `arsipkanLead`, `buatTindakLanjut`, `hapusTahapLead`), `src/lib/crm/pengaturan.ts` (`validasiRujukanLead`, `periksaInvarianTahap`, `kunciPengaturanCrm`), `src/lib/crm/konversi.ts` (`kunciLeadAktif`, `pastikanLeadUntukPenawaran`, `cariPelangganMirip`, `kodePelangganBerikutnya`), `src/lib/crm/isian.ts` (`bacaIsianLead`), `src/lib/crm/statistik.ts` (`statistikCrm`), `src/lib/crm/daftar.ts` (`whereLead`), `src/lib/pengingat.ts` (`periksaPengingatTindakLanjut`).
+Penjaga database: `Lead_nilaiEstimasi_tidak_negatif`, `TahapLead_urutan_positif`, `TahapLead_perusahaanId_nama_key`, `SumberLead_perusahaanId_nama_key`.
+Bukti: `uji-crm` memeriksa hak, isian, tahap, konversi, arsip, tindak lanjut, dan statistik; `uji-penawaran-lead` memeriksa penawaran dari lead; `uji-crm-halaman` memeriksa saringan dan tautan; `uji-serentak-nomor` mengonversi delapan lead sekaligus.
+Jalankan: `for u in crm crm-halaman penawaran-lead; do npx tsx skrip/uji-$u.ts || break; done`
 
 ## Perlu diperiksa
 

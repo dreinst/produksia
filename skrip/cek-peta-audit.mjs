@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const akar = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const berkasPeta = process.argv[2] ?? "docs/PETA-AUDIT.md";
-const BATAS_BARIS = 260;
+const BATAS_BARIS = 280;
 const TIDAK_DI_GIT = new Set(["src/prisma-klien/"]);
 const baca = (rel) => readFileSync(path.resolve(akar, rel), "utf8");
 const ada = (rel) => existsSync(path.resolve(akar, rel));
