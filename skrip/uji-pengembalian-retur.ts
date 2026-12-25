@@ -10,7 +10,7 @@ import { hitungArusKas } from "../src/lib/arusKas";
 import { labaRugiKas, labaRugiKasBulanan } from "../src/lib/basisKas";
 import { buatPerekam } from "../src/lib/cetak/mesin/kanvas";
 import { dataCetakPenjualan } from "../src/lib/dataCetakPenjualan";
-import { jalankanAlat } from "../src/lib/ai/leoData";
+import { jalankanAlat } from "../src/lib/ai/data/hakData";
 import { laporanHutang, laporanPiutang } from "../src/lib/laporanRekanan";
 import { buatPdfBuktiPengembalian, dataBuktiPengembalian } from "../src/lib/pdf/buktiPengembalian";
 import { SISI_RETUR, sisaPerRetur, sisaReturFaktur, type SisiRetur } from "../src/lib/pengembalianRetur";

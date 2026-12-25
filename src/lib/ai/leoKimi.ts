@@ -1,5 +1,11 @@
 import { memuatRahasia, menyentuhSandi, samarkan, tanpaPertanyaan } from "@/lib/ai/samarkan";
-import { bolehTanyaData, adaKonteksData, jawabBentuk, jawabData, jawabIsian, tampakData, type JawabanData, type SumberSesi } from "@/lib/ai/leoData";
+import { bolehTanyaData, type SumberSesi } from "@/lib/ai/data/hakData";
+import { adaKonteksData } from "@/lib/ai/data/konteksData";
+import { jawabBentuk } from "@/lib/ai/data/jawabBentuk";
+import { jawabData } from "@/lib/ai/data/jawabKimi";
+import { jawabIsian } from "@/lib/ai/data/jawabIsian";
+import { tampakData } from "@/lib/ai/data/kenaliPertanyaan";
+import type { JawabanData } from "@/lib/ai/data/isianData";
 import { SYARAT_LEO } from "@/lib/ai/syaratLeo";
 import { tanyaKimi, type GagalKimi } from "@/lib/ai/kimi";
 import { LABEL_PERAN, labelPeranPengguna, type PenggunaSesi } from "@/lib/hakAkses";

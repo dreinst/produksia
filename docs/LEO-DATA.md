@@ -1,6 +1,6 @@
 # Leo membaca data
 
-Aturan jawaban angka Leo untuk Superadmin dan Pemilik. Kodenya di `src/lib/ai/leoData.ts` (alur), `bentukData.ts` (daftar bentuk), `alatData.ts` (pembacaan basis data), dan `periodeData.ts` (waktu).
+Aturan jawaban angka Leo untuk Superadmin dan Pemilik. Kodenya di folder `src/lib/ai/data/` (alur: `kenaliPertanyaan`, `periodeTanya`, `namaData`, `susulan`, `jawabBentuk`, `jawabIsian`, `jawabKimi`; hak dan pembacaan di `hakData`), `src/lib/ai/bentukData.ts` (daftar bentuk), `alatData.ts` (pembacaan basis data), dan `periodeData.ts` (waktu).
 
 Leo hanya menulis angka bila seluruh kalimat cocok dengan satu bentuk terdaftar dan artinya satu. Kalimat dengan lebih dari satu arti mendapat tombol. Kalimat lain ditolak tanpa angka. Kimi hanya mengenali jenis pertanyaan di luar daftar dan tidak pernah menerima hasil bacaan.
 

@@ -262,7 +262,7 @@ Berkas yang dibahas:
 
 ## src/lib/ai/alatData.ts
 
-- Berkas: Alat baca data untuk Leo. Tiap alat bernama tetap, parameternya sudah divalidasi pemanggil, dan angkanya berasal dari fungsi yang sama dengan halaman laporannya. Semua dijalankan di dalam transaksi hanya baca (lihat leoData.ts). Kolom yang keluar ditulis satu per satu di sini. Catatan, keterangan, alamat, telepon, dan rekening tidak pernah dibaca, dan nama (klien, vendor, barang, proyek, akun) dilewatkan bersihNama.
+- Berkas: Alat baca data untuk Leo. Tiap alat bernama tetap, parameternya sudah divalidasi pemanggil, dan angkanya berasal dari fungsi yang sama dengan halaman laporannya. Semua dijalankan di dalam transaksi hanya baca (lihat `bacaSaja` di ai/data/hakData.ts). Kolom yang keluar ditulis satu per satu di sini. Catatan, keterangan, alamat, telepon, dan rekening tidak pernah dibaca, dan nama (klien, vendor, barang, proyek, akun) dilewatkan bersihNama.
 - `ParamAlat`: ada nama yang memuat kata carinya persis berurutan, jadi nama lain yang hanya sekata tidak ikut
 - `Fakta`: `satuan` "Rp" boleh dibandingkan antarperiode; selain itu hanya ditampilkan. `angka` null berarti belum bisa dihitung.
 - `IsiAlat > pendamping`: kunci fakta yang ikut disebut di kalimat kedua
@@ -273,7 +273,7 @@ Berkas yang dibahas:
 - `IsiAlat > sumber`: halaman sumber, bila bukan halaman bawaan alatnya
 - `SifatAlat > waktu`: "rentang" dari sampai, "titik" per tanggal, "kini" keadaan sekarang, "tahun" satu tahun
 - `SifatAlat > dasar`: dasar angkanya, ditulis bila namanya sendiri belum menyebut kas atau akrual
-- `bersihNama`: Nama dari basis data untuk ditampilkan ke penanya. Nama tidak pernah dikirim ke Kimi (lihat leoData.ts), jadi di sini cukup menutup nomor telepon atau rekening, email, dan alamat web. samarkan() tidak dipakai karena menutup seluruh nama seperti "Pin enamel" atau "Rigging 12000 x 6000".
+- `bersihNama`: Nama dari basis data untuk ditampilkan ke penanya. Nama tidak pernah dikirim ke Kimi (lihat ai/data/jawabKimi.ts), jadi di sini cukup menutup nomor telepon atau rekening, email, dan alamat web. samarkan() tidak dipakai karena menutup seluruh nama seperti "Pin enamel" atau "Rigging 12000 x 6000".
 - `cocokNama`: Tiap kata yang dicari harus menjadi kata, atau awal kata, di namanya. "opal" tidak cocok dengan "Kopal".
 - `SINONIM`: Kata sehari-hari untuk akun biaya yang namanya lain.
 - `akunDicari`: Satu akun atau lebih yang namanya dicari, misalnya "bensin" untuk BBM.

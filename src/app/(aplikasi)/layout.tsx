@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { kimiAktif } from "@/lib/ai/kimi";
-import { bolehTanyaData, PEMBUKA_DATA } from "@/lib/ai/leoData";
+import { bolehTanyaData, PEMBUKA_DATA } from "@/lib/ai/data/hakData";
 import { topikUntuk } from "@/lib/leo";
 import KerangkaAplikasi from "@/komponen/KerangkaAplikasi";
 import LabelTabelKartu from "@/komponen/ui/LabelTabelKartu";

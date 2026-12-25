@@ -3,7 +3,7 @@ import { topikUntuk } from "@/lib/leo";
 import { kimiAktif } from "@/lib/ai/kimi";
 import { pakaiJatah } from "@/lib/ai/batasLeo";
 import { jawabLeoAi } from "@/lib/ai/leoKimi";
-import { sesiPermintaan } from "@/lib/ai/leoData";
+import { sesiPermintaan } from "@/lib/ai/data/hakData";
 
 const TANPA_SIMPAN = { "Cache-Control": "private, no-store" };
 const galat = (status: number, pesan: string) => Response.json({ ok: false, galat: pesan }, { status, headers: TANPA_SIMPAN });

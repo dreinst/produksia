@@ -2,7 +2,7 @@ import "./jam-uji";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { db } from "../src/lib/db";
-import { jawabBentuk } from "../src/lib/ai/leoData";
+import { jawabBentuk } from "../src/lib/ai/data/jawabBentuk";
 import { daftarKeuanganProyek } from "../src/lib/keuanganProyek";
 import { penggunaUji } from "./ukur-leo-ai";
 

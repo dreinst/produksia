@@ -3,7 +3,7 @@ import "dotenv/config";
 import { spawnSync } from "node:child_process";
 import { db } from "@/lib/db";
 import { hariIniWib } from "@/lib/waktu";
-import { jawabBentuk } from "@/lib/ai/leoData";
+import { jawabBentuk } from "@/lib/ai/data/jawabBentuk";
 import { penggunaUji } from "./ukur-leo-ai";
 
 type R = [string, string];

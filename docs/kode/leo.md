@@ -7,6 +7,17 @@ Berkas yang dibahas:
 - `src/app/api/leo/route.ts`
 - `src/komponen/Leo.tsx`
 - `src/lib/ai/batasLeo.ts`
+- `src/lib/ai/data/hakData.ts`
+- `src/lib/ai/data/hasilAlat.ts`
+- `src/lib/ai/data/isianData.ts`
+- `src/lib/ai/data/jawabBentuk.ts`
+- `src/lib/ai/data/jawabIsian.ts`
+- `src/lib/ai/data/jawabKimi.ts`
+- `src/lib/ai/data/kenaliPertanyaan.ts`
+- `src/lib/ai/data/konteksData.ts`
+- `src/lib/ai/data/namaData.ts`
+- `src/lib/ai/data/periodeTanya.ts`
+- `src/lib/ai/data/susulan.ts`
 - `src/lib/ai/leoKimi.ts`
 - `src/lib/ai/syaratLeo.ts`
 - `src/lib/leo.ts`
@@ -14,7 +25,6 @@ Berkas yang dibahas:
 - `src/lib/leoObrolan.ts`
 - `src/lib/leoPilihan.ts`
 - `src/lib/leoUang.ts`
-- `src/lib/ai/leoData.ts`
 
 ## src/app/api/leo/route.ts
 
@@ -56,6 +66,164 @@ Berkas yang dibahas:
 
 - `MENIT`: Batas pertanyaan ke AI per pengguna. Dihitung di memori karena Produksia berjalan sebagai satu proses; hitungannya mulai dari nol sesudah rilis. Bila kelak berjalan di beberapa proses, pindahkan ke basis data seperti batasMasuk.ts.
 - `pakaiJatah`: Mencatat satu pertanyaan. `null` bila boleh, selain itu batas yang tercapai.
+
+## src/lib/ai/data/hakData.ts
+
+- `Perusahaan`: ---------- menjalankan alat ----------
+- `HakBaca`: Yang boleh dibaca penanya, dihitung ulang dari basis data.
+- `SumberSesi`: pembeda konteks lanjutan: satu sesi masuk
+- `jalankanAlat`: Satu alat, satu perusahaan, satu periode. Hak dan perusahaan selalu diperiksa di sini, bukan hanya di awal percakapan.
+- `bacaSaja`: Transaksi hanya baca: PostgreSQL sendiri yang menolak tulisan, dan kueri yang lama dihentikan.
+- `sesiPermintaan`: Sumber sesi sungguhan untuk rute; uji memakai penggantinya.
+
+## src/lib/ai/data/hasilAlat.ts
+
+- `sebut`: "faktur belum lunas 14 faktur" ditulis "14 faktur belum lunas"
+- `selisih > beda`: "naik" di sebelah angka rugi mudah disalahartikan sebagai ruginya yang naik
+- `selisih > persen`: persentase dari dasar nol atau minus menyesatkan, jadi hanya disebut bila dasarnya untung
+- `HasilAlat`: ukuran, dasar, tanggal, dan perusahaan, tanpa angkanya
+- `HasilAlat`: ada angka yang bisa ditampilkan
+- `kerjakan > perBulan`: per bulan: tautannya untuk seluruh rentang, bukan bulan terakhirnya saja
+- `kerjakan`: tahun berjalan hanya dipakai bila penanya memang tidak menyebut waktu, dan itu dikatakan
+- `kerjakan > terang`: Tiap angka menyebut dasarnya. Nama dan status yang menyaring ikut disebut bila labelnya belum memuatnya.
+- `kerjakan`: per bulan atau per perusahaan: sebut yang paling atas, lalu tabelnya
+- `kerjakan > barisnya`: tabel bulan urut waktu dan lengkap; bulan tanpa transaksi tetap tampak
+- `kerjakan > kosongnya`: perusahaan yang ditanyakan tetapi tidak punya transaksi ikut disebut, supaya "terkecil" tidak menyesatkan
+- `kerjakan > kena`: semua yang rugi (atau untung) disebut menurut urutan waktunya, tidak hanya yang paling besar
+- `kerjakan > banyaknya`: yang ditanya acara apa saja: banyaknya dulu, baru nilainya
+- `kerjakan`: satu nama yang dicari sudah terjawab oleh angkanya
+- `kerjakan > hitungan`: "berapa klien yang belum bayar" meminta banyaknya, jadi rupiahnya tidak ikut
+
+## src/lib/ai/data/isianData.ts
+
+- `Jalan`: Pembacaan alat yang terjadi, untuk uji.
+- `IsianData`: Tafsir lengkap di balik satu tombol. Diperiksa ulang oleh server saat ditekan dan tidak dibaca sebagai kalimat.
+- `JawabanData`: tafsir yang mungkin dimaksud, siap ditekan
+- `JawabanData`: pembacaan alat yang terjadi, untuk uji; tidak dikirim ke browser
+- `JENIS`: ---------- permintaan ke Kimi ----------
+- `Panggilan`: perusahaan yang disebut untuk dibandingkan
+- `Panggilan`: perusahaannya dijajarkan dengan "dan", tidak dibandingkan
+- `Panggilan`: hanya bulan atau perusahaan yang rugi, atau yang untung
+- `bacaIsian`: Isian tombol datang dari peramban, jadi satu nilai saja di luar daftarnya membuat semuanya ditolak.
+
+## src/lib/ai/data/jawabBentuk.ts
+
+- `SATU_AKUN`: Bentuk yang isinya hanya nama jenis biaya, jadi paling mudah tertukar dengan kalimat lain.
+- `jawabBentuk`: Menjawab kalimat yang ada di daftar bentuk, dan menolak yang tidak pernah boleh dijawab. Tidak memakai Kimi. null berarti kalimatnya di luar daftar.
+- `jawabBentuk > waktuItu`: "di bulan yang sama" menunjuk seperti "di bulan itu"; waktunya selalu diambil dari cakupan yang diingat
+- `jawabBentuk > lambang`: "omzet + SMARA": tanda hubung hilang saat kalimat dipecah menjadi kata, jadi hanya boleh berada di dalam nama ("Andi & Sari")
+- `jawabBentuk > bacaBertumpuk`: "piutang SMARA Wedding Organizer": nama tercatat yang memuat nama perusahaan sendiri. Nama terpanjang yang cocok menang.
+- `jawabBentuk > bacaBertumpuk > namaPenuh`: "laba SMARA" tetap perusahaannya walau ada acara "SMARA Night"; "piutang SMARA" bisa piutang ke klien bernama itu
+- `jawabBentuk > mentah`: Yang menunjuk ke pertanyaan sebelumnya dibaca dari kata aslinya, supaya kata tunjuk yang tidak dikenal polanya pun tetap terhitung
+- `jawabBentuk > golongkan`: Bacaan kalimatnya sendiri, dan apakah kalimat itu bergantung pada pertanyaan sebelumnya.
+- `jawabBentuk > teruskan`: Isi tombol susulan: ukuran, nama, perusahaan, dan waktu yang tidak ditulis diambil dari tiap cakupan yang diingat.
+- `jawabBentuk > teruskan`: "saldo kasnya?" sesudah "laba oktober": saldo akhir Oktober atau saldo sekarang
+- `jawabBentuk > ditolak`: Mengingat cakupan kalimat data yang tidak berujung angka. Yang cakupannya tidak jelas dilupakan, supaya tidak ada tombol yang menebak.
+- `jawabBentuk > sambungan`: "kalau oktober?" atau "labanya berapa" tanpa pertanyaan sebelumnya yang jelas: diminta lengkap, tidak ditebak
+- `jawabBentuk > susunCalon`: Bacaan menjadi panggilan: nama diperiksa ke data, waktu disesuaikan dengan arti bentuknya.
+- `jawabBentuk > susunCalon > lepas`: "piutang Halo Nusantara": kata sapaan yang menempel bisa bagian dari nama yang tercatat
+- `jawabBentuk > susunCalon`: "piutang Tapussa Jaya": menempel pada nama perusahaan, jadi mungkin satu nama utuh. "Jaya" saja tidak cukup untuk dianggap klien lain
+- `jawabBentuk > susunCalon`: "utang (yang harus dibayar) sampai akhir bulan ini": yang jatuh tempo mulai hari ini, ditambah yang sudah lewat
+- `jawabBentuk > susunCalon`: "expo kirana": halaman acara mencari potongan yang berurutan, jadi dipakai ejaan yang tercatat
+- `jawabBentuk > susunCalon > milik`: acara milik satu perusahaan: angkanya diambil dari pemiliknya, dan nama perusahaannya ditulis di jawaban
+- `jawabBentuk > diwarisi`: "utang berapa" sesudah "laba SMARA": bisa pertanyaan baru, bisa masih soal SMARA. Dua-duanya ditawarkan bila angkanya memang berbeda
+- `jawabBentuk > mirip`: susulan tidak pernah langsung menjadi angka, sepasti apa pun bacaannya
+- `jawabBentuk`: tafsir lain tidak punya angka, jadi yang tersisa hanya arti kalimatnya sendiri
+- `rentetan`: Nomor kata nama perusahaan, dikelompokkan per sebutan yang bersambung.
+- `PAJAK`: Laba menurut pajak tidak dihitung aplikasi. "tahun fiskal 2026" hanya sebutan tahun.
+
+## src/lib/ai/data/jawabIsian.ts
+
+- `Calon`: ---------- tafsir ----------
+- `isianDari`: Isian tombol: semua yang tadinya bawaan ditulis tegas, supaya artinya tidak berubah saat ditekan.
+- `cakupanDari`: Perusahaannya ditulis dengan id, supaya tidak ikut berganti saat penanya berpindah perusahaan.
+- `susunPilihan`: Paling banyak tiga tombol. Tiap tafsir dijalankan dulu, jadi yang ditawarkan pasti punya angka.
+- `jawabSiap`: yang diingat periode yang ditanya, sebelum dipecah per bulan atau ditambah pembandingnya
+- `bacaTercatat`: Catatan wajib tersimpan sebelum datanya dibaca; isinya hanya alat dan perusahaan, tanpa isi percakapan.
+- `jenisCari`: Jenis nama yang dicari satu panggilan.
+- `jawabIsian`: Tombol tafsir ditekan: isiannya diperiksa lalu dijalankan, tanpa Kimi dan tanpa membaca kalimat.
+- `tautanBila`: ---------- kalimat menjadi angka ----------
+- `halamanAlat`: Halaman alatnya, tanpa menjalankan alat itu, dan hanya bagi yang boleh membukanya.
+
+## src/lib/ai/data/jawabKimi.ts
+
+- `bacaPilihan`: Keluaran Kimi tidak dipercaya: yang di luar daftar ditolak.
+- `jawabData`: Kalimat di luar daftar bentuk: tidak pernah menjadi angka. null berarti ini bukan pertanyaan data, jadi dijawab lewat jalur panduan.
+- `jawabData`: soal sandi dan masuk akun tidak pernah dikirim
+
+## src/lib/ai/data/kenaliPertanyaan.ts
+
+- Berkas: Leo menjawab pertanyaan data, khusus Superadmin dan Pemilik. Angka langsung hanya keluar untuk kalimat yang terurai utuh menjadi salah satu bentuk di bentukData.ts; alat dan isiannya diambil dari bentuk itu, tanpa Kimi. Kalimat lain diserahkan ke Kimi hanya untuk dikenali jenisnya dan halaman mana yang tepat, lalu dijawab dengan tautan tanpa angka. Server memeriksa hak di tiap alat. Hasil alat tidak pernah dikirim ke Kimi, jadi perintah yang tertulis di nama barang atau klien tidak punya pembaca, dan tidak ada angka yang bisa dikarang model.
+- `BENDA`: ---------- mengenali pertanyaan data ----------
+- `UKURAN_AWAL`: "saldo bank", "piutang Kala Cemara": ukuran disebut lebih dulu tanpa kata tanya. Kimi yang memutuskan bila ternyata soal cara.
+- `SOAL_PANDUAN`: Nama halaman atau kejadian yang lebih mungkin menanyakan panduan.
+- `tampakData`: "perlu aku setujui ada berapa" menanyakan antreannya, bukan cara menyetujui
+- `tampakData`: "kalau bulan lalu?" dan "yang paling kecil?" melanjutkan pertanyaan data sebelumnya
+
+## src/lib/ai/data/konteksData.ts
+
+- `Cakupan`: ---------- konteks pertanyaan lanjutan ----------
+- `Cakupan`: Yang diingat hanya cakupan pertanyaan data terakhir (ukuran, perusahaan, nama, waktu), per sesi masuk, di memori server, juga bila pertanyaan itu ditolak atau dijawab dengan tombol. Gunanya hanya mengisi tombol untuk pertanyaan susulan. Teks percakapan tidak disimpan dan tidak dikirim. Hilang sendiri sesudah lima belas menit atau saat server dimulai ulang.
+- `Cakupan`: ukurannya tidak terbaca, jadi hanya perusahaan dan waktunya yang bisa diteruskan
+- `Konteks`: lebih dari satu bila pertanyaannya sendiri punya beberapa tafsir
+- `Konteks`: dasar kas atau akrual yang ditulis penanya
+- `konteksBasi`: Pernah ada pertanyaan data di percakapan ini, tetapi sudah lama atau cakupan yang terakhir tidak jelas.
+
+## src/lib/ai/data/namaData.ts
+
+- `ALAT_NAMA`: Alat yang dipakai untuk memeriksa hak membaca nama jenis itu.
+- `CARI_SENDIRI`: Alat yang mencari namanya sendiri dan mengaku bila tidak ada.
+- `sekata`: Potongan nama baru dipercaya sejak lima huruf: "jam" tidak berarti Jamuan, "kira" tidak berarti Kirana.
+- `bacaNama`: Mencari satu nama di semua jenis yang boleh dibaca penanya.
+- `KATA_UMUM`: Kata di nama perusahaan yang juga kata sehari-hari atau nama jenis usaha. Sendirian, kata ini tidak menunjuk perusahaan mana pun.
+- `sebutPerusahaan`: Kata di pertanyaan yang menyebut perusahaan sendiri, misalnya "SMARA" atau "d'pro".
+- `sebutPerusahaan > pendek`: "dpro" cukup empat huruf karena huruf depannya sendiri sudah khas; "saha" belum tentu Sahara
+- `kataNama`: Kata yang bisa membedakan satu nama; "biayanya" dan "terus" bukan nama siapa pun.
+- `polos`: Nama tanpa bentuk badan usahanya: "CV Tapussa Jaya" dan "tapussa jaya" sama.
+
+## src/lib/ai/data/periodeTanya.ts
+
+- `SEUMUR`: Alat proyek menghitung seumur proyeknya bila periodenya tidak disebut.
+- `Tolak`: periode yang mungkin dimaksud
+- `Tolak`: cara baca kalimat waktunya; satu isi bisa dua periode yang dibandingkan
+- `HasilPeriode`: periode sebelum dipecah per bulan atau diberi pembanding
+- `tidakYakin`: Tombolnya hanya cara baca kalimat itu sendiri. Periode umum yang tidak ditanya tidak ditawarkan.
+- `pilihPeriode`: Periode yang dipakai alat, dari yang paling lama, dibaca dari tulisan penanya. Bila tidak cocok dengan kemampuan alatnya, hasilnya penolakan beserta periode yang bisa: tidak ada periode pengganti yang dipakai diam-diam.
+- `pilihPeriode > mulaiNanti`: acara yang mulai bulan depan sudah tercatat; transaksi dan saldonya belum
+- `pilihPeriode > xs > sampai`: saldo awal tahun sama dengan saldo akhir hari sebelumnya
+- `pilihPeriode`: satu tabel hanya untuk satu periode
+- `gabungTotal`: Beberapa periode bersambung yang diminta totalnya menjadi satu rentang.
+- `gabungTotal`: "dan" di antara bulan yang dijumlahkan ikut terpakai
+- `waktuPas`: Banyaknya waktu di kalimat harus sama dengan yang dibutuhkan bentuknya; satu waktu yang tidak terpakai membatalkannya.
+- `waktuPas`: "utang september sampai desember" dan "laba per februari": keadaan punya satu tanggal, gerak punya awal dan akhir
+- `waktuPas`: "terbesar bulan ini bulan apa": satu bulan tidak punya bulan yang dibandingkan
+- `ujung`: Akhir yang ditulis penanya, walau belum tiba: "sampai akhir bulan ini" berakhir tanggal 31.
+- `tambahTahun`: Tanggal yang sama beberapa tahun kemudian; akhir bulan tetap akhir bulan.
+- `terdekat`: Jatuh tempo pada bulan tanpa tahun: tahun yang bulannya paling dekat dengan hari ini, ke depan atau ke belakang. Yang sama jauh dikembalikan dua-duanya.
+- `waktuUntuk`: Waktu menurut arti bentuknya. null bila waktu itu tidak bisa berarti satu hal saja.
+- `waktuUntuk > akhir`: "yang harus dibayar oktober" di bulan Desember: Oktober yang baru lewat, jadi seluruh bulannya
+
+## src/lib/ai/data/susulan.ts
+
+- `POTONG`: ---------- pertanyaan susulan ----------
+- `YANG_DITUNJUK`: Yang ditunjuk "itu": "acara itu" hanya sah bila pertanyaan sebelumnya memang soal satu acara.
+- `Rujukan`: kalimat tanpa kata tunjuknya
+- `Rujukan`: "acara itu" dan sejenisnya
+- `NYA_BIASA`: Berakhiran "nya" tetapi memang satu kata. Kata lain yang berakhiran "nya" selalu dianggap menunjuk ke pertanyaan sebelumnya.
+- `KATA_SEBAB`: Kata tanya sebab dan arah. Kalimatnya tetap ditolak, tetapi tanpa kata ini ukuran dan cakupannya bisa dibaca untuk susulannya.
+- `bacaRujukan`: Memisahkan kata tunjuk ("itu", "tadi", "yang sama") dan benda yang ditunjuknya dari kalimat.
+- `bacaRujukan`: "acaranya" sesudah "laba Kirana Expo" acara itu; sesudah "laba SMARA" acara-acara milik SMARA
+- `Susulan`: kalimat utuh sesudah yang diwarisi ditulis kembali
+- `TENTANG_BENDA`: Alat yang menjawab tentang benda atau dokumen, tidak tentang keuangan perusahaan.
+- `gantiSatuHal`: "kalau bulan lalu?", "kalau SMARA?", "per bulan?", "terkecil?": mengubah satu hal, selebihnya sama dengan pertanyaan sebelumnya.
+- `gantiSatuHal`: "bulan lalu" sesudah "laba oktober" bisa September atau November; yang ditawarkan menurut hari ini, dan tombolnya menulis bulannya
+- `gantiSatuHal`: sesudah "bulan yang rugi", "yang terbesar" bisa rugi terbesar, bisa laba terbesar
+- `wariskan`: "omzetnya?", "kalau biaya november?", "piutangnya berapa?": ukurannya baru, sedangkan perusahaan, nama, waktu, dasar, dan pembagiannya diambil dari pertanyaan sebelumnya. Kalimatnya disusun utuh lalu dicocokkan lagi ke daftar bentuk, jadi yang tidak punya bentuk ("saldo kas acara Kirana Expo") tidak bisa dijawab. null berarti warisannya tidak bisa dipakai utuh.
+- `wariskan > menyambung`: "yang jatuh tempo minggu ini?" sesudah utang
+- `wariskan`: keadaan satu tanggal atau rentang jatuh tempo tidak bisa menjadi periode laba, dan sebaliknya saldo tidak punya jatuh tempo
+- `wariskan`: "marginnya?" sesudah stok atau rancangan menunjuk bendanya, dan "utangnya?" sesudah daftar klien menunjuk kliennya
+- `wariskan`: utang dan piutang berpasangan: "terus piutangnya?" sesudah utang yang jatuh tempo minggu ini tetap yang jatuh tempo minggu ini
+- `waktuTertulis`: Waktu pertanyaan sebelumnya, seolah-olah ditulis lagi.
 
 ## src/lib/ai/leoKimi.ts
 
@@ -242,131 +410,3 @@ Berkas yang dibahas:
 - `arahUang`: "bayar klien" bisa berarti kita membayar klien, "klien bayar" tidak
 - `arahUang`: "vendor transfer" bisa berarti vendor yang mengirim uang, sedangkan "vendor sudah ditransfer" tidak
 - `arahBerlawanan`: true bila mengikuti topik itu akan mencatat uang ke arah atau pihak yang salah.
-
-## src/lib/ai/leoData.ts
-
-- Berkas: Leo menjawab pertanyaan data, khusus Superadmin dan Pemilik. Angka langsung hanya keluar untuk kalimat yang terurai utuh menjadi salah satu bentuk di bentukData.ts; alat dan isiannya diambil dari bentuk itu, tanpa Kimi. Kalimat lain diserahkan ke Kimi hanya untuk dikenali jenisnya dan halaman mana yang tepat, lalu dijawab dengan tautan tanpa angka. Server memeriksa hak di tiap alat. Hasil alat tidak pernah dikirim ke Kimi, jadi perintah yang tertulis di nama barang atau klien tidak punya pembaca, dan tidak ada angka yang bisa dikarang model.
-- `Jalan`: Pembacaan alat yang terjadi, untuk uji.
-- `IsianData`: Tafsir lengkap di balik satu tombol. Diperiksa ulang oleh server saat ditekan dan tidak dibaca sebagai kalimat.
-- `JawabanData`: tafsir yang mungkin dimaksud, siap ditekan
-- `JawabanData`: pembacaan alat yang terjadi, untuk uji; tidak dikirim ke browser
-- `BENDA`: ---------- mengenali pertanyaan data ----------
-- `UKURAN_AWAL`: "saldo bank", "piutang Kala Cemara": ukuran disebut lebih dulu tanpa kata tanya. Kimi yang memutuskan bila ternyata soal cara.
-- `SOAL_PANDUAN`: Nama halaman atau kejadian yang lebih mungkin menanyakan panduan.
-- `tampakData`: "perlu aku setujui ada berapa" menanyakan antreannya, bukan cara menyetujui
-- `tampakData`: "kalau bulan lalu?" dan "yang paling kecil?" melanjutkan pertanyaan data sebelumnya
-- `Cakupan`: ---------- konteks pertanyaan lanjutan ----------
-- `Cakupan`: Yang diingat hanya cakupan pertanyaan data terakhir (ukuran, perusahaan, nama, waktu), per sesi masuk, di memori server, juga bila pertanyaan itu ditolak atau dijawab dengan tombol. Gunanya hanya mengisi tombol untuk pertanyaan susulan. Teks percakapan tidak disimpan dan tidak dikirim. Hilang sendiri sesudah lima belas menit atau saat server dimulai ulang.
-- `Cakupan`: ukurannya tidak terbaca, jadi hanya perusahaan dan waktunya yang bisa diteruskan
-- `Konteks`: lebih dari satu bila pertanyaannya sendiri punya beberapa tafsir
-- `Konteks`: dasar kas atau akrual yang ditulis penanya
-- `konteksBasi`: Pernah ada pertanyaan data di percakapan ini, tetapi sudah lama atau cakupan yang terakhir tidak jelas.
-- `JENIS`: ---------- permintaan ke Kimi ----------
-- `Panggilan`: perusahaan yang disebut untuk dibandingkan
-- `Panggilan`: perusahaannya dijajarkan dengan "dan", tidak dibandingkan
-- `Panggilan`: hanya bulan atau perusahaan yang rugi, atau yang untung
-- `bacaIsian`: Isian tombol datang dari peramban, jadi satu nilai saja di luar daftarnya membuat semuanya ditolak.
-- `bacaPilihan`: Keluaran Kimi tidak dipercaya: yang di luar daftar ditolak.
-- `Perusahaan`: ---------- menjalankan alat ----------
-- `HakBaca`: Yang boleh dibaca penanya, dihitung ulang dari basis data.
-- `SumberSesi`: pembeda konteks lanjutan: satu sesi masuk
-- `jalankanAlat`: Satu alat, satu perusahaan, satu periode. Hak dan perusahaan selalu diperiksa di sini, bukan hanya di awal percakapan.
-- `bacaSaja`: Transaksi hanya baca: PostgreSQL sendiri yang menolak tulisan, dan kueri yang lama dihentikan.
-- `SEUMUR`: Alat proyek menghitung seumur proyeknya bila periodenya tidak disebut.
-- `Tolak`: periode yang mungkin dimaksud
-- `Tolak`: cara baca kalimat waktunya; satu isi bisa dua periode yang dibandingkan
-- `HasilPeriode`: periode sebelum dipecah per bulan atau diberi pembanding
-- `tidakYakin`: Tombolnya hanya cara baca kalimat itu sendiri. Periode umum yang tidak ditanya tidak ditawarkan.
-- `pilihPeriode`: Periode yang dipakai alat, dari yang paling lama, dibaca dari tulisan penanya. Bila tidak cocok dengan kemampuan alatnya, hasilnya penolakan beserta periode yang bisa: tidak ada periode pengganti yang dipakai diam-diam.
-- `pilihPeriode > mulaiNanti`: acara yang mulai bulan depan sudah tercatat; transaksi dan saldonya belum
-- `pilihPeriode > xs > sampai`: saldo awal tahun sama dengan saldo akhir hari sebelumnya
-- `pilihPeriode`: satu tabel hanya untuk satu periode
-- `gabungTotal`: Beberapa periode bersambung yang diminta totalnya menjadi satu rentang.
-- `gabungTotal`: "dan" di antara bulan yang dijumlahkan ikut terpakai
-- `sebut`: "faktur belum lunas 14 faktur" ditulis "14 faktur belum lunas"
-- `selisih > beda`: "naik" di sebelah angka rugi mudah disalahartikan sebagai ruginya yang naik
-- `selisih > persen`: persentase dari dasar nol atau minus menyesatkan, jadi hanya disebut bila dasarnya untung
-- `HasilAlat`: ukuran, dasar, tanggal, dan perusahaan, tanpa angkanya
-- `HasilAlat`: ada angka yang bisa ditampilkan
-- `kerjakan > perBulan`: per bulan: tautannya untuk seluruh rentang, bukan bulan terakhirnya saja
-- `kerjakan`: tahun berjalan hanya dipakai bila penanya memang tidak menyebut waktu, dan itu dikatakan
-- `kerjakan > terang`: Tiap angka menyebut dasarnya. Nama dan status yang menyaring ikut disebut bila labelnya belum memuatnya.
-- `kerjakan`: per bulan atau per perusahaan: sebut yang paling atas, lalu tabelnya
-- `kerjakan > barisnya`: tabel bulan urut waktu dan lengkap; bulan tanpa transaksi tetap tampak
-- `kerjakan > kosongnya`: perusahaan yang ditanyakan tetapi tidak punya transaksi ikut disebut, supaya "terkecil" tidak menyesatkan
-- `kerjakan > kena`: semua yang rugi (atau untung) disebut menurut urutan waktunya, tidak hanya yang paling besar
-- `kerjakan > banyaknya`: yang ditanya acara apa saja: banyaknya dulu, baru nilainya
-- `kerjakan`: satu nama yang dicari sudah terjawab oleh angkanya
-- `kerjakan > hitungan`: "berapa klien yang belum bayar" meminta banyaknya, jadi rupiahnya tidak ikut
-- `ALAT_NAMA`: Alat yang dipakai untuk memeriksa hak membaca nama jenis itu.
-- `CARI_SENDIRI`: Alat yang mencari namanya sendiri dan mengaku bila tidak ada.
-- `sekata`: Potongan nama baru dipercaya sejak lima huruf: "jam" tidak berarti Jamuan, "kira" tidak berarti Kirana.
-- `bacaNama`: Mencari satu nama di semua jenis yang boleh dibaca penanya.
-- `KATA_UMUM`: Kata di nama perusahaan yang juga kata sehari-hari atau nama jenis usaha. Sendirian, kata ini tidak menunjuk perusahaan mana pun.
-- `sebutPerusahaan`: Kata di pertanyaan yang menyebut perusahaan sendiri, misalnya "SMARA" atau "d'pro".
-- `sebutPerusahaan > pendek`: "dpro" cukup empat huruf karena huruf depannya sendiri sudah khas; "saha" belum tentu Sahara
-- `Calon`: ---------- tafsir ----------
-- `isianDari`: Isian tombol: semua yang tadinya bawaan ditulis tegas, supaya artinya tidak berubah saat ditekan.
-- `cakupanDari`: Perusahaannya ditulis dengan id, supaya tidak ikut berganti saat penanya berpindah perusahaan.
-- `susunPilihan`: Paling banyak tiga tombol. Tiap tafsir dijalankan dulu, jadi yang ditawarkan pasti punya angka.
-- `jawabSiap`: yang diingat periode yang ditanya, sebelum dipecah per bulan atau ditambah pembandingnya
-- `bacaTercatat`: Catatan wajib tersimpan sebelum datanya dibaca; isinya hanya alat dan perusahaan, tanpa isi percakapan.
-- `jenisCari`: Jenis nama yang dicari satu panggilan.
-- `jawabIsian`: Tombol tafsir ditekan: isiannya diperiksa lalu dijalankan, tanpa Kimi dan tanpa membaca kalimat.
-- `tautanBila`: ---------- kalimat menjadi angka ----------
-- `halamanAlat`: Halaman alatnya, tanpa menjalankan alat itu, dan hanya bagi yang boleh membukanya.
-- `waktuPas`: Banyaknya waktu di kalimat harus sama dengan yang dibutuhkan bentuknya; satu waktu yang tidak terpakai membatalkannya.
-- `waktuPas`: "utang september sampai desember" dan "laba per februari": keadaan punya satu tanggal, gerak punya awal dan akhir
-- `waktuPas`: "terbesar bulan ini bulan apa": satu bulan tidak punya bulan yang dibandingkan
-- `ujung`: Akhir yang ditulis penanya, walau belum tiba: "sampai akhir bulan ini" berakhir tanggal 31.
-- `tambahTahun`: Tanggal yang sama beberapa tahun kemudian; akhir bulan tetap akhir bulan.
-- `terdekat`: Jatuh tempo pada bulan tanpa tahun: tahun yang bulannya paling dekat dengan hari ini, ke depan atau ke belakang. Yang sama jauh dikembalikan dua-duanya.
-- `waktuUntuk`: Waktu menurut arti bentuknya. null bila waktu itu tidak bisa berarti satu hal saja.
-- `waktuUntuk > akhir`: "yang harus dibayar oktober" di bulan Desember: Oktober yang baru lewat, jadi seluruh bulannya
-- `POTONG`: ---------- pertanyaan susulan ----------
-- `YANG_DITUNJUK`: Yang ditunjuk "itu": "acara itu" hanya sah bila pertanyaan sebelumnya memang soal satu acara.
-- `Rujukan`: kalimat tanpa kata tunjuknya
-- `Rujukan`: "acara itu" dan sejenisnya
-- `NYA_BIASA`: Berakhiran "nya" tetapi memang satu kata. Kata lain yang berakhiran "nya" selalu dianggap menunjuk ke pertanyaan sebelumnya.
-- `KATA_SEBAB`: Kata tanya sebab dan arah. Kalimatnya tetap ditolak, tetapi tanpa kata ini ukuran dan cakupannya bisa dibaca untuk susulannya.
-- `bacaRujukan`: Memisahkan kata tunjuk ("itu", "tadi", "yang sama") dan benda yang ditunjuknya dari kalimat.
-- `bacaRujukan`: "acaranya" sesudah "laba Kirana Expo" acara itu; sesudah "laba SMARA" acara-acara milik SMARA
-- `Susulan`: kalimat utuh sesudah yang diwarisi ditulis kembali
-- `TENTANG_BENDA`: Alat yang menjawab tentang benda atau dokumen, tidak tentang keuangan perusahaan.
-- `gantiSatuHal`: "kalau bulan lalu?", "kalau SMARA?", "per bulan?", "terkecil?": mengubah satu hal, selebihnya sama dengan pertanyaan sebelumnya.
-- `gantiSatuHal`: "bulan lalu" sesudah "laba oktober" bisa September atau November; yang ditawarkan menurut hari ini, dan tombolnya menulis bulannya
-- `gantiSatuHal`: sesudah "bulan yang rugi", "yang terbesar" bisa rugi terbesar, bisa laba terbesar
-- `wariskan`: "omzetnya?", "kalau biaya november?", "piutangnya berapa?": ukurannya baru, sedangkan perusahaan, nama, waktu, dasar, dan pembagiannya diambil dari pertanyaan sebelumnya. Kalimatnya disusun utuh lalu dicocokkan lagi ke daftar bentuk, jadi yang tidak punya bentuk ("saldo kas acara Kirana Expo") tidak bisa dijawab. null berarti warisannya tidak bisa dipakai utuh.
-- `wariskan > menyambung`: "yang jatuh tempo minggu ini?" sesudah utang
-- `wariskan`: keadaan satu tanggal atau rentang jatuh tempo tidak bisa menjadi periode laba, dan sebaliknya saldo tidak punya jatuh tempo
-- `wariskan`: "marginnya?" sesudah stok atau rancangan menunjuk bendanya, dan "utangnya?" sesudah daftar klien menunjuk kliennya
-- `wariskan`: utang dan piutang berpasangan: "terus piutangnya?" sesudah utang yang jatuh tempo minggu ini tetap yang jatuh tempo minggu ini
-- `waktuTertulis`: Waktu pertanyaan sebelumnya, seolah-olah ditulis lagi.
-- `SATU_AKUN`: Bentuk yang isinya hanya nama jenis biaya, jadi paling mudah tertukar dengan kalimat lain.
-- `jawabBentuk`: Menjawab kalimat yang ada di daftar bentuk, dan menolak yang tidak pernah boleh dijawab. Tidak memakai Kimi. null berarti kalimatnya di luar daftar.
-- `jawabBentuk > waktuItu`: "di bulan yang sama" menunjuk seperti "di bulan itu"; waktunya selalu diambil dari cakupan yang diingat
-- `jawabBentuk > lambang`: "omzet + SMARA": tanda hubung hilang saat kalimat dipecah menjadi kata, jadi hanya boleh berada di dalam nama ("Andi & Sari")
-- `jawabBentuk > bacaBertumpuk`: "piutang SMARA Wedding Organizer": nama tercatat yang memuat nama perusahaan sendiri. Nama terpanjang yang cocok menang.
-- `jawabBentuk > bacaBertumpuk > namaPenuh`: "laba SMARA" tetap perusahaannya walau ada acara "SMARA Night"; "piutang SMARA" bisa piutang ke klien bernama itu
-- `jawabBentuk > mentah`: Yang menunjuk ke pertanyaan sebelumnya dibaca dari kata aslinya, supaya kata tunjuk yang tidak dikenal polanya pun tetap terhitung
-- `jawabBentuk > golongkan`: Bacaan kalimatnya sendiri, dan apakah kalimat itu bergantung pada pertanyaan sebelumnya.
-- `jawabBentuk > teruskan`: Isi tombol susulan: ukuran, nama, perusahaan, dan waktu yang tidak ditulis diambil dari tiap cakupan yang diingat.
-- `jawabBentuk > teruskan`: "saldo kasnya?" sesudah "laba oktober": saldo akhir Oktober atau saldo sekarang
-- `jawabBentuk > ditolak`: Mengingat cakupan kalimat data yang tidak berujung angka. Yang cakupannya tidak jelas dilupakan, supaya tidak ada tombol yang menebak.
-- `jawabBentuk > sambungan`: "kalau oktober?" atau "labanya berapa" tanpa pertanyaan sebelumnya yang jelas: diminta lengkap, tidak ditebak
-- `jawabBentuk > susunCalon`: Bacaan menjadi panggilan: nama diperiksa ke data, waktu disesuaikan dengan arti bentuknya.
-- `jawabBentuk > susunCalon > lepas`: "piutang Halo Nusantara": kata sapaan yang menempel bisa bagian dari nama yang tercatat
-- `jawabBentuk > susunCalon`: "piutang Tapussa Jaya": menempel pada nama perusahaan, jadi mungkin satu nama utuh. "Jaya" saja tidak cukup untuk dianggap klien lain
-- `jawabBentuk > susunCalon`: "utang (yang harus dibayar) sampai akhir bulan ini": yang jatuh tempo mulai hari ini, ditambah yang sudah lewat
-- `jawabBentuk > susunCalon`: "expo kirana": halaman acara mencari potongan yang berurutan, jadi dipakai ejaan yang tercatat
-- `jawabBentuk > susunCalon > milik`: acara milik satu perusahaan: angkanya diambil dari pemiliknya, dan nama perusahaannya ditulis di jawaban
-- `jawabBentuk > diwarisi`: "utang berapa" sesudah "laba SMARA": bisa pertanyaan baru, bisa masih soal SMARA. Dua-duanya ditawarkan bila angkanya memang berbeda
-- `jawabBentuk > mirip`: susulan tidak pernah langsung menjadi angka, sepasti apa pun bacaannya
-- `jawabBentuk`: tafsir lain tidak punya angka, jadi yang tersisa hanya arti kalimatnya sendiri
-- `kataNama`: Kata yang bisa membedakan satu nama; "biayanya" dan "terus" bukan nama siapa pun.
-- `polos`: Nama tanpa bentuk badan usahanya: "CV Tapussa Jaya" dan "tapussa jaya" sama.
-- `rentetan`: Nomor kata nama perusahaan, dikelompokkan per sebutan yang bersambung.
-- `PAJAK`: Laba menurut pajak tidak dihitung aplikasi. "tahun fiskal 2026" hanya sebutan tahun.
-- `jawabData`: Kalimat di luar daftar bentuk: tidak pernah menjadi angka. null berarti ini bukan pertanyaan data, jadi dijawab lewat jalur panduan.
-- `jawabData`: soal sandi dan masuk akun tidak pernah dikirim
-- `sesiPermintaan`: Sumber sesi sungguhan untuk rute; uji memakai penggantinya.
