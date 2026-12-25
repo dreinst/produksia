@@ -5,7 +5,7 @@ import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatReturFormulir } from "@/lib/aksi/penjualan";
 import PemilihBarisRetur from "@/komponen/penjualan/PemilihBarisRetur";
 import { saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
-import { sisaReturPerBaris } from "@/lib/dokumenPenjualan";
+import { sisaReturPerBaris } from "@/lib/penjualan/barisRetur";
 import { D } from "@/lib/uang";
 import DokumenBelumSah from "@/komponen/DokumenBelumSah";
 import { alasanBelumSah } from "@/lib/dokumenSah";

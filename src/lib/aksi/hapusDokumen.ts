@@ -19,7 +19,7 @@ import { catatAktivitas } from "@/lib/log";
 import { PESAN_DATA_TIDAK_ADA, pastikanTerakses } from "@/lib/perusahaan";
 import { SISI_RETUR, pastikanPengembalianTertutup } from "@/lib/pengembalianRetur";
 import { kunciBarisPesananPembelian, kunciFakturPembelian, kunciFakturPenjualan, kunciUangMukaPesanan } from "@/lib/kunciDokumen";
-import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/dokumenPenjualan";
+import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/penjualan/barisFaktur";
 
 type Tx = Prisma.TransactionClient;
 export type JenisDokumen =

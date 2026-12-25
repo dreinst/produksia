@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { PERUSAHAAN_UTAMA, daftarPerusahaan, lingkupPerusahaan, type RingkasPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
-import { SEKSI_BAWAAN, TEKS_PEMBUKA_BAWAAN, TEKS_PENUTUP_BAWAAN } from "@/lib/dokumenPenjualan";
+import { SEKSI_BAWAAN, TEKS_PEMBUKA_BAWAAN, TEKS_PENUTUP_BAWAAN } from "@/lib/penjualan/isianDokumen";
 import { JENIS_NOMOR_CETAK, LABEL_JENIS_NOMOR_CETAK, NOMOR_TERAKHIR_MAKS, isiPola, periodeReset, type JenisNomorCetak } from "@/lib/nomorCetak";
 import { hapusFormatNomorFormulir, simpanFormatNomorFormulir, simpanPengaturanDokumenPenjualanFormulir } from "@/lib/aksi/dokumenPenjualan";
 import FormulirAksi from "@/komponen/FormulirAksi";

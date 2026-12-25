@@ -9,7 +9,7 @@ import { bacaPeriode } from "../src/lib/laporan";
 import { KUNCI_AKUN_FEE } from "../src/lib/akuntansi";
 import { hitungHak } from "../src/lib/hakAkses";
 import { KODE_BARANG_LAIN } from "../src/lib/barangLainLain";
-import { KOLOM_SALIN_BARIS, KOLOM_SALIN_PENAWARAN_KE_PESANAN } from "../src/lib/dokumenPenjualan";
+import { KOLOM_SALIN_BARIS, KOLOM_SALIN_PENAWARAN_KE_PESANAN } from "../src/lib/penjualan/salinDokumen";
 import { periksaBrutoRencana, selesaikanRencana } from "../src/lib/rencanaTermin";
 import { pratinjauTerminKlien } from "../src/lib/hitungDokumenKlien";
 import { hashKataSandi } from "../src/lib/kataSandi";

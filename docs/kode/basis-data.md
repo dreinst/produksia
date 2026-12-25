@@ -425,7 +425,7 @@ Berkas yang dibahas:
 - `PenghitungNomor`: Penghitung atomik nomor cetak. Kunci gabungan (bukan cuid) karena dinaikkan lewat INSERT ... ON CONFLICT DO UPDATE ... RETURNING di dalam transaksi dokumen (src/lib/nomorCetak.ts).
 - `PenghitungNomor > periode`: "2026" (TAHUNAN), "2026-09" (BULANAN), "-" (TIDAK_PERNAH), dihitung dari tanggal dokumen di ZONA_WAKTU
 - `PenghitungNomor > nilai`: nomor terakhir yang sudah dibagikan
-- `PengaturanDokumenPenjualan`: Bawaan dokumen penjualan per perusahaan (isian awal formulir). Tidak ada baris = konstanta bawaan di src/lib/dokumenPenjualan.ts (daftar seksi HKA dan teks pembuka/penutup proposal D'Pro).
+- `PengaturanDokumenPenjualan`: Bawaan dokumen penjualan per perusahaan (isian awal formulir). Tidak ada baris = konstanta bawaan di src/lib/penjualan/isianDokumen.ts (daftar seksi HKA dan teks pembuka/penutup proposal D'Pro).
 - `PengaturanDokumenPenjualan > syaratPembayaran`: isian awal syarat pembayaran (≤ 3000)
 - `PengaturanDokumenPenjualan > daftarSeksi`: pilihan seksi baris (≤ 60 butir, tiap ≤ 60 karakter, unik tanpa beda huruf besar)
 - `PengaturanDokumenPenjualan > teksPembukaPenawaran`: isian awal paragraf pembuka/penutup penawaran (≤ 3000)

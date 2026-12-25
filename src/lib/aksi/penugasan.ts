@@ -6,7 +6,7 @@ import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
 import { hakDataInduk } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
 import { bacaUang } from "@/lib/uang";
-import { bacaTanggalIsian } from "@/lib/dokumenPenjualan";
+import { bacaTanggalIsian } from "@/lib/penjualan/isianDokumen";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { pastikanTerakses } from "@/lib/perusahaan";
 

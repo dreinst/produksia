@@ -18,33 +18,29 @@ import {
   LABEL_DOKUMEN_PENJUALAN,
   adaBarisBebas,
   bacaBarisDokumen,
-  bacaBarisTampilan,
   bacaBerlakuSampai,
-  bacaIsianTampilan,
   bacaKopSuratId,
   bacaModeDokumen,
   bacaNilaiAddOn,
-  bacaRingkasanDokumen,
   bacaTampilanEvent,
   bacaTanggalIsian,
   bacaTeks,
   bacaTeksDokumen,
   barisBerbarang,
-  barisNamaDiganti,
-  catatLogPenjualan,
   dataBarisDokumen,
   jenisDokumenPenjualanSah,
-  kunciBarisPesananPenjualan,
   pastikanKopSuratDokumen,
   periksaHakBarisBebas,
   periksaHargaNego,
   pastikanBarangBolehDijual,
   rapikanDaftarSeksi,
   rapikanTeks,
-  ringkasPerubahan,
   type BarisDokumen,
   type JenisDokumenPenjualan,
-} from "@/lib/dokumenPenjualan";
+} from "@/lib/penjualan/isianDokumen";
+import { bacaBarisTampilan, bacaIsianTampilan, barisNamaDiganti, catatLogPenjualan, ringkasPerubahan } from "@/lib/penjualan/salinDokumen";
+import { bacaRingkasanDokumen } from "@/lib/penjualan/nilaiDokumen";
+import { kunciBarisPesananPenjualan } from "@/lib/penjualan/barisFaktur";
 import { bacaRencanaTermin, brutoRencana, dataButirTermin, kunciButirTermin, pastikanBatalTagihanTermin, pastikanRencanaPesananBolehDiubah, periksaBrutoRencana, selesaikanRencana } from "@/lib/rencanaTermin";
 import { alokasiNomorCetak, bacaFormatNomor, bacaNomorCetakManual, setelNomorTerakhir, simpanNomorCetak, type JenisNomorCetak } from "@/lib/nomorCetak";
 import type { StatusKomersial } from "@/prisma-klien/enums";

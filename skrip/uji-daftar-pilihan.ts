@@ -4,7 +4,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { db } from "../src/lib/db";
 import { SUMBER_BAWAAN } from "../src/lib/crm";
-import { SEKSI_BAWAAN } from "../src/lib/dokumenPenjualan";
+import { SEKSI_BAWAAN } from "../src/lib/penjualan/isianDokumen";
 import FormulirAksi from "../src/komponen/FormulirAksi";
 import PesanSuksesHalaman from "../src/komponen/PesanSuksesHalaman";
 import HalamanDaftarPilihan from "../src/app/(aplikasi)/pengaturan/daftar-pilihan/page";

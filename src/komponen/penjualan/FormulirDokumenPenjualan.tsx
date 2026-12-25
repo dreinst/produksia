@@ -7,7 +7,7 @@ import { daftarProyekAktif } from "@/lib/proyek";
 import { KODE_BARANG_LAIN } from "@/lib/barangLainLain";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { saringMilikAtauBersama, type RingkasPerusahaan } from "@/lib/perusahaan";
-import { SEKSI_BAWAAN, TEKS_PEMBUKA_BAWAAN, TEKS_PENUTUP_BAWAAN } from "@/lib/dokumenPenjualan";
+import { SEKSI_BAWAAN, TEKS_PEMBUKA_BAWAAN, TEKS_PENUTUP_BAWAAN } from "@/lib/penjualan/isianDokumen";
 import { tanggalIso } from "@/lib/waktu";
 import { datarkanKategori, type KategoriDatar } from "@/lib/katalog";
 import type { KategoriBaris } from "@/lib/katalogBaris";

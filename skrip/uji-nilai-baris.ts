@@ -5,54 +5,38 @@ import { db } from "../src/lib/db";
 import { D, uang, type Desimal } from "../src/lib/uang";
 import { hitungPpn } from "../src/lib/pengaturanPerusahaan";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
-import * as nilaiBarisAsli from "../src/lib/nilaiBaris";
 import {
   KOLOM_SALIN_BARIS,
   KOLOM_SALIN_PENAWARAN_KE_PESANAN,
   KOLOM_TAMPILAN,
+  bacaBarisTampilan,
+  bacaIsianTampilan,
+  catatLogPenjualan,
+  ringkasPerubahan,
+  salinKolom,
+} from "../src/lib/penjualan/salinDokumen";
+import {
   KOLOM_TEKS_FAKTUR,
   KOLOM_TEKS_PENAWARAN,
   SEKSI_BAWAAN,
   TEKS_PEMBUKA_BAWAAN,
   bacaBarisDokumen,
-  bacaBarisFaktur,
-  bacaBarisRetur,
-  bacaBarisTampilan,
   bacaBerlakuSampai,
-  bacaDiskonFaktur,
-  bacaIsianTampilan,
   bacaJatuhTempo,
   bacaJenisNilai,
   bacaModeDokumen,
   bacaNilaiAddOn,
-  bacaRingkasanDokumen,
   bacaTampilanEvent,
   bacaTeksDokumen,
-  catatLogPenjualan,
-  diskonWarisan,
-  feeFaktur,
-  hitungDiskon,
-  hitungFee,
-  konteksProrata,
-  nilaiBaris,
-  nilaiRetur,
   pastikanHakBarisBebas,
   pastikanKopSuratDokumen,
   rapikanDaftarSeksi,
-  ringkasPerubahan,
-  ringkasanDokumen,
-  ringkasanFaktur,
-  salinKolom,
-  siapkanBarisFaktur,
-  siapkanBarisRetur,
-  sisaReturPerBaris,
-  subtotalBaris,
-  subtotalDokumen,
-  subtotalFaktur,
   uraiBarisDokumen,
-  type BarisPesananSumber,
-  type PesananSumber,
-} from "../src/lib/dokumenPenjualan";
+} from "../src/lib/penjualan/isianDokumen";
+import { bacaBarisFaktur, bacaDiskonFaktur, diskonWarisan, feeFaktur, konteksProrata, siapkanBarisFaktur, type BarisPesananSumber, type PesananSumber } from "../src/lib/penjualan/barisFaktur";
+import { bacaBarisRetur, nilaiRetur, siapkanBarisRetur, sisaReturPerBaris } from "../src/lib/penjualan/barisRetur";
+import { bacaRingkasanDokumen, hitungDiskon, hitungFee, ringkasanDokumen, ringkasanFaktur, subtotalDokumen, subtotalFaktur } from "../src/lib/penjualan/nilaiDokumen";
+import { nilaiBaris, subtotalBaris } from "../src/lib/nilaiBaris";
 import {
   bacaRencanaTermin,
   brutoButir,
@@ -107,8 +91,6 @@ function barisPesanan(id: string, barangId: string, jumlah: number, harga: numbe
 }
 
 async function main() {
-  console.log("=== 0. Ekspor ulang nilaiBaris (DESAIN §3.1) ===");
-  pastikan(nilaiBaris === nilaiBarisAsli.nilaiBaris && subtotalBaris === nilaiBarisAsli.subtotalBaris, "dokumenPenjualan mengekspor ulang nilaiBaris dan subtotalBaris dari nilaiBaris.ts (fungsi yang sama)");
 
   console.log("=== 1. Proposal D'Pro (D2 §9.2 kasus 3) ===");
   const proposal = [
@@ -540,11 +522,12 @@ async function main() {
   pastikan(imporDari("src/lib/hitungDokumenKlien.ts").length === 0 && imporDari("src/lib/teksBerbutir.ts").length === 0, "hitungDokumenKlien.ts dan teksBerbutir.ts tanpa impor apa pun (aman untuk klien)");
   const isiKlien = readFileSync("src/lib/hitungDokumenKlien.ts", "utf8");
   pastikan(!/prisma-klien\/client|@\/lib\/db/.test(isiKlien), "hitungDokumenKlien.ts tidak menyebut prisma-klien/client atau @/lib/db (kriteria P20)");
-  const imporAkuntansi = imporDari("src/lib/akuntansi.ts");
-  pastikan(!imporAkuntansi.some((s) => /dokumenPenjualan/.test(s)), "akuntansi.ts tidak mengimpor dokumenPenjualan.ts (L1)");
-  pastikan(!imporDari("src/lib/nilaiBaris.ts").some((s) => /dokumenPenjualan/.test(s)) && imporDari("src/lib/dokumenPenjualan.ts").includes("@/lib/nilaiBaris"), "dokumenPenjualan.ts mengekspor ulang dari nilaiBaris.ts, bukan sebaliknya");
+  const PUSTAKA_PENJUALAN = ["isianDokumen", "nilaiDokumen", "barisFaktur", "barisRetur", "salinDokumen"].map((n) => `penjualan/${n}`);
+  const imporPenjualan = (berkas: string) => imporDari(berkas).some((s) => PUSTAKA_PENJUALAN.some((n) => s.endsWith(n)));
+  pastikan(!imporPenjualan("src/lib/akuntansi.ts"), "akuntansi.ts tidak mengimpor pustaka src/lib/penjualan (L1)");
+  pastikan(!imporPenjualan("src/lib/nilaiBaris.ts") && imporDari("src/lib/penjualan/nilaiDokumen.ts").includes("@/lib/nilaiBaris"), "nilaiDokumen.ts memakai nilaiBaris.ts, bukan sebaliknya");
   const direktifServer = /^\s*["']use server["'];?\s*$/m;
-  pastikan(["dokumenPenjualan", "rencanaTermin", "barangLainLain", "teksBerbutir", "hitungDokumenKlien"].every((n) => !direktifServer.test(readFileSync(`src/lib/${n}.ts`, "utf8"))), "pustaka P20 tanpa direktif use server (tidak menjadi endpoint publik)");
+  pastikan([...PUSTAKA_PENJUALAN, "rencanaTermin", "barangLainLain", "teksBerbutir", "hitungDokumenKlien"].every((n) => !direktifServer.test(readFileSync(`src/lib/${n}.ts`, "utf8"))), "pustaka P20 tanpa direktif use server (tidak menjadi endpoint publik)");
   pastikan(KOLOM_TEKS_FAKTUR.length === 15, "daftar teks faktur: 14 teks surat + judul cetak");
 
   await bagianPerbaikanTinjauan(pelanggan!.id, kas!.id, hariIni);

@@ -21,6 +21,8 @@ Berkas yang dibahas:
 - `src/lib/aksi/pengembalianRetur.ts`
 - `src/lib/aksi/penjualan.ts`
 - `src/lib/pengembalianRetur.ts`
+- `src/lib/penjualan/barisFaktur.ts`
+- `src/lib/penjualan/barisRetur.ts`
 - `src/lib/rencanaTermin.ts`
 
 ## src/komponen/PemilihBarisSisa.tsx
@@ -219,6 +221,45 @@ Berkas yang dibahas:
 - `sisaPerRetur`: Kelebihan faktur dibagi mulai dari retur terbaru. Retur lama yang hanya mengurangi tagihan tidak ikut mendapat sisa.
 - `sisaReturFaktur`: Dibaca di dalam transaksi sesudah baris faktur dikunci, supaya dua kiriman serentak tidak memakai sisa yang sama.
 - `pastikanPengembalianTertutup`: Dipanggil sesudah pembayaran, uang muka, atau retur dihapus. Melempar galat bila uang yang sudah dikembalikan melebihi kelebihan yang tersisa.
+
+## src/lib/penjualan/barisFaktur.ts
+
+- `MasukanBarisFaktur`: ---------- Faktur: jalur per id baris dan jalur lama (D2 §3.5) ----------
+- `bacaBarisFaktur`: Isian `baris` faktur. Semua baris dengan barisPesananId = jalur ID (komposer baru); tidak satu pun = jalur lama (skrip uji dan seed, perilaku bacaBaris lama); campuran ditolak. Baris tanpa barang dan tanpa id dibuang.
+- `BarisPesananSumber`: Baris pesanan yang dibutuhkan pembantu faktur (urut sesuai tampilan: urutan, lalu id).
+- `BarisPesananSumber > jumlahTerkirim`: prioritas jalur lama bila data SJ tidak dikirim (tinjauan P25 T1); tanpa nilai dianggap 0
+- `PesananSumber > faktur`: faktur lain pesanan ini, semua status (draf juga sudah mengonsumsi baris)
+- `BarisFakturSiap`: Baris faktur siap disimpan; nilainya nilaiBaris(baris).
+- `siapkanBarisJalurId`: Jalur ID: tiap id harus baris pesanan ini; jumlah dijumlahkan per id lalu dibandingkan dengan sisa yang belum ditagih. Harga, frekuensi, dan teks diambil dari baris pesanan (nilai klien diabaikan), satu baris faktur per id, urut seperti pesanan.
+- `jalurLamaBolehUntuk`: Jalur lama hanya untuk pesanan STANDAR bergaya lama: frekuensi 1 dan tanpa baris bernama. Barang yang sama di beberapa baris tetap boleh (perilaku lama, tinjauan P23 S1): jumlahnya dibagi ke baris-baris itu.
+- `TerkirimBelumDifaktur`: Barang terkirim yang belum difaktur di satu baris pesanan (satu entri per baris SJ, urut tanggal SJ).
+- `kunciBarisPesananPenjualan`: Urutan kunci baris pesanan penjualan (tinjauan P25 R6, P27 R1): jalur yang memperbarui jumlahTerkirim, jumlahDifaktur, atau kolom baris pesanan mengunci baris pesanannya lebih dulu, urut id. Id tidak pernah berubah, jadi dua transaksi selalu mengunci dengan urutan yang sama walau `urutan` baris sedang ditukar (tinjauan perbaikan P27 R2). Kuncinya FOR NO KEY UPDATE, sama dengan UPDATE biasa, jadi tidak bentrok dengan FOR KEY SHARE dari sisipan baris SJ atau faktur yang menaut baris itu. Tanpa `ids`: semua baris pesanan (buatFaktur dan hapus faktur). Dengan `ids`: baris itu saja (surat jalan, hapus surat jalan, ubah tampilan pesanan).
+- `kunciBarisSuratJalanPesanan`: Kunci baris SJ (FOR UPDATE, urut id) sebelum sisa jumlahDifaktur-nya dibaca atau diubah (tinjauan P27 S1). Dipanggil sesudah kunci baris pesanan. `barangIds` membatasi ke barang tertentu; tanpa itu semua baris SJ pesanan.
+- `kunciBarisSuratJalan`: Kunci baris SJ tertentu (FOR UPDATE, urut id), misalnya baris yang tercatat di KonsumsiSuratJalan sebuah faktur.
+- `bacaTerkirimBelumDifaktur`: Baris SJ pesanan yang belum habis difaktur, urut tanggal SJ lalu id (urutan konsumsi transit di buatFaktur). Dipakai jalur lama untuk mendahulukan baris pesanan yang barangnya sudah dikirim (tinjauan P25 T1).
+- `siapkanBarisJalurLama`: Jalur lama (kompatibilitas): validasi sisa per barang seperti kode lama (jumlah sisa semua baris berbarang sama, pesan sama), harga dari kiriman, frekuensi 1, teks baris kosong. Jumlah tiap baris kiriman dibagi ke baris pesanan berbarang sama, sehingga barisPesananId terisi per potongan (tinjauan P23 S1). Kiriman yang secara kumulatif melebihi sisa barang itu ditolak dengan pesan yang sama (tinjauan P23 R1).
+  Urutan pembagian (tinjauan P25 T1): lebih dulu baris pesanan yang barangnya sudah dikirim tetapi belum difaktur, menurut `terkirim` (baris SJ urut tanggal, sama dengan urutan konsumsi transit kode lama), lalu sisanya urut `urutan` dan id. Dengan begitu konsumsi SJ per baris pesanan sama banyak dengan konsumsi per barang kode lama, dan HPP diakui di faktur yang sama. Tanpa `terkirim`, prioritasnya dihitung dari `jumlahTerkirim - jumlahDifaktur`.
+- `siapkanBarisJalurLama`:
+  1) barang yang sudah dikirim dan belum difaktur, urut tanggal SJ
+- `siapkanBarisJalurLama`:
+  2) sisanya urut urutan lalu id; jumlah ruang positif >= sisaKumulatif >= jumlah kiriman, jadi pembagian selalu habis
+- `siapkanBarisJalurLama`: satu baris faktur per baris pesanan, urut tampilan
+- `dataBarisFaktur`: Data Prisma baris faktur (nested create); nilaiTransit dihitung aksi saat konsumsi surat jalan.
+- `konteksProrata`: Konteks prorata diskon dan fee nominal pesanan (D2 §3.4). `menutup` = sesudah faktur ini setiap baris pesanan sudah ditagih penuh, sehingga faktur ini mengambil sisa pembulatan. `pesanan.baris.jumlahDifaktur` adalah nilai SEBELUM faktur ini (dibaca sebelum transaksi).
+- `bagianProrata`: Bagian nilai nominal pesanan untuk satu faktur: prorata subtotal, faktur penutup mengambil sisa, tidak melebihi sisa.
+- `feeFaktur`: Fee faktur dari pesanan (server, bukan formulir): PERSEN dari subtotal faktur setelah diskon, NOMINAL prorata.
+- `diskonWarisan`: Diskon warisan pesanan bila formulir faktur tidak mengirim diskon: PERSEN dari subtotal faktur, NOMINAL prorata. Bagian nominal dibatasi subtotal faktur ini, supaya faktur penutup yang mewarisi sisa diskon (karena faktur lain memakai diskon sendiri) tidak ditolak "melebihi subtotal faktur". Fee tidak dibatasi begitu.
+- `bacaDiskonFaktur`: Diskon faktur menurut prioritas isian (D2 §3.4): (a) jenisDiskon + nilaiDiskon, (b) isian lama `diskon` nominal (uji-diskon), (c) warisan pesanan. Diskon melebihi subtotal ditolak dengan pesan lama.
+
+## src/lib/penjualan/barisRetur.ts
+
+- `MasukanBarisRetur`: ---------- Retur: jalur per id baris faktur dan jalur lama (D2 §3.6) ----------
+- `bacaBarisRetur`: Isian `baris` retur; pesan kosong sama dengan aksi lama. Campuran berid dan tidak ditolak.
+- `sisaReturPerBaris`: Sisa yang bisa diretur per baris faktur: jumlah baris - retur yang menunjuk baris itu - bagian retur lama tanpa barisFakturId. Retur lama (data sebelum migrasi yang ambigu) dibagi ke baris berbarang sama urut id naik sampai habis.
+- `siapkanReturJalurId`: Jalur ID: id harus baris faktur ini, jumlah kumulatif per id dibatasi sisa, harga dan frekuensi dari baris itu.
+- `siapkanReturJalurLama`: Jalur lama: kiriman dijumlahkan per barang lebih dulu (tinjauan P23 R2), lalu dibatasi seperti kode lama (difaktur dikurangi semua retur barang itu, pesan sama). Jumlahnya dibagi ke baris faktur berbarang sama urut `urutan` lalu id menurut sisaReturPerBaris (tinjauan P23 S1); harga dan frekuensi dari baris faktur yang menerima potongan itu.
+- `returMenutup`: Benar bila sesudah retur ini setiap baris faktur sudah diretur penuh, sehingga retur ini mengambil sisa diskon dan fee faktur (pola bagianProrata).
+- `nilaiRetur`: Nilai retur (D2 §3.6): bruto dari nilaiBaris baris faktur yang dicocokkan; diskon dan fee faktur dibalik prorata terhadap subtotal faktur (= dpp + diskon - fee, sama dengan bruto lama bila tanpa fee); PPN dari dpp retur. Bila `sebelumnya` diberikan, diskon dan fee dibatasi sisa faktur sesudah retur sebelumnya, dan retur yang `menutup` mengambil seluruh sisanya, supaya Σ retur tidak melebihi diskon atau fee faktur karena pembulatan (tinjauan P23 R3).
 
 ## src/lib/rencanaTermin.ts
 

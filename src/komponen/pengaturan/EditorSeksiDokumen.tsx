@@ -1,4 +1,4 @@
-import { SEKSI_BAWAAN } from "@/lib/dokumenPenjualan";
+import { SEKSI_BAWAAN } from "@/lib/penjualan/isianDokumen";
 import { simpanPengaturanDokumenPenjualanFormulir } from "@/lib/aksi/dokumenPenjualan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 

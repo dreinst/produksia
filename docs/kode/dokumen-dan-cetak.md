@@ -71,7 +71,6 @@ Berkas yang dibahas:
 - `src/lib/cetak/terbilang.ts`
 - `src/lib/cetak/tipe.ts`
 - `src/lib/dataCetakPenjualan.ts`
-- `src/lib/dokumenPenjualan.ts`
 - `src/lib/foto.ts`
 - `src/lib/hitungDokumenKlien.ts`
 - `src/lib/lembarKerja.ts`
@@ -79,6 +78,9 @@ Berkas yang dibahas:
 - `src/lib/pdf/buktiPengembalian.ts`
 - `src/lib/pdf/dokumenPenjualan.ts`
 - `src/lib/pdf/laporanKeuanganProyek.ts`
+- `src/lib/penjualan/isianDokumen.ts`
+- `src/lib/penjualan/nilaiDokumen.ts`
+- `src/lib/penjualan/salinDokumen.ts`
 - `src/lib/penomoran.ts`
 - `src/lib/tipeBerkas.ts`
 - `src/lib/tujuanDokumen.ts`
@@ -1081,102 +1083,6 @@ Berkas yang dibahas:
 
   Tagihan termin dan progres termin kwitansi DP (tinjauan P31 R1): tanpa uang-muka.lihat DAN penerimaan.lihat, pembayaran disembunyikan seperti PanelTermin, yaitu terbayar 0, sisa = nilai butir, "Sudah dibayar (termin sebelumnya)" tidak dicetak, dan status butir hanya Ditagih atau Belum ditagih.
 
-## src/lib/dokumenPenjualan.ts
-
-- Pada `export { nilaiBaris, bobotBaris, subtotalBaris, type BarisNilai };`: Pustaka dokumen penjualan gaya HKA dan D'Pro (D2 §3). Pembantu murni dan berbasis transaksi untuk aksi penjualan (P21, P23, P25) dan halaman (P26 sampai P28). Berkas ini bukan "use server", jadi fungsinya tidak menjadi endpoint publik. Aturan impor L1: berkas ini boleh mengimpor akuntansi.ts, tetapi akuntansi.ts tidak boleh mengimpor berkas ini. Pratinjau di peramban memakai salinan angka biasa di hitungDokumenKlien.ts; server tetap sumber kebenaran.
-- Pada `export { nilaiBaris, bobotBaris, subtotalBaris, type BarisNilai };`: Satu fungsi nilai baris untuk semua titik hitung (D2 §3.2, DESAIN §3.1): letaknya di nilaiBaris.ts (aman untuk klien)
-- `JENIS_DOKUMEN_PENJUALAN`: ---------- Jenis dokumen dan label ----------
-- `LABEL_DOKUMEN_PENJUALAN`: Label log, sama dengan LABEL di src/lib/aksi/hapusDokumen.ts.
-- `TEKS_PEMBUKA_BAWAAN`: ---------- Isian awal teks (D2 §3.3) ----------
-- `SEKSI_BAWAAN`: Pilihan seksi bawaan bila PengaturanDokumenPenjualan.daftarSeksi kosong (padanan item_sections HKA).
-- `panjang`: Panjang teks dalam code point (emoji dihitung satu).
-- `rapikanDaftarSeksi`: Daftar seksi pengaturan dokumen (textarea satu per baris, aturan HKA): spasi dirapikan, dipotong 60 karakter, baris kosong dan duplikat tanpa beda huruf besar dibuang, paling banyak 60 butir.
-- `ATURAN_TEKS`: ---------- Validasi teks (D2 §3.1) ----------
-- `KOLOM_TEKS_SURAT`: Teks surat penawaran, pesanan, dan faktur (bisa diwarisi pesanan ke faktur).
-- `KOLOM_TEKS_FAKTUR`: Faktur: teks surat diwarisi pesanan bila kuncinya tidak ada di formulir; judul cetak tidak diwarisi (pesanan tidak punya).
-- `rapikanTeks`: Dipangkas, CRLF dan CR menjadi LF, kosong menjadi null.
-- `bacaTeks`: Satu isian teks dokumen menurut ATURAN_TEKS: batas panjang, dan pola email untuk kepadaEmail.
-- `bacaTeksDokumen`: Teks dokumen dari formulir. Kunci yang ADA di formulir menimpa warisan (string kosong = sengaja dikosongkan), kunci yang tidak ada memakai warisan (faktur dari pesanan, D2 §3.5). `bawaanSyarat` mengisi syaratPembayaran bila kuncinya tidak ada dan warisannya kosong. Tanpa warisan, kunci yang tidak ada bernilai null: server tidak menambah teks sendiri.
-- `bacaModeDokumen`: Mode dokumen; kosong = STANDAR.
-- `bacaTampilanEvent`: Tampilan event; kosong = bawaan pengaturan dokumen (RINCI bila belum diatur).
-- `bacaJenisNilai`: Jenis diskon (bawaan NOMINAL) atau management fee (bawaan PERSEN), mengikuti bawaan kolom skema.
-- `bacaAngka`: Angka uang opsional: kosong = 0, selain angka sah ditolak dengan nama bidang. Tanda negatif diperiksa pemanggil.
-- `bacaNilaiAddOn`: Add on penawaran (informasi di bawah grand total, tidak dijumlahkan): kosong = null, tidak boleh negatif.
-- `bacaTanggalIsian`: "YYYY-MM-DD" dibaca jam 12.00 (pola aksi lama, mis. prive); kosong = null; selain itu galat dengan pesan pemanggil.
-- `bacaBerlakuSampai`: Berlaku sampai (penawaran). Saat buat tidak boleh sebelum hari ini (per hari di ZONA_WAKTU).
-- `bacaJatuhTempo`: Jatuh tempo faktur (D2 §3.5): isian ada dan sah dipakai, tidak boleh sebelum tanggal faktur. Tanpa isian, termin pengaturan perusahaan seperti aksi lama (tanggalJatuhTempo).
-- `bacaKopSuratId`: Isian kopSuratId mentah (dipangkas); kosong = null (kop bawaan perusahaan).
-- `pastikanKopSuratDokumen`: Kop harus ada, belum dihapus, dan milik perusahaan dokumen (D2 §3.1). null dibiarkan (kop bawaan).
-- `MAKS_BARIS_DOKUMEN`: ---------- Baris penawaran dan pesanan (D2 §3.3) ----------
-- `BarisDokumen`: Satu baris hasil baca. barangId null = baris bebas (diselesaikan ke Barang JASA-LAIN di transaksi).
-- `uraiBarisDokumen`: Membaca larik baris penawaran atau pesanan (superset bacaBaris lama). Baris tanpa barang dan tanpa nama dibuang diam-diam, juga baris berjumlah 0 atau kurang. Mode STANDAR memaksa frekuensi 1 dan mengosongkan satuan frekuensi serta seksi tanpa galat. `{n}` di pesan = nomor baris pada kiriman (mulai 1); urutan = posisi di antara baris yang dipakai (0, 1, 2, ...).
-- `bacaBarisDokumen`: Isian `baris` (JSON larik) formulir penawaran atau pesanan, D2 §3.3.
-- `KatalogBarisBebas`: Katalog untuk pastikanHakBarisBebas: id Barang JASA-LAIN (bila sudah ada) dan nama asli barang katalog per id.
-- `pastikanHakBarisBebas`: Baris bebas tidak punya harga katalog, jadi harganya harga nego: wajib hak harga.nego (D2 §3.3). Baris yang barangId-nya Barang JASA-LAIN juga baris bebas, dan baris barang katalog yang namanya diganti (isian `nama` berbeda dari nama barang) juga butuh hak itu, supaya pengendalian nego tidak bisa dilewati (tinjauan P23 S2).
-- `pastikanHakBarisBebas`: barang yang tidak ada ditolak pemeriksaan kepemilikan barang sesudahnya
-- `periksaHakBarisBebas`: Membaca katalog (JASA-LAIN dan nama barang baris) lalu pastikanHakBarisBebas; tanpa kueri bila pengguna boleh nego.
-- `periksaHargaNego`: Aturan harga jual di penawaran dan pesanan (dipindah dari aksi/penjualan.ts supaya buat dan ubah memakai satu aturan): di bawah harga jual barang hanya pemegang hak "harga.nego"; di bawah harga minimum barang (bila diisi) hanya Pemilik atau Superadmin.
-- `pastikanBarangBolehDijual`: Barang titipan klien atau nonaktif tidak boleh masuk BARIS BARU dokumen penjualan, sama dengan saringan pemilih di formulir (muatOpsiDokumenPenjualan), supaya permintaan langsung yang melewati UI juga ditolak (tinjauan akhir no. 3). `barangLama`: barang yang sudah ada di dokumen yang sedang diubah; baris lama itu tetap boleh dipertahankan walau barangnya kemudian dinonaktifkan atau ditandai titipan.
-- `barisBerbarang`: Baris berbarang (bukan baris bebas) untuk periksaHargaNego dan pastikanBarangMilik.
-- `dataBarisDokumen`: Data Prisma baris penawaran atau pesanan (nested create); subtotal = nilaiBaris. barangId sudah diselesaikan.
-- `FEE_NOMINAL_MAKS`: ---------- Ringkasan nilai: diskon, fee, PPN, total (D2 §3.4) ----------
-- `ringkasanDokumen`: Penawaran dan pesanan: total = subtotal - diskon + fee, TANPA PPN (arti kolom total lama). Fee dihitung dari subtotal setelah diskon. PPN hanya tampilan dan nilai termin. Add on tidak ikut apa pun.
-- `bacaRingkasanDokumen`: Isian diskon dan fee formulir penawaran atau pesanan lalu ringkasan nilainya.
-- `subtotalDokumen`: Subtotal PENAWARAN dan PESANAN (D2 §3.4): subtotal = total + diskon - fee, karena total kedua dokumen itu tanpa PPN. Tidak ada kolom subtotal. JANGAN dipakai untuk faktur (total faktur memuat PPN); pakai subtotalFaktur. Tipe menolak objek yang punya `dpp` (kepala faktur).
-- `subtotalFaktur`: Subtotal FAKTUR (dan dasar prorata retur): subtotal = dpp + diskon - fee, karena dpp = subtotal - diskon + fee.
-- `ringkasanFaktur`: Faktur: dpp = subtotal - diskon + fee, PPN dari dpp, total = dpp + PPN.
-- `MasukanBarisFaktur`: ---------- Faktur: jalur per id baris dan jalur lama (D2 §3.5) ----------
-- `bacaBarisFaktur`: Isian `baris` faktur. Semua baris dengan barisPesananId = jalur ID (komposer baru); tidak satu pun = jalur lama (skrip uji dan seed, perilaku bacaBaris lama); campuran ditolak. Baris tanpa barang dan tanpa id dibuang.
-- `BarisPesananSumber`: Baris pesanan yang dibutuhkan pembantu faktur (urut sesuai tampilan: urutan, lalu id).
-- `BarisPesananSumber > jumlahTerkirim`: prioritas jalur lama bila data SJ tidak dikirim (tinjauan P25 T1); tanpa nilai dianggap 0
-- `PesananSumber > faktur`: faktur lain pesanan ini, semua status (draf juga sudah mengonsumsi baris)
-- `BarisFakturSiap`: Baris faktur siap disimpan; nilainya nilaiBaris(baris).
-- `siapkanBarisJalurId`: Jalur ID: tiap id harus baris pesanan ini; jumlah dijumlahkan per id lalu dibandingkan dengan sisa yang belum ditagih. Harga, frekuensi, dan teks diambil dari baris pesanan (nilai klien diabaikan), satu baris faktur per id, urut seperti pesanan.
-- `jalurLamaBolehUntuk`: Jalur lama hanya untuk pesanan STANDAR bergaya lama: frekuensi 1 dan tanpa baris bernama. Barang yang sama di beberapa baris tetap boleh (perilaku lama, tinjauan P23 S1): jumlahnya dibagi ke baris-baris itu.
-- `TerkirimBelumDifaktur`: Barang terkirim yang belum difaktur di satu baris pesanan (satu entri per baris SJ, urut tanggal SJ).
-- `kunciBarisPesananPenjualan`: Urutan kunci baris pesanan penjualan (tinjauan P25 R6, P27 R1): jalur yang memperbarui jumlahTerkirim, jumlahDifaktur, atau kolom baris pesanan mengunci baris pesanannya lebih dulu, urut id. Id tidak pernah berubah, jadi dua transaksi selalu mengunci dengan urutan yang sama walau `urutan` baris sedang ditukar (tinjauan perbaikan P27 R2). Kuncinya FOR NO KEY UPDATE, sama dengan UPDATE biasa, jadi tidak bentrok dengan FOR KEY SHARE dari sisipan baris SJ atau faktur yang menaut baris itu. Tanpa `ids`: semua baris pesanan (buatFaktur dan hapus faktur). Dengan `ids`: baris itu saja (surat jalan, hapus surat jalan, ubah tampilan pesanan).
-- `kunciBarisSuratJalanPesanan`: Kunci baris SJ (FOR UPDATE, urut id) sebelum sisa jumlahDifaktur-nya dibaca atau diubah (tinjauan P27 S1). Dipanggil sesudah kunci baris pesanan. `barangIds` membatasi ke barang tertentu; tanpa itu semua baris SJ pesanan.
-- `kunciBarisSuratJalan`: Kunci baris SJ tertentu (FOR UPDATE, urut id), misalnya baris yang tercatat di KonsumsiSuratJalan sebuah faktur.
-- `bacaTerkirimBelumDifaktur`: Baris SJ pesanan yang belum habis difaktur, urut tanggal SJ lalu id (urutan konsumsi transit di buatFaktur). Dipakai jalur lama untuk mendahulukan baris pesanan yang barangnya sudah dikirim (tinjauan P25 T1).
-- `siapkanBarisJalurLama`: Jalur lama (kompatibilitas): validasi sisa per barang seperti kode lama (jumlah sisa semua baris berbarang sama, pesan sama), harga dari kiriman, frekuensi 1, teks baris kosong. Jumlah tiap baris kiriman dibagi ke baris pesanan berbarang sama, sehingga barisPesananId terisi per potongan (tinjauan P23 S1). Kiriman yang secara kumulatif melebihi sisa barang itu ditolak dengan pesan yang sama (tinjauan P23 R1).
-
-  Urutan pembagian (tinjauan P25 T1): lebih dulu baris pesanan yang barangnya sudah dikirim tetapi belum difaktur, menurut `terkirim` (baris SJ urut tanggal, sama dengan urutan konsumsi transit kode lama), lalu sisanya urut `urutan` dan id. Dengan begitu konsumsi SJ per baris pesanan sama banyak dengan konsumsi per barang kode lama, dan HPP diakui di faktur yang sama. Tanpa `terkirim`, prioritasnya dihitung dari `jumlahTerkirim - jumlahDifaktur`.
-- `siapkanBarisJalurLama`:
-
-  1) barang yang sudah dikirim dan belum difaktur, urut tanggal SJ
-- `siapkanBarisJalurLama`:
-
-  2) sisanya urut urutan lalu id; jumlah ruang positif >= sisaKumulatif >= jumlah kiriman, jadi pembagian selalu habis
-- `siapkanBarisJalurLama`: satu baris faktur per baris pesanan, urut tampilan
-- `dataBarisFaktur`: Data Prisma baris faktur (nested create); nilaiTransit dihitung aksi saat konsumsi surat jalan.
-- `konteksProrata`: Konteks prorata diskon dan fee nominal pesanan (D2 §3.4). `menutup` = sesudah faktur ini setiap baris pesanan sudah ditagih penuh, sehingga faktur ini mengambil sisa pembulatan. `pesanan.baris.jumlahDifaktur` adalah nilai SEBELUM faktur ini (dibaca sebelum transaksi).
-- `bagianProrata`: Bagian nilai nominal pesanan untuk satu faktur: prorata subtotal, faktur penutup mengambil sisa, tidak melebihi sisa.
-- `feeFaktur`: Fee faktur dari pesanan (server, bukan formulir): PERSEN dari subtotal faktur setelah diskon, NOMINAL prorata.
-- `diskonWarisan`: Diskon warisan pesanan bila formulir faktur tidak mengirim diskon: PERSEN dari subtotal faktur, NOMINAL prorata. Bagian nominal dibatasi subtotal faktur ini, supaya faktur penutup yang mewarisi sisa diskon (karena faktur lain memakai diskon sendiri) tidak ditolak "melebihi subtotal faktur". Fee tidak dibatasi begitu.
-- `bacaDiskonFaktur`: Diskon faktur menurut prioritas isian (D2 §3.4): (a) jenisDiskon + nilaiDiskon, (b) isian lama `diskon` nominal (uji-diskon), (c) warisan pesanan. Diskon melebihi subtotal ditolak dengan pesan lama.
-- `MasukanBarisRetur`: ---------- Retur: jalur per id baris faktur dan jalur lama (D2 §3.6) ----------
-- `bacaBarisRetur`: Isian `baris` retur; pesan kosong sama dengan aksi lama. Campuran berid dan tidak ditolak.
-- `sisaReturPerBaris`: Sisa yang bisa diretur per baris faktur: jumlah baris - retur yang menunjuk baris itu - bagian retur lama tanpa barisFakturId. Retur lama (data sebelum migrasi yang ambigu) dibagi ke baris berbarang sama urut id naik sampai habis.
-- `siapkanReturJalurId`: Jalur ID: id harus baris faktur ini, jumlah kumulatif per id dibatasi sisa, harga dan frekuensi dari baris itu.
-- `siapkanReturJalurLama`: Jalur lama: kiriman dijumlahkan per barang lebih dulu (tinjauan P23 R2), lalu dibatasi seperti kode lama (difaktur dikurangi semua retur barang itu, pesan sama). Jumlahnya dibagi ke baris faktur berbarang sama urut `urutan` lalu id menurut sisaReturPerBaris (tinjauan P23 S1); harga dan frekuensi dari baris faktur yang menerima potongan itu.
-- `returMenutup`: Benar bila sesudah retur ini setiap baris faktur sudah diretur penuh, sehingga retur ini mengambil sisa diskon dan fee faktur (pola bagianProrata).
-- `nilaiRetur`: Nilai retur (D2 §3.6): bruto dari nilaiBaris baris faktur yang dicocokkan; diskon dan fee faktur dibalik prorata terhadap subtotal faktur (= dpp + diskon - fee, sama dengan bruto lama bila tanpa fee); PPN dari dpp retur. Bila `sebelumnya` diberikan, diskon dan fee dibatasi sisa faktur sesudah retur sebelumnya, dan retur yang `menutup` mengambil seluruh sisanya, supaya Σ retur tidak melebihi diskon atau fee faktur karena pembulatan (tinjauan P23 R3).
-- `KOLOM_SALIN_PENAWARAN_KE_PESANAN`: ---------- Konversi dan pewarisan kolom (D2 §3.9) ----------
-- `KOLOM_SALIN_PENAWARAN_KE_PESANAN`: Kolom kepala penawaran yang disalin ke pesanan saat konversi (selain nomor, tanggal, status, dan persetujuan).
-- `KOLOM_SALIN_BARIS`: Kolom baris penawaran yang disalin ke baris pesanan.
-- `KOLOM_WARISAN_FAKTUR`: Kolom kepala pesanan yang diwarisi faktur di server (tidak dari formulir); teks surat lewat bacaTeksDokumen.
-- `salinKolom`: Mengambil kolom tertentu dari objek sumber (konversi dan warisan).
-- `TAMPILAN_SURAT`: ---------- Ubah tampilan setelah simpan (D2 §3.11) ----------
-- `KOLOM_TAMPILAN`: Daftar putih ubahTampilanDokumen. Kunci di luar daftar diabaikan diam-diam, jadi total atau diskon tidak pernah tertulis.
-- `KOLOM_TAMPILAN_BARIS`: Kolom teks baris yang boleh diubah lewat ubahTampilanDokumen (penawaran, pesanan, faktur).
-- `bacaIsianTampilan`: Isian ubahTampilanDokumen yang ada di formulir, hanya dari daftar putih jenis itu. Teks divalidasi ATURAN_TEKS, tampilanEvent dan nilaiAddOn dibaca seperti saat buat, tanggal dibaca tanpa syarat hari ini. nomorCetak dan kopSuratId dikembalikan apa adanya (dipangkas) untuk diperiksa pemanggil (bacaNomorCetakManual, pastikanKopSuratDokumen).
-- `bacaIsianTampilan`: jatuh tempo faktur dan tampilan event tidak bisa dikosongkan: isian kosong diabaikan (kolom tidak ikut diubah)
-- `barisNamaDiganti`: Baris tampilan yang namanya benar-benar berubah dibanding tersimpan (spasi dirapikan), dalam bentuk masukan periksaHakBarisBebas: { barangId, nama baru }. Nama kosong berarti kembali ke nama katalog (tinjauan P25 S1).
-- `bacaBarisTampilan`: Isian `baris` ubahTampilanDokumen (JSON [{ id, nama, ... }]); hanya kolom teks dan urutan yang kuncinya ada.
-- `PANJANG_META_LOG`: Batas panjang nilai teks di meta log perubahan.
-- `ringkasPerubahan`: Meta log UBAH_TAMPILAN: { kolom, dari, ke } untuk kolom yang dikirim; teks dipotong 200 karakter.
-- `catatLogPenjualan`: Log aktivitas modul penjualan (D2 §6). Panggil dengan tx yang sama dengan perubahan datanya.
-
 ## src/lib/foto.ts
 
 - `tipeGambar`: Jenis berkas dibaca dari magic bytes, bukan dari file.type yang bisa dipalsukan klien.
@@ -1334,6 +1240,71 @@ Bukti Pengembalian Uang satu halaman untuk dua sisi. Pihak yang menyerahkan dan 
 - `simpanLaporanKeuanganProyek`: Simpan laporan sebagai lampiran `laporan-keuangan-proyek` proyek itu (D5 §6.2 baris simpanLaporanKeuanganKeBerkas): hak lihat diperiksa di sini, hak unggah dan pembatasan folder diperiksa simpanBerkas (anggaran-proyek.ubah atau berkas.buat). Berkas bertag DOKUMEN; perusahaan, proyek, dan folder KEUANGAN diturunkan dari registri. Log UNGGAH (simpanBerkas) dan CETAK (meta disimpanKeBerkas, berkasId) ditulis dalam satu transaksi. Galat yang aman ditampilkan dilempar sebagai Error biasa.
 - `simpanLaporanKeuanganProyek`: `opsiUji.perekam` hanya untuk uji: merekam teks PDF yang disimpan.
 - `simpanLaporanKeuanganProyek`: GalatIsiTerlaluTinggi berpesan aman; galat lain hanya dicatat
+
+## src/lib/penjualan/isianDokumen.ts
+
+- Berkas di src/lib/penjualan: pustaka dokumen penjualan gaya HKA dan D'Pro (D2 §3). Pembantu murni dan berbasis transaksi untuk aksi penjualan (P21, P23, P25) dan halaman (P26 sampai P28). Tidak satu pun ber-"use server", jadi fungsinya tidak menjadi endpoint publik. Aturan impor L1: berkas di folder itu boleh mengimpor akuntansi.ts, tetapi akuntansi.ts tidak boleh mengimpornya. Pratinjau di peramban memakai salinan angka biasa di hitungDokumenKlien.ts; server tetap sumber kebenaran.
+- `JENIS_DOKUMEN_PENJUALAN`: ---------- Jenis dokumen dan label ----------
+- `LABEL_DOKUMEN_PENJUALAN`: Label log, sama dengan LABEL di src/lib/aksi/hapusDokumen.ts.
+- `TEKS_PEMBUKA_BAWAAN`: ---------- Isian awal teks (D2 §3.3) ----------
+- `SEKSI_BAWAAN`: Pilihan seksi bawaan bila PengaturanDokumenPenjualan.daftarSeksi kosong (padanan item_sections HKA).
+- `panjang`: Panjang teks dalam code point (emoji dihitung satu).
+- `rapikanDaftarSeksi`: Daftar seksi pengaturan dokumen (textarea satu per baris, aturan HKA): spasi dirapikan, dipotong 60 karakter, baris kosong dan duplikat tanpa beda huruf besar dibuang, paling banyak 60 butir.
+- `ATURAN_TEKS`: ---------- Validasi teks (D2 §3.1) ----------
+- `KOLOM_TEKS_SURAT`: Teks surat penawaran, pesanan, dan faktur (bisa diwarisi pesanan ke faktur).
+- `KOLOM_TEKS_FAKTUR`: Faktur: teks surat diwarisi pesanan bila kuncinya tidak ada di formulir; judul cetak tidak diwarisi (pesanan tidak punya).
+- `rapikanTeks`: Dipangkas, CRLF dan CR menjadi LF, kosong menjadi null.
+- `bacaTeks`: Satu isian teks dokumen menurut ATURAN_TEKS: batas panjang, dan pola email untuk kepadaEmail.
+- `bacaTeksDokumen`: Teks dokumen dari formulir. Kunci yang ADA di formulir menimpa warisan (string kosong = sengaja dikosongkan), kunci yang tidak ada memakai warisan (faktur dari pesanan, D2 §3.5). `bawaanSyarat` mengisi syaratPembayaran bila kuncinya tidak ada dan warisannya kosong. Tanpa warisan, kunci yang tidak ada bernilai null: server tidak menambah teks sendiri.
+- `bacaModeDokumen`: Mode dokumen; kosong = STANDAR.
+- `bacaTampilanEvent`: Tampilan event; kosong = bawaan pengaturan dokumen (RINCI bila belum diatur).
+- `bacaJenisNilai`: Jenis diskon (bawaan NOMINAL) atau management fee (bawaan PERSEN), mengikuti bawaan kolom skema.
+- `bacaAngka`: Angka uang opsional: kosong = 0, selain angka sah ditolak dengan nama bidang. Tanda negatif diperiksa pemanggil.
+- `bacaNilaiAddOn`: Add on penawaran (informasi di bawah grand total, tidak dijumlahkan): kosong = null, tidak boleh negatif.
+- `bacaTanggalIsian`: "YYYY-MM-DD" dibaca jam 12.00 (pola aksi lama, mis. prive); kosong = null; selain itu galat dengan pesan pemanggil.
+- `bacaBerlakuSampai`: Berlaku sampai (penawaran). Saat buat tidak boleh sebelum hari ini (per hari di ZONA_WAKTU).
+- `bacaJatuhTempo`: Jatuh tempo faktur (D2 §3.5): isian ada dan sah dipakai, tidak boleh sebelum tanggal faktur. Tanpa isian, termin pengaturan perusahaan seperti aksi lama (tanggalJatuhTempo).
+- `bacaKopSuratId`: Isian kopSuratId mentah (dipangkas); kosong = null (kop bawaan perusahaan).
+- `pastikanKopSuratDokumen`: Kop harus ada, belum dihapus, dan milik perusahaan dokumen (D2 §3.1). null dibiarkan (kop bawaan).
+- `MAKS_BARIS_DOKUMEN`: ---------- Baris penawaran dan pesanan (D2 §3.3) ----------
+- `BarisDokumen`: Satu baris hasil baca. barangId null = baris bebas (diselesaikan ke Barang JASA-LAIN di transaksi).
+- `uraiBarisDokumen`: Membaca larik baris penawaran atau pesanan (superset bacaBaris lama). Baris tanpa barang dan tanpa nama dibuang diam-diam, juga baris berjumlah 0 atau kurang. Mode STANDAR memaksa frekuensi 1 dan mengosongkan satuan frekuensi serta seksi tanpa galat. `{n}` di pesan = nomor baris pada kiriman (mulai 1); urutan = posisi di antara baris yang dipakai (0, 1, 2, ...).
+- `bacaBarisDokumen`: Isian `baris` (JSON larik) formulir penawaran atau pesanan, D2 §3.3.
+- `KatalogBarisBebas`: Katalog untuk pastikanHakBarisBebas: id Barang JASA-LAIN (bila sudah ada) dan nama asli barang katalog per id.
+- `pastikanHakBarisBebas`: Baris bebas tidak punya harga katalog, jadi harganya harga nego: wajib hak harga.nego (D2 §3.3). Baris yang barangId-nya Barang JASA-LAIN juga baris bebas, dan baris barang katalog yang namanya diganti (isian `nama` berbeda dari nama barang) juga butuh hak itu, supaya pengendalian nego tidak bisa dilewati (tinjauan P23 S2).
+- `pastikanHakBarisBebas`: barang yang tidak ada ditolak pemeriksaan kepemilikan barang sesudahnya
+- `periksaHakBarisBebas`: Membaca katalog (JASA-LAIN dan nama barang baris) lalu pastikanHakBarisBebas; tanpa kueri bila pengguna boleh nego.
+- `periksaHargaNego`: Aturan harga jual di penawaran dan pesanan (dipindah dari aksi/penjualan.ts supaya buat dan ubah memakai satu aturan): di bawah harga jual barang hanya pemegang hak "harga.nego"; di bawah harga minimum barang (bila diisi) hanya Pemilik atau Superadmin.
+- `pastikanBarangBolehDijual`: Barang titipan klien atau nonaktif tidak boleh masuk BARIS BARU dokumen penjualan, sama dengan saringan pemilih di formulir (muatOpsiDokumenPenjualan), supaya permintaan langsung yang melewati UI juga ditolak (tinjauan akhir no. 3). `barangLama`: barang yang sudah ada di dokumen yang sedang diubah; baris lama itu tetap boleh dipertahankan walau barangnya kemudian dinonaktifkan atau ditandai titipan.
+- `barisBerbarang`: Baris berbarang (bukan baris bebas) untuk periksaHargaNego dan pastikanBarangMilik.
+- `dataBarisDokumen`: Data Prisma baris penawaran atau pesanan (nested create); subtotal = nilaiBaris. barangId sudah diselesaikan.
+
+## src/lib/penjualan/nilaiDokumen.ts
+
+- `FEE_NOMINAL_MAKS`: ---------- Ringkasan nilai: diskon, fee, PPN, total (D2 §3.4) ----------
+- `ringkasanDokumen`: Penawaran dan pesanan: total = subtotal - diskon + fee, TANPA PPN (arti kolom total lama). Fee dihitung dari subtotal setelah diskon. PPN hanya tampilan dan nilai termin. Add on tidak ikut apa pun.
+- `bacaRingkasanDokumen`: Isian diskon dan fee formulir penawaran atau pesanan lalu ringkasan nilainya.
+- `subtotalDokumen`: Subtotal PENAWARAN dan PESANAN (D2 §3.4): subtotal = total + diskon - fee, karena total kedua dokumen itu tanpa PPN. Tidak ada kolom subtotal. JANGAN dipakai untuk faktur (total faktur memuat PPN); pakai subtotalFaktur. Tipe menolak objek yang punya `dpp` (kepala faktur).
+- `subtotalFaktur`: Subtotal FAKTUR (dan dasar prorata retur): subtotal = dpp + diskon - fee, karena dpp = subtotal - diskon + fee.
+- `ringkasanFaktur`: Faktur: dpp = subtotal - diskon + fee, PPN dari dpp, total = dpp + PPN.
+
+## src/lib/penjualan/salinDokumen.ts
+
+- `KOLOM_SALIN_PENAWARAN_KE_PESANAN`: ---------- Konversi dan pewarisan kolom (D2 §3.9) ----------
+- `KOLOM_SALIN_PENAWARAN_KE_PESANAN`: Kolom kepala penawaran yang disalin ke pesanan saat konversi (selain nomor, tanggal, status, dan persetujuan).
+- `KOLOM_SALIN_BARIS`: Kolom baris penawaran yang disalin ke baris pesanan.
+- `KOLOM_WARISAN_FAKTUR`: Kolom kepala pesanan yang diwarisi faktur di server (tidak dari formulir); teks surat lewat bacaTeksDokumen.
+- `salinKolom`: Mengambil kolom tertentu dari objek sumber (konversi dan warisan).
+- `TAMPILAN_SURAT`: ---------- Ubah tampilan setelah simpan (D2 §3.11) ----------
+- `KOLOM_TAMPILAN`: Daftar putih ubahTampilanDokumen. Kunci di luar daftar diabaikan diam-diam, jadi total atau diskon tidak pernah tertulis.
+- `KOLOM_TAMPILAN_BARIS`: Kolom teks baris yang boleh diubah lewat ubahTampilanDokumen (penawaran, pesanan, faktur).
+- `bacaIsianTampilan`: Isian ubahTampilanDokumen yang ada di formulir, hanya dari daftar putih jenis itu. Teks divalidasi ATURAN_TEKS, tampilanEvent dan nilaiAddOn dibaca seperti saat buat, tanggal dibaca tanpa syarat hari ini. nomorCetak dan kopSuratId dikembalikan apa adanya (dipangkas) untuk diperiksa pemanggil (bacaNomorCetakManual, pastikanKopSuratDokumen).
+- `bacaIsianTampilan`: jatuh tempo faktur dan tampilan event tidak bisa dikosongkan: isian kosong diabaikan (kolom tidak ikut diubah)
+- `barisNamaDiganti`: Baris tampilan yang namanya benar-benar berubah dibanding tersimpan (spasi dirapikan), dalam bentuk masukan periksaHakBarisBebas: { barangId, nama baru }. Nama kosong berarti kembali ke nama katalog (tinjauan P25 S1).
+- `bacaBarisTampilan`: Isian `baris` ubahTampilanDokumen (JSON [{ id, nama, ... }]); hanya kolom teks dan urutan yang kuncinya ada.
+- `PANJANG_META_LOG`: Batas panjang nilai teks di meta log perubahan.
+- `ringkasPerubahan`: Meta log UBAH_TAMPILAN: { kolom, dari, ke } untuk kolom yang dikirim; teks dipotong 200 karakter.
+- `catatLogPenjualan`: Log aktivitas modul penjualan (D2 §6). Panggil dengan tx yang sama dengan perubahan datanya.
 
 ## src/lib/penomoran.ts
 

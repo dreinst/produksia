@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { SEKSI_BAWAAN, type JenisDokumenPenjualan } from "@/lib/dokumenPenjualan";
+import { SEKSI_BAWAAN, type JenisDokumenPenjualan } from "@/lib/penjualan/isianDokumen";
 import { KODE_BARANG_LAIN } from "@/lib/barangLainLain";
 import { ubahTampilanDokumenFormulir } from "@/lib/aksi/dokumenPenjualan";
 import FormulirAksi from "@/komponen/FormulirAksi";

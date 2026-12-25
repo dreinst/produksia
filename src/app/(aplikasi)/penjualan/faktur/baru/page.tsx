@@ -8,7 +8,8 @@ import { buatFakturFormulir } from "@/lib/aksi/penjualan";
 import PenyusunFaktur from "@/komponen/PenyusunFaktur";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { tanggalIso } from "@/lib/waktu";
-import { KOLOM_TEKS_FAKTUR, subtotalBaris } from "@/lib/dokumenPenjualan";
+import { KOLOM_TEKS_FAKTUR } from "@/lib/penjualan/isianDokumen";
+import { subtotalBaris } from "@/lib/nilaiBaris";
 import { KUNCI_AKUN_FEE } from "@/lib/akuntansi";
 import { akunPemetaanTambahan } from "@/lib/baganAkun";
 

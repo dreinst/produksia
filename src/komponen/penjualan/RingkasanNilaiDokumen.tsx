@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { JenisNilai } from "@/prisma-klien/enums";
 import { D, jumlahkan, type Desimal } from "@/lib/uang";
 import { hitungPpn } from "@/lib/pengaturanPerusahaan";
-import { subtotalDokumen, subtotalFaktur } from "@/lib/dokumenPenjualan";
+import { subtotalDokumen, subtotalFaktur } from "@/lib/penjualan/nilaiDokumen";
 import { Rp } from "@/komponen/ui/Lencana";
 
 type Angka = Desimal | number | string;

@@ -18,51 +18,46 @@ import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetu
 import { wajibRupiah } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
 import { PERUSAHAAN_UTAMA, PESAN_DATA_TIDAK_ADA, pastikanBarangMilik, pastikanGudangMilik, pastikanTerakses, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
+import { KOLOM_SALIN_BARIS, KOLOM_SALIN_PENAWARAN_KE_PESANAN, KOLOM_WARISAN_FAKTUR, salinKolom } from "@/lib/penjualan/salinDokumen";
 import {
-  KOLOM_SALIN_BARIS,
-  KOLOM_SALIN_PENAWARAN_KE_PESANAN,
   KOLOM_TEKS_FAKTUR,
   KOLOM_TEKS_PENAWARAN,
   KOLOM_TEKS_PENERIMAAN,
   KOLOM_TEKS_PESANAN,
   KOLOM_TEKS_UANG_MUKA,
-  KOLOM_WARISAN_FAKTUR,
   adaBarisBebas,
   bacaBarisDokumen,
-  bacaBarisFaktur,
-  bacaBarisRetur,
   bacaBerlakuSampai,
-  bacaDiskonFaktur,
   bacaJatuhTempo,
   bacaKopSuratId,
   bacaModeDokumen,
   bacaNilaiAddOn,
-  bacaRingkasanDokumen,
   bacaTampilanEvent,
   bacaTeksDokumen,
   dataBarisDokumen,
-  dataBarisFaktur,
-  feeFaktur,
-  konteksProrata,
-  nilaiRetur,
   barisBerbarang,
   periksaHakBarisBebas,
   periksaHargaNego,
   pastikanBarangBolehDijual,
   pastikanKopSuratDokumen,
-  returMenutup,
   rapikanTeks,
-  ringkasanFaktur,
-  salinKolom,
+  type BarisDokumen as BarisDokumenPenjualan,
+} from "@/lib/penjualan/isianDokumen";
+import {
+  bacaBarisFaktur,
+  bacaDiskonFaktur,
+  dataBarisFaktur,
+  feeFaktur,
+  konteksProrata,
   bacaTerkirimBelumDifaktur,
   kunciBarisPesananPenjualan,
   kunciBarisSuratJalanPesanan,
   siapkanBarisFaktur,
   siapkanBarisJalurLama,
-  siapkanBarisRetur,
-  subtotalBaris,
-  type BarisDokumen as BarisDokumenPenjualan,
-} from "@/lib/dokumenPenjualan";
+} from "@/lib/penjualan/barisFaktur";
+import { bacaBarisRetur, nilaiRetur, returMenutup, siapkanBarisRetur } from "@/lib/penjualan/barisRetur";
+import { bacaRingkasanDokumen, ringkasanFaktur } from "@/lib/penjualan/nilaiDokumen";
+import { subtotalBaris } from "@/lib/nilaiBaris";
 import { bacaRencanaTermin, dataButirTermin, nilaiBrutoKontrak, pastikanPembayaranTermin, periksaBrutoRencana, salinButirKePesanan, selesaikanRencana } from "@/lib/rencanaTermin";
 import { alokasiNomorCetak, bacaNomorCetakManual, simpanNomorCetak, type JenisNomorCetak, type KlienTransaksi } from "@/lib/nomorCetak";
 import { isiBarangLainLain, pastikanBarangLainLain } from "@/lib/barangLainLain";

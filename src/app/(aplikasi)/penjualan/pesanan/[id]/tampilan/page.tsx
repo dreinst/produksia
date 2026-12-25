@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { KOLOM_TEKS_SURAT } from "@/lib/dokumenPenjualan";
+import { KOLOM_TEKS_SURAT } from "@/lib/penjualan/isianDokumen";
 import type { NilaiTeksDokumen } from "@/komponen/penjualan/IsianTeksDokumen";
 import { FormulirTampilanSurat, KepalaTampilan, barisTeksAwal, muatOpsiTampilan } from "../../../_tampilan/bagian";
 

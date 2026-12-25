@@ -6,7 +6,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, PERAN_TERTINGGI } from "@/lib/hakAkses";
 import { tanggalIso } from "@/lib/waktu";
 import { KODE_BARANG_LAIN, PILIHAN_BEBAS } from "@/lib/barangLainLain";
-import { KOLOM_TEKS_PENAWARAN } from "@/lib/dokumenPenjualan";
+import { KOLOM_TEKS_PENAWARAN } from "@/lib/penjualan/isianDokumen";
 import { ubahPenawaranFormulir } from "@/lib/aksi/dokumenPenjualan";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import FormulirDokumenPenjualan, { muatOpsiDokumenPenjualan } from "@/komponen/penjualan/FormulirDokumenPenjualan";

@@ -4,7 +4,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { daftarPerusahaan, lingkupPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
 import { SUMBER_BAWAAN } from "@/lib/crm";
-import { SEKSI_BAWAAN } from "@/lib/dokumenPenjualan";
+import { SEKSI_BAWAAN } from "@/lib/penjualan/isianDokumen";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import PengaturanDaftarPemasaran from "@/komponen/pemasaran/PengaturanDaftarPemasaran";
