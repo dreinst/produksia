@@ -24,6 +24,7 @@ Berkas yang dibahas:
 - `src/lib/penjualan/barisFaktur.ts`
 - `src/lib/penjualan/barisRetur.ts`
 - `src/lib/rencanaTermin.ts`
+- `src/lib/statusFaktur.ts`
 
 ## src/komponen/PemilihBarisSisa.tsx
 
@@ -148,7 +149,6 @@ Berkas yang dibahas:
 
 - `NOL`: Aksi dokumen penjualan. Perusahaan (D1 §3.3): penawaran dan pesanan adalah dokumen akar (isian perusahaanId, kalau kosong lingkup), dokumen lain mewarisi induknya, dan jurnal selalu mengikuti dokumennya. Pengaturan pajak dan termin dibaca dari perusahaan dokumen. Perluasan D2 §6.1: mode event, baris bebas, diskon dan management fee, rencana termin, teks surat, kop, nomor cetak; faktur dan retur memakai baris per id (jalur lama dipertahankan untuk pemanggil lama). Penawaran dari lead CRM (D4 §3.8). Pembantu murni ada di dokumenPenjualan.ts, rencanaTermin.ts, nomorCetak.ts, dan barangLainLain.ts supaya tidak menjadi endpoint publik.
 - `bacaBarisJumlah`: Baris jumlah saja (pengiriman).
-- `statusFaktur`: Status faktur dari total, penerimaan, dan retur: LUNAS bila (dibayar + retur) ≥ total.
 - `pastikanFeeTidakNegatif`: Management fee hasil hitung wajib >= 0 di semua dokumen (KONTRAK-TAMBAHAN P23); fee negatif membuat jurnal tidak seimbang.
 - `bacaNomorCetakIsian`: Isian nomor cetak manual (dipangkas, unik per perusahaan di tabel jenisnya); kosong = null, sehingga nomor otomatis dialokasikan di transaksi dokumen bila format jenis itu aktif.
 - `nomorCetakDokumen`: Nomor manual, atau nomor otomatis dari FormatNomor perusahaan dokumen (null bila format belum ada atau nonaktif).
@@ -284,3 +284,7 @@ Berkas yang dibahas:
 - `pastikanBatalTagihanTermin`: Pemeriksaan batalkanTagihanTermin (P25, D2 §6.2) di dalam transaksi batal tagihan: butir dikunci lalu uang mukanya dihitung ulang, sehingga tagihan tidak bisa dibatalkan bersamaan dengan pembayaran butir yang sama. Butir harus milik pesanan (bukan penawaran). Mengembalikan butir (nomorCetak lama untuk meta log).
 - `hitungProgresTermin`: Progres termin satu pesanan (D2 §3.8, dihitung, tidak disimpan). Semua uang muka pesanan dihitung, termasuk yang belum disetujui, sama dengan batas pembayaran butir. Penerimaan faktur dihitung jumlah ditambah potongan pajak, yaitu nilai piutang yang lunas (rumus sisa faktur lama). Lewat jatuh tempo dibandingkan per hari di ZONA_WAKTU.
 - `progresTermin`: Progres termin pesanan dari basis data; null bila pesanan tidak ada.
+
+## src/lib/statusFaktur.ts
+
+- `statusFaktur`: Status faktur dari total, penerimaan, dan retur: LUNAS bila (dibayar + retur) ≥ total. Dipakai penjualan, pembelian, dan hapus dokumen.

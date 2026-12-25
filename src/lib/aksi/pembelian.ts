@@ -31,6 +31,7 @@ import {
   perusahaanDariInduk,
   perusahaanDokumenBaru,
 } from "@/lib/perusahaan";
+import { statusFaktur } from "@/lib/statusFaktur";
 
 type BarisInput = { barangId: string; jumlah: Desimal; harga: Desimal };
 
@@ -73,11 +74,6 @@ function bacaBarisJumlah<T extends { barangId?: string; jumlah?: string | number
 
 function totalBaris(daftarBaris: BarisInput[]): Desimal {
   return jumlahkan(daftarBaris.map((l) => kali(l.jumlah, l.harga)));
-}
-
-function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" | "SEBAGIAN" | "LUNAS" {
-  if (dibayar.plus(retur).gte(total)) return "LUNAS";
-  return dibayar.gt(0) || retur.gt(0) ? "SEBAGIAN" : "DRAF";
 }
 
 export async function buatPesananPembelian(dataFormulir: FormData) {

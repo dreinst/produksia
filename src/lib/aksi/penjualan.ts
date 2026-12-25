@@ -64,6 +64,7 @@ import { isiBarangLainLain, pastikanBarangLainLain } from "@/lib/barangLainLain"
 import { catatAktivitasLead, pastikanLeadUntukPenawaran, tautanLeadNotifikasi } from "@/lib/crm";
 import type { ModeDokumen, StatusKomersial } from "@/prisma-klien/enums";
 import type { Prisma } from "@/prisma-klien/client";
+import { statusFaktur } from "@/lib/statusFaktur";
 
 const NOL = D(0);
 
@@ -95,11 +96,6 @@ function bacaBarisJumlah<T extends { barangId?: string; jumlah?: string | number
   const daftarBaris = hasilBaca.filter((l) => l.barangId).map((l) => ({ ...l, jumlah: uang(l.jumlah) })).filter((l) => l.jumlah.gt(0));
   if (daftarBaris.length === 0) throw new Error(pesanKosong);
   return daftarBaris;
-}
-
-function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" | "SEBAGIAN" | "LUNAS" {
-  if (dibayar.plus(retur).gte(total)) return "LUNAS";
-  return dibayar.gt(0) || retur.gt(0) ? "SEBAGIAN" : "DRAF";
 }
 
 function pastikanFeeTidakNegatif(fee: Desimal) {

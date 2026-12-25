@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { galatMasihDipakai, jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
-import { D, format, kali, jumlahkan, terkecil, type Desimal } from "@/lib/uang";
+import { D, format, kali, jumlahkan, terkecil } from "@/lib/uang";
 import { pastikanTalanganBolehDihapus } from "@/lib/jurnalMitra";
 import { kunciBarangUrut, kunciStokUrut, kurangiStok, tambahStok, labelBarang, ubahNilaiStok, sesuaikanHargaRata, urutBarang } from "@/lib/stok";
 import type { Hak, PenggunaSesi } from "@/lib/hakAkses";
@@ -20,6 +20,7 @@ import { PESAN_DATA_TIDAK_ADA, pastikanTerakses } from "@/lib/perusahaan";
 import { SISI_RETUR, pastikanPengembalianTertutup } from "@/lib/pengembalianRetur";
 import { kunciBarisPesananPembelian, kunciFakturPembelian, kunciFakturPenjualan, kunciUangMukaPesanan } from "@/lib/kunciDokumen";
 import { kunciBarisPesananPenjualan, kunciBarisSuratJalan, kunciBarisSuratJalanPesanan } from "@/lib/penjualan/barisFaktur";
+import { statusFaktur } from "@/lib/statusFaktur";
 
 type Tx = Prisma.TransactionClient;
 export type JenisDokumen =
@@ -122,11 +123,6 @@ const JALUR: Record<JenisDokumen, string[]> = {
   setoranPph21: ["/sdm/setoran-pph21", "/sdm/penggajian", "/buku-besar/jurnal", "/persetujuan"],
   alokasiBiaya: ["/buku-besar/alokasi-proyek", "/buku-besar/jurnal", "/proyek", "/proyek/keuangan", "/persetujuan"],
 };
-
-function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" | "SEBAGIAN" | "LUNAS" {
-  if (dibayar.plus(retur).gte(total)) return "LUNAS";
-  return dibayar.gt(0) || retur.gt(0) ? "SEBAGIAN" : "DRAF";
-}
 
 async function hapusJurnal(tx: Tx, jurnalId: string | null | undefined) {
   if (!jurnalId) return;
