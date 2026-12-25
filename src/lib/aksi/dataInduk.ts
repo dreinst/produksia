@@ -606,6 +606,8 @@ function galatProyekDipakai(e: unknown): boolean {
   return g.code === "P2034" || g.code === "P2028" || SQLSTATE_PROYEK_DIPAKAI.has(kodeSqlState(g) ?? "") || galatMasihDipakai(e);
 }
 
+const BATAS_WAKTU_HAPUS_PROYEK = 5_000;
+
 async function hapusProyek(id: string) {
   try {
     await db.$transaction(async (tx) => {
@@ -627,7 +629,7 @@ async function hapusProyek(id: string) {
         if (terkunci.length !== jumlahMitra) throw new Error("Proyek masih dipakai; muat ulang lalu coba lagi");
       }
       await tx.proyek.delete({ where: { id } });
-    });
+    }, { timeout: BATAS_WAKTU_HAPUS_PROYEK });
   } catch (e) {
     if (galatProyekDipakai(e)) throw new Error("Proyek masih dipakai; muat ulang lalu coba lagi");
     throw e;

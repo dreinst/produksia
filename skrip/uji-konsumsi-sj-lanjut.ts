@@ -223,21 +223,19 @@ async function fakturLama(
 }
 
 async function bagianSj(k: Konteks) {
-  console.log("=== sj. Surat jalan yang menunggu kunci stok menghitung porsi sudah difaktur dari data sesudah kunci ===");
+  console.log("=== sj. Surat jalan yang menunggu faktur pesanan yang sama menghitung porsi sudah difaktur dari data sesudah kunci ===");
   const awal = await sinkron("awal sj");
   const psj = await pesananBaru(k, "SJ: R 1 @ 100.000", [{ barangId: k.barang.id, jumlah: 1, harga: 100_000 }]);
   const [bR] = psj.baris;
   const ps = await stokSesudah(k, "sj harga pokok 50.000", 1, 50_000);
-  const hasil = await denganPenahan(
-    (tx) => tx.$queryRaw`SELECT 1 FROM "StokBarang" WHERE "barangId" = ${k.barang.id} AND "gudangId" = ${k.gudang.id} FOR UPDATE`,
-    async (pid) => {
-      const sj = aksi(() => buatPengiriman(formSj(k, psj.id, bR.id, 1)));
-      await tungguAntre(pid, 1);
-      const f = await aksi(() => buatFaktur(formFaktur(psj.id, bR.id, 1)));
-      pastikan(f === "ok", `faktur R 1 selesai selagi surat jalan menunggu (${f})`);
-      return [sj];
-    },
-  );
+  const hasil = await denganPenahan(kunciBp(bR.id), async (pid) => {
+    const faktur = aksi(() => buatFaktur(formFaktur(psj.id, bR.id, 1)));
+    await tungguAntre(pid, 1);
+    const sj = aksi(() => buatPengiriman(formSj(k, psj.id, bR.id, 1)));
+    await tungguAntre(pid, 2);
+    return [sj, faktur];
+  });
+  pastikan(hasil[1] === "ok", `faktur R 1 yang mengantre lebih dulu lolos (${hasil[1]})`);
   pastikan(hasil[0] === "ok", `surat jalan yang menunggu lolos (${hasil[0]})`);
   const sj = await sjTerbaru(psj.id);
   const f = await fakturTerbaru(psj.id);

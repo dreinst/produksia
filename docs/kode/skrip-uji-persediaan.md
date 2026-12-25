@@ -105,7 +105,7 @@ Berkas yang dibahas:
 - `ganjalSj`: Nomor SJ berikutnya dipesan dengan SJ pengganjal tanpa baris (nomor internal dihitung di luar transaksi).
 - `fakturLama`: Faktur buatan kode lama (konsumsiSjTercatat = false, tanpa catatan): baris faktur dengan nilaiTransit dan jurnal HPP-nya, jumlahDifaktur baris pesanan (`tagih`) dan baris SJ (`pakai`) dinaikkan langsung seperti yang dulu dilakukan buatFaktur.
 - `bagianSj`: ---------- sj: S1, surat jalan menunggu, faktur selesai lebih dulu ----------
-- `bagianSj > hasil > f`: faktur atas baris yang sama selesai selagi surat jalan menunggu kunci stok
+- `bagianSj > hasil > faktur`: faktur mengantre lebih dulu di kunci baris pesanan, lalu surat jalan. Surat jalan membaca `jumlahDifaktur` sesudah faktur itu tersimpan
 - `bagianSj2`: ---------- sj2: S1, dua surat jalan serentak ----------
 - `bagianS2a`: ---------- s2a: hapus faktur lama berbarengan dengan faktur baru ----------
 - `bagianS2b`: ---------- s2b: hapus faktur berbarengan dengan surat jalan baru ----------
