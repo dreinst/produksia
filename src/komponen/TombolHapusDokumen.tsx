@@ -1,5 +1,6 @@
 import FormulirAksi from "@/komponen/FormulirAksi";
-import { hapusDokumenFormulir, hapusDokumenLaluKembaliFormulir, type JenisDokumen } from "@/lib/aksi/hapusDokumen";
+import { hapusDokumenFormulir, hapusDokumenLaluKembaliFormulir } from "@/lib/aksi/hapusDokumen";
+import type { JenisDokumen } from "@/lib/hapus/bersama";
 
 export default function TombolHapusDokumen({
   jenis,

@@ -162,7 +162,7 @@ Harus selalu benar:
 - Jurnal otomatis dan jurnal penutup tidak bisa dihapus langsung.
 - Setiap penghapusan tercatat di log aktivitas.
 
-Kode: `src/lib/aksi/hapusDokumen.ts` (`hapusDokumen`, `hapusJurnal`), `src/lib/log.ts`.
+Kode: `src/lib/aksi/hapusDokumen.ts` (`hapusDokumen`: hak, akses perusahaan, kunci, lalu `PENGHAPUS`), satu fungsi per jenis dokumen di `src/lib/hapus/` (misalnya `src/lib/hapus/penjualan.ts` (`hapusFaktur`) dan `src/lib/hapus/bersama.ts` (`hapusJurnal`)), `src/lib/log.ts`.
 Bukti: `uji-hapus` menghapus satu rantai penjualan dan pembelian lalu memeriksa sinkron di tiap langkah; `uji-jurnal-penjualan` menghapus faktur ber-fee dan pesanan bertermin; `uji-log` memeriksa catatannya.
 Jalankan: `for u in hapus jurnal-penjualan log kop-sampah; do npx tsx skrip/uji-$u.ts || break; done`
 

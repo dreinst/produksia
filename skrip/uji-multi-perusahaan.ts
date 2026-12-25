@@ -12,7 +12,8 @@ import { buatPerusahaan } from "../src/lib/aksi/perusahaan";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { buatFaktur, buatPenawaran, buatPenerimaan, buatPengiriman, buatPesanan, buatRetur, buatUangMuka, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
 import { buatTransaksiAntarPerusahaan } from "../src/lib/aksi/antarPerusahaan";
-import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
+import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import type { JenisDokumen } from "../src/lib/hapus/bersama";
 import CatatanGabungan from "../src/komponen/CatatanGabungan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 

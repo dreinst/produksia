@@ -24,7 +24,8 @@ import {
   buatUangMuka,
 } from "../src/lib/aksi/penjualan";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
-import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
+import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import type { JenisDokumen } from "../src/lib/hapus/bersama";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 

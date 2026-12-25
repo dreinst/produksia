@@ -118,7 +118,7 @@ async function main() {
     for (const p of panggilanCreate(readFileSync(berkas, "utf8"))) if (pola.test(p) && !/modul: "sdm"/.test(p)) pelanggar.push(berkas);
   }
   pastikan(pelanggar.length === 0, `setiap logAktivitas.create berjenis SDM menulis modul "sdm" (${pelanggar.join(", ") || "tidak ada pelanggar"})`);
-  const hapus = readFileSync(join(process.cwd(), "src/lib/aksi/hapusDokumen.ts"), "utf8");
+  const hapus = readFileSync(join(process.cwd(), "src/lib/hapus/bersama.ts"), "utf8");
   pastikan(/JENIS_LOG_SDM_HAPUS[^\n]*"penggajian", "setoranPph21"/.test(hapus), "log hapus Penggajian dan Setoran PPh 21 bermodul sdm");
 
   await bersihkan();

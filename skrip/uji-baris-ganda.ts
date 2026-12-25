@@ -7,7 +7,8 @@ import { periksaSinkron } from "../src/lib/sinkron";
 import { KODE_BARANG_LAIN } from "../src/lib/barangLainLain";
 import { buatPenawaran, buatPesanan, buatPengiriman, buatFaktur, buatRetur, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
-import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
+import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import type { JenisDokumen } from "../src/lib/hapus/bersama";
 import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 

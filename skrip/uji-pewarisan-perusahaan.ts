@@ -16,7 +16,8 @@ import { buatJurnalManual, buatKasKeluar, buatKasMasuk } from "../src/lib/aksi/j
 import { buatPrive } from "../src/lib/aksi/prive";
 import { buatDataInduk, ubahDataInduk, ubahStokBarang } from "../src/lib/aksi/dataInduk";
 import { buatPenggajian } from "../src/lib/penggajianLama";
-import { hapusDokumen, type JenisDokumen } from "../src/lib/aksi/hapusDokumen";
+import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
+import type { JenisDokumen } from "../src/lib/hapus/bersama";
 import { aturPersetujuan, buangPenggajianUji, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
 const KODE = "UJIPW";

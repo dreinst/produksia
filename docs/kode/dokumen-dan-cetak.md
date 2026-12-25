@@ -71,6 +71,12 @@ Berkas yang dibahas:
 - `src/lib/cetak/tipe.ts`
 - `src/lib/dataCetakPenjualan.ts`
 - `src/lib/foto.ts`
+- `src/lib/hapus/bersama.ts`
+- `src/lib/hapus/kasBukuBesar.ts`
+- `src/lib/hapus/mitra.ts`
+- `src/lib/hapus/penjualan.ts`
+- `src/lib/hapus/persediaan.ts`
+- `src/lib/hapus/sdmPajakAset.ts`
 - `src/lib/hitungDokumenKlien.ts`
 - `src/lib/lampiran/akses.ts`
 - `src/lib/lampiran/daftar.ts`
@@ -395,58 +401,13 @@ Berkas yang dibahas:
 
 ## src/lib/aksi/hapusDokumen.ts
 
-- `Tx`: Menghapus dokumen transaksi = MEMBALIK seluruh efeknya dalam satu transaksi: stok fisik & harga pokok, jurnal (dihapus), progres pesanan (terkirim/difaktur/diterima), dan status dokumen induk. Dokumen yang sudah punya turunan (faktur yang sudah diterima bayarannya, pesanan yang sudah dikirim, …) ditolak dengan pesan yang menyebut apa yang harus dihapus lebih dulu. Setiap penghapusan dicatat di LogAktivitas. "Ubah" dokumen = hapus lalu buat ulang, supaya jejak stok/jurnal selalu konsisten.
-- `hapusJurnal > periksa`: satu titik untuk semua jalur hapus (jurnal manual, dokumen kas, pembatalan dokumen lain): biaya yang sudah dialokasikan ke proyek tidak boleh hilang dari sisi tanpa proyek (tinjauan akhir no. 2)
-- `JENIS_LOG_SDM_HAPUS`: Dokumen SDM yang log hapusnya memuat nilai gaji; ditulis bermodul "sdm" supaya hanya terlihat pemegang sdm.lihat.
 - `HAK_HAPUS`: Hak yang dibutuhkan untuk menghapus tiap jenis dokumen (jurnal diperiksa menurut sumbernya).
 - `HAPUS_BERPERSETUJUAN`: Jenis hapus untuk setiap jenis dokumen persetujuan (BERKAS). Record lengkap, jadi jenis persetujuan baru gagal tsc sampai dipetakan di sini. Pengajuan ke Pemilik tidak bisa dihapus (jejak audit), jadi dikecualikan.
 - `BATAS_WAKTU_HAPUS`: Batas waktu transaksi hapus, sama dengan persetujuan: hapus dokumen berpersetujuan bisa menunggu setujui yang sedang berjalan (faktur berbaris banyak) di dalam transaksinya (tinjauan perbaikan P22, catatan batas waktu).
-- `kunciStokBaris`: Kunci stok untuk baris dokumen yang mutasinya akan dibalik (satu gudang).
 - `pemilikDokumen`: Perusahaan pemilik dokumen yang akan dihapus (temuan tinjau T1 no. 1). Transaksi antar perusahaan milik dua perusahaan, jadi menghapusnya butuh akses ke keduanya. null = dokumen tidak ada.
 - `hapusDokumen > pengguna`: Jurnal & dokumen kas haknya ditentukan setelah datanya dibaca (menurut sumber jurnal / jenis kas)
 - `hapusDokumen > pemilik`: dokumen perusahaan yang tidak boleh diakses ditolak dengan pesan yang sama dengan dokumen yang tidak ada
 - `hapusDokumen > jenisPersetujuan`: Dokumen berpersetujuan dikunci lebih dulu, sebelum statusnya dibaca (perbaikan tinjauan P21). Hapus yang berjalan bersamaan dengan persetujuan menunggu persetujuan selesai, lalu membaca status dan jurnalId terbaru, sehingga jurnalnya ikut dihapus. Bila hapus lebih dulu, persetujuan mendapat "tidak ditemukan". Mode "hapus" (FOR UPDATE) dipakai karena DELETE di bawah butuh kunci itu; sisipan baris anak ber-FK menunggu sejak awal tanpa memegang apa pun, jadi tidak ada siklus dengan penerimaan, retur, pembayaran, atau pelepasan (tinjauan perbaikan P22).
-- `hapusDokumen`: rencana termin ikut terhapus (kaskade juga ada, ditulis eksplisit seperti baris; D2 §4.6). Lampiran berkas tidak dibuang (DESAIN G11)
-- `hapusDokumen`: Baris pesanan dikunci urut id lebih dulu, sama dengan faktur, surat jalan, dan hapus keduanya (tinjauan perbaikan P27 tahap 2 T2). Surat jalan dan faktur dibaca sesudah kunci, jadi faktur yang selesai selagi hapus ini menunggu ikut menahan hapus, bukan tertinggal tanpa pesanan (FK faktur ON DELETE SET NULL). buatUangMuka TIDAK mengunci baris pesanan, jadi uang muka yang selesai sesudah bacaan di bawah tidak tertahan kunci ini; ia membuat DELETE gagal oleh FK Restrict (P2003) dan seluruh hapus dibatalkan, yang diterjemahkan menjadi pesan di bawah (tinjauan P31 R3, urutan kunci sengaja tidak diubah).
-- `hapusDokumen`: penjaga uang muka di atas menjamin tidak ada UM yang menaut butir termin (FK Restrict); G11: lampiran tetap
-- `hapusDokumen`: baris pesanan dikunci sesudah stok, urut id seperti buatPengiriman dan faktur (tinjauan P27 R1). Faktur pesanan dibaca ulang sesudah kunci: faktur yang selesai selagi hapus ini menunggu ikut diperiksa, jadi pesannya jelas, bukan galat FK mentah dari KonsumsiSuratJalan (tinjauan perbaikan P27 R1).
-- `hapusDokumen > pemakai`: pengaman FK Restrict KonsumsiSuratJalan: baris SJ yang masih tercatat dikonsumsi faktur tidak boleh hilang
-- `hapusDokumen`: urut barangId supaya kunci Barang (harga rata) berurutan sama dengan kunci stok (tinjauan P22b T4)
-- `hapusDokumen`: Kunci baris pesanan (urut id) lalu baris SJ (urut id), urutan yang sama dengan buatFaktur (tinjauan P27 R1, S1). Faktur dan surat jalan pesanan dibaca SESUDAH kunci (tinjauan perbaikan P27 S2): buatFaktur, buatPengiriman, dan hapus surat jalan memegang kunci baris pesanan sampai commit, jadi faktur atau surat jalan yang selesai selagi hapus ini menunggu ikut diperiksa.
-- `hapusDokumen > sjDikonsumsi`: SJ yang barisnya dikonsumsi faktur ini (tercatat) bukan SJ "sesudah" faktur ini walau tanggalnya lebih baru (faktur menunggu kunci selagi SJ itu selesai); tanpa pengecualian ini faktur dan SJ saling menahan hapus
-- `hapusDokumen > pesanTidakCocok`: Baris faktur jalur id (barisPesananId terisi) membalik tepat baris pesanannya, sehingga barang yang muncul di beberapa baris pesanan tidak menumpuk di baris pertama (D2 §4.6, bug B-10 / §10.5 no. 6). Pembalik bersyarat: progres faktur baris pesanan tidak pernah turun di bawah nol (CHECK jumlahDifaktur 0..jumlah).
-- `hapusDokumen > kandidat`: Tanpa barisPesananId (faktur lama atas barang ganda): kurangi baris pesanan berbarang sama urut terbalik (urutan lalu id turun), masing-masing sampai jumlahDifaktur-nya, hingga jumlah baris faktur habis (tinjauan perbaikan P27 tahap 2 T1). Migrasi 20261112100000 membagi ulang data lama B-10 urut naik, jadi faktur lama tetap bisa dihapus apa pun baris yang dulu menampung progresnya. Ditolak hanya bila totalnya kurang.
-- `hapusDokumen`: Konsumsi SJ dibalik persis menurut catatan KonsumsiSuratJalan (tinjauan P27 T1, S2): hanya baris SJ yang benar-benar dipakai faktur ini, sebanyak yang dipakainya, termasuk SJ yatim baris pesanan lain. Catatannya ikut terhapus (kaskade) bersama baris faktur. Pembaliknya bersyarat (tinjauan perbaikan P27 S2): baris SJ yang jumlahDifaktur-nya lebih kecil dari catatan berarti data rusak, jadi hapus ditolak, tidak diturunkan sampai negatif.
-- `hapusDokumen`: Faktur lama tanpa catatan konsumsi: perilaku kode lama 46729a2, kembalikan konsumsi transit ke baris SJ terbaru lebih dulu (kebalikan urutan konsumsi), dibatasi jumlah baris faktur. Baris dengan barisPesananId (hasil isi ulang migrasi lebur, barangnya tunggal di pesanan) memakai baris SJ baris pesanan itu, yang sama dengan per barang. Dua batas tambahan (tinjauan perbaikan P27 S2 dan S3):
-
-  - per baris SJ hanya porsi yang tidak tercatat milik faktur lain (jumlahDifaktur dikurangi catatan konsumsi);
-  - bila pesanan masih punya faktur lain, pembalikan berhenti begitu nilainya mencapai nilaiTransit baris faktur (nilai yang dulu benar-benar dikonsumsinya), jadi baris bertransit 0 tidak mengembalikan SJ milik faktur lain. Tanpa faktur lain, semua konsumsi SJ pesanan milik faktur ini, jadi aturan lama berlaku utuh.
-
-  Batas yang tersisa: SJ berharga pokok 0 tidak terlihat oleh batas nilai (dampak nilainya juga 0). Pada data lama B-10 atau ber-SJ yatim, baris SJ terbaru bisa milik faktur lain dengan harga pokok berbeda, sehingga pecahan unit dibalik di baris SJ yang bukan miliknya; nilai transitnya tetap dalam batas (tinjauan perbaikan P27 tahap 2 T5).
-- `hapusDokumen`: dibulatkan ke bawah supaya nilai yang dibalik tidak melewati nilaiTransit (tinjauan perbaikan P27 tahap 2 T5)
-- `hapusDokumen > pemakaian`: kembalikan uang muka yang dipakai faktur ini ke DP asalnya
-- `hapusDokumen > d`: D1 §4.5: kedua jurnal (pemberi dan penerima) dibalik bersama dokumennya
-- `hapusDokumen`: modul sama dengan log CATAT supaya visibilitas dan saringan modulnya konsisten (tinjauan P24 T5)
-- `hapusDokumen > d`: D5 §4.6: baris dokumen sudah dikunci mode hapus di atas; talangan yang sudah dikembalikan sebagai modal ditolak
-- `hapusDokumen > d`: Draf, menunggu, atau ditolak: dihapus. Disetujui: dokumen tetap sebagai jejak, jurnalnya dibalik bertanggal sama (keputusan user sesudah tahap 2 no. 4), supaya masa itu kembali tercatat belum disetor.
-- `hapusDokumen > pembalik`: pembalik menyalin proyek setiap baris (dimensi proyek per baris, tahap 3)
-- `hapusDokumen > d`: draf dihapus fisik; yang sudah disetujui dibatalkan lewat jurnal pembalik bertanggal sama (proyek per baris ikut disalin), dokumen tetap ada sebagai jejak
-- `hapusDokumen`: Jurnal KM/KK hasil persetujuan milik DokumenKas yang disetujui. Tombol hapus di halaman Kas dan Jurnal mengirim jenis "jurnal", jadi dokumen kasnya ikut dihapus bersama jurnalnya (tinjauan P22b T1), tidak hanya jurnalnya (dokumen Disetujui tanpa jurnal). Jurnal KM/KK mode langsung tidak punya dokumen kas.
-- `hapusDokumen`: Penyesuaian yang belum disetujui belum memindahkan stok maupun membuat jurnal: tidak ada yang perlu dibalik
-- `hapusDokumen`: baris yang stoknya ditambah kembali (penyesuaian turun) dibuat nol bila belum ada (tinjauan P22b T3)
-- `hapusDokumen`: stok harus masih ada di gudang tujuan; bila sudah terpakai, kurangiStok menolak dengan pesan jelas
-- `hapusDokumen > d`: Tidak menjurnal dan tidak menyentuh StokBarang (KEBIJAKAN-AKUNTANSI 8c): menghapus dokumen membuat barang yang masih tercatat di luar kembali dihitung tersedia di gudang.
-- `hapusDokumen > d`: Tidak menjurnal, tapi SUDAH menyentuh stok sejak disetujui (lihat src/lib/persetujuan.ts, berkas "kerusakan"): tidak ada alur "kembali", jadi seluruh jumlah tiap baris dikembalikan.
-- `hapusDokumen > dipakai`: honor karyawan inhouse yang sudah masuk gaji bulanan harus dilepas dulu lewat pembatalan gaji itu
-- `hapusDokumen`: temuan tinjau T2 no. 3: uang honor sudah keluar ke crew. Membalik pelunasan akan menghidupkan lagi hutang dan kas yang sebenarnya sudah terpakai, jadi pembatalan ditolak; koreksi lewat dokumen kas tersendiri.
-- `hapusDokumen > sekarang`: Gaji yang sudah masuk buku besar tidak dihapus fisik: jurnal asal tetap, lalu dibalik oleh jurnal GJB bertanggal SAMA dengan jurnal asal (debit dan kredit ditukar), supaya beban bulan asal tidak dobel saat bulan itu diproses ulang. catatJurnal menolak bila tahun asal sudah ditutup. Dokumen tetap ada sebagai jejak, bertanda dibatalkan, dan kuncinya dilepas supaya bulan (atau rekap absen proyek) bisa diproses ulang.
-- `hapusDokumen`: keputusan user sesudah tahap 2 no. 4: acuannya dokumen Setoran PPh 21 masa itu, bukan tebakan debit 2-1310
-- `hapusDokumen > balik`: pembalik gaji menurunkan beban tanpa proyek seperti hapus jurnal; dijaga sama (tinjauan akhir no. 2)
-- `hapusDokumen > balik > hasil`: pembalik menyalin proyek setiap baris (dimensi proyek per baris, tahap 3)
-- `hapusDokumen`: lepas honor inhouse yang dilunasi gaji ini dan rekap absen yang dipakai honor ini
-- `hapusDokumen`: draf atau ditolak: baris honor inhouse dan rekap absen terlepas lewat onDelete SetNull
-- `hapusDokumen`: bulan, bukan periode: periode perusahaan selain utama berisi kunci internal YYYY-MM@id (utama identik)
-- `hapusDokumen > jurnal`: id = jurnalId satu periode penyusutan (bisa memuat beberapa aset)
 - `hapusDokumenFormulir`: Dipakai lewat .bind(null, jenis, id); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 - `DAFTAR_SESUDAH_HAPUS`: Daftar tujuan sesudah hapus dari halaman detail; tetap di kode supaya tujuan pengalihan tidak bisa diatur klien.
 - `hapusDokumenLaluKembaliFormulir`: Tombol Hapus di halaman detail: sama dengan hapusDokumenFormulir, lalu mengalihkan ke daftar jenisnya bila berhasil, karena halaman detail dokumen yang sudah terhapus menjadi 404. Galat tetap dikembalikan ke formulir.
@@ -980,6 +941,67 @@ Berkas yang dibahas:
 - `bacaFotoDariFormulir`: Membaca foto dari input file multiple; entri kosong yang dikirim browser saat input kosong diabaikan.
 - `bacaFotoDariFormulir > isi`: Uint8Array\<ArrayBuffer>, bukan Buffer: kolom Bytes Prisma 7 menolak Buffer\<ArrayBufferLike>
 
+## src/lib/hapus/bersama.ts
+
+- `Tx`: Menghapus dokumen transaksi = MEMBALIK seluruh efeknya dalam satu transaksi: stok fisik & harga pokok, jurnal (dihapus), progres pesanan (terkirim/difaktur/diterima), dan status dokumen induk. Dokumen yang sudah punya turunan (faktur yang sudah diterima bayarannya, pesanan yang sudah dikirim, …) ditolak dengan pesan yang menyebut apa yang harus dihapus lebih dulu. Setiap penghapusan dicatat di LogAktivitas. "Ubah" dokumen = hapus lalu buat ulang, supaya jejak stok/jurnal selalu konsisten.
+- `hapusJurnal > periksa`: satu titik untuk semua jalur hapus (jurnal manual, dokumen kas, pembatalan dokumen lain): biaya yang sudah dialokasikan ke proyek tidak boleh hilang dari sisi tanpa proyek (tinjauan akhir no. 2)
+- `JENIS_LOG_SDM_HAPUS`: Dokumen SDM yang log hapusnya memuat nilai gaji; ditulis bermodul "sdm" supaya hanya terlihat pemegang sdm.lihat.
+- `kunciStokBaris`: Kunci stok untuk baris dokumen yang mutasinya akan dibalik (satu gudang).
+
+## src/lib/hapus/kasBukuBesar.ts
+
+- `hapusAntarPerusahaan > d`: D1 §4.5: kedua jurnal (pemberi dan penerima) dibalik bersama dokumennya
+- `hapusAntarPerusahaan`: modul sama dengan log CATAT supaya visibilitas dan saringan modulnya konsisten (tinjauan P24 T5)
+- `hapusAlokasiBiaya > d`: draf dihapus fisik; yang sudah disetujui dibatalkan lewat jurnal pembalik bertanggal sama (proyek per baris ikut disalin), dokumen tetap ada sebagai jejak
+- `hapusJurnalUmum`: Jurnal KM/KK hasil persetujuan milik DokumenKas yang disetujui. Tombol hapus di halaman Kas dan Jurnal mengirim jenis "jurnal", jadi dokumen kasnya ikut dihapus bersama jurnalnya (tinjauan P22b T1), tidak hanya jurnalnya (dokumen Disetujui tanpa jurnal). Jurnal KM/KK mode langsung tidak punya dokumen kas.
+
+## src/lib/hapus/mitra.ts
+
+- `hapusTalanganMitra > d`: D5 §4.6: baris dokumen sudah dikunci mode hapus di atas; talangan yang sudah dikembalikan sebagai modal ditolak
+
+## src/lib/hapus/penjualan.ts
+
+- `hapusPenawaran`: rencana termin ikut terhapus (kaskade juga ada, ditulis eksplisit seperti baris; D2 §4.6). Lampiran berkas tidak dibuang (DESAIN G11)
+- `hapusPesanan`: Baris pesanan dikunci urut id lebih dulu, sama dengan faktur, surat jalan, dan hapus keduanya (tinjauan perbaikan P27 tahap 2 T2). Surat jalan dan faktur dibaca sesudah kunci, jadi faktur yang selesai selagi hapus ini menunggu ikut menahan hapus, bukan tertinggal tanpa pesanan (FK faktur ON DELETE SET NULL). buatUangMuka TIDAK mengunci baris pesanan, jadi uang muka yang selesai sesudah bacaan di bawah tidak tertahan kunci ini; ia membuat DELETE gagal oleh FK Restrict (P2003) dan seluruh hapus dibatalkan, yang diterjemahkan menjadi pesan di bawah (tinjauan P31 R3, urutan kunci sengaja tidak diubah).
+- `hapusPesanan`: penjaga uang muka di atas menjamin tidak ada UM yang menaut butir termin (FK Restrict); G11: lampiran tetap
+- `hapusPengiriman`: baris pesanan dikunci sesudah stok, urut id seperti buatPengiriman dan faktur (tinjauan P27 R1). Faktur pesanan dibaca ulang sesudah kunci: faktur yang selesai selagi hapus ini menunggu ikut diperiksa, jadi pesannya jelas, bukan galat FK mentah dari KonsumsiSuratJalan (tinjauan perbaikan P27 R1).
+- `hapusPengiriman > pemakai`: pengaman FK Restrict KonsumsiSuratJalan: baris SJ yang masih tercatat dikonsumsi faktur tidak boleh hilang
+- `hapusPengiriman`: urut barangId supaya kunci Barang (harga rata) berurutan sama dengan kunci stok (tinjauan P22b T4)
+- `hapusFaktur`: Kunci baris pesanan (urut id) lalu baris SJ (urut id), urutan yang sama dengan buatFaktur (tinjauan P27 R1, S1). Faktur dan surat jalan pesanan dibaca SESUDAH kunci (tinjauan perbaikan P27 S2): buatFaktur, buatPengiriman, dan hapus surat jalan memegang kunci baris pesanan sampai commit, jadi faktur atau surat jalan yang selesai selagi hapus ini menunggu ikut diperiksa.
+- `hapusFaktur > sjDikonsumsi`: SJ yang barisnya dikonsumsi faktur ini (tercatat) bukan SJ "sesudah" faktur ini walau tanggalnya lebih baru (faktur menunggu kunci selagi SJ itu selesai); tanpa pengecualian ini faktur dan SJ saling menahan hapus
+- `hapusFaktur > pesanTidakCocok`: Baris faktur jalur id (barisPesananId terisi) membalik tepat baris pesanannya, sehingga barang yang muncul di beberapa baris pesanan tidak menumpuk di baris pertama (D2 §4.6, bug B-10 / §10.5 no. 6). Pembalik bersyarat: progres faktur baris pesanan tidak pernah turun di bawah nol (CHECK jumlahDifaktur 0..jumlah).
+- `hapusFaktur > kandidat`: Tanpa barisPesananId (faktur lama atas barang ganda): kurangi baris pesanan berbarang sama urut terbalik (urutan lalu id turun), masing-masing sampai jumlahDifaktur-nya, hingga jumlah baris faktur habis (tinjauan perbaikan P27 tahap 2 T1). Migrasi 20261112100000 membagi ulang data lama B-10 urut naik, jadi faktur lama tetap bisa dihapus apa pun baris yang dulu menampung progresnya. Ditolak hanya bila totalnya kurang.
+- `hapusFaktur`: Konsumsi SJ dibalik persis menurut catatan KonsumsiSuratJalan (tinjauan P27 T1, S2): hanya baris SJ yang benar-benar dipakai faktur ini, sebanyak yang dipakainya, termasuk SJ yatim baris pesanan lain. Catatannya ikut terhapus (kaskade) bersama baris faktur. Pembaliknya bersyarat (tinjauan perbaikan P27 S2): baris SJ yang jumlahDifaktur-nya lebih kecil dari catatan berarti data rusak, jadi hapus ditolak, tidak diturunkan sampai negatif.
+- `hapusFaktur`: Faktur lama tanpa catatan konsumsi: perilaku kode lama 46729a2, kembalikan konsumsi transit ke baris SJ terbaru lebih dulu (kebalikan urutan konsumsi), dibatasi jumlah baris faktur. Baris dengan barisPesananId (hasil isi ulang migrasi lebur, barangnya tunggal di pesanan) memakai baris SJ baris pesanan itu, yang sama dengan per barang. Dua batas tambahan (tinjauan perbaikan P27 S2 dan S3):
+  - per baris SJ hanya porsi yang tidak tercatat milik faktur lain (jumlahDifaktur dikurangi catatan konsumsi);
+  - bila pesanan masih punya faktur lain, pembalikan berhenti begitu nilainya mencapai nilaiTransit baris faktur (nilai yang dulu benar-benar dikonsumsinya), jadi baris bertransit 0 tidak mengembalikan SJ milik faktur lain. Tanpa faktur lain, semua konsumsi SJ pesanan milik faktur ini, jadi aturan lama berlaku utuh.
+  Batas yang tersisa: SJ berharga pokok 0 tidak terlihat oleh batas nilai (dampak nilainya juga 0). Pada data lama B-10 atau ber-SJ yatim, baris SJ terbaru bisa milik faktur lain dengan harga pokok berbeda, sehingga pecahan unit dibalik di baris SJ yang bukan miliknya; nilai transitnya tetap dalam batas (tinjauan perbaikan P27 tahap 2 T5).
+- `hapusFaktur`: dibulatkan ke bawah supaya nilai yang dibalik tidak melewati nilaiTransit (tinjauan perbaikan P27 tahap 2 T5)
+- `hapusFaktur > pemakaian`: kembalikan uang muka yang dipakai faktur ini ke DP asalnya
+
+## src/lib/hapus/persediaan.ts
+
+- `hapusPenyesuaian`: Penyesuaian yang belum disetujui belum memindahkan stok maupun membuat jurnal: tidak ada yang perlu dibalik
+- `hapusPenyesuaian`: baris yang stoknya ditambah kembali (penyesuaian turun) dibuat nol bila belum ada (tinjauan P22b T3)
+- `hapusPindahBarang`: stok harus masih ada di gudang tujuan; bila sudah terpakai, kurangiStok menolak dengan pesan jelas
+- `hapusPeminjamanBarang > d`: Tidak menjurnal dan tidak menyentuh StokBarang (KEBIJAKAN-AKUNTANSI 8c): menghapus dokumen membuat barang yang masih tercatat di luar kembali dihitung tersedia di gudang.
+- `hapusLaporanKerusakan > d`: Tidak menjurnal, tapi SUDAH menyentuh stok sejak disetujui (lihat src/lib/persetujuan.ts, berkas "kerusakan"): tidak ada alur "kembali", jadi seluruh jumlah tiap baris dikembalikan.
+
+## src/lib/hapus/sdmPajakAset.ts
+
+- `hapusSetoranPph21 > d`: Draf, menunggu, atau ditolak: dihapus. Disetujui: dokumen tetap sebagai jejak, jurnalnya dibalik bertanggal sama (keputusan user sesudah tahap 2 no. 4), supaya masa itu kembali tercatat belum disetor.
+- `hapusSetoranPph21 > pembalik`: pembalik menyalin proyek setiap baris (dimensi proyek per baris, tahap 3)
+- `hapusPenggajian > dipakai`: honor karyawan inhouse yang sudah masuk gaji bulanan harus dilepas dulu lewat pembatalan gaji itu
+- `hapusPenggajian`: temuan tinjau T2 no. 3: uang honor sudah keluar ke crew. Membalik pelunasan akan menghidupkan lagi hutang dan kas yang sebenarnya sudah terpakai, jadi pembatalan ditolak; koreksi lewat dokumen kas tersendiri.
+- `hapusPenggajian > sekarang`: Gaji yang sudah masuk buku besar tidak dihapus fisik: jurnal asal tetap, lalu dibalik oleh jurnal GJB bertanggal SAMA dengan jurnal asal (debit dan kredit ditukar), supaya beban bulan asal tidak dobel saat bulan itu diproses ulang. catatJurnal menolak bila tahun asal sudah ditutup. Dokumen tetap ada sebagai jejak, bertanda dibatalkan, dan kuncinya dilepas supaya bulan (atau rekap absen proyek) bisa diproses ulang.
+- `hapusPenggajian`: keputusan user sesudah tahap 2 no. 4: acuannya dokumen Setoran PPh 21 masa itu, bukan tebakan debit 2-1310
+- `hapusPenggajian > balik`: pembalik gaji menurunkan beban tanpa proyek seperti hapus jurnal; dijaga sama (tinjauan akhir no. 2)
+- `hapusPenggajian > balik > hasil`: pembalik menyalin proyek setiap baris (dimensi proyek per baris, tahap 3)
+- `hapusPenggajian`: lepas honor inhouse yang dilunasi gaji ini dan rekap absen yang dipakai honor ini
+- `hapusPenggajian`: draf atau ditolak: baris honor inhouse dan rekap absen terlepas lewat onDelete SetNull
+- `hapusPenggajian`: bulan, bukan periode: periode perusahaan selain utama berisi kunci internal YYYY-MM@id (utama identik)
+- `hapusPenyusutan > jurnal`: id = jurnalId satu periode penyusutan (bisa memuat beberapa aset)
+
 ## src/lib/hitungDokumenKlien.ts
 
 - `AngkaKlien`: Pratinjau angka dokumen penjualan di peramban (D2 §3.2, §3.4, §3.8): editor baris, ringkasan diskon, fee, PPN, dan rencana termin. Tanpa Prisma dan tanpa impor apa pun, jadi aman untuk komponen klien (L10). Server tetap sumber kebenaran (dokumenPenjualan.ts, rencanaTermin.ts); fungsi di sini meniru rumusnya untuk tampilan dan mengembalikan pesan galat yang sama sebagai `galat` alih-alih melempar.
@@ -1254,7 +1276,7 @@ Bukti Pengembalian Uang satu halaman untuk dua sisi. Pihak yang menyerahkan dan 
 
 - Berkas di src/lib/penjualan: pustaka dokumen penjualan gaya HKA dan D'Pro (D2 §3). Pembantu murni dan berbasis transaksi untuk aksi penjualan (P21, P23, P25) dan halaman (P26 sampai P28). Tidak satu pun ber-"use server", jadi fungsinya tidak menjadi endpoint publik. Aturan impor L1: berkas di folder itu boleh mengimpor akuntansi.ts, tetapi akuntansi.ts tidak boleh mengimpornya. Pratinjau di peramban memakai salinan angka biasa di hitungDokumenKlien.ts; server tetap sumber kebenaran.
 - `JENIS_DOKUMEN_PENJUALAN`: ---------- Jenis dokumen dan label ----------
-- `LABEL_DOKUMEN_PENJUALAN`: Label log, sama dengan LABEL di src/lib/aksi/hapusDokumen.ts.
+- `LABEL_DOKUMEN_PENJUALAN`: Label log, sama dengan LABEL di src/lib/hapus/bersama.ts.
 - `TEKS_PEMBUKA_BAWAAN`: ---------- Isian awal teks (D2 §3.3) ----------
 - `SEKSI_BAWAAN`: Pilihan seksi bawaan bila PengaturanDokumenPenjualan.daftarSeksi kosong (padanan item_sections HKA).
 - `panjang`: Panjang teks dalam code point (emoji dihitung satu).
