@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { db } from "../src/lib/db";
-import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "../src/lib/imporKatalog";
+import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "./pustaka/imporKatalog";
 
 const rp = (x: number) => `Rp ${x.toLocaleString("id-ID")}`;
 

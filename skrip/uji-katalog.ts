@@ -9,7 +9,7 @@ import { barisDariKategori, isiDariKatalog, type ItemKatalogBaris, type Kategori
 import { aturAktifItemKatalog, aturAktifKategoriKatalog, simpanItemKatalog, simpanKategoriKatalog, urutkanKatalog } from "../src/lib/aksi/katalog";
 import { buatPenawaran } from "../src/lib/aksi/penjualan";
 import { muatOpsiDokumenPenjualan } from "../src/komponen/penjualan/FormulirDokumenPenjualan";
-import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "../src/lib/imporKatalog";
+import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "./pustaka/imporKatalog";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 
 const K = "KTLUJI";

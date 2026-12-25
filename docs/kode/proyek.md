@@ -4,6 +4,8 @@ Proyek dan acara: anggaran, RAB, katalog, grade, alokasi biaya, dan sinkron deng
 
 Berkas yang dibahas:
 
+- `skrip/pustaka/imporKatalog.ts`
+- `skrip/pustaka/imporKatalogBiaya.ts`
 - `src/app/api/integrasi/v1/acara-absen/[absenEventId]/route.ts`
 - `src/app/api/integrasi/v1/proyek/route.ts`
 - `src/komponen/acuan-event/BantuanTabel.tsx`
@@ -36,8 +38,6 @@ Berkas yang dibahas:
 - `src/lib/filterProyek.ts`
 - `src/lib/gradeEvent.ts`
 - `src/lib/hitunganModulProyek.ts`
-- `src/lib/imporKatalog.ts`
-- `src/lib/imporKatalogBiaya.ts`
 - `src/lib/katalog.ts`
 - `src/lib/katalogBaris.ts`
 - `src/lib/katalogBiaya.ts`
@@ -46,6 +46,49 @@ Berkas yang dibahas:
 - `src/lib/sinkron.ts`
 - `src/lib/sinkronAnggaran.ts`
 - `src/lib/tabelRab.ts`
+
+## skrip/pustaka/imporKatalog.ts
+
+- `ItemJson`: Impor katalog harga dari berkas JSON hasil ekstrak proposal (skrip/impor-katalog.ts, data di skrip/data/). Berkas JSON menyalin proposal apa adanya (termasuk baris kembar), lalu fungsi di sini:
+  - periksaTotal: mencocokkan qty x harga tiap baris, subtotal subkategori, total kategori, dan grand total dengan angka PDF, tanpa menyentuh basis data;
+  - rencanaKatalog: menyusun item dari bagian `katalog` (kurasi: nama generik, kategori per lini layanan DPRO, baris kembar digabung, titipan klien dipisah) dan memastikan setiap baris proposal terpakai tepat sekali;
+  - imporKatalog: menulis kategori dan item secara idempoten (kategori dicari dari nama dan induk, item dari kode P\<nomor>-\<no baris>), termasuk peralihan dari impor versi pertama yang mengikuti susunan proposal.
+- `KategoriJson > selisihDijelaskan`: selisih total PDF terhadap rincian yang sudah diketahui sebabnya
+- `ItemKurasiJson`: Item katalog hasil kurasi: merujuk baris proposal di `asal`; isian yang tidak ditulis diambil dari baris pertama.
+- `periksaTotal`: Cocokkan angka JSON dengan angka PDF. Selisih = hitung - PDF.
+- `ItemRencana > namaAsli`: nama baris asal di proposal (tanpa kembar)
+- `ItemRencana > tempat`: [kategori, subkategori atau null]
+- `Rencana > digabung`: baris kembar yang digabung ke item lain: kode lama (hasil impor versi pertama) -> kode item
+- `Rencana > kategoriLama`: kategori bentukan impor versi pertama (menurut susunan proposal), dibersihkan saat peralihan
+- `rencanaKatalog`: Rencana katalog dari bagian `katalog` berkas JSON: item kurasi (nama generik, kategori per lini layanan) dan baris titipan klien. Setiap baris proposal harus dipakai tepat sekali, entah sebagai asal item atau sebagai titipan. Kode item = P\<nomor>-\<baris asal pertama>, sama dengan kode impor versi pertama, supaya peralihan bisa mengenalinya.
+- `rencanaKatalog > kodePerAsal`: kode per baris asal, untuk merujuk komponen paket
+- `rencanaKatalog > perKode`: harga paket = jumlah komponen
+- `rencanaKatalog > ks`: paket yang ditawarkan tidak boleh memuat titipan klien (tinjauan akhir no. 4)
+- `imporKatalog`: Tulis rencana ke basis data dalam satu transaksi (pemanggil membuka transaksinya). Idempoten: menjalankan ulang tidak membuat kategori, item, maupun komponen ganda dan tidak mengubah item yang sudah dikurasi (harga dan nama yang sudah diubah admin tidak tertimpa).
+  Peralihan dari impor versi pertama (item bersumber sama dengan keteranganSumber kosong): item diberi nama generik (nama lama dicatat di riwayat), dipindah ke kategori lini layanan, titipan dinonaktifkan, baris kembar yang digabung dinonaktifkan, lalu kategori susunan proposal yang sudah kosong dihapus. Harga hanya diisi bila sebelumnya belum ditetapkan.
+- `imporKatalog > posisi`: urutan di kategori mengikuti urutan berkas; dasar = urutan terbesar yang sudah ada saat item pertama masuk
+- `imporKatalog`: komponen lebih dulu supaya paket bisa merujuknya
+- `imporKatalog`: baris kembar yang dulu tercatat sendiri: nonaktif, keluar dari kategori, dan menunjuk ke item gabungannya
+- `imporKatalog > kotor`: paket aktif hasil impor (termasuk komponen lama yang kini digabung dan dinonaktifkan) tidak boleh memuat komponen titipan atau nonaktif; impor dibatalkan supaya datanya dibetulkan dulu (tinjauan akhir no. 4)
+- `imporKatalog`: kategori susunan proposal dari impor versi pertama yang sudah kosong dihapus (subkategori dulu)
+- `bacaKatalogJson`: Baca dan periksa bentuk berkas JSON katalog.
+
+## skrip/pustaka/imporKatalogBiaya.ts
+
+- `Klien`: Impor Katalog Biaya dari berkas usulan hasil ekstraksi kwitansi dan proposal (kontrak di /Users/mcdonny/ndru/produksia-katalog/KONTRAK-KATALOG.md), dipakai skrip/impor-katalog-biaya.ts. Bukan "use server".
+  Idempoten: item dicocokkan lewat kunci nama (huruf kecil, spasi tunggal). Item yang sudah ada TIDAK diubah harga, nama, satuan, maupun statusnya (harga hanya berubah lewat Pemilik atau pengajuan); yang ditambahkan hanya kategori yang belum tertaut. Beda harga dilaporkan supaya bisa diajukan dari halaman Katalog Biaya. Item `perluDicek` masuk MENUNGGU (belum muncul di pilihan baris anggaran sampai Pemilik memverifikasi), sisanya TERVERIFIKASI dengan harga pertama tercatat di riwayat.
+  Kategori usulan dicocokkan dulu dengan kategori yang ada (tanpa beda huruf besar), lalu lewat peta kategori (nama usulan ke nama kategori yang ada, mis. "Sound, Lighting & LED" ke Produksi; bawaan di skrip/peta-kategori-katalog.json). Yang tetap tidak cocok dilaporkan di belumTerpetakan dan hanya dibuat (urutan 1000) bila `buatKategori`, yang dipakai sesudah user menyetujui daftar itu; tanpa itu kategori tersebut dilewati, dan item tanpa satu pun kategori dikenal dilewati. Item berharga 0 boleh masuk, ditandai "Perlu dicek", dan memicu notifikasi ke Pemilik (sinkronTandaHargaNol).
+- `RencanaItem > adaId`: isi untuk item yang sudah ada
+- `PetaKategori`: Peta kategori: nama kategori usulan ke nama kategori yang sudah ada.
+- `RencanaImpor > dipetakan`: kategori usulan yang diarahkan peta ke kategori yang ada, dengan jumlah barisnya
+- `RencanaImpor > belumTerpetakan`: kategori usulan yang tidak ada dan tidak ada di peta, dengan jumlah barisnya (dibuat hanya dengan buatKategori)
+- `susunCatatan`: Catatan asal harga untuk item impor: kepercayaan, jumlah kemunculan, kisaran, dan catatan ekstraksi, ≤500 karakter.
+- `susunRencanaImpor`: Membaca dan memeriksa larik usulan, lalu menyusun rencana terhadap isi basis data sekarang (tanpa menulis).
+- `susunRencanaImpor`: kategori yang pasti ada saat diterapkan (kategori bawaan yang disiapkan skrip bila tabel masih kosong)
+- `susunRencanaImpor > peta`: peta: kunci nama usulan ke nama kategori yang ada; tujuan yang tidak ada diabaikan dengan peringatan
+- `susunRencanaImpor > dipakai`: kategori yang benar-benar dibutuhkan item yang akan ditulis
+- `terapkanRencanaImpor`: Menulis rencana dalam satu transaksi. Hasil: jumlah yang benar-benar ditulis (dijalankan ulang = semua nol).
+- `terapkanRencanaImpor`: createMany + skipDuplicates: impor serentak atau item yang ditambah di sela rencana tidak digandakan
 
 ## src/app/api/integrasi/v1/acara-absen/[absenEventId]/route.ts
 
@@ -344,53 +387,6 @@ Berkas yang dibahas:
 - `PENGHITUNG_MODUL_PROYEK > hitung`: belum diarsipkan; terbuka = belum selesai
 - `penghitungTerlihat`: Penghitung yang boleh dipakai pengguna dengan `punya(hak)`.
 - `hitungModulProyek`: Hitungan semua penghitung terpilih untuk proyekIds: proyekId -> kunci modul -> hitungan. Penghitung dijalankan berurutan supaya aman dipakai dengan tx interaktif.
-
-## src/lib/imporKatalog.ts
-
-- `ItemJson`: Impor katalog harga dari berkas JSON hasil ekstrak proposal (skrip/impor-katalog.ts, data di skrip/data/). Berkas JSON menyalin proposal apa adanya (termasuk baris kembar), lalu fungsi di sini:
-
-  - periksaTotal: mencocokkan qty x harga tiap baris, subtotal subkategori, total kategori, dan grand total dengan angka PDF, tanpa menyentuh basis data;
-  - rencanaKatalog: menyusun item dari bagian `katalog` (kurasi: nama generik, kategori per lini layanan DPRO, baris kembar digabung, titipan klien dipisah) dan memastikan setiap baris proposal terpakai tepat sekali;
-  - imporKatalog: menulis kategori dan item secara idempoten (kategori dicari dari nama dan induk, item dari kode P\<nomor>-\<no baris>), termasuk peralihan dari impor versi pertama yang mengikuti susunan proposal.
-- `KategoriJson > selisihDijelaskan`: selisih total PDF terhadap rincian yang sudah diketahui sebabnya
-- `ItemKurasiJson`: Item katalog hasil kurasi: merujuk baris proposal di `asal`; isian yang tidak ditulis diambil dari baris pertama.
-- `periksaTotal`: Cocokkan angka JSON dengan angka PDF. Selisih = hitung - PDF.
-- `ItemRencana > namaAsli`: nama baris asal di proposal (tanpa kembar)
-- `ItemRencana > tempat`: [kategori, subkategori atau null]
-- `Rencana > digabung`: baris kembar yang digabung ke item lain: kode lama (hasil impor versi pertama) -> kode item
-- `Rencana > kategoriLama`: kategori bentukan impor versi pertama (menurut susunan proposal), dibersihkan saat peralihan
-- `rencanaKatalog`: Rencana katalog dari bagian `katalog` berkas JSON: item kurasi (nama generik, kategori per lini layanan) dan baris titipan klien. Setiap baris proposal harus dipakai tepat sekali, entah sebagai asal item atau sebagai titipan. Kode item = P\<nomor>-\<baris asal pertama>, sama dengan kode impor versi pertama, supaya peralihan bisa mengenalinya.
-- `rencanaKatalog > kodePerAsal`: kode per baris asal, untuk merujuk komponen paket
-- `rencanaKatalog > perKode`: harga paket = jumlah komponen
-- `rencanaKatalog > ks`: paket yang ditawarkan tidak boleh memuat titipan klien (tinjauan akhir no. 4)
-- `imporKatalog`: Tulis rencana ke basis data dalam satu transaksi (pemanggil membuka transaksinya). Idempoten: menjalankan ulang tidak membuat kategori, item, maupun komponen ganda dan tidak mengubah item yang sudah dikurasi (harga dan nama yang sudah diubah admin tidak tertimpa).
-
-  Peralihan dari impor versi pertama (item bersumber sama dengan keteranganSumber kosong): item diberi nama generik (nama lama dicatat di riwayat), dipindah ke kategori lini layanan, titipan dinonaktifkan, baris kembar yang digabung dinonaktifkan, lalu kategori susunan proposal yang sudah kosong dihapus. Harga hanya diisi bila sebelumnya belum ditetapkan.
-- `imporKatalog > posisi`: urutan di kategori mengikuti urutan berkas; dasar = urutan terbesar yang sudah ada saat item pertama masuk
-- `imporKatalog`: komponen lebih dulu supaya paket bisa merujuknya
-- `imporKatalog`: baris kembar yang dulu tercatat sendiri: nonaktif, keluar dari kategori, dan menunjuk ke item gabungannya
-- `imporKatalog > kotor`: paket aktif hasil impor (termasuk komponen lama yang kini digabung dan dinonaktifkan) tidak boleh memuat komponen titipan atau nonaktif; impor dibatalkan supaya datanya dibetulkan dulu (tinjauan akhir no. 4)
-- `imporKatalog`: kategori susunan proposal dari impor versi pertama yang sudah kosong dihapus (subkategori dulu)
-- `bacaKatalogJson`: Baca dan periksa bentuk berkas JSON katalog.
-
-## src/lib/imporKatalogBiaya.ts
-
-- `Klien`: Impor Katalog Biaya dari berkas usulan hasil ekstraksi kwitansi dan proposal (kontrak di /Users/mcdonny/ndru/produksia-katalog/KONTRAK-KATALOG.md), dipakai skrip/impor-katalog-biaya.ts. Bukan "use server".
-
-  Idempoten: item dicocokkan lewat kunci nama (huruf kecil, spasi tunggal). Item yang sudah ada TIDAK diubah harga, nama, satuan, maupun statusnya (harga hanya berubah lewat Pemilik atau pengajuan); yang ditambahkan hanya kategori yang belum tertaut. Beda harga dilaporkan supaya bisa diajukan dari halaman Katalog Biaya. Item `perluDicek` masuk MENUNGGU (belum muncul di pilihan baris anggaran sampai Pemilik memverifikasi), sisanya TERVERIFIKASI dengan harga pertama tercatat di riwayat.
-
-  Kategori usulan dicocokkan dulu dengan kategori yang ada (tanpa beda huruf besar), lalu lewat peta kategori (nama usulan ke nama kategori yang ada, mis. "Sound, Lighting & LED" ke Produksi; bawaan di skrip/peta-kategori-katalog.json). Yang tetap tidak cocok dilaporkan di belumTerpetakan dan hanya dibuat (urutan 1000) bila `buatKategori`, yang dipakai sesudah user menyetujui daftar itu; tanpa itu kategori tersebut dilewati, dan item tanpa satu pun kategori dikenal dilewati. Item berharga 0 boleh masuk, ditandai "Perlu dicek", dan memicu notifikasi ke Pemilik (sinkronTandaHargaNol).
-- `RencanaItem > adaId`: isi untuk item yang sudah ada
-- `PetaKategori`: Peta kategori: nama kategori usulan ke nama kategori yang sudah ada.
-- `RencanaImpor > dipetakan`: kategori usulan yang diarahkan peta ke kategori yang ada, dengan jumlah barisnya
-- `RencanaImpor > belumTerpetakan`: kategori usulan yang tidak ada dan tidak ada di peta, dengan jumlah barisnya (dibuat hanya dengan buatKategori)
-- `susunCatatan`: Catatan asal harga untuk item impor: kepercayaan, jumlah kemunculan, kisaran, dan catatan ekstraksi, ≤500 karakter.
-- `susunRencanaImpor`: Membaca dan memeriksa larik usulan, lalu menyusun rencana terhadap isi basis data sekarang (tanpa menulis).
-- `susunRencanaImpor`: kategori yang pasti ada saat diterapkan (kategori bawaan yang disiapkan skrip bila tabel masih kosong)
-- `susunRencanaImpor > peta`: peta: kunci nama usulan ke nama kategori yang ada; tujuan yang tidak ada diabaikan dengan peringatan
-- `susunRencanaImpor > dipakai`: kategori yang benar-benar dibutuhkan item yang akan ditulis
-- `terapkanRencanaImpor`: Menulis rencana dalam satu transaksi. Hasil: jumlah yang benar-benar ditulis (dijalankan ulang = semua nol).
-- `terapkanRencanaImpor`: createMany + skipDuplicates: impor serentak atau item yang ditambah di sela rencana tidak digandakan
 
 ## src/lib/katalog.ts
 

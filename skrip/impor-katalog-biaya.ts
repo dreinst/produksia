@@ -2,7 +2,7 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db } from "../src/lib/db";
-import { susunRencanaImpor, terapkanRencanaImpor, type PetaKategori } from "../src/lib/imporKatalogBiaya";
+import { susunRencanaImpor, terapkanRencanaImpor, type PetaKategori } from "./pustaka/imporKatalogBiaya";
 import { format } from "../src/lib/uang";
 import { KATEGORI_BAWAAN, terapkanKategoriAnggaranBawaan } from "../src/lib/kategoriAnggaran";
 
