@@ -6,6 +6,7 @@ Berkas yang dibahas:
 
 - `skrip/uji-penawaran-lead.ts`
 - `skrip/uji-dp-hangus.ts`
+- `skrip/uji-formulir-retur.ts`
 - `skrip/uji-pengembalian-retur.ts`
 - `skrip/uji-penjualan.ts`
 - `skrip/uji-termin.ts`
@@ -13,6 +14,10 @@ Berkas yang dibahas:
 ## skrip/uji-dp-hangus.ts
 
 Mencatat semua angka laporan sebelum pembatalan, memeriksa perubahannya satu per satu, lalu memastikan semuanya kembali persis sesudah pesanan diaktifkan lagi. Pembatalan juga dilombakan dengan tujuh aksi lain; `UJI_PUTARAN` mengatur jumlah putarannya, bawaan 6.
+
+## skrip/uji-formulir-retur.ts
+
+Hanya memeriksa kelas `tabel-kartu` dan nama kolom isian. Lebar di layar diperiksa lewat browser, karena skrip ini tidak memuat CSS.
 
 ## skrip/uji-penawaran-lead.ts
 

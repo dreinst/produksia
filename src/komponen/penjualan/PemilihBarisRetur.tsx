@@ -16,7 +16,7 @@ export default function PemilihBarisRetur({ daftarBaris }: { daftarBaris: BarisF
     <div className="md:col-span-2 space-y-2">
       <input type="hidden" name="baris" value={JSON.stringify(isian)} />
       <div className="kartu kartu-tabel"><div className="bungkus-tabel">
-        <table className="tabel-polos min-w-[36rem]">
+        <table className="tabel-polos tabel-kartu min-w-[36rem]">
         <thead>
           <tr>
             <th>Barang</th>
@@ -34,10 +34,12 @@ export default function PemilihBarisRetur({ daftarBaris }: { daftarBaris: BarisF
               <td>
                 <input
                   type="number"
+                  inputMode="decimal"
+                  aria-label={`Kuantitas retur ${l.labelBarang}`}
                   min={0}
                   max={l.sisa ?? l.jumlah}
                   step="0.01"
-                  className="isian isian-kecil"
+                  className="isian isian-kecil max-md:w-32 max-md:shrink-0"
                   value={isian[i].jumlah}
                   onChange={(e) => ubahJumlah(i, Number(e.target.value))}
                 />
