@@ -113,6 +113,10 @@ Berkas yang dibahas:
 - `src/app/(aplikasi)/persediaan/penyesuaian/page.tsx`
 - `src/app/(aplikasi)/persediaan/pindah/baru/page.tsx`
 - `src/app/(aplikasi)/persediaan/pindah/page.tsx`
+- `src/app/(aplikasi)/proyek/[id]/keuangan/TabAnggaran.tsx`
+- `src/app/(aplikasi)/proyek/[id]/keuangan/TabBagiHasil.tsx`
+- `src/app/(aplikasi)/proyek/[id]/keuangan/TabBiaya.tsx`
+- `src/app/(aplikasi)/proyek/[id]/keuangan/TabPendapatan.tsx`
 - `src/app/(aplikasi)/proyek/[id]/keuangan/bayar/[dokId]/page.tsx`
 - `src/app/(aplikasi)/proyek/[id]/keuangan/bayar/baru/page.tsx`
 - `src/app/(aplikasi)/proyek/[id]/keuangan/page.tsx`
@@ -819,6 +823,27 @@ Berkas yang dibahas:
 
 - `HalamanPindahBarang`: Lingkup perusahaan (D1 §7.4): satu perusahaan = dokumen miliknya saja; gabungan = kueri lama + kolom Perusahaan
 
+## src/app/(aplikasi)/proyek/[id]/keuangan/TabAnggaran.tsx
+
+- `TabAnggaran > baris`: catatan hasil impor memuat NET dan harga jual per satuan, jadi disaring untuk peran tanpa grade-event.kelola
+- `TabAnggaran > pilihan`: kategori dan item Katalog Biaya dimuat sekali untuk semua formulir baris, lalu disaring di klien
+- `TabAnggaran > tampilSamakan`: kontrak perbaikan P34 R3: tombol Samakan hanya bila proyek sudah punya baris anggaran
+- `TabAnggaran`: baris sendiri di bawah uraian supaya tetap terlihat di HP, tidak tertutup kolom aksi yang lengket
+
+## src/app/(aplikasi)/proyek/[id]/keuangan/TabBagiHasil.tsx
+
+- `TabBagiHasil > aktif`: tinjauan P37 S2: pembuat dokumen mitra disembunyikan bila perusahaan proyek diarsipkan
+- `TabBagiHasil > daftarMitraInduk`: pilihan data induk Mitra untuk isian nama (nama yang sudah ada dipakai ulang, nama baru membuat mitra baru)
+- `DaftarMitraInduk`: Pilihan data induk Mitra untuk isian nama mitra (satu datalist per halaman, dipakai formulir tambah dan ubah).
+
+## src/app/(aplikasi)/proyek/[id]/keuangan/TabBiaya.tsx
+
+- `TabBiaya > bolehTalangan`: tinjauan P37 S2: dokumen mitra tidak bisa dicatat untuk perusahaan yang diarsipkan, jadi tombolnya disembunyikan
+
+## src/app/(aplikasi)/proyek/[id]/keuangan/TabPendapatan.tsx
+
+- `TabPendapatan > PerusahaanDok`: tinjauan P37 R5: dokumen perusahaan lain yang masih menaut proyek tetap dihitung (sama dengan ringkasan), tetapi diberi lencana perusahaannya supaya bedanya dengan kartu impor di tab Anggaran terlihat
+
 ## src/app/(aplikasi)/proyek/[id]/keuangan/bayar/[dokId]/page.tsx
 
 - `HalamanDetailBayarMitra`: Detail Pembayaran ke Mitra (D5 §7.2): rincian, alur persetujuan, hapus, dan bukti transfer. Dokumen yang tidak milik proyek di URL memberi 404. Sesudah dihapus, pengguna dibawa ke tab Bagi hasil (atau halaman yang boleh ia buka).
@@ -835,15 +860,6 @@ Berkas yang dibahas:
 - `HalamanDetailKeuanganProyek > milik`: proyek perusahaan yang tidak boleh diakses diperlakukan sama dengan proyek yang tidak ada (temuan tinjau T1 no. 1)
 - `HalamanDetailKeuanganProyek`: Grade event dan harga jual usulan: komponen kosong bagi yang tidak memegang grade-event.kelola
 - `HalamanDetailKeuanganProyek`: Laporan yang disimpan lewat "Simpan PDF ke berkas". Hak lihat jenis, folder terbatas, dan proyek terbatas dinilai LampiranBerkas.
-- `TabAnggaran > baris`: catatan hasil impor memuat NET dan harga jual per satuan, jadi disaring untuk peran tanpa grade-event.kelola
-- `TabAnggaran > pilihan`: kategori dan item Katalog Biaya dimuat sekali untuk semua formulir baris, lalu disaring di klien
-- `TabAnggaran > tampilSamakan`: kontrak perbaikan P34 R3: tombol Samakan hanya bila proyek sudah punya baris anggaran
-- `TabAnggaran`: baris sendiri di bawah uraian supaya tetap terlihat di HP, tidak tertutup kolom aksi yang lengket
-- `TabBiaya > bolehTalangan`: tinjauan P37 S2: dokumen mitra tidak bisa dicatat untuk perusahaan yang diarsipkan, jadi tombolnya disembunyikan
-- `TabPendapatan > PerusahaanDok`: tinjauan P37 R5: dokumen perusahaan lain yang masih menaut proyek tetap dihitung (sama dengan ringkasan), tetapi diberi lencana perusahaannya supaya bedanya dengan kartu impor di tab Anggaran terlihat
-- `TabBagiHasil > aktif`: tinjauan P37 S2: pembuat dokumen mitra disembunyikan bila perusahaan proyek diarsipkan
-- `TabBagiHasil > daftarMitraInduk`: pilihan data induk Mitra untuk isian nama (nama yang sudah ada dipakai ulang, nama baru membuat mitra baru)
-- `DaftarMitraInduk`: Pilihan data induk Mitra untuk isian nama mitra (satu datalist per halaman, dipakai formulir tambah dan ubah).
 
 ## src/app/(aplikasi)/proyek/[id]/keuangan/talangan/[dokId]/page.tsx
 
