@@ -383,7 +383,7 @@ Berkas yang dibahas:
 - `LogAktivitas > perusahaanId`: Perusahaan tempat kejadian (null = tingkat sistem). Tanpa FK, sama alasannya dengan penggunaId
 - `FolderBerkas`: ---------- Berkas (D7) ----------
 - `FolderBerkas`: Folder logis berkas (pengganti subfolder Drive HKA). Global untuk semua perusahaan. Folder sistem dibuat migrasi dan tidak bisa dihapus/diganti kode; folder buatan boleh ditambah Superadmin/Pemilik. terbatas = file_restrictions HKA: hanya peran di peranBoleh + pemegang berkas.akses-penuh yang bisa melihat isinya.
-- Pada `model Berkas {`: Metadata berkas yang disimpan di server. Isi biner di IsiBerkas (tabel terpisah supaya daftar, cek hak, dan jawaban 304 tidak pernah membaca biner). Lampiran polimorfik lewat jenisEntitas + entitasId (daftar jenis dan haknya di JENIS_LAMPIRAN, src/lib/berkas.ts). null = unggahan umum dari halaman Berkas.
+- Pada `model Berkas {`: Metadata berkas yang disimpan di server. Isi biner di IsiBerkas (tabel terpisah supaya daftar, cek hak, dan jawaban 304 tidak pernah membaca biner). Lampiran polimorfik lewat jenisEntitas + entitasId (daftar jenis dan haknya di JENIS_LAMPIRAN, src/lib/lampiran/jenis.ts). null = unggahan umum dari halaman Berkas.
 - `Berkas > namaBerkas`: Nama tampil yang sudah dibersihkan (1-200 karakter, ekstensi dipertahankan). Tidak pernah dipakai sebagai path.
 - `Berkas > tipeMime`: Hasil deteksi magic bytes di server (src/lib/tipeBerkas.ts), bukan dari klien
 - `Berkas > ukuran`: Byte, 1 sampai 26.214.400 (25 MB)

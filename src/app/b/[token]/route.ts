@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { PESAN_TAUTAN_TIDAK_BERLAKU, bacaTautanPublik, periksaTautanPublik } from "@/lib/berkas";
+import { PESAN_TAUTAN_TIDAK_BERLAKU, bacaTautanPublik, periksaTautanPublik } from "@/lib/lampiran/tautan";
 
 const GAGAL = () => new Response("Terjadi kesalahan. Coba lagi.", { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } });
 

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { kepalaDisposisi } from "@/lib/berkas";
+import { kepalaDisposisi } from "@/lib/tipeBerkas";
 import { GalatCetak, GalatIsiTerlaluTinggi, bacaOpsiCetak, renderPdfDokumenPenjualan } from "@/lib/cetak";
 import { JENIS_DOKUMEN_CETAK, pilihKopDanTemplate, tataLetakHka } from "@/lib/cetak/kop";
 import { DATA_CONTOH, KWITANSI_CONTOH, type NamaContoh } from "@/lib/cetak/contoh";

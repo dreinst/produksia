@@ -1,7 +1,9 @@
 import type { PrismaClient } from "@/prisma-klien/client";
 import { PESAN_UANG_DOKUMEN_DITOLAK, bolehLihatHarga, type PenggunaSesi } from "@/lib/hakAkses";
 import { pastikanHak } from "@/lib/otentikasi";
-import { JENIS_CETAK_KE_LAMPIRAN, JENIS_LAMPIRAN, simpanBerkas, type MetaBerkas } from "@/lib/berkas";
+import { JENIS_CETAK_KE_LAMPIRAN, JENIS_LAMPIRAN } from "@/lib/lampiran/jenis";
+import { simpanBerkas } from "@/lib/lampiran/simpan";
+import type { MetaBerkas } from "@/lib/lampiran/akses";
 import { HAK_CETAK_PENJUALAN, dataCetakPenjualan, dataCetakUntukPengguna, jenisCetakPenjualanSah, type JenisCetakPenjualan } from "@/lib/dataCetakPenjualan";
 import { GalatCetak, GalatIsiTerlaluTinggi, bacaOpsiCetak, renderPdfDokumenPenjualan, type HasilPdf, type OpsiCetak, type Perekam } from "@/lib/cetak";
 

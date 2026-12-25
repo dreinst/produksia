@@ -15,7 +15,7 @@ import { simpanPdfDokumen } from "../src/lib/aksi/pdfPenjualan";
 import { ubahPerusahaan } from "../src/lib/aksi/perusahaan";
 import { tambahBarisAnggaran } from "../src/lib/aksi/anggaranProyek";
 import { aturAksesPerusahaan, aturUlangKataSandi } from "../src/lib/aksi/pengguna";
-import { ambilBerkasTerlihat } from "../src/lib/berkas";
+import { ambilBerkasTerlihat } from "../src/lib/lampiran/akses";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { kirimNotifikasi } from "../src/lib/notifikasi";
 import { daftarPerusahaanTerakses } from "../src/lib/perusahaan";

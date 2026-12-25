@@ -4,7 +4,7 @@ import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { muatPetaKategori } from "@/lib/kategoriAnggaran";
 import { hitungBagiHasil, type HasilBagiHasil, type MitraBagi } from "@/lib/bagiHasil";
 import { hitungModulProyek, penghitungTerlihat, type HitunganModul, type KunciModulProyek } from "@/lib/hitunganModulProyek";
-import { ruangTersembunyi, syaratBerkasTerlihat } from "@/lib/berkas";
+import { ruangTersembunyi, syaratBerkasTerlihat } from "@/lib/lampiran/akses";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { labelKlienProyek } from "@/lib/proyek";
 import { D, terbesar, uang, type Desimal } from "@/lib/uang";

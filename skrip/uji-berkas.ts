@@ -10,40 +10,23 @@ import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { SEMUA_HAK, hitungHak, jalurPublik, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { punyaHak } from "../src/lib/hakAkses";
 import { syaratLogTerlihat } from "../src/lib/log";
-import { potongAman } from "../src/lib/tipeBerkas";
 import {
   BATAS_PERMINTAAN_UNGGAH,
   BATAS_UKURAN_BERKAS,
-  DAFTAR_JENIS,
-  JENIS_CETAK_KE_LAMPIRAN,
-  JENIS_LAMPIRAN,
-  ambilBerkasTerlihat,
   bacaFormulirTerbatas,
-  bacaIsiBerkas,
-  bacaTautanPublik,
-  bacaUntukDikirim,
-  bersihkanNamaBerkas,
-  bolehAksesBerkas,
-  bolehUnggahSesuatu,
   buangLampiranEntitas,
   buangSatuBerkas,
-  buatTautanBagiBerkas,
-  cariBerkas,
   catatLogBerkas,
   daftarBerkasAktifEntitas,
-  daftarBerkasTerlihat,
-  daftarFolderTerlihat,
-  deteksiTipe,
-  hashTokenBagi,
-  kepalaDisposisi,
-  periksaTautanPublik,
-  ringkasPenyimpanan,
-  ruangTersembunyi,
   simpanBerkas,
   sinkronProyekLampiran,
-  type JenisLampiran,
   type MasukanBerkas,
-} from "../src/lib/berkas";
+} from "../src/lib/lampiran/simpan";
+import { DAFTAR_JENIS, JENIS_CETAK_KE_LAMPIRAN, JENIS_LAMPIRAN, type JenisLampiran } from "../src/lib/lampiran/jenis";
+import { ambilBerkasTerlihat, bolehAksesBerkas, bolehUnggahSesuatu, ruangTersembunyi } from "../src/lib/lampiran/akses";
+import { bacaIsiBerkas, bacaUntukDikirim, cariBerkas, daftarBerkasTerlihat, daftarFolderTerlihat, ringkasPenyimpanan } from "../src/lib/lampiran/daftar";
+import { bacaTautanPublik, buatTautanBagiBerkas, hashTokenBagi, periksaTautanPublik } from "../src/lib/lampiran/tautan";
+import { bersihkanNamaBerkas, deteksiTipe, kepalaDisposisi, potongAman } from "../src/lib/tipeBerkas";
 import {
   buangBerkas,
   bukaPembatasanProyek,

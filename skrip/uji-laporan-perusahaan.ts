@@ -13,7 +13,7 @@ import { ringkasanPendapatan } from "../src/lib/laporanPendapatan";
 import { hitungLaporanPrive } from "../src/lib/laporanPrive";
 import { laporanHutang, laporanPerubahanModal, laporanPiutang, type LaporanUmur } from "../src/lib/laporanRekanan";
 import { periksaKonsistensiPerusahaan, periksaSinkron, TABEL_ENTITAS_BERKAS, type HasilKonsistensi, type HasilSinkron, type KodeKonsistensi } from "../src/lib/sinkron";
-import { DAFTAR_JENIS } from "../src/lib/berkas";
+import { DAFTAR_JENIS } from "../src/lib/lampiran/jenis";
 import { buatPesananPembelian, buatPenerimaanBarang, buatFakturPembelian, buatPembayaranPembelian } from "../src/lib/aksi/pembelian";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { buatJurnalManual, buatKasKeluar, buatKasMasuk } from "../src/lib/aksi/jurnal";

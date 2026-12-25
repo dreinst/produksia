@@ -8,25 +8,12 @@ import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { jalankanFormulir, jalankanFormulirHasil, type StatusFormulir } from "@/lib/statusFormulir";
 import { catatAktivitas } from "@/lib/log";
 import { bolehAksesPerusahaan, pastikanTerakses } from "@/lib/perusahaan";
-import {
-  FOLDER_BAWAAN,
-  PESAN_BERKAS_TIDAK_ADA,
-  ambilBerkasTerlihat,
-  bacaNamaFolder,
-  bersihkanNamaBerkas,
-  bolehAksesBerkas,
-  buangSatuBerkas,
-  buatTautanBagiBerkas,
-  catatLogBerkas,
-  ekstensiNama,
-  jenisLampiran,
-  kodeFolderDariNama,
-  kodeFolderUnik,
-  metaRuangLog,
-  rapikanPeranBoleh,
-  ruangTersembunyi,
-  type MetaBerkas,
-} from "@/lib/berkas";
+import { FOLDER_BAWAAN, buangSatuBerkas, catatLogBerkas, metaRuangLog } from "@/lib/lampiran/simpan";
+import { PESAN_BERKAS_TIDAK_ADA, ambilBerkasTerlihat, bolehAksesBerkas, ruangTersembunyi, type MetaBerkas } from "@/lib/lampiran/akses";
+import { bacaNamaFolder, kodeFolderDariNama, kodeFolderUnik, rapikanPeranBoleh } from "@/lib/lampiran/folder";
+import { bersihkanNamaBerkas, ekstensiNama } from "@/lib/tipeBerkas";
+import { buatTautanBagiBerkas } from "@/lib/lampiran/tautan";
+import { jenisLampiran } from "@/lib/lampiran/jenis";
 
 const teks = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const idTersimpan = (pengguna: PenggunaSesi) => (pengguna.id === "skrip-uji" ? null : pengguna.id);

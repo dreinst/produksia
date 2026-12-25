@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { slotTandaTangan } from "@/lib/berkas";
+import { slotTandaTangan } from "@/lib/lampiran/akses";
 import { asetBawaan, folderGaya } from "@/lib/cetak/aset";
 import { JUDUL_BAWAAN, LABEL_JENIS_DOKUMEN, LABEL_UKURAN, TATA_LETAK_SAH } from "@/lib/cetak/kop";
 import { hapusAsetKopFormulir, hapusKopSuratFormulir, simpanTemplateCetakFormulir, ubahKopSuratFormulir } from "@/lib/aksi/kopSurat";

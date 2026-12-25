@@ -2,7 +2,7 @@ import type { Prisma } from "@/prisma-klien/client";
 import type { KeputusanRevisiDesain } from "@/prisma-klien/enums";
 import { db } from "@/lib/db";
 import type { PenggunaSesi } from "@/lib/hakAkses";
-import { ambilBerkasTerlihat } from "@/lib/berkas";
+import { ambilBerkasTerlihat } from "@/lib/lampiran/akses";
 import { bacaBerkasRevisi } from "@/lib/desain";
 import { formatWaktu } from "@/lib/waktu";
 import { LencanaKeputusanRevisi } from "@/komponen/pemasaran/LencanaPemasaran";

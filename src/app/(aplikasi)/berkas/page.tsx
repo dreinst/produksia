@@ -6,17 +6,11 @@ import { bacaParamDaftar } from "@/lib/daftar";
 import { daftarPerusahaan, lingkupPerusahaan } from "@/lib/perusahaan";
 import { semuaHrefMenu } from "@/lib/menu";
 import { formatTanggal } from "@/lib/waktu";
-import {
-  FOLDER_BAWAAN,
-  bolehAksesBerkas,
-  daftarBerkasTerlihat,
-  daftarFolderTerlihat,
-  ekstensiNama,
-  jenisLampiran,
-  keluargaDariMime,
-  ruangTersembunyi,
-  type BarisBerkas,
-} from "@/lib/berkas";
+import { FOLDER_BAWAAN } from "@/lib/lampiran/simpan";
+import { bolehAksesBerkas, ruangTersembunyi } from "@/lib/lampiran/akses";
+import { daftarBerkasTerlihat, daftarFolderTerlihat, type BarisBerkas } from "@/lib/lampiran/daftar";
+import { ekstensiNama, keluargaDariMime } from "@/lib/tipeBerkas";
+import { jenisLampiran } from "@/lib/lampiran/jenis";
 import { buangBerkasFormulir, hapusPermanenBerkasFormulir, pulihkanBerkasFormulir, ubahBerkasFormulir } from "@/lib/aksi/berkas";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import PesanSuksesHalaman from "@/komponen/PesanSuksesHalaman";

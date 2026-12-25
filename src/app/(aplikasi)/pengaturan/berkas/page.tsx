@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { saringAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { LABEL_PERAN, PERAN_DAPAT_DIATUR, labelPeranPengguna } from "@/lib/hakAkses";
-import { PANJANG_NAMA_FOLDER, ringkasPenyimpanan } from "@/lib/berkas";
+import { PANJANG_NAMA_FOLDER } from "@/lib/lampiran/folder";
+import { ringkasPenyimpanan } from "@/lib/lampiran/daftar";
 import { formatTanggal } from "@/lib/waktu";
 import {
   buatFolderBerkasFormulir,

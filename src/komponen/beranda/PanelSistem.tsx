@@ -4,7 +4,7 @@ import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { daftarPerusahaan } from "@/lib/perusahaan";
 import { formatWaktu } from "@/lib/waktu";
 import { gayaAksiLog, saringLogLingkup, syaratLogTanpaModul, syaratLogTerlihat } from "@/lib/log";
-import { ruangTersembunyi } from "@/lib/berkas";
+import { ruangTersembunyi } from "@/lib/lampiran/akses";
 import type { Prisma } from "@/prisma-klien/client";
 import KartuKpi from "@/komponen/ui/KartuKpi";
 

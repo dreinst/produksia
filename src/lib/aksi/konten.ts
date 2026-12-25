@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
 import { perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { bacaProyekId } from "@/lib/proyek";
-import { sinkronProyekLampiran } from "@/lib/berkas";
+import { sinkronProyekLampiran } from "@/lib/lampiran/simpan";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { URUTAN_STATUS_KONTEN } from "@/lib/labelPemasaran";
 import { JENIS_LOG_KONTEN, catatLogPemasaran, enumWajib, idTersimpan, teksOpsional, urlKembali } from "@/lib/pemasaran";

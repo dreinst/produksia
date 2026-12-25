@@ -7,7 +7,7 @@ import { D } from "../src/lib/uang";
 import type { Hak, PenggunaSesi } from "../src/lib/hakAkses";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { periksaSinkron } from "../src/lib/sinkron";
-import { JENIS_LAMPIRAN } from "../src/lib/berkas";
+import { JENIS_LAMPIRAN } from "../src/lib/lampiran/jenis";
 import { pembacaMinimumLampiran, simpanPdfDokumenPenjualan } from "../src/lib/pdf/dokumenPenjualan";
 import { dataCetakPenjualan, dataCetakUntukPengguna, infoPanelCetak, JENIS_CETAK_PENJUALAN } from "../src/lib/dataCetakPenjualan";
 import { buatPerekam, renderPdfDokumenPenjualan, type Perekam } from "../src/lib/cetak";

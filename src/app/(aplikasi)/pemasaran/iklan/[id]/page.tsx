@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { lingkupPerusahaan, bolehAksesPerusahaan } from "@/lib/perusahaan";
-import { daftarBerkasTerlihat } from "@/lib/berkas";
+import { daftarBerkasTerlihat } from "@/lib/lampiran/daftar";
 import { formatTanggal } from "@/lib/waktu";
 import { aturanHasil, kampanyeLengkap } from "@/lib/iklan";
 import { LABEL_GENDER, LABEL_TUJUAN } from "@/lib/labelPemasaran";

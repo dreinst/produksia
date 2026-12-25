@@ -6,7 +6,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak } from "@/lib/hakAkses";
 import { ringkasanKeuanganProyek, type RingkasanKeuangan } from "@/lib/keuanganProyek";
 import { simpanLaporanKeuanganKeBerkasFormulir } from "@/lib/aksi/laporanKeuanganProyek";
-import { bolehAksesBerkas } from "@/lib/berkas";
+import { bolehAksesBerkas } from "@/lib/lampiran/akses";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import Ikon from "@/komponen/ui/Ikon";
 import KartuKpi from "@/komponen/ui/KartuKpi";

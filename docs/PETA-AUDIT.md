@@ -207,7 +207,7 @@ Harus selalu benar:
 - Tautan publik punya masa berlaku, bisa dicabut, dan hanya hash tokennya yang disimpan.
 - Cetak memeriksa hak, perusahaan, dan hak melihat harga, lalu mencatatnya di log.
 
-Kode: `src/lib/berkas.ts` (`simpanBerkas`, `ambilBerkasTerlihat`, `bolehAksesBerkas`, `buatTautanBagiBerkas`, `bacaTautanPublik`, `bacaUntukDikirim`), `src/lib/tipeBerkas.ts`, `src/app/api/berkas/[id]/route.ts`, `src/app/b/[token]/route.ts`, `src/app/cetak/[jenis]/[id]/route.ts`, `src/app/api/foto/[id]/route.ts`.
+Kode: `src/lib/lampiran/simpan.ts` (`simpanBerkas`), `src/lib/lampiran/akses.ts` (`ambilBerkasTerlihat`, `bolehAksesBerkas`), `src/lib/lampiran/tautan.ts` (`buatTautanBagiBerkas`, `bacaTautanPublik`), `src/lib/lampiran/daftar.ts` (`bacaUntukDikirim`), `src/lib/tipeBerkas.ts`, `src/app/api/berkas/[id]/route.ts`, `src/app/b/[token]/route.ts`, `src/app/cetak/[jenis]/[id]/route.ts`, `src/app/api/foto/[id]/route.ts`.
 Penjaga database: `Berkas_ukuran_dalam_batas`, `Notifikasi_tautan_internal`, `Notifikasi_tautan_tanpa_kendali`.
 Bukti: `uji-berkas`, `uji-rute-cetak`, `uji-cetak`, `uji-simpan-pdf`, dan `uji-pustaka-bersama`.
 Jalankan: `for u in berkas rute-cetak cetak simpan-pdf pustaka-bersama nomor-cetak; do npx tsx skrip/uji-$u.ts || break; done`

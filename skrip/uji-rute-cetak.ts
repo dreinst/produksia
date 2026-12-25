@@ -7,7 +7,8 @@ import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/a
 import { db } from "../src/lib/db";
 import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { punyaHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
-import { ambilBerkasTerlihat, bacaUntukDikirim, cariBerkas, daftarBerkasTerlihat, daftarFolderTerlihat } from "../src/lib/berkas";
+import { ambilBerkasTerlihat } from "../src/lib/lampiran/akses";
+import { bacaUntukDikirim, cariBerkas, daftarBerkasTerlihat, daftarFolderTerlihat } from "../src/lib/lampiran/daftar";
 import type { Prisma } from "../src/prisma-klien/client";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { PESAN_GAMBAR_TIDAK_SAH } from "../src/lib/cetak/aset";

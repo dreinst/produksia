@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { cariLead } from "@/lib/crm";
 import { cariPemasaran } from "@/lib/pemasaran";
-import { cariBerkas } from "@/lib/berkas";
+import { cariBerkas } from "@/lib/lampiran/daftar";
 import { daftarPerusahaan, idPerusahaanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { formatTanggal } from "@/lib/waktu";
 import { loloskanWildcard, normalkanKataCari } from "@/lib/daftar";

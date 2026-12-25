@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from "@/prisma-klien/client";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
 import { bacaWaktuLokal } from "@/lib/waktu";
 import { potongAman } from "@/lib/tipeBerkas";
-import { jenisLampiranTanpaHakLihat } from "@/lib/berkas";
+import { jenisLampiranTanpaHakLihat } from "@/lib/lampiran/akses";
 
 export type KlienDb = PrismaClient | Prisma.TransactionClient;
 

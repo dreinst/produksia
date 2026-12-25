@@ -4,7 +4,7 @@ import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { penggunaSaatIni } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { catatAktivitas } from "@/lib/log";
-import { kepalaDisposisi } from "@/lib/berkas";
+import { kepalaDisposisi } from "@/lib/tipeBerkas";
 import { GalatIsiTerlaluTinggi } from "@/lib/cetak";
 import { buatPdfLaporanKeuanganProyek, dataLaporanKeuanganProyek, namaBerkasLaporanKeuangan } from "@/lib/pdf/laporanKeuanganProyek";
 

@@ -4,7 +4,7 @@ import { db } from "../src/lib/db";
 import { HAK_BAWAAN, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { tanggalIso } from "../src/lib/waktu";
-import { simpanBerkas } from "../src/lib/berkas";
+import { simpanBerkas } from "../src/lib/lampiran/simpan";
 import { PESAN_DESAINER_KONTEN_TIDAK_BERHAK, detailKonten } from "../src/lib/konten";
 import { hakTautanPemasaran, kirimNotifikasiPemasaran, pastikanPenanggungJawab } from "../src/lib/pemasaran";
 import {

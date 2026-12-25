@@ -5,7 +5,7 @@ import { pastikanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { D, uang, type Desimal } from "@/lib/uang";
 import type { ParamDaftar } from "@/lib/daftar";
 import { bacaWaktuLokal, tanggalIso } from "@/lib/waktu";
-import { ambilBerkasTerlihat } from "@/lib/berkas";
+import { ambilBerkasTerlihat } from "@/lib/lampiran/akses";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import {
   bulatOpsional,

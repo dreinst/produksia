@@ -7,7 +7,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { pastikanTerakses, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import { bacaProyekId } from "@/lib/proyek";
-import { sinkronProyekLampiran } from "@/lib/berkas";
+import { sinkronProyekLampiran } from "@/lib/lampiran/simpan";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { URUTAN_STATUS_DESAIN } from "@/lib/labelPemasaran";
 import { enumWajib, teksOpsional, urlKembali } from "@/lib/pemasaran";

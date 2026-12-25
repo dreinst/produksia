@@ -20,7 +20,7 @@ import {
   syaratSaringanLog,
 } from "@/lib/log";
 import { punyaHak } from "@/lib/hakAkses";
-import { ruangTersembunyi } from "@/lib/berkas";
+import { ruangTersembunyi } from "@/lib/lampiran/akses";
 import type { Prisma } from "@/prisma-klien/client";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";

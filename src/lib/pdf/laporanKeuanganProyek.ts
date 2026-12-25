@@ -1,7 +1,9 @@
 import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { pastikanHak } from "@/lib/otentikasi";
-import { JENIS_LAMPIRAN, simpanBerkas, type MetaBerkas } from "@/lib/berkas";
+import { JENIS_LAMPIRAN } from "@/lib/lampiran/jenis";
+import { simpanBerkas } from "@/lib/lampiran/simpan";
+import type { MetaBerkas } from "@/lib/lampiran/akses";
 import { catatAktivitas } from "@/lib/log";
 import { labelStatus } from "@/komponen/ui/Lencana";
 import { rincianRealisasi, ringkasanKeuanganProyek, type BagiHasilProyek, type ProyekKeuangan, type RingkasanKeuangan } from "@/lib/keuanganProyek";

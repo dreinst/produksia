@@ -1,5 +1,6 @@
 import { bolehLihatHarga, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
-import { JENIS_CETAK_KE_LAMPIRAN, bolehAksesBerkas } from "@/lib/berkas";
+import { JENIS_CETAK_KE_LAMPIRAN } from "@/lib/lampiran/jenis";
+import { bolehAksesBerkas } from "@/lib/lampiran/akses";
 import { HAK_CETAK_PENJUALAN, infoPanelCetak, type JenisCetakPenjualan } from "@/lib/dataCetakPenjualan";
 import { simpanPdfDokumenFormulir } from "@/lib/aksi/pdfPenjualan";
 import PanelCetak from "@/komponen/cetak/PanelCetak";

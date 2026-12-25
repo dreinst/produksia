@@ -5,7 +5,7 @@ import { HAK_BAWAAN, punyaHak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { periksaKonsistensiPerusahaan, periksaSinkron } from "../src/lib/sinkron";
 import { tanggalIso } from "../src/lib/waktu";
 import { D } from "../src/lib/uang";
-import { simpanBerkas } from "../src/lib/berkas";
+import { simpanBerkas } from "../src/lib/lampiran/simpan";
 import { aturanHasil, dasarHasil, daftarKampanye, kampanyeLengkap, ringkasanIklan, totalMetrik, turunanMetrik, urlTujuanSah, type BarisMetrik } from "../src/lib/iklan";
 import {
   arsipkanKampanye,

@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { penggunaSaatIni } from "@/lib/otentikasi";
-import { bacaUntukDikirim } from "@/lib/berkas";
+import { bacaUntukDikirim } from "@/lib/lampiran/daftar";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

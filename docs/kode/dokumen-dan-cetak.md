@@ -48,7 +48,6 @@ Berkas yang dibahas:
 - `src/lib/aksi/hapusDokumen.ts`
 - `src/lib/aksi/kopSurat.ts`
 - `src/lib/aksi/pdfPenjualan.ts`
-- `src/lib/berkas.ts`
 - `src/lib/cetak/aset.ts`
 - `src/lib/cetak/contoh.ts`
 - `src/lib/cetak/dariDataPenjualan.ts`
@@ -73,6 +72,12 @@ Berkas yang dibahas:
 - `src/lib/dataCetakPenjualan.ts`
 - `src/lib/foto.ts`
 - `src/lib/hitungDokumenKlien.ts`
+- `src/lib/lampiran/akses.ts`
+- `src/lib/lampiran/daftar.ts`
+- `src/lib/lampiran/folder.ts`
+- `src/lib/lampiran/jenis.ts`
+- `src/lib/lampiran/simpan.ts`
+- `src/lib/lampiran/tautan.ts`
 - `src/lib/lembarKerja.ts`
 - `src/lib/nomorCetak.ts`
 - `src/lib/pdf/buktiPengembalian.ts`
@@ -208,7 +213,7 @@ Berkas yang dibahas:
 
 ## src/komponen/berkas/PemilihBerkas.tsx
 
-- `BATAS_UKURAN`: Sama dengan BATAS_UKURAN_BERKAS di src/lib/berkas.ts (25 MB); server tetap memeriksa ulang.
+- `BATAS_UKURAN`: Sama dengan BATAS_UKURAN_BERKAS di src/lib/lampiran/simpan.ts (25 MB); server tetap memeriksa ulang.
 - `kirim`: Kirim satu berkas ke POST /api/berkas lewat XMLHttpRequest supaya kemajuan unggah bisa ditampilkan.
 - `PemilihBerkas`: Pemilih dan pengunggah berkas (D7 §7.3): berkas dipilih banyak sekaligus (paling banyak 20), yang melebihi 25 MB ditandai dan tidak diunggah, lalu dikirim satu per satu. Galat tiap berkas berasal dari jawaban JSON server.
 
@@ -471,120 +476,6 @@ Berkas yang dibahas:
 
 - `HALAMAN`: Aksi "Simpan PDF ke Lampiran" dokumen penjualan (D2 §6.2, DESAIN F4). Isian formulir sama dengan rute cetak GET: `kop`, `ukuran`, `ttd`, `tampilan`. Tanpa redirect: FormulirCetak menampilkan pesanSukses dan LampiranBerkas di halaman detail memuat PDF baru sesudah revalidasi.
 - `simpanPdfDokumen`: dokumen perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
-
-## src/lib/berkas.ts
-
-- Pada `export { bersihkanNamaBerkas, deteksiTipe, kepalaDisposisi, ekstensiNama, keluargaDariMime, disajikanInline, t`: Pustaka berkas (D7 §3.3, §6.1). Isi berkas disimpan di PostgreSQL (IsiBerkas), metadatanya di Berkas. Bukan "use server": dipakai route handler, aksi server, halaman, domain lain, dan skrip uji. Semua fungsi menerima klien (db atau tx) dari pemanggil; tidak ada yang mengimpor db langsung.
-- `BATAS_UKURAN_BERKAS`: ---------- Konstanta (D7 §3.3.1) ----------
-- `BATAS_UKURAN_BERKAS`: 25 MB, sama dengan batas unggah HKA.
-- `BATAS_PERMINTAAN_UNGGAH`: Batas badan permintaan unggah: berkas + 1 MiB kepala multipart.
-- `idTersimpan`: Pengguna semu skrip uji tidak ada di tabel Pengguna, jadi tidak boleh ditulis sebagai kunci asing.
-- `dalamTransaksi`: Jalankan fn dalam transaksi bila klien masih db; bila klien sudah tx, langsung di tx itu.
-- `dalamTransaksi`: unggahan 25 MB bisa lebih lama dari batas bawaan transaksi interaktif (5 detik)
-- `InfoEntitas`: ---------- Registri jenis lampiran (D7 §3.3.4, DESAIN §3.3) ----------
-- `JenisLampiran > hakLihat`: syarat mutlak melihat berkas jenis ini
-- `JenisLampiran > hakUnggah`: salah satu cukup, untuk unggah tanpa berkas.buat
-- `JenisLampiran > hakUbah`: ganti nama/pindah folder tanpa berkas.ubah
-- `JenisLampiran > hakHapus`: buang/pulihkan tanpa berkas.hapus
-- `JenisLampiran > folderKunci`: berkas tetap tersembunyi bila folder ini tersembunyi, walau dipindah ke folder lain
-- `JenisLampiran > baca`: pembaca entitas; null bila tidak ada, terarsip, atau terhapus
-- `JenisLampiran > tautan`: halaman entitas; info dipakai jenis yang tautannya butuh proyek
-- `jurnal > baca > d`: proyek lampiran = proyek kepala jurnal (tahap 3: terisi hanya bila semua baris berproyek sama); jurnal yang dibagi ke beberapa proyek tidak membatasi lampirannya ke satu proyek
-- `JENIS_LAMPIRAN > proyek > label`: HAK.md §7 no. 13: lihat lewat proyek.lihat (peran pemasaran ikut), ubah tetap data-induk.tulis
-- `JENIS_LAMPIRAN > proyek > tautan`: halaman detail proyek memakai hak yang sama dengan hakLihat jenis ini (P46)
-- `JENIS_LAMPIRAN > "rencana-termin" > label`: PDF tagihan termin (D2); pesanan.ubah ikut karena tagihan termin diterbitkan lewat hak itu
-- `JENIS_LAMPIRAN > "laporan-keuangan-proyek" > label`: terpisah dari jenis proyek supaya PDF berisi margin dan bagi hasil tidak terbuka bagi pemegang proyek.lihat saja (D5 §5.3)
-- `jenisLampiran`: Entri registri untuk jenis tersimpan; undefined untuk null atau jenis tak dikenal.
-- `JENIS_CETAK_KE_LAMPIRAN`: Pemetaan jenis cetak penjualan ke jenis lampiran (DESAIN §3.3).
-- `AksiBerkas`: ---------- Hak per berkas (D7 §3.3.5) ----------
-- `bolehAksesBerkas`: Hak aksi atas berkas menurut jenis lampirannya. Pembatasan folder/proyek dinilai terpisah (berkasTersembunyi).
-- `bolehAksesBerkas`: jenis tak dikenal
-- `bolehAksesBerkas`:
-
-  1. modul tidak boleh dilihat
-- `bolehAksesBerkas`:
-
-  2. hak berkas umum
-- `bolehAksesBerkas`:
-
-  3. bagikan selalu butuh berkas.bagikan
-- `bolehAksesBerkas`:
-
-  4. lewat hak lihat modul
-- `jenisLampiranTanpaHakLihat`: ---------- Ruang tersembunyi dan syarat kueri (D7 §3.3.8) ----------
-- `jenisLampiranTanpaHakLihat`: Jenis lampiran yang hak lihatnya tidak dimiliki pengguna: berkasnya dan catatan log-nya tersembunyi.
-- `ruangTersembunyi`: Folder terbatas dan proyek terbatas yang tidak boleh dibuka pengguna, ditambah perusahaan yang boleh diakses (AksesPerusahaan, temuan tinjau T1 no. 1). null = akses penuh: berkas.akses-penuh DAN boleh semua perusahaan.
-- `SLOT_KOP_TANDA_TANGAN`: Slot kop bernilai hukum (D3): gambarnya butuh pengaturan.tulis DAN tanda-tangan-cetak.buat (tinjauan P31 R4).
-- `syaratBerkasTerlihat`: Syarat Prisma berkas terlihat (daftar, pencarian, lampiran, hitungan). Cabang null ditulis eksplisit karena di SQL NOT IN bernilai NULL untuk kolom NULL, sehingga berkas umum dan berkas tanpa proyek ikut hilang tanpa cabang itu. Berkas kop surat mengikuti ambilBerkasTerlihat: tanpa tanda-tangan-cetak.buat hanya gambar yang terpasang di slot selain tanda tangan dan stempel yang terlihat (tinjauan P33 R4).
-- `syaratBerkasTerlihat > AND`: berkas perusahaan yang tidak boleh diakses pengguna tidak pernah terlihat (temuan tinjau T1 no. 1)
-- `syaratBerkasTerlihat > AND > OR`: sudah dilepas ke Sampah: slot yang tercatat di berkas; null (tidak diketahui) tetap tertutup karena NOT IN null
-- `MetaBerkas`: Metadata berkas tanpa isi biner.
-- `ambilBerkasTerlihat`: Metadata berkas yang boleh dilihat pengguna, atau null bila tidak ada, sudah dibuang (kecuali opsi.sampah), isinya sudah dihapus permanen, tersembunyi oleh ruang, atau tidak lolos hak lihat. Tidak pernah membaca isi.
-- `ambilBerkasTerlihat`: Gambar kop tanpa tanda-tangan-cetak.buat: hanya yang berslot selain tanda tangan dan stempel. Slot dibaca dari pemasangan saat ini, lalu dari slotKop di berkasnya (berkas yang sudah dilepas ke Sampah). Slot yang tidak diketahui (berkas kop yang bukan dari rute aset kop, atau log lama tidak memulihkannya) tetap tertutup.
-- `catatLogBerkas`: ---------- Log berkas (D7 §3.3.16) ----------
-- `catatLogBerkas`: Catatan log modul berkas. meta selalu memuat folder, folderKunci, jenisEntitas, dan proyekId (null ditulis sebagai JSON null, bukan dihilangkan) karena syaratLogTerlihat membandingkan keempat path itu.
-- `metaRuangLog`: Empat kunci meta yang disaring syaratLogTerlihat. Dipakai juga pencatat log berkas di luar catatLogBerkas.
-- `HasilBerkas`: ---------- Unggah (D7 §3.3.9) ----------
-- `MasukanBerkas > perusahaanId`: perusahaan unggahan umum; kosong = isian perusahaanId di dataFormulir, lalu lingkup aktif
-- `bolehUnggahSesuatu`: Benar bila pengguna boleh mengunggah ke setidaknya satu tujuan (berkas umum atau salah satu jenis lampiran). Dipakai POST /api/berkas untuk menolak 403 sebelum badan permintaan dibaca.
-- `bacaFormulirTerbatas`: Membaca badan multipart paling banyak `batas` byte. Pengurai formulir berhenti begitu jumlah byte melewati batas, jadi formulir dari badan yang lebih besar dari batas tidak pernah dirakit. 413 bila melewati batas, 400 bila formulirnya tidak valid. Cabang "melewati batas" hanya lapis kedua: rute sudah memeriksa Content-Length dan parser HTTP Node berhenti di Content-Length. Aliran sumber sengaja tidak dibatalkan (cancel): di route handler cancel menghancurkan IncomingMessage beserta soketnya, sehingga jawaban 413 bisa tidak sampai ke klien.
-- `bacaFormulirTerbatas > terbatas`: aliran tarik: potongan berikutnya baru dibaca saat pengurai formulir memintanya, jadi tidak ada yang disangga di depan
-- `MB`: dibulatkan ke atas supaya berkas yang sedikit di atas batas tidak tertulis "25 MB"
-- `simpanBerkas`: Menyimpan satu berkas (metadata, isi, dan log UNGGAH dalam satu transaksi). Galat validasi dikembalikan sebagai { ok: false, status, galat }, tidak dilempar; galat tak terduga dilempar.
-- `simpanBerkas > berkas`:
-
-  1. berkas sungguhan (peramban mengirim File kosong tanpa nama bila tidak ada yang dipilih)
-- `simpanBerkas`:
-
-  2. ukuran dari kepala File
-- `simpanBerkas > jenisMasukan`:
-
-  3. tujuan lampiran
-- `simpanBerkas`: entitas perusahaan yang tidak boleh diakses pengguna dijawab sama dengan yang tidak ada (temuan tinjau T1 no. 1)
-- `simpanBerkas > perusahaanId`:
-
-  4. perusahaan dan proyek: lampiran mewarisi entitas, unggahan umum memilih sendiri
-- `simpanBerkas`: hanya galat validasi (Error biasa dari perusahaanDokumenBaru) yang diteruskan ke klien; galat Prisma, koneksi, dan galat tak terduga lain dilempar supaya dijawab 500 tanpa rincian
-- `simpanBerkas > folderKode`:
-
-  5. folder
-- `simpanBerkas > tagMasukan`:
-
-  6. tag
-- `simpanBerkas > jenisEntitas`: 7, 8. hak dan pembatasan
-- `simpanBerkas > isi`: 9, 10, 11. isi, tipe dari magic bytes, nama, sidik
-- `simpanBerkas > nilai`:
-
-  12. satu transaksi: metadata, isi, log
-- `HasilKirim`: ---------- Pratinjau, unduh, dan tautan publik (D7 §3.3.10, §3.3.13) ----------
-- `bacaUntukDikirim`: Isi berkas untuk GET /api/berkas/[id]. Tidak berhak dijawab 404 (bukan 403) supaya keberadaan berkas tidak bocor. Pratinjau: If-None-Match yang cocok dijawab 304 tanpa membaca isi (private, no-cache + ETag). Unduhan (?unduh=1) tidak pernah 304 dan tidak boleh disimpan cache peramban (private, no-store), jadi setiap unduhan dicatat UNDUH.
-- `hashTokenBagi`: SHA-256 heksadesimal token tautan bagi (yang tersimpan hanya hash-nya).
-- `tautanPublikBerlaku`: Baris tautan yang masih berlaku (belum dicabut, belum kedaluwarsa, berkasnya aktif dan isinya ada), atau null.
-- `bacaTautanPublik`: Isi berkas untuk GET /b/[token] (tanpa sesi). Pembatasan folder/proyek tidak dinilai: tautan adalah izin eksplisit. Selalu attachment. Tidak menulis LogAktivitas; penghitung unduhan ada di baris tautan.
-- `periksaTautanPublik`: Jawaban HEAD /b/[token]: status dan kepala yang sama dengan GET, tanpa membaca isi dan tanpa menaikkan penghitung unduhan (pengambil pratinjau tautan seperti WhatsApp sering mengirim HEAD lebih dulu).
-- `buatTautanBagiBerkas`: Membuat tautan bagi publik (D7 §3.3.13): berkas aktif terlihat, aksi bagikan boleh, masa berlaku 1/7/30 hari (kosong = 7), tautan aktif kurang dari 10. Yang disimpan hanya hash token; token asli dikembalikan sekali dan tidak pernah masuk log.
-- `buatTautanBagiBerkas > tautanId > terkunci`: baris berkas dikunci supaya permintaan serentak dihitung bergantian dan batas 10 tautan aktif tidak terlewati syarat dihapusPada/isiDihapusPada diulang di bawah kunci: berkas yang dibuang sesudah pemeriksaan awal tidak boleh mendapat tautan baru, karena tautan itu akan hidup lagi saat berkas dipulihkan
-- `SaringBerkas`: ---------- Daftar, folder, pencarian (D7 §3.3.14, §3.6, §6.1) ----------
-- `SaringBerkas > proyekId`: id proyek, atau null untuk berkas tanpa proyek; undefined = semua
-- `SaringBerkas > tag`: REFERENSI ikut memuat tag null (dibaca REFERENSI)
-- `SaringBerkas > perusahaanId`: lingkup satu perusahaan; null/undefined = gabungan
-- `SaringBerkas > id`: satu berkas saja (?sorot=)
-- `daftarBerkasTerlihat`: Daftar berkas yang terlihat beserta totalnya.
-- `daftarFolderTerlihat`: Folder yang terlihat beserta jumlah berkas aktif terlihat di dalamnya. Folder tersembunyi tidak didaftar.
-- `cariBerkas`: Pencarian nama berkas untuk /cari (paling banyak 10), memakai syarat terlihat yang sama dengan daftar.
-- `ringkasPenyimpanan`: Penyimpanan terpakai: berkas yang isinya belum dihapus permanen (termasuk Sampah).
-- `bacaIsiBerkas`: ---------- Pembantu untuk domain (D7 §3.3.14, DESAIN §3.1) ----------
-- `bacaIsiBerkas`: Isi biner tanpa cek hak, hanya untuk penyaji cetak (gambar kop privat). null bila isi sudah dihapus permanen.
-- `daftarBerkasAktifEntitas`: Berkas aktif satu entitas tanpa melihat hak pembaca (mis. syarat "minimal satu berkas HASIL" D6).
-- `buangSatuBerkas`: Buang satu berkas aktif ke Sampah di transaksi pemanggil, cabut semua tautan aktifnya, dan catat BUANG. Tanpa cek hak (pemanggil yang memeriksa). false bila berkas tidak ada atau sudah tidak aktif.
-- `buangLampiranEntitas`: Buang semua lampiran aktif satu entitas (opsional satu tag) dan cabut tautannya. Satu log BUANG bila ada yang dibuang. Dipakai domain baru saat entitasnya dihapus fisik; tidak dipakai untuk dokumen akuntansi lama.
-- `buangLampiranEntitas`: folder log = folder kunci jenis (atau bawaannya), supaya catatan lampiran folder terbatas ikut tersembunyi
-- `sinkronProyekLampiran`: Proyek lampiran mengikuti entitasnya (aktif dan Sampah). Dipanggil domain saat proyek entitas berubah.
-- `rapikanPeranBoleh`: ---------- Pembantu aksi pengaturan berkas (dipakai src/lib/aksi/berkas.ts) ----------
-- `rapikanPeranBoleh`: Peran boleh dari isian: SUPERADMIN/PEMILIK dibuang, selain PERAN_DAPAT_DIATUR ditolak, hasil unik dan terurut.
-- `kodeFolderDariNama`: Kode folder buatan dari nama (D7 §3.3.17): huruf besar, selain A-Z0-9 jadi _, _ beruntun dirapikan, _ di tepi dibuang, maksimal 30, diawali huruf (selain itu diawali F_). Kode yang terlalu pendek untuk batasan basis data (minimal 2 karakter) juga diawali F_.
-- `kodeFolderUnik`: Kode bebas bentrok: akhiran _2, _3, dst., tetap paling panjang 30.
-- `bacaNamaFolder`: Nama folder dari isian: dipangkas, 1-40 karakter.
 
 ## src/lib/cetak/aset.ts
 
@@ -1114,6 +1005,124 @@ Berkas yang dibahas:
   - `menutup` = sesudah faktur ini semua baris pesanan tertagih penuh; `subtotalPesanan` = Σ nilai semua baris pesanan; `diskonLain` dan `feeLain` = Σ faktur lain pesanan ini.
 
   DPP = subtotal - diskon + fee, PPN dari DPP, total = DPP + PPN. Bila ada galat, diskon dan fee pratinjau 0.
+
+## src/lib/lampiran/akses.ts
+
+- `idTersimpan`: Pengguna semu skrip uji tidak ada di tabel Pengguna, jadi tidak boleh ditulis sebagai kunci asing.
+- `AksiBerkas`: ---------- Hak per berkas (D7 §3.3.5) ----------
+- `bolehAksesBerkas`: Hak aksi atas berkas menurut jenis lampirannya. Pembatasan folder/proyek dinilai terpisah (berkasTersembunyi).
+- `bolehAksesBerkas`: jenis tak dikenal
+- `bolehAksesBerkas`:
+  1. modul tidak boleh dilihat
+- `bolehAksesBerkas`:
+  2. hak berkas umum
+- `bolehAksesBerkas`:
+  3. bagikan selalu butuh berkas.bagikan
+- `bolehAksesBerkas`:
+  4. lewat hak lihat modul
+- `jenisLampiranTanpaHakLihat`: ---------- Ruang tersembunyi dan syarat kueri (D7 §3.3.8) ----------
+- `jenisLampiranTanpaHakLihat`: Jenis lampiran yang hak lihatnya tidak dimiliki pengguna: berkasnya dan catatan log-nya tersembunyi.
+- `ruangTersembunyi`: Folder terbatas dan proyek terbatas yang tidak boleh dibuka pengguna, ditambah perusahaan yang boleh diakses (AksesPerusahaan, temuan tinjau T1 no. 1). null = akses penuh: berkas.akses-penuh DAN boleh semua perusahaan.
+- `SLOT_KOP_TANDA_TANGAN`: Slot kop bernilai hukum (D3): gambarnya butuh pengaturan.tulis DAN tanda-tangan-cetak.buat (tinjauan P31 R4).
+- `syaratBerkasTerlihat`: Syarat Prisma berkas terlihat (daftar, pencarian, lampiran, hitungan). Cabang null ditulis eksplisit karena di SQL NOT IN bernilai NULL untuk kolom NULL, sehingga berkas umum dan berkas tanpa proyek ikut hilang tanpa cabang itu. Berkas kop surat mengikuti ambilBerkasTerlihat: tanpa tanda-tangan-cetak.buat hanya gambar yang terpasang di slot selain tanda tangan dan stempel yang terlihat (tinjauan P33 R4).
+- `syaratBerkasTerlihat > AND`: berkas perusahaan yang tidak boleh diakses pengguna tidak pernah terlihat (temuan tinjau T1 no. 1)
+- `syaratBerkasTerlihat > AND > OR`: sudah dilepas ke Sampah: slot yang tercatat di berkas; null (tidak diketahui) tetap tertutup karena NOT IN null
+- `MetaBerkas`: Metadata berkas tanpa isi biner.
+- `ambilBerkasTerlihat`: Metadata berkas yang boleh dilihat pengguna, atau null bila tidak ada, sudah dibuang (kecuali opsi.sampah), isinya sudah dihapus permanen, tersembunyi oleh ruang, atau tidak lolos hak lihat. Tidak pernah membaca isi.
+- `ambilBerkasTerlihat`: Gambar kop tanpa tanda-tangan-cetak.buat: hanya yang berslot selain tanda tangan dan stempel. Slot dibaca dari pemasangan saat ini, lalu dari slotKop di berkasnya (berkas yang sudah dilepas ke Sampah). Slot yang tidak diketahui (berkas kop yang bukan dari rute aset kop, atau log lama tidak memulihkannya) tetap tertutup.
+- `bolehUnggahSesuatu`: Benar bila pengguna boleh mengunggah ke setidaknya satu tujuan (berkas umum atau salah satu jenis lampiran). Dipakai POST /api/berkas untuk menolak 403 sebelum badan permintaan dibaca.
+
+## src/lib/lampiran/daftar.ts
+
+- `HasilKirim`: ---------- Pratinjau, unduh, dan tautan publik (D7 §3.3.10, §3.3.13) ----------
+- `bacaUntukDikirim`: Isi berkas untuk GET /api/berkas/[id]. Tidak berhak dijawab 404 (bukan 403) supaya keberadaan berkas tidak bocor. Pratinjau: If-None-Match yang cocok dijawab 304 tanpa membaca isi (private, no-cache + ETag). Unduhan (?unduh=1) tidak pernah 304 dan tidak boleh disimpan cache peramban (private, no-store), jadi setiap unduhan dicatat UNDUH.
+- `SaringBerkas`: ---------- Daftar, folder, pencarian (D7 §3.3.14, §3.6, §6.1) ----------
+- `SaringBerkas > proyekId`: id proyek, atau null untuk berkas tanpa proyek; undefined = semua
+- `SaringBerkas > tag`: REFERENSI ikut memuat tag null (dibaca REFERENSI)
+- `SaringBerkas > perusahaanId`: lingkup satu perusahaan; null/undefined = gabungan
+- `SaringBerkas > id`: satu berkas saja (?sorot=)
+- `daftarBerkasTerlihat`: Daftar berkas yang terlihat beserta totalnya.
+- `daftarFolderTerlihat`: Folder yang terlihat beserta jumlah berkas aktif terlihat di dalamnya. Folder tersembunyi tidak didaftar.
+- `cariBerkas`: Pencarian nama berkas untuk /cari (paling banyak 10), memakai syarat terlihat yang sama dengan daftar.
+- `ringkasPenyimpanan`: Penyimpanan terpakai: berkas yang isinya belum dihapus permanen (termasuk Sampah).
+- `bacaIsiBerkas`: ---------- Pembantu untuk domain (D7 §3.3.14, DESAIN §3.1) ----------
+- `bacaIsiBerkas`: Isi biner tanpa cek hak, hanya untuk penyaji cetak (gambar kop privat). null bila isi sudah dihapus permanen.
+
+## src/lib/lampiran/folder.ts
+
+- `rapikanPeranBoleh`: ---------- Pembantu aksi pengaturan berkas (dipakai src/lib/aksi/berkas.ts) ----------
+- `rapikanPeranBoleh`: Peran boleh dari isian: SUPERADMIN/PEMILIK dibuang, selain PERAN_DAPAT_DIATUR ditolak, hasil unik dan terurut.
+- `kodeFolderDariNama`: Kode folder buatan dari nama (D7 §3.3.17): huruf besar, selain A-Z0-9 jadi _, _ beruntun dirapikan, _ di tepi dibuang, maksimal 30, diawali huruf (selain itu diawali F_). Kode yang terlalu pendek untuk batasan basis data (minimal 2 karakter) juga diawali F_.
+- `kodeFolderUnik`: Kode bebas bentrok: akhiran _2, _3, dst., tetap paling panjang 30.
+- `bacaNamaFolder`: Nama folder dari isian: dipangkas, 1-40 karakter.
+
+## src/lib/lampiran/jenis.ts
+
+- Berkas di src/lib/lampiran: pustaka berkas (D7 §3.3, §6.1). Isi berkas disimpan di PostgreSQL (IsiBerkas), metadatanya di Berkas. Bukan "use server": dipakai route handler, aksi server, halaman, domain lain, dan skrip uji. Semua fungsi menerima klien (db atau tx) dari pemanggil; tidak ada yang mengimpor db langsung.
+- `InfoEntitas`: ---------- Registri jenis lampiran (D7 §3.3.4, DESAIN §3.3) ----------
+- `JenisLampiran > hakLihat`: syarat mutlak melihat berkas jenis ini
+- `JenisLampiran > hakUnggah`: salah satu cukup, untuk unggah tanpa berkas.buat
+- `JenisLampiran > hakUbah`: ganti nama/pindah folder tanpa berkas.ubah
+- `JenisLampiran > hakHapus`: buang/pulihkan tanpa berkas.hapus
+- `JenisLampiran > folderKunci`: berkas tetap tersembunyi bila folder ini tersembunyi, walau dipindah ke folder lain
+- `JenisLampiran > baca`: pembaca entitas; null bila tidak ada, terarsip, atau terhapus
+- `JenisLampiran > tautan`: halaman entitas; info dipakai jenis yang tautannya butuh proyek
+- `jurnal > baca > d`: proyek lampiran = proyek kepala jurnal (tahap 3: terisi hanya bila semua baris berproyek sama); jurnal yang dibagi ke beberapa proyek tidak membatasi lampirannya ke satu proyek
+- `JENIS_LAMPIRAN > proyek > label`: HAK.md §7 no. 13: lihat lewat proyek.lihat (peran pemasaran ikut), ubah tetap data-induk.tulis
+- `JENIS_LAMPIRAN > proyek > tautan`: halaman detail proyek memakai hak yang sama dengan hakLihat jenis ini (P46)
+- `JENIS_LAMPIRAN > "rencana-termin" > label`: PDF tagihan termin (D2); pesanan.ubah ikut karena tagihan termin diterbitkan lewat hak itu
+- `JENIS_LAMPIRAN > "laporan-keuangan-proyek" > label`: terpisah dari jenis proyek supaya PDF berisi margin dan bagi hasil tidak terbuka bagi pemegang proyek.lihat saja (D5 §5.3)
+- `jenisLampiran`: Entri registri untuk jenis tersimpan; undefined untuk null atau jenis tak dikenal.
+- `JENIS_CETAK_KE_LAMPIRAN`: Pemetaan jenis cetak penjualan ke jenis lampiran (DESAIN §3.3).
+
+## src/lib/lampiran/simpan.ts
+
+- `BATAS_UKURAN_BERKAS`: ---------- Konstanta (D7 §3.3.1) ----------
+- `BATAS_UKURAN_BERKAS`: 25 MB, sama dengan batas unggah HKA.
+- `BATAS_PERMINTAAN_UNGGAH`: Batas badan permintaan unggah: berkas + 1 MiB kepala multipart.
+- `dalamTransaksi`: Jalankan fn dalam transaksi bila klien masih db; bila klien sudah tx, langsung di tx itu.
+- `dalamTransaksi`: unggahan 25 MB bisa lebih lama dari batas bawaan transaksi interaktif (5 detik)
+- `catatLogBerkas`: ---------- Log berkas (D7 §3.3.16) ----------
+- `catatLogBerkas`: Catatan log modul berkas. meta selalu memuat folder, folderKunci, jenisEntitas, dan proyekId (null ditulis sebagai JSON null, bukan dihilangkan) karena syaratLogTerlihat membandingkan keempat path itu.
+- `metaRuangLog`: Empat kunci meta yang disaring syaratLogTerlihat. Dipakai juga pencatat log berkas di luar catatLogBerkas.
+- `HasilBerkas`: ---------- Unggah (D7 §3.3.9) ----------
+- `MasukanBerkas > perusahaanId`: perusahaan unggahan umum; kosong = isian perusahaanId di dataFormulir, lalu lingkup aktif
+- `bacaFormulirTerbatas`: Membaca badan multipart paling banyak `batas` byte. Pengurai formulir berhenti begitu jumlah byte melewati batas, jadi formulir dari badan yang lebih besar dari batas tidak pernah dirakit. 413 bila melewati batas, 400 bila formulirnya tidak valid. Cabang "melewati batas" hanya lapis kedua: rute sudah memeriksa Content-Length dan parser HTTP Node berhenti di Content-Length. Aliran sumber sengaja tidak dibatalkan (cancel): di route handler cancel menghancurkan IncomingMessage beserta soketnya, sehingga jawaban 413 bisa tidak sampai ke klien.
+- `bacaFormulirTerbatas > terbatas`: aliran tarik: potongan berikutnya baru dibaca saat pengurai formulir memintanya, jadi tidak ada yang disangga di depan
+- `MB`: dibulatkan ke atas supaya berkas yang sedikit di atas batas tidak tertulis "25 MB"
+- `simpanBerkas`: Menyimpan satu berkas (metadata, isi, dan log UNGGAH dalam satu transaksi). Galat validasi dikembalikan sebagai { ok: false, status, galat }, tidak dilempar; galat tak terduga dilempar.
+- `simpanBerkas > berkas`:
+  1. berkas sungguhan (peramban mengirim File kosong tanpa nama bila tidak ada yang dipilih)
+- `simpanBerkas`:
+  2. ukuran dari kepala File
+- `simpanBerkas > jenisMasukan`:
+  3. tujuan lampiran
+- `simpanBerkas`: entitas perusahaan yang tidak boleh diakses pengguna dijawab sama dengan yang tidak ada (temuan tinjau T1 no. 1)
+- `simpanBerkas > perusahaanId`:
+  4. perusahaan dan proyek: lampiran mewarisi entitas, unggahan umum memilih sendiri
+- `simpanBerkas`: hanya galat validasi (Error biasa dari perusahaanDokumenBaru) yang diteruskan ke klien; galat Prisma, koneksi, dan galat tak terduga lain dilempar supaya dijawab 500 tanpa rincian
+- `simpanBerkas > folderKode`:
+  5. folder
+- `simpanBerkas > tagMasukan`:
+  6. tag
+- `simpanBerkas > jenisEntitas`: 7, 8. hak dan pembatasan
+- `simpanBerkas > isi`: 9, 10, 11. isi, tipe dari magic bytes, nama, sidik
+- `simpanBerkas > nilai`:
+  12. satu transaksi: metadata, isi, log
+- `daftarBerkasAktifEntitas`: Berkas aktif satu entitas tanpa melihat hak pembaca (mis. syarat "minimal satu berkas HASIL" D6).
+- `buangSatuBerkas`: Buang satu berkas aktif ke Sampah di transaksi pemanggil, cabut semua tautan aktifnya, dan catat BUANG. Tanpa cek hak (pemanggil yang memeriksa). false bila berkas tidak ada atau sudah tidak aktif.
+- `buangLampiranEntitas`: Buang semua lampiran aktif satu entitas (opsional satu tag) dan cabut tautannya. Satu log BUANG bila ada yang dibuang. Dipakai domain baru saat entitasnya dihapus fisik; tidak dipakai untuk dokumen akuntansi lama.
+- `buangLampiranEntitas`: folder log = folder kunci jenis (atau bawaannya), supaya catatan lampiran folder terbatas ikut tersembunyi
+- `sinkronProyekLampiran`: Proyek lampiran mengikuti entitasnya (aktif dan Sampah). Dipanggil domain saat proyek entitas berubah.
+
+## src/lib/lampiran/tautan.ts
+
+- `hashTokenBagi`: SHA-256 heksadesimal token tautan bagi (yang tersimpan hanya hash-nya).
+- `tautanPublikBerlaku`: Baris tautan yang masih berlaku (belum dicabut, belum kedaluwarsa, berkasnya aktif dan isinya ada), atau null.
+- `bacaTautanPublik`: Isi berkas untuk GET /b/[token] (tanpa sesi). Pembatasan folder/proyek tidak dinilai: tautan adalah izin eksplisit. Selalu attachment. Tidak menulis LogAktivitas; penghitung unduhan ada di baris tautan.
+- `periksaTautanPublik`: Jawaban HEAD /b/[token]: status dan kepala yang sama dengan GET, tanpa membaca isi dan tanpa menaikkan penghitung unduhan (pengambil pratinjau tautan seperti WhatsApp sering mengirim HEAD lebih dulu).
+- `buatTautanBagiBerkas`: Membuat tautan bagi publik (D7 §3.3.13): berkas aktif terlihat, aksi bagikan boleh, masa berlaku 1/7/30 hari (kosong = 7), tautan aktif kurang dari 10. Yang disimpan hanya hash token; token asli dikembalikan sekali dan tidak pernah masuk log.
+- `buatTautanBagiBerkas > tautanId > terkunci`: baris berkas dikunci supaya permintaan serentak dihitung bergantian dan batas 10 tautan aktif tidak terlewati syarat dihapusPada/isiDihapusPada diulang di bawah kunci: berkas yang dibuang sesudah pemeriksaan awal tidak boleh mendapat tautan baru, karena tautan itu akan hidup lagi saat berkas dipulihkan
 
 ## src/lib/lembarKerja.ts
 

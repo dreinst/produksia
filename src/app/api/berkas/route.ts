@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { penggunaSaatIni } from "@/lib/otentikasi";
-import { BATAS_PERMINTAAN_UNGGAH, bacaFormulirTerbatas, bolehUnggahSesuatu, simpanBerkas } from "@/lib/berkas";
+import { BATAS_PERMINTAAN_UNGGAH, bacaFormulirTerbatas, simpanBerkas } from "@/lib/lampiran/simpan";
+import { bolehUnggahSesuatu } from "@/lib/lampiran/akses";
 
 const galat = (status: number, pesan: string) => Response.json({ ok: false, galat: pesan }, { status });
 

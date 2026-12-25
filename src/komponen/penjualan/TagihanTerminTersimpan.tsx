@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
-import { ruangTersembunyi, syaratBerkasTerlihat } from "@/lib/berkas";
+import { ruangTersembunyi, syaratBerkasTerlihat } from "@/lib/lampiran/akses";
 import LampiranBerkas from "@/komponen/berkas/LampiranBerkas";
 import TombolCetakDokumen from "@/komponen/penjualan/TombolCetakDokumen";
 

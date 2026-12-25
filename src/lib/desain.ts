@@ -4,7 +4,7 @@ import { LABEL_PLATFORM, PRIORITAS_DESAIN, STATUS_DESAIN, URUTAN_PRIORITAS, URUT
 import { pastikanTerakses, saringPerusahaan } from "@/lib/perusahaan";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
-import { daftarBerkasAktifEntitas } from "@/lib/berkas";
+import { daftarBerkasAktifEntitas } from "@/lib/lampiran/simpan";
 import { cocokTeks, type ParamDaftar } from "@/lib/daftar";
 import type { KartuKanban, KolomKanban } from "@/komponen/ui/Kanban";
 import {

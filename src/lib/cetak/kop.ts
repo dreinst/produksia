@@ -1,6 +1,6 @@
 import type { KopSurat, Perusahaan, Prisma, PrismaClient } from "@/prisma-klien/client";
 import type { GayaAngka, GayaEntitas, JenisAsetKop, JenisDokumenCetak, TataLetakCetak, UkuranKertas } from "@/prisma-klien/enums";
-import { bacaIsiBerkas } from "@/lib/berkas";
+import { bacaIsiBerkas } from "@/lib/lampiran/daftar";
 import { asetBawaan, periksaGambar, type InfoGambar } from "@/lib/cetak/aset";
 import type { Perekam } from "@/lib/cetak/mesin/kanvas";
 import type { DokumenCetak, IdentitasCetak, JenisCetak, OpsiCetak, TampilanEventCetak, TemaCetak } from "@/lib/cetak/tipe";
