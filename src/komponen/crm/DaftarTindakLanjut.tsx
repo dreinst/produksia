@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { hapusTindakLanjutFormulir, ubahStatusTindakLanjutFormulir, ubahTindakLanjutFormulir } from "@/lib/aksi/crm";
-import { tindakLanjutTerlambat } from "@/lib/crm";
+import { tindakLanjutTerlambat } from "@/lib/crm/statistik";
 import { formatWaktu, nilaiWaktuLokal } from "@/lib/waktu";
 import type { StatusTindakLanjut } from "@/prisma-klien/enums";
 import FormulirAksi from "@/komponen/FormulirAksi";

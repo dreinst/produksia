@@ -5,29 +5,13 @@ import { D } from "../src/lib/uang";
 import { DAFTAR_PERAN, HAK_BAWAAN, punyaHak } from "../src/lib/hakAkses";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { bacaWaktuLokal, nilaiWaktuLokal } from "../src/lib/waktu";
-import * as pengingat from "../src/lib/pengingat";
-import {
-  LABEL_JENIS_AKTIVITAS,
-  SUMBER_BAWAAN,
-  TAHAP_BAWAAN,
-  bacaFieldTambahan,
-  bacaTag,
-  bedaLead,
-  bulanTerakhir,
-  cariLead,
-  cariPelangganMirip,
-  catatAktivitasLead,
-  daftarPenggunaCrm,
-  kodePelangganBerikutnya,
-  pastikanBawaanCrm,
-  pastikanLeadUntukPenawaran,
-  periksaPengingatTindakLanjut,
-  statistikCrm,
-  teksAktivitas,
-  teksFieldTambahan,
-  urutanLead,
-  whereLead,
-} from "../src/lib/crm";
+import { LABEL_JENIS_AKTIVITAS, bedaLead, catatAktivitasLead, teksAktivitas } from "../src/lib/crm/aktivitas";
+import { SUMBER_BAWAAN, TAHAP_BAWAAN, daftarPenggunaCrm, pastikanBawaanCrm } from "../src/lib/crm/pengaturan";
+import { bacaFieldTambahan, bacaTag, teksFieldTambahan } from "../src/lib/crm/isian";
+import { bulanTerakhir, statistikCrm } from "../src/lib/crm/statistik";
+import { cariLead, urutanLead, whereLead } from "../src/lib/crm/daftar";
+import { cariPelangganMirip, kodePelangganBerikutnya, pastikanLeadUntukPenawaran } from "../src/lib/crm/konversi";
+import { periksaPengingatTindakLanjut } from "../src/lib/pengingat";
 import {
   arsipkanLead,
   buatLead,
@@ -124,7 +108,6 @@ async function main() {
     const sinkronAwal = await periksaSinkron(db);
     const jurnalAwal = await db.jurnal.count();
     pastikan(sinkronAwal.seimbang, "periksaSinkron seimbang sebelum uji");
-    pastikan(periksaPengingatTindakLanjut === pengingat.periksaPengingatTindakLanjut, "crm.ts mengekspor ulang periksaPengingatTindakLanjut dari pengingat.ts (fungsi yang sama)");
 
     console.log("=== 1. Hak bawaan dan hak aksi ===");
     for (const peran of DAFTAR_PERAN) {

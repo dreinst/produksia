@@ -1,7 +1,7 @@
 import type { Prisma } from "@/prisma-klien/client";
 import { db } from "@/lib/db";
 import { punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
-import { cariLead } from "@/lib/crm";
+import { cariLead } from "@/lib/crm/daftar";
 import { cariPemasaran } from "@/lib/pemasaran";
 import { cariBerkas } from "@/lib/lampiran/daftar";
 import { daftarPerusahaan, idPerusahaanTerakses, saringPerusahaan } from "@/lib/perusahaan";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
-import { daftarPenggunaCrm, pastikanBawaanCrm } from "@/lib/crm";
+import { daftarPenggunaCrm, pastikanBawaanCrm } from "@/lib/crm/pengaturan";
 import { buatLeadFormulir } from "@/lib/aksi/crm";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import FormulirLead from "@/komponen/crm/FormulirLead";

@@ -12,7 +12,7 @@ import { bacaProyekId } from "@/lib/proyek";
 import { BERKAS } from "@/lib/persetujuan";
 import { tanggalIso } from "@/lib/waktu";
 import { pastikanBarangLainLain, isiBarangLainLain } from "@/lib/barangLainLain";
-import { pastikanLeadUntukPenawaran } from "@/lib/crm";
+import { pastikanLeadUntukPenawaran } from "@/lib/crm/konversi";
 import {
   KOLOM_TEKS_PENAWARAN,
   LABEL_DOKUMEN_PENJUALAN,

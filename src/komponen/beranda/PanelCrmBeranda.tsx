@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
-import { ringkasRupiah, statistikCrm, tindakLanjutSaya, tindakLanjutTerlambat } from "@/lib/crm";
+import { ringkasRupiah, statistikCrm, tindakLanjutSaya, tindakLanjutTerlambat } from "@/lib/crm/statistik";
 import { daftarPerusahaan } from "@/lib/perusahaan";
 import { formatWaktu } from "@/lib/waktu";
 import KartuKpi from "@/komponen/ui/KartuKpi";

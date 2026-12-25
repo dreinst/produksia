@@ -1,4 +1,4 @@
-import { LABEL_JENIS_AKTIVITAS, teksAktivitas } from "@/lib/crm";
+import { LABEL_JENIS_AKTIVITAS, teksAktivitas } from "@/lib/crm/aktivitas";
 import { formatWaktu } from "@/lib/waktu";
 import type { JenisAktivitasLead } from "@/prisma-klien/enums";
 

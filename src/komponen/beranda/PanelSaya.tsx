@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { peranTertinggi, punyaHak, type Hak, type PenggunaSesi } from "@/lib/hakAkses";
-import { tindakLanjutSaya, tindakLanjutTerlambat } from "@/lib/crm";
+import { tindakLanjutSaya, tindakLanjutTerlambat } from "@/lib/crm/statistik";
 import { ringkasanDesainBeranda, tugasLewatTenggat, SYARAT_TUGAS_AKTIF, type RingkasanDesainBeranda } from "@/lib/desain";
 import { SYARAT_KONTEN_AKTIF, kontenSaya, type AlasanKontenSaya } from "@/lib/konten";
 import { LABEL_PLATFORM, STATUS_DESAIN, STATUS_KONTEN, STATUS_PERSETUJUAN_KONTEN, TITIK_PLATFORM, kelasLencana, type GayaLabel } from "@/lib/labelPemasaran";

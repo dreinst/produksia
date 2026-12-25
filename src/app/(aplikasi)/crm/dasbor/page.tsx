@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { wajibHak } from "@/lib/otentikasi";
 import { lingkupPerusahaan } from "@/lib/perusahaan";
-import { periksaPengingatTindakLanjut } from "@/lib/crm";
+import { periksaPengingatTindakLanjut } from "@/lib/pengingat";
 import KerangkaPanel from "@/komponen/beranda/KerangkaPanel";
 import PanelStatistikCrm from "@/komponen/crm/PanelStatistikCrm";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";

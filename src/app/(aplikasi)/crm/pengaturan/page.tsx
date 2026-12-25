@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { daftarPerusahaan, lingkupPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
-import { LABEL_JENIS_TAHAP, JENIS_TAHAP, pastikanBawaanCrm } from "@/lib/crm";
+import { LABEL_JENIS_TAHAP, JENIS_TAHAP, pastikanBawaanCrm } from "@/lib/crm/pengaturan";
 import { geserTahapLeadFormulir, hapusSumberLeadFormulir, hapusTahapLeadFormulir, tambahSumberLeadFormulir, tambahTahapLeadFormulir, ubahTahapLeadFormulir } from "@/lib/aksi/crm";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import PesanSuksesHalaman from "@/komponen/PesanSuksesHalaman";

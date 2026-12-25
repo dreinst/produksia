@@ -467,7 +467,7 @@ Berkas yang dibahas:
 - `JenisTahapLead`: ---------- CRM (hasil peleburan HKA Console, D4) ----------
 - `JenisTahapLead`: Jenis tahap pipeline. Status lead = jenis tahapnya (tidak disimpan terpisah).
 - `StatusTindakLanjut`: Status pengingat tindak lanjut. "Terlambat" tidak disimpan: dihitung saat tampil (MENUNGGU dan jatuh tempo sudah lewat).
-- `JenisAktivitasLead`: Jenis entri linimasa lead. Teks tampilan dirangkai saat tampil dari jenis + meta (src/lib/crm.ts, teksAktivitas).
+- `JenisAktivitasLead`: Jenis entri linimasa lead. Teks tampilan dirangkai saat tampil dari jenis + meta (src/lib/crm/aktivitas.ts, teksAktivitas).
 - `TahapLead`: Tahap pipeline per perusahaan. Urutan = urutan kolom kanban dan corong; tahap urutan terkecil = tahap awal lead baru (wajib BERJALAN).
 - `TahapLead > urutan`: 1, 2, 3, ... rapat tanpa celah (dirapikan ulang setiap tambah/hapus/geser)
 - `SumberLead`: Daftar pilihan sumber lead per perusahaan. Lead menyimpan NAMA sumber (teks), jadi menghapus sumber tidak mengubah lead lama.

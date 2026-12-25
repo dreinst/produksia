@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
-import { cariPelangganMirip, halanganPenawaranLead } from "@/lib/crm";
+import { cariPelangganMirip, halanganPenawaranLead } from "@/lib/crm/konversi";
 import { lingkupPerusahaan, perusahaanFormulir, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { tanggalIso } from "@/lib/waktu";
 import { konversiLeadKePelangganFormulir, tautkanLeadKePelangganFormulir } from "@/lib/aksi/crm";

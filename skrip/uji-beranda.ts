@@ -6,7 +6,7 @@ import Link from "next/link";
 import { db } from "../src/lib/db";
 import { HAK_BAWAAN, hitungHak, type Hak, type PenggunaSesi } from "../src/lib/hakAkses";
 import { TAB_BERANDA, pilihTab, tabBeranda, type TabBeranda as KodeTab } from "../src/lib/beranda";
-import { bulanTerakhir, ringkasRupiah, statistikCrm, tindakLanjutSaya, tindakLanjutTerlambat } from "../src/lib/crm";
+import { bulanTerakhir, ringkasRupiah, statistikCrm, tindakLanjutSaya, tindakLanjutTerlambat } from "../src/lib/crm/statistik";
 import { bacaWaktuLokal, nilaiWaktuLokal } from "../src/lib/waktu";
 import { muatDataBerandaKeuangan } from "../src/lib/berandaKeuangan";
 import { ambilPengaturanPerusahaan } from "../src/lib/pengaturanPerusahaan";

@@ -14,36 +14,19 @@ import {
   LABEL_JENIS_TAHAP,
   MAKS_SUMBER,
   MAKS_TAHAP,
-  PANJANG_ALASAN,
-  PANJANG_CATATAN_LEAD,
-  PANJANG_CATATAN_TINDAK_LANJUT,
-  PANJANG_JUDUL_TINDAK_LANJUT,
-  PESAN_KODE_POLA_OTOMATIS,
-  POLA_KODE_PELANGGAN_MANUAL,
-  POLA_KODE_PELANGGAN_OTOMATIS,
   STATUS_TINDAK_LANJUT,
-  bacaIsianLead,
-  bacaJatuhTempoTindakLanjut,
   bacaJenisTahap,
   bacaNamaPengaturan,
-  bedaLead,
-  beritahu,
-  cariPelangganMirip,
-  catatAktivitasLead,
-  catatLogCrm,
-  kodePelangganBerikutnya,
-  kunciLeadAktif,
-  kunciNama,
   kunciPengaturanCrm,
   pastikanBawaanCrm,
   pastikanPenggunaCrm,
   periksaInvarianTahap,
   rapikanUrutanTahap,
-  rutePenawaranLead,
-  tautanLeadNotifikasi,
-  tautanTindakLanjutNotifikasi,
   validasiRujukanLead,
-} from "@/lib/crm";
+} from "@/lib/crm/pengaturan";
+import { PANJANG_ALASAN, PANJANG_CATATAN_LEAD, PANJANG_CATATAN_TINDAK_LANJUT, PANJANG_JUDUL_TINDAK_LANJUT, bacaIsianLead, bacaJatuhTempoTindakLanjut, kunciNama } from "@/lib/crm/isian";
+import { PESAN_KODE_POLA_OTOMATIS, POLA_KODE_PELANGGAN_MANUAL, POLA_KODE_PELANGGAN_OTOMATIS, cariPelangganMirip, kodePelangganBerikutnya, kunciLeadAktif, rutePenawaranLead } from "@/lib/crm/konversi";
+import { bedaLead, beritahu, catatAktivitasLead, catatLogCrm, tautanLeadNotifikasi, tautanTindakLanjutNotifikasi } from "@/lib/crm/aktivitas";
 
 const RUTE_LEAD = "/crm/lead";
 const RUTE_PIPELINE = "/crm/pipeline";

@@ -2,7 +2,9 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { MAKS_HALAMAN, UKURAN_HALAMAN, bacaParamDaftar } from "../src/lib/daftar";
-import { halanganPenawaranLead, pastikanBawaanCrm, rutePenawaranLead, tautanLeadTahap, whereLead } from "../src/lib/crm";
+import { halanganPenawaranLead, rutePenawaranLead } from "../src/lib/crm/konversi";
+import { pastikanBawaanCrm } from "../src/lib/crm/pengaturan";
+import { tautanLeadTahap, whereLead } from "../src/lib/crm/daftar";
 import { pastikan } from "./bantuan";
 
 const AWALAN = "UjiCRMH ";

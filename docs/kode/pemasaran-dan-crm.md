@@ -28,7 +28,12 @@ Berkas yang dibahas:
 - `src/lib/aksi/iklan.ts`
 - `src/lib/aksi/konten.ts`
 - `src/lib/aksi/pengaturanPemasaran.ts`
-- `src/lib/crm.ts`
+- `src/lib/crm/aktivitas.ts`
+- `src/lib/crm/daftar.ts`
+- `src/lib/crm/isian.ts`
+- `src/lib/crm/konversi.ts`
+- `src/lib/crm/pengaturan.ts`
+- `src/lib/crm/statistik.ts`
 - `src/lib/desain.ts`
 - `src/lib/iklan.ts`
 - `src/lib/konten.ts`
@@ -244,25 +249,33 @@ Berkas yang dibahas:
 - `bacaDaftar`: Aksi daftar jenis dan pilar konten per perusahaan (D6 §6.5). Hak sementara pengaturan.tulis (sama dengan settings.edit HKA yang hanya Owner); bila halaman Daftar Pilihan menetapkan kunci lain, cukup ganti wajibHakAksi. Kedua larik selalu dikirim saat menyimpan (M-5).
 - `simpanPengaturanPemasaran`: perusahaan di luar AksesPerusahaan pengguna = tidak ditemukan (temuan tinjau T1 no. 1)
 
-## src/lib/crm.ts
+## src/lib/crm/aktivitas.ts
 
-- Pada `export { periksaPengingatTindakLanjut } from "@/lib/pengingat";`: Pustaka CRM (D4 §6.3). Bukan "use server": konstanta, validator isian, bawaan tahap dan sumber per perusahaan, invarian tahap, kueri daftar, konversi ke pelanggan, linimasa, notifikasi, dan log modul crm. Dipakai aksi src/lib/aksi/crm.ts, halaman CRM (P32), aksi penjualan (P23), dan uji. Tidak boleh diimpor komponen klien. Statistik dan tindak lanjut saya (bagian bawah) dibuat dashboard DF3 dan bentuknya tetap.
-- Pada `export { periksaPengingatTindakLanjut } from "@/lib/pengingat";`: Pengingat tindak lanjut tinggal di pengingat.ts supaya pengingat.ts tidak mengimpor crm.ts (DESAIN L3, F9).
-- `SYARAT_TINDAK_LANJUT_TERLIHAT`: Tindak lanjut milik lead terarsip disembunyikan (D4 §3.5). Selalu digabung lewat AND supaya tidak menimpa OR lain.
-- `ringkasRupiah`: Tampilan ringkas rupiah (padanan idrShort HKA): "Rp 1,5 M", "Rp 12,3 jt", selain itu "Rp 950.000".
-- `bulat1`: Persen satu desimal, pembulatan setengah ke atas pada Decimal (D4 §3.12).
-- `bulanTerakhir`: n bulan terakhir sampai bulan `sekarang` di zona usaha, urut lama ke baru: [{ bulan: "2026-06", label: "Jun 2026" }, ...].
-- `statistikCrm`: Statistik dasbor CRM (D4 §3.12). perusahaanId null = gabungan (penjumlahan tanpa eliminasi). Semua jumlah diagregasi di PostgreSQL; tidak ada lead yang dimuat ke memori untuk dijumlahkan.
-- `statistikCrm > perPicPeta`: kinerja per PIC
-- `statistikCrm > perSumberPeta`: kinerja per sumber
-- `statistikCrm > jumlahPerTahap`: corong: per perusahaan dalam lingkup, per tahap urut; tahap tanpa lead = 0
-- `tindakLanjutSaya`: Tindak lanjut MENUNGGU yang ditugaskan ke pengguna, urut jatuh tempo naik, tanpa milik lead terarsip. perusahaanId (tambahan di posisi terakhir, null = gabungan) dipakai beranda supaya ikut lingkup perusahaan.
-- `tindakLanjutTerlambat`: Terlambat tidak disimpan: MENUNGGU dan jatuh tempo sudah lewat (D4 §3.5).
-- `ID_SKRIP_UJI`: ===================== Perluasan P22 (D4 §3, §6.3) =====================
-- `idTersimpan`: Id pengguna yang boleh disimpan sebagai FK (pengguna semu skrip uji = null).
-- `NILAI_ESTIMASI_MAKS`: Batas nilai estimasi sama dengan batas uang data induk (Decimal(18, 2)).
 - `LABEL_JENIS_AKTIVITAS`: Lencana jenis aktivitas linimasa (D4 §3.6).
 - `LABEL_BIDANG_LEAD`: Bidang lead yang dibandingkan saat ubah, berurutan (D4 §3.4), dengan label linimasa.
+- `bedaLead`: Bidang yang berubah, berurutan (D4 §3.4): teks kosong = null, nilai estimasi dengan Decimal.equals, tag sebagai himpunan, field tambahan sebagai himpunan pasangan (urutan diabaikan).
+- `catatAktivitasLead`: ---------- Linimasa ----------
+- `catatAktivitasLead`: Satu entri linimasa lead. `pengguna` boleh pengguna semu skrip uji (disimpan tanpa penggunaId).
+- `teksAktivitas`: Teks tampil entri linimasa (D4 §3.6), dirangkai dari jenis dan meta. Meta yang rusak atau tidak lengkap tidak melempar: kunci yang hilang tampil "?".
+- `tautanLeadNotifikasi`: ---------- Notifikasi dan log ----------
+- `tautanLeadNotifikasi`: Tautan notifikasi lead ke halaman detailnya (D4 §3.14). Tipe tetap string | null supaya pemanggil lama tidak berubah.
+- `tautanTindakLanjutNotifikasi`: Tautan notifikasi tindak lanjut: detail lead bila berlead, selain itu daftar tindak lanjut (D4 §3.14).
+- `beritahu`: Notifikasi CRM (D4 §3.14) di transaksi aksi pemicu. Penerima null, "skrip-uji", duplikat, dan pelaku dibuang (kirimNotifikasi); daftar kosong tidak menulis apa pun.
+- `catatLogCrm`: Log aktivitas modul crm (D4 §3.15). Panggil dengan tx yang sama dengan perubahan datanya.
+
+## src/lib/crm/daftar.ts
+
+- `FilterLead`: ---------- Daftar, cari, filter ----------
+- `FilterLead > pic`: id pengguna, "saya", atau "tanpa"
+- `FilterLead > arsip`: true = hanya lead terarsip (halaman memastikan hak lead.hapus)
+- `whereLead`: Klausa daftar lead (D4 §3.10): semua saringan digabung AND, ditambah perusahaan lingkup bila bukan gabungan. Nilai yang tidak dikenal diabaikan. Pencarian teks pada nama, nama usaha, email, telepon, WhatsApp, dan tag utuh.
+- `URUTAN_LEAD`: Urutan daftar lead (D4 §3.10); nilai lain = terbaru.
+- `cariLead`: Pencarian global lead (D4 §8 no. 17, D7): minimal 2 karakter, tanpa lead terarsip, mengikuti lingkup (null = gabungan), 10 terbaru. Pemanggil memeriksa hak lead.lihat.
+- `tautanLeadTahap`: Tautan "{n} lainnya" kolom pipeline ke daftar lead (tinjauan P32 R3): tahap ditambah saringan pipeline yang aktif (q, sumber, pic; nama parameternya sama di daftar lead), supaya daftar yang dibuka berisi lead yang sama dengan hitungan kolom.
+
+## src/lib/crm/isian.ts
+
+- `NILAI_ESTIMASI_MAKS`: Batas nilai estimasi sama dengan batas uang data induk (Decimal(18, 2)).
 - `teks`: Teks dipangkas; kosong = null.
 - `panjang`: Panjang per code point (emoji dihitung satu).
 - `rapikanSpasi`: Spasi ganda dirapikan (nama tahap, sumber, tag).
@@ -276,34 +289,11 @@ Berkas yang dibahas:
 - `IsianLead > picId`: "" = bawaan, "-" = tanpa PIC, selain itu id pengguna
 - `IsianLead > tahapId`: Hanya saat buat; "" = tahap urutan terkecil
 - `bacaIsianLead`: Validasi murni isian lead (D4 §3.1), tanpa rujukan basis data. Mode ubah mengabaikan tahapId.
-- `daftarPenggunaCrm`: ---------- Pengguna CRM ----------
-- `daftarPenggunaCrm`: Pengguna aktif yang hak efektifnya memuat lead.lihat (termasuk peran tambahan), urut nama (DESAIN F8).
-- `pastikanPenggunaCrm`: Pengguna `id` harus ada, aktif, dan memegang lead.lihat. `label` = "PIC" atau "Penerima tindak lanjut" (awal pesan). Mengembalikan { id, nama }.
-- `penggunaBawaan`: Pembuat sebagai PIC atau penerima bawaan: hanya bila pengguna nyata yang memenuhi syarat; selain itu null.
-- `pastikanBawaanCrm`: ---------- Tahap dan sumber per perusahaan ----------
-- `pastikanBawaanCrm`: Tahap dan sumber bawaan dibuat malas per perusahaan (D4 §3.2): bila perusahaan belum punya tahap, 9 tahap bawaan; bila belum punya sumber, 7 sumber bawaan. Idempoten: unik (perusahaanId, nama) dan skipDuplicates membuat dua panggilan serentak tetap menghasilkan 9 tahap dan 7 sumber. Hapus tahap dan sumber tidak pernah menyisakan nol.
-- `kunciPengaturanCrm`: Kunci advisory pengaturan CRM satu perusahaan sampai transaksi selesai. Eksklusif untuk ubah tahap atau sumber, bersama untuk aksi lead yang membaca jenis tahap (buat, pindah tahap), supaya jenis tahap tidak berubah di tengahnya.
-- `rapikanUrutanTahap`: Urutan tahap dirapatkan menjadi 1..N mengikuti urutan sekarang (lalu waktu dibuat).
-- `periksaInvarianTahap`: Invarian daftar tahap satu perusahaan (D4 §3.2), diperiksa di dalam transaksi sebelum commit: minimal satu Menang dan satu Kalah, tahap pertama Berjalan, nama unik tanpa beda huruf besar, urutan rapat 1..N, paling banyak 20.
-- `bacaNamaPengaturan`: Nama tahap atau sumber baru: dirapikan, 1-60 karakter.
-- `RujukanLead`: ---------- Rujukan lead ----------
-- `validasiRujukanLead`: Rujukan isian lead (D4 §3.1): sumber dicocokkan tanpa beda huruf besar ke SumberLead perusahaan lead (nama baku yang disimpan; saat ubah nilai yang sama persis dengan sumber lama tetap diterima), PIC ("" = bawaan, "-" = tanpa), dan tahap awal (hanya saat buat: kosong = urutan terkecil, harus milik perusahaan dan berjenis Berjalan).
-- `bedaLead`: Bidang yang berubah, berurutan (D4 §3.4): teks kosong = null, nilai estimasi dengan Decimal.equals, tag sebagai himpunan, field tambahan sebagai himpunan pasangan (urutan diabaikan).
-- `catatAktivitasLead`: ---------- Linimasa ----------
-- `catatAktivitasLead`: Satu entri linimasa lead. `pengguna` boleh pengguna semu skrip uji (disimpan tanpa penggunaId).
-- `teksAktivitas`: Teks tampil entri linimasa (D4 §3.6), dirangkai dari jenis dan meta. Meta yang rusak atau tidak lengkap tidak melempar: kunci yang hilang tampil "?".
-- `tautanLeadNotifikasi`: ---------- Notifikasi dan log ----------
-- `tautanLeadNotifikasi`: Tautan notifikasi lead ke halaman detailnya (D4 §3.14). Tipe tetap string | null supaya pemanggil lama tidak berubah.
-- `tautanTindakLanjutNotifikasi`: Tautan notifikasi tindak lanjut: detail lead bila berlead, selain itu daftar tindak lanjut (D4 §3.14).
-- `beritahu`: Notifikasi CRM (D4 §3.14) di transaksi aksi pemicu. Penerima null, "skrip-uji", duplikat, dan pelaku dibuang (kirimNotifikasi); daftar kosong tidak menulis apa pun.
-- `catatLogCrm`: Log aktivitas modul crm (D4 §3.15). Panggil dengan tx yang sama dengan perubahan datanya.
-- `FilterLead`: ---------- Daftar, cari, filter ----------
-- `FilterLead > pic`: id pengguna, "saya", atau "tanpa"
-- `FilterLead > arsip`: true = hanya lead terarsip (halaman memastikan hak lead.hapus)
-- `whereLead`: Klausa daftar lead (D4 §3.10): semua saringan digabung AND, ditambah perusahaan lingkup bila bukan gabungan. Nilai yang tidak dikenal diabaikan. Pencarian teks pada nama, nama usaha, email, telepon, WhatsApp, dan tag utuh.
-- `URUTAN_LEAD`: Urutan daftar lead (D4 §3.10); nilai lain = terbaru.
-- `cariLead`: Pencarian global lead (D4 §8 no. 17, D7): minimal 2 karakter, tanpa lead terarsip, mengikuti lingkup (null = gabungan), 10 terbaru. Pemanggil memeriksa hak lead.lihat.
-- `tautanLeadTahap`: Tautan "{n} lainnya" kolom pipeline ke daftar lead (tinjauan P32 R3): tahap ditambah saringan pipeline yang aktif (q, sumber, pic; nama parameternya sama di daftar lead), supaya daftar yang dibuka berisi lead yang sama dengan hitungan kolom.
+- `bacaJatuhTempoTindakLanjut`: ---------- Waktu tindak lanjut ----------
+- `bacaJatuhTempoTindakLanjut`: Jatuh tempo tindak lanjut dari isian datetime-local (jam dinding zona usaha), tahun 2000-2100.
+
+## src/lib/crm/konversi.ts
+
 - `kunciLeadAktif`: ---------- Lead aktif, penawaran ----------
 - `kunciLeadAktif`: Mengunci baris lead (FOR SHARE) di transaksi pemanggil lalu memastikan lead ada dan tidak terarsip. Arsip lead (update) menunggu sampai transaksi ini selesai, jadi data yang ditulis bersama lead tidak bisa menyusul arsip.
 - `pastikanLeadUntukPenawaran`: Penawaran dari lead (D4 §3.8, dipakai buatPenawaran P23 di dalam transaksinya): lead ada dan tidak terarsip, dan milik perusahaan penawaran. perusahaanId null = pemeriksaan perusahaan dilewati.
@@ -316,8 +306,38 @@ Berkas yang dibahas:
 - `kodePelangganBerikutnya`: posisi wajib ::int: substring(teks FROM teks) adalah bentuk pola regex, bukan posisi
 - `angkaTelepon`: Angka telepon untuk pembanding: hanya digit, awalan 62 menjadi 0.
 - `cariPelangganMirip`: Pelanggan yang mirip lead (D4 §3.7), maksimal 5: nama sama setelah huruf kecil dan spasi dirapikan, telepon sama (hanya digit, 62 menjadi 0) dengan telepon atau WhatsApp lead bila lead punya minimal 7 digit, atau email sama tanpa beda huruf besar.
-- `bacaJatuhTempoTindakLanjut`: ---------- Waktu tindak lanjut ----------
-- `bacaJatuhTempoTindakLanjut`: Jatuh tempo tindak lanjut dari isian datetime-local (jam dinding zona usaha), tahun 2000-2100.
+
+## src/lib/crm/pengaturan.ts
+
+- Berkas di src/lib/crm: pustaka CRM (D4 §6.3). Bukan "use server": konstanta, validator isian, bawaan tahap dan sumber per perusahaan, invarian tahap, kueri daftar, konversi ke pelanggan, linimasa, notifikasi, dan log modul crm. Dipakai aksi src/lib/aksi/crm.ts, halaman CRM (P32), aksi penjualan (P23), dan uji. Tidak boleh diimpor komponen klien. Statistik dan tindak lanjut saya (bagian bawah) dibuat dashboard DF3 dan bentuknya tetap.
+- Berkas: Pengingat tindak lanjut tinggal di pengingat.ts supaya pengingat.ts tidak mengimpor src/lib/crm (DESAIN L3, F9).
+- `ID_SKRIP_UJI`: ===================== Perluasan P22 (D4 §3, §6.3) =====================
+- `idTersimpan`: Id pengguna yang boleh disimpan sebagai FK (pengguna semu skrip uji = null).
+- `daftarPenggunaCrm`: ---------- Pengguna CRM ----------
+- `daftarPenggunaCrm`: Pengguna aktif yang hak efektifnya memuat lead.lihat (termasuk peran tambahan), urut nama (DESAIN F8).
+- `pastikanPenggunaCrm`: Pengguna `id` harus ada, aktif, dan memegang lead.lihat. `label` = "PIC" atau "Penerima tindak lanjut" (awal pesan). Mengembalikan { id, nama }.
+- `penggunaBawaan`: Pembuat sebagai PIC atau penerima bawaan: hanya bila pengguna nyata yang memenuhi syarat; selain itu null.
+- `pastikanBawaanCrm`: ---------- Tahap dan sumber per perusahaan ----------
+- `pastikanBawaanCrm`: Tahap dan sumber bawaan dibuat malas per perusahaan (D4 §3.2): bila perusahaan belum punya tahap, 9 tahap bawaan; bila belum punya sumber, 7 sumber bawaan. Idempoten: unik (perusahaanId, nama) dan skipDuplicates membuat dua panggilan serentak tetap menghasilkan 9 tahap dan 7 sumber. Hapus tahap dan sumber tidak pernah menyisakan nol.
+- `kunciPengaturanCrm`: Kunci advisory pengaturan CRM satu perusahaan sampai transaksi selesai. Eksklusif untuk ubah tahap atau sumber, bersama untuk aksi lead yang membaca jenis tahap (buat, pindah tahap), supaya jenis tahap tidak berubah di tengahnya.
+- `rapikanUrutanTahap`: Urutan tahap dirapatkan menjadi 1..N mengikuti urutan sekarang (lalu waktu dibuat).
+- `periksaInvarianTahap`: Invarian daftar tahap satu perusahaan (D4 §3.2), diperiksa di dalam transaksi sebelum commit: minimal satu Menang dan satu Kalah, tahap pertama Berjalan, nama unik tanpa beda huruf besar, urutan rapat 1..N, paling banyak 20.
+- `bacaNamaPengaturan`: Nama tahap atau sumber baru: dirapikan, 1-60 karakter.
+- `RujukanLead`: ---------- Rujukan lead ----------
+- `validasiRujukanLead`: Rujukan isian lead (D4 §3.1): sumber dicocokkan tanpa beda huruf besar ke SumberLead perusahaan lead (nama baku yang disimpan; saat ubah nilai yang sama persis dengan sumber lama tetap diterima), PIC ("" = bawaan, "-" = tanpa), dan tahap awal (hanya saat buat: kosong = urutan terkecil, harus milik perusahaan dan berjenis Berjalan).
+
+## src/lib/crm/statistik.ts
+
+- `SYARAT_TINDAK_LANJUT_TERLIHAT`: Tindak lanjut milik lead terarsip disembunyikan (D4 §3.5). Selalu digabung lewat AND supaya tidak menimpa OR lain.
+- `ringkasRupiah`: Tampilan ringkas rupiah (padanan idrShort HKA): "Rp 1,5 M", "Rp 12,3 jt", selain itu "Rp 950.000".
+- `bulat1`: Persen satu desimal, pembulatan setengah ke atas pada Decimal (D4 §3.12).
+- `bulanTerakhir`: n bulan terakhir sampai bulan `sekarang` di zona usaha, urut lama ke baru: [{ bulan: "2026-06", label: "Jun 2026" }, ...].
+- `statistikCrm`: Statistik dasbor CRM (D4 §3.12). perusahaanId null = gabungan (penjumlahan tanpa eliminasi). Semua jumlah diagregasi di PostgreSQL; tidak ada lead yang dimuat ke memori untuk dijumlahkan.
+- `statistikCrm > perPicPeta`: kinerja per PIC
+- `statistikCrm > perSumberPeta`: kinerja per sumber
+- `statistikCrm > jumlahPerTahap`: corong: per perusahaan dalam lingkup, per tahap urut; tahap tanpa lead = 0
+- `tindakLanjutSaya`: Tindak lanjut MENUNGGU yang ditugaskan ke pengguna, urut jatuh tempo naik, tanpa milik lead terarsip. perusahaanId (tambahan di posisi terakhir, null = gabungan) dipakai beranda supaya ikut lingkup perusahaan.
+- `tindakLanjutTerlambat`: Terlambat tidak disimpan: MENUNGGU dan jatuh tempo sudah lewat (D4 §3.5).
 
 ## src/lib/desain.ts
 

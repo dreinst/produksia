@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak } from "@/lib/hakAkses";
 import { daftarPerusahaan, lingkupPerusahaan, idPerusahaanTerakses } from "@/lib/perusahaan";
-import { SUMBER_BAWAAN } from "@/lib/crm";
+import { SUMBER_BAWAAN } from "@/lib/crm/pengaturan";
 import { SEKSI_BAWAAN } from "@/lib/penjualan/isianDokumen";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";

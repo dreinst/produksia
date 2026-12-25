@@ -18,7 +18,8 @@ import { bacaRingkasanDokumen } from "@/lib/penjualan/nilaiDokumen";
 import { bacaRencanaTermin, dataButirTermin, periksaBrutoRencana, salinButirKePesanan, selesaikanRencana } from "@/lib/rencanaTermin";
 import type { KlienTransaksi } from "@/lib/nomorCetak";
 import { isiBarangLainLain, pastikanBarangLainLain } from "@/lib/barangLainLain";
-import { catatAktivitasLead, pastikanLeadUntukPenawaran, tautanLeadNotifikasi } from "@/lib/crm";
+import { catatAktivitasLead, tautanLeadNotifikasi } from "@/lib/crm/aktivitas";
+import { pastikanLeadUntukPenawaran } from "@/lib/crm/konversi";
 import type { StatusKomersial } from "@/prisma-klien/enums";
 import { pastikanFeeTidakNegatif, bacaNomorCetakIsian, nomorCetakDokumen, tulisBernomor, kopIsian } from "@/lib/penjualan/isianAksi";
 

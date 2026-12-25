@@ -3,7 +3,7 @@ process.env.UJI_TANPA_SESI = "1";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { db } from "../src/lib/db";
-import { SUMBER_BAWAAN } from "../src/lib/crm";
+import { SUMBER_BAWAAN } from "../src/lib/crm/pengaturan";
 import { SEKSI_BAWAAN } from "../src/lib/penjualan/isianDokumen";
 import FormulirAksi from "../src/komponen/FormulirAksi";
 import PesanSuksesHalaman from "../src/komponen/PesanSuksesHalaman";
