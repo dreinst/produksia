@@ -7,7 +7,6 @@ import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { PERUSAHAAN_UTAMA, lingkupArsip, lingkupPerusahaan, perusahaanFormulir, type Lingkup, type RingkasPerusahaan } from "../src/lib/perusahaan";
 import { lupakanKonsistensiTersimpan, periksaKonsistensiTersimpan } from "../src/lib/sinkron";
 import FormulirAksi from "../src/komponen/FormulirAksi";
-import EditorBarisPenggajian from "../src/komponen/sdm/EditorBarisPenggajian";
 import EditorGajiBulanan from "../src/komponen/sdm/EditorGajiBulanan";
 import DaftarDokumenKasDraf from "../src/komponen/kas-bank/DaftarDokumenKasDraf";
 import HalamanPersetujuan from "../src/app/(aplikasi)/persetujuan/page";
@@ -49,10 +48,6 @@ async function render(node: ReactNode): Promise<HasilRender> {
     if (!isValidElement(v)) return;
     const el = v as ReactElement<Record<string, unknown>>;
     if (el.type === Link || el.type === FormulirAksi) return jalan(el.props.children as ReactNode, teks);
-    if (el.type === EditorBarisPenggajian) {
-      hasil.karyawan = el.props.daftarKaryawan as { id: string }[];
-      return;
-    }
     if (el.type === EditorGajiBulanan) {
       hasil.karyawan = (el.props.barisAwal as { karyawanId: string }[]).map((b) => ({ id: b.karyawanId }));
       return;

@@ -83,7 +83,7 @@ Berkas yang dibahas:
 
   Data uji berawalan UJILH dibuat langsung di basis data, lalu dihapus di awal dan akhir.
 - `dengan`: Menjalankan fn dengan UJI_PERUSAHAAN dan UJI_PERAN sementara.
-- `render`: Menjalankan komponen server secara rekursif dan mengumpulkan teks, judul kolom (th), isian, nilai opsi, dan daftar karyawan yang dikirim ke EditorBarisPenggajian. Komponen klien ber-hook (FormulirAksi, EditorBarisPenggajian) tidak dipanggil: FormulirAksi hanya dirender anaknya, EditorBarisPenggajian dicatat props-nya.
+- `render`: Menjalankan komponen server secara rekursif dan mengumpulkan teks, judul kolom (th), isian, nilai opsi, dan daftar karyawan yang dikirim ke EditorGajiBulanan. Komponen klien ber-hook (FormulirAksi, EditorGajiBulanan) tidak dipanggil: FormulirAksi hanya dirender anaknya, EditorBarisPenggajian dicatat props-nya.
 - `digestHalaman`: Halaman harus dialihkan (wajibHak, redirect); mengembalikan digest galat Next.
 - `menungguLain`: Angka "Ada {n} dokumen menunggu di perusahaan lain" (0 bila tidak tampil).
 - `main > ringkas`: ---------- 1. perusahaanFormulir dan lingkupArsip (murni) ----------

@@ -13,7 +13,6 @@ export { periksaPengingatTindakLanjut } from "@/lib/pengingat";
 export type KlienDb = PrismaClient | Prisma.TransactionClient;
 
 export const LABEL_JENIS_TAHAP: Record<JenisTahapLead, string> = { BERJALAN: "Berjalan", MENANG: "Menang", KALAH: "Kalah" };
-export const LABEL_STATUS_TINDAK_LANJUT: Record<StatusTindakLanjut, string> = { MENUNGGU: "Menunggu", SELESAI: "Selesai", DIBATALKAN: "Dibatalkan" };
 
 export const SYARAT_TINDAK_LANJUT_TERLIHAT = { OR: [{ leadId: null }, { lead: { dihapusPada: null } }] } satisfies Prisma.TindakLanjutWhereInput;
 
@@ -239,8 +238,6 @@ export const SUMBER_BAWAAN: readonly string[] = ["Instagram", "Website", "Refere
 
 export const MAKS_TAHAP = 20;
 export const MAKS_SUMBER = 50;
-export const PANJANG_NAMA_TAHAP = 60;
-export const PANJANG_NAMA_SUMBER = 60;
 export const MAKS_TAG = 20;
 export const PANJANG_TAG = 40;
 export const MAKS_FIELD_TAMBAHAN = 30;
@@ -550,10 +547,6 @@ export async function catatAktivitasLead(
   await klien.aktivitasLead.create({
     data: { leadId: a.leadId, jenis: a.jenis, meta: a.meta ?? {}, isi: a.isi ?? null, penggunaId: idTersimpan(a.pengguna), penggunaNama: a.pengguna.nama },
   });
-}
-
-export function labelAktivitas(jenis: JenisAktivitasLead): string {
-  return LABEL_JENIS_AKTIVITAS[jenis]?.label ?? jenis;
 }
 
 const LABEL_STATUS_TINDAK_LANJUT_KECIL: Record<StatusTindakLanjut, string> = { MENUNGGU: "menunggu", SELESAI: "selesai", DIBATALKAN: "dibatalkan" };

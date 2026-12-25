@@ -6,7 +6,6 @@ Berkas yang dibahas:
 
 - `src/app/api/integrasi/v1/karyawan-absen/[absenUserId]/route.ts`
 - `src/komponen/sdm/BagianRekapAbsen.tsx`
-- `src/komponen/sdm/EditorBarisPenggajian.tsx`
 - `src/komponen/sdm/EditorGajiBulanan.tsx`
 - `src/komponen/sdm/ImporKaryawan.tsx`
 - `src/komponen/sdm/PanelKaryawan.tsx`
@@ -29,10 +28,6 @@ Berkas yang dibahas:
 
 - `statusRekap`: Label status rekap dari dokumen Honor Event yang memakainya.
 - `rekapAbsen`: Rekap kehadiran dari dproabsent untuk halaman Penggajian. Honor Event selalu dibukukan di DPRO, jadi daftar ini hanya untuk pengguna berakses DPRO dengan lingkup DPRO atau semua (null bila tidak). Proyek milik perusahaan yang tidak bisa diakses pengguna disamarkan. Berisi rekap aktif (versi terbaru) 30 terakhir dan kiriman yang ditolak 409.
-
-## src/komponen/sdm/EditorBarisPenggajian.tsx
-
-- `EditorBarisPenggajian`: Baris Proses Gaji: satu baris per karyawan yang diikutkan, terisi awal dari komponen gaji bawaan data induk (bisa disesuaikan untuk bulan ini). Karyawan yang tidak dibayar bulan ini tinggal dihapus barisnya.
 
 ## src/komponen/sdm/EditorGajiBulanan.tsx
 
