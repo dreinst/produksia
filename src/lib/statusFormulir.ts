@@ -1,7 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 
-export type StatusFormulir = { galat: string | null; ok?: boolean };
-
+export type StatusFormulir = { galat: string | null; ok?: boolean; versiLama?: boolean };
 
 function galatInternalTakTerduga(galat: unknown): boolean {
   if (!(galat instanceof Error)) return true;

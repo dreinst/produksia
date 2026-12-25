@@ -37,7 +37,7 @@ export default async function HalamanAcuanEvent() {
       <KepalaHalaman jejak={[{ label: "Proyek & Event", href: "/proyek" }]} judul="Acuan RAB Event" subjudul="Susun RAB event baru dari RAB acara yang pernah dikerjakan, lengkap dengan bagian, barang, vendor, dan timeline mundur dari hari H." />
 
       {acuan.length === 0 ? (
-        <p className="kartu text-sm text-slate-600">Data acuan belum dimuat ke basis data. Minta Superadmin menjalankan skrip impor acuan event.</p>
+        <p className="kartu text-sm text-slate-600">Data acuan belum ada. Minta pengelola aplikasi memuatnya.</p>
       ) : (
         <div className="kartu">
           <div className="kepala-kartu">

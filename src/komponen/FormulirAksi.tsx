@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import type { StatusFormulir } from "@/lib/statusFormulir";
+import { SARAN_VERSI_BARU, galatVersiLama } from "@/lib/galatVersi";
 import type { Verifikasi } from "@/lib/verifikasi";
 import DialogVerifikasi, { type RingkasanVerifikasi } from "@/komponen/ui/DialogVerifikasi";
 import { umumkanPesanSukses, useSaluranPesanSukses } from "@/komponen/PesanSuksesHalaman";
@@ -101,14 +102,24 @@ function susunRingkasan(form: HTMLFormElement, v: Verifikasi): RingkasanVerifika
 
 export default function FormulirAksi({ aksi, children, className, pesanKonfirmasi, pesanSukses, pesanSuksesHalaman, verifikasi, alihkanKe }: Props) {
   const saluranPesan = useSaluranPesanSukses();
+  const tahanIsian = useRef(false);
+  const kirim = async (sebelumnya: StatusFormulir, dataFormulir: FormData): Promise<StatusFormulir> => {
+    try {
+      return await aksi(sebelumnya, dataFormulir);
+    } catch (galat) {
+      if (!galatVersiLama(galat)) throw galat;
+      tahanIsian.current = true;
+      return { galat: SARAN_VERSI_BARU, versiLama: true };
+    }
+  };
   const aksiDipakai = pesanSuksesHalaman
     ? async (sebelumnya: StatusFormulir, dataFormulir: FormData) => {
         const alamatAwal = umumkanPesanSukses(null);
-        const hasil = await aksi(sebelumnya, dataFormulir);
+        const hasil = await kirim(sebelumnya, dataFormulir);
         if (hasil.ok && !hasil.galat) umumkanPesanSukses(pesanSuksesHalaman, alamatAwal, saluranPesan);
         return hasil;
       }
-    : aksi;
+    : kirim;
   const [status, aksiFormulir, sedangProses] = useActionState(aksiDipakai, { galat: null });
   const [ringkasan, setRingkasan] = useState<RingkasanVerifikasi | null>(null);
   const [statusTerakhir, setStatusTerakhir] = useState(status);
@@ -139,6 +150,10 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
         ref={formRef}
         action={aksiFormulir}
         className={kelas}
+        onReset={(e) => {
+          if (tahanIsian.current && e.target === e.currentTarget) e.preventDefault();
+          tahanIsian.current = false;
+        }}
         onSubmit={(e) => {
           if (pesanKonfirmasi && !window.confirm(pesanKonfirmasi)) {
             e.preventDefault();
@@ -157,6 +172,11 @@ export default function FormulirAksi({ aksi, children, className, pesanKonfirmas
         {status.galat && (
           <div ref={refGalat} role="alert" className="muncul md:col-span-2 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
             {status.galat}
+            {status.versiLama && (
+              <button type="button" onClick={() => window.location.reload()} className="tombol tombol-utama mt-2 flex">
+                Muat ulang
+              </button>
+            )}
           </div>
         )}
         {pesanSukses && status.ok && !status.galat && (

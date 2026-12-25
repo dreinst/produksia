@@ -1,5 +1,6 @@
 "use client";
 
+import { SARAN_VERSI_BARU, galatVersiLama } from "@/lib/galatVersi";
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import FormulirAksi from "@/komponen/FormulirAksi";
@@ -125,8 +126,8 @@ export default function TabelRab(p: PropsTabel) {
             ...(b.salinDari ? { salinDari: b.salinDari } : {}), ...(harga ? { netIsi: angka(b.teksNet) } : {}),
           })),
         });
-      } catch {
-        setGalat("Belum tersimpan karena server tidak terjangkau. Isianmu masih ada di layar, coba simpan lagi");
+      } catch (galat) {
+        setGalat(galatVersiLama(galat) ? SARAN_VERSI_BARU : "Belum tersimpan karena server tidak terjangkau. Isianmu masih ada di layar, coba simpan lagi");
         return;
       }
       if (hasil.galat || hasil.hasil === undefined) return setGalat(hasil.galat ?? "Belum tersimpan. Coba simpan lagi");

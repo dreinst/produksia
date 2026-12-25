@@ -1,5 +1,6 @@
 "use client";
 
+import { SARAN_VERSI_BARU, galatVersiLama } from "@/lib/galatVersi";
 import Link from "next/link";
 import { useEffect, useOptimistic, useRef, useState, useTransition, type KeyboardEvent as KeyboardEventReact, type ReactElement } from "react";
 import { createPortal } from "react-dom";
@@ -73,8 +74,8 @@ export default function Kanban({
       try {
         const hasil = await pindah(p.kartuId, p.kolomId, alasan);
         setPesan(hasil.galat ? { galat: true, teks: hasil.galat } : { galat: false, teks: `Dipindah ke ${judulKolom(p.kolomId)}` });
-      } catch {
-        setPesan({ galat: true, teks: "Kartu gagal dipindah. Coba lagi." });
+      } catch (galat) {
+        setPesan({ galat: true, teks: galatVersiLama(galat) ? SARAN_VERSI_BARU : "Kartu gagal dipindah. Coba lagi." });
       }
     });
   }

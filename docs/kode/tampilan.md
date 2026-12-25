@@ -35,11 +35,13 @@ Berkas yang dibahas:
 - `src/komponen/ui/Laci.tsx`
 - `src/komponen/ui/Lencana.tsx`
 - `src/komponen/ui/Logo.tsx`
+- `src/komponen/ui/PesanGalat.tsx`
 - `src/komponen/ui/TabTautan.tsx`
 - `src/komponen/ui/Toast.tsx`
 - `src/lib/beranda.ts`
 - `src/lib/cariGlobal.ts`
 - `src/lib/daftar.ts`
+- `src/lib/galatVersi.ts`
 - `src/lib/menu.ts`
 
 ## src/app/globals.css
@@ -133,6 +135,7 @@ Berkas yang dibahas:
 - `FormulirAksi > refGalat`: Pesan galat tampil di atas formulir; pada formulir panjang di HP tombol kirim ada di bawah sehingga pesannya di luar layar dan terlihat seolah tidak terjadi apa-apa. Pesan baru digulir ke layar seperlunya.
 - `FormulirAksi > kelas`: Isian dibungkus \<fieldset class="contents"> (agar bisa dinonaktifkan sekaligus), jadi jarak "space-y-\*" milik \<form> tidak sampai ke isian. Diterjemahkan ke flex kolom + gap yang berlaku untuk anak fieldset.
 - `FormulirAksi`: tombol yang ditekan ikut dikirim ulang saat pengguna menekan "Ya, simpan" (mis. name="lanjut" value="faktur")
+- Galat versi lama ditangkap di formulir, sehingga halaman tidak diganti layar galat. `onReset` menahan pengosongan otomatis React satu kali supaya isian masih bisa disalin. Galat lain berjalan seperti biasa.
 
 ## src/komponen/PesanSuksesHalaman.tsx
 
@@ -376,3 +379,12 @@ Berkas yang dibahas:
 - `semuaHrefMenu`: Semua href di data menu (tanpa penyaringan hak), untuk pemeriksaan rute.
 - `aktifDi`: Penanda tautan aktif: cocok bila path sama dengan href atau berada di bawahnya. Pengecualian untuk href yang menjadi awalan rute milik tautan lain (/aset-tetap vs /aset-tetap/penyusutan, /rekonsiliasi vs /rekonsiliasi/kas-bank, /proyek vs /proyek/keuangan dan /proyek/{id}/keuangan milik Keuangan Proyek, D5 §7.6).
 - `aktifDi`: punya tautan menu sendiri
+
+## src/komponen/ui/PesanGalat.tsx
+
+- Dipakai `src/app/(aplikasi)/error.tsx` dan `src/app/global-error.tsx`. Pesan asli galat hanya ditampilkan di mode pengembangan.
+- Galat dari halaman versi lama diberi tombol yang memuat ulang seluruh halaman. Tombol Coba lagi bawaan Next.js tetap memakai JavaScript lama, jadi kiriman berikutnya gagal lagi.
+
+## src/lib/galatVersi.ts
+
+- `galatVersiLama`: Benar untuk aksi server yang tidak dikenal server (halaman dibuka sebelum rilis) dan untuk potongan JavaScript yang berkasnya sudah diganti rilis baru. Pengenalnya, `unstable_isUnrecognizedActionError`, masih berstatus unstable di Next.js 16.3, jadi periksa lagi saat Next.js dinaikkan.

@@ -33,7 +33,7 @@ export default async function HalamanGradeEvent() {
 
       {!lengkap && (
         <p role="alert" className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-          Data grade belum lengkap di basis data. Jalankan migrasi terbaru (20261214090000_grade_event).
+          Data grade belum lengkap. Minta pengelola aplikasi melengkapinya.
         </p>
       )}
       {!bolehUbah && <p className="kartu text-sm text-slate-600">Margin berlaku untuk semua perusahaan. Hanya pengguna yang berakses ke semua perusahaan yang bisa menyimpan perubahan.</p>}
