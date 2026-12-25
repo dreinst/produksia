@@ -15,6 +15,9 @@ const hariIni = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+const KETERANGAN = `uji prive ${Date.now().toString(36)}`;
+const mulaiUji = new Date();
+
 async function main() {
   const kas = await db.akun.findFirstOrThrow({ where: { kasBank: true, kelompok: false }, orderBy: { kode: "asc" } });
   const akunPrive = await db.akun.findFirstOrThrow({ where: { jenis: "MODAL", kelompok: false, nama: { contains: "Prive", mode: "insensitive" } } });
@@ -25,18 +28,18 @@ async function main() {
   const jumlahPriveAwal = await db.prive.count();
 
   console.log("=== 1. Prive: validasi & jurnal PRV ===");
-  const dasar = { pemilikNama: "Donny Donatus", tanggal: hariIni(), akunKasId: kas.id, akunPriveId: akunPrive.id, jumlah: 250000, keterangan: "uji prive" };
+  const dasar = { pemilikNama: "Donny Donatus", tanggal: hariIni(), akunKasId: kas.id, akunPriveId: akunPrive.id, jumlah: 250000, keterangan: KETERANGAN };
   await harusDitolak("tanpa nama pemilik", () => buatPrive(formulir({ ...dasar, pemilikNama: "" })), "Nama pemilik");
   await harusDitolak("akun sumber bukan kas", () => buatPrive(formulir({ ...dasar, akunKasId: beban.id })), "kas/bank");
   await harusDitolak("akun prive bukan modal", () => buatPrive(formulir({ ...dasar, akunPriveId: beban.id })), "akun modal");
   await harusDitolak("jumlah 0", () => buatPrive(formulir({ ...dasar, jumlah: 0 })), "Jumlah");
   await jalankan("catat prive 250.000", () => buatPrive(formulir(dasar)));
-  const prive = await db.prive.findFirstOrThrow({ where: { keterangan: "uji prive" }, include: { jurnal: { include: { baris: true } } } });
+  const prive = await db.prive.findFirstOrThrow({ where: { keterangan: KETERANGAN }, include: { jurnal: { include: { baris: true } } } });
   pastikan(prive.nomor.startsWith("PRV") && prive.jurnal?.sumber === "PRIVE" && prive.jurnal.nomor.startsWith("PRV"), `nomor ${prive.nomor}, jurnal ${prive.jurnal?.nomor} sumber PRIVE`);
   const dr = prive.jurnal!.baris.find((b) => b.akunId === akunPrive.id);
   const cr = prive.jurnal!.baris.find((b) => b.akunId === kas.id);
   pastikan(Number(dr?.debit) === 250000 && Number(cr?.kredit) === 250000, "Dr Prive 250.000 / Cr Kas 250.000");
-  pastikan((await db.logAktivitas.count({ where: { jenis: "Prive", nomor: prive.nomor, aksi: "BUAT" } })) === 1, "tercatat di log aktivitas");
+  pastikan((await db.logAktivitas.count({ where: { jenis: "Prive", nomor: prive.nomor, aksi: "BUAT", waktu: { gte: mulaiUji } } })) === 1, "tercatat di log aktivitas");
   pastikan((await periksaSinkron(db)).seimbang, "buku besar tetap seimbang");
 
   console.log("=== 2. Laporan prive per pemilik ===");
@@ -109,6 +112,9 @@ async function main() {
 main()
   .catch((e) => {
     console.error(e);
-    process.exit(1);
+    process.exitCode = 1;
   })
-  .finally(() => db.$disconnect());
+  .finally(async () => {
+    await db.logAktivitas.deleteMany({ where: { waktu: { gte: mulaiUji } } });
+    await db.$disconnect();
+  });
