@@ -7,7 +7,7 @@ import FormulirAksi from "../src/komponen/FormulirAksi";
 import FormulirDokumenPenjualan from "../src/komponen/penjualan/FormulirDokumenPenjualan";
 import HalamanPenawaranBaru from "../src/app/(aplikasi)/penjualan/penawaran/baru/page";
 import { pastikanBawaanCrm } from "../src/lib/crm";
-import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
+import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
 

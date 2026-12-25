@@ -18,7 +18,8 @@ import { buatPesananPembelian, buatPenerimaanBarang, buatFakturPembelian, buatPe
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { buatJurnalManual, buatKasKeluar, buatKasMasuk } from "../src/lib/aksi/jurnal";
 import { buatPrive } from "../src/lib/aksi/prive";
-import { buatFaktur, buatPesanan } from "../src/lib/aksi/penjualan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import type { JenisDokumen } from "../src/lib/hapus/bersama";
 import Beranda from "../src/app/(aplikasi)/page";

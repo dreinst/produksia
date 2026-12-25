@@ -1,7 +1,10 @@
 import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
-import { buatPesanan, buatPengiriman, buatFaktur, buatPenerimaan, buatRetur } from "../src/lib/aksi/penjualan";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatPengiriman, buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenerimaan } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
+import { buatRetur } from "../src/lib/aksi/penjualan/retur";
 
 async function harapGagal(label: string, fn: () => Promise<void>, expected: string) {
   try {

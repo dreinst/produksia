@@ -17,7 +17,9 @@ import { dataCetakPenjualan, dataCetakUntukPengguna } from "../src/lib/dataCetak
 import { dariDataPenjualan } from "../src/lib/cetak/dariDataPenjualan";
 import { barisDicetak, type MasukanTataLetak } from "../src/lib/cetak/tataLetak/blok";
 import type { JenisCetakPenjualan } from "../src/lib/cetak/tipe";
-import { buatFaktur, buatPenawaran, buatPenerimaan, buatPesanan, buatUangMuka } from "../src/lib/aksi/penjualan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenawaran, buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatPenerimaan, buatUangMuka } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
 import { terbitkanTagihanTermin } from "../src/lib/aksi/dokumenPenjualan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { buatKopSurat, hapusAsetKop, hapusKopSurat, jadikanKopBawaan, simpanTemplateCetak, ubahKopSurat } from "../src/lib/aksi/kopSurat";

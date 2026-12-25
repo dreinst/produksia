@@ -1,7 +1,9 @@
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { aturPersetujuan, formulir, jalankan, pastikan } from "./bantuan";
-import { buatFaktur, buatPengiriman, buatPesanan, buatRetur } from "../src/lib/aksi/penjualan";
+import { buatFaktur, buatPengiriman } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatRetur } from "../src/lib/aksi/penjualan/retur";
 import { buatFakturPembelian, buatPenerimaanBarang, buatPesananPembelian, buatReturPembelian } from "../src/lib/aksi/pembelian";
 import { buatPenyesuaianPersediaan, buatPindahBarang } from "../src/lib/aksi/persediaan";
 import { buatPeminjamanBarang } from "../src/lib/aksi/peminjaman";

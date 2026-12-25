@@ -7,7 +7,7 @@ import { D } from "../src/lib/uang";
 import { datarkanKategori } from "../src/lib/katalog";
 import { barisDariKategori, isiDariKatalog, type ItemKatalogBaris, type KategoriBaris } from "../src/lib/katalogBaris";
 import { aturAktifItemKatalog, aturAktifKategoriKatalog, simpanItemKatalog, simpanKategoriKatalog, urutkanKatalog } from "../src/lib/aksi/katalog";
-import { buatPenawaran } from "../src/lib/aksi/penjualan";
+import { buatPenawaran } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { muatOpsiDokumenPenjualan } from "../src/komponen/penjualan/FormulirDokumenPenjualan";
 import { bacaKatalogJson, imporKatalog, periksaTotal, rencanaKatalog } from "./pustaka/imporKatalog";
 import { formulir, harusDitolak, jalankan, pastikan } from "./bantuan";

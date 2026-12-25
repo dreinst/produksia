@@ -7,7 +7,7 @@ import Link from "next/link";
 import { LencanaStatus } from "@/komponen/ui/Lencana";
 import { db } from "@/lib/db";
 import FormulirAksi from "@/komponen/FormulirAksi";
-import { konversiPenawaranKePesananFormulir } from "@/lib/aksi/penjualan";
+import { konversiPenawaranKePesananFormulir } from "@/lib/aksi/penjualan/penawaranPesanan";
 import { lingkupPerusahaan, saringPerusahaan } from "@/lib/perusahaan";
 import { bacaFilterProyek, filterProyekSah, whereFilterProyek } from "@/lib/filterProyek";
 import { tanggalIso } from "@/lib/waktu";

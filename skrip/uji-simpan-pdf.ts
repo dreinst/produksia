@@ -15,7 +15,9 @@ import { ubahRencanaTermin, terbitkanTagihanTermin } from "../src/lib/aksi/dokum
 import { buatKopSurat } from "../src/lib/aksi/kopSurat";
 import { POST as unggahPost } from "../src/app/api/cetak/kop/[kopId]/aset/route";
 import { simpanPdfDokumen, simpanPdfDokumenFormulir } from "../src/lib/aksi/pdfPenjualan";
-import { buatFaktur, buatPenawaran, buatPenerimaan, buatUangMuka, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatPenerimaan, buatUangMuka } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { GET as cetakGet } from "../src/app/cetak/[jenis]/[id]/route";
 import TombolCetakDokumen from "../src/komponen/penjualan/TombolCetakDokumen";

@@ -19,10 +19,14 @@ Berkas yang dibahas:
 - `src/komponen/penjualan/TagihanTerminTersimpan.tsx`
 - `src/komponen/penjualan/TeksBerbutir.tsx`
 - `src/lib/aksi/pengembalianRetur.ts`
-- `src/lib/aksi/penjualan.ts`
+- `src/lib/aksi/penjualan/penawaranPesanan.ts`
+- `src/lib/aksi/penjualan/penerimaanUangMuka.ts`
+- `src/lib/aksi/penjualan/pengirimanFaktur.ts`
+- `src/lib/aksi/penjualan/retur.ts`
 - `src/lib/pengembalianRetur.ts`
 - `src/lib/penjualan/barisFaktur.ts`
 - `src/lib/penjualan/barisRetur.ts`
+- `src/lib/penjualan/isianAksi.ts`
 - `src/lib/rencanaTermin.ts`
 - `src/lib/statusFaktur.ts`
 
@@ -145,15 +149,9 @@ Berkas yang dibahas:
 - `buatPengembalianReturPembelian`: Uang masuk dari pemasok (KRB), dengan pemeriksaan yang sama.
 - Jumlah uang disimpan di `meta` log. Keterangan log tidak memuat angka karena bisa dibaca peran tanpa hak harga.
 
-## src/lib/aksi/penjualan.ts
+## src/lib/aksi/penjualan/penawaranPesanan.ts
 
-- `NOL`: Aksi dokumen penjualan. Perusahaan (D1 §3.3): penawaran dan pesanan adalah dokumen akar (isian perusahaanId, kalau kosong lingkup), dokumen lain mewarisi induknya, dan jurnal selalu mengikuti dokumennya. Pengaturan pajak dan termin dibaca dari perusahaan dokumen. Perluasan D2 §6.1: mode event, baris bebas, diskon dan management fee, rencana termin, teks surat, kop, nomor cetak; faktur dan retur memakai baris per id (jalur lama dipertahankan untuk pemanggil lama). Penawaran dari lead CRM (D4 §3.8). Pembantu murni ada di dokumenPenjualan.ts, rencanaTermin.ts, nomorCetak.ts, dan barangLainLain.ts supaya tidak menjadi endpoint publik.
-- `bacaBarisJumlah`: Baris jumlah saja (pengiriman).
-- `pastikanFeeTidakNegatif`: Management fee hasil hitung wajib >= 0 di semua dokumen (KONTRAK-TAMBAHAN P23); fee negatif membuat jurnal tidak seimbang.
-- `bacaNomorCetakIsian`: Isian nomor cetak manual (dipangkas, unik per perusahaan di tabel jenisnya); kosong = null, sehingga nomor otomatis dialokasikan di transaksi dokumen bila format jenis itu aktif.
-- `nomorCetakDokumen`: Nomor manual, atau nomor otomatis dari FormatNomor perusahaan dokumen (null bila format belum ada atau nonaktif).
-- `tulisBernomor`: Penulisan dokumen bernomor cetak: P2002 pada unik nomor cetak menjadi "Nomor cetak ... sudah dipakai dokumen lain."
-- `kopIsian`: Kop isian formulir untuk dokumen; null = kop bawaan perusahaan. Kop harus milik perusahaan dokumen dan belum dihapus.
+- Berkas di src/lib/aksi/penjualan: Aksi dokumen penjualan. Perusahaan (D1 §3.3): penawaran dan pesanan adalah dokumen akar (isian perusahaanId, kalau kosong lingkup), dokumen lain mewarisi induknya, dan jurnal selalu mengikuti dokumennya. Pengaturan pajak dan termin dibaca dari perusahaan dokumen. Perluasan D2 §6.1: mode event, baris bebas, diskon dan management fee, rencana termin, teks surat, kop, nomor cetak; faktur dan retur memakai baris per id (jalur lama dipertahankan untuk pemanggil lama). Penawaran dari lead CRM (D4 §3.8). Pembantu murni ada di dokumenPenjualan.ts, rencanaTermin.ts, nomorCetak.ts, dan barangLainLain.ts supaya tidak menjadi endpoint publik.
 - `bacaDokumenAkar`: Isian bersama penawaran dan pesanan (D2 §3.1-§3.4, §3.8). Urutan pemeriksaan lama tetap: pelanggan, baris, harga, proyek; perusahaan (akar) dan kepemilikan barang di antaranya (D1 §8.3). PPN hanya untuk tampilan dan nilai termin.
 - `bacaDokumenAkar`: baris bebas, baris JASA-LAIN, dan nama barang katalog yang diganti butuh harga.nego (tinjauan P23 S2)
 - `bacaDokumenAkar > perusahaanId`: dokumen akar (D1 §3.3): perusahaan dari isian atau lingkup; barang dan proyek harus milik perusahaan itu
@@ -168,12 +166,30 @@ Berkas yang dibahas:
 - `konversiPenawaranKePesanan > isi`: klaim sudah memegang kunci baris penawaran, jadi ubahPenawaran yang selesai sebelum klaim sudah terlihat di sini dan ubahPenawaran sesudahnya ditolak (penawaran tidak lagi DRAF). Kepala, baris, dan rencana termin dibaca di sini, bukan dari bacaan di luar transaksi (perbaikan P25).
 - `konversiPenawaranKePesanan`: pesanan mewarisi perusahaan penawaran (dokumen anak, D1 §3.3), juga bila perusahaannya sudah diarsipkan
 - `buatPesanan`: Jalan pintas "Simpan & Buat Faktur": pesanan tetap tercatat (kontrak), langsung ke komposer faktur pesanan ini
+- `buatPenawaranFormulir`: ---------- Varian untuk \<FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
+- `konversiPenawaranKePesananFormulir`: Dipakai lewat .bind(null, penawaranId); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
+
+## src/lib/aksi/penjualan/penerimaanUangMuka.ts
+
+- `buatPenerimaan > indukPerusahaan`: catatan A D1 §3.3: akun PPh 23 dibayar dimuka dari pengaturan perusahaan faktur, di posisi pemeriksaan lama
+- `buatPenerimaan`: faktur perusahaan yang tidak boleh diakses ditolak sama dengan faktur yang tidak ada (temuan tinjau T1 no. 1)
+- `buatPenerimaan > perusahaanId`: dokumen anak mewarisi perusahaan faktur; akun kas harus milik perusahaan itu atau bersama
+- `buatPenerimaan > teks`: kuitansi (D2 §3.1): judul, terima dari, keperluan, catatan, kop, nomor cetak
+- `buatUangMuka`: ---------- Uang Muka Pelanggan (DP pesanan) ----------
+- `buatUangMuka`: DP diterima di muka atas sebuah pesanan: Dr Kas/Bank / Cr Uang Muka Pelanggan; dipakai mengurangi piutang saat faktur dibuat.
+- `buatUangMuka > perusahaanId`: dokumen anak mewarisi perusahaan pesanan; akun kas harus milik perusahaan itu atau bersama
+- `buatUangMuka > nilaiBruto`: Batas wajar: seluruh DP ≤ nilai pesanan termasuk PPN. Pesanan bertermin memakai tarif PPN pesanan dan rumus bruto termin (butir terakhir menutup sisa), supaya termin terakhir bisa dibayar penuh (KONTRAK-TAMBAHAN P23). Pesanan tanpa termin memakai rumus lama dari pengaturan perusahaan pesanan.
+- `buatUangMuka > teks`: kuitansi DP (D2 §3.1): judul, terima dari, keperluan, kop, nomor cetak
+- `buatUangMuka`: pembayaran termin: butir milik pesanan ini, dikunci, dan Σ uang muka butir ≤ nilai butir termasuk PPN (D2 §3.8)
+
+## src/lib/aksi/penjualan/pengirimanFaktur.ts
+
+- `buatPengiriman > pengiriman > data > tanggal`: tanggal diambil sesudah kunci, jadi faktur yang selesai lebih dulu selalu bertanggal lebih awal dari surat jalan ini (pemeriksaan "surat jalan sesudah faktur" di hapus faktur, tinjauan perbaikan P27 S2)
 - `buatPengiriman`: tidak boleh mengirim lebih dari sisa pesanan; barang harus sama dengan baris pesanannya (pola TB, tinjauan P13)
 - `buatPengiriman > perusahaanId`: dokumen anak mewarisi perusahaan pesanan; gudang harus milik perusahaan itu atau bersama
 - `buatPengiriman`: Kunci dulu (stok lalu baris pesanan, urut id), baru baris pesanan dibaca ulang dan surat jalan ditulis (tinjauan perbaikan P27 S1). Faktur atau surat jalan lain atas baris yang sama yang selesai lebih dulu ikut terhitung: sisa kirim diperiksa ulang, dan porsi "sudah difaktur" dihitung dari jumlahDifaktur yang segar.
 - `buatPengiriman`: harga pokok rata-rata dibaca sesudah kunci stok, jadi sama dengan nilai saat stok dikurangi
 - `buatPengiriman > barisNilai`: nilai barang keluar = harga pokok rata-rata saat ini; porsi yang sudah difaktur lebih dulu langsung jadi HPP
-- `pengiriman > data > tanggal`: tanggal diambil sesudah kunci, jadi faktur yang selesai lebih dulu selalu bertanggal lebih awal dari surat jalan ini (pemeriksaan "surat jalan sesudah faktur" di hapus faktur, tinjauan perbaikan P27 S2)
 - `buatPengiriman`: JASA tidak punya stok: surat jalan hanya mencatat bahwa jasanya sudah diserahkan
 - `bagiUlangJalurLama`: Jalur lama di dalam transaksi (tinjauan P25 R6 dan T1): pembagian diulang dari baris pesanan dan baris SJ yang dibaca sesudah semua baris pesanan dikunci (buatFaktur), jadi faktur lain yang selesai lebih dulu ikut terhitung dan kiriman yang masih muat di baris lain tetap lolos seperti kode lama. Subtotal di luar transaksi sudah dipakai untuk diskon, fee, dan PPN; bila pembagian baru memberi subtotal lain (pembulatan nilai per potongan), kiriman ditolak supaya angka faktur tidak bergeser diam-diam.
 - `Konsumsi`: Satu baris SJ yang dikonsumsi satu baris faktur (ditulis ke KonsumsiSuratJalan).
@@ -197,23 +213,14 @@ Berkas yang dibahas:
 - `buatFaktur > sisaUangMuka`: Uang muka pesanan dipakai urut tanggal (FIFO); dibaca ulang di dalam transaksi supaya dua faktur bersamaan tidak memakai DP yang sama
 - `buatFaktur`: jurnal dan nomor cetak otomatis dicatat saat faktur disetujui (src/lib/persetujuan.ts)
 - `buatFaktur`: Nomor cetak faktur dialokasikan saat jurnalnya dicatat (D2 §3.7). Jalur langsung: sekarang, sebelum jurnal; hanya ditulis bila faktur belum bernomor (nomor manual tidak pernah ditimpa).
-- `buatPenerimaan > indukPerusahaan`: catatan A D1 §3.3: akun PPh 23 dibayar dimuka dari pengaturan perusahaan faktur, di posisi pemeriksaan lama
-- `buatPenerimaan`: faktur perusahaan yang tidak boleh diakses ditolak sama dengan faktur yang tidak ada (temuan tinjau T1 no. 1)
-- `buatPenerimaan > perusahaanId`: dokumen anak mewarisi perusahaan faktur; akun kas harus milik perusahaan itu atau bersama
-- `buatPenerimaan > teks`: kuitansi (D2 §3.1): judul, terima dari, keperluan, catatan, kop, nomor cetak
+
+## src/lib/aksi/penjualan/retur.ts
+
 - `buatRetur > masukan`: jalur ID (baris per barisFakturId) atau jalur lama ({ barangId, jumlah }), D2 §3.6
 - `buatRetur > perusahaanId`: dokumen anak mewarisi perusahaan faktur; gudang harus milik perusahaan itu atau bersama
 - `buatRetur > returSebelumnya`: tidak boleh meretur lebih dari jumlah yang pernah difakturkan (dikurangi retur sebelumnya); harga dan frekuensi dari baris faktur yang dicocokkan
 - `buatRetur`: diskon dan management fee faktur ikut dibalik prorata nilai baris yang diretur, dibatasi sisa sesudah retur sebelumnya; retur yang menutup semua baris mengambil sisanya (tinjauan P23 R3)
 - `buatRetur > jurnal`: perusahaan dikirim eksplisit (G5), tidak dibaca ulang dari nomor retur
-- `buatUangMuka`: ---------- Uang Muka Pelanggan (DP pesanan) ----------
-- `buatUangMuka`: DP diterima di muka atas sebuah pesanan: Dr Kas/Bank / Cr Uang Muka Pelanggan; dipakai mengurangi piutang saat faktur dibuat.
-- `buatUangMuka > perusahaanId`: dokumen anak mewarisi perusahaan pesanan; akun kas harus milik perusahaan itu atau bersama
-- `buatUangMuka > nilaiBruto`: Batas wajar: seluruh DP ≤ nilai pesanan termasuk PPN. Pesanan bertermin memakai tarif PPN pesanan dan rumus bruto termin (butir terakhir menutup sisa), supaya termin terakhir bisa dibayar penuh (KONTRAK-TAMBAHAN P23). Pesanan tanpa termin memakai rumus lama dari pengaturan perusahaan pesanan.
-- `buatUangMuka > teks`: kuitansi DP (D2 §3.1): judul, terima dari, keperluan, kop, nomor cetak
-- `buatUangMuka`: pembayaran termin: butir milik pesanan ini, dikunci, dan Σ uang muka butir ≤ nilai butir termasuk PPN (D2 §3.8)
-- `buatPenawaranFormulir`: ---------- Varian untuk \<FormulirAksi> (mengembalikan pesan error, bukan throw) ----------
-- `konversiPenawaranKePesananFormulir`: Dipakai lewat .bind(null, penawaranId); argumen (prevState, dataFormulir) dari useActionState sengaja diabaikan
 
 ## src/lib/pengembalianRetur.ts
 
@@ -260,6 +267,15 @@ Berkas yang dibahas:
 - `siapkanReturJalurLama`: Jalur lama: kiriman dijumlahkan per barang lebih dulu (tinjauan P23 R2), lalu dibatasi seperti kode lama (difaktur dikurangi semua retur barang itu, pesan sama). Jumlahnya dibagi ke baris faktur berbarang sama urut `urutan` lalu id menurut sisaReturPerBaris (tinjauan P23 S1); harga dan frekuensi dari baris faktur yang menerima potongan itu.
 - `returMenutup`: Benar bila sesudah retur ini setiap baris faktur sudah diretur penuh, sehingga retur ini mengambil sisa diskon dan fee faktur (pola bagianProrata).
 - `nilaiRetur`: Nilai retur (D2 §3.6): bruto dari nilaiBaris baris faktur yang dicocokkan; diskon dan fee faktur dibalik prorata terhadap subtotal faktur (= dpp + diskon - fee, sama dengan bruto lama bila tanpa fee); PPN dari dpp retur. Bila `sebelumnya` diberikan, diskon dan fee dibatasi sisa faktur sesudah retur sebelumnya, dan retur yang `menutup` mengambil seluruh sisanya, supaya Σ retur tidak melebihi diskon atau fee faktur karena pembulatan (tinjauan P23 R3).
+
+## src/lib/penjualan/isianAksi.ts
+
+- `bacaBarisJumlah`: Baris jumlah saja (pengiriman).
+- `pastikanFeeTidakNegatif`: Management fee hasil hitung wajib >= 0 di semua dokumen (KONTRAK-TAMBAHAN P23); fee negatif membuat jurnal tidak seimbang.
+- `bacaNomorCetakIsian`: Isian nomor cetak manual (dipangkas, unik per perusahaan di tabel jenisnya); kosong = null, sehingga nomor otomatis dialokasikan di transaksi dokumen bila format jenis itu aktif.
+- `nomorCetakDokumen`: Nomor manual, atau nomor otomatis dari FormatNomor perusahaan dokumen (null bila format belum ada atau nonaktif).
+- `tulisBernomor`: Penulisan dokumen bernomor cetak: P2002 pada unik nomor cetak menjadi "Nomor cetak ... sudah dipakai dokumen lain."
+- `kopIsian`: Kop isian formulir untuk dokumen; null = kop bawaan perusahaan. Kop harus milik perusahaan dokumen dan belum dihapus.
 
 ## src/lib/rencanaTermin.ts
 

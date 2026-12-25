@@ -8,7 +8,7 @@ import { buatJurnalManual, buatKasKeluar } from "../src/lib/aksi/jurnal";
 import { buatAlokasiBiayaProyek } from "../src/lib/aksi/alokasiBiaya";
 import { ajukanDokumen, setujuiDokumen } from "../src/lib/aksi/persetujuan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
-import { buatPenawaran, buatPesanan } from "../src/lib/aksi/penjualan";
+import { buatPenawaran, buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { aturAktifItemKatalog, simpanItemKatalog } from "../src/lib/aksi/katalog";
 import { buatDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";

@@ -14,7 +14,8 @@ import { bukaNotifikasi, tandaiNotifikasiDibaca, tandaiSemuaNotifikasiDibaca } f
 import { ajukanDokumen, setujuiDokumen, tolakDokumen } from "../src/lib/aksi/persetujuan";
 import { buatKasKeluar, buatKasMasuk } from "../src/lib/aksi/jurnal";
 import { buatPeminjamanBarang } from "../src/lib/aksi/peminjaman";
-import { buatFaktur, buatPesanan } from "../src/lib/aksi/penjualan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { tanggalIso } from "../src/lib/waktu";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { GET } from "../src/app/api/notifikasi/route";

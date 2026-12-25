@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
-import { buatPenerimaanFormulir } from "@/lib/aksi/penjualan";
+import { buatPenerimaanFormulir } from "@/lib/aksi/penjualan/penerimaanUangMuka";
 import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
 import { PERUSAHAAN_UTAMA, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import DokumenBelumSah from "@/komponen/DokumenBelumSah";

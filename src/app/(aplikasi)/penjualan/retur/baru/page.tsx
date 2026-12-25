@@ -2,7 +2,7 @@ import Link from "next/link";
 import { wajibHak } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
 import FormulirAksi from "@/komponen/FormulirAksi";
-import { buatReturFormulir } from "@/lib/aksi/penjualan";
+import { buatReturFormulir } from "@/lib/aksi/penjualan/retur";
 import PemilihBarisRetur from "@/komponen/penjualan/PemilihBarisRetur";
 import { saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { sisaReturPerBaris } from "@/lib/penjualan/barisRetur";

@@ -10,7 +10,7 @@ import { beriKunci, kunciDokumenSumber, muatBarisSumber, sinkronDokumenDalamTran
 import { periksaKonsistensiPerusahaan } from "../src/lib/sinkron";
 import { hapusBarisAnggaran, samakanAnggaranBiayaProyek, sinkronAnggaranDariDokumen, tambahBarisAnggaran, ubahBarisAnggaran } from "../src/lib/aksi/anggaranProyek";
 import { hapusKategoriAnggaran, siapkanKategoriBawaan, simpanPemetaanKategori, tambahKategoriAnggaran, ubahKategoriAnggaran } from "../src/lib/aksi/kategoriAnggaran";
-import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
+import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { ubahPenawaran } from "../src/lib/aksi/dokumenPenjualan";
 import { hapusDataInduk, ubahDataInduk } from "../src/lib/aksi/dataInduk";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";

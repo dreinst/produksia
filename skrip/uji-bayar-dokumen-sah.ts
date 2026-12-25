@@ -1,7 +1,10 @@
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { aturPersetujuan, formulir, harusDitolak, jalankan, pastikan } from "./bantuan";
-import { buatFaktur, buatPenerimaan, buatPesanan, buatRetur, buatUangMuka } from "../src/lib/aksi/penjualan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenerimaan, buatUangMuka } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatRetur } from "../src/lib/aksi/penjualan/retur";
 import { buatFakturPembelian, buatPembayaranPembelian, buatPesananPembelian, buatReturPembelian } from "../src/lib/aksi/pembelian";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import type { StatusPersetujuan } from "../src/prisma-klien/enums";

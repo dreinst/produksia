@@ -4,7 +4,7 @@ import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { buatPrive } from "../src/lib/aksi/prive";
-import { buatPenawaran } from "../src/lib/aksi/penjualan";
+import { buatPenawaran } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { tambahPemetaanTambahan, ubahPemetaanTambahan, hapusPemetaanTambahan } from "../src/lib/aksi/pengaturan";
 import { akunPemetaanTambahan } from "../src/lib/baganAkun";
 import { hitungLaporanPrive } from "../src/lib/laporanPrive";

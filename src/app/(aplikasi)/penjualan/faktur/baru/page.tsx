@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { ambilPengaturanPerusahaan, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
-import { buatFakturFormulir } from "@/lib/aksi/penjualan";
+import { buatFakturFormulir } from "@/lib/aksi/penjualan/pengirimanFaktur";
 import PenyusunFaktur from "@/komponen/PenyusunFaktur";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { tanggalIso } from "@/lib/waktu";

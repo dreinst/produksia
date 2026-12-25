@@ -41,7 +41,7 @@ import {
   ubahBerkas,
   ubahFolderBerkas,
 } from "../src/lib/aksi/berkas";
-import { buatPenawaran } from "../src/lib/aksi/penjualan";
+import { buatPenawaran } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import type { PeranPengguna } from "../src/prisma-klien/client";
 import { petaTautanAktif } from "../src/komponen/berkas/LampiranBerkas";

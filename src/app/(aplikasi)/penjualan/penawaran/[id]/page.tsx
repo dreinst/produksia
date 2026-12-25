@@ -6,7 +6,7 @@ import { bolehAksesPerusahaan } from "@/lib/perusahaan";
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, type Hak, bolehLihatHarga } from "@/lib/hakAkses";
 import { formatTanggal, tanggalIso } from "@/lib/waktu";
-import { konversiPenawaranKePesananFormulir } from "@/lib/aksi/penjualan";
+import { konversiPenawaranKePesananFormulir } from "@/lib/aksi/penjualan/penawaranPesanan";
 import { ubahStatusPenawaranFormulir } from "@/lib/aksi/dokumenPenjualan";
 import { tujuanOtomatis } from "@/lib/tujuanDokumen";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";

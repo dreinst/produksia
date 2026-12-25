@@ -7,7 +7,7 @@ import { penggunaSaatIni } from "../src/lib/otentikasi";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { ubahRencanaTermin, terbitkanTagihanTermin } from "../src/lib/aksi/dokumenPenjualan";
 import { simpanPdfDokumen } from "../src/lib/aksi/pdfPenjualan";
-import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan";
+import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import TagihanTerminTersimpan from "../src/komponen/penjualan/TagihanTerminTersimpan";
 import TombolCetakDokumen from "../src/komponen/penjualan/TombolCetakDokumen";

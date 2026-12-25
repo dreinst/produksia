@@ -9,7 +9,8 @@ import { beritahuPersetujuan } from "../src/lib/notifikasiPersetujuan";
 import type { JenisCetakPenjualan } from "../src/lib/cetak/tipe";
 import { GET as cetakGet } from "../src/app/cetak/[jenis]/[id]/route";
 import nextConfig from "../next.config";
-import { buatFaktur, buatPesanan } from "../src/lib/aksi/penjualan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { formulir, jalankan, pastikan } from "./bantuan";
 

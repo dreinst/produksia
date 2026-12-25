@@ -6,7 +6,8 @@ import { periksaSinkron } from "../src/lib/sinkron";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { buatPesananPembelian, buatPenerimaanBarang } from "../src/lib/aksi/pembelian";
-import { buatPesanan, buatPengiriman } from "../src/lib/aksi/penjualan";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatPengiriman } from "../src/lib/aksi/penjualan/pengirimanFaktur";
 import { BATAS_PESANAN_MENUNGGU, pesananMenungguDiterima, pesananMenungguDikirim, type AntreanPesanan } from "../src/lib/pesananTerbuka";
 import { formulir, jalankan, pastikan, sebagai } from "./bantuan";
 

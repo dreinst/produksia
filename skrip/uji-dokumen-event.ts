@@ -13,16 +13,10 @@ import { KOLOM_SALIN_BARIS, KOLOM_SALIN_PENAWARAN_KE_PESANAN } from "../src/lib/
 import { periksaBrutoRencana, selesaikanRencana } from "../src/lib/rencanaTermin";
 import { pratinjauTerminKlien } from "../src/lib/hitungDokumenKlien";
 import { hashKataSandi } from "../src/lib/kataSandi";
-import {
-  buatPenawaran,
-  konversiPenawaranKePesanan,
-  buatPesanan,
-  buatPengiriman,
-  buatFaktur,
-  buatPenerimaan,
-  buatRetur,
-  buatUangMuka,
-} from "../src/lib/aksi/penjualan";
+import { buatPenawaran, konversiPenawaranKePesanan, buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatPengiriman, buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenerimaan, buatUangMuka } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
+import { buatRetur } from "../src/lib/aksi/penjualan/retur";
 import { buatPenyesuaianPersediaan } from "../src/lib/aksi/persediaan";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import type { JenisDokumen } from "../src/lib/hapus/bersama";

@@ -2,7 +2,10 @@ import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
 import { periksaSinkron } from "../src/lib/sinkron";
-import { buatPesanan, buatFaktur, buatPenerimaan, buatRetur } from "../src/lib/aksi/penjualan";
+import { buatPesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenerimaan } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
+import { buatRetur } from "../src/lib/aksi/penjualan/retur";
 import { buatPesananPembelian, buatFakturPembelian, buatPembayaranPembelian, buatReturPembelian } from "../src/lib/aksi/pembelian";
 import { jalankan, formulir, pastikan, harusDitolak } from "./bantuan";
 

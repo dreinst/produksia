@@ -5,7 +5,7 @@ import { daftarAkunKasBank } from "@/lib/baganAkun";
 import { ambilPengaturanPerusahaan, hitungPpn } from "@/lib/pengaturanPerusahaan";
 import { D } from "@/lib/uang";
 import FormulirAksi from "@/komponen/FormulirAksi";
-import { buatUangMukaFormulir } from "@/lib/aksi/penjualan";
+import { buatUangMukaFormulir } from "@/lib/aksi/penjualan/penerimaanUangMuka";
 import { NomorDokumen } from "@/komponen/ui/Lencana";
 import IsianKwitansi from "@/komponen/penjualan/IsianKwitansi";
 import { PERUSAHAAN_UTAMA, bolehAksesPerusahaan } from "@/lib/perusahaan";

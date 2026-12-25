@@ -1,7 +1,7 @@
 import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, PERAN_TERTINGGI } from "@/lib/hakAkses";
 import { PERUSAHAAN_UTAMA, daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
-import { buatPesananFormulir } from "@/lib/aksi/penjualan";
+import { buatPesananFormulir } from "@/lib/aksi/penjualan/penawaranPesanan";
 import FormulirDokumenPenjualan, { PilihPerusahaanPenerbit, muatOpsiDokumenPenjualan } from "@/komponen/penjualan/FormulirDokumenPenjualan";
 
 export default async function HalamanPesananPenjualanBaru({ searchParams }: { searchParams: Promise<{ perusahaan?: string | string[] }> }) {

@@ -1,14 +1,10 @@
 import "dotenv/config";
 process.env.UJI_TANPA_SESI = "1";
 import { db } from "../src/lib/db";
-import {
-  buatPenawaran,
-  konversiPenawaranKePesanan,
-  buatPengiriman,
-  buatFaktur,
-  buatPenerimaan,
-  buatRetur,
-} from "../src/lib/aksi/penjualan";
+import { buatPenawaran, konversiPenawaranKePesanan } from "../src/lib/aksi/penjualan/penawaranPesanan";
+import { buatPengiriman, buatFaktur } from "../src/lib/aksi/penjualan/pengirimanFaktur";
+import { buatPenerimaan } from "../src/lib/aksi/penjualan/penerimaanUangMuka";
+import { buatRetur } from "../src/lib/aksi/penjualan/retur";
 
 async function jalankanAbaikanRedirect(label: string, fn: () => Promise<void>) {
   try {

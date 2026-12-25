@@ -2,7 +2,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { punyaHak, PERAN_TERTINGGI } from "@/lib/hakAkses";
 import { db } from "@/lib/db";
 import { PERUSAHAAN_UTAMA, daftarPerusahaanTerakses, lingkupPerusahaan, perusahaanFormulir } from "@/lib/perusahaan";
-import { buatPenawaranFormulir } from "@/lib/aksi/penjualan";
+import { buatPenawaranFormulir } from "@/lib/aksi/penjualan/penawaranPesanan";
 import FormulirDokumenPenjualan, { PilihPerusahaanPenerbit, muatOpsiDokumenPenjualan } from "@/komponen/penjualan/FormulirDokumenPenjualan";
 
 export default async function HalamanPenawaranBaru({ searchParams }: { searchParams: Promise<{ perusahaan?: string | string[]; leadId?: string | string[] }> }) {
