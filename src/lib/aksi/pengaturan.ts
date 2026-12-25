@@ -31,12 +31,11 @@ export async function simpanPemetaanAkun(dataFormulir: FormData) {
   const labaDitahanId = String(dataFormulir.get("labaDitahanId") ?? "") || null;
   const diskonPenjualanId = String(dataFormulir.get("diskonPenjualanId") ?? "") || null;
   const pendapatanLainId = String(dataFormulir.get("pendapatanLainId") ?? "") || null;
-  const selisihKursId = String(dataFormulir.get("selisihKursId") ?? "") || null;
 
   if (!piutangUsahaId || !persediaanId || !hppId || !pendapatanPenjualanId || !utangUsahaId) {
     throw new Error("Semua pemetaan akun wajib diisi");
   }
-  const opsional = { bebanJasaId, barangBelumDitagihId, selisihPersediaanId, barangTerkirimId, uangMukaPelangganId, labaDitahanId, diskonPenjualanId, selisihKursId };
+  const opsional = { bebanJasaId, barangBelumDitagihId, selisihPersediaanId, barangTerkirimId, uangMukaPelangganId, labaDitahanId, diskonPenjualanId };
   await pastikanAkunRinci(db, [piutangUsahaId, persediaanId, hppId, pendapatanPenjualanId, utangUsahaId, ...Object.values(opsional).filter((v): v is string => Boolean(v))]);
   if (pendapatanLainId) {
     const a = await db.akun.findUnique({ where: { id: pendapatanLainId } });

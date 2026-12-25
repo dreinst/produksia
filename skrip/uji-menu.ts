@@ -129,7 +129,6 @@ const BEKU_DATA_INDUK: GrupBeku = {
 const BEKU_PENGATURAN: (TautanBeku & { ikon: string })[] = [
   { href: "/pengaturan/perusahaan", label: "Perusahaan & Pajak", ikon: "domain", hak: "pengaturan.tulis" },
   { href: "/pengaturan/pemetaan-akun", label: "Pemetaan Akun", ikon: "tune", hak: "pemetaan.tulis" },
-  { href: "/pengaturan/mata-uang", label: "Mata Uang & Kurs", ikon: "payments", hak: "pengaturan.tulis" },
   { href: "/pengaturan/bagan-akun", label: "Bagan Akun Standar", ikon: "account_tree", hak: "pengaturan.tulis" },
   { href: "/pengaturan/tarif-pph21", label: "Tarif PPh 21", ikon: "calculate", hak: "pengaturan.tulis" },
   { href: "/pengaturan/pengguna", label: "Pengguna", ikon: "group", hak: "pengguna.kelola" },
@@ -544,8 +543,8 @@ async function main() {
   pastikan(tertinggal.length === 0 && takDikenal.length === 0, `setiap grup di data menu masuk tepat satu bagian (${judulData.length} grup)${tertinggal.length ? `; tertinggal: ${tertinggal.join(", ")}` : ""}${takDikenal.length ? `; tidak dikenal: ${takDikenal.join(", ")}` : ""}`);
   pastikan(
     GRUP_PENGATURAN.judul === "Pengaturan" && GRUP_PENGATURAN.ikon === "settings" && GRUP_PENGATURAN.tautan === TAUTAN_PENGATURAN &&
-      TAUTAN_PENGATURAN.map((l) => l.label).join(" | ") === "Perusahaan & Pajak | Pemetaan Akun | Kategori Anggaran Proyek | Grade Event | Mata Uang & Kurs | Bagan Akun Standar | Tarif PPh 21 | Pengguna | Hak Akses | Log Aktivitas | Pengaturan CRM | Daftar Pilihan | Akses Berkas",
-    "grup Pengaturan (ikon settings) berisi 13 tautan pengaturan dengan urutan lama ditambah Tarif PPh 21 (Paket A) dan Grade Event",
+      TAUTAN_PENGATURAN.map((l) => l.label).join(" | ") === "Perusahaan & Pajak | Pemetaan Akun | Kategori Anggaran Proyek | Grade Event | Bagan Akun Standar | Tarif PPh 21 | Pengguna | Hak Akses | Log Aktivitas | Pengaturan CRM | Daftar Pilihan | Akses Berkas",
+    "grup Pengaturan (ikon settings) berisi 12 tautan pengaturan dengan urutan lama ditambah Tarif PPh 21 (Paket A) dan Grade Event",
   );
 
   const barisTautan = (l: { href: string; label: string; kode?: string; hak?: string; ikon?: string }) => [l.href, l.label, l.kode ?? "", l.hak ?? "", l.ikon ?? ""].join("|");
@@ -582,7 +581,7 @@ async function main() {
       `${peran}: tiga bagian lengkap (5, 6, dan 3 grup)`,
     );
     const atur = menuBagian(penggunaSintetis(peran, hitungHak(peran))).bagian.find((b) => b.kunci === "administrasi")?.grup.find((g) => g.judul === "Pengaturan");
-    pastikan(atur?.tautan.map((l) => l.href).join() === TAUTAN_PENGATURAN.map((l) => l.href).join() && atur.tautan.length === 13, `${peran}: grup Pengaturan berisi 13 tautan, urut seperti TAUTAN_PENGATURAN`);
+    pastikan(atur?.tautan.map((l) => l.href).join() === TAUTAN_PENGATURAN.map((l) => l.href).join() && atur.tautan.length === 12, `${peran}: grup Pengaturan berisi 12 tautan, urut seperti TAUTAN_PENGATURAN`);
   }
   pastikan(ringkas("ADMIN").endsWith("Administrasi: Data Induk, Pengaturan"), "ADMIN: Administrasi berisi Data Induk dan Pengaturan, tanpa SDM");
   const aturAdmin = menuBagian(penggunaSintetis("ADMIN", hitungHak("ADMIN"))).bagian.flatMap((b) => b.grup).find((g) => g.judul === "Pengaturan");

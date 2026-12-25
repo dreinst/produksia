@@ -16,10 +16,8 @@ import {
   type OpsiJurnalPerusahaan,
 } from "../src/lib/akuntansi";
 import { BERKAS } from "../src/lib/persetujuan";
-import { hitungRevaluasi, jalankanRevaluasi } from "../src/lib/selisihKurs";
 import { periksaSinkron } from "../src/lib/sinkron";
 import { buatAsetTetap, jalankanPenyusutanBulanan, lepasAset } from "../src/lib/aksi/asetTetap";
-import { jalankanPenilaianKurs } from "../src/lib/aksi/mataUang";
 import { buatPenggajian } from "../src/lib/penggajianLama";
 import { ubahStokBarang } from "../src/lib/aksi/dataInduk";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
@@ -117,11 +115,6 @@ async function bersihkanData() {
   await db.barang.deleteMany({ where: { id: { in: barangUji } } });
   await db.gudang.deleteMany({ where: { kode: { startsWith: `${KODE}-` } } });
   await db.pelanggan.deleteMany({ where: { kode: { startsWith: `${KODE}-` } } });
-  const mu = await db.mataUang.findUnique({ where: { kode: "UJJ" }, select: { id: true } });
-  if (mu) {
-    await db.kursMataUang.deleteMany({ where: { mataUangId: mu.id } });
-    await db.mataUang.delete({ where: { id: mu.id } });
-  }
   await db.tutupBuku.deleteMany({ where: { tahun: TAHUN_TUTUP_UJI } });
   await db.karyawan.deleteMany({ where: { kode: { startsWith: `${KODE}-` } } });
   if (pt) await db.pengaturanPerusahaan.deleteMany({ where: { perusahaanId: pt.id } });
@@ -330,48 +323,6 @@ async function main() {
   nomorLog.push(lepas.jurnal!.nomor);
   pastikan(lepas.jurnal?.perusahaanId === U && lepas.jurnal.nomor.startsWith("JU-LPS") && logLepas?.perusahaanId === U, "jurnal JU-LPS dan log pelepasan milik perusahaan aset");
   await jalankan("hapus pelepasan", () => hapusDokumen("pelepasanAset", lepas.id));
-
-  console.log("=== 7. Penilaian kurs per perusahaan (D1 §4.4, §9.1 kasus 13) ===");
-  const tanggalNilai = new Date(`${isoLokal(hariIni)}T23:59:59.999`);
-  const sisaLain = await db.$transaction((tx) => hitungRevaluasi(tx, tanggalNilai));
-  const mu = await db.mataUang.create({ data: { kode: "UJJ", nama: "Mata Uang Uji Jurnal Perusahaan" } });
-  const kemarin = new Date(hariIni.getTime() - 24 * 60 * 60 * 1000);
-  await db.kursMataUang.create({ data: { mataUangId: mu.id, tanggal: new Date(kemarin.toDateString()), kurs: 1000 } });
-  const kursHariIni = await db.kursMataUang.create({ data: { mataUangId: mu.id, tanggal: new Date(hariIni.toDateString()), kurs: 1100 } });
-  const fakturAsing = (nomor: string, perusahaanId: string) =>
-    db.fakturPenjualan.create({ data: { nomor: `${KODE}-${nomor}`, tanggal: kemarin, pelangganId: pelanggan.id, perusahaanId, total: 1_000_000, dpp: 1_000_000, mataUangId: mu.id, kurs: 1000, nilaiAsli: 1000, statusPersetujuan: "DISETUJUI" } });
-  const fjAsingU = await fakturAsing("FJ-USJ-U", U);
-  const fjAsingUt = await fakturAsing("FJ-USJ-UT", PERUSAHAAN_UTAMA);
-  const pratinjauU = await db.$transaction((tx) => hitungRevaluasi(tx, tanggalNilai, U));
-  pastikan(pratinjauU.baris.length === 1 && pratinjauU.baris[0].nomor === fjAsingU.nomor && pratinjauU.baris[0].perusahaanId === U && sama(pratinjauU.labaRugi, 100_000), "hitungRevaluasi per perusahaan hanya memuat faktur perusahaan itu (laba 100.000)");
-  const jumlahSk0 = await db.jurnal.count({ where: { sumber: "SELISIH_KURS" } });
-  await dengan({ perusahaan: U }, () => jalankan("penilaian kurs lingkup perusahaan uji", () => jalankanPenilaianKurs(formulir({ tanggal: isoLokal(hariIni) }))));
-  const skU = await db.jurnal.findMany({ where: { sumber: "SELISIH_KURS", perusahaanId: U }, include: { baris: true } });
-  const nomorSk = skU.map((j) => j.nomor);
-  pastikan(skU.length === 1 && (await db.jurnal.count({ where: { sumber: "SELISIH_KURS" } })) - jumlahSk0 === 1, "satu jurnal JU-SK milik perusahaan uji, perusahaan lain tidak dinilai");
-  pastikan(!!skU[0].keterangan?.startsWith(`Penilaian kembali kurs ${KODE} per `) && !!skU[0].keterangan?.includes("1 faktur") && sama(skU[0].baris.reduce((n, b) => n.plus(b.debit), NOL), 100_000), `JU-SK perusahaan uji seimbang 100.000: "${skU[0].keterangan}"`);
-  const logSk = await db.logAktivitas.findFirst({ where: { aksi: "REVALUASI", nomor: skU[0].nomor } });
-  nomorLog.push(skU[0].nomor);
-  pastikan(logSk?.perusahaanId === U && logSk.keterangan?.startsWith(`${KODE}: 1 faktur dinilai ulang`), `log penilaian kurs per perusahaan: "${logSk?.keterangan}"`);
-  pastikan((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fjAsingUt.id } })).kursRevaluasi === null && sama((await db.fakturPenjualan.findUniqueOrThrow({ where: { id: fjAsingU.id } })).kursRevaluasi, 1100), "kurs dibawa hanya diperbarui untuk faktur perusahaan uji");
-  if (sisaLain.baris.length === 0) {
-    await db.kursMataUang.update({ where: { id: kursHariIni.id }, data: { kurs: 1200 } });
-    const hasilG = await db.$transaction((tx) => jalankanRevaluasi(tx, tanggalNilai));
-    nomorLog.push(...hasilG.jurnalPerPerusahaan.map((j) => j.nomor));
-    nomorSk.push(...hasilG.jurnalPerPerusahaan.map((j) => j.nomor));
-    const perP = new Map(hasilG.jurnalPerPerusahaan.map((j) => [j.perusahaanId, j]));
-    pastikan(hasilG.jurnalPerPerusahaan.length === 2 && hasilG.nomorJurnal === `${perP.get(PERUSAHAAN_UTAMA)!.nomor}, ${perP.get(U)!.nomor}`, `gabungan: satu JU-SK per perusahaan, nomorJurnal digabung (${hasilG.nomorJurnal})`);
-    pastikan(sama(perP.get(PERUSAHAAN_UTAMA)!.ringkasan.labaRugi, 200_000) && sama(perP.get(U)!.ringkasan.labaRugi, 100_000) && sama(hasilG.ringkasan.labaRugi, 300_000), "selisih per perusahaan: utama 200.000, perusahaan uji 100.000, gabungan 300.000");
-    const jurnalG = await db.jurnal.findMany({ where: { nomor: { in: hasilG.jurnalPerPerusahaan.map((j) => j.nomor) } }, include: { baris: true } });
-    pastikan(jurnalG.every((j) => j.perusahaanId === hasilG.jurnalPerPerusahaan.find((x) => x.nomor === j.nomor)!.perusahaanId && j.baris.reduce((n, b) => n.plus(b.debit), NOL).equals(j.baris.reduce((n, b) => n.plus(b.kredit), NOL))), "setiap JU-SK seimbang dan milik perusahaannya");
-    pastikan(!!jurnalG.find((j) => j.perusahaanId === PERUSAHAAN_UTAMA)!.keterangan?.startsWith("Penilaian kembali kurs per "), "keterangan JU-SK utama sama dengan sebelum multi perusahaan");
-    const kedua = await db.$transaction((tx) => jalankanRevaluasi(tx, tanggalNilai));
-    pastikan(kedua.nomorJurnal === null && kedua.jurnalPerPerusahaan.length === 0, "penilaian kedua pada kurs yang sama tidak membuat jurnal");
-  } else {
-    console.log(`   (lewati bagian gabungan: basis data punya ${sisaLain.baris.length} selisih kurs lain yang tidak boleh dinilai uji ini)`);
-  }
-  await hapusJurnalLangsung((await db.jurnal.findMany({ where: { sumber: "SELISIH_KURS", nomor: { in: nomorSk } }, select: { id: true } })).map((j) => j.id));
-  pastikan((await db.jurnal.count({ where: { sumber: "SELISIH_KURS" } })) === jumlahSk0, "jurnal JU-SK uji dihapus");
 
   console.log("=== 8. Jurnal gaji perusahaan penggajian ===");
   const barisGaji = (k: { id: string }, pokok: number) => [{ karyawanId: k.id, gajiPokok: pokok, tunjangan: 0, potongan: 0 }];

@@ -165,7 +165,6 @@ Berkas yang dibahas:
 - `Berkas > setelahTolak`: Efek tambahan saat dokumen ditolak, di transaksi yang sama dengan perubahan statusnya. Dipakai pengajuan item Katalog Biaya baru: itemnya ditandai DITOLAK supaya tidak menggantung sebagai "menunggu verifikasi".
 - `ModeKunci`: Lihat Berkas.kunci.
 - `kunciBaris`: Kunci baris dokumen untuk Berkas.kunci. Nama tabel selalu konstanta di BERKAS, bukan isian pengguna.
-- `asliDari`: Mata uang & kurs dokumen untuk jejak di baris jurnal (buku besar tetap IDR).
 - `faktur > posting > pengaturan`: pajak dari pengaturan perusahaan faktur (utama = baris default, seperti sebelumnya)
 - `BERKAS > faktur > posting`: Nomor cetak faktur dialokasikan saat jurnalnya dicatat (D2 §3.7, §8.2), jadi draf yang ditolak atau dihapus tidak membuat lubang. Tanpa format faktur aktif hasilnya null dan faktur tidak disentuh. Nomor manual dipakai. Nomor hanya ditulis bila faktur belum bernomor (sabuk pengaman di samping kunci baris di setujuiDokumen), supaya nomor yang sudah ada tidak pernah tertimpa.
 - `faktur > posting > konsumsiTransit`: Konsumsi "Barang Terkirim Belum Ditagih" sudah dihitung & disimpan saat draf dibuat

@@ -24,7 +24,7 @@ Berkas yang dibahas:
 - `PeranPengguna > SOSMED`: Pengelola media sosial (HKA social_media_manager): konten, permintaan dan persetujuan tugas desain
 - `PeranPengguna > IKLAN`: Pengelola iklan (HKA ads_manager): kampanye iklan Meta, permintaan tugas desain
 - `PeranPengguna > DESAINER`: Desainer (HKA designer): mengerjakan tugas desain, tanpa membuat atau menyetujui tugas
-- `SumberJurnal > SELISIH_KURS`: Penilaian kembali piutang/hutang mata uang asing ke kurs akhir periode (src/lib/selisihKurs.ts)
+- `SumberJurnal > SELISIH_KURS`: Penilaian kembali piutang/hutang mata uang asing ke kurs akhir periode (data lama, tidak dibuat lagi)
 - `SumberJurnal > ANTAR_PERUSAHAAN`: Jurnal berpasangan transaksi antar perusahaan (model TransaksiAntarPerusahaan); dihapus lewat dokumennya
 - `SumberJurnal > MITRA_PROYEK`: Jurnal dokumen mitra proyek: Talangan Mitra (JU-TLM) dan Pembayaran ke Mitra (JU-BYM), lihat src/lib/keuanganProyek.ts
 - `SumberJurnal > ALOKASI_PROYEK`: Jurnal dokumen Alokasi Biaya Proyek (JU-ALB, tahap 3); dihapus atau dibatalkan lewat dokumennya
@@ -185,7 +185,7 @@ Berkas yang dibahas:
 - `FakturPenjualan > dpp`: Dasar pengenaan pajak (Σ baris − diskon + fee) dan PPN; total = dpp + ppn
 - `FakturPenjualan > uangMuka`: Uang muka pelanggan (DP pesanan) yang dipakai mengurangi piutang faktur ini
 - `FakturPenjualan > mataUangId`: Mata uang transaksi (kosong = IDR). `kurs` = kurs ke IDR yang dipakai saat dokumen dibuat (snapshot), `nilaiAsli` = nilai total dalam mata uang transaksi. Kolom uang lain (total/dpp/ppn/diskon) selalu IDR.
-- `FakturPenjualan > kursRevaluasi`: Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`). Diisi penilaian kembali (src/lib/selisihKurs.ts) supaya penilaian berikutnya hanya mencatat selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
+- `FakturPenjualan > kursRevaluasi`: Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`). Diisi penilaian kembali (data lama, tidak dibuat lagi) supaya penilaian berikutnya hanya mencatat selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
 - `FakturPenjualan > konsumsiSjTercatat`: true = konsumsi SJ faktur ini tercatat lengkap di KonsumsiSuratJalan (buatFaktur sejak tabel itu ada), termasuk faktur yang tidak mengonsumsi SJ sama sekali. false = faktur lama; hapus faktur memakai pembalikan kode lama.
 - `FakturPenjualan > perusahaanId`: Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
 - `FakturPenjualan > statusPersetujuan`: Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
@@ -226,7 +226,7 @@ Berkas yang dibahas:
 - `PenerimaanBarang > statusPersetujuan`: Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
 - `BarisPenerimaanBarang > hargaSatuan`: harga satuan (dari pesanan) yang dipakai menilai persediaan masuk
 - `FakturPembelian > mataUangId`: Mata uang transaksi (kosong = IDR), kurs snapshot ke IDR, dan nilai total dalam mata uang itu
-- `FakturPembelian > kursRevaluasi`: Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`). Diisi penilaian kembali (src/lib/selisihKurs.ts) supaya penilaian berikutnya hanya mencatat selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
+- `FakturPembelian > kursRevaluasi`: Kurs yang saldo terbukanya saat ini dibawa di buku besar. Kosong = masih kurs dokumen (`kurs`). Diisi penilaian kembali (data lama, tidak dibuat lagi) supaya penilaian berikutnya hanya mencatat selisih sejak penilaian terakhir, bukan menghitung ulang dari kurs asli (idempoten).
 - `FakturPembelian > perusahaanId`: Pemilik pembukuan (lihat model Perusahaan). Dokumen anak mewarisi induknya; jurnal mewarisi dokumennya.
 - `FakturPembelian > statusPersetujuan`: Persetujuan (maker-checker); lihat src/lib/persetujuan.ts
 - `FakturPembelian > dibuatOlehId`: Pengguna pembuat draf (temuan tinjau T2 no. 10): tidak boleh menyetujui dokumen ini. Null untuk dokumen lama dan skrip.
@@ -637,7 +637,6 @@ Berkas yang dibahas:
 - `jalankan`: Aksi server diakhiri redirect()/revalidatePath() yang melempar di luar Next, tetapi efek DB-nya sudah tersimpan.
 - `main`: jasa tiket/sponsor/booth + Pelanggan Umum
 - `main`: Identitas & pajak: usaha kecil non-PKP (faktur tanpa PPN), akun PPh 23 disiapkan agar potongan pajak klien/vendor bisa dicatat
-- `main`: Mata uang: IDR sebagai mata uang fungsional (buku besar selalu rupiah) + mata uang asing yang lazim dipakai EO (sponsor/artis luar negeri). Kursnya contoh, diperbarui di Pengaturan › Mata Uang & Kurs.
-- `main > awalBulan`: Tanggal kurs disimpan tengah malam UTC, sama seperti aksi catatKurs, supaya kunci uniknya konsisten
+- `main`: Seed hanya membuat mata uang IDR, sama seperti basis data produksi.
 - `main > akunSelisihKurs`: Selisih Kurs: penampung laba/rugi kurs saat piutang/hutang mata uang asing dinilai kembali
 - `main > buatBarang`: Barang produksi/merchandise (persediaan) + jasa (tanpa stok, akun pendapatan/beban sendiri)

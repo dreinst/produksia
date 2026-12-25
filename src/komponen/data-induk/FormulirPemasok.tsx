@@ -5,14 +5,14 @@ import { umumkanPesanSukses } from "@/komponen/PesanSuksesHalaman";
 import type { StatusFormulir } from "@/lib/statusFormulir";
 
 type Aksi = (sebelumnya: StatusFormulir, dataFormulir: FormData) => Promise<StatusFormulir>;
-export type NilaiPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[]; tanda: string };
+export type NilaiPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; alias: string[]; tanda: string };
 
-export default function FormulirPemasok({ aksi, nilai, opsiMataUang }: { aksi: Aksi; nilai?: NilaiPemasok; opsiMataUang: { id: string; label: string }[] }) {
+export default function FormulirPemasok({ aksi, nilai }: { aksi: Aksi; nilai?: NilaiPemasok }) {
   const [versi, setVersi] = useState(0);
-  return <Isian key={versi} aksi={aksi} nilai={nilai} opsiMataUang={opsiMataUang} selesai={() => setVersi((v) => v + 1)} />;
+  return <Isian key={versi} aksi={aksi} nilai={nilai} selesai={() => setVersi((v) => v + 1)} />;
 }
 
-function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: NilaiPemasok; opsiMataUang: { id: string; label: string }[]; selesai: () => void }) {
+function Isian({ aksi, nilai, selesai }: { aksi: Aksi; nilai?: NilaiPemasok; selesai: () => void }) {
   const [alias, setAlias] = useState(nilai?.alias ?? []);
   const [aliasBaru, setAliasBaru] = useState("");
   const [status, kirim, sedangProses] = useActionState(async (sebelumnya: StatusFormulir, data: FormData) => {
@@ -87,13 +87,6 @@ function Isian({ aksi, nilai, opsiMataUang, selesai }: { aksi: Aksi; nilai?: Nil
           <span className="petunjuk">Ejaan lain di RAB. Nama yang dilepas tidak dikenali lagi di RAB dan bisa dipakai pemasok lain.</span>
         </div>
         {isian("kode", "Kode", nilai ? undefined : "Kosongkan untuk kode otomatis", Boolean(nilai))}
-        <div className="bidang">
-          <label className="label" htmlFor={`${idAwal}-mataUangId`}>Mata uang bawaan</label>
-          <select id={`${idAwal}-mataUangId`} name="mataUangId" defaultValue={nilai?.mataUangId ?? ""} className="isian min-h-11">
-            <option value="">-</option>
-            {opsiMataUang.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-          </select>
-        </div>
         <div className="md:col-span-2">
           <button type="submit" data-leo="simpan-pemasok" className="tombol tombol-utama min-h-11">{sedangProses ? "Menyimpan…" : nilai ? "Simpan perubahan" : "Simpan pemasok"}</button>
         </div>

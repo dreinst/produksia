@@ -18,8 +18,3 @@ export async function kunciUangMukaPesanan(tx: Tx, pesananId: string) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`uang-muka:${pesananId}`}))`;
 }
 
-export async function kunciFakturValas(tx: Tx, tanggal: Date, perusahaanId?: string | null) {
-  const milik = perusahaanId ?? null;
-  await tx.$queryRaw`SELECT "id" FROM "FakturPenjualan" WHERE "mataUangId" IS NOT NULL AND "tanggal" <= ${tanggal} AND (${milik}::text IS NULL OR "perusahaanId" = ${milik}) ORDER BY "id" FOR NO KEY UPDATE`;
-  await tx.$queryRaw`SELECT "id" FROM "FakturPembelian" WHERE "mataUangId" IS NOT NULL AND "tanggal" <= ${tanggal} AND (${milik}::text IS NULL OR "perusahaanId" = ${milik}) ORDER BY "id" FOR NO KEY UPDATE`;
-}

@@ -20,7 +20,7 @@ import { pastikanAkunKasBank } from "@/lib/baganAkun";
 import { bacaProyekId } from "@/lib/proyek";
 import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
-import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
+import { wajibRupiah } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
 import {
   PERUSAHAAN_UTAMA,
@@ -82,6 +82,7 @@ function statusFaktur(total: Desimal, dibayar: Desimal, retur: Desimal): "DRAF" 
 
 export async function buatPesananPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pesanan-pembelian.buat");
+  await wajibRupiah(db, dataFormulir);
   const pemasokId = String(dataFormulir.get("pemasokId") ?? "");
   if (!pemasokId) throw new Error("Pemasok wajib dipilih");
   const daftarBaris = bacaBaris(dataFormulir);
@@ -110,6 +111,7 @@ export async function buatPesananPembelian(dataFormulir: FormData) {
 
 export async function buatPenerimaanBarang(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penerimaan-barang.buat");
+  await wajibRupiah(db, dataFormulir);
   const pesananId = String(dataFormulir.get("pesananId") ?? "");
   const gudangId = String(dataFormulir.get("gudangId") ?? "");
   if (!pesananId) throw new Error("Pesanan wajib dipilih");
@@ -191,6 +193,7 @@ export async function buatPenerimaanBarang(dataFormulir: FormData) {
 
 export async function buatFakturPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("faktur-pembelian.buat");
+  await wajibRupiah(db, dataFormulir);
   const pesananId = String(dataFormulir.get("pesananId") ?? "");
   const penerimaanId = String(dataFormulir.get("penerimaanId") ?? "") || null;
   if (!pesananId) throw new Error("Pesanan wajib dipilih");
@@ -212,9 +215,6 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
   }
   const hargaPesanan = new Map(pesanan.baris.map((ol) => [ol.barangId, D(ol.harga)]));
 
-  const pemasok = await db.pemasok.findUniqueOrThrow({ where: { id: pesanan.pemasokId }, select: { mataUangId: true } });
-  const { mataUangId, kurs } = await bacaMataUangDokumen(db, dataFormulir, pemasok.mataUangId, new Date());
-  const nilaiAsli = mataUangId ? nilaiDalamMataUang(total, kurs) : null;
 
   const perluPersetujuan = await persetujuanWajib(db);
 
@@ -243,9 +243,6 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
         dpp,
         ppnPersen,
         ppn,
-        mataUangId,
-        kurs,
-        nilaiAsli,
         jatuhTempo: tanggalJatuhTempo(pengaturan.terminHari),
         ...(perluPersetujuan ? dataDraf(pengguna) : dataLangsungDisetujui(pengguna)),
         baris: {
@@ -268,7 +265,6 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
     if (perluPersetujuan) return;
 
     const jurnal = await catatJurnalFakturPembelian(tx, faktur, daftarBaris, hargaPesanan, pengaturan.akunPpnMasukanId, {
-      asli: mataUangId ? { mataUangId, kurs } : null,
     });
     if (jurnal) await tx.fakturPembelian.update({ where: { id: faktur.id }, data: { jurnalId: jurnal.id } });
     await tandaiProyek(tx, jurnal, pesanan.proyekId);
@@ -281,6 +277,7 @@ export async function buatFakturPembelian(dataFormulir: FormData) {
 
 export async function buatPembayaranPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pembayaran.buat");
+  await wajibRupiah(db, dataFormulir);
   const fakturId = String(dataFormulir.get("fakturId") ?? "");
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const metodeBayar = String(dataFormulir.get("metodeBayar") ?? "TRANSFER");
@@ -328,6 +325,7 @@ export async function buatPembayaranPembelian(dataFormulir: FormData) {
 
 export async function buatReturPembelian(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("retur-pembelian.buat");
+  await wajibRupiah(db, dataFormulir);
   const fakturId = String(dataFormulir.get("fakturId") ?? "");
   const gudangId = String(dataFormulir.get("gudangId") ?? "");
   const alasan = String(dataFormulir.get("alasan") ?? "").trim();

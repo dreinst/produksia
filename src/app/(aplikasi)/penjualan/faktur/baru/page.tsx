@@ -6,7 +6,6 @@ import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { ambilPengaturanPerusahaan, tanggalJatuhTempo } from "@/lib/pengaturanPerusahaan";
 import { buatFakturFormulir } from "@/lib/aksi/penjualan";
 import PenyusunFaktur from "@/komponen/PenyusunFaktur";
-import { opsiMataUangDokumen } from "@/lib/mataUang";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { tanggalIso } from "@/lib/waktu";
 import { KOLOM_TEKS_FAKTUR, subtotalBaris } from "@/lib/dokumenPenjualan";
@@ -69,7 +68,6 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
     akunPemetaanTambahan(db, KUNCI_AKUN_FEE),
   ]);
   const akunPpn = pengaturan.akunPpnKeluaranId ? await db.akun.findUnique({ where: { id: pengaturan.akunPpnKeluaranId } }) : null;
-  const opsiMataUang = await opsiMataUangDokumen(db);
   const hariIni = new Date();
   const tempo = tanggalJatuhTempo(pengaturan.terminHari, hariIni);
   const iso = (d: Date) => tanggalIso(d);
@@ -143,7 +141,6 @@ export default async function HalamanFakturPenjualanBaru({ searchParams }: { sea
       }
       pajak={{ pkp: pengaturan.pkp, tarif: Number(pengaturan.tarifPpnPersen) }}
       terminHari={pengaturan.terminHari}
-      mataUang={{ daftar: opsiMataUang, bawaanId: pesanan.pelanggan.mataUangId }}
       uangMukaTersedia={pesanan.uangMuka.reduce((s, u) => s + Number(u.jumlah) - Number(u.jumlahDipakai), 0)}
     />
   );

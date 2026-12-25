@@ -153,7 +153,6 @@ Berkas yang dibahas:
 - `src/lib/aksi/bagiHasil.ts`
 - `src/lib/aksi/jurnal.ts`
 - `src/lib/aksi/laporanKeuanganProyek.ts`
-- `src/lib/aksi/mataUang.ts`
 - `src/lib/aksi/notifikasi.ts`
 - `src/lib/aksi/pajak.ts`
 - `src/lib/aksi/prive.ts`
@@ -185,7 +184,6 @@ Berkas yang dibahas:
 - `src/lib/pajak.ts`
 - `src/lib/pengingatTarget.ts`
 - `src/lib/rekening.ts`
-- `src/lib/selisihKurs.ts`
 - `src/lib/setoranPph21.ts`
 - `src/lib/targetKeuangan.ts`
 - `src/lib/tutupBuku.ts`
@@ -546,11 +544,7 @@ Berkas yang dibahas:
 
 ## src/app/(aplikasi)/pengaturan/mata-uang/page.tsx
 
-- `hariIni`: Pengaturan › Mata Uang & Kurs.
-
-  IDR adalah mata uang fungsional: buku besar selalu rupiah. Halaman ini mengatur daftar mata uang transaksi (yang boleh dipakai di faktur, pelanggan, pemasok) dan riwayat kursnya terhadap rupiah, serta menjalankan penilaian kembali saldo piutang/hutang mata uang asing di akhir periode.
-- `FAKTUR_VALAS_LAIN`: Faktur disetujui bermata uang asing milik perusahaan selain utama (sumber penilaian kembali di luar lingkup utama).
-- `HalamanMataUang > lingkup`: Penilaian kembali mengikuti lingkup (D1 §4.4, §8.4): satu perusahaan = faktur perusahaan itu, gabungan = semua perusahaan dengan satu jurnal per perusahaan. Di lingkup utama petunjuk hanya tampil bila ada faktur mata uang asing milik perusahaan lain yang tidak ikut dinilai (tinjauan P18 S1), jadi tampilan peran lama tetap sama.
+- `HalamanMataUangLama`: Alamat lama halaman mata uang. Halamannya sudah tidak ada karena semua transaksi memakai rupiah, jadi tautan lama dialihkan ke Perusahaan & Pajak.
 
 ## src/app/(aplikasi)/pengaturan/pemetaan-akun/page.tsx
 
@@ -1095,17 +1089,6 @@ Berkas yang dibahas:
 - `simpanLaporanKeuanganKeBerkas`: Simpan PDF laporan keuangan proyek ke Berkas (D5 §6.2). Hak lihat anggaran-proyek.lihat lebih dulu; hak unggah (anggaran-proyek.ubah atau berkas.buat) dan pembatasan folder diperiksa simpanBerkas. Tanpa redirect: formulir menampilkan pesanSukses "Laporan disimpan ke Berkas proyek".
 - `simpanLaporanKeuanganKeBerkas`: proyek perusahaan yang tidak boleh diakses pengguna tampil sama dengan yang tidak ada (temuan tinjau T1 no. 1)
 
-## src/lib/aksi/mataUang.ts
-
-- `HALAMAN`: Pengaturan › Mata Uang & Kurs: daftar mata uang transaksi dan riwayat kursnya terhadap rupiah, plus tombol menjalankan penilaian kembali piutang/hutang mata uang asing (src/lib/selisihKurs.ts). Semua aksi di sini butuh hak "pengaturan.tulis", sama seperti Perusahaan & Pajak.
-- `MATA_UANG_STANDAR`: Mata uang standar yang lazim dipakai EO Indonesia; idempoten, yang sudah ada dilewati.
-- `tambahMataUang`: Mata uang fungsional ditetapkan sekali (IDR); mata uang baru selalu mata uang transaksi biasa
-- `catatKurs`: Satu kurs per mata uang per tanggal: mengisi ulang tanggal yang sama = memperbaiki kursnya
-- `jalankanPenilaianKurs`: Penilaian kembali piutang/hutang mata uang asing per tanggal tertentu (biasanya akhir bulan/tahun). Menghasilkan satu jurnal JU-SK yang seimbang per perusahaan (D1 §4.4): lingkup satu perusahaan hanya menilai faktur perusahaan itu, lingkup gabungan menilai semua perusahaan. Setiap jurnal dicatat di log aktivitas.
-- `jalankanPenilaianKurs > tanggal`: Akhir hari: penilaian "per 31 Desember" harus mencakup semua faktur bertanggal 31 Desember itu
-- `hasil > data > keterangan`: teks utama sama dengan sebelum multi perusahaan; perusahaan lain diawali kodenya
-- `terapkanMataUangStandarFormulir`: ---------- Varian untuk \<FormulirAksi> ----------
-
 ## src/lib/aksi/notifikasi.ts
 
 - `bukaNotifikasi`: Aksi notifikasi (D7 §6.4). Notifikasi milik penerimanya: setiap aksi hanya menyentuh baris milik pengguna yang masuk, dan id milik orang lain diabaikan tanpa galat. Membaca dan menandai notifikasi tidak dicatat di log.
@@ -1178,7 +1161,6 @@ Berkas yang dibahas:
   Satu jurnal = satu perusahaan (D1 §4.1): catatJurnal mewajibkan opsi.perusahaanId dan menolak akun milik perusahaan lain. Pembungkus membaca perusahaan dari dokumen yang diterimanya (baris Prisma utuh sudah memuat kolom itu). Tiga pembungkus yang dipanggil dengan objek literal (retur penjualan, retur pembelian, penyesuaian persediaan) menerima perusahaanId opsional; bila kosong, perusahaan dibaca dari dokumen itu sendiri lewat nomornya (DESAIN.md G5).
 - `InputBarisJurnal`: `proyekId` baris (tahap 3): tidak diisi = ikut proyek kepala (opsi.proyekId), null = tanpa proyek, teks = proyek itu. Laporan proyek membaca baris, jadi satu jurnal boleh membagi biayanya ke beberapa proyek.
 - `BarisDokumen`: `frekuensi` hanya dipakai jurnal penjualan (mode event, D2 §3.2); kosong = 1. Jurnal pembelian tidak membacanya.
-- `AsliMataUang`: Nilai dokumen dalam mata uang transaksinya, disalin ke setiap baris jurnal sebagai jejak (buku besar tetap IDR).
 - `OpsiJurnal`: Pilihan saat mencatat jurnal otomatis. `tanggal`: dipakai alur persetujuan supaya jurnal memakai TANGGAL DOKUMEN, bukan tanggal saat disetujui (kalau tidak, laporan bisa bergeser periode hanya karena pemeriksa menyetujui terlambat). `proyekId`: dimensi event, menjadi bawaan setiap baris yang tidak mengisi proyeknya sendiri. `asli`: mata uang & kurs dokumen (lihat AsliMataUang). `perusahaanId`: pemilik jurnal; wajib di catatJurnal (OpsiJurnalPerusahaan), di pembungkus diambil dari dokumen.
 - `Berperusahaan`: Dokumen yang jurnalnya dicatat pembungkus: pemiliknya menjadi pemilik jurnal.
 - `KUNCI_AKUN_FEE`: Kunci pemetaan akun tambahan untuk management fee (D2 §4.2). Sama persis dengan bacaKunci("Pendapatan Fee Manajemen") di halaman Pemetaan Akun, jadi pemilik cukup menambah peran itu tanpa kode UI baru. Ditaruh di sini, bukan di dokumenPenjualan.ts, supaya akuntansi.ts tidak mengimpor dokumenPenjualan.ts (DESAIN L1).
@@ -1193,7 +1175,6 @@ Berkas yang dibahas:
 - `pastikanProyekMilik`: Proyek dimensi jurnal wajib ada dan milik perusahaan jurnal (keputusan user sesudah tahap 2 no. 1: aturan kepemilikan proyek per perusahaan). Trigger DB baris_jurnal_proyek_sah dan jurnal_proyek_sah menjaga aturan yang sama.
 - `catatJurnal`: Membuat satu jurnal seimbang milik satu perusahaan; baris bernilai nol dibuang; akun kelompok dan akun milik perusahaan lain ditolak.
 - `catatJurnal > proyekBaris`: dimensi proyek per baris: bawaan proyek kepala, baris boleh menimpanya (tahap 3)
-- `catatJurnal > asli`: Jejak mata uang asal: nilai baris (IDR) dibagi kurs = nilai dalam mata uang transaksi
 - `catatJurnal > data > statusPersetujuan`: Satu baris Jurnal = sudah masuk buku besar; statusnya selalu DISETUJUI (lihat schema.prisma)
 - `tandaiProyek`: Menandai jurnal dengan proyek/event asal dokumennya (dimensi Laba Rugi per event & LPJ). Baris yang belum berproyek diberi proyek ini; baris yang sudah berproyek tidak diubah. Kepala jurnal mengikuti aturan proyekSeragam atas proyek SEMUA baris (tinjauan akhir no. 8: jurnal berproyek X yang ditandai Y tetap X, bukan dikosongkan). Trigger jurnal_proyek_ke_baris tidak menyalin kepala kosong ke baris.
 - `hargaPokokBaris`: Nilai pokok satu baris: hanya BARANG (jasa tidak punya persediaan).
@@ -1437,20 +1418,9 @@ Berkas yang dibahas:
 
 ## src/lib/mataUang.ts
 
-- `Klien`: Mata uang transaksi vs mata uang fungsional.
-
-  IDR adalah mata uang fungsional (mata uang pelaporan): SELURUH buku besar dicatat dalam IDR, jadi Neraca, Laba Rugi, Arus Kas, dan pajak tidak pernah mencampur satuan. Mata uang asing hanya melekat pada dokumen (faktur penjualan/pembelian, penerimaan, pembayaran) dan pada saldo piutang/hutang yang dokumen itu bentuk. Ini pola yang sama dengan software akuntansi komersial pada umumnya.
-
-  Kurs yang dipakai sebuah dokumen DISIMPAN di dokumennya (snapshot). Kurs baru yang dimasukkan belakangan karena itu tidak pernah menggeser jurnal yang sudah tercatat; selisihnya diakui lewat penilaian kembali (src/lib/selisihKurs.ts), bukan dengan mengubah data lama.
-- `mataUangFungsional`: Mata uang fungsional (pelaporan). Kosong berarti daftar mata uang belum diisi sama sekali = semua IDR.
-- `kursPada`: Kurs yang berlaku pada sebuah tanggal = kurs terakhir yang dicatat pada tanggal itu atau sebelumnya. Kalau belum ada satu pun kurs, transaksinya ditolak dengan pesan jelas, bukan diam-diam memakai 1.
-- `MataUangDokumen > mataUangId`: null = mata uang fungsional (IDR); kolom uang dokumen langsung dipakai apa adanya
-- `MataUangDokumen > kurs`: 1 unit mata uang dokumen = `kurs` rupiah
-- `bacaMataUangDokumen`: Mata uang & kurs sebuah dokumen dari formulir. Urutan: pilihan di formulir → mata uang bawaan rekanan (pelanggan/pemasok) → mata uang fungsional. Kurs boleh diisi manual di formulir (kurs kontrak/kurs bank hari itu); kalau kosong memakai kurs terakhir yang tercatat sampai tanggal dokumen.
-- `bacaMataUangDokumen`: Mata uang fungsional disimpan sebagai null supaya dokumen rupiah tetap sederhana (kurs selalu 1)
-- `nilaiDalamMataUang`: Nilai dalam mata uang dokumen: nilai rupiah dibagi kurs (untuk ditampilkan & disimpan sebagai nilaiAsli).
-- `opsiMataUangDokumen`: Mata uang asing aktif + kurs terakhir yang tercatat, untuk pilihan mata uang di komposer faktur. Mata uang fungsional tidak ikut: itu pilihan bawaan "IDR (rupiah)" di formulir.
-- `teksMataUang`: "USD 1.500,00 @ 15.800 = Rp 23.700.000" untuk ditampilkan di daftar & log.
+- `wajibRupiah`: Dipanggil setiap aksi yang menyimpan dokumen, pembayaran, pelanggan, atau pemasok. Isian mata uang selain IDR atau kurs selain 1 ditolak di server, walaupun formulirnya sudah tidak punya isian itu.
+- `wajibDokumenRupiah`: Draf faktur yang tersimpan sebelum aturan ini bisa saja memuat mata uang asing. Persetujuannya ditolak, sehingga tidak ada jurnal baru dari dokumen seperti itu.
+- `KODE_RUPIAH`: Tabel MataUang dan KursMataUang, kolom mata uang di dokumen, dan kolom nilai asli di baris jurnal tetap ada di basis data untuk data lama. Kode tidak lagi mengisinya; faktur baru tersimpan dengan mata uang kosong dan kurs 1.
 
 ## src/lib/mutasiBank.ts
 
@@ -1548,49 +1518,6 @@ Berkas yang dibahas:
 - `catatPerubahanRekening`: Catat perubahan rekening yang AKAN ditulis (panggil di transaksi yang sama dengan update/create karyawan). Mengembalikan data tambahan untuk karyawan (tanda perlu verifikasi) atau {} bila tidak ada yang berubah. Pengisian pertama (lama kosong) juga dicatat dan perlu verifikasi.
 - `catatPerubahanRekening`: rekening dikosongkan (hanya mungkin dari formulir atau impor) tidak perlu verifikasi: tidak ada tujuan transfer
 - `pastikanRekeningTerverifikasi`: Tolak pembayaran bila ada karyawan yang rekeningnya berubah dan belum diverifikasi.
-
-## src/lib/selisihKurs.ts
-
-- `Tx`: Penilaian kembali (revaluasi) piutang & hutang mata uang asing.
-
-  Kenapa perlu: faktur mata uang asing dibukukan ke IDR dengan kurs saat dokumen dibuat (snapshot), jadi saldo Piutang/Hutang Usaha di buku besar masih memakai kurs lama. Pada akhir periode saldo yang masih terbuka harus dinilai dengan kurs penutup; selisihnya adalah laba/rugi kurs BELUM TEREALISASI (unrealized), diakui ke akun Selisih Kurs (PemetaanAkun › Selisih Kurs).
-
-  Cara hitungnya:
-
-  ```text
-    saldo terbuka (mata uang asing) = saldo terbuka rupiah menurut kurs dokumen / kurs dokumen
-    selisih                         = saldo terbuka (asing) × (kurs baru − kurs yang sedang dibawa)
-    kurs yang sedang dibawa         = `kursRevaluasi` bila pernah dinilai, kalau belum = `kurs` dokumen
-  ```
-
-  Karena kurs yang sedang dibawa disimpan di dokumen, menjalankan penilaian dua kali pada kurs yang sama menghasilkan nol (idempoten), dan penilaian periode berikutnya hanya mencatat perubahan sejak penilaian terakhir. Tidak perlu jurnal pembalik di awal periode.
-
-  Tanda:
-
-  ```text
-    piutang naik (rupiah)  → aset naik    → LABA kurs  : Dr Piutang / Cr Selisih Kurs
-    piutang turun          → aset turun   → RUGI kurs  : Dr Selisih Kurs / Cr Piutang
-    hutang naik (rupiah)   → kewajiban naik → RUGI kurs: Dr Selisih Kurs / Cr Hutang
-    hutang turun           → kewajiban turun → LABA kurs: Dr Hutang / Cr Selisih Kurs
-  ```
-
-  Batas yang disengaja: fungsi ini hanya laba/rugi kurs BELUM terealisasi atas piutang & hutang usaha. Laba/rugi kurs TEREALISASI saat pelunasan belum ditangani; lihat DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md bagian "Pertanyaan desain yang masih terbuka".
-
-  Per perusahaan (D1 §4.4): setiap faktur dinilai di perusahaannya sendiri, dan jalankanRevaluasi membuat satu jurnal JU-SK per perusahaan yang punya selisih. Tanpa perusahaanId semua perusahaan dinilai sekaligus.
-- `BarisRevaluasi > perusahaanId`: Perusahaan faktur; jurnal selisihnya dicatat di perusahaan ini
-- `BarisRevaluasi > saldoAsli`: Saldo terbuka dalam mata uang transaksi
-- `BarisRevaluasi > selisih`: Selisih rupiah: positif = nilai rupiah saldo naik
-- `RingkasanRevaluasi > labaRugi`: Laba (positif) atau rugi (negatif) kurs bersih
-- `kursDibawa`: Kurs yang saldo terbuka dokumen sedang dibawa: hasil penilaian terakhir, atau kurs dokumen.
-- `hitungRevaluasi`: Hitung penilaian kembali per `tanggal` tanpa menulis apa pun (pratinjau). Hanya faktur DISETUJUI dengan mata uang asing dan saldo terbuka > 0 yang ikut. `perusahaanId` diisi: hanya faktur perusahaan itu; kosong: semua perusahaan.
-- `hitungRevaluasi > kursBaruPer`: kurs penutup per mata uang, dibaca sekali per mata uang
-- `hitungRevaluasi`: piutang naik = laba; hutang naik = rugi
-- `ringkasUntuk`: Ringkasan untuk sebagian baris (mis. satu perusahaan).
-- `jalankanRevaluasi`: Jalankan penilaian kembali: satu jurnal JU-SK bertanggal `tanggal` per perusahaan yang punya selisih, lalu kurs yang dibawa tiap faktur diperbarui. `perusahaanId` kosong = semua perusahaan. Mengembalikan ringkasan gabungan, `nomorJurnal` (nomor bila tepat satu jurnal, nomor-nomor digabung ", " bila lebih, null bila tidak ada selisih), dan rincian jurnal per perusahaan.
-- `jalankanRevaluasi > perusahaan`: kelompok per perusahaan, urut seperti daftar perusahaan (utama lebih dulu)
-- `jalankanRevaluasi > laba`: Selisih kurs bersih dari sisi akun Selisih Kurs: laba dikredit, rugi didebit
-- `jalankanRevaluasi > jurnal`: keterangan utama sama persis dengan sebelum multi perusahaan; perusahaan lain diberi kodenya
-- `jalankanRevaluasi`: Kurs yang dibawa diperbarui hanya untuk faktur yang ikut dinilai (nomor faktur unik global)
 
 ## src/lib/setoranPph21.ts
 

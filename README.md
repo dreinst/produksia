@@ -21,7 +21,7 @@ Sistem informasi akuntansi untuk usaha event/wedding organizer: penjualan, pembe
 - **Tahun buku**: kartu perusahaan di sidebar membuka tahun buku (Superadmin/Pemilik/Admin) dan pintasan Laba Rugi/Neraca tahun itu; laporan & pintasan periode mengikutinya
 - **Hapus dokumen dengan pembalikan penuh** (Pemilik/Admin): stok, harga pokok, jurnal, dan progres/status dokumen induk dibalik dalam satu transaksi; turunannya harus dihapus dulu; semuanya tercatat di Log Aktivitas
 - **Persetujuan (maker-checker)**: dokumen bisa lahir sebagai draf, diajukan, lalu disetujui atau ditolak oleh orang lain sebelum jurnalnya tercatat; pengaju tidak bisa menyetujui dokumennya sendiri. Lihat bagian *Ini SIA sesungguhnya* di bawah dan `DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md`
-- **Multi mata uang**: buku besar tetap Rupiah (mata uang fungsional), dokumen boleh dalam mata uang lain dengan kurs yang disimpan per dokumen, dan ada revaluasi laba/rugi selisih kurs di akhir periode. Detail di `DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md`
+- **Mata uang**: semua transaksi memakai rupiah dengan kurs 1; server menolak mata uang lain
 
 Seluruh kode, skema basis data, rute, dan antarmuka memakai bahasa Indonesia (lihat `ARCHITECTURE.md`).
 

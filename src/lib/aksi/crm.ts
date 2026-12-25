@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { wajibRupiah } from "@/lib/mataUang";
 import { punyaHak } from "@/lib/hakAkses";
 import { pastikanHak, wajibHakAksi } from "@/lib/otentikasi";
 import { lingkupPerusahaan, pastikanTerakses, perusahaanDokumenBaru, perusahaanFormulir } from "@/lib/perusahaan";
@@ -292,6 +293,7 @@ async function tujuanSesudahKonversi(leadId: string, lanjut: string, pengguna: P
 
 export async function konversiLeadKePelanggan(leadId: string, dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("lead.ubah");
+  await wajibRupiah(db, dataFormulir);
   pastikanHak(pengguna, "data-induk.tulis");
   const kodeIsian = isian(dataFormulir, "kode");
   const abaikanMirip = dataFormulir.get("abaikanMirip") === "1";

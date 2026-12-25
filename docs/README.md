@@ -7,7 +7,7 @@
 - [AUDIT.md](../AUDIT.md): Audit proyek
 - [BAGAN-AKUN.md](../BAGAN-AKUN.md): Bagan akun standar
 - [DEPLOY.md](../DEPLOY.md): Cara deploy ke VPS
-- [DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md](../DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md): Persetujuan dokumen, multi mata uang, dan cadangan basis data
+- [DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md](../DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md): Persetujuan dokumen, mata uang rupiah, dan cadangan basis data
 - [KEBIJAKAN-AKUNTANSI.md](../KEBIJAKAN-AKUNTANSI.md): Kebijakan akuntansi
 - [README.md](../README.md): Pengantar proyek
 

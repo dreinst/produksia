@@ -79,10 +79,9 @@ Berkas yang dibahas:
   - Proses Gaji: ?perusahaan= sah, palsu, dan perusahaan arsip di gabungan, diabaikan di lingkup tunggal, lingkup arsip, lingkup utama, karyawan dan akun kas milik satu perusahaan, dan KASIR dialihkan;
   - Aset Tetap Baru di gabungan tidak menawarkan akun milik perusahaan arsip;
   - Rekonsiliasi Kas/Bank di utama: catatan akun bersama hanya bila ada jurnal perusahaan lain, dan nomor jurnal di luar lingkup diberi akhiran kode perusahaan;
-  - Mata Uang di utama: petunjuk lingkup hanya bila ada faktur mata uang asing perusahaan lain;
   - periksaKonsistensiTersimpan dengan waktu tiruan: hasil sukses disimpan 60 detik, hasil gagal 20 detik, dan permintaan bersamaan berbagi satu kueri.
 
-  Data uji berawalan UJILH dibuat langsung di basis data, lalu dihapus di awal dan akhir. Faktur seed yang dipinjam untuk kasus Mata Uang dikembalikan di finally.
+  Data uji berawalan UJILH dibuat langsung di basis data, lalu dihapus di awal dan akhir.
 - `dengan`: Menjalankan fn dengan UJI_PERUSAHAAN dan UJI_PERAN sementara.
 - `render`: Menjalankan komponen server secara rekursif dan mengumpulkan teks, judul kolom (th), isian, nilai opsi, dan daftar karyawan yang dikirim ke EditorBarisPenggajian. Komponen klien ber-hook (FormulirAksi, EditorBarisPenggajian) tidak dipanggil: FormulirAksi hanya dirender anaknya, EditorBarisPenggajian dicatat props-nya.
 - `digestHalaman`: Halaman harus dialihkan (wajibHak, redirect); mengembalikan digest galat Next.
@@ -97,7 +96,6 @@ Berkas yang dibahas:
 - `main`: Proses Gaji berincian hanya memuat karyawan dengan komponen gaji yang disetujui Owner
 - `main > aGabungan`: ---------- 5. Aset Tetap Baru: akun perusahaan arsip tidak ditawarkan ----------
 - `main > hari`: ---------- 6. Rekonsiliasi Kas/Bank ----------
-- `main > PETUNJUK`: ---------- 7. Mata Uang ----------
 - `main > klien`: ---------- 8. periksaKonsistensiTersimpan dengan waktu tiruan ----------
 - `main > jumlahKueri`: dibaca lewat fungsi supaya TypeScript tidak mempersempit nilainya sesudah pastikan
 

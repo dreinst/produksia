@@ -103,19 +103,12 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
         jenis: "select",
         opsi: { model: "karyawan", bidangNilai: "id", bidangLabel: "nama" },
       },
-      {
-        nama: "mataUangId",
-        label: "Mata uang bawaan",
-        jenis: "select",
-        opsi: { model: "mataUang", bidangNilai: "id", bidangLabel: "kode", where: { aktif: true } },
-      },
     ],
     kolom: [
       { key: "kode", label: "Kode" },
       { key: "nama", label: "Nama" },
       { key: "telepon", label: "Telepon" },
       { key: "penjual.nama", label: "Sales" },
-      { key: "mataUang.kode", label: "Mata uang" },
     ],
   },
   {
@@ -129,19 +122,12 @@ export const entitasDataInduk: KonfigurasiEntitas[] = [
       { nama: "bidang", label: "Bidang usaha", jenis: "text", petunjuk: "Pisahkan dengan koma, misalnya LED, lighting" },
       { nama: "alamat", label: "Alamat", jenis: "text" },
       { nama: "telepon", label: "Telepon", jenis: "text" },
-      {
-        nama: "mataUangId",
-        label: "Mata uang bawaan",
-        jenis: "select",
-        opsi: { model: "mataUang", bidangNilai: "id", bidangLabel: "kode", where: { aktif: true } },
-      },
     ],
     kolom: [
       { key: "kode", label: "Kode" },
       { key: "nama", label: "Nama" },
       { key: "bidang", label: "Bidang usaha" },
       { key: "telepon", label: "Telepon" },
-      { key: "mataUang.kode", label: "Mata uang" },
     ],
   },
   {

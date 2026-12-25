@@ -69,7 +69,6 @@ Berkas yang dibahas:
 - `buatFakturPembelian > indukPerusahaan`: catatan A D1 §3.3: pengaturan pajak perusahaan pesanan dibaca di posisi lama supaya urutan pesan galat tetap; bila pesanan tidak ada, pengaturan utama dipakai sementara dan findUniqueOrThrow di bawah melempar galat lama
 - `buatFakturPembelian`: pesanan perusahaan yang tidak boleh diakses ditolak sama dengan pesanan yang tidak ada (temuan tinjau T1 no. 1)
 - `buatFakturPembelian`: penerimaan yang ditaut harus milik pesanan ini, sehingga juga milik perusahaan yang sama (tinjauan P13 butir 6)
-- `buatFakturPembelian > pemasok`: Mata uang transaksi: pilihan formulir, kalau kosong mengikuti mata uang bawaan pemasok
 - `buatFakturPembelian`: urut barangId supaya kunci Barang (harga rata) berurutan sama di semua jalur (tinjauan P22b T4)
 - `buatFakturPembelian`: harga faktur beda dari pesanan → selisihnya menyesuaikan harga pokok rata-rata stok
 - `buatFakturPembelian`: jurnal dicatat saat faktur disetujui (src/lib/persetujuan.ts)

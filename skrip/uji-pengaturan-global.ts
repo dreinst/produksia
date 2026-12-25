@@ -6,7 +6,6 @@ import { berAksesPenuh } from "../src/lib/perusahaan";
 import { bacaTabelPph } from "../src/lib/penggajianTarif";
 import { simpanParameterPph, simpanVersiTabelPph } from "../src/lib/aksi/tarifPph";
 import { gantiTahunBuku, simpanPemetaanAkun, simpanPengaturanUmum, terapkanBaganAkun } from "../src/lib/aksi/pengaturan";
-import { tambahMataUang } from "../src/lib/aksi/mataUang";
 import { pulihkanHakBawaan } from "../src/lib/aksi/hakAkses";
 import { formulir, harusDitolak, jalankan, pastikan, sebagai } from "./bantuan";
 
@@ -39,13 +38,11 @@ async function main() {
       await harusDitolak("simpan pengaturan umum", () => simpanPengaturanUmum(formulir({ tahunBuku: "" })), "semua perusahaan");
       await harusDitolak("simpan pemetaan akun", () => simpanPemetaanAkun(formulir({})), "semua perusahaan");
       await harusDitolak("terapkan bagan akun", () => terapkanBaganAkun(), "semua perusahaan");
-      await harusDitolak("tambah mata uang", () => tambahMataUang(formulir({ kode: "XUJ", nama: "Uji", simbol: "X" })), "semua perusahaan");
       await harusDitolak("pulihkan hak bawaan", () => pulihkanHakBawaan(), "semua perusahaan");
       await harusDitolak("ubah tarif PPh 21", () => simpanParameterPph(formulir({ kunci: "PTKP_DIRI", nilai: "1", berlakuMulai: "2098-01-01" })), "semua perusahaan");
     });
     const pengaturanAkhir = await db.pengaturanPerusahaan.findUnique({ where: { id: "default" }, select: { tahunBuku: true, wajibPersetujuan: true } });
     pastikan(JSON.stringify(pengaturanAwal) === JSON.stringify(pengaturanAkhir), "pengaturan umum tidak berubah");
-    pastikan((await db.mataUang.count({ where: { kode: "XUJ" } })) === 0, "mata uang uji tidak tersimpan");
 
     await sebagai("admin", () => harusDitolak("Admin tidak boleh mengubah tarif", () => simpanParameterPph(formulir({ kunci: "PTKP_DIRI", nilai: "1", berlakuMulai: "2098-01-01" })), ""));
     const lama = await bacaTabelPph(new Date("2097-12-31T12:00:00Z"));

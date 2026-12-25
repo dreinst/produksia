@@ -17,7 +17,6 @@ Berkas yang dibahas:
 - `skrip/uji-keuangan-proyek.ts`
 - `skrip/uji-laporan-keuangan-proyek.ts`
 - `skrip/uji-laporan-perusahaan.ts`
-- `skrip/uji-mata-uang.ts`
 - `skrip/uji-nilai-baris.ts`
 - `skrip/uji-notifikasi.ts`
 - `skrip/uji-pajak-tautan.ts`
@@ -27,6 +26,7 @@ Berkas yang dibahas:
 - `skrip/uji-pph21.ts`
 - `skrip/uji-prive.ts`
 - `skrip/uji-rekonsiliasi.ts`
+- `skrip/uji-rupiah.ts`
 - `skrip/uji-target-integrasi.ts`
 - `skrip/uji-tutup-buku-perusahaan.ts`
 - `skrip/uji-tutup-buku.ts`
@@ -244,25 +244,6 @@ Berkas yang dibahas:
 - `main > ditolakDb`: tahap 3: proyek perusahaan lain di jurnal sekarang ditolak trigger DB (jurnal_proyek_sah, baris_jurnal_proyek_sah)
 - `main > barisJu`: pemeriksa Integritas tetap menangkap data lama yang melanggar: trigger dimatikan di dalam transaksi yang dibatalkan
 
-## skrip/uji-mata-uang.ts
-
-- Pada `process.env.UJI_TANPA_SESI = "1";`: Skrip ini memanggil aksi server di luar siklus HTTP; buka pintu uji (lihat penggunaSaatIni di src/lib/otentikasi.ts)
-- `KODE_UJI`: Uji akuntansi multi mata uang.
-
-  Aturan yang diperiksa:
-
-  - IDR adalah mata uang fungsional: SELURUH baris jurnal tetap rupiah, tidak ada baris mata uang asing
-  - faktur mata uang asing menyimpan mataUangId + kurs (snapshot) + nilaiAsli (nilai dalam mata uang itu)
-  - baris jurnalnya membawa jejak mataUangAsliId/kursAsli/nilaiAsli, nilainya = nilai rupiah / kurs
-  - kurs baru yang dimasukkan belakangan TIDAK mengubah jurnal yang sudah tercatat
-  - penilaian kembali (revaluasi) mencatat satu jurnal JU-SK yang seimbang dan idempoten
-  - transaksi memakai mata uang yang kursnya belum ada ditolak dengan pesan jelas
-- `KODE_UJI`: kode ISO 4217 palsu khusus uji, supaya tidak mengganggu daftar sungguhan
-- `bersihkanSisaUji > fakturUji`: Jurnal yang harus ikut dibuang: jurnal penilaian kurs + jurnal faktur milik pelanggan uji
-- `iso`: Tanggal lokal, BUKAN toISOString() (UTC): server mengartikan string tanggal formulir di zona waktu lokal (`new Date(\`${nilai}T00:00:00\`)`, lihat src/lib/aksi/dataInduk.ts & sejenisnya). Antara tengah malam UTC dan tengah malam WIB (00:00-07:00 WIB), toISOString() melaporkan tanggal KEMARIN padahal dokumen yang baru dibuat sudah bertanggal HARI INI secara lokal, jadi revaluasi kurs salah menganggap dokumen itu "di masa depan" dan mengabaikannya.
-- `main > akunSelisihKurs`: Akun Selisih Kurs + pemetaannya
-- `main`: Aksi servernya dipanggil lewat `jalankan` karena revalidatePath hanya jalan di dalam permintaan HTTP; hasilnya diperiksa dari basis data (transaksinya sudah commit sebelum revalidatePath).
-
 ## skrip/uji-nilai-baris.ts
 
 - `bagianPerbaikanTinjauan`: @ts-expect-error kepala faktur (punya dpp) tidak boleh masuk subtotalDokumen
@@ -379,6 +360,10 @@ Berkas yang dibahas:
 - `main > sisaAkun`: bersihkan sisa uji sebelumnya yang gagal di tengah jalan
 - `main > hariLalu`: tanggal contoh digeser ke 10/8/6 hari lalu supaya selisih dengan buku (hari ini) selalu di dalam toleransi 31 hari
 - `main`: buku: kas masuk 1.000.000 tgl hari ini (mutasi 10 hari lalu) → toleransi 0 tidak cocok, toleransi 31 cocok
+
+## skrip/uji-rupiah.ts
+
+- `jalur`: Semua jalur masuk dokumen, pembayaran, pelanggan, dan pemasok ditolak bila memuat mata uang selain IDR atau kurs selain 1. Uji ini juga memeriksa rekanan lama bermata uang asing, draf lama yang disetujui, baris jurnal lama yang menyimpan nilai asli, isian layar, dan pengalihan alamat lama.
 
 ## skrip/uji-target-integrasi.ts
 

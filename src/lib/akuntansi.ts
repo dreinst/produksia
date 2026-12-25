@@ -4,7 +4,7 @@ import { akunPemetaanTambahan, pastikanAkunMilik, pastikanAkunRinci } from "@/li
 import { akarDari, keturunanDari, type AkunSaldo } from "@/lib/laporan";
 import { nilaiBaris } from "@/lib/nilaiBaris";
 import { pastikanTahunTerbuka } from "@/lib/tutupBuku";
-import { D, kali, uang, jumlahkan, type Desimal } from "@/lib/uang";
+import { D, kali, jumlahkan, type Desimal } from "@/lib/uang";
 import { pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
 
 type Tx = Prisma.TransactionClient;
@@ -24,9 +24,7 @@ export type SumberOtomatis =
   | "MITRA_PROYEK"
   | "ALOKASI_PROYEK";
 
-export type AsliMataUang = { mataUangId: string; kurs: Desimal };
-
-export type OpsiJurnal = { tanggal?: Date; proyekId?: string | null; asli?: AsliMataUang | null; perusahaanId?: string };
+export type OpsiJurnal = { tanggal?: Date; proyekId?: string | null; perusahaanId?: string };
 export type OpsiJurnalPerusahaan = OpsiJurnal & { perusahaanId: string };
 
 type Berperusahaan = { perusahaanId: string };
@@ -167,15 +165,6 @@ export async function catatJurnal(
   const tanggal = opsi.tanggal ?? new Date();
   await pastikanTahunTerbuka(tx, tanggal);
   const nomor = await nomorDokumenTerkunci(tx, tx.jurnal, prefix);
-  const asli = opsi.asli && opsi.asli.kurs.gt(0) ? opsi.asli : null;
-  const jejak = (b: InputBarisJurnal) =>
-    asli
-      ? {
-          mataUangAsliId: asli.mataUangId,
-          kursAsli: asli.kurs,
-          nilaiAsli: uang((b.debit.isZero() ? b.kredit : b.debit).div(asli.kurs)),
-        }
-      : {};
   return tx.jurnal.create({
     data: {
       nomor,
@@ -186,7 +175,7 @@ export async function catatJurnal(
       statusPersetujuan: "DISETUJUI",
       ...(proyekKepala ? { proyekId: proyekKepala } : {}),
       baris: {
-        create: baris.map((b, i) => ({ akunId: b.akunId, debit: b.debit, kredit: b.kredit, keterangan: b.keterangan, proyekId: proyekBaris[i], ...jejak(b) })),
+        create: baris.map((b, i) => ({ akunId: b.akunId, debit: b.debit, kredit: b.kredit, keterangan: b.keterangan, proyekId: proyekBaris[i] })),
       },
     },
   });

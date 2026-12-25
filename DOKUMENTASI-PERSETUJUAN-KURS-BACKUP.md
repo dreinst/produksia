@@ -1,4 +1,4 @@
-# Persetujuan Dokumen, Multi Mata Uang, dan Cadangan Basis Data
+# Persetujuan Dokumen, Mata Uang, dan Cadangan Basis Data
 
 Berlaku sejak 14 September 2026 untuk D'Production Event Organizer. Dokumen ini melengkapi
 [KEBIJAKAN-AKUNTANSI.md](KEBIJAKAN-AKUNTANSI.md) dengan tiga hal yang sebelumnya belum ada di
@@ -262,126 +262,22 @@ atas (`src/lib/notifikasiPersetujuan.ts`, dipanggil di dalam transaksi persetuju
 
 ---
 
-## 2. Multi mata uang
+## 2. Mata uang: hanya rupiah
 
-### 2.1 Mata uang transaksi dan mata uang fungsional
+Sejak 25 Des 2026 semua transaksi dicatat dalam rupiah (IDR) dengan kurs 1. Pemilik memutuskan ini
+karena tidak ada kontrak, rekening, atau pembayaran dalam mata uang asing, dan basis data produksi
+memang belum pernah menyimpan kurs atau faktur valas.
 
-Rupiah adalah **mata uang fungsional** (mata uang pelaporan): seluruh buku besar dicatat dalam IDR,
-jadi Neraca, Laba Rugi, Arus Kas, dan perhitungan pajak tidak pernah mencampur satuan. Mata uang
-asing hanya melekat pada **dokumen** dan pada **saldo piutang/hutang** yang dokumen itu bentuk. Ini
-pola yang sama dengan software akuntansi komersial pada umumnya (Xero, QuickBooks), dan sejalan dengan PSAK 10 (mata uang
-fungsional dipakai untuk pelaporan; transaksi mata uang asing dijabarkan ke mata uang fungsional
-dengan kurs saat transaksi).
-
-| Model | Kolom baru | Arti |
-|---|---|---|
-| `MataUang` | `kode`, `nama`, `simbol`, `desimal`, `aktif`, `fungsional` | daftar mata uang; tepat satu baris `fungsional = true` (IDR) |
-| `KursMataUang` | `mataUangId`, `tanggal`, `kurs`, `sumber`, `dicatatOleh` | riwayat kurs, unik per (mata uang, tanggal); 1 unit = `kurs` rupiah |
-| `Pelanggan`, `Pemasok` | `mataUangId` | mata uang bawaan rekanan (kosong = IDR) |
-| `FakturPenjualan`, `FakturPembelian` | `mataUangId`, `kurs`, `nilaiAsli`, `kursRevaluasi`, `revaluasiPada` | mata uang transaksi, kurs yang dipakai, nilai dalam mata uang itu, dan kurs yang saldo terbukanya sedang dibawa |
-| `PenerimaanPenjualan`, `PembayaranPembelian` | `mataUangId`, `kurs`, `nilaiAsli` | informasional (lihat 2.6) |
-| `BarisJurnal` | `mataUangAsliId`, `kursAsli`, `nilaiAsli` | jejak nilai dokumen dalam mata uang asalnya; kolom `debit`/`kredit` tetap IDR |
-| `PemetaanAkun` | `selisihKursId` | akun penampung laba/rugi kurs (bagan akun standar: 5-8530 Selisih Kurs) |
-
-Pemetaan Selisih Kurs ditaruh di `PemetaanAkun`, bukan di `PengaturanPerusahaan`, karena `PemetaanAkun`
-memang tempat pemetaan akuntansi umum (Piutang, Persediaan, HPP, Selisih Persediaan, Diskon
-Penjualan), sedangkan `PengaturanPerusahaan` memuat akun pajak. Selisih kurs sejenis Selisih
-Persediaan.
-
-### 2.2 Kurs disimpan di dokumen (snapshot)
-
-Kurs yang dipakai sebuah dokumen disimpan di dokumennya. Kurs baru yang dimasukkan belakangan karena
-itu tidak pernah menggeser jurnal yang sudah tercatat. Ini diuji langsung di `skrip/uji-mata-uang.ts`
-bagian 3.
-
-Urutan penentuan kurs saat dokumen dibuat: nilai yang diisi di formulir (kurs kontrak atau kurs bank
-hari itu), kalau kosong memakai kurs terakhir yang tercatat sampai tanggal dokumen. Kalau mata uangnya
-belum punya satu pun kurs, transaksinya ditolak dengan pesan yang menyebut apa yang harus diisi, dan
-tidak pernah diam-diam memakai kurs 1.
-
-### 2.3 Buku besar tetap rupiah
-
-`catatJurnal` di `src/lib/akuntansi.ts` menerima pilihan `asli: { mataUangId, kurs }`. Kalau diisi,
-setiap baris jurnal ikut menyimpan `mataUangAsliId`, `kursAsli`, dan `nilaiAsli` (nilai rupiah baris
-itu dibagi kurs). Kolom `debit` dan `kredit` tetap rupiah. Jadi nilai asli dokumen tetap bisa
-ditelusuri dari buku besar tanpa laporan apa pun harus tahu soal mata uang.
-
-### 2.4 Penilaian kembali (revaluasi) piutang & hutang
-
-`src/lib/selisihKurs.ts` menyediakan `hitungRevaluasi` (pratinjau, tanpa menulis) dan
-`jalankanRevaluasi` (mencatat jurnal). Bisa dijalankan kapan saja dari Pengaturan › Mata Uang & Kurs,
-biasanya per akhir bulan atau akhir tahun buku.
-
-Hitungannya per faktur mata uang asing yang statusnya DISETUJUI dan saldonya masih terbuka:
-
-```
-saldo terbuka (rupiah, kurs dokumen) = total − uang muka − penerimaan/pembayaran − retur
-saldo terbuka (mata uang asing)      = saldo terbuka rupiah / kurs dokumen
-kurs yang sedang dibawa              = kursRevaluasi bila pernah dinilai, kalau belum = kurs dokumen
-selisih                              = saldo terbuka (asing) × (kurs baru − kurs yang dibawa)
-```
-
-Arah jurnalnya:
-
-| Keadaan | Jurnal | Artinya |
-|---|---|---|
-| nilai rupiah piutang naik | Dr Piutang Usaha / Cr Selisih Kurs | laba kurs |
-| nilai rupiah piutang turun | Dr Selisih Kurs / Cr Piutang Usaha | rugi kurs |
-| nilai rupiah hutang naik | Dr Selisih Kurs / Cr Hutang Usaha | rugi kurs |
-| nilai rupiah hutang turun | Dr Hutang Usaha / Cr Selisih Kurs | laba kurs |
-
-Satu kali jalan menghasilkan satu jurnal JU-SK yang seimbang per perusahaan yang punya selisih,
-bertanggal tanggal penilaian, dengan sumber `SELISIH_KURS`. Di lingkup satu perusahaan hanya faktur
-perusahaan itu yang dinilai; di lingkup gabungan semua perusahaan dinilai sekaligus, dan laba rugi
-kurs tetap tercatat di buku perusahaan pemilik fakturnya. Sesudah itu lalu `kursRevaluasi` tiap faktur yang ikut dinilai diperbarui. Karena kurs
-yang dibawa disimpan di dokumen, menjalankan penilaian dua kali pada kurs yang sama tidak membuat
-jurnal baru, dan penilaian periode berikutnya hanya mencatat perubahan sejak penilaian terakhir.
-Tidak perlu jurnal pembalik di awal periode. Sifat idempoten ini diuji di `skrip/uji-mata-uang.ts`
-bagian 5.
-
-Contoh yang dipakai di uji regresi: faktur 2.000 unit mata uang asing pada kurs 15.000 (Rp 30.000.000),
-kurs akhir periode 16.000, selisih 2.000 × 1.000 = Rp 2.000.000 laba kurs, jurnalnya Dr Piutang
-Rp 2.000.000 / Cr Selisih Kurs Rp 2.000.000.
-
-### 2.5 Pemeriksaan terhadap `src/lib/laporan.ts`
-
-Diperiksa, dan tidak ada yang perlu diubah. `saldoAkunPeriode` dan `hitungLabaRugiBulanan` menjumlahkan
-`BarisJurnal.debit` dan `BarisJurnal.kredit`, dan kedua kolom itu selalu rupiah. Kolom
-`mataUangAsliId`/`kursAsli`/`nilaiAsli` tidak pernah dibaca laporan. Dokumen mata uang asing karena
-itu tidak bisa mencemari total rupiah: yang masuk laporan sudah dijabarkan ke rupiah pada saat
-jurnalnya dicatat. Hal yang sama berlaku untuk `arusKas.ts`, `pajak.ts`, dan `basisKas.ts` yang
-sama-sama membaca dari `BarisJurnal`.
-
-### 2.6 Pertanyaan desain yang masih terbuka
-
-Tiga hal berikut sengaja tidak dikerjakan karena aturannya belum jelas untuk usaha ini, dan menebak
-akan menghasilkan akuntansi yang salah. Ketiganya perlu keputusan pemilik dulu.
-
-**a. Arah pengisian nilai baris.** Sekarang baris faktur diisi dalam rupiah, dan nilai dalam mata uang
-transaksi (`nilaiAsli`) dihitung dari total dibagi kurs. Di sistem multi mata uang penuh, harga per
-baris diisi dalam mata uang transaksi dan rupiahnya yang dihitung. Mengubah arahnya menyentuh harga
-jual/harga minimum di data induk barang (keduanya rupiah), pemeriksaan hak nego harga, dan penilaian
-persediaan, jadi belum dikerjakan. Yang perlu diputuskan: apakah kontrak mata uang asing D'Production
-memang dinegosiasikan per baris dalam mata uang asing, atau totalnya saja.
-
-**b. Laba/rugi kurs terealisasi saat pelunasan.** Yang sudah ada baru laba/rugi kurs belum terealisasi
-(penilaian kembali saldo terbuka). Kalau piutang USD dilunasi pada kurs yang berbeda dari kurs faktur,
-selisihnya adalah laba/rugi kurs terealisasi dan seharusnya diakui saat itu. Sekarang pelunasan diisi
-dalam rupiah dan penjaga "jumlah bayar melebihi sisa tagihan" akan menolak pembayaran yang nilai
-rupiahnya lebih besar dari sisa faktur. Kolom `mataUangId`/`kurs`/`nilaiAsli` sudah ada di
-`PenerimaanPenjualan` dan `PembayaranPembelian` untuk menampung datanya, tetapi jurnal selisihnya
-belum dibuat. Yang perlu diputuskan: apakah sisa tagihan dibandingkan dalam mata uang asing (sehingga
-pelunasan penuh selalu diterima berapa pun kursnya, dan selisih rupiahnya jadi laba/rugi kurs), dan
-apakah selisih itu masuk akun Selisih Kurs yang sama.
-
-**c. Kas/bank dalam mata uang asing.** Rekening bank valuta asing berarti akun kas/bank itu sendiri
-punya mata uang dan ikut dinilai kembali. Sekarang akun kas/bank tidak punya mata uang, jadi penilaian
-kembali hanya menyentuh piutang dan hutang usaha. Perlu diputuskan lebih dulu apakah D'Production
-memang punya rekening valuta asing.
-
-Selain itu: PPN atas transaksi mata uang asing memakai kurs pajak (Kurs Menteri Keuangan), yang bisa
-berbeda dari kurs yang dipakai dokumen. Karena perusahaan saat ini non-PKP, hal ini belum relevan;
-begitu jadi PKP, `kurs` dokumen dan kurs pajak perlu dipisah.
+- Server menolak penawaran, pesanan, surat jalan, faktur, uang muka, penerimaan, pembayaran, retur,
+  kas masuk dan keluar, jurnal umum, prive, setoran PPh 21, pelanggan, dan pemasok yang menyertakan
+  mata uang selain IDR atau kurs selain 1 (`wajibRupiah` di `src/lib/mataUang.ts`).
+- Draf faktur lama yang bermata uang asing tidak bisa disetujui. Tolak, lalu buat ulang dalam rupiah.
+- Halaman Mata Uang & Kurs, pilihan mata uang di formulir, dan penilaian kembali kurs sudah dihapus.
+  Alamat `/pengaturan/mata-uang` dialihkan ke Perusahaan & Pajak.
+- Pelanggan atau pemasok lama yang masih menyimpan mata uang bawaan tetap ditagih dalam rupiah.
+- Tabel `MataUang` dan `KursMataUang`, kolom mata uang di dokumen, kolom nilai asli di `BarisJurnal`,
+  sumber jurnal `SELISIH_KURS`, dan akun 5-8530 tetap ada supaya data dan jurnal lama terbaca.
+- `skrip/uji-rupiah.ts` memeriksa semua jalur di atas.
 
 ---
 
@@ -544,19 +440,6 @@ Alur persetujuan:
   Produksia: hapus lalu buat ulang. Tombol "Ajukan Ulang" berguna bila yang ditolak hanya perlu
   penjelasan tambahan, bukan perubahan angka.
 
-Multi mata uang:
-
-- Tiga pertanyaan desain di 2.6 (arah pengisian nilai baris, laba/rugi kurs terealisasi, rekening
-  valuta asing) belum diputuskan dan belum dikerjakan.
-- Kurs tidak diambil otomatis dari sumber mana pun (BI, kurs pajak). Kurs diisi tangan di
-  Pengaturan › Mata Uang & Kurs, dan kolom `sumber` dipakai mencatat asalnya.
-- Laporan Piutang dan Laporan Hutang belum menampilkan kolom mata uang atau saldo dalam mata uang
-  asing; keduanya masih murni rupiah.
-- Pesanan, penawaran, surat jalan, dan retur belum punya mata uang. Yang punya baru faktur penjualan,
-  faktur pembelian, penerimaan, dan pembayaran.
-- Penilaian kembali hanya menyentuh Piutang Usaha dan Hutang Usaha lewat pemetaan akun, jadi piutang
-  atau hutang mata uang asing yang dicatat lewat jurnal manual ke akun lain tidak ikut dinilai.
-
 Cadangan:
 
 - Cadangan produksi belum ada (3.6).
@@ -570,6 +453,7 @@ Cadangan:
 
 ## 5. Riwayat
 
+- 25 Des 2026: multi mata uang dilepas, semua transaksi memakai rupiah (bagian 2).
 - 12 Nov 2026: peleburan HKA Console. Talangan Mitra dan Pembayaran ke Mitra tersambung ke alur
   persetujuan, notifikasi lonceng untuk pengajuan dan hasil persetujuan (1.13), penilaian kurs satu
   jurnal per perusahaan (2.4), dan isi berkas ikut cadangan basis data (3.1).

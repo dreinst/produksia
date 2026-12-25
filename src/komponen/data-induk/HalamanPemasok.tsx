@@ -5,7 +5,6 @@ import PesanSuksesHalaman from "@/komponen/PesanSuksesHalaman";
 import KontrolDaftar from "@/komponen/ui/KontrolDaftar";
 import { buatDataIndukFormulir, hapusDataIndukFormulir } from "@/lib/aksi/dataInduk";
 import { bacaParamDaftar, normalkanKataCari } from "@/lib/daftar";
-import { ambilDaftarOpsi } from "@/lib/dataInduk";
 import { db } from "@/lib/db";
 import { hakDataInduk, punyaHak, type PenggunaSesi } from "@/lib/hakAkses";
 import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
@@ -19,7 +18,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
   const config = ambilKonfigurasiEntitas("pemasok")!;
   const bolehTulis = punyaHak(pengguna, hakDataInduk("pemasok").tulis), bolehHapus = punyaHak(pengguna, "pemasok.hapus");
   const param = { ...(await bacaParamDaftar(searchParams)), q: normalkanKataCari((await searchParams).q) };
-  const [semua, daftarOpsi] = await Promise.all([muatDaftarPemasok(db, pengguna, param.q), bolehTulis ? ambilDaftarOpsi(config) : ({} as Awaited<ReturnType<typeof ambilDaftarOpsi>>)]);
+  const semua = await muatDaftarPemasok(db, pengguna, param.q);
 
   const tahun = [...new Set(semua.flatMap((p) => p.tahunAcara ?? []))], satuTahun = tahun.length === 1;
 
@@ -38,7 +37,7 @@ export default async function HalamanPemasok({ pengguna, searchParams }: { pengg
       {bolehTulis && (
         <details>
           <summary data-leo="tambah-pemasok" className="tombol tombol-utama min-h-11 cursor-pointer">Tambah {config.label}</summary>
-          <div className="mt-4"><FormulirPemasok aksi={buatDataIndukFormulir.bind(null, "pemasok")} opsiMataUang={daftarOpsi.mataUangId ?? []} /></div>
+          <div className="mt-4"><FormulirPemasok aksi={buatDataIndukFormulir.bind(null, "pemasok")} /></div>
         </details>
       )}
 

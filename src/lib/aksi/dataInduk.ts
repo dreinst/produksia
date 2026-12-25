@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import type { Prisma } from "@/prisma-klien/client";
 import { hapusPemasok, simpanPemasok } from "@/lib/pemasok";
 import { db } from "@/lib/db";
+import { wajibRupiah } from "@/lib/mataUang";
 import { galatMasihDipakai, jalankanFormulir, kodeSqlState, type StatusFormulir } from "@/lib/statusFormulir";
 import { BIDANG_HARGA_BARANG, BIDANG_PERUSAHAAN, ambilKonfigurasiEntitas, type KonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { wajibHakAksi } from "@/lib/otentikasi";
@@ -459,6 +460,7 @@ async function jagaGantiJenisBarang(id: string, data: Record<string, unknown>, l
 
 export async function buatDataInduk(slug: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  await wajibRupiah(db, dataFormulir);
   if (slug === "pemasok") {
     await simpanPemasok(db, pengguna, null, dataFormulir);
     revalidatePath("/data-induk/pemasok");
@@ -502,6 +504,7 @@ export async function buatDataInduk(slug: string, dataFormulir: FormData) {
 
 export async function ubahDataInduk(slug: string, id: string, dataFormulir: FormData) {
   const { config, pengguna } = await konfigurasiDenganHak(slug);
+  await wajibRupiah(db, dataFormulir);
   if (slug === "pemasok") {
     await simpanPemasok(db, pengguna, String(id ?? ""), dataFormulir);
     revalidatePath("/data-induk/pemasok");

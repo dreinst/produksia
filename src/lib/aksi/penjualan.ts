@@ -15,7 +15,7 @@ import { pastikanAkunKasBank } from "@/lib/baganAkun";
 import { bacaProyekId } from "@/lib/proyek";
 import { pastikanDokumenSah } from "@/lib/dokumenSah";
 import { dataLangsungDisetujui, persetujuanWajib, dataDraf } from "@/lib/persetujuan";
-import { bacaMataUangDokumen, nilaiDalamMataUang } from "@/lib/mataUang";
+import { wajibRupiah } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan, bacaTarifPpn, hitungPpn, pesanAkunPajakBelumDiatur } from "@/lib/pengaturanPerusahaan";
 import { PERUSAHAAN_UTAMA, PESAN_DATA_TIDAK_ADA, pastikanBarangMilik, pastikanGudangMilik, pastikanTerakses, perusahaanDariInduk, perusahaanDokumenBaru } from "@/lib/perusahaan";
 import {
@@ -196,6 +196,7 @@ function dataBarisPesanan(baris: readonly (BarisDokumenPenjualan & { barangId: s
 
 export async function buatPenawaran(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penawaran.buat");
+  await wajibRupiah(db, dataFormulir);
   const akar = await bacaDokumenAkar(pengguna, dataFormulir, "penawaran");
   const leadId = rapikanTeks(dataFormulir.get("leadId"));
   if (leadId) pastikanHak(pengguna, "lead.lihat");
@@ -288,6 +289,7 @@ export async function konversiPenawaranKePesanan(penawaranId: string) {
 
 export async function buatPesanan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pesanan.buat");
+  await wajibRupiah(db, dataFormulir);
   const akar = await bacaDokumenAkar(pengguna, dataFormulir, "pesanan");
   const teks = bacaTeksDokumen(dataFormulir, KOLOM_TEKS_PESANAN);
   const nomor = await nomorDokumenBerikutnya(db.pesananPenjualan, "PSJ");
@@ -316,6 +318,7 @@ export async function buatPesanan(dataFormulir: FormData) {
 
 export async function buatPengiriman(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("pengiriman.buat");
+  await wajibRupiah(db, dataFormulir);
   const pesananId = String(dataFormulir.get("pesananId") ?? "");
   const gudangId = String(dataFormulir.get("gudangId") ?? "");
   if (!pesananId) throw new Error("Pesanan wajib dipilih");
@@ -461,6 +464,7 @@ async function konsumsiSjYatim(
 
 export async function buatFaktur(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("faktur.buat");
+  await wajibRupiah(db, dataFormulir);
   const pesananId = String(dataFormulir.get("pesananId") ?? "");
   const pengirimanId = String(dataFormulir.get("pengirimanId") ?? "") || null;
   if (!pesananId) throw new Error("Pesanan wajib dipilih");
@@ -493,9 +497,6 @@ export async function buatFaktur(dataFormulir: FormData) {
   if (uangMuka.gt(uangMukaTersedia)) throw new Error(`Uang muka yang dipakai melebihi sisa uang muka pesanan (tersedia ${format(uangMukaTersedia)})`);
   if (uangMuka.gt(total)) throw new Error(`Uang muka yang dipakai melebihi total faktur (${format(total)})`);
 
-  const pelanggan = await db.pelanggan.findUniqueOrThrow({ where: { id: pesanan.pelangganId }, select: { mataUangId: true } });
-  const { mataUangId, kurs } = await bacaMataUangDokumen(db, dataFormulir, pelanggan.mataUangId, new Date());
-  const nilaiAsli = mataUangId ? nilaiDalamMataUang(total, kurs) : null;
 
   const pengaturanDokumen = await db.pengaturanDokumenPenjualan.findUnique({ where: { perusahaanId }, select: { syaratPembayaran: true } });
   const teks = bacaTeksDokumen(dataFormulir, KOLOM_TEKS_FAKTUR, { warisan: pesanan, bawaanSyarat: pengaturanDokumen?.syaratPembayaran ?? null });
@@ -562,9 +563,6 @@ export async function buatFaktur(dataFormulir: FormData) {
           ppnPersen,
           ppn,
           uangMuka,
-          mataUangId,
-          kurs,
-          nilaiAsli,
           status: statusFaktur(total, uangMuka, NOL),
           jatuhTempo,
           ...salinKolom(pesanan, KOLOM_WARISAN_FAKTUR),
@@ -611,7 +609,6 @@ export async function buatFaktur(dataFormulir: FormData) {
       barisFaktur,
       pengaturan.akunPpnKeluaranId,
       barisFaktur.map((l, i) => ({ barangId: l.barangId, nilai: nilaiTransit[i] })).filter((k) => k.nilai.gt(0)),
-      { asli: mataUangId ? { mataUangId, kurs } : null },
     );
     if (jurnal) await tx.fakturPenjualan.update({ where: { id: faktur.id }, data: { jurnalId: jurnal.id } });
     await tandaiProyek(tx, jurnal, pesanan.proyekId);
@@ -624,6 +621,7 @@ export async function buatFaktur(dataFormulir: FormData) {
 
 export async function buatPenerimaan(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penerimaan.buat");
+  await wajibRupiah(db, dataFormulir);
   const fakturId = String(dataFormulir.get("fakturId") ?? "");
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const metodeBayar = String(dataFormulir.get("metodeBayar") ?? "TUNAI");
@@ -680,6 +678,7 @@ export async function buatPenerimaan(dataFormulir: FormData) {
 
 export async function buatRetur(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("retur-penjualan.buat");
+  await wajibRupiah(db, dataFormulir);
   const fakturId = String(dataFormulir.get("fakturId") ?? "");
   const gudangId = String(dataFormulir.get("gudangId") ?? "");
   const alasan = String(dataFormulir.get("alasan") ?? "").trim();
@@ -757,6 +756,7 @@ export async function buatRetur(dataFormulir: FormData) {
 
 export async function buatUangMuka(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("uang-muka.buat");
+  await wajibRupiah(db, dataFormulir);
   const pesananId = String(dataFormulir.get("pesananId") ?? "");
   const akunId = String(dataFormulir.get("akunId") ?? "");
   const metodeBayar = String(dataFormulir.get("metodeBayar") ?? "TRANSFER");

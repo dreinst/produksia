@@ -14,7 +14,6 @@ import HalamanPersetujuan from "../src/app/(aplikasi)/persetujuan/page";
 import HalamanPenggajianBaru from "../src/app/(aplikasi)/sdm/penggajian/baru/page";
 import HalamanAsetTetapBaru from "../src/app/(aplikasi)/aset-tetap/baru/page";
 import HalamanRekonsiliasiKasBank from "../src/app/(aplikasi)/rekonsiliasi/kas-bank/page";
-import HalamanMataUang from "../src/app/(aplikasi)/pengaturan/mata-uang/page";
 import { hariIniWib } from "../src/lib/waktu";
 import { pastikan } from "./bantuan";
 
@@ -111,8 +110,6 @@ async function main() {
   const awalHakAksesPeran = await db.hakAksesPeran.count();
   const tapussa = await db.perusahaan.findUniqueOrThrow({ where: { id: "tapussa" } });
   pastikan(tapussa.aktif, "perusahaan standar TAPUSSA harus aktif");
-  const fakturPinjam = await db.fakturPembelian.findFirst({ where: { statusPersetujuan: "DISETUJUI", mataUangId: null, perusahaanId: PERUSAHAAN_UTAMA }, select: { id: true } });
-  const usd = await db.mataUang.findFirst({ where: { fungsional: false } });
 
   try {
     const ringkas = (id: string, aktif: boolean): RingkasPerusahaan => ({ id, kode: id.toUpperCase(), nama: `PT ${id}`, warna: null, aktif, urutan: 0 });
@@ -288,24 +285,6 @@ async function main() {
     pastikan(rGabungan.teks.includes(nomorJurnalT) && !rGabungan.teks.includes(`${nomorJurnalT} · `), "Rekonsiliasi gabungan: nomor jurnal tanpa akhiran");
     console.log("[ok] Rekonsiliasi Kas/Bank: catatan akun bersama di utama hanya bila ada jurnal perusahaan lain, akhiran kode jurnal di luar lingkup");
 
-    const PETUNJUK = "Dijalankan untuk";
-    const mu = (perusahaan: string) => dengan({ perusahaan }, async () => render(await HalamanMataUang()));
-    pastikan(!(await mu(PERUSAHAAN_UTAMA)).teks.includes(PETUNJUK), "Mata Uang utama tanpa faktur valas perusahaan lain: tanpa petunjuk (tampilan lama)");
-    pastikan((await mu("tapussa")).teks.includes(`${PETUNJUK} ${tapussa.nama}`), "Mata Uang TAPUSSA: petunjuk lingkup");
-    pastikan((await mu("semua")).teks.includes(`${PETUNJUK} semua perusahaan`), "Mata Uang gabungan: petunjuk semua perusahaan");
-    if (fakturPinjam && usd) {
-      await db.fakturPembelian.update({ where: { id: fakturPinjam.id }, data: { mataUangId: usd.id, perusahaanId: "tapussa" } });
-      try {
-        const utamaNama = (await db.perusahaan.findUniqueOrThrow({ where: { id: PERUSAHAAN_UTAMA } })).nama;
-        pastikan((await mu(PERUSAHAAN_UTAMA)).teks.includes(`${PETUNJUK} ${utamaNama}`), "Mata Uang utama: petunjuk tampil bila ada faktur valas perusahaan lain (S1)");
-      } finally {
-        await db.fakturPembelian.update({ where: { id: fakturPinjam.id }, data: { mataUangId: null, perusahaanId: PERUSAHAAN_UTAMA } });
-      }
-      console.log("[ok] Mata Uang: petunjuk lingkup di utama hanya bila ada faktur valas perusahaan lain");
-    } else {
-      console.log("[ok] Mata Uang: petunjuk lingkup per lingkup (kasus faktur valas dilewati, data seed tidak punya faktur atau mata uang asing)");
-    }
-
     const klien = db as unknown as Record<string, unknown>;
     const queryRawAsli = db.$queryRaw;
     const nowAsli = Date.now;
@@ -360,7 +339,6 @@ async function main() {
       lupakanKonsistensiTersimpan();
     }
   } finally {
-    if (fakturPinjam) await db.fakturPembelian.update({ where: { id: fakturPinjam.id }, data: { mataUangId: null, perusahaanId: PERUSAHAAN_UTAMA } });
     await bersihkanData();
   }
 

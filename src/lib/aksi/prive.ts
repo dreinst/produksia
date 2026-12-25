@@ -4,6 +4,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { wajibRupiah } from "@/lib/mataUang";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, bacaUang, format } from "@/lib/uang";
@@ -15,6 +16,7 @@ import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 export async function buatPrive(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("prive.buat");
+  await wajibRupiah(db, dataFormulir);
   const pemilikNama = String(dataFormulir.get("pemilikNama") ?? "").trim();
   const akunKasId = String(dataFormulir.get("akunKasId") ?? "");
   const akunPriveId = String(dataFormulir.get("akunPriveId") ?? "");

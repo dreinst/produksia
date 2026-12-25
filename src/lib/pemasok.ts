@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from "@/prisma-klien/client";
 import { muatBarangPemasok } from "@/lib/barangPemasok";
 import type { PenggunaSesi } from "@/lib/hakAkses";
 import { catatAktivitas, type PelakuLog } from "@/lib/log";
+import { wajibRupiah } from "@/lib/mataUang";
 import { aliasBeda, kunciNamaPemasok, rapikanTeks } from "@/lib/namaPemasok";
 
 export type BarisPemasok = {
@@ -65,9 +66,9 @@ export async function muatDaftarPemasok(klien: PrismaClient, pengguna: PenggunaS
   return hasil;
 }
 
-type IsianPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; mataUangId: string | null; alias: string[] };
+type IsianPemasok = { kode: string; nama: string; usaha: string | null; kontak: string | null; bidang: string | null; telepon: string | null; alamat: string | null; alias: string[] };
 
-const LABEL_KOLOM = { kode: "Kode", nama: "Nama", usaha: "Dari vendor / usaha", kontak: "Nama kontak", bidang: "Bidang usaha", telepon: "Telepon", alamat: "Alamat", mataUangId: "Mata uang bawaan" } as const;
+const LABEL_KOLOM = { kode: "Kode", nama: "Nama", usaha: "Dari vendor / usaha", kontak: "Nama kontak", bidang: "Bidang usaha", telepon: "Telepon", alamat: "Alamat" } as const;
 const PANJANG_ISIAN = 200, BATAS_ALIAS = 50;
 
 function bacaIsianPemasok(f: FormData): IsianPemasok {
@@ -82,7 +83,7 @@ function bacaIsianPemasok(f: FormData): IsianPemasok {
   const alias = f.getAll("namaLain").map((a) => rapikanTeks(String(a))).filter(Boolean);
   if (alias.some((a) => a.length > PANJANG_ISIAN)) throw new Error(`Nama lain paling panjang ${PANJANG_ISIAN} huruf`);
   if (alias.length > BATAS_ALIAS) throw new Error(`Nama lain paling banyak ${BATAS_ALIAS}`);
-  return { kode: kolom("kode") ?? "", nama, usaha: kolom("usaha"), kontak: kolom("kontak"), bidang: kolom("bidang"), telepon: kolom("telepon"), alamat: kolom("alamat"), mataUangId: kolom("mataUangId"), alias };
+  return { kode: kolom("kode") ?? "", nama, usaha: kolom("usaha"), kontak: kolom("kontak"), bidang: kolom("bidang"), telepon: kolom("telepon"), alamat: kolom("alamat"), alias };
 }
 
 const kunciPemasok = (tx: Prisma.TransactionClient) => tx.$executeRaw`LOCK TABLE "Pemasok" IN SHARE ROW EXCLUSIVE MODE`;
@@ -99,6 +100,7 @@ const PESAN_BERUBAH = "sudah diubah orang lain sejak halaman dibuka. Muat ulang 
 const PESAN_HILANG = "Pemasok ini sudah dihapus orang lain. Muat ulang halaman";
 
 export async function simpanPemasok(klien: PrismaClient, pengguna: PelakuLog, id: string | null, dataFormulir: FormData): Promise<void> {
+  await wajibRupiah(klien, dataFormulir);
   const isi = bacaIsianPemasok(dataFormulir);
   await klien.$transaction(async (tx) => {
     await kunciPemasok(tx);
@@ -139,7 +141,7 @@ export async function simpanPemasok(klien: PrismaClient, pengguna: PelakuLog, id
     await tx.aliasPemasok.deleteMany({ where: { id: { in: lepas.map((a) => a.id) } } });
     await tx.aliasPemasok.createMany({ data: tambah.map(([kunci, nama]) => ({ pemasokId: tersimpan.id, nama, kunci })) });
 
-    const rinci = lama ? (Object.keys(LABEL_KOLOM) as (keyof typeof LABEL_KOLOM)[]).filter((k) => lama[k] !== kolom[k]).map((k) => (k === "kontak" || k === "telepon" || k === "alamat" || k === "mataUangId" ? `${LABEL_KOLOM[k]} diubah` : `${LABEL_KOLOM[k]}: ${lama[k] ?? "kosong"} menjadi ${kolom[k] ?? "kosong"}`)) : [];
+    const rinci = lama ? (Object.keys(LABEL_KOLOM) as (keyof typeof LABEL_KOLOM)[]).filter((k) => lama[k] !== kolom[k]).map((k) => (k === "kontak" || k === "telepon" || k === "alamat" ? `${LABEL_KOLOM[k]} diubah` : `${LABEL_KOLOM[k]}: ${lama[k] ?? "kosong"} menjadi ${kolom[k] ?? "kosong"}`)) : [];
     if (tambah.length) rinci.push(`Nama lain ditambah: ${tambah.map(([, a]) => a).join(", ")}`);
     if (lepas.length) rinci.push(`Nama lain dilepas: ${lepas.map((a) => a.nama).join(", ")}`);
     if (lama && rinci.length === 0) return;

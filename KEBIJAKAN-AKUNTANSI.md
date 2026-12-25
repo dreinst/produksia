@@ -79,12 +79,12 @@ Penawaran, Pesanan Penjualan, Pesanan Pembelian, Kas Masuk/Keluar, dan Jurnal Um
 
 Formulir Penawaran, Pesanan Penjualan, Pesanan Pembelian, Kas Masuk, Kas Keluar, dan Jurnal Umum menampilkan dialog ringkasan isian (pelanggan, event, baris dan total, keterangan) dengan peringatan, lalu tombol "Ya, simpan" atau "Tetap simpan". Komposer Faktur sudah punya pratinjau jurnal dan daftar pengaman sendiri.
 
-## 8b. Persetujuan dokumen, multi mata uang, dan cadangan
+## 8b. Persetujuan dokumen, mata uang, dan cadangan
 
 Tiga hal berikut diatur di dokumen terpisah, [DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md](DOKUMENTASI-PERSETUJUAN-KURS-BACKUP.md):
 
 - Alur persetujuan dokumen (maker-checker). Faktur Penjualan, Faktur Pembelian, Kas Masuk/Keluar, Penyesuaian Stok, Aset Tetap, Penggajian, Talangan Mitra, dan Pembayaran ke Mitra dibuat sebagai draf lebih dulu; jurnalnya baru masuk buku besar setelah disetujui pengguna lain, dan pembuat dokumen tidak boleh menyetujui dokumennya sendiri. Saklarnya di Pengaturan → Perusahaan & Pajak, bawaannya menyala.
-- Multi mata uang. Rupiah adalah mata uang fungsional (buku besar selalu rupiah); mata uang asing melekat pada dokumen dan saldo piutang/hutangnya, dengan kurs yang disimpan per dokumen dan penilaian kembali akhir periode ke akun 5-8530 Selisih Kurs.
+- Mata uang. Semua transaksi memakai rupiah dengan kurs 1. Dokumen, pembayaran, pelanggan, dan pemasok bermata uang lain ditolak di server, dan penilaian kembali kurs sudah tidak ada. Jurnal lama yang menyimpan nilai asli tetap terbaca.
 - Cadangan basis data lokal beserta uji pulihnya (`skrip/cadangkan-basis-data.sh`, `skrip/pulihkan-basis-data.sh`, `skrip/verifikasi-cadangan.sh`).
 
 ## 8c. Peminjaman barang (loading out / loading in)
@@ -111,7 +111,7 @@ Akun, gudang, dan jasa boleh dipakai bersama (tanpa pemilik) atau dimiliki satu 
 
 Pemilik data induk hanya bisa diganti bila tidak mengubah pembukuan yang sudah ada. Akun yang sudah dipakai jurnal perusahaan lain, dipakai pemetaan akun yang berlaku untuk semua perusahaan, dipakai pengaturan pajak perusahaan lain, menjadi akun khusus barang atau karyawan perusahaan lain, atau dipakai dokumen kas perusahaan lain yang belum disetujui tidak bisa diberi pemilik (menjadikannya akun bersama selalu boleh). Barang yang sudah punya stok atau transaksi tidak bisa ganti pemilik, gudang yang masih menyimpan stok atau dipakai dokumen perusahaan lain tidak bisa diberi pemilik, proyek yang sudah punya jurnal atau dokumen perusahaan lain tidak bisa pindah perusahaan, dan karyawan yang sudah masuk penggajian perusahaan lain tidak bisa dipindah. Untuk perusahaan lain, daftarkan data baru.
 
-Penyusutan bulanan dan penilaian kembali kurs dijalankan per lingkup: lingkup satu perusahaan hanya memproses aset atau faktur valas perusahaan itu, lingkup gabungan memproses semua perusahaan. Hasilnya satu jurnal JU-PNY atau JU-SK per perusahaan yang punya nilai, sehingga beban penyusutan dan laba rugi kurs tercatat di perusahaan pemilik aset atau fakturnya. Kurs yang dibawa faktur tetap disimpan per faktur, jadi penilaian ulang di lingkup lain tidak menghitung selisih yang sama dua kali.
+Penyusutan bulanan dijalankan per lingkup: lingkup satu perusahaan hanya memproses aset perusahaan itu, lingkup gabungan memproses semua perusahaan. Hasilnya satu jurnal JU-PNY per perusahaan yang punya nilai, sehingga beban penyusutan tercatat di perusahaan pemilik asetnya.
 
 ## 8e. Tutup buku tahunan untuk banyak perusahaan
 
@@ -205,7 +205,6 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 - Honor event yang dibatalkan atau belum disetujui tidak bisa dilunasi, termasuk bila pembatalannya terjadi saat pelunasan sedang dikirim.
 - Sisa faktur, sisa retur, batas uang muka, sisa terima barang, dan sisa faktur pembelian dihitung di dalam transaksi sesudah barisnya dikunci. Dua kiriman bersamaan mengantre, dan yang kedua melihat hasil yang pertama.
 - Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
-- Penilaian kembali kurs mengunci semua faktur valas yang dinilai, penjualan dulu lalu pembelian, masing-masing menurut id. Dua penilaian bersamaan menghasilkan satu jurnal, dan pembayaran faktur valas menunggu penilaian yang sedang jalan atau sebaliknya.
 - Nomor dokumen pembayaran dan nomor jurnal otomatis diambil sesudah mengunci awalannya, jadi dua pembayaran sah yang bersamaan tidak lagi gagal karena bentrok nomor.
 - Barang atau baris pesanan yang ditulis dua kali dalam satu kiriman terima barang, faktur pembelian, atau retur pembelian dijumlahkan dulu sebelum dibandingkan dengan sisanya.
 - Kas Masuk, Kas Keluar, penerimaan, uang muka, dan pembayaran pembelian memeriksa di server bahwa akunnya ada di daftar akun kas/bank perusahaan itu (`daftarAkunKasBank`, sumber yang sama dengan pilihan di formulir): bertanda kas/bank, bukan akun kelompok, dan milik perusahaan itu atau akun bersama. Bagan akun tidak punya status nonaktif, jadi akun yang tidak boleh dipakai lagi harus dilepas tanda kas/banknya.
@@ -233,6 +232,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 ## Riwayat
 
+- 25 Des 2026: semua transaksi memakai rupiah, multi mata uang dilepas (bagian 8b).
 - 25 Des 2026: penjagaan pembayaran, retur, dan uang muka (bagian 8m).
 - 2 Des 2026: proyek menjadi dimensi baris jurnal, Kas Keluar bisa dibagi ke beberapa proyek, dan dokumen Alokasi Biaya Proyek (bagian 8l).
 - 25 Nov 2026: peminjaman barang tidak lagi mengurangi StokBarang di kode, sesuai kebijakan 8c; tersedia = stok dikurangi yang di luar.

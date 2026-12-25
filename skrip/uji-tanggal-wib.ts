@@ -9,11 +9,9 @@ import { nomorDokumenBerikutnya } from "../src/lib/penomoran";
 import { buatPrive } from "../src/lib/aksi/prive";
 import { buatSetoranPph21 } from "../src/lib/aksi/setoranPph21";
 import { buatAlokasiBiayaProyek } from "../src/lib/aksi/alokasiBiaya";
-import { jalankanPenilaianKurs } from "../src/lib/aksi/mataUang";
 import { hapusDokumen } from "../src/lib/aksi/hapusDokumen";
 import HalamanPrive from "../src/app/(aplikasi)/kas-bank/prive/page";
 import HalamanAsetBaru from "../src/app/(aplikasi)/aset-tetap/baru/page";
-import HalamanMataUang from "../src/app/(aplikasi)/pengaturan/mata-uang/page";
 
 const SAAT: [string, string][] = [
   ["2026-12-26T00:30:00+07:00", "2026-12-26"],
@@ -74,7 +72,7 @@ async function main() {
         pastikan((await nomorDokumenBerikutnya(db.jurnal, "UJIWIB")) === `UJIWIB-${harapan.slice(0, 4)}-0001`, `${ket}: tahun di nomor dokumen ${harapan.slice(0, 4)}`);
 
         const kosong = { searchParams: Promise.resolve({}) } as never;
-        for (const [nama, halaman] of [["prive", HalamanPrive], ["aset baru", HalamanAsetBaru], ["mata uang", HalamanMataUang]] as const) {
+        for (const [nama, halaman] of [["prive", HalamanPrive], ["aset baru", HalamanAsetBaru]] as const) {
           const isian = isianTanggal(await (halaman as (p: never) => Promise<unknown>)(kosong));
           pastikan(isian.length > 0 && isian.every((x) => x === harapan), `${ket}: isian tanggal ${nama} ${harapan} (terbaca ${isian.join(", ") || "kosong"})`);
         }
@@ -84,7 +82,6 @@ async function main() {
         await harusDitolak(`${ket}: prive bertanggal besok`, () => prive(besok), "masa depan");
         await harusDitolak(`${ket}: setoran PPh 21 bertanggal besok`, () => buatSetoranPph21(formulir({ masaPajak: harapan.slice(0, 7), tanggal: besok, ntpn: "ABCD1234EFGH5678", jumlah: 1000, akunKasId: kas.id })), "masa depan");
         await harusDitolak(`${ket}: alokasi biaya bertanggal besok`, () => buatAlokasiBiayaProyek(formulir({ tanggal: besok })), "masa depan");
-        await harusDitolak(`${ket}: penilaian kurs bertanggal besok`, () => jalankanPenilaianKurs(formulir({ tanggal: besok })), "masa depan");
       }
     }
   } finally {

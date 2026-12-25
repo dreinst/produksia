@@ -7,7 +7,6 @@ const NAMA_COOKIE_SESI = "sesi_ac";
 
 const HALAMAN: { jalur: string; penanda: string }[] = [
   { jalur: "/persetujuan", penanda: "Persetujuan Dokumen" },
-  { jalur: "/pengaturan/mata-uang", penanda: "Mata Uang &amp; Kurs" },
   { jalur: "/pengaturan/pemetaan-akun", penanda: "Selisih Kurs" },
   { jalur: "/pengaturan/perusahaan", penanda: "Wajib persetujuan" },
   { jalur: "/penjualan/faktur", penanda: "Persetujuan" },

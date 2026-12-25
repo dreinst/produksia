@@ -62,7 +62,7 @@ Harus selalu benar:
 - Pembayaran dan retur hanya untuk faktur yang disetujui dan tidak dibatalkan, dan sisanya dihitung sesudah induknya dikunci (KEBIJAKAN-AKUNTANSI.md bagian 8m).
 - Faktur mengambil harga pokok dari surat jalan yang belum difaktur, dan satu surat jalan tidak dihitung dua kali.
 
-Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`, `kunciFakturValas`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
+Kode: `src/lib/aksi/penjualan.ts` (`buatPengiriman`, `buatFaktur`, `buatPenerimaan`, `buatRetur`, `buatUangMuka`), `src/lib/dokumenPenjualan.ts` (`siapkanBarisFaktur`, `ringkasanFaktur`, `nilaiRetur`, `kunciBarisPesananPenjualan`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
 Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`.
 Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8).
 Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran; do npx tsx skrip/uji-$u.ts || break; done`
@@ -88,14 +88,15 @@ Belum diuji: pesanan dengan barang yang sama di dua baris (Perlu diperiksa nomor
 
 Harus selalu benar:
 - Uang masuk dan keluar tercatat di akun yang ditandai kas atau bank.
+- Semua dokumen, pembayaran, pelanggan, dan pemasok memakai rupiah dengan kurs 1.
 - Kasbon karyawan selalu menyebut karyawannya.
 - Mutasi bank yang sama tidak diimpor dua kali.
 - Mutasi hanya dicocokkan dengan baris buku yang akun dan nominalnya sama.
 - Transaksi antar perusahaan selalu menghasilkan dua jurnal.
 
-Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/baganAkun.ts` (`pastikanAkunKasBank`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/selisihKurs.ts`.
-Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-mata-uang`, `uji-serentak-kurs` (dua penilaian kurs bersamaan, juga dengan pembayaran valas), dan `uji-multi-perusahaan`.
-Jalankan: `for u in rekonsiliasi prive basis-kas mata-uang multi-perusahaan pendapatan akun-kas serentak-kurs; do npx tsx skrip/uji-$u.ts || break; done`
+Kode: `src/lib/aksi/jurnal.ts` (`buatKasMasuk`, `buatKasKeluar`, `periksaKasbon`), `src/lib/aksi/rekonsiliasi.ts` (`imporMutasi`, `cocokkanOtomatis`, `cocokkanManual`), `src/lib/mutasiBank.ts` (`bacaMutasi`, `sidikMutasi`), `src/lib/aksi/antarPerusahaan.ts` (`buatTransaksiAntarPerusahaan`), `src/lib/aksi/prive.ts` (`buatPrive`), `src/lib/baganAkun.ts` (`pastikanAkunKasBank`), `src/lib/arusKas.ts`, `src/lib/basisKas.ts`, `src/lib/mataUang.ts` (`wajibRupiah`, `wajibDokumenRupiah`).
+Bukti: `uji-akun-kas` menolak akun yang bukan kas atau bank dan akun perusahaan lain di penerimaan, uang muka, pembayaran pembelian, kas masuk, dan kas keluar; `uji-rekonsiliasi`, `uji-prive`, `uji-basis-kas`, `uji-multi-perusahaan`, dan `uji-rupiah` (semua jalur masuk menolak mata uang selain IDR dan kurs selain 1).
+Jalankan: `for u in rekonsiliasi prive basis-kas rupiah multi-perusahaan pendapatan akun-kas; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum dijaga:
 - Akun tidak punya kolom aktif, jadi akun kas yang sudah tidak dipakai tetap bisa dipilih selama ditandai kas atau bank.

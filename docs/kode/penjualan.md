@@ -38,7 +38,6 @@ Berkas yang dibahas:
 - `PropsPenyusun > pajak`: status PKP perusahaan & tarif bawaan; non-PKP selalu 0%
 - `PropsPenyusun > uangMukaTersedia`: Penjualan: sisa uang muka pesanan yang bisa dipakai mengurangi piutang faktur ini
 - `PropsPenyusun > event`: Penjualan: event pesanan; pendapatan sebaiknya diakui (difaktur) setelah acara selesai (PSAK 72)
-- `PropsPenyusun > mataUang`: Mata uang transaksi yang bisa dipilih (selain rupiah) beserta kurs terakhir yang tercatat. Nilai baris faktur tetap diisi dalam RUPIAH; mata uang + kurs dipakai untuk mencatat nilai tagihan dalam mata uang transaksinya (nilaiAsli) dan untuk penilaian kembali piutang/hutang.
 - `PenyusunFaktur`: diskon cabang penjualan baru: null = warisan pesanan (tidak dikirim, server jalur c)
 - `PenyusunFaktur > opsiPpn`: penjualan: tarif pesanan yang berbeda dari tarif sekarang (mis. 11 lawan 12) ikut ditawarkan; pembelian tetap 0 dan tarif
 - `PenyusunFaktur > hitung > r`: angka sama dengan server: sen bulat, diskon dan fee prorata pesanan (hitungDokumenKlien.ts)
@@ -175,7 +174,6 @@ Berkas yang dibahas:
 - `buatFaktur`: surat jalan rujukan (opsional) harus milik pesanan ini, jadi otomatis milik perusahaan yang sama (tinjauan P23 R4)
 - `buatFaktur > daftarBaris`: harga, frekuensi, dan teks baris dari pesanan (jalur ID); jalur lama memeriksa sisa per barang seperti kode lama dan mendahulukan baris pesanan yang barangnya sudah dikirim (tinjauan P25 T1)
 - `buatFaktur`: Diskon faktur: kontra-pendapatan; DPP PPN = subtotal − diskon + fee (UU PPN Pasal 1 angka 18), omzet PPh Final tetap bruto
-- `buatFaktur > pelanggan`: Mata uang transaksi: pilihan formulir, kalau kosong mengikuti mata uang bawaan pelanggan. Kolom uang faktur (total/dpp/ppn/diskon) SELALU rupiah; `nilaiAsli` menyimpan total dalam mata uang dokumen.
 - `buatFaktur > pengaturanDokumen`: teks surat, kop, dan kolom event diwarisi pesanan; kunci teks yang ada di formulir menimpa warisan (D2 §3.5)
 - `buatFaktur`: jatuh tempo isian diperiksa di posisi lama (urutan pesan galat tetap); tanggal faktur dan jatuh tempo yang disimpan dihitung ulang di dalam transaksi sesudah kunci baris pesanan
 - `buatFaktur > perluPersetujuan`: Alur persetujuan: kalau dinyalakan, faktur lahir sebagai DRAFT dan jurnalnya baru dicatat saat disetujui

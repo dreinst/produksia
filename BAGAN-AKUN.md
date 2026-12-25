@@ -44,7 +44,7 @@ Format standar `X-YZWW` (umum dipakai software akuntansi komersial): `X` jenis (
 | Pembayaran ke Mitra jenis Laba (JU-BYM: Dr bagi hasil / Cr kas); tidak dihitung sebagai biaya aktual proyek | `5-1700` |
 | Akun beban bawaan kategori anggaran proyek Talent / Artis dan Venue | `5-1500` / `5-1600` |
 | Pendapatan management fee faktur penjualan | pemetaan tambahan "Pendapatan Fee Manajemen"; tanpa pemetaan masuk akun Pendapatan Penjualan |
-| Selisih kurs (penilaian kembali piutang dan hutang mata uang asing, satu jurnal JU-SK per perusahaan) | `5-8530` |
+| Selisih kurs (hanya jurnal lama, tidak diisi lagi) | `5-8530` |
 
 ## Alur rekonsiliasi (bagian 6 catatan) → modul
 
@@ -197,7 +197,7 @@ Format standar `X-YZWW` (umum dipakai software akuntansi komersial): `X` jenis (
 | `5-8500` | **Beban Administrasi Bank** | Beban | kelompok | **keputusan** | 'Beban Lain-lain (2)', dipisah karena sifatnya biaya keuangan, bukan sosial |
 | `5-8510` | &nbsp;&nbsp;&nbsp;Administrasi Bank – Rekening Operasional | Beban |  | asli | Satu akun per rekening, sejajar dengan 1-12x0 |
 | `5-8520` | &nbsp;&nbsp;&nbsp;Pajak Bunga Bank | Beban |  | asli |  |
-| `5-8530` | &nbsp;&nbsp;&nbsp;Selisih Kurs | Beban | pemetaan | **usul** | Laba/rugi kurs piutang & hutang mata uang asing; laba dikredit ke akun ini, rugi didebit (Pengaturan › Mata Uang & Kurs) |
+| `5-8530` | &nbsp;&nbsp;&nbsp;Selisih Kurs | Beban | pemetaan | **usul** | Selisih kurs dari pencatatan lama; semua transaksi sekarang dicatat dalam rupiah |
 | `5-9000` | **Beban Pajak** | Beban | kelompok | asli |  |
 | `5-9100` | &nbsp;&nbsp;&nbsp;PPh Final UMKM (0,5%) | Beban |  | **usul** | Catatan asli belum punya sub-item |
 | `5-9200` | &nbsp;&nbsp;&nbsp;PBB & Pajak Kendaraan | Beban |  | **usul** |  |

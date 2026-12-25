@@ -86,25 +86,9 @@ async function main() {
   await db.pengaturanPerusahaan.create({
     data: { id: "default", nama: "D'Production Event Organizer", pkp: false, tarifPpnPersen: 11, terminHari: 14, pphFinalPersen: 0.5, wajibPersetujuan: true, akunPpnKeluaranId: ppnKeluaran.id, akunPpnMasukanId: ppnMasukan.id, akunPph23DimukaId: pph23Dimuka.id, akunPph23DipotongId: pph23Hutang.id, akunBebanPphFinalId: bebanPphFinal.id, akunHutangPphFinalId: pph23Hutang.id },
   });
-  console.log("=== Mata uang & kurs (IDR fungsional, USD & SGD aktif) ===");
-  const mataUangStandar = [
-    { kode: "IDR", nama: "Rupiah Indonesia", simbol: "Rp", desimal: 0, fungsional: true },
-    { kode: "USD", nama: "Dolar Amerika Serikat", simbol: "$", desimal: 2, fungsional: false },
-    { kode: "SGD", nama: "Dolar Singapura", simbol: "S$", desimal: 2, fungsional: false },
-  ];
-  for (const mu of mataUangStandar) {
-    await db.mataUang.upsert({ where: { kode: mu.kode }, create: mu, update: mu });
-  }
-  const awalBulan = new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), 1));
-  for (const [kode, kurs] of [["USD", 16250], ["SGD", 12100]] as const) {
-    const mu = await db.mataUang.findUniqueOrThrow({ where: { kode } });
-    await db.kursMataUang.upsert({
-      where: { mataUangId_tanggal: { mataUangId: mu.id, tanggal: awalBulan } },
-      create: { mataUangId: mu.id, tanggal: awalBulan, kurs, sumber: "Kurs tengah BI (contoh seed)", dicatatOleh: "Seed" },
-      update: { kurs },
-    });
-    console.log(`  -> 1 ${kode} = Rp ${rp(kurs)} per ${awalBulan.toISOString().slice(0, 10)}`);
-  }
+  console.log("=== Mata uang rupiah ===");
+  const rupiah = { kode: "IDR", nama: "Rupiah Indonesia", simbol: "Rp", desimal: 0, fungsional: true };
+  await db.mataUang.upsert({ where: { kode: rupiah.kode }, create: rupiah, update: rupiah });
   const akunSelisihKurs = await akun("5-8530");
   await db.pemetaanAkun.update({ where: { id: "default" }, data: { selisihKursId: akunSelisihKurs.id } });
 

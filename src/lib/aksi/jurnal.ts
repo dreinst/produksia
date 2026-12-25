@@ -4,6 +4,7 @@ import { wajibHakAksi } from "@/lib/otentikasi";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { wajibRupiah } from "@/lib/mataUang";
 import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format, uang, bacaUang, jumlahkan, type Desimal } from "@/lib/uang";
@@ -91,6 +92,7 @@ async function buatJurnalSeimbang(keterangan: string, daftarBaris: InputBarisJur
 
 export async function buatJurnalManual(dataFormulir: FormData) {
   await wajibHakAksi("jurnal.buat");
+  await wajibRupiah(db, dataFormulir);
   const keterangan = String(dataFormulir.get("keterangan") ?? "");
   const daftarBaris = bacaBarisJurnal(dataFormulir.get("baris"));
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
@@ -166,6 +168,7 @@ function formulirProyek(proyekId: string): FormData {
 
 async function buatDokumenKas(jenis: "MASUK" | "KELUAR", dataFormulir: FormData) {
   const pengguna = await wajibHakAksi(jenis === "MASUK" ? "kas-masuk.buat" : "kas-keluar.buat");
+  await wajibRupiah(db, dataFormulir);
   const { akunKasId, akunLawanId, keterangan, jumlah, karyawanId } = bacaFormulirKas(dataFormulir);
   const perusahaanId = await perusahaanDokumenBaru(dataFormulir);
   const proyekId = await bacaProyekId(dataFormulir, db, perusahaanId);

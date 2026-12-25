@@ -6,10 +6,8 @@ import TombolHapusPemasok from "@/komponen/data-induk/TombolHapusPemasok";
 import PesanSuksesHalaman from "@/komponen/PesanSuksesHalaman";
 import KepalaHalaman from "@/komponen/ui/KepalaHalaman";
 import { hapusDataIndukFormulir, ubahDataIndukFormulir } from "@/lib/aksi/dataInduk";
-import { ambilDaftarOpsi } from "@/lib/dataInduk";
 import { db } from "@/lib/db";
 import { hakDataInduk, punyaHak } from "@/lib/hakAkses";
-import { ambilKonfigurasiEntitas } from "@/lib/konfigurasiDataInduk";
 import { aliasBeda } from "@/lib/namaPemasok";
 import { wajibHak } from "@/lib/otentikasi";
 import { PILIH_PEMASOK, tandaPemasok } from "@/lib/pemasok";
@@ -17,13 +15,10 @@ import { PILIH_PEMASOK, tandaPemasok } from "@/lib/pemasok";
 export default async function HalamanUbahPemasok({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const pengguna = await wajibHak(hakDataInduk("pemasok").tulis);
-  const [p, opsi] = await Promise.all([
-    db.pemasok.findUnique({ where: { id }, select: { ...PILIH_PEMASOK, _count: { select: { barang: true } } } }),
-    ambilDaftarOpsi(ambilKonfigurasiEntitas("pemasok")!),
-  ]);
+  const p = await db.pemasok.findUnique({ where: { id }, select: { ...PILIH_PEMASOK, _count: { select: { barang: true } } } });
   if (!p) notFound();
   const tanda = tandaPemasok(p);
-  const nilai = { kode: p.kode, nama: p.nama, usaha: p.usaha, kontak: p.kontak, bidang: p.bidang, telepon: p.telepon, alamat: p.alamat, mataUangId: p.mataUangId, alias: aliasBeda(p.nama, p.alias), tanda };
+  const nilai = { kode: p.kode, nama: p.nama, usaha: p.usaha, kontak: p.kontak, bidang: p.bidang, telepon: p.telepon, alamat: p.alamat, alias: aliasBeda(p.nama, p.alias), tanda };
 
   return (
     <div className="space-y-6">
@@ -39,7 +34,7 @@ export default async function HalamanUbahPemasok({ params }: { params: Promise<{
         }
       />
       <PesanSuksesHalaman />
-      <FormulirPemasok key={tanda} aksi={ubahDataIndukFormulir.bind(null, "pemasok", id)} nilai={nilai} opsiMataUang={opsi.mataUangId ?? []} />
+      <FormulirPemasok key={tanda} aksi={ubahDataIndukFormulir.bind(null, "pemasok", id)} nilai={nilai} />
       <KartuBarangPemasok pemasokId={id} pengguna={pengguna} />
     </div>
   );

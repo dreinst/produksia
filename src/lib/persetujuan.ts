@@ -4,13 +4,14 @@ import { postingAlokasiBiayaProyek } from "@/lib/alokasiBiaya";
 import { pastikanRekeningTerverifikasi } from "@/lib/rekening";
 import type { StatusPersetujuan } from "@/prisma-klien/enums";
 import { peranTertinggi, type Hak, type KodeDokumen, type PenggunaSesi } from "@/lib/hakAkses";
-import { D, format, type Desimal } from "@/lib/uang";
+import { D, format } from "@/lib/uang";
 import { pastikanPeminjamanSendiri } from "@/lib/peminjaman";
 import { bandingId, kunciStokUrut, kurangiStok, labelBarang, pastikanStokTersedia, perbaruiHargaRata } from "@/lib/stok";
 import { catatJurnalPenggajian, ringkasanPenggajian } from "@/lib/sdm";
 import type { ModulLog } from "@/lib/log";
 import { LABEL_PENGAJUAN_PERUBAHAN, pastikanPenyetujuPengajuan, ringkasPengajuanPerubahan, terapkanPengajuanPerubahan, tolakPengajuanPerubahan } from "@/lib/pengajuanPerubahan";
 import { OPSI_TRANSAKSI_TUTUP_BUKU } from "@/lib/tutupBukuInti";
+import { wajibDokumenRupiah } from "@/lib/mataUang";
 import { ambilPengaturanPerusahaan } from "@/lib/pengaturanPerusahaan";
 import { alokasiNomorCetak, simpanNomorCetak } from "@/lib/nomorCetak";
 import { postingPembayaranMitra, postingTalanganMitra } from "@/lib/jurnalMitra";
@@ -20,7 +21,6 @@ import {
   catatJurnalFakturPenjualan,
   catatJurnalPenyesuaianPersediaan,
   catatJurnalPerolehanAset,
-  type AsliMataUang,
   type KonsumsiTransit,
 } from "@/lib/akuntansi";
 
@@ -182,12 +182,6 @@ export type JenisPersetujuan =
 
 const pilihPersetujuan = { id: true, nomor: true, tanggal: true, statusPersetujuan: true, diajukanOlehId: true, dibuatOlehId: true, perusahaanId: true } as const;
 
-function asliDari(dok: { mataUangId: string | null; kurs: Desimal | number | string }): AsliMataUang | null {
-  if (!dok.mataUangId) return null;
-  const kurs = D(dok.kurs);
-  return kurs.gt(0) ? { mataUangId: dok.mataUangId, kurs } : null;
-}
-
 export const BERKAS: Record<JenisPersetujuan, Berkas> = {
   faktur: {
     label: "Faktur Penjualan",
@@ -201,6 +195,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
         where: { id },
         include: { baris: true, pesanan: { select: { proyekId: true } } },
       });
+      await wajibDokumenRupiah(tx, f);
       const pengaturan = await ambilPengaturanPerusahaan(tx, f.perusahaanId);
       if (!f.nomorCetak) {
         const nomorCetak = await alokasiNomorCetak(tx, { perusahaanId: f.perusahaanId, jenis: "faktur", tanggal: f.tanggal });
@@ -218,7 +213,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
         f.baris.map((b) => ({ barangId: b.barangId, jumlah: D(b.jumlah), harga: D(b.harga), frekuensi: D(b.frekuensi) })),
         pengaturan.akunPpnKeluaranId,
         konsumsiTransit,
-        { tanggal: f.tanggal, proyekId: f.pesanan?.proyekId ?? null, asli: asliDari(f) },
+        { tanggal: f.tanggal, proyekId: f.pesanan?.proyekId ?? null },
       );
       if (jurnal) await tx.fakturPenjualan.update({ where: { id }, data: { jurnalId: jurnal.id } });
     },
@@ -240,6 +235,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
         where: { id },
         include: { baris: true, pesanan: { include: { baris: true } } },
       });
+      await wajibDokumenRupiah(tx, f);
       const pengaturan = await ambilPengaturanPerusahaan(tx, f.perusahaanId);
       const hargaPesanan = new Map((f.pesanan?.baris ?? []).map((ol) => [ol.barangId, D(ol.harga)]));
       const jurnal = await catatJurnalFakturPembelian(
@@ -248,7 +244,7 @@ export const BERKAS: Record<JenisPersetujuan, Berkas> = {
         f.baris.map((b) => ({ barangId: b.barangId, jumlah: D(b.jumlah), harga: D(b.harga) })),
         hargaPesanan,
         pengaturan.akunPpnMasukanId,
-        { tanggal: f.tanggal, proyekId: f.pesanan?.proyekId ?? null, asli: asliDari(f) },
+        { tanggal: f.tanggal, proyekId: f.pesanan?.proyekId ?? null },
       );
       if (jurnal) await tx.fakturPembelian.update({ where: { id }, data: { jurnalId: jurnal.id } });
     },

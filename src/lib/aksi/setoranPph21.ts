@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { wajibHakAksi } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
+import { wajibRupiah } from "@/lib/mataUang";
 import { nomorDokumenBerikutnya } from "@/lib/penomoran";
 import { jalankanFormulir, type StatusFormulir } from "@/lib/statusFormulir";
 import { D, format } from "@/lib/uang";
@@ -16,6 +17,7 @@ import { pastikanBukanMasaDepan } from "@/lib/waktu";
 
 export async function buatSetoranPph21(dataFormulir: FormData) {
   const pengguna = await wajibHakAksi("penggajian.buat");
+  await wajibRupiah(db, dataFormulir);
   const masa = String(dataFormulir.get("masaPajak") ?? "").trim();
   if (!POLA_MASA.test(masa)) throw new Error("Masa pajak wajib dipilih (bulan dan tahun)");
   const tanggalTeks = String(dataFormulir.get("tanggal") ?? "");
