@@ -4,6 +4,7 @@ Alur penjualan dari penawaran sampai retur dan termin. Isinya aturan jumlah, sta
 
 Berkas yang dibahas:
 
+- `src/komponen/PemilihBarisSisa.tsx`
 - `src/komponen/PenyusunFaktur.tsx`
 - `src/komponen/penjualan/EditorBarisBarang.tsx`
 - `src/komponen/penjualan/EditorBarisPenjualan.tsx`
@@ -14,7 +15,6 @@ Berkas yang dibahas:
 - `src/komponen/penjualan/KelolaKatalog.tsx`
 - `src/komponen/penjualan/LencanaStatusKomersial.tsx`
 - `src/komponen/penjualan/PanelTermin.tsx`
-- `src/komponen/penjualan/PemilihBarisPesanan.tsx`
 - `src/komponen/penjualan/PemilihBarisRetur.tsx`
 - `src/komponen/penjualan/TagihanTerminTersimpan.tsx`
 - `src/komponen/penjualan/TeksBerbutir.tsx`
@@ -22,6 +22,12 @@ Berkas yang dibahas:
 - `src/lib/aksi/penjualan.ts`
 - `src/lib/pengembalianRetur.ts`
 - `src/lib/rencanaTermin.ts`
+
+## src/komponen/PemilihBarisSisa.tsx
+
+- `PemilihBarisSisa`: Dipakai pengiriman (Kuantitas Kirim) dan penerimaan barang (Kuantitas Terima); `jumlahSudah` adalah yang sudah dikirim atau diterima
+- `PemilihBarisSisa`: Mobile (\< md): satu kartu per baris
+- `PemilihBarisSisa`: Desktop (md+): tabel biasa
 
 ## src/komponen/PenyusunFaktur.tsx
 
@@ -116,11 +122,6 @@ Berkas yang dibahas:
 - `AksiButir`: Tombol per butir. Tanpa lihatBayar (tinjauan perbaikan P27 R5) tombol hanya mengikuti status tagih, supaya pemegang pesanan.ubah tanpa hak lihat uang muka dan penerimaan tidak bisa menyimpulkan butir mana yang sudah dibayar dari tombol yang muncul. Server tetap menolak terbitkan butir yang sudah lunas, batal butir yang sudah dibayar, dan bayar yang melebihi sisa.
 - `AksiButir > batal`: server menolak batal bila butir sudah punya uang muka; dibayar menghitung semua uang muka butir
 - `AksiButir > cetak`: PDF tagihan termin hanya untuk butir yang sudah diterbitkan (halaman pesanan sudah memeriksa pesanan.lihat, hak cetak tagihan termin); angka bayar di PDF disaring dataCetakUntukPengguna, jadi tidak bergantung lihatBayar
-
-## src/komponen/penjualan/PemilihBarisPesanan.tsx
-
-- `PemilihBarisPesanan`: Mobile (\< md): satu kartu per baris
-- `PemilihBarisPesanan`: Desktop (md+): tabel biasa
 
 ## src/komponen/penjualan/PemilihBarisRetur.tsx
 

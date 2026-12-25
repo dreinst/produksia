@@ -9,7 +9,6 @@ Berkas yang dibahas:
 - `src/komponen/data-induk/KartuBarangPemasok.tsx`
 - `src/komponen/data-induk/TabelBarangPemasok.tsx`
 - `src/komponen/data-induk/TombolHapusPemasok.tsx`
-- `src/komponen/pembelian/PemilihBarisPenerimaan.tsx`
 - `src/komponen/persediaan/AntreanPesanan.tsx`
 - `src/lib/aksi/pembelian.ts`
 - `src/lib/barangPemasok.ts`
@@ -43,11 +42,6 @@ Berkas yang dibahas:
 - `Props > alihkanKe`: Halaman tujuan sesudah terhapus, untuk tombol di halaman pemasok itu sendiri.
 - `TombolHapusPemasok`: Tombol hapus dengan dialog di dalam halaman yang menyebut nama dan jumlah barang yang ikut terhapus.
 - `TombolHapusPemasok`: dialog dibuka lagi: galat lama dibuang
-
-## src/komponen/pembelian/PemilihBarisPenerimaan.tsx
-
-- `PemilihBarisPenerimaan`: Mobile (\< md): satu kartu per baris
-- `PemilihBarisPenerimaan`: Desktop (md+): tabel biasa
 
 ## src/komponen/persediaan/AntreanPesanan.tsx
 

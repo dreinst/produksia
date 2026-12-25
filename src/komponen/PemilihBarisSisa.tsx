@@ -7,14 +7,14 @@ type BarisPesananOpsi = {
   barangId: string;
   labelBarang: string;
   jumlah: number;
-  jumlahTerkirim: number;
+  jumlahSudah: number;
 };
 
-export default function PemilihBarisPesanan({ daftarBaris }: { daftarBaris: BarisPesananOpsi[] }) {
+export default function PemilihBarisSisa({ daftarBaris, label, awalanId }: { daftarBaris: BarisPesananOpsi[]; label: string; awalanId: string }) {
   const awal = daftarBaris.map((l) => ({
     barisPesananId: l.id,
     barangId: l.barangId,
-    jumlah: Math.max(Number(l.jumlah) - Number(l.jumlahTerkirim), 0),
+    jumlah: Math.max(Number(l.jumlah) - Number(l.jumlahSudah), 0),
   }));
   const [isian, setIsian] = useState(awal);
 
@@ -27,7 +27,7 @@ export default function PemilihBarisPesanan({ daftarBaris }: { daftarBaris: Bari
       <input type="hidden" name="baris" value={JSON.stringify(isian)} />
       <div className="md:hidden space-y-3">
         {daftarBaris.map((l, i) => {
-          const sisa = Number(l.jumlah) - Number(l.jumlahTerkirim);
+          const sisa = Number(l.jumlah) - Number(l.jumlahSudah);
           return (
             <div key={l.id} className="kartu space-y-2">
               <div className="text-sm font-medium text-slate-900">{l.labelBarang}</div>
@@ -37,9 +37,9 @@ export default function PemilihBarisPesanan({ daftarBaris }: { daftarBaris: Bari
                   <div className="angka text-slate-700">{sisa}</div>
                 </div>
                 <div className="bidang">
-                  <label className="label text-xs" htmlFor={`kirim-${i}`}>Kuantitas Kirim</label>
+                  <label className="label text-xs" htmlFor={`${awalanId}-${i}`}>{label}</label>
                   <input
-                    id={`kirim-${i}`}
+                    id={`${awalanId}-${i}`}
                     type="number"
                     min={0}
                     max={sisa}
@@ -61,12 +61,12 @@ export default function PemilihBarisPesanan({ daftarBaris }: { daftarBaris: Bari
           <tr>
             <th>Barang</th>
             <th className="w-28">Sisa Pesanan</th>
-            <th className="w-28">Kuantitas Kirim</th>
+            <th className="w-28">{label}</th>
           </tr>
         </thead>
         <tbody>
           {daftarBaris.map((l, i) => {
-            const sisa = Number(l.jumlah) - Number(l.jumlahTerkirim);
+            const sisa = Number(l.jumlah) - Number(l.jumlahSudah);
             return (
               <tr key={l.id}>
                 <td>{l.labelBarang}</td>

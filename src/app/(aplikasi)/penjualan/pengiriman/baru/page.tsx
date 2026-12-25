@@ -3,7 +3,7 @@ import { wajibHak } from "@/lib/otentikasi";
 import { db } from "@/lib/db";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPengirimanFormulir } from "@/lib/aksi/penjualan";
-import PemilihBarisPesanan from "@/komponen/penjualan/PemilihBarisPesanan";
+import PemilihBarisSisa from "@/komponen/PemilihBarisSisa";
 import { saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 
 export default async function HalamanPengirimanBaru({
@@ -43,7 +43,7 @@ export default async function HalamanPengirimanBaru({
     barangId: l.barangId,
     labelBarang: `${l.barang.kode} - ${l.nama ?? l.barang.nama}${l.bagian ? ` · ${l.bagian}` : ""}`,
     jumlah: Number(l.jumlah),
-    jumlahTerkirim: Number(l.jumlahTerkirim),
+    jumlahSudah: Number(l.jumlahTerkirim),
   }));
 
   return (
@@ -68,7 +68,7 @@ export default async function HalamanPengirimanBaru({
 
         <div />
 
-        <PemilihBarisPesanan daftarBaris={barisUntukPemilih} />
+        <PemilihBarisSisa daftarBaris={barisUntukPemilih} label="Kuantitas Kirim" awalanId="kirim" />
 
         <div className="md:col-span-2">
           <button type="submit" className="tombol tombol-utama">

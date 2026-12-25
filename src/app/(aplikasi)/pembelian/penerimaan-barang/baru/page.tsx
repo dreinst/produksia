@@ -4,7 +4,7 @@ import LencanaPerusahaan from "@/komponen/ui/LencanaPerusahaan";
 import { lingkupPerusahaan, saringMilikAtauBersama, bolehAksesPerusahaan } from "@/lib/perusahaan";
 import FormulirAksi from "@/komponen/FormulirAksi";
 import { buatPenerimaanBarangFormulir } from "@/lib/aksi/pembelian";
-import PemilihBarisPenerimaan from "@/komponen/pembelian/PemilihBarisPenerimaan";
+import PemilihBarisSisa from "@/komponen/PemilihBarisSisa";
 
 export default async function HalamanPenerimaanBarangBaru({
   searchParams,
@@ -47,7 +47,7 @@ export default async function HalamanPenerimaanBarangBaru({
     barangId: l.barangId,
     labelBarang: `${l.barang.kode} - ${l.barang.nama}`,
     jumlah: Number(l.jumlah),
-    jumlahDiterima: Number(l.jumlahDiterima),
+    jumlahSudah: Number(l.jumlahDiterima),
   }));
 
   return (
@@ -79,7 +79,7 @@ export default async function HalamanPenerimaanBarangBaru({
 
         <div />
 
-        <PemilihBarisPenerimaan daftarBaris={barisUntukPemilih} />
+        <PemilihBarisSisa daftarBaris={barisUntukPemilih} label="Kuantitas Terima" awalanId="terima" />
 
         <div className="md:col-span-2">
           <button type="submit" className="tombol tombol-utama">
