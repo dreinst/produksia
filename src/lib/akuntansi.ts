@@ -297,6 +297,28 @@ export async function catatJurnalUangMuka(tx: Tx, uangMuka: { nomor: string; aku
   ], { perusahaanId: uangMuka.perusahaanId });
 }
 
+export const KUNCI_AKUN_DP_HANGUS = "pendapatan-dp-hangus";
+const KODE_AKUN_DP_HANGUS = "4-9200";
+
+async function akunDpHangus(tx: Tx): Promise<string> {
+  const akun = (await akunPemetaanTambahan(tx, KUNCI_AKUN_DP_HANGUS)) ?? (await tx.akun.findUnique({ where: { kode: KODE_AKUN_DP_HANGUS } }));
+  if (!akun) throw new Error(`Akun ${KODE_AKUN_DP_HANGUS} Pendapatan Lainnya belum ada. Terapkan Bagan Akun Standar atau tambahkan peran "Pendapatan DP Hangus" di Pengaturan > Pemetaan Akun`);
+  if (akun.jenis !== "PENDAPATAN" || akun.kelompok) throw new Error(`Akun ${akun.kode} tidak bisa dipakai untuk DP hangus: harus akun rinci jenis Pendapatan`);
+  return akun.id;
+}
+
+export async function catatJurnalPembatalanPesanan(tx: Tx, pembatalan: { nomor: string; tanggal: Date } & Berperusahaan, nomorPesanan: string, dp: readonly { nomor: string; sisa: Desimal }[]) {
+  if (dp.length === 0) return null;
+  const m = await ambilPemetaanAkun(tx);
+  if (!m.uangMukaPelangganId) throw new Error("Pemetaan akun 'Uang Muka Pelanggan' belum diatur (Pengaturan > Pemetaan Akun)");
+  const uangMukaId = m.uangMukaPelangganId;
+  const pendapatanId = await akunDpHangus(tx);
+  return catatJurnal(tx, "JU-BTL", `Pembatalan ${pembatalan.nomor} untuk ${nomorPesanan}, DP menjadi pendapatan`, "PENJUALAN", [
+    ...dp.map((u) => ({ akunId: uangMukaId, debit: u.sisa, kredit: NOL, keterangan: `DP hangus ${u.nomor}` })),
+    { akunId: pendapatanId, debit: NOL, kredit: jumlahkan(dp.map((u) => u.sisa)), keterangan: `Pendapatan DP hangus ${nomorPesanan}` },
+  ], { perusahaanId: pembatalan.perusahaanId, tanggal: pembatalan.tanggal });
+}
+
 export async function catatJurnalReturPenjualan(
   tx: Tx,
   retur: { nomor: string; total: Desimal; ppn?: Desimal; diskon?: Desimal; fee?: Desimal; perusahaanId?: string },

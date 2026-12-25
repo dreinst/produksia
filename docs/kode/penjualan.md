@@ -18,11 +18,13 @@ Berkas yang dibahas:
 - `src/komponen/penjualan/PemilihBarisRetur.tsx`
 - `src/komponen/penjualan/TagihanTerminTersimpan.tsx`
 - `src/komponen/penjualan/TeksBerbutir.tsx`
+- `src/lib/aksi/pembatalanPesanan.ts`
 - `src/lib/aksi/pengembalianRetur.ts`
 - `src/lib/aksi/penjualan/penawaranPesanan.ts`
 - `src/lib/aksi/penjualan/penerimaanUangMuka.ts`
 - `src/lib/aksi/penjualan/pengirimanFaktur.ts`
 - `src/lib/aksi/penjualan/retur.ts`
+- `src/lib/pembatalanPesanan.ts`
 - `src/lib/pengembalianRetur.ts`
 - `src/lib/penjualan/barisFaktur.ts`
 - `src/lib/penjualan/barisRetur.ts`
@@ -143,6 +145,11 @@ Berkas yang dibahas:
 - `Isi`: Teks berbutir (deskripsi baris, catatan, syarat) sebagai paragraf dan daftar (D2 §6.3, §7.2). Isinya dirender sebagai teks React biasa, tanpa dangerouslySetInnerHTML, jadi markup di teks pengguna tidak pernah dijalankan.
 - `kelompokkan`: Butir berurutan menjadi satu daftar; sub-butir menempel ke butir sebelumnya (atau butir kosong bila tidak ada).
 
+## src/lib/aksi/pembatalanPesanan.ts
+
+- `batalkanPesanan`: Mengunci uang muka per pesanan, baris pesanan, lalu rencana termin, dan baru membaca keadaannya. Isian tersembunyi `dp` berisi nomor dan sisa uang muka yang dilihat pengguna. Bila sudah berbeda dari database, kiriman ditolak supaya uang yang tidak disebut di layar tidak ikut menjadi pendapatan.
+- `jumlahDipakai` uang muka dinaikkan sebesar sisanya. Dengan begitu semua pembaca sisa uang muka, termasuk aplikasi versi lama saat rilis dimundurkan, melihat sisa nol tanpa perlu tahu soal pembatalan.
+
 ## src/lib/aksi/pengembalianRetur.ts
 
 - `buatPengembalianReturPenjualan`: Uang keluar ke pelanggan (KRJ). Langsung disetujui seperti penerimaan dan pembayaran, karena returnya sudah melewati persetujuan.
@@ -221,6 +228,10 @@ Berkas yang dibahas:
 - `buatRetur > returSebelumnya`: tidak boleh meretur lebih dari jumlah yang pernah difakturkan (dikurangi retur sebelumnya); harga dan frekuensi dari baris faktur yang dicocokkan
 - `buatRetur`: diskon dan management fee faktur ikut dibalik prorata nilai baris yang diretur, dibatasi sisa sesudah retur sebelumnya; retur yang menutup semua baris mengambil sisanya (tinjauan P23 R3)
 - `buatRetur > jurnal`: perusahaan dikirim eksplisit (G5), tidak dibaca ulang dari nomor retur
+
+## src/lib/pembatalanPesanan.ts
+
+- `bacaRencanaBatal`: Dipakai halaman konfirmasi dan aksi simpan, jadi keduanya memakai syarat yang sama. Tagihan termin yang sudah dibayar tidak menghalangi, karena tagihan seperti itu tidak bisa dibatalkan dan pesanannya akan buntu.
 
 ## src/lib/pengembalianRetur.ts
 

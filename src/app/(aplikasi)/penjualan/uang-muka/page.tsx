@@ -36,6 +36,7 @@ export default async function HalamanUangMuka({ searchParams }: { searchParams: 
         pesanan: { select: { nomor: true } },
         akun: { select: { kode: true, nama: true } },
         rencanaTermin: { select: { label: true } },
+        hangus: { select: { jumlah: true } },
         perusahaan: { select: { kode: true, nama: true, warna: true } },
       },
       orderBy: { tanggal: "desc" },
@@ -50,7 +51,7 @@ export default async function HalamanUangMuka({ searchParams }: { searchParams: 
     <div className="space-y-6">
       <h1 className="judul-halaman">Uang Muka Pelanggan</h1>
       <p className="redup">
-        DP yang diterima di muka atas sebuah Pesanan Penjualan (tombol &quot;Uang Muka&quot; di daftar pesanan). Dicatat sebagai kewajiban Uang Muka Pelanggan sampai dipakai mengurangi piutang saat faktur dibuat.
+        DP yang diterima di muka atas sebuah Pesanan Penjualan (tombol &quot;Uang Muka&quot; di daftar pesanan). Dicatat sebagai kewajiban Uang Muka Pelanggan sampai dipakai mengurangi piutang saat faktur dibuat. Kalau pesanannya dibatalkan, sisanya menjadi pendapatan.
       </p>
 
       <div className="kartu kartu-tabel">
@@ -88,8 +89,8 @@ export default async function HalamanUangMuka({ searchParams }: { searchParams: 
               <td>{u.pelanggan.nama}</td>
               <td className="text-slate-500">{u.akun.kode} · {u.akun.nama}</td>
               {lihatHarga && <td className="text-right angka">{rp(u.jumlah)}</td>}
-              {lihatHarga && <td className="text-right angka">{rp(u.jumlahDipakai)}</td>}
-              {lihatHarga && <td className="text-right angka font-semibold">{rp(Number(u.jumlah) - Number(u.jumlahDipakai))}</td>}
+              {lihatHarga && <td className="text-right angka">{rp(Number(u.jumlahDipakai) - Number(u.hangus?.jumlah ?? 0))}</td>}
+              {lihatHarga && <td className="text-right angka font-semibold">{rp(Number(u.jumlah) - Number(u.jumlahDipakai))}{u.hangus && <span className="block text-[11px] font-normal text-slate-500">{rp(u.hangus.jumlah)} jadi pendapatan</span>}</td>}
               <td>{labelMetodeBayar(u.metodeBayar)}</td>
               <td className="text-right"><TombolHapusDokumen jenis="uangMuka" id={u.id} nomor={u.nomor} boleh={bolehHapus} /></td>
             </tr>

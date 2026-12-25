@@ -18,3 +18,6 @@ export async function kunciUangMukaPesanan(tx: Tx, pesananId: string) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`uang-muka:${pesananId}`}))`;
 }
 
+export async function kunciRencanaTerminPesanan(tx: Tx, pesananId: string) {
+  await tx.$queryRaw`SELECT 1 FROM "RencanaTermin" WHERE "pesananId" = ${pesananId} ORDER BY "id" FOR UPDATE`;
+}

@@ -5,9 +5,14 @@ Skrip uji regresi untuk area penjualan. Isinya skenario yang dijaga, angka harap
 Berkas yang dibahas:
 
 - `skrip/uji-penawaran-lead.ts`
+- `skrip/uji-dp-hangus.ts`
 - `skrip/uji-pengembalian-retur.ts`
 - `skrip/uji-penjualan.ts`
 - `skrip/uji-termin.ts`
+
+## skrip/uji-dp-hangus.ts
+
+Mencatat semua angka laporan sebelum pembatalan, memeriksa perubahannya satu per satu, lalu memastikan semuanya kembali persis sesudah pesanan diaktifkan lagi. Pembatalan juga dilombakan dengan tujuh aksi lain; `UJI_PUTARAN` mengatur jumlah putarannya, bawaan 6.
 
 ## skrip/uji-penawaran-lead.ts
 

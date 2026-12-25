@@ -219,6 +219,7 @@ UI mengikuti design system dari paket Stitch (`stitch_creative_architecture_port
 | TRM | Penerimaan (uang masuk) | | RB | Retur Pembelian |
 | RJ | Retur Penjualan | | JU · KM · KK | Jurnal Umum · Kas Masuk · Kas Keluar |
 | KRJ | Pengembalian Uang Retur Penjualan | | KRB | Pengembalian Uang Retur Pembelian |
+| BTL | Pembatalan Pesanan | | JU-BTL | Jurnal DP hangus |
 | AT | Aset Tetap | | JU-FJ, JU-TRM, JU-RJ, JU-FB, JU-BYR, JU-RB, JU-PNY | Jurnal otomatis dari dokumen terkait |
 
 Label status yang tampil (Draf, Sebagian, Diproses, Lunas, Dikonversi, Dibatalkan, Tercatat) dipetakan dari nilai enum di database (`DRAF`, `LUNAS`, …) di `src/komponen/ui/Lencana.tsx`.

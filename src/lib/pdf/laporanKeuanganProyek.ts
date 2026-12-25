@@ -54,16 +54,16 @@ export async function dataLaporanKeuanganProyek(klien: Klien, proyekId: string, 
       pendapatan.push({ jenis: "Penawaran", nomor: d.nomor, status: labelStatus(d.status), tanggal: d.tanggal, nilai: D(d.total) });
   if (boleh("pesanan.lihat"))
     for (const d of await klien.pesananPenjualan.findMany({ where: { proyekId }, orderBy: urut, select: { nomor: true, status: true, tanggal: true, total: true } }))
-      pendapatan.push({ jenis: "Pesanan", nomor: d.nomor, status: labelStatus(d.status), tanggal: d.tanggal, nilai: D(d.total) });
+      pendapatan.push({ jenis: "Pesanan", nomor: d.nomor, status: `${labelStatus(d.status)}${d.status === "DIBATALKAN" ? ", tidak dihitung" : ""}`, tanggal: d.tanggal, nilai: D(d.total) });
   if (boleh("faktur.lihat"))
     for (const d of await klien.fakturPenjualan.findMany({ where: { pesanan: { proyekId } }, orderBy: urut, select: { nomor: true, status: true, statusPersetujuan: true, tanggal: true, dpp: true } }))
       pendapatan.push({ jenis: "Faktur", nomor: d.nomor, status: `${labelStatus(d.status)}${d.statusPersetujuan === "DISETUJUI" ? "" : ", tidak dihitung"}`, tanggal: d.tanggal, nilai: D(d.dpp) });
   if (boleh("uang-muka.lihat"))
-    for (const d of await klien.uangMukaPelanggan.findMany({ where: { pesanan: { proyekId } }, orderBy: urut, select: { nomor: true, tanggal: true, jumlah: true, statusPersetujuan: true, rencanaTermin: { select: { label: true } } } }))
+    for (const d of await klien.uangMukaPelanggan.findMany({ where: { pesanan: { proyekId } }, orderBy: urut, select: { nomor: true, tanggal: true, jumlah: true, statusPersetujuan: true, hangus: { select: { id: true } }, rencanaTermin: { select: { label: true } } } }))
       pendapatan.push({
         jenis: "Uang muka",
         nomor: d.nomor,
-        status: `${LABEL_PERSETUJUAN[d.statusPersetujuan] ?? d.statusPersetujuan}${d.rencanaTermin ? `, termin ${d.rencanaTermin.label}` : ""}, termasuk PPN`,
+        status: `${LABEL_PERSETUJUAN[d.statusPersetujuan] ?? d.statusPersetujuan}${d.rencanaTermin ? `, termin ${d.rencanaTermin.label}` : ""}${d.hangus ? ", menjadi pendapatan karena pesanannya batal" : ", termasuk PPN"}`,
         tanggal: d.tanggal,
         nilai: D(d.jumlah),
       });

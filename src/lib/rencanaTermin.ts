@@ -160,7 +160,7 @@ export async function kunciButirTermin(tx: Klien, rencanaTerminId: string) {
       penawaranId: true,
       ditagihPada: true,
       nomorCetak: true,
-      pesanan: { select: { ppnPersen: true, rencanaTermin: { select: { no: true, jumlah: true } } } },
+      pesanan: { select: { nomor: true, status: true, ppnPersen: true, rencanaTermin: { select: { no: true, jumlah: true } } } },
     },
   });
   if (!butir) return null;

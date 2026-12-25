@@ -202,9 +202,14 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 - Pembayaran dan retur hanya dicatat atas faktur yang sudah disetujui dan tidak dibatalkan. Faktur berstatus DRAFT, MENUNGGU, atau DITOLAK belum masuk piutang atau utang, jadi pembayarannya ditolak di server dengan menyebut nomor fakturnya. Aturannya sama dengan yang dipakai laporan piutang, laporan utang, dan `periksaSinkron`.
 - Uang muka dan faktur tidak bisa dibuat atas pesanan yang dibatalkan. Pesanan penjualan tidak melewati persetujuan, jadi hanya status batalnya yang diperiksa.
+- Pesanan yang tidak jadi dibatalkan lewat dokumen Pembatalan Pesanan (BTL). Sisa uang muka yang belum dipakai faktur menjadi pendapatan dan tidak dikembalikan ke pelanggan (keputusan pemilik, 25 Des 2026). Jurnalnya Dr 2-1200 Uang Muka Pelanggan, Cr 4-9200 Pendapatan Lainnya, dengan perusahaan dan proyek pesanannya. Kas tidak bergerak. Akun pendapatannya bisa diganti lewat pemetaan tambahan "Pendapatan DP Hangus".
+- Pembatalan ditolak selama pesanan masih punya faktur, surat jalan, tagihan termin yang belum dibayar, atau uang muka yang belum disetujui. Akibatnya pesanan yang sudah difaktur sebagian tidak bisa dibatalkan sisanya. Tanggalnya tidak boleh sebelum tanggal pesanan dan uang mukanya, di masa depan, atau di tahun yang sudah ditutup.
+- Pesanan batal tidak dihitung di total pesanan proyek. Di laporan keuangan proyek, yang dihitung hanya uang mukanya, sebagai nilai yang sudah ditagih dan dibayar lunas. Laba rugi basis kas tidak berubah karena uang muka sudah menjadi pendapatan basis kas saat diterima.
+- Menghapus dokumen BTL ("Aktifkan lagi") menghapus jurnalnya dan mengembalikan status pesanan serta uang mukanya. Pesanan dan uang muka yang terkait tidak bisa dihapus sebelum itu.
+- Uang muka di Produksia dijurnal tanpa PPN dan tanpa PPh, jadi pembatalan juga tidak menyentuh akun pajak. Pendapatan DP hangus masuk Pendapatan Lain-lain, di luar omzet bruto yang dipakai menghitung PPh Final (bagian 5). Perlakuan pajaknya belum dikonsultasikan ke konsultan pajak.
 - Honor event yang dibatalkan atau belum disetujui tidak bisa dilunasi, termasuk bila pembatalannya terjadi saat pelunasan sedang dikirim.
 - Sisa faktur, sisa retur, batas uang muka, sisa terima barang, dan sisa faktur pembelian dihitung di dalam transaksi sesudah barisnya dikunci. Dua kiriman bersamaan mengantre, dan yang kedua melihat hasil yang pertama.
-- Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, baris surat jalan, barang, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
+- Urutan kuncinya tetap supaya dua transaksi tidak saling menunggu: uang muka per pesanan, faktur, baris pesanan, rencana termin, baris surat jalan, barang, stok menurut barang lalu gudang, penghitung nomor cetak, nomor dokumen, tahun buku, nomor jurnal. Penghapusan pembayaran, retur, uang muka, dan terima barang memakai urutan yang sama.
 - Semua nomor dokumen, nomor jurnal, dan kode pelanggan otomatis diambil di dalam transaksi sesudah mengunci awalannya, jadi kiriman sah yang bersamaan tidak gagal karena bentrok nomor. Nomor sesudah 9999 berlanjut ke 10000.
 - Setiap transaksi yang mengubah stok atau harga pokok mengunci baris barangnya dulu, baru membaca stok dan harga pokok. Hasil transaksi bersamaan sama dengan hasil satu per satu. Selisih yang tersisa hanya pembulatan harga pokok ke dua desimal.
 - Penyesuaian yang mengurangi stok dan baru disetujui kemudian memakai harga pokok saat disetujui. Harga di baris dokumennya ikut diperbarui, sehingga jurnalnya mengeluarkan nilai yang sama dengan nilai stoknya.
@@ -238,6 +243,7 @@ Proyek (event) adalah dimensi baris jurnal, bukan hanya kepala jurnal. Aturannya
 
 ## Riwayat
 
+- 25 Des 2026: uang muka dari pesanan yang batal menjadi pendapatan, dokumen BTL (bagian 8m).
 - 25 Des 2026: pengembalian uang retur untuk faktur yang sudah lunas, dokumen KRJ dan KRB (bagian 8m).
 - 25 Des 2026: stok, harga pokok, dan nomor dokumen dijaga saat menyimpan bersamaan (bagian 8m).
 - 25 Des 2026: semua transaksi memakai rupiah, multi mata uang dilepas (bagian 8b).

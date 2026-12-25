@@ -205,6 +205,7 @@ const TAMBAHAN_PER_PAKET: Tambahan[] = [
   { paket: "KATALOG", letak: "grup", grup: "Penjualan", setelah: "/penjualan/retur", tautan: { href: "/penjualan/katalog", label: "Katalog Harga", hak: "katalog.kelola" } },
   { paket: "PENGEMBALIAN", letak: "grup", grup: "Penjualan", setelah: "/penjualan/retur", tautan: { href: "/penjualan/pengembalian", label: "Uang Retur Keluar", kode: "KRJ", hak: "pengembalian-retur-penjualan.lihat" } },
   { paket: "PENGEMBALIAN", letak: "grup", grup: "Pembelian", setelah: "/pembelian/retur", tautan: { href: "/pembelian/pengembalian", label: "Uang Retur Masuk", kode: "KRB", hak: "pengembalian-retur-pembelian.lihat" } },
+  { paket: "PEMBATALAN", letak: "grup", grup: "Penjualan", setelah: "/penjualan/uang-muka", tautan: { href: "/penjualan/pembatalan", label: "Pembatalan Pesanan", kode: "BTL", hak: "pembatalan-pesanan.lihat" } },
   { paket: "KATALOG-BIAYA", letak: "grup", grup: "Data Induk", setelah: "/data-induk/proyek", tautan: { href: "/data-induk/katalog-biaya", label: "Katalog Biaya", hak: "anggaran-proyek.lihat" } },
   { paket: "GRADE-EVENT", letak: "pengaturan", setelah: "/pengaturan/kategori-anggaran", tautan: { href: "/pengaturan/grade-event", label: "Grade Event", ikon: "trending_up", hak: "grade-event.kelola" } },
   { paket: "ACUAN-EVENT", letak: "grup", grup: "Data Induk", setelah: "/data-induk/pemasok", tautan: { href: "/data-induk/pemasok/barang", label: "Barang per Pemasok", hak: "data-induk.lihat" } },

@@ -209,7 +209,7 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
   if (ids.length === 0) return hasil;
   const [proyek, pesanan, penawaran, faktur, uangMuka, termin, rencana, beban, petaKategori, akunPeran] = await Promise.all([
     klien.proyek.findMany({ where: { id: { in: ids } }, select: { id: true, nilaiKontrak: true, perusahaanId: true } }),
-    klien.pesananPenjualan.findMany({ where: { proyekId: { in: ids } }, select: { id: true, proyekId: true, total: true } }),
+    klien.pesananPenjualan.findMany({ where: { proyekId: { in: ids } }, select: { id: true, proyekId: true, total: true, pembatalan: { select: { jumlah: true } } } }),
     klien.penawaranPenjualan.findMany({
       where: { proyekId: { in: ids } },
       select: { id: true, proyekId: true, tanggal: true, total: true, status: true, statusKomersial: true, pesanan: { select: { id: true } } },
@@ -225,10 +225,10 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
       },
     }),
     klien.uangMukaPelanggan.findMany({
-      where: { pesanan: { proyekId: { in: ids } } },
+      where: { pesanan: { proyekId: { in: ids }, pembatalan: null } },
       select: { pesananId: true, jumlah: true, pesanan: { select: { proyekId: true } }, pemakaian: { where: { faktur: { statusPersetujuan: "DISETUJUI" } }, select: { jumlah: true } } },
     }),
-    klien.rencanaTermin.groupBy({ by: ["pesananId"], where: { ditagihPada: { not: null }, pesanan: { proyekId: { in: ids } } }, _sum: { jumlah: true } }),
+    klien.rencanaTermin.groupBy({ by: ["pesananId"], where: { ditagihPada: { not: null }, pesanan: { proyekId: { in: ids }, pembatalan: null } }, _sum: { jumlah: true } }),
     klien.barisAnggaranProyek.groupBy({ by: ["proyekId", "kategoriId"], where: { proyekId: { in: ids } }, _sum: { rencana: true } }),
     klien.$queryRaw<{ proyekId: string; akunId: string; d: Desimal | null; k: Desimal | null }[]>`
       SELECT b."proyekId", b."akunId", SUM(b."debit") AS d, SUM(b."kredit") AS k
@@ -261,7 +261,13 @@ export async function muatMasukanKeuangan(klien: Klien, proyekIds: string[]): Pr
       namaKategori: petaKategori.namaKategori,
     });
   }
-  for (const x of pesanan) if (x.proyekId) hasil.get(x.proyekId)?.pesanan.push({ id: x.id, total: D(x.total) });
+  for (const x of pesanan) {
+    const m = x.proyekId ? hasil.get(x.proyekId) : undefined;
+    if (!m) continue;
+    const hangus = x.pembatalan && D(x.pembatalan.jumlah);
+    m.pesanan.push({ id: x.id, total: hangus ?? D(x.total) });
+    if (hangus?.gt(0)) m.faktur.push({ pesananId: x.id, dpp: hangus, total: hangus, uangMuka: hangus, dibayar: NOL, returDpp: NOL });
+  }
   for (const q of penawaran) {
     if (!q.proyekId) continue;
     hasil.get(q.proyekId)?.penawaran.push({ id: q.id, tanggal: q.tanggal, total: D(q.total), status: q.status, statusKomersial: q.statusKomersial, punyaPesanan: !!q.pesanan });

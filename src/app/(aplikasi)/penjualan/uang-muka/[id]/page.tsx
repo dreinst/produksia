@@ -28,6 +28,7 @@ export default async function HalamanDetailUangMuka({ params }: { params: Promis
       perusahaan: { select: { nama: true } },
       akun: { select: { kode: true, nama: true } },
       kopSurat: { select: { nama: true } },
+      hangus: { select: { jumlah: true, pembatalan: { select: { nomor: true, tanggal: true } } } },
       pesanan: { select: { id: true, nomor: true, namaEvent: true, penawaran: { select: { nomor: true, nomorCetak: true } } } },
       rencanaTermin: { select: { no: true, label: true } },
       pemakaian: { select: { id: true, jumlah: true, faktur: { select: { id: true, nomor: true, nomorCetak: true, tanggal: true } } } },
@@ -39,7 +40,8 @@ export default async function HalamanDetailUangMuka({ params }: { params: Promis
   const tampil = nomorTampil(u);
   const asal = u.pesanan.penawaran ? nomorTampil(u.pesanan.penawaran) : u.pesanan.nomor;
   const keperluan = u.keperluan || (u.rencanaTermin ? `Pembayaran ${u.rencanaTermin.label}${u.pesanan.namaEvent ? ` ${u.pesanan.namaEvent}` : ""}` : u.keterangan || `Uang muka ${asal}`);
-  const dipakai = D(u.jumlahDipakai);
+  const hangus = D(u.hangus?.jumlah ?? 0);
+  const dipakai = D(u.jumlahDipakai).minus(hangus);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -83,7 +85,16 @@ export default async function HalamanDetailUangMuka({ params }: { params: Promis
             ["Metode", labelMetodeBayar(u.metodeBayar)],
             ["Jumlah", <Rp key="jumlah" nilai={D(u.jumlah)} />],
             ["Sudah dipakai faktur", <Rp key="dipakai" nilai={dipakai} />],
-            ["Sisa", <Rp key="sisa" nilai={D(u.jumlah).minus(dipakai)} />],
+            [
+              "Menjadi pendapatan",
+              u.hangus && (
+                <span key="hangus">
+                  <Rp nilai={hangus} /> lewat{" "}
+                  {boleh("pembatalan-pesanan.lihat") ? <Link href={`/penjualan/pembatalan?q=${u.hangus.pembatalan.nomor}`} className="tombol-tautan">{u.hangus.pembatalan.nomor}</Link> : u.hangus.pembatalan.nomor}, {formatTanggal(u.hangus.pembatalan.tanggal)}
+                </span>
+              ),
+            ],
+            ["Sisa", <Rp key="sisa" nilai={D(u.jumlah).minus(u.jumlahDipakai)} />],
             ["Keterangan", u.keterangan],
             ["Terima dari", u.terimaDari || u.pelanggan.nama],
             ["Keperluan", keperluan],

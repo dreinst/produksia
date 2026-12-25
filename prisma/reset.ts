@@ -64,6 +64,7 @@ async function main() {
   await db.pelepasanAset.deleteMany();
   await db.penyusutanAset.deleteMany();
   await db.asetTetap.deleteMany();
+  await db.pembatalanPesanan.deleteMany();
   await db.pengembalianReturPembelian.deleteMany();
   await db.barisReturPembelian.deleteMany();
   await db.returPembelian.deleteMany();

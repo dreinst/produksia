@@ -126,7 +126,7 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
       penawaran: penawaran.map((q) => ({ id: q.id, nomor: q.nomor, tanggal: q.tanggal, total: D(q.total), status: q.status })),
       pesanan: pesananRingkas,
       faktur,
-      totalPesanan: jumlahkan(pesananRingkas.map((x) => x.total)),
+      totalPesanan: jumlahkan(pesananRingkas.filter((x) => x.status !== "DIBATALKAN").map((x) => x.total)),
       totalUangMuka: jumlahkan(pesananRingkas.map((x) => x.uangMuka)),
       totalFaktur: jumlahkan(faktur.map((x) => x.total)),
       totalDiterima: jumlahkan(faktur.map((x) => x.diterima)),
@@ -147,7 +147,7 @@ export async function ringkasanProyek(klien: Klien, proyekId: string): Promise<R
 }
 
 export async function daftarRingkasanProyek(klien: Klien = db, perusahaanId?: string | null) {
-  const daftar = await klien.proyek.findMany({ where: perusahaanId ? { perusahaanId } : {}, orderBy: { kode: "asc" }, include: { pelanggan: { select: { nama: true } }, pesanan: { select: { total: true } }, jurnal: { where: { sumber: { not: "PENUTUP" } }, include: { baris: { include: { akun: { select: { jenis: true } } } } } } } });
+  const daftar = await klien.proyek.findMany({ where: perusahaanId ? { perusahaanId } : {}, orderBy: { kode: "asc" }, include: { pelanggan: { select: { nama: true } }, pesanan: { where: { status: { not: "DIBATALKAN" } }, select: { total: true } }, jurnal: { where: { sumber: { not: "PENUTUP" } }, include: { baris: { include: { akun: { select: { jenis: true } } } } } } } });
   return daftar.map((p) => {
     let pendapatan = D(0), beban = D(0);
     for (const j of p.jurnal) for (const b of j.baris) {

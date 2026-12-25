@@ -21,13 +21,13 @@ export async function TabPendapatan({ proyek, pengguna }: { proyek: ProyekKeuang
   const pesanan = boleh("pesanan.lihat")
     ? await db.pesananPenjualan.findMany({ where: { proyekId: proyek.id }, orderBy: [{ tanggal: "desc" }, { nomor: "desc" }], select: { id: true, nomor: true, status: true, tanggal: true, total: true, perusahaan: pilihPerusahaan } })
     : [];
-  for (const d of pesanan) dok.push({ kunci: `psj-${d.id}`, href: `/penjualan/pesanan/${d.id}`, nomor: d.nomor, jenis: "Pesanan", status: d.status, tanggal: d.tanggal, nilai: D(d.total), perusahaan: d.perusahaan });
+  for (const d of pesanan) dok.push({ kunci: `psj-${d.id}`, href: `/penjualan/pesanan/${d.id}`, nomor: d.nomor, jenis: "Pesanan", status: d.status, tanggal: d.tanggal, nilai: D(d.total), catatan: d.status === "DIBATALKAN" ? "tidak dihitung" : undefined, perusahaan: d.perusahaan });
   if (boleh("faktur.lihat"))
     for (const d of await db.fakturPenjualan.findMany({ where: { pesanan: { proyekId: proyek.id } }, orderBy: [{ tanggal: "desc" }, { nomor: "desc" }], select: { id: true, nomor: true, status: true, statusPersetujuan: true, tanggal: true, dpp: true, perusahaan: pilihPerusahaan } }))
       dok.push({ kunci: `fj-${d.id}`, href: `/penjualan/faktur/${d.id}`, nomor: d.nomor, jenis: "Faktur", status: d.status, tanggal: d.tanggal, nilai: D(d.dpp), catatan: d.statusPersetujuan === "DISETUJUI" ? undefined : "tidak dihitung", perusahaan: d.perusahaan });
   if (boleh("uang-muka.lihat"))
-    for (const d of await db.uangMukaPelanggan.findMany({ where: { pesanan: { proyekId: proyek.id } }, orderBy: [{ tanggal: "desc" }, { nomor: "desc" }], select: { id: true, nomor: true, tanggal: true, jumlah: true, statusPersetujuan: true, rencanaTermin: { select: { label: true } }, perusahaan: pilihPerusahaan } }))
-      dok.push({ kunci: `um-${d.id}`, href: `/penjualan/uang-muka/${d.id}`, nomor: d.nomor, jenis: "Uang muka", status: d.statusPersetujuan, persetujuan: true, tanggal: d.tanggal, nilai: D(d.jumlah), catatan: d.rencanaTermin ? `termin ${d.rencanaTermin.label}, termasuk PPN` : "termasuk PPN", perusahaan: d.perusahaan });
+    for (const d of await db.uangMukaPelanggan.findMany({ where: { pesanan: { proyekId: proyek.id } }, orderBy: [{ tanggal: "desc" }, { nomor: "desc" }], select: { id: true, nomor: true, tanggal: true, jumlah: true, statusPersetujuan: true, hangus: { select: { id: true } }, rencanaTermin: { select: { label: true } }, perusahaan: pilihPerusahaan } }))
+      dok.push({ kunci: `um-${d.id}`, href: `/penjualan/uang-muka/${d.id}`, nomor: d.nomor, jenis: "Uang muka", status: d.statusPersetujuan, persetujuan: true, tanggal: d.tanggal, nilai: D(d.jumlah), catatan: d.hangus ? "menjadi pendapatan karena pesanannya batal" : d.rencanaTermin ? `termin ${d.rencanaTermin.label}, termasuk PPN` : "termasuk PPN", perusahaan: d.perusahaan });
   const termin: { pesanan: { id: string; nomor: string }; butir: NonNullable<Awaited<ReturnType<typeof progresTermin>>>["butir"] }[] = [];
   for (const p of pesanan) {
     const pr = await progresTermin(db, p.id);

@@ -69,6 +69,8 @@ export async function buatPengiriman(dataFormulir: FormData) {
     const [daftarLabel, daftarJenis] = await Promise.all([labelBarang(tx, daftarBaris.map((l) => l.barangId)), jenisBarang(tx, daftarBaris.map((l) => l.barangId))]);
 
     await kunciBarisPesananPenjualan(tx, pesananId, daftarBaris.map((l) => l.barisPesananId));
+    const { status } = await tx.pesananPenjualan.findUniqueOrThrow({ where: { id: pesananId }, select: { status: true } });
+    pastikanDokumenSah({ nomor: pesanan.nomor, status }, "surat jalan");
     await kunciStokUrut(tx, daftarBaris.filter((l) => daftarJenis.get(l.barangId) === "BARANG").map((l) => ({ barangId: l.barangId, gudangId })));
     const [segar, daftarBarang] = await Promise.all([
       tx.barisPesananPenjualan.findMany({ where: { pesananId, id: { in: daftarBaris.map((l) => l.barisPesananId) } }, select: { id: true, jumlah: true, jumlahTerkirim: true, jumlahDifaktur: true } }),
@@ -238,8 +240,9 @@ export async function buatFaktur(dataFormulir: FormData) {
     const jatuhTempo = bacaJatuhTempo(dataFormulir, pengaturan.terminHari, tanggal);
     const segar = await tx.pesananPenjualan.findUniqueOrThrow({
       where: { id: pesananId },
-      select: { baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }] }, faktur: { select: { fee: true, diskon: true } } },
+      select: { status: true, baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }] }, faktur: { select: { fee: true, diskon: true } } },
     });
+    pastikanDokumenSah({ nomor: pesanan.nomor, status: segar.status }, "faktur");
     const barisFaktur =
       masukan.jalur === "LAMA" ? bagiUlangJalurLama({ mode: pesanan.mode, baris: segar.baris }, masukan.baris, await bacaTerkirimBelumDifaktur(tx, pesananId), subtotal) : daftarBaris;
     const ctxSegar = konteksProrata(segar, barisFaktur);

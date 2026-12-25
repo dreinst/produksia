@@ -36,6 +36,7 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
       proyek: { select: { kode: true, nama: true } },
       kopSurat: { select: { nama: true } },
       penawaran: { select: { id: true, nomor: true, nomorCetak: true } },
+      pembatalan: { select: { nomor: true, tanggal: true, alasan: true, jumlah: true, hangus: { select: { uangMuka: { select: { nomor: true } } }, orderBy: { uangMuka: { nomor: "asc" } } } } },
       baris: { orderBy: [{ urutan: "asc" }, { id: "asc" }], include: { barang: { select: { kode: true, nama: true, satuan: true } } } },
       rencanaTermin: { orderBy: { no: "asc" }, select: { id: true, no: true, label: true, jumlah: true, persen: true, jatuhTempo: true, ditagihPada: true, nomorCetak: true } },
       pengiriman: { orderBy: [{ tanggal: "asc" }, { nomor: "asc" }], select: { id: true, nomor: true, tanggal: true, status: true } },
@@ -53,6 +54,7 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
 
   const boleh = (hak: Hak) => punyaHak(pengguna, hak);
   const tampil = nomorTampil(p);
+  const batal = p.status === "DIBATALKAN";
   const terkirimSemua = p.baris.every((l) => Number(l.jumlahTerkirim) >= Number(l.jumlah));
   const difakturSemua = p.baris.every((l) => Number(l.jumlahDifaktur) >= Number(l.jumlah));
   const progres =
@@ -87,25 +89,25 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
         aksi={
           <>
             {terminCetak && <TombolCetakDokumen jenis="tagihan-termin" id={terminCetak.id} pengguna={pengguna} label={`Cetak ${terminCetak.label}`} />}
-            {!terkirimSemua && boleh("pengiriman.buat") && (
+            {!terkirimSemua && !batal && boleh("pengiriman.buat") && (
               <Link href={`/penjualan/pengiriman/baru?pesananId=${p.id}`} className="tombol tombol-garis">
                 <Ikon nama="local_shipping" className="!text-[18px]" />
                 Kirim
               </Link>
             )}
-            {!difakturSemua && p.status !== "DIBATALKAN" && boleh("uang-muka.buat") && (
+            {!difakturSemua && !batal && boleh("uang-muka.buat") && (
               <Link href={`/penjualan/uang-muka/baru?pesananId=${p.id}`} className="tombol tombol-garis">
                 <Ikon nama="payments" className="!text-[18px]" />
                 Uang Muka
               </Link>
             )}
-            {!difakturSemua && boleh("faktur.buat") && (
+            {!difakturSemua && !batal && boleh("faktur.buat") && (
               <Link href={`/penjualan/faktur/baru?pesananId=${p.id}`} className="tombol tombol-utama">
                 <Ikon nama="receipt_long" className="!text-[18px]" />
                 Fakturkan
               </Link>
             )}
-            {boleh("pesanan.ubah") && (
+            {!batal && boleh("pesanan.ubah") && (
               <Link href={`/penjualan/pesanan/${p.id}/termin`} className="tombol tombol-garis">
               <Ikon nama="payments" className="!text-[18px]" />
               Ubah termin
@@ -117,10 +119,28 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
               Ubah tampilan
             </Link>
             )}
+            {!batal && boleh("pembatalan-pesanan.buat") && (
+              <Link href={`/penjualan/pesanan/${p.id}/batal`} className="tombol tombol-garis" data-leo="batalkan-pesanan">
+                <Ikon nama="cancel" className="!text-[18px]" />
+                Batalkan pesanan
+              </Link>
+            )}
             <TombolHapusDokumen kembaliKeDaftar jenis="pesanan" id={p.id} nomor={p.nomor} boleh={boleh("pesanan.hapus")} />
           </>
         }
       />
+
+      {p.pembatalan && (
+        <div className="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 space-y-1" data-uji="pesanan-batal">
+          <p>
+            Dibatalkan {formatTanggal(p.pembatalan.tanggal)} lewat{" "}
+            {boleh("pembatalan-pesanan.lihat") ? <Link href={`/penjualan/pembatalan?q=${p.pembatalan.nomor}`} className="tombol-tautan">{p.pembatalan.nomor}</Link> : p.pembatalan.nomor}. Alasan: {p.pembatalan.alasan}
+          </p>
+          {p.pembatalan.hangus.length > 0 && (
+            <p>Uang muka {p.pembatalan.hangus.map((h) => h.uangMuka.nomor).join(", ")} menjadi pendapatan Rp <Rp nilai={p.pembatalan.jumlah} />.</p>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Kartu judul="Informasi" className="lg:col-span-2">
@@ -179,8 +199,8 @@ export default async function HalamanDetailPesanan({ params, searchParams }: { p
             jenis="pesanan"
             pesananId={p.id}
             progres={progres}
-            bolehUbah={boleh("pesanan.ubah")}
-            bolehBayar={!difakturSemua && p.status !== "DIBATALKAN" && boleh("uang-muka.buat")}
+            bolehUbah={!batal && boleh("pesanan.ubah")}
+            bolehBayar={!difakturSemua && !batal && boleh("uang-muka.buat")}
             lihatBayar={boleh("uang-muka.lihat") && boleh("penerimaan.lihat")}
           />
         </Kartu>

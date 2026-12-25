@@ -18,6 +18,7 @@ export default async function HalamanTerminPesanan({ params }: { params: Promise
       id: true,
       perusahaanId: true,
       nomor: true,
+      status: true,
       total: true,
       ppnPersen: true,
       rencanaTermin: { orderBy: { no: "asc" }, select: { label: true, mode: true, nilai: true, jatuhTempo: true, ditagihPada: true, _count: { select: { uangMuka: true } } } },
@@ -47,7 +48,11 @@ export default async function HalamanTerminPesanan({ params }: { params: Promise
         subjudul={`Nilai pesanan sebelum PPN ${Number(p.total).toLocaleString("id-ID")}${Number(p.ppnPersen) > 0 ? ` · PPN ${Number(p.ppnPersen).toLocaleString("id-ID")}%` : ""}`}
         aksi={kembali}
       />
-      {terkunci ? (
+      {p.status === "DIBATALKAN" ? (
+        <div className="kartu">
+          <p className="text-sm text-slate-700">Pesanan ini sudah dibatalkan, jadi rencana terminnya tidak bisa diganti.</p>
+        </div>
+      ) : terkunci ? (
         <div className="kartu space-y-3">
           <p className="text-sm text-slate-700">
             {terkunci.label} sudah {terkunci.ditagihPada ? "ditagih" : "dibayar"}, jadi rencana termin pesanan ini tidak bisa diganti lagi. Batalkan tagihannya lebih dulu bila belum ada

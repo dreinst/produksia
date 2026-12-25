@@ -260,6 +260,7 @@ model Pengguna {
   kontenDesainer  Konten[]      @relation("DesainerKonten")
   kontenDibuat    Konten[]      @relation("BuatKonten")
   tugasDesainSaya TugasDesain[] @relation("DesainerTugas")
+  buatPembatalanPesanan PembatalanPesanan[]
 }
 
 model Sesi {
@@ -379,6 +380,7 @@ model Perusahaan {
   tugasDesain         TugasDesain[]
   kampanye            Kampanye[]
   pengaturanPemasaran PengaturanPemasaran?
+  pembatalanPesanan PembatalanPesanan[]
 
   @@index([aktif, urutan])
 }
@@ -1031,6 +1033,7 @@ model PesananPenjualan {
   rencanaTermin    RencanaTermin[]
 
   barisAnggaranProyek BarisAnggaranProyek[] @relation("SumberPesananAnggaran")
+  pembatalan PembatalanPesanan?
 
   @@index([pelangganId])
   @@index([proyekId])
@@ -1297,6 +1300,7 @@ model UangMukaPelanggan {
   keperluan       String?
   kopSuratId      String?
   kopSurat        KopSurat?      @relation(fields: [kopSuratId], references: [id], onDelete: SetNull)
+  hangus UangMukaHangus?
 
   @@unique([perusahaanId, nomorCetak])
   @@index([pelangganId])
@@ -1307,6 +1311,41 @@ model UangMukaPelanggan {
   @@index([perusahaanId])
   @@index([rencanaTerminId])
   @@index([kopSuratId])
+}
+
+model PembatalanPesanan {
+  id            String           @id @default(cuid())
+  nomor         String           @unique
+  tanggal       DateTime         @default(now())
+  pesananId     String           @unique
+  pesanan       PesananPenjualan @relation(fields: [pesananId], references: [id])
+  statusSebelum StatusDokumen
+  alasan        String
+  jumlah        Decimal          @default(0) @db.Decimal(18, 2)
+  jurnalId      String?          @unique
+  jurnal        Jurnal?          @relation(fields: [jurnalId], references: [id])
+  dibuatOlehId  String?
+  dibuatOleh    Pengguna?        @relation(fields: [dibuatOlehId], references: [id])
+  dibuatPada    DateTime         @default(now())
+  hangus        UangMukaHangus[]
+
+  perusahaanId String     @default("utama")
+  perusahaan   Perusahaan @relation(fields: [perusahaanId], references: [id])
+
+  @@index([tanggal])
+  @@index([perusahaanId])
+  @@index([dibuatOlehId])
+}
+
+model UangMukaHangus {
+  id           String            @id @default(cuid())
+  pembatalanId String
+  pembatalan   PembatalanPesanan @relation(fields: [pembatalanId], references: [id], onDelete: Cascade)
+  uangMukaId   String            @unique
+  uangMuka     UangMukaPelanggan @relation(fields: [uangMukaId], references: [id])
+  jumlah       Decimal           @db.Decimal(18, 2)
+
+  @@index([pembatalanId])
 }
 
 model PemakaianUangMuka {
@@ -1943,6 +1982,7 @@ model Jurnal {
   alokasiBiaya         AlokasiBiayaProyek? @relation("JurnalAlokasiBiayaProyek")
   alokasiBiayaPembalik AlokasiBiayaProyek? @relation("PembalikAlokasiBiayaProyek")
   pembayaranMitra      PembayaranMitra?    @relation("JurnalPembayaranMitra")
+  pembatalanPesanan PembatalanPesanan?
 
   @@index([proyekId])
   @@index([tanggal])

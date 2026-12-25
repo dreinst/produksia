@@ -9,6 +9,7 @@ export type Tx = Prisma.TransactionClient;
 export type JenisDokumen =
   | "penawaran"
   | "pesanan"
+  | "pembatalanPesanan"
   | "pengiriman"
   | "faktur"
   | "penerimaan"
@@ -42,6 +43,7 @@ export type JenisDokumen =
 export const LABEL: Record<JenisDokumen, string> = {
   penawaran: "Penawaran Penjualan",
   pesanan: "Pesanan Penjualan",
+  pembatalanPesanan: "Pembatalan Pesanan",
   pengiriman: "Surat Jalan",
   faktur: "Faktur Penjualan",
   penerimaan: "Penerimaan Penjualan",

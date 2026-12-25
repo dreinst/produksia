@@ -33,7 +33,8 @@ async function hapusPenawaran({ tx, id, pengguna, jenis }: KonteksHapus) {
 
 async function hapusPesanan({ tx, id, pengguna, jenis }: KonteksHapus) {
   await kunciBarisPesananPenjualan(tx, id);
-  const d = await tx.pesananPenjualan.findUniqueOrThrow({ where: { id }, include: { pengiriman: true, faktur: true, uangMuka: true } });
+  const d = await tx.pesananPenjualan.findUniqueOrThrow({ where: { id }, include: { pengiriman: true, faktur: true, uangMuka: true, pembatalan: { select: { nomor: true } } } });
+  if (d.pembatalan) throw new Error(`${d.nomor} sudah dibatalkan lewat ${d.pembatalan.nomor}; hapus pembatalan itu dulu`);
   if (d.pengiriman.length) throw new Error(`${d.nomor} sudah punya surat jalan ${daftarNomor(d.pengiriman)}; hapus itu dulu`);
   if (d.faktur.length) throw new Error(`${d.nomor} sudah punya faktur ${daftarNomor(d.faktur)}; hapus itu dulu`);
   if (d.uangMuka.length) throw new Error(`${d.nomor} sudah punya uang muka ${daftarNomor(d.uangMuka)}; hapus itu dulu`);
@@ -47,6 +48,18 @@ async function hapusPesanan({ tx, id, pengguna, jenis }: KonteksHapus) {
   }
   if (d.penawaranId) await tx.penawaranPenjualan.update({ where: { id: d.penawaranId }, data: { status: "DRAF" } });
   await catatLog(tx, pengguna, jenis, d.nomor, d.penawaranId ? "Pesanan dihapus; penawaran asal kembali menjadi draf" : "Pesanan dihapus");
+}
+
+async function hapusPembatalanPesanan({ tx, id, pengguna, jenis }: KonteksHapus) {
+  const { pesananId } = await tx.pembatalanPesanan.findUniqueOrThrow({ where: { id }, select: { pesananId: true } });
+  await kunciUangMukaPesanan(tx, pesananId);
+  await kunciBarisPesananPenjualan(tx, pesananId);
+  const d = await tx.pembatalanPesanan.findUniqueOrThrow({ where: { id }, include: { hangus: true, pesanan: { select: { nomor: true } } } });
+  for (const h of d.hangus) await tx.uangMukaPelanggan.update({ where: { id: h.uangMukaId }, data: { jumlahDipakai: { decrement: h.jumlah } } });
+  await tx.pembatalanPesanan.delete({ where: { id } });
+  await tx.pesananPenjualan.update({ where: { id: pesananId }, data: { status: d.statusSebelum } });
+  await hapusJurnal(tx, d.jurnalId);
+  await catatLog(tx, pengguna, jenis, d.nomor, `${d.pesanan.nomor} aktif lagi${d.hangus.length ? "; pendapatan DP hangus dibalik dan uang mukanya bisa dipakai lagi" : ""}`);
 }
 
 async function hapusPengiriman({ tx, id, pengguna, jenis }: KonteksHapus) {
@@ -181,7 +194,8 @@ async function hapusPenerimaan({ tx, id, pengguna, jenis }: KonteksHapus) {
 async function hapusUangMuka({ tx, id, pengguna, jenis }: KonteksHapus) {
   const { pesananId } = await tx.uangMukaPelanggan.findUniqueOrThrow({ where: { id }, select: { pesananId: true } });
   await kunciUangMukaPesanan(tx, pesananId);
-  const d = await tx.uangMukaPelanggan.findUniqueOrThrow({ where: { id }, include: { pemakaian: { include: { faktur: { select: { nomor: true } } } } } });
+  const d = await tx.uangMukaPelanggan.findUniqueOrThrow({ where: { id }, include: { pemakaian: { include: { faktur: { select: { nomor: true } } } }, hangus: { select: { pembatalan: { select: { nomor: true } } } } } });
+  if (d.hangus) throw new Error(`${d.nomor} sudah menjadi pendapatan lewat pembatalan ${d.hangus.pembatalan.nomor}; hapus pembatalan itu dulu`);
   if (D(d.jumlahDipakai).gt(0)) throw new Error(`${d.nomor} sudah dipakai faktur ${daftarNomor(d.pemakaian.map((p) => p.faktur))}; hapus faktur itu dulu`);
   await tx.uangMukaPelanggan.delete({ where: { id } });
   await hapusJurnal(tx, d.jurnalId);
@@ -219,6 +233,7 @@ async function hapusPengembalianReturPenjualan({ tx, id, pengguna, jenis }: Kont
 export const HAPUS_PENJUALAN = {
   penawaran: hapusPenawaran,
   pesanan: hapusPesanan,
+  pembatalanPesanan: hapusPembatalanPesanan,
   pengiriman: hapusPengiriman,
   faktur: hapusFaktur,
   penerimaan: hapusPenerimaan,

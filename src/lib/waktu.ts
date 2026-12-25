@@ -53,6 +53,15 @@ export function siangHariIniWib(): Date {
   return new Date(`${hariIniWib()}T12:00:00`);
 }
 
+export function bacaTanggalDokumen(isian: string, label: string, palingAwal: Date, pesanTerlaluAwal: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isian)) throw new Error(`${label} wajib diisi`);
+  const tanggal = new Date(`${isian}T12:00:00`);
+  if (Number.isNaN(tanggal.getTime()) || tanggalIso(tanggal) !== isian) throw new Error(`${label} tidak valid`);
+  pastikanBukanMasaDepan(isian);
+  if (isian < tanggalIso(palingAwal)) throw new Error(pesanTerlaluAwal);
+  return tanggal;
+}
+
 export function pastikanBukanMasaDepan(tanggalTeks: string, pesan = "Tanggal tidak boleh di masa depan") {
   if (tanggalTeks > hariIniWib()) throw new Error(pesan);
 }

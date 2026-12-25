@@ -14,6 +14,7 @@ export type AksiDokumen = "lihat" | "buat" | "ubah" | "setujui" | "hapus";
 export const DOKUMEN_HAK = [
   { kode: "penawaran", label: "Penawaran Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "ubah", "setujui", "hapus"] },
   { kode: "pesanan", label: "Pesanan Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "ubah", "setujui", "hapus"] },
+  { kode: "pembatalan-pesanan", label: "Pembatalan Pesanan (DP hangus)", modul: "penjualan", aksi: ["lihat", "buat", "hapus"] },
   { kode: "uang-muka", label: "Uang Muka Pelanggan", modul: "penjualan", aksi: ["lihat", "buat", "ubah", "setujui", "hapus"] },
   { kode: "pengiriman", label: "Surat Jalan (Pengiriman)", modul: "penjualan", aksi: ["lihat", "buat", "setujui", "hapus"] },
   { kode: "faktur", label: "Faktur Penjualan", modul: "penjualan", aksi: ["lihat", "buat", "ubah", "setujui", "hapus"] },
@@ -185,6 +186,7 @@ export const HAK_ADMIN_BARU: readonly Hak[] = [
   "perusahaan-gabungan.lihat",
   ...hakDok("antar-perusahaan", "lihat", "buat", "hapus"),
   ...hakDok("pengembalian-retur-penjualan", "lihat", "buat", "setujui", "hapus"),
+  ...hakDok("pembatalan-pesanan", "lihat", "buat", "hapus"),
   ...hakDok("pengembalian-retur-pembelian", "lihat", "buat", "setujui", "hapus"),
   ...hakDok("penawaran", "ubah"), ...hakDok("pesanan", "ubah"), ...hakDok("uang-muka", "ubah"), ...hakDok("faktur", "ubah"), ...hakDok("penerimaan", "ubah"),
   "tanda-tangan-cetak.buat",
@@ -362,10 +364,10 @@ export function pesanHargaPokokBelumAda(label: string): string {
   return `Harga pokok ${label} belum ditetapkan, jadi stok yang bertambah belum bisa dinilai. Minta Admin atau Pemilik menetapkannya lebih dulu.`;
 }
 
-export const DOKUMEN_UANG = ["penawaran", "pesanan", "uang-muka", "faktur", "penerimaan", "retur-penjualan", "pesanan-pembelian", "faktur-pembelian", "pembayaran", "retur-pembelian", "pengembalian-retur-penjualan", "pengembalian-retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
+export const DOKUMEN_UANG = ["penawaran", "pesanan", "pembatalan-pesanan", "uang-muka", "faktur", "penerimaan", "retur-penjualan", "pesanan-pembelian", "faktur-pembelian", "pembayaran", "retur-pembelian", "pengembalian-retur-penjualan", "pengembalian-retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
 export const PESAN_UANG_DOKUMEN_DITOLAK = "Peran ini hanya melihat sisi fisik dokumen. Angka uang diisi dan diubah Admin, Pemilik, atau Superadmin.";
 
-export const DOKUMEN_UANG_MURNI = ["pengembalian-retur-penjualan", "pengembalian-retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
+export const DOKUMEN_UANG_MURNI = ["pembatalan-pesanan", "pengembalian-retur-penjualan", "pengembalian-retur-pembelian", "kas-masuk", "kas-keluar", "prive"] as const;
 
 export function hakUangDitolak(pengguna: Pick<PenggunaSesi, "peran">, hak: string): boolean {
   if (bolehLihatHarga(pengguna)) return false;

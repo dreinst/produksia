@@ -100,14 +100,14 @@ export default async function HalamanPesananPenjualan({ searchParams }: { search
                 {lihatHarga && <td className="text-right angka">{Number(o.total).toLocaleString("id-ID")}</td>}
                 <td>
                   <LencanaStatus status={o.status} />
-                  {o.rencanaTermin.length > 0 && (
+                  {o.rencanaTermin.length > 0 && o.status !== "DIBATALKAN" && (
                     <span className="block text-[11px] text-slate-500 mt-0.5">
                       Termin {terminLunas(o.rencanaTermin, o.ppnPersen)}/{o.rencanaTermin.length}
                     </span>
                   )}
                 </td>
                 <td className="space-x-3 whitespace-nowrap td-lekat">
-                  {!terkirimSemua && boleh("pengiriman.buat") && (
+                  {!terkirimSemua && o.status !== "DIBATALKAN" && boleh("pengiriman.buat") && (
                     <Link
                       href={`/penjualan/pengiriman/baru?pesananId=${o.id}`}
                       className="tombol-tautan"
@@ -120,7 +120,7 @@ export default async function HalamanPesananPenjualan({ searchParams }: { search
                       Uang Muka
                     </Link>
                   )}
-                  {!difakturSemua && boleh("faktur.buat") && (
+                  {!difakturSemua && o.status !== "DIBATALKAN" && boleh("faktur.buat") && (
                     <Link
                       href={`/penjualan/faktur/baru?pesananId=${o.id}`}
                       className="tombol-tautan"

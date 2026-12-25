@@ -260,6 +260,7 @@ function bacaKeluaran(isi: string): { jenis: Jenis; jawab: string; topik: string
 
 const VENDOR = /\b(vendor|supplier|suplier|pemasok)/i, KLIEN = /\b(klien|client|pelanggan|customer)/i;
 const DISEBUT: [RegExp, string[], string[]][] = [
+  [/hangus|batal\w*\s+(pesanan|pesenan|order|event|acara)|(pesanan|pesenan|order|event|acara)\w*\s+\w*batal/i, ["batal-pesanan"], []],
   [/\b(penawaran|quotation|quote)/i, ["ubah-dokumen"], []],
   [/\b(faktur|invoice)/i, ["ubah-faktur"], ["ubah-faktur-beli"]],
   [/\b(po|purchase order|pesanan pembelian)\b/i, [], ["ubah-po"]],

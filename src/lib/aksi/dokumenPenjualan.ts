@@ -41,6 +41,8 @@ import {
 import { bacaBarisTampilan, bacaIsianTampilan, barisNamaDiganti, catatLogPenjualan, ringkasPerubahan } from "@/lib/penjualan/salinDokumen";
 import { bacaRingkasanDokumen } from "@/lib/penjualan/nilaiDokumen";
 import { kunciBarisPesananPenjualan } from "@/lib/penjualan/barisFaktur";
+import { pastikanDokumenSah } from "@/lib/dokumenSah";
+import { kunciRencanaTerminPesanan } from "@/lib/kunciDokumen";
 import { bacaRencanaTermin, brutoRencana, dataButirTermin, kunciButirTermin, pastikanBatalTagihanTermin, pastikanRencanaPesananBolehDiubah, periksaBrutoRencana, selesaikanRencana } from "@/lib/rencanaTermin";
 import { alokasiNomorCetak, bacaFormatNomor, bacaNomorCetakManual, setelNomorTerakhir, simpanNomorCetak, type JenisNomorCetak } from "@/lib/nomorCetak";
 import type { StatusKomersial } from "@/prisma-klien/enums";
@@ -316,12 +318,13 @@ export async function ubahRencanaTermin(jenis: "penawaran" | "pesanan", id: stri
       if (p.status !== "DRAF") throw new Error("Rencana termin penawaran yang sudah dikonversi tidak bisa diubah; ubah di pesanannya");
       dok = p;
     } else {
-      await tx.$queryRaw`SELECT 1 FROM "RencanaTermin" WHERE "pesananId" = ${id} ORDER BY "id" FOR UPDATE`;
+      await kunciRencanaTerminPesanan(tx, id);
       const p = await tx.pesananPenjualan.findUnique({
         where: { id },
-        select: { nomor: true, total: true, ppnPersen: true, perusahaanId: true, rencanaTermin: { select: { label: true, ditagihPada: true, _count: { select: { uangMuka: true } } } } },
+        select: { nomor: true, status: true, total: true, ppnPersen: true, perusahaanId: true, rencanaTermin: { select: { label: true, ditagihPada: true, _count: { select: { uangMuka: true } } } } },
       });
       if (!p || !(await bolehAksesPerusahaan(p.perusahaanId))) throw new Error("Pesanan tidak ditemukan");
+      pastikanDokumenSah({ nomor: p.nomor, status: p.status }, "rencana termin");
       pastikanRencanaPesananBolehDiubah(p.rencanaTermin.map((b) => ({ label: b.label, ditagihPada: b.ditagihPada, jumlahUangMuka: b._count.uangMuka })));
       dok = p;
     }
@@ -355,8 +358,9 @@ export async function terbitkanTagihanTermin(rencanaTerminId: string, dataFormul
     const k = await kunciButirTermin(tx, rencanaTerminId);
     if (!k) throw new Error("Termin tidak ditemukan");
     const b = k.butir;
-    if (!b.pesananId) throw new Error("Tagihan termin diterbitkan dari pesanan");
-    if (!b.ditagihPada && b.pesanan) {
+    if (!b.pesananId || !b.pesanan) throw new Error("Tagihan termin diterbitkan dari pesanan");
+    pastikanDokumenSah({ nomor: b.pesanan.nomor, status: b.pesanan.status }, "tagihan termin");
+    if (!b.ditagihPada) {
       const bruto = brutoRencana(b.pesanan.rencanaTermin, b.pesanan.ppnPersen).find((x) => x.butir.no === b.no)?.bruto ?? D(0);
       if (bruto.minus(k.dibayar).lte(0)) throw new Error(`Termin ${b.label} sudah lunas; tagihannya tidak perlu diterbitkan`);
     }

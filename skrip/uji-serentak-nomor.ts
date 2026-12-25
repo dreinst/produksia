@@ -26,6 +26,8 @@ import { ambilPemetaanAkun } from "../src/lib/akuntansi";
 import { nomorDokumenBerikutnya, nomorDokumenTerkunci } from "../src/lib/penomoran";
 import type { PenggunaSesi } from "../src/lib/hakAkses";
 import { D } from "../src/lib/uang";
+import { batalkanPesanan } from "../src/lib/aksi/pembatalanPesanan";
+import { bacaRencanaBatal } from "../src/lib/pembatalanPesanan";
 import { tahunIniWib, tanggalIso } from "../src/lib/waktu";
 
 const N = Number(process.env.UJI_KIRIMAN ?? 8);
@@ -54,6 +56,7 @@ const diam = async <T>(kerja: () => Promise<T>): Promise<T> => {
 };
 const model = (nama: string) => (db as unknown as Record<string, Model>)[nama];
 const DOKUMEN: [string, JenisDokumen][] = [
+  ["pembatalanPesanan", "pembatalanPesanan"],
   ["pengembalianReturPenjualan", "pengembalianReturPenjualan"],
   ["pengembalianReturPembelian", "pengembalianReturPembelian"],
   ["returPenjualan", "returPenjualan"],
@@ -127,11 +130,14 @@ async function main() {
     return db.pesananPembelian.findFirstOrThrow({ orderBy: { nomor: "desc" }, include: { baris: true } });
   };
   const siap = await diam(async () => {
-    const jual = [], jualFaktur = [], beli = [], beliFaktur = [], fj = [], fb = [], pnw = [], aset = [], lead = [];
+    const jual = [], jualFaktur = [], beli = [], beliFaktur = [], batal = [], fj = [], fb = [], pnw = [], aset = [], lead = [];
     const tahap = await db.tahapLead.findFirst() ?? (await db.tahapLead.create({ data: { nama: `${CAP} tahap`, perusahaanId: "utama", urutan: 99 } as never }));
     for (const i of URUT) {
       jual.push(await pesananJual());
       jualFaktur.push(await pesananJual());
+      const calonBatal = await pesananJual();
+      await lakukan(() => buatUangMuka(formulir({ pesananId: calonBatal.id, akunId: kas.id, jumlah: 1_000 })));
+      batal.push({ id: calonBatal.id, dp: (await bacaRencanaBatal(db, calonBatal.id)).sidik });
       beli.push(await pesananBeli());
       beliFaktur.push(await pesananBeli());
       const p = await pesananJual();
@@ -147,7 +153,7 @@ async function main() {
       aset.push(await db.asetTetap.create({ data: { kode: `${CAP}-A${i}`, nama: `Aset ${CAP} ${i}`, hargaPerolehan: 100_000, umurBulan: 12, akunAsetId: asetAkun.id, akunBebanPenyusutanId: beban.id, akunAkumulasiPenyusutanId: akumulasi.id, statusPersetujuan: "DISETUJUI" } }));
       lead.push(await db.lead.create({ data: { perusahaanId: tahap.perusahaanId, nama: `${CAP} ${i}`, namaUsaha: `Usaha ${CAP} ${i}`, telepon: `08990000${i}`, whatsapp: `08990000${i}`, sumber: "Uji", tahapId: tahap.id, dibuatOlehNama: "Uji" } }));
     }
-    return { jual, jualFaktur, beli, beliFaktur, fj, fb, pnw, aset, lead };
+    return { jual, jualFaktur, batal, beli, beliFaktur, fj, fb, pnw, aset, lead };
   });
 
   const pelaku = { id: "skrip-uji", nama: "Skrip Uji", peran: "ADMIN" } as unknown as PenggunaSesi;
@@ -159,6 +165,7 @@ async function main() {
     SJ: { model: "pengirimanPesanan", kiriman: siap.jual.map((p) => () => buatPengiriman(formulir({ pesananId: p.id, gudangId: g1, baris: [{ barisPesananId: p.baris[0].id, barangId: barang.id, jumlah: 4 }] }))) },
     FJ: { model: "fakturPenjualan", kiriman: siap.jualFaktur.map((p) => () => buatFaktur(formulir({ pesananId: p.id, ppnPersen: 0, baris: baris(4) }))) },
     UM: { model: "uangMukaPelanggan", kiriman: siap.jual.map((p) => () => buatUangMuka(formulir({ pesananId: p.id, akunId: kas.id, jumlah: 1_000 }))) },
+    BTL: { model: "pembatalanPesanan", kiriman: siap.batal.map((p) => () => batalkanPesanan(formulir({ pesananId: p.id, dp: p.dp, tanggal: hari, alasan: CAP, setuju: "ya" }))) },
     TRM: { model: "penerimaanPenjualan", kiriman: siap.fj.map((f) => () => buatPenerimaan(formulir({ fakturId: f.id, akunId: kas.id, jumlah: 200_000 }))) },
     RJ: { model: "returPenjualan", kiriman: siap.fj.map((f) => () => buatRetur(formulir({ fakturId: f.id, gudangId: g1, baris: [{ barisFakturId: f.baris[0].id, barangId: barang.id, jumlah: 1 }] }))) },
     PSB: { model: "pesananPembelian", kiriman: ulang(() => () => buatPesananPembelian(formulir({ pemasokId: pemasok.id, baris: [{ barangId: barang.id, jumlah: 1, harga: 10_000 }] }))) },

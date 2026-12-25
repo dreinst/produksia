@@ -60,13 +60,14 @@ Harus selalu benar:
 - Uang muka yang dipakai tidak melebihi uang muka yang tersedia.
 - Retur tidak melebihi jumlah yang difaktur, dan membalik diskon menurut bagiannya.
 - Uang retur yang dikembalikan tidak melebihi kelebihan bayar fakturnya, juga saat dikirim serentak (KEBIJAKAN-AKUNTANSI.md bagian 8m).
+- Uang muka dari pesanan yang batal menjadi pendapatan satu kali, sebesar sisa yang belum dipakai faktur, dan tidak bisa dipakai lagi. Pembatalan dan faktur, surat jalan, uang muka, atau tagihan termin yang dikirim serentak tidak boleh sama-sama jadi.
 - Pembayaran dan retur hanya untuk faktur yang disetujui dan tidak dibatalkan, dan sisanya dihitung sesudah induknya dikunci (KEBIJAKAN-AKUNTANSI.md bagian 8m).
 - Faktur mengambil harga pokok dari surat jalan yang belum difaktur, dan satu surat jalan tidak dihitung dua kali.
 
-Kode: `src/lib/pengembalianRetur.ts` (`sisaReturFaktur`, `pastikanPengembalianTertutup`), `src/lib/aksi/pengembalianRetur.ts` (`buatPengembalianReturPenjualan`), `src/lib/aksi/penjualan/pengirimanFaktur.ts` (`buatPengiriman`, `buatFaktur`), `src/lib/aksi/penjualan/penerimaanUangMuka.ts` (`buatPenerimaan`, `buatUangMuka`), `src/lib/aksi/penjualan/retur.ts` (`buatRetur`), `src/lib/penjualan/barisFaktur.ts` (`siapkanBarisFaktur`, `kunciBarisPesananPenjualan`), `src/lib/penjualan/nilaiDokumen.ts` (`ringkasanFaktur`), `src/lib/penjualan/barisRetur.ts` (`nilaiRetur`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
-Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`.
-Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8); `uji-serentak-nomor` mengirim bersamaan 27 jenis nomor di semua bagian dan melewati nomor 9999.
-Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran serentak-nomor pengembalian-retur; do npx tsx skrip/uji-$u.ts || break; done`
+Kode: `src/lib/pembatalanPesanan.ts` (`bacaRencanaBatal`), `src/lib/aksi/pembatalanPesanan.ts` (`batalkanPesanan`), `src/lib/pengembalianRetur.ts` (`sisaReturFaktur`, `pastikanPengembalianTertutup`), `src/lib/aksi/pengembalianRetur.ts` (`buatPengembalianReturPenjualan`), `src/lib/aksi/penjualan/pengirimanFaktur.ts` (`buatPengiriman`, `buatFaktur`), `src/lib/aksi/penjualan/penerimaanUangMuka.ts` (`buatPenerimaan`, `buatUangMuka`), `src/lib/aksi/penjualan/retur.ts` (`buatRetur`), `src/lib/penjualan/barisFaktur.ts` (`siapkanBarisFaktur`, `kunciBarisPesananPenjualan`), `src/lib/penjualan/nilaiDokumen.ts` (`ringkasanFaktur`), `src/lib/penjualan/barisRetur.ts` (`nilaiRetur`), `src/lib/akuntansi.ts` (`catatJurnalFakturPenjualan`, `catatJurnalPenerimaanPenjualan`, `catatJurnalReturPenjualan`, `catatJurnalPembatalanPesanan`), `src/lib/rencanaTermin.ts`, `src/lib/nomorCetak.ts`, `src/lib/dokumenSah.ts` (`pastikanDokumenSah`), `src/lib/kunciDokumen.ts` (`kunciFakturPenjualan`, `kunciFakturPembelian`, `kunciBarisPesananPembelian`, `kunciUangMukaPesanan`), `src/lib/penomoran.ts` (`nomorDokumenTerkunci`).
+Penjaga database: `BarisPesananPenjualan_jumlahDifaktur_batas`, `BarisPengiriman_jumlahDifaktur_batas`, `KonsumsiSuratJalan_jumlah_positif`, `RencanaTermin_no_1_sampai_4`, `RencanaTermin_jumlah_positif`, `PembatalanPesanan_jumlah_tidak_negatif`, `UangMukaHangus_jumlah_positif`, `UangMukaHangus_uangMukaId_key`, `PembatalanPesanan_pesananId_key`.
+Bukti: `uji-pengaman` menolak kirim, faktur, dan bayar berlebih satu per satu; `uji-konsumsi-sj`, `uji-konsumsi-sj-tahap2`, dan `uji-konsumsi-sj-lanjut` memeriksa pemakaian surat jalan; `uji-uang-muka`, `uji-diskon`, `uji-termin`, dan `uji-nilai-baris` memeriksa hitungannya; `uji-bayar-dokumen-sah` memeriksa status dokumen di penjualan dan pembelian; `uji-serentak-pembayaran` mengirim serentak di sembilan jalur (`UJI_PUTARAN` mengatur jumlah putaran, bawaan 8); `uji-serentak-nomor` mengirim bersamaan 28 jenis nomor di semua bagian dan melewati nomor 9999; `uji-dp-hangus` memeriksa pembatalan pesanan, laporannya, dan tujuh lomba serentak.
+Jalankan: `for u in pengaman konsumsi-sj konsumsi-sj-tahap2 konsumsi-sj-lanjut uang-muka diskon termin nilai-baris baris-ganda bayar-dokumen-sah serentak-pembayaran serentak-nomor pengembalian-retur dp-hangus; do npx tsx skrip/uji-$u.ts || break; done`
 
 Belum diuji:
 - `uji-penjualan` hanya mencetak nilai yang diharapkan tanpa membandingkannya. Lulusnya skrip itu berarti alurnya tidak melempar galat, belum berarti angkanya benar.
@@ -119,7 +120,6 @@ Penjaga database: `StokBarang_jumlah_tidak_negatif`, `BarisPeminjamanBarang_kemb
 Bukti: `uji-persediaan`, `uji-peminjaman`, `uji-peminjaman-sendiri`, `uji-kerusakan`, `uji-antrean-gudang`, dan `uji-kunci-persetujuan`; `uji-serentak-stok` mengirim lima campuran transaksi stok bersamaan lalu membandingkan stok dan nilainya dengan buku besar.
 Jalankan: `for u in persediaan peminjaman peminjaman-sendiri kerusakan antrean-gudang kunci-persetujuan serentak-stok; do npx tsx skrip/uji-$u.ts || break; done`
 
-
 ## 7. Penggajian dan pajak
 
 Harus selalu benar:
@@ -160,9 +160,10 @@ Harus selalu benar:
 - Dokumen yang sudah punya turunan (faktur yang sudah dibayar, surat jalan yang sudah difaktur) tidak bisa dihapus.
 - Menghapus dokumen mengembalikan stok, harga pokok, progres pesanan, dan jurnalnya sekaligus.
 - Jurnal otomatis dan jurnal penutup tidak bisa dihapus langsung.
+- Menghapus Pembatalan Pesanan mengembalikan status pesanan dan uang mukanya, dan jurnal pendapatannya hilang.
 - Setiap penghapusan tercatat di log aktivitas.
 
-Kode: `src/lib/aksi/hapusDokumen.ts` (`hapusDokumen`: hak, akses perusahaan, kunci, lalu `PENGHAPUS`), satu fungsi per jenis dokumen di `src/lib/hapus/` (misalnya `src/lib/hapus/penjualan.ts` (`hapusFaktur`) dan `src/lib/hapus/bersama.ts` (`hapusJurnal`)), `src/lib/log.ts`.
+Kode: `src/lib/aksi/hapusDokumen.ts` (`hapusDokumen`: hak, akses perusahaan, kunci, lalu `PENGHAPUS`), satu fungsi per jenis dokumen di `src/lib/hapus/` (misalnya `src/lib/hapus/penjualan.ts` (`hapusFaktur`, `hapusPembatalanPesanan`) dan `src/lib/hapus/bersama.ts` (`hapusJurnal`)), `src/lib/log.ts`.
 Bukti: `uji-hapus` menghapus satu rantai penjualan dan pembelian lalu memeriksa sinkron di tiap langkah; `uji-jurnal-penjualan` menghapus faktur ber-fee dan pesanan bertermin; `uji-log` memeriksa catatannya.
 Jalankan: `for u in hapus jurnal-penjualan log kop-sampah; do npx tsx skrip/uji-$u.ts || break; done`
 
@@ -238,7 +239,7 @@ Nomor 1 sampai 4 berasal dari membaca kode dan belum diulang.
 1. `buatFakturPembelian` mencari baris pesanan menurut barang, sehingga barang yang muncul di dua baris menumpuk di baris pertama.
 2. `tujuanAman` di `src/lib/aksi/otentikasi.ts` menolak alamat berawalan dua garis miring, tetapi tidak menolak garis miring diikuti garis miring terbalik, yang dibaca browser sebagai alamat luar.
 3. Token atur ulang sandi di tabel PermintaanAturUlang disimpan apa adanya selama 24 jam, sedangkan token sesi disimpan sebagai hash.
-4. Uang muka yang diterima lalu pesanannya batal belum punya dokumen pengembalian. Pengembalian Uang Retur hanya berlaku untuk faktur yang diretur.
+4. Uang muka dari pesanan batal selalu menjadi pendapatan. Mengembalikannya ke pelanggan belum punya dokumen, dan sisa pesanan yang sudah difaktur sebagian belum bisa dibatalkan.
 5. Batas hari laporan (`bacaPeriode` di `src/lib/laporan.ts`) dan tahun buku dibaca dari zona proses server. Env TZ server harus Asia/Jakarta; docker-compose.yml dan DEPLOY.md menyetelnya. Di proses UTC, transaksi pukul 00.00 sampai 07.00 WIB masuk hari sebelumnya.
 6. Harga Beli barang yang diubah tangan saat stoknya masih ada mengubah nilai stok tanpa jurnal, sehingga nilai persediaan berbeda dari buku besar sampai dibuatkan penyesuaian.
 

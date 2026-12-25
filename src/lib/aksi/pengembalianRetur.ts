@@ -16,20 +16,10 @@ import { nomorDokumenTerkunci } from "@/lib/penomoran";
 import { dataLangsungDisetujui } from "@/lib/persetujuan";
 import { PESAN_DATA_TIDAK_ADA, pastikanTerakses, perusahaanDariInduk } from "@/lib/perusahaan";
 import { bacaUang, format } from "@/lib/uang";
-import { pastikanBukanMasaDepan, tanggalIso } from "@/lib/waktu";
+import { bacaTanggalDokumen, tanggalIso } from "@/lib/waktu";
 
 const teks = (fd: FormData, kunci: string) => String(fd.get(kunci) ?? "").trim();
 const PANJANG_CATATAN = 500;
-
-function bacaTanggalPengembalian(fd: FormData, tanggalRetur: Date): Date {
-  const isian = teks(fd, "tanggal");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(isian)) throw new Error("Tanggal pengembalian wajib diisi");
-  const tanggal = new Date(`${isian}T12:00:00`);
-  if (Number.isNaN(tanggal.getTime()) || tanggalIso(tanggal) !== isian) throw new Error("Tanggal pengembalian tidak valid");
-  pastikanBukanMasaDepan(isian);
-  if (isian < tanggalIso(tanggalRetur)) throw new Error("Tanggal pengembalian tidak boleh sebelum tanggal returnya");
-  return tanggal;
-}
 
 async function catatPengembalian(sisi: SisiRetur, dataFormulir: FormData) {
   const s = SISI_RETUR[sisi];
@@ -46,7 +36,7 @@ async function catatPengembalian(sisi: SisiRetur, dataFormulir: FormData) {
   const pilih = { where: { id: returId }, select: { id: true, nomor: true, tanggal: true, fakturId: true, perusahaanId: true } } as const;
   const induk = await pastikanTerakses(sisi === "jual" ? await db.returPenjualan.findUnique(pilih) : await db.returPembelian.findUnique(pilih), PESAN_DATA_TIDAK_ADA, pengguna);
   const perusahaanId = perusahaanDariInduk(induk, dataFormulir);
-  const tanggal = bacaTanggalPengembalian(dataFormulir, induk.tanggal);
+  const tanggal = bacaTanggalDokumen(teks(dataFormulir, "tanggal"), "Tanggal pengembalian", induk.tanggal, "Tanggal pengembalian tidak boleh sebelum tanggal returnya");
   await pastikanAkunKasBank(db, akunId, perusahaanId);
 
   await db.$transaction(async (tx) => {

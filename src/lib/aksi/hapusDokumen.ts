@@ -19,6 +19,7 @@ import { HAPUS_MITRA } from "@/lib/hapus/mitra";
 const JALUR: Record<JenisDokumen, string[]> = {
   penawaran: ["/penjualan/penawaran"],
   pesanan: ["/penjualan/pesanan", "/penjualan/penawaran"],
+  pembatalanPesanan: ["/penjualan/pembatalan", "/penjualan/pesanan", "/penjualan/uang-muka"],
   pengiriman: ["/penjualan/pengiriman", "/penjualan/pesanan", "/persediaan"],
   faktur: ["/penjualan/faktur", "/penjualan/pesanan"],
   penerimaan: ["/penjualan/penerimaan", "/penjualan/faktur"],
@@ -53,6 +54,7 @@ const JALUR: Record<JenisDokumen, string[]> = {
 const HAK_HAPUS: Record<Exclude<JenisDokumen, "jurnal" | "dokumenKas">, Hak> = {
   penawaran: "penawaran.hapus",
   pesanan: "pesanan.hapus",
+  pembatalanPesanan: "pembatalan-pesanan.hapus",
   pengiriman: "pengiriman.hapus",
   faktur: "faktur.hapus",
   penerimaan: "penerimaan.hapus",
@@ -106,6 +108,7 @@ async function pemilikDokumen(jenis: JenisDokumen, id: string): Promise<string[]
   switch (jenis) {
     case "penawaran": return satu(await db.penawaranPenjualan.findUnique(pilih));
     case "pesanan": return satu(await db.pesananPenjualan.findUnique(pilih));
+    case "pembatalanPesanan": return satu(await db.pembatalanPesanan.findUnique(pilih));
     case "pengiriman": return satu(await db.pengirimanPesanan.findUnique(pilih));
     case "faktur": return satu(await db.fakturPenjualan.findUnique(pilih));
     case "penerimaan": return satu(await db.penerimaanPenjualan.findUnique(pilih));

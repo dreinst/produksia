@@ -3,7 +3,7 @@ import type { KataTanya, UangDitanya } from "@/lib/leoUang";
 const himpun = (s: string) => new Set(s.split(" "));
 
 export const PEMBETULAN = himpun(
-  "ubah-dokumen ubah-faktur ubah-pesanan ubah-po ubah-faktur-beli hapus-penawaran hapus-dp hapus-penerimaan hapus-surat-jalan hapus-bayar-vendor hapus-terima-barang hapus-kas-keluar hapus-kas-masuk hapus-dokumen",
+  "batal-pesanan ubah-dokumen ubah-faktur ubah-pesanan ubah-po ubah-faktur-beli hapus-penawaran hapus-dp hapus-penerimaan hapus-surat-jalan hapus-bayar-vendor hapus-terima-barang hapus-kas-keluar hapus-kas-masuk hapus-dokumen",
 );
 
 type Sisi = "jual" | "beli" | null;
@@ -90,6 +90,7 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
   const iSiapa = kata.findIndex((x) => x.asli === "siapa");
   if (iSiapa >= 0 && (!ada("data") || jual || beli || ada("barang", "gudang") || jenis.length > 0) && !punya(/^(bisa|boleh|berhak|harus)$/) && kata.slice(iSiapa + 1, iSiapa + 3).some((x) => /^(ubah|hapus)$/.test(x.baku) || /^(ng|meng|nge)?(ubah|rubah|ganti|gantiin|hapus|apus|edit|input|nginput)$/.test(x.asli))) return { buang, jawab: "log" };
   if (kata.filter((x) => /^(pt|cv)$/.test(x.asli)).length > 1 && punya(/bayar|talang|nalang|pinjam|minjam|pinjem|minjem|transfer|lunas/)) return { buang, pilihan: ["antar-perusahaan", "penerimaan", "bayar-vendor"], wajib: true };
+  if (punya(/^(ng)?hangus/) && sisi !== "beli") return { buang, jawab: "batal-pesanan", pilihan: ["batal-pesanan"], wajib: true };
   const mengubahDokumen = ada("ubah", "hapus") || salahSatu(SALAH);
   if (punya(/^(beda|bedanya|bedain|perbedaan|perbedaannya|arti|artinya|definisi)$/) && !mengubahDokumen) return { buang };
   if (punya(MEMBACA) && !mengubahDokumen && !punya(/bayar|lunas|transfer/)) return { buang };
@@ -118,7 +119,9 @@ export function saringan(kata: KataTanya[], uang: UangDitanya, umum: (k: string)
       }).filter((x): x is string => !!x);
       if (perlengkapan) return { buang, pilihan: ["pdf-kop", ...calon] };
       const satuJenis = dokumen.length === 1, jelas = satuJenis && calon.length > 0 && !(jual && beli) && (!!sisi || calon.every((x) => x === calon[0]));
-      if (batal && dokumen.some((j) => j === "dp" || j === "bayar")) return { buang, pilihan: sisi === "beli" ? ["hapus-bayar-vendor", "kas-masuk"] : ["refund-dp", "hapus-dp", "hapus-penerimaan"], wajib: true };
+      if (batal && dokumen.includes("pesanan") && sisi === "jual") return { buang, jawab: "batal-pesanan", pilihan: ["batal-pesanan", "ubah-pesanan"], wajib: true };
+      if (batal && dokumen.includes("pesanan") && !sisi) return { buang, pilihan: ["batal-pesanan", "ubah-pesanan", "ubah-po"], wajib: true };
+      if (batal && dokumen.some((j) => j === "dp" || j === "bayar")) return { buang, pilihan: sisi === "beli" ? ["hapus-bayar-vendor", "kas-masuk"] : ["batal-pesanan", "refund-dp", "hapus-dp", "hapus-penerimaan"], wajib: true };
       const catatan = ada("tambah", "hapus", "ubah", "pembayaran", "pelunasan", "penerimaan", "kwitansi");
       if (sisi && satuJenis && dokumen[0] === "bayar" && !catatan) return { buang, pilihan: sisi === "beli" ? ["hapus-bayar-vendor", "kas-masuk"] : ["hapus-penerimaan", "refund-dp"], wajib: true };
       if (sisi === "beli" && dokumen.includes("dp")) return { buang, pilihan: ["hapus-bayar-vendor", "ubah-faktur-beli"], wajib: true };

@@ -33,6 +33,7 @@ export async function ringkasanPendapatan(klien: PrismaClient, periode: Periode,
         jurnal: {
           select: {
             fakturPenjualan: { select: { id: true, pelanggan: { select: { id: true, kode: true, nama: true } } } },
+            pembatalanPesanan: { select: { pesanan: { select: { pelanggan: { select: { id: true, kode: true, nama: true } } } } } },
             returPenjualan: { select: { faktur: { select: { pelanggan: { select: { id: true, kode: true, nama: true } } } } } },
           },
         },
@@ -61,7 +62,7 @@ export async function ringkasanPendapatan(klien: PrismaClient, periode: Periode,
       const k = ambil(b.jurnal.returPenjualan.faktur.pelanggan);
       k.retur = k.retur.plus(debit).minus(kredit);
     } else {
-      const k = ambil(null);
+      const k = ambil(b.jurnal.pembatalanPesanan?.pesanan.pelanggan ?? null);
       k.faktur = k.faktur.plus(kredit).minus(debit);
     }
   }

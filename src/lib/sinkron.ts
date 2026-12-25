@@ -216,7 +216,7 @@ const bedaInduk = (t: string, fk: string, ti: string, kp = "perusahaanId", kpAna
   Prisma.sql`SELECT COUNT(*) FROM ${nm(t)} a JOIN ${nm(ti)} b ON b."id" = a.${nm(fk)} WHERE a.${nm(kpAnak)} <> b.${nm(kp)}`;
 
 const DOKUMEN_BERJURNAL = [
-  "PengirimanPesanan", "FakturPenjualan", "UangMukaPelanggan", "PenerimaanPenjualan", "ReturPenjualan", "PenerimaanBarang", "FakturPembelian",
+  "PengirimanPesanan", "PembatalanPesanan", "FakturPenjualan", "UangMukaPelanggan", "PenerimaanPenjualan", "ReturPenjualan", "PenerimaanBarang", "FakturPembelian",
   "PembayaranPembelian", "ReturPembelian", "PengembalianReturPenjualan", "PengembalianReturPembelian", "DokumenKas", "PenyesuaianPersediaan", "Prive", "Penggajian", "PphFinalBulanan", "TutupBukuPerusahaan",
   "TalanganMitra", "PembayaranMitra", "AlokasiBiayaProyek",
 ];
@@ -227,6 +227,7 @@ const ANAK_INDUK: [string, string, string][] = [
   ["FakturPenjualan", "pesananId", "PesananPenjualan"],
   ["FakturPenjualan", "pengirimanId", "PengirimanPesanan"],
   ["UangMukaPelanggan", "pesananId", "PesananPenjualan"],
+  ["PembatalanPesanan", "pesananId", "PesananPenjualan"],
   ["UangMukaPelanggan", "rencanaTerminId", "RencanaTermin"],
   ["PenerimaanPenjualan", "fakturId", "FakturPenjualan"],
   ["ReturPenjualan", "fakturId", "FakturPenjualan"],
