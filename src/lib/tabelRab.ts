@@ -1,4 +1,4 @@
-import { kunciButir, netSatuan, type Butir, type DasarHarga, type Harga, type Skala } from "@/lib/acuanEvent";
+import { kunciButir, type Butir, type Harga, type Skala } from "@/lib/acuanEvent";
 
 export type AsalBarang = { nama: string; ukuran: string; satuan: string; qty: number; freq: number; satuanFreq: string };
 export type Barang = Butir & {
@@ -137,8 +137,6 @@ export function perluDicek(b: Pick<BarangTim, "nama" | "satuan" | "ukuran" | "as
   }
   return hasil;
 }
-
-export const netBarang = (h: Pick<HargaBarang, "harga" | "netIsi">, dasar: DasarHarga) => netSatuan(h, dasar);
 
 export type KakiRab = { total: number; fee: number; subTotal: number; ppn: number; grandTotal: number };
 export function hitungKaki(total: number, feePersen: number, ppnPersen: number): KakiRab {

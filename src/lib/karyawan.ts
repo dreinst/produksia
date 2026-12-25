@@ -1,6 +1,5 @@
 export const DAFTAR_PTKP = ["TK/0", "TK/1", "TK/2", "TK/3", "K/0", "K/1", "K/2", "K/3", "K/I/0", "K/I/1", "K/I/2", "K/I/3"] as const;
 export const DAFTAR_JENIS_KARYAWAN = ["INHOUSE", "FREELANCE"] as const;
-export type JenisKaryawanIsian = (typeof DAFTAR_JENIS_KARYAWAN)[number];
 
 export function rapikanTelepon(teks: string | null | undefined): string | null {
   const s = (teks ?? "").trim();

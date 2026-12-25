@@ -12,7 +12,6 @@ Berkas yang dibahas:
 - `src/komponen/FormulirAksi.tsx`
 - `src/komponen/PesanSuksesHalaman.tsx`
 - `src/komponen/beranda/BerandaKosong.tsx`
-- `src/komponen/beranda/ButirIntegritas.tsx`
 - `src/komponen/beranda/DasborModul.tsx`
 - `src/komponen/beranda/KerangkaPanel.tsx`
 - `src/komponen/beranda/PanelSaya.tsx`
@@ -150,12 +149,6 @@ Berkas yang dibahas:
 ## src/komponen/beranda/BerandaKosong.tsx
 
 - `BerandaKosong`: Beranda bagi pengguna yang tidak memegang hak satu tab pun (D7 §3.5 no. 5).
-
-## src/komponen/beranda/ButirIntegritas.tsx
-
-- `ButirIntegritas`: Satu butir di kartu Integritas beranda. ok null = belum atau tidak dapat diperiksa (kuning).
-- `ButirKonsistensiMemuat`: Penampung selama butir konsistensi masih diperiksa (fallback \<Suspense>).
-- `ButirKonsistensi`: Butir konsistensi perusahaan di beranda gabungan (D1 §8.4). Komponen server async di dalam \<Suspense> supaya kartu lain tidak menunggu kuerinya, memakai hasil yang disimpan 60 detik (hasil gagal 20 detik), dan galatnya tidak menjatuhkan beranda (tinjauan P14 S1, P16 R5). `periksa` hanya diganti oleh uji.
 
 ## src/komponen/beranda/DasborModul.tsx
 
@@ -314,7 +307,6 @@ Berkas yang dibahas:
 ## src/komponen/ui/Logo.tsx
 
 - `NAVY`: Logo Produksia (dibangkitkan dari public/logo/\*.svg, lihat skrip pembuat di dokumentasi). Lettermark "P" navy dengan aksen diagonal oranye; wordmark Poppins Bold sebagai path agar tampil sama di mana pun.
-- `Lettermark`: Huruf P saja (kotak 64). `varian="gelap"` untuk latar navy/hitam.
 - `Logo`: Logo horizontal: lettermark + wordmark. `tinggi` dalam piksel.
 
 ## src/komponen/ui/TabTautan.tsx

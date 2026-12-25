@@ -8,28 +8,6 @@ const KATA = "M12.5 35.71H8.59V45H2.29V19.11H12.5Q15.6 19.11 17.74 20.18Q19.88 2
 
 type Varian = "terang" | "gelap";
 
-export function Lettermark({ ukuran = 32, varian = "terang", className }: { ukuran?: number; varian?: Varian; className?: string }) {
-  const id = `lm-${varian}`;
-  return (
-    <svg width={ukuran} height={ukuran} viewBox="0 0 64 64" role="img" aria-label="Produksia" className={className}>
-      <defs>
-        <mask id={`${id}-celah`}>
-          <rect width="64" height="64" fill="#fff" />
-          <polygon points={CELAH} fill="#000" />
-        </mask>
-        <linearGradient id={`${id}-grad`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={NAVY} />
-          <stop offset="1" stopColor={NAVY_TERANG} />
-        </linearGradient>
-      </defs>
-      <g transform="translate(5 0)">
-        <path d={P} fill={varian === "gelap" ? "#fff" : `url(#${id}-grad)`} fillRule="evenodd" mask={`url(#${id}-celah)`} />
-        <polygon points={AKSEN} fill={ORANYE} />
-      </g>
-    </svg>
-  );
-}
-
 export default function Logo({ tinggi = 32, varian = "terang", className }: { tinggi?: number; varian?: Varian; className?: string }) {
   const id = `logo-${varian}`;
   const warna = varian === "gelap" ? "#fff" : NAVY;

@@ -7,14 +7,6 @@ export type MitraBagi = { id: string; nama: string; mode: ModeMitra; nilai: Desi
 
 export type StatusBayarMitra = "LEBIH_BAYAR" | "LUNAS" | "DIBAYAR_SEBAGIAN" | "PERLU_DIBAYAR" | "BELUM_ADA_HAK";
 
-export const LABEL_STATUS_BAYAR_MITRA: Record<StatusBayarMitra, string> = {
-  LEBIH_BAYAR: "Lebih bayar",
-  LUNAS: "Lunas",
-  DIBAYAR_SEBAGIAN: "Sebagian dibayar",
-  PERLU_DIBAYAR: "Perlu dibayar",
-  BELUM_ADA_HAK: "Belum ada hak",
-};
-
 const NOL = D(0);
 const SERATUS = D(100);
 const TOLERANSI = D("0.5");

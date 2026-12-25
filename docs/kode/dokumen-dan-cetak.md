@@ -27,7 +27,6 @@ Berkas yang dibahas:
 - `src/komponen/berkas/TombolSalin.tsx`
 - `src/komponen/cetak/FormulirCetak.tsx`
 - `src/komponen/cetak/PanelCetak.tsx`
-- `src/komponen/cetak/PilihKopSurat.tsx`
 - `src/komponen/cetak/PratinjauPdf.tsx`
 - `src/komponen/cetak/TautanCetak.tsx`
 - `src/komponen/cetak/UnggahAsetKop.tsx`
@@ -229,10 +228,6 @@ Berkas yang dibahas:
 ## src/komponen/cetak/PanelCetak.tsx
 
 - `PanelCetak`: Panel cetak satu dokumen penjualan (D3 §7.1), dipasang tombol cetak di halaman detail (P45). Memuat kop perusahaan dokumen, lalu untuk tiap kop menghitung template efektif (pilihKopDanTemplate, aturan yang sama dengan penyaji): ukuran sah, ukuran dan tanda tangan awal, dan apakah tampilan event bisa dipilih. Alasan tanpa tanda tangan: dokumen draf, peran tanpa tanda-tangan-cetak.buat, atau kop tanpa gambar tanda tangan. Pemasang wajib memeriksa HAK_CETAK_PENJUALAN[jenis] lebih dulu.
-
-## src/komponen/cetak/PilihKopSurat.tsx
-
-- `PilihKopSurat`: Pilihan kop surat untuk formulir dokumen penjualan (D3 §7.1): "Bawaan perusahaan" (nilai kosong) ditambah kop yang belum dihapus milik perusahaan dokumen. Server tetap memeriksa isian lewat pastikanKopSuratDokumen (D2).
 
 ## src/komponen/cetak/PratinjauPdf.tsx
 
